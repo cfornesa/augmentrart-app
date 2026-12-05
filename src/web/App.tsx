@@ -1,8 +1,22 @@
+import { BrowserRouter, Link, Route, Routes } from 'react-router';
+import GalleryHome from './screens/GalleryHome';
+
+function NotFound() {
+  return (
+    <main className="page-shell not-found">
+      <p>We could not find that.</p>
+      <Link to="/">Back to AugmentrART</Link>
+    </main>
+  );
+}
+
 export default function App() {
   return (
-    <main>
-      <h1>AugmentrART</h1>
-      <p>AugmentrART: a universe gallery for showcasing interactive, AI-assisted art. Your assets. Your world.</p>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<GalleryHome />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
