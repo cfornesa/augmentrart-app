@@ -1,0 +1,105 @@
+import { Pool } from 'pg';
+import type { Artist, Piece, PieceVersion } from '../../core/piece.js';
+
+export interface PieceListItem {
+  slug: string;
+  title: string;
+  description: string;
+  artist: Pick<Artist, 'slug' | 'name'>;
+  updatedAt: string;
+}
+
+export interface PiecePage {
+  slug: string;
+  title: string;
+  description: string;
+  artist: Pick<Artist, 'slug' | 'name'>;
+  version: PieceVersion;
+}
+
+export interface ArtistPage {
+  artist: Artist;
+  pieces: PieceListItem[];
+}
+
+export interface PieceList {
+  pieces: PieceListItem[];
+  total: number;
+}
+
+export interface Store {
+  listPublicPieces(limit: number, offset: number): Promise<PieceList>;
+  getPublicPieceBySlug(slug: string): Promise<PiecePage | null>;
+  getArtistWithPublicPieces(slug: string): Promise<ArtistPage | null>;
+}
+
+type PieceRow = {
+  slug: string; title: string; description: string; artist_slug: string; artist_name: string;
+  updated_at: Date; version_number: number; html_code: string; css_code: string; generated_code: string;
+};
+
+const PUBLIC_PIECE = `
+  SELECT p.slug, p.title, p.description, p.updated_at,
+         a.slug AS artist_slug, a.name AS artist_name,
+         v.version_number, v.html_code, v.css_code, v.generated_code
+  FROM pieces p
+  JOIN artists a ON a.id = p.artist_id
+  JOIN piece_versions v ON v.id = p.current_version_id
+  WHERE p.status = 'active'`;
+
+function toListItem(row: PieceRow): PieceListItem {
+  return {
+    slug: row.slug,
+    title: row.title,
+    description: row.description,
+    artist: { slug: row.artist_slug, name: row.artist_name },
+    updatedAt: row.updated_at.toISOString(),
+  };
+}
+
+function toPiecePage(row: PieceRow): PiecePage {
+  return {
+    ...toListItem(row),
+    version: {
+      versionNumber: row.version_number,
+      htmlCode: row.html_code,
+      cssCode: row.css_code,
+      generatedCode: row.generated_code,
+    },
+  };
+}
+
+export class PostgresStore implements Store {
+  constructor(private readonly pool: Pool) {}
+
+  async listPublicPieces(limit: number, offset: number): Promise<PieceList> {
+    const [items, count] = await Promise.all([
+      this.pool.query<PieceRow>(`${PUBLIC_PIECE} ORDER BY p.updated_at DESC, p.slug ASC LIMIT $1 OFFSET $2`, [limit, offset]),
+      this.pool.query<{ total: string }>(`SELECT COUNT(*) AS total FROM pieces p WHERE p.status = 'active' AND p.current_version_id IS NOT NULL`),
+    ]);
+    return { pieces: items.rows.map(toListItem), total: Number(count.rows[0]?.total ?? 0) };
+  }
+
+  async getPublicPieceBySlug(slug: string): Promise<PiecePage | null> {
+    const result = await this.pool.query<PieceRow>(`${PUBLIC_PIECE} AND p.current_version_id IS NOT NULL AND p.slug = $1 LIMIT 1`, [slug]);
+    return result.rows[0] ? toPiecePage(result.rows[0]) : null;
+  }
+
+  async getArtistWithPublicPieces(slug: string): Promise<ArtistPage | null> {
+    const artistResult = await this.pool.query<Artist>(
+      'SELECT slug, name, bio FROM artists WHERE slug = $1 LIMIT 1', [slug],
+    );
+    const artist = artistResult.rows[0];
+    if (!artist) return null;
+
+    const pieces = await this.pool.query<PieceRow>(
+      `${PUBLIC_PIECE} AND p.current_version_id IS NOT NULL AND a.slug = $1 ORDER BY p.updated_at DESC, p.slug ASC`, [slug],
+    );
+    return { artist, pieces: pieces.rows.map(toListItem) };
+  }
+}
+
+export function createPostgresStore(databaseUrl = process.env.DATABASE_URL): PostgresStore {
+  if (!databaseUrl) throw new Error('DATABASE_URL is required to create the Postgres store');
+  return new PostgresStore(new Pool({ connectionString: databaseUrl }));
+}
