@@ -1,7 +1,8 @@
 import { createApp } from './app';
+import { createPostgresStore } from './db/store.js';
 
 const port = Number(process.env.PORT) || 3000;
 
-createApp().listen(port, () => {
+createApp(createPostgresStore()).listen(port, () => {
   console.log(`AugmentrART listening on port ${port}`);
 });

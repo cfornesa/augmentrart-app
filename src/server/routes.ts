@@ -1,0 +1,62 @@
+import { Router } from 'express';
+import { buildPieceDocument } from '../core/pieceDocument.js';
+import type { Store } from './db/store.js';
+
+const DEFAULT_LIMIT = 24;
+const MAX_LIMIT = 100;
+
+function wholeNumber(value: unknown, fallback: number): number {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) return fallback;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) ? parsed : fallback;
+}
+
+export function createRoutes(store: Store): Router {
+  const router = Router();
+
+  router.get('/pieces', async (request, response) => {
+    try {
+      const requestedLimit = wholeNumber(request.query.limit, DEFAULT_LIMIT);
+      const limit = Math.min(requestedLimit || DEFAULT_LIMIT, MAX_LIMIT);
+      const offset = wholeNumber(request.query.offset, 0);
+      const result = await store.listPublicPieces(limit, offset);
+      response.json({ ...result, limit, offset });
+    } catch {
+      response.status(500).json({ error: 'server_error' });
+    }
+  });
+
+  router.get('/pieces/:slug/render', async (request, response) => {
+    try {
+      const piece = await store.getPublicPieceBySlug(request.params.slug);
+      if (!piece) return response.status(404).json({ error: 'not_found' });
+      response.setHeader('Content-Security-Policy', 'sandbox allow-scripts');
+      response.type('html').send(buildPieceDocument({ title: piece.title, version: piece.version }));
+    } catch {
+      response.status(500).json({ error: 'server_error' });
+    }
+  });
+
+  router.get('/pieces/:slug', async (request, response) => {
+    try {
+      const piece = await store.getPublicPieceBySlug(request.params.slug);
+      if (!piece) return response.status(404).json({ error: 'not_found' });
+      const { slug, title, description, artist, version } = piece;
+      response.json({ piece: { slug, title, description, artist, version } });
+    } catch {
+      response.status(500).json({ error: 'server_error' });
+    }
+  });
+
+  router.get('/artists/:slug', async (request, response) => {
+    try {
+      const artist = await store.getArtistWithPublicPieces(request.params.slug);
+      if (!artist) return response.status(404).json({ error: 'not_found' });
+      response.json(artist);
+    } catch {
+      response.status(500).json({ error: 'server_error' });
+    }
+  });
+
+  return router;
+}
