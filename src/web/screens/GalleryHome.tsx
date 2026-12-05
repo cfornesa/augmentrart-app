@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { fetchGallery, type GalleryPiece } from '../api';
 import GridView from '../components/GridView';
+import UniverseView from '../components/UniverseView';
 
 const PAGE_SIZE = 24;
 
 export default function GalleryHome() {
+  const [searchParams] = useSearchParams();
+  const gridView = searchParams.get('view') === 'grid';
   const [pieces, setPieces] = useState<GalleryPiece[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -52,8 +56,8 @@ export default function GalleryHome() {
           <p className="tagline">Your assets. Your world.</p>
         </div>
         <nav className="view-switch" aria-label="Gallery view">
-          <span className="view-switch__selected" aria-current="page">Grid</span>
-          <span className="view-switch__upcoming" aria-disabled="true">Universe</span>
+          <Link className={!gridView ? 'view-switch__selected' : ''} to="/" aria-current={!gridView ? 'page' : undefined}>Universe</Link>
+          <Link className={gridView ? 'view-switch__selected' : ''} to="/?view=grid" aria-current={gridView ? 'page' : undefined}>Grid</Link>
         </nav>
       </header>
 
@@ -66,7 +70,7 @@ export default function GalleryHome() {
           </div>
         )}
         {!loading && !error && pieces.length === 0 && <p className="state-message">No pieces yet.</p>}
-        {!loading && pieces.length > 0 && <GridView pieces={pieces} />}
+        {!loading && pieces.length > 0 && (gridView ? <GridView pieces={pieces} /> : <UniverseView pieces={pieces} />)}
         {!loading && !error && pieces.length > 0 && pieces.length < total && (
           <div className="more-row">
             <button className="button button--more" type="button" onClick={() => void loadMore()} disabled={loadingMore}>
