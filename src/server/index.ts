@@ -1,8 +1,26 @@
 import { createApp } from './app';
+import { clerkClient, getAuth } from '@clerk/express';
+import { createPostgresIdentityStore } from './db/identityStore.js';
 import { createPostgresStore } from './db/store.js';
 
 const port = Number(process.env.PORT) || 3000;
 
-createApp(createPostgresStore()).listen(port, () => {
+const identityReaders = {
+  readUserId: (request: unknown) => getAuth(request as import('express').Request).userId,
+  async readClerkProfile(userId: string) {
+    const user = await clerkClient.users.getUser(userId);
+    return {
+      fullName: [user.firstName, user.lastName].filter(Boolean).join(' ') || null,
+      username: user.username,
+    };
+  },
+};
+
+createApp(createPostgresStore(), {
+  store: createPostgresIdentityStore(),
+  readers: identityReaders,
+  publishableKey: process.env.VITE_CLERK_PUBLISHABLE_KEY,
+  configured: Boolean(process.env.VITE_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY),
+}).listen(port, () => {
   console.log(`AugmentrART listening on port ${port}`);
 });

@@ -49,10 +49,11 @@ test('fresh database records the schema once and a second run does nothing', { s
     await migrateDatabase(url);
     assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, [
       { version: '0001_slice1_schema.sql' },
+      { version: '0002_identity_clerk_link.sql' },
     ]);
     assert.deepEqual((await shape(pool)).tables, ['artists', 'piece_versions', 'pieces', 'schema_migrations']);
     await migrateDatabase(url);
-    assert.equal((await pool.query('SELECT count(*)::int AS count FROM schema_migrations')).rows[0].count, 1);
+    assert.equal((await pool.query('SELECT count(*)::int AS count FROM schema_migrations')).rows[0].count, 2);
   });
 });
 
@@ -63,16 +64,21 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
     await pool.query("INSERT INTO pieces (slug, artist_id, title, status) VALUES ('seed-piece', 1, 'Seed Piece', 'active')");
     await pool.query("INSERT INTO piece_versions (piece_id, version_number) VALUES (1, 1)");
     await pool.query('UPDATE pieces SET current_version_id = 1 WHERE id = 1');
+    await pool.query('CREATE TABLE schema_migrations (version TEXT PRIMARY KEY, applied_at TIMESTAMPTZ DEFAULT NOW())');
     const before = await shape(pool);
+    await pool.query("INSERT INTO schema_migrations (version) VALUES ('0001_slice1_schema.sql')");
     await migrateDatabase(url);
     const after = await shape(pool);
-    assert.deepEqual({
-      tables: after.tables.filter((table) => table !== 'schema_migrations'),
-      columns: after.columns.filter((column) => !column.startsWith('schema_migrations.')),
-      counts: Object.fromEntries(Object.entries(after.counts).filter(([table]) => table !== 'schema_migrations')),
-    }, before);
-    assert.equal(after.counts.schema_migrations, '1');
-    assert.deepEqual((await pool.query('SELECT version FROM schema_migrations')).rows, [{ version: '0001_slice1_schema.sql' }]);
+    assert.deepEqual(after.tables, before.tables);
+    assert.deepEqual(after.columns.filter((column) => column !== 'artists.clerk_user_id:text'), before.columns);
+    assert.equal(after.counts.artists, before.counts.artists);
+    assert.equal(after.counts.pieces, before.counts.pieces);
+    assert.equal(after.counts.piece_versions, before.counts.piece_versions);
+    assert.equal(after.counts.schema_migrations, '2');
+    assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, [
+      { version: '0001_slice1_schema.sql' }, { version: '0002_identity_clerk_link.sql' },
+    ]);
+    assert.deepEqual((await pool.query('SELECT clerk_user_id FROM artists')).rows, [{ clerk_user_id: null }]);
   });
 });
 
