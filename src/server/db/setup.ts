@@ -1,19 +1,17 @@
-import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { Pool } from 'pg';
+import { migrateDatabase } from './migrate.js';
 import { seedArtists, seedPieces } from './seedData.js';
 
 export async function setupDatabase(databaseUrl = process.env.DATABASE_URL): Promise<void> {
   if (!databaseUrl) throw new Error('DATABASE_URL is required to set up the database');
 
+  await migrateDatabase(databaseUrl);
   const pool = new Pool({ connectionString: databaseUrl });
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     await client.query("SELECT pg_advisory_xact_lock(hashtext('augmentrart schema and seed setup'))");
-    const schema = await readFile(new URL('./schema.sql', import.meta.url), 'utf8');
-    await client.query(schema);
-
     for (const artist of seedArtists) {
       await client.query(
         'INSERT INTO artists (slug, name, bio) VALUES ($1, $2, $3) ON CONFLICT (slug) DO NOTHING',

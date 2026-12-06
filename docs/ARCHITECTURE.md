@@ -231,9 +231,10 @@ src/core/pieceDocument.ts         builds the one page from piece code
 src/server/index.ts               starts the server
 src/server/app.ts                 assembles the app, serves the built interface
 src/server/routes.ts              the four read routes
-src/server/db/schema.sql          the three tables
+src/server/db/migrate.ts          applies ordered SQL migrations
+src/server/db/migrations/0001_slice1_schema.sql  the three tables (moved from schema.sql)
 src/server/db/store.ts            all database reads and writes
-src/server/db/setup.ts            applies schema and missing seeds
+src/server/db/setup.ts            runs migrations, then applies missing seeds
 src/server/db/seedData.ts         seed artists and pieces
 src/web/main.tsx
 src/web/App.tsx                   page addresses
@@ -435,5 +436,3 @@ tests/e2e/public.spec.ts
 tests/e2e/auth.setup.ts
 tests/e2e/auth.spec.ts
 ```
-
-`src/server/db/schema.sql` is moved by Issue 13, after its checks pass, not deleted outright. CONFIRMED by the "delete nothing until all checks pass" rule [rules].

@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { Pool } from 'pg';
+import { migrateDatabase } from '../src/server/db/migrate.js';
+
+const databaseUrl = process.env.DATABASE_URL;
+const schemaSql = new URL('../src/server/db/migrations/0001_slice1_schema.sql', import.meta.url);
+
+async function withSchema(run: (url: string, pool: Pool) => Promise<void>): Promise<void> {
+  assert.ok(databaseUrl);
+  const schema = `migration_test_${process.pid}_${Math.random().toString(36).slice(2)}`;
+  const admin = new Pool({ connectionString: databaseUrl });
+  await admin.query(`CREATE SCHEMA ${schema}`);
+  const scoped = new URL(databaseUrl);
+  scoped.searchParams.set('options', `-c search_path=${schema}`);
+  const pool = new Pool({ connectionString: scoped.toString() });
+  try {
+    await run(scoped.toString(), pool);
+  } finally {
+    await pool.end();
+    await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+    await admin.end();
+  }
+}
+
+async function shape(pool: Pool): Promise<{ tables: string[]; columns: string[]; counts: Record<string, string> }> {
+  const tablesResult = await pool.query<{ table_name: string }>(
+    "SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_type = 'BASE TABLE' ORDER BY table_name",
+  );
+  const columnsResult = await pool.query<{ table_name: string; column_name: string; data_type: string }>(
+    'SELECT table_name, column_name, data_type FROM information_schema.columns WHERE table_schema = current_schema() ORDER BY table_name, ordinal_position',
+  );
+  const counts: Record<string, string> = {};
+  for (const { table_name } of tablesResult.rows) {
+    counts[table_name] = (await pool.query(`SELECT count(*)::text AS count FROM ${table_name}`)).rows[0].count;
+  }
+  return {
+    tables: tablesResult.rows.map(({ table_name }) => table_name),
+    columns: columnsResult.rows.map(({ table_name, column_name, data_type }) => `${table_name}.${column_name}:${data_type}`),
+    counts,
+  };
+}
+
+test('fresh database records the schema once and a second run does nothing', { skip: !databaseUrl && 'DATABASE_URL is unset' }, async () => {
+  await withSchema(async (url, pool) => {
+    await migrateDatabase(url);
+    assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, [
+      { version: '0001_slice1_schema.sql' },
+    ]);
+    assert.deepEqual((await shape(pool)).tables, ['artists', 'piece_versions', 'pieces', 'schema_migrations']);
+    await migrateDatabase(url);
+    assert.equal((await pool.query('SELECT count(*)::int AS count FROM schema_migrations')).rows[0].count, 1);
+  });
+});
+
+test('an old schema with seed rows keeps its shape and counts when recorded', { skip: !databaseUrl && 'DATABASE_URL is unset' }, async () => {
+  await withSchema(async (url, pool) => {
+    await pool.query(await readFile(schemaSql, 'utf8'));
+    await pool.query("INSERT INTO artists (slug, name) VALUES ('seed-artist', 'Seed Artist')");
+    await pool.query("INSERT INTO pieces (slug, artist_id, title, status) VALUES ('seed-piece', 1, 'Seed Piece', 'active')");
+    await pool.query("INSERT INTO piece_versions (piece_id, version_number) VALUES (1, 1)");
+    await pool.query('UPDATE pieces SET current_version_id = 1 WHERE id = 1');
+    const before = await shape(pool);
+    await migrateDatabase(url);
+    const after = await shape(pool);
+    assert.deepEqual({
+      tables: after.tables.filter((table) => table !== 'schema_migrations'),
+      columns: after.columns.filter((column) => !column.startsWith('schema_migrations.')),
+      counts: Object.fromEntries(Object.entries(after.counts).filter(([table]) => table !== 'schema_migrations')),
+    }, before);
+    assert.equal(after.counts.schema_migrations, '1');
+    assert.deepEqual((await pool.query('SELECT version FROM schema_migrations')).rows, [{ version: '0001_slice1_schema.sql' }]);
+  });
+});
+
+test('a failing migration rolls back its SQL and is not recorded', { skip: !databaseUrl && 'DATABASE_URL is unset' }, async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'augmentrart-migrations-'));
+  try {
+    await writeFile(join(directory, '0001_broken.sql'), 'CREATE TABLE should_rollback (id INTEGER); SELECT 1 / 0;');
+    await withSchema(async (url, pool) => {
+      await assert.rejects(migrateDatabase(url, directory));
+      assert.equal((await pool.query("SELECT to_regclass('should_rollback') AS table_name")).rows[0].table_name, null);
+      assert.equal((await pool.query('SELECT count(*)::int AS count FROM schema_migrations')).rows[0].count, 0);
+    });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
