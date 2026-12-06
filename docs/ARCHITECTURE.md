@@ -186,14 +186,17 @@ interface SeedPiece {
 
 One Replit app, one Postgres database from Replit, one deployment. CONFIRMED as a requirement [brief].
 
-Every item in this list is graded **LIKELY**, from a web search only. Issue 11 in `docs/ISSUES.md` verifies them in the real Replit app before any claim is made from them.
+The Replit workspace `augmentrart-app` was checked on 2026-12-06. The `.replit` editor accepted the TOML configuration below, and the refreshed workspace used Node 22.23.5 with npm 10.9.9. CONFIRMED [Replit workspace].
 
-- `.replit` holds the run command and the deployment build and run commands.
-- Build: `npm ci && npm run build`. The interface is built to `dist/web`.
-- Run: `npm run db:setup && npm start`, so the schema and missing seeds are applied before the server starts.
-- The server listens on `PORT`, or 3000 if unset, on all interfaces; `.replit` maps that port to the public one.
-- Replit Postgres supplies `DATABASE_URL`.
-- The development database and the deployed database are separate, and deployment secrets are set apart from development secrets.
+- `.replit` selects `nodejs-22`, runs `npm run db:setup && npm start`, and sets the deployment target to Autoscale. Its deployment build and run commands are `npm ci && npm run build` and `npm run db:setup && npm start`. CONFIRMED [Replit workspace `.replit` editor].
+- The exact deployment build command completed in the Replit workspace Shell. It produced `dist/web`. CONFIRMED [Replit workspace Shell].
+- The run command completed and logged `AugmentrART listening on port 3000`. The workspace preview showed the gallery with six public pieces. CONFIRMED [Replit workspace Shell and Preview].
+- `src/server/index.ts` uses `PORT`, or 3000 when unset, and calls `listen` without a host name. `PORT` was unset in the refreshed workspace Shell, and the server listened on 3000. CONFIRMED [repo], [Replit workspace Shell].
+- No deployment port entries are configured. Replit forwards the first internal port that opens to `0.0.0.0:80`; the workspace preview opened on the server's port. CONFIRMED [Replit Publish settings and Preview].
+- Replit Postgres supplied `DATABASE_URL` in the workspace: `npm run db:setup` connected successfully. The Database panel showed `artists` (3 rows), `piece_versions` (7 rows), and `pieces` (7 rows: six public, one draft). CONFIRMED [Replit workspace Database and Shell].
+- `npm test` passed all 14 tests in the Replit workspace with no skips, including the Postgres idempotency test. Re-running database setup kept the six public pieces and one draft. CONFIRMED [Replit workspace Shell and Preview].
+- Replit's Publish settings say the production database will be created from development data when available. Deployment secrets are separate: Replit says they exist only while published, while Secrets-pane entries remain available for republishing. CONFIRMED [Replit Publish settings]. The app is still unpublished, so its production database and deployed `DATABASE_URL` have not yet been created or checked. CONFIRMED [Replit Publish settings].
+- Replit offered `augmentrart-app.replit.app` as the available public address. Publishing is owner-held; the owner must click **Publish** in the Replit Publish panel before the deployed address or visitor walk can be verified. CONFIRMED [Replit Publish panel].
 
 Secrets stay in `.env` locally or in Replit's secrets, never in code or a commit. CONFIRMED [rules]. `.env.example` lists names only.
 
