@@ -1,0 +1,62 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { fetchArtist, type ArtistDetail } from '../api';
+import GridView from '../components/GridView';
+
+export default function ArtistPage() {
+  const { slug = '' } = useParams();
+  const [result, setResult] = useState<ArtistDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    setLoading(true);
+    setError(false);
+    setResult(null);
+    void fetchArtist(slug)
+      .then((value) => { if (current) setResult(value); })
+      .catch(() => { if (current) setError(true); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [slug]);
+
+  function retry() {
+    setLoading(true);
+    setError(false);
+    void fetchArtist(slug)
+      .then(setResult)
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
+  }
+
+  if (loading) return <main className="page-shell"><p className="state-message" role="status">Loading</p></main>;
+  if (error) {
+    return (
+      <main className="page-shell">
+        <nav className="artist-page__topline"><Link to="/">← Back to the universe</Link></nav>
+        <div className="state-message state-message--error" role="alert">
+          <p>We could not load this. Try again.</p>
+          <button className="button" type="button" onClick={retry}>Try again</button>
+        </div>
+      </main>
+    );
+  }
+  if (!result) {
+    return <main className="page-shell not-found"><p>We could not find that.</p><Link to="/">Back to the universe</Link></main>;
+  }
+
+  return (
+    <main className="page-shell artist-page">
+      <nav className="artist-page__topline" aria-label="Artist navigation">
+        <Link to="/">← Back to the universe</Link>
+      </nav>
+      <header className="artist-profile">
+        <p className="eyebrow">Artist</p>
+        <h1>{result.artist.name}</h1>
+        {result.artist.bio && <p className="artist-profile__bio">{result.artist.bio}</p>}
+      </header>
+      {result.pieces.length ? <GridView pieces={result.pieces} /> : <p className="state-message">No pieces yet.</p>}
+    </main>
+  );
+}

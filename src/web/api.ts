@@ -21,6 +21,11 @@ export interface PieceDetail extends Omit<GalleryPiece, 'updatedAt'> {
   };
 }
 
+export interface ArtistDetail {
+  artist: { slug: string; name: string; bio: string };
+  pieces: GalleryPiece[];
+}
+
 export async function fetchGallery(limit = 24, offset = 0): Promise<GalleryPage> {
   const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
   const response = await fetch(`/api/pieces?${query}`);
@@ -34,4 +39,11 @@ export async function fetchPiece(slug: string): Promise<PieceDetail | null> {
   if (!response.ok) throw new Error('Piece request failed');
   const result = (await response.json()) as { piece: PieceDetail };
   return result.piece;
+}
+
+export async function fetchArtist(slug: string): Promise<ArtistDetail | null> {
+  const response = await fetch(`/api/artists/${encodeURIComponent(slug)}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error('Artist request failed');
+  return response.json() as Promise<ArtistDetail>;
 }
