@@ -21,7 +21,8 @@ export function createRoutes(store: Store): Router {
       const offset = wholeNumber(request.query.offset, 0);
       const result = await store.listPublicPieces(limit, offset);
       response.json({ ...result, limit, offset });
-    } catch {
+    } catch (error) {
+      console.error('GET /pieces failed', error);
       response.status(500).json({ error: 'server_error' });
     }
   });
@@ -32,7 +33,8 @@ export function createRoutes(store: Store): Router {
       if (!piece) return response.status(404).json({ error: 'not_found' });
       response.setHeader('Content-Security-Policy', 'sandbox allow-scripts');
       response.type('html').send(buildPieceDocument({ title: piece.title, version: piece.version }));
-    } catch {
+    } catch (error) {
+      console.error('GET /pieces/:slug/render failed', error);
       response.status(500).json({ error: 'server_error' });
     }
   });
@@ -43,7 +45,8 @@ export function createRoutes(store: Store): Router {
       if (!piece) return response.status(404).json({ error: 'not_found' });
       const { slug, title, description, artist, version } = piece;
       response.json({ piece: { slug, title, description, artist, version } });
-    } catch {
+    } catch (error) {
+      console.error('GET /pieces/:slug failed', error);
       response.status(500).json({ error: 'server_error' });
     }
   });
@@ -53,7 +56,8 @@ export function createRoutes(store: Store): Router {
       const artist = await store.getArtistWithPublicPieces(request.params.slug);
       if (!artist) return response.status(404).json({ error: 'not_found' });
       response.json(artist);
-    } catch {
+    } catch (error) {
+      console.error('GET /artists/:slug failed', error);
       response.status(500).json({ error: 'server_error' });
     }
   });

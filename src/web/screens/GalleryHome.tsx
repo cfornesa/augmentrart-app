@@ -66,7 +66,7 @@ export default function GalleryHome() {
         {!loading && error && (
           <div className="state-message state-message--error" role="alert">
             <p>We could not load this. Try again.</p>
-            <button className="button" type="button" onClick={() => void loadFirstPage()}>Try again</button>
+            <button className="button" type="button" onClick={() => void (pieces.length > 0 ? loadMore() : loadFirstPage())}>Try again</button>
           </div>
         )}
         {!loading && !error && pieces.length === 0 && <p className="state-message">No pieces yet.</p>}
@@ -77,9 +77,6 @@ export default function GalleryHome() {
               {loadingMore ? 'Loading' : 'More worlds'}
             </button>
           </div>
-        )}
-        {!loading && error && pieces.length > 0 && (
-          <button className="button" type="button" onClick={() => void loadMore()}>Try again</button>
         )}
       </section>
       <footer className="site-footer">A little room for the extraordinary.</footer>
