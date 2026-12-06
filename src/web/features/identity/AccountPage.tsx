@@ -1,0 +1,110 @@
+import { useAuth, useUser } from '@clerk/clerk-react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router';
+type ArtistProfile = { slug: string; name: string; bio: string };
+type ProfileField = 'name' | 'slug' | 'bio';
+type IdentityApiErrorLike = Error & { status: number; code: string; field?: ProfileField };
+type AccountPageProps = {
+  fetchProfile(token: string): Promise<ArtistProfile>;
+  saveProfile(token: string, profile: ArtistProfile): Promise<ArtistProfile>;
+};
+
+function isIdentityApiError(error: unknown): error is IdentityApiErrorLike {
+  return error instanceof Error && 'status' in error && 'code' in error;
+}
+
+const fieldMessage: Record<ProfileField, string> = {
+  name: 'Name is needed.',
+  slug: 'Address needs 3 to 40 letters, numbers or hyphens.',
+  bio: 'Bio is too long.',
+};
+
+export default function AccountPage({ fetchProfile, saveProfile }: AccountPageProps) {
+  const { isLoaded, isSignedIn } = useUser();
+  const { getToken } = useAuth();
+  const navigate = useNavigate();
+  const [profile, setProfile] = useState<ArtistProfile | null>(null);
+  const [originalSlug, setOriginalSlug] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<ProfileField, string>>>({});
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setFailed(false);
+    try {
+      const token = await getToken();
+      if (!token) { navigate('/sign-in'); return; }
+      const loadedProfile = await fetchProfile(token);
+      setProfile(loadedProfile);
+      setOriginalSlug(loadedProfile.slug);
+    } catch (error) {
+      if (isIdentityApiError(error) && error.status === 401) navigate('/sign-in');
+      else setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchProfile, getToken, navigate]);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (!isSignedIn) { navigate('/sign-in'); return; }
+    void load();
+  }, [isLoaded, isSignedIn, load, navigate]);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!profile) return;
+    setSaving(true);
+    setSaved(false);
+    setErrors({});
+    try {
+      const token = await getToken();
+      if (!token) { navigate('/sign-in'); return; }
+      const savedProfile = await saveProfile(token, profile);
+      setProfile(savedProfile);
+      setOriginalSlug(savedProfile.slug);
+      setSaved(true);
+    } catch (error) {
+      if (isIdentityApiError(error) && error.status === 401) navigate('/sign-in');
+      else if (isIdentityApiError(error) && error.code === 'slug_taken') setErrors({ slug: 'That address is taken.' });
+      else if (isIdentityApiError(error) && error.code === 'invalid' && error.field) setErrors({ [error.field]: fieldMessage[error.field] });
+      else setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!isLoaded || loading) return <main className="account-page"><p className="state-message" role="status">Loading</p></main>;
+  if (failed || !profile) return (
+    <main className="account-page">
+      <div className="state-message state-message--error" role="alert"><p>We could not load this. Try again.</p><button className="button" type="button" onClick={() => void load()}>Try again</button></div>
+    </main>
+  );
+
+  return (
+    <main className="account-page">
+      <header className="account-heading"><div><p className="eyebrow">Your account</p><h1>Artist profile</h1></div><Link className="account-security-link" to="/account/security">Sign-in and security</Link></header>
+      <form className="account-form" onSubmit={submit} noValidate>
+        <label htmlFor="artist-name">Name</label>
+        <input id="artist-name" value={profile.name} maxLength={80} onChange={(event) => { setProfile({ ...profile, name: event.target.value }); setSaved(false); setErrors({ ...errors, name: undefined }); }} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'name-error' : undefined} />
+        {errors.name && <p className="field-error" id="name-error">{errors.name}</p>}
+
+        <label htmlFor="artist-address">Address</label>
+        <div className="address-input"><span>/artist/</span><input id="artist-address" value={profile.slug} maxLength={40} onChange={(event) => { setProfile({ ...profile, slug: event.target.value.toLowerCase() }); setSaved(false); setErrors({ ...errors, slug: undefined }); }} aria-invalid={Boolean(errors.slug)} aria-describedby={errors.slug ? 'address-error' : 'address-hint'} /></div>
+        {errors.slug && <p className="field-error" id="address-error">{errors.slug}</p>}
+        {profile.slug !== originalSlug && <p className="field-hint">Changing this address means the old link will stop working.</p>}
+        <p className="field-hint" id="address-hint"><Link to={`/artist/${encodeURIComponent(profile.slug)}`}>See your artist page</Link></p>
+
+        <label htmlFor="artist-bio">Bio</label>
+        <textarea id="artist-bio" rows={5} maxLength={500} value={profile.bio} onChange={(event) => { setProfile({ ...profile, bio: event.target.value }); setSaved(false); setErrors({ ...errors, bio: undefined }); }} aria-invalid={Boolean(errors.bio)} aria-describedby={errors.bio ? 'bio-error' : undefined} />
+        {errors.bio && <p className="field-error" id="bio-error">{errors.bio}</p>}
+        {failed && <p className="field-error" role="alert">We could not load this. Try again.</p>}
+        <div className="account-actions"><button className="button" type="submit" disabled={saving}>{saving ? 'Saving' : 'Save'}</button>{saved && <p role="status">Saved</p>}</div>
+        <Link className="account-security-mobile" to="/account/security">Sign-in and security</Link>
+      </form>
+    </main>
+  );
+}
