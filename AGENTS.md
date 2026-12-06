@@ -26,6 +26,7 @@ Working rules for every agent in this repo. Project background is in `CLAUDE.md`
 - No Appwrite. No Hostinger serving path.
 - TypeScript everywhere. React interface. One small Node server.
 - Three layers: interface (screens only), core (plain TypeScript, no web-only code), data and AI (server, one data access place, one AI call path).
+- From slice 2, new work is a feature module: `src/server/features/<name>/` and `src/web/features/<name>/`, its tables in numbered migrations, its SQL in `src/server/db/`, its rules in `src/core/`. Features never import each other. `tests/boundaries.test.ts` enforces layer and feature imports. Slice 1 files are not moved.
 - A piece is HTML, CSS and JavaScript plus metadata, not a large custom JSON scene document. It runs in a sandboxed frame.
 - All screens work at phone and desktop width. No browser-only tricks a web view cannot do.
 - The editor, when it comes, is the piece large, one plain prompt box and one plain target picker. No layers panel as the main flow, no dense tool bars, no numeric inspector as the main edit path.

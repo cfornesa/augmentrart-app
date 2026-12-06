@@ -103,3 +103,60 @@ A piece that loops forever may freeze the page in some browsers or web views. Th
 Sign-in, publishing your own art, AI creation, editing, likes, comments and search. CONFIRMED for sign-in, AI and upload; the others are simply not planned here.
 
 When editing arrives later it will be the piece large in the centre, one plain prompt box and one plain target picker. CONFIRMED. It is not designed here.
+
+---
+
+# AugmentrART design, slice 2 (identity and accounts)
+
+Grades as above. Sources: the owner's slice 2 planning brief of Dec 6, 2026 (CONFIRMED where stated) and `docs/ARCHITECTURE.md`, "Slice 2 amendments".
+
+Slice 2 serves four people. It is built for the last three to get a name, and for the first to notice nothing.
+
+| Profile | What slice 2 gives them |
+|---|---|
+| **Curious Visitor** | Nothing changes. The universe, grid, piece page and artist page work with no account. The only addition is one small "Sign in" link. |
+| **Tinkerer** | Can sign up in a minute, return, and see that the app knows them. There is nothing to build yet; the account is the first step toward trying things in slice 3. |
+| **Aspiring Creator** | Signs up and gets an artist page of their own, with their name and a short bio, at an address they can share. |
+| **Independent Interactive Artist** | Owns a stable address (`/artist/<slug>`), chooses its slug, name and bio, and manages sign-in details in one familiar place. |
+
+## Sign-in placement
+
+- One small text link in the top corner of every screen: **Sign in** when signed out; **Account** and the person's avatar menu when signed in. It sits over the corner of the header, so the universe, the planets, the Universe/Grid switch and every layout in slice 1 stay as they are. ASSUMPTION; the owner can overrule. If overruled, there is no link and `/sign-in` is reached by address only.
+- The link is plain text at least 44 pixels tall to tap, reachable by keyboard, and does not move when the page scrolls. ASSUMPTION.
+- If sign-in is not configured on the server (no keys), the link is not shown and nothing else changes. ASSUMPTION.
+- Addresses (ASSUMPTION): `/sign-in`, `/sign-up`, `/account`, `/account/security`.
+
+## Sign-in and sign-up screens
+
+- Clerk's own ready-made sign-in and sign-up components, placed in the app shell: the dark ground, the name "AugmentrART" and its line above, the component centred below, and "Back to the universe" under it. CONFIRMED [rulings] (Clerk prebuilt components); the layout is ASSUMPTION.
+- The components are themed to the dark ground and the one accent colour, using Clerk's appearance options only, with no custom form of our own. ASSUMPTION.
+- After signing in or signing up, the visitor lands on `/account`. A visitor sent to sign in from `/account` returns there. ASSUMPTION.
+- What sign-in methods exist (email, social providers) is chosen in the Clerk dashboard by the owner, not in the app. CONFIRMED [rulings] (Clerk holds users).
+
+| Phone | Desktop |
+|---|---|
+| Component fills the width with a small side margin; no sideways scrolling. | Component centred, about 400 pixels wide, under the name. |
+
+## Account panel
+
+Two screens, one link between them, both behind sign-in. A signed-out visitor who opens either is sent to `/sign-in`.
+
+**Artist profile (`/account`)** is ours. Plain labelled fields: **Name**, **Address** (the slug, shown as `…/artist/` followed by the field), **Bio**. A **Save** button, a line that says "Saved" afterwards, and a link "See your artist page". On the first visit the name is filled from the person's Clerk profile and the address is made from it; both can be changed. ASSUMPTION.
+
+**Sign-in and security (`/account/security`)** is Clerk's own profile component: email, password, connected accounts and sign out. It is used as it comes rather than rebuilt, because it is mature, accessible and keeps our code small. ASSUMPTION (the plan's judgement).
+
+States, in the plain words used elsewhere:
+
+- Loading: "Loading". Failed: "We could not load this. Try again." with a button.
+- Field problems appear under the field: "Name is needed.", "Address needs 3 to 40 letters, numbers or hyphens.", "That address is taken.", "Bio is too long." ASSUMPTION.
+- Changing the address changes the artist page link; a note under the field says so, because the old link will stop working. ASSUMPTION.
+
+| Phone | Desktop |
+|---|---|
+| One column. Fields full width, Save below the fields. "Sign-in and security" is a link under Save. | One column no wider than about 600 pixels, centred, with "Sign-in and security" as a link beside the page title. |
+
+Rules that apply as everywhere: 44-pixel touch targets, keyboard reachable, no hover-only controls, no JSON or machine syntax asked of anyone. CONFIRMED [rules].
+
+## What the account panel does not do in slice 2
+
+No publishing, no workspace, no pieces list, no editing or creating pieces, no uploads, no AI, no avatar upload, no followers, notifications, comments or reactions. Those arrive in slices 3 to 6. CONFIRMED [rulings]. The account panel shows the artist's name, address and bio only. Whether Clerk's profile component lets a person delete their account is a Clerk dashboard setting; slice 2 builds nothing for it. ASSUMPTION.
