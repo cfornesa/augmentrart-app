@@ -13,9 +13,25 @@ export interface GalleryPage {
   offset: number;
 }
 
+export interface PieceDetail extends Omit<GalleryPiece, 'updatedAt'> {
+  version: {
+    htmlCode: string;
+    cssCode: string;
+    generatedCode: string;
+  };
+}
+
 export async function fetchGallery(limit = 24, offset = 0): Promise<GalleryPage> {
   const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
   const response = await fetch(`/api/pieces?${query}`);
   if (!response.ok) throw new Error('Gallery request failed');
   return response.json() as Promise<GalleryPage>;
+}
+
+export async function fetchPiece(slug: string): Promise<PieceDetail | null> {
+  const response = await fetch(`/api/pieces/${encodeURIComponent(slug)}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error('Piece request failed');
+  const result = (await response.json()) as { piece: PieceDetail };
+  return result.piece;
 }
