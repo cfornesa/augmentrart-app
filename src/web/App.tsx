@@ -2,6 +2,12 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router';
 import GalleryHome from './screens/GalleryHome';
 import PiecePage from './screens/PiecePage';
 import ArtistPage from './screens/ArtistPage';
+import AuthControls from './features/identity/AuthControls';
+import SignInPage from './features/identity/SignInPage';
+import SignUpPage from './features/identity/SignUpPage';
+import AccountPage from './features/identity/AccountPage';
+import SecurityPage from './features/identity/SecurityPage';
+import { fetchMyProfile, saveMyProfile } from './features/identity/identityApi';
 
 function NotFound() {
   return (
@@ -13,9 +19,17 @@ function NotFound() {
 }
 
 export default function App() {
+  const clerkConfigured = Boolean((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_CLERK_PUBLISHABLE_KEY);
   return (
     <BrowserRouter>
+      {clerkConfigured && <AuthControls />}
       <Routes>
+        {clerkConfigured && <>
+          <Route path="/sign-in/*" element={<SignInPage />} />
+          <Route path="/sign-up/*" element={<SignUpPage />} />
+          <Route path="/account" element={<AccountPage fetchProfile={fetchMyProfile} saveProfile={saveMyProfile} />} />
+          <Route path="/account/security/*" element={<SecurityPage />} />
+        </>}
         <Route path="/" element={<GalleryHome />} />
         <Route path="/piece/:slug" element={<PiecePage />} />
         <Route path="/artist/:slug" element={<ArtistPage />} />
