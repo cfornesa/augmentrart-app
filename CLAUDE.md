@@ -19,6 +19,7 @@ Four functions only:
   - Interface: screens only, no business rules.
   - Core: plain TypeScript, no web-only code. It holds what a piece is, how versions work, and how publish works.
   - Data and AI: the server, the database in one data access place, and one AI call path.
+- From slice 2, new work is a feature module under `src/server/features/<name>/` and `src/web/features/<name>/`, with tables in numbered migrations. Features never import each other; `tests/boundaries.test.ts` enforces layer and feature imports. Slice 1 files are not moved.
 - All screens work at phone width and desktop width.
 - No browser-only tricks that a web view cannot do. Desktop and mobile apps come later, on this same shape.
 
