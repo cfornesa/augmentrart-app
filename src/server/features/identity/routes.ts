@@ -1,0 +1,80 @@
+import { Router } from 'express';
+import {
+  invalidArtistProfileField, makeArtistSlug, normalizeArtistName,
+  type ArtistProfile,
+} from '../../../core/artistProfile.js';
+import type { IdentityStore } from '../../db/identityStore.js';
+
+export type IdentityReaders = {
+  readUserId(request: unknown): Promise<string | null> | string | null;
+  readClerkProfile(userId: string): Promise<{ fullName?: string | null; username?: string | null }>;
+};
+
+const responseProfile = (profile: ArtistProfile) => ({ slug: profile.slug, name: profile.name, bio: profile.bio });
+
+export function createIdentityRoutes(store: IdentityStore, readers: IdentityReaders, configured: boolean): Router {
+  const router = Router();
+
+  async function getOrCreate(userId: string): Promise<ArtistProfile | 'slug_taken'> {
+    const existing = await store.findByClerkUserId(userId);
+    if (existing) return existing;
+    const clerkProfile = await readers.readClerkProfile(userId);
+    const name = normalizeArtistName(clerkProfile.fullName || clerkProfile.username || 'New artist');
+    const baseSlug = makeArtistSlug(name);
+    for (let suffix = 0; suffix < 1000; suffix++) {
+      const ending = suffix ? `-${suffix + 1}` : '';
+      const slug = `${baseSlug.slice(0, 40 - ending.length).replace(/-$/g, '')}${ending}`;
+      const created = await store.createForClerkUserId(userId, { slug, name, bio: '' });
+      if (created !== 'slug_taken') return created ?? await store.findByClerkUserId(userId) ?? 'slug_taken';
+    }
+    return 'slug_taken';
+  }
+
+  async function requireUser(request: unknown, response: import('express').Response): Promise<string | null> {
+    if (!configured) {
+      response.status(503).json({ error: 'auth_not_configured' });
+      return null;
+    }
+    const userId = await readers.readUserId(request);
+    if (!userId) {
+      response.status(401).json({ error: 'unauthorized' });
+      return null;
+    }
+    return userId;
+  }
+
+  router.get('/me', async (request, response) => {
+    try {
+      const userId = await requireUser(request, response);
+      if (!userId) return;
+      const profile = await getOrCreate(userId);
+      if (profile === 'slug_taken') return response.status(409).json({ error: 'slug_taken' });
+      response.json({ artist: responseProfile(profile) });
+    } catch (error) {
+      console.error('GET /me failed', error);
+      response.status(500).json({ error: 'server_error' });
+    }
+  });
+
+  router.patch('/me', async (request, response) => {
+    try {
+      const userId = await requireUser(request, response);
+      if (!userId) return;
+      const invalidField = invalidArtistProfileField(request.body);
+      if (invalidField) return response.status(400).json({ error: 'invalid', field: invalidField });
+      const current = await getOrCreate(userId);
+      if (current === 'slug_taken') return response.status(409).json({ error: 'slug_taken' });
+      const profile = request.body as ArtistProfile;
+      const updated = await store.updateByClerkUserId(userId, {
+        ...profile, name: normalizeArtistName(profile.name),
+      });
+      if (updated === 'slug_taken') return response.status(409).json({ error: 'slug_taken' });
+      if (!updated) return response.status(404).json({ error: 'not_found' });
+      response.json({ artist: responseProfile(updated) });
+    } catch (error) {
+      console.error('PATCH /me failed', error);
+      response.status(500).json({ error: 'server_error' });
+    }
+  });
+  return router;
+}
