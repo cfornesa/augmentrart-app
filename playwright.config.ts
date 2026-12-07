@@ -3,21 +3,45 @@ import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3000';
 const useLocalServer = !process.env.E2E_BASE_URL;
+const hasAuthConfig = Boolean(
+  process.env.VITE_CLERK_PUBLISHABLE_KEY &&
+  process.env.CLERK_SECRET_KEY &&
+  process.env.E2E_CLERK_USER_EMAIL,
+);
+const authSetupEnabled = useLocalServer && hasAuthConfig;
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // The signed-in specs edit the same test user's artist profile in both viewport projects.
+  workers: 1,
   use: {
     baseURL,
     ...devices['Desktop Chrome'],
   },
   projects: [
+    ...(authSetupEnabled
+      ? [
+          {
+            name: 'auth-setup-phone',
+            testMatch: /auth\.setup\.ts/,
+            use: { ...devices['iPhone 13'], browserName: 'chromium', viewport: { width: 375, height: 812 } },
+          },
+          {
+            name: 'auth-setup-desktop',
+            testMatch: /auth\.setup\.ts/,
+            use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+          },
+        ]
+      : []),
     {
       name: 'phone',
       use: { ...devices['iPhone 13'], browserName: 'chromium', viewport: { width: 375, height: 812 } },
+      ...(authSetupEnabled ? { dependencies: ['auth-setup-phone'] } : {}),
     },
     {
       name: 'desktop',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+      ...(authSetupEnabled ? { dependencies: ['auth-setup-desktop'] } : {}),
     },
   ],
   ...(useLocalServer
