@@ -29,6 +29,7 @@ export default function AccountPage({ fetchProfile, saveProfile }: AccountPagePr
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<ProfileField, string>>>({});
 
   const load = useCallback(async () => {
@@ -59,6 +60,7 @@ export default function AccountPage({ fetchProfile, saveProfile }: AccountPagePr
     if (!profile) return;
     setSaving(true);
     setSaved(false);
+    setSaveFailed(false);
     setErrors({});
     try {
       const token = await getToken();
@@ -71,7 +73,7 @@ export default function AccountPage({ fetchProfile, saveProfile }: AccountPagePr
       if (isIdentityApiError(error) && error.status === 401) navigate('/sign-in');
       else if (isIdentityApiError(error) && error.code === 'slug_taken') setErrors({ slug: 'That address is taken.' });
       else if (isIdentityApiError(error) && error.code === 'invalid' && error.field) setErrors({ [error.field]: fieldMessage[error.field] });
-      else setFailed(true);
+      else setSaveFailed(true);
     } finally {
       setSaving(false);
     }
@@ -89,19 +91,19 @@ export default function AccountPage({ fetchProfile, saveProfile }: AccountPagePr
       <header className="account-heading"><div><p className="eyebrow">Your account</p><h1>Artist profile</h1></div><Link className="account-security-link" to="/account/security">Sign-in and security</Link></header>
       <form className="account-form" onSubmit={submit} noValidate>
         <label htmlFor="artist-name">Name</label>
-        <input id="artist-name" value={profile.name} maxLength={80} onChange={(event) => { setProfile({ ...profile, name: event.target.value }); setSaved(false); setErrors({ ...errors, name: undefined }); }} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'name-error' : undefined} />
+        <input id="artist-name" value={profile.name} maxLength={80} onChange={(event) => { setProfile({ ...profile, name: event.target.value }); setSaved(false); setSaveFailed(false); setErrors({ ...errors, name: undefined }); }} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'name-error' : undefined} />
         {errors.name && <p className="field-error" id="name-error">{errors.name}</p>}
 
         <label htmlFor="artist-address">Address</label>
-        <div className="address-input"><span>/artist/</span><input id="artist-address" value={profile.slug} maxLength={40} onChange={(event) => { setProfile({ ...profile, slug: event.target.value.toLowerCase() }); setSaved(false); setErrors({ ...errors, slug: undefined }); }} aria-invalid={Boolean(errors.slug)} aria-describedby={errors.slug ? 'address-error' : 'address-hint'} /></div>
+        <div className="address-input"><span>/artist/</span><input id="artist-address" value={profile.slug} maxLength={40} onChange={(event) => { setProfile({ ...profile, slug: event.target.value.toLowerCase() }); setSaved(false); setSaveFailed(false); setErrors({ ...errors, slug: undefined }); }} aria-invalid={Boolean(errors.slug)} aria-describedby={errors.slug ? 'address-error' : 'address-hint'} /></div>
         {errors.slug && <p className="field-error" id="address-error">{errors.slug}</p>}
         {profile.slug !== originalSlug && <p className="field-hint">Changing this address means the old link will stop working.</p>}
         <p className="field-hint" id="address-hint"><Link to={`/artist/${encodeURIComponent(profile.slug)}`}>See your artist page</Link></p>
 
         <label htmlFor="artist-bio">Bio</label>
-        <textarea id="artist-bio" rows={5} maxLength={500} value={profile.bio} onChange={(event) => { setProfile({ ...profile, bio: event.target.value }); setSaved(false); setErrors({ ...errors, bio: undefined }); }} aria-invalid={Boolean(errors.bio)} aria-describedby={errors.bio ? 'bio-error' : undefined} />
+        <textarea id="artist-bio" rows={5} maxLength={500} value={profile.bio} onChange={(event) => { setProfile({ ...profile, bio: event.target.value }); setSaved(false); setSaveFailed(false); setErrors({ ...errors, bio: undefined }); }} aria-invalid={Boolean(errors.bio)} aria-describedby={errors.bio ? 'bio-error' : undefined} />
         {errors.bio && <p className="field-error" id="bio-error">{errors.bio}</p>}
-        {failed && <p className="field-error" role="alert">We could not load this. Try again.</p>}
+        {saveFailed && <p className="field-error" role="alert">We could not save this. Try again.</p>}
         <div className="account-actions"><button className="button" type="submit" disabled={saving}>{saving ? 'Saving' : 'Save'}</button>{saved && <p role="status">Saved</p>}</div>
         <Link className="account-security-mobile" to="/account/security">Sign-in and security</Link>
       </form>
