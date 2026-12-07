@@ -197,8 +197,10 @@ The Replit workspace `augmentrart-app` was checked on 2026-12-06. The `.replit` 
 - No deployment port entries are configured. Replit forwards the first internal port that opens to `0.0.0.0:80`; the workspace preview opened on the server's port. CONFIRMED [Replit Publish settings and Preview].
 - Replit Postgres supplied `DATABASE_URL` in the workspace: `npm run db:setup` connected successfully. The Database panel showed `artists` (3 rows), `piece_versions` (7 rows), and `pieces` (7 rows: six public, one draft). CONFIRMED [Replit workspace Database and Shell].
 - `npm test` passed all 14 tests in the Replit workspace with no skips, including the Postgres idempotency test. Re-running database setup kept the six public pieces and one draft. CONFIRMED [Replit workspace Shell and Preview].
-- Replit's Publish settings say the production database will be created from development data when available. Deployment secrets are separate: Replit says they exist only while published, while Secrets-pane entries remain available for republishing. CONFIRMED [Replit Publish settings]. The app is still unpublished, so its production database and deployed `DATABASE_URL` have not yet been created or checked. CONFIRMED [Replit Publish settings].
-- Replit offered `augmentrart-app.replit.app` as the available public address. Publishing is owner-held; the owner must click **Publish** in the Replit Publish panel before the deployed address or visitor walk can be verified. CONFIRMED [Replit Publish panel].
+- The deployed app is live at `https://augmentrart-app.replit.app`. The deployed gallery, piece page, and sign-in link rendered during the signed-out visitor walk. CONFIRMED [deployed address, 2026-12-06].
+- The Replit app has the secrets `VITE_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`; values are held only in Replit Secrets and are not recorded here. CONFIRMED [Replit Secrets, 2026-12-06].
+- Issue 20, question 3b: yes. The deployment build saw the publishable key. CONFIRMED [Replit publish logs, 2026-12-06].
+- Issue 20, question 3a: development-instance keys are in use on the deployed address; Clerk's development-keys warning appeared there. CONFIRMED [deployed address, 2026-12-06]. The owner's signed-in walk remains pending before question 3a is fully proven.
 
 Secrets stay in `.env` locally or in Replit's secrets, never in code or a commit. CONFIRMED [rules]. `.env.example` lists names only.
 
