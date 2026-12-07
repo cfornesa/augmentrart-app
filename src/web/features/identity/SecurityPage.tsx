@@ -1,6 +1,6 @@
-import { useUser } from '@clerk/clerk-react';
+import { useUser } from '@clerk/react';
 import { useEffect } from 'react';
-import { UserProfile } from '@clerk/clerk-react';
+import { UserProfile } from '@clerk/react';
 import { Link, useNavigate } from 'react-router';
 
 export default function SecurityPage() {
