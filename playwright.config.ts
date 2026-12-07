@@ -1,5 +1,16 @@
 // Install the Chromium browser once with: npx playwright install chromium
 import { defineConfig, devices } from '@playwright/test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+if (!process.env.TEST_WORKER_INDEX) {
+  process.on('exit', () => {
+    for (const viewport of ['phone', 'desktop']) {
+      fs.rmSync(path.join(os.tmpdir(), `augmentrart-app-e2e-auth-state-${viewport}.json`), { force: true });
+    }
+  });
+}
 
 const baseURL = process.env.E2E_BASE_URL || 'http://localhost:3000';
 const useLocalServer = !process.env.E2E_BASE_URL;
