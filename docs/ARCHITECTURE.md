@@ -1,4 +1,4 @@
-# AugmentrART architecture, slices 1 and 2 (gallery, identity and accounts)
+# AugmentrART architecture, slices 1 to 3 (gallery, identity and accounts, workspace and publishing)
 
 ## How to read the grades
 
@@ -11,7 +11,7 @@
 
 ## Scope
 
-Slice 2 (identity and accounts) is planned in "Slice 2 amendments" at the end. Slice 1 text above that section is unchanged except where it points there.
+Slice 2 (identity and accounts) is planned in "Slice 2 amendments", and slice 3 (workspace, publishing, admin panel, library starter templates, directory and photo consent, profile styling) in "Slice 3 amendments", both at the end. Slice 1 text above those sections is unchanged except where it points there.
 
 Slice 1 covers the gallery and its universe view: gallery home (universe and grid), piece page, artist page, and seed pieces. No sign-in, no AI, no upload. CONFIRMED [brief].
 
@@ -334,8 +334,8 @@ Auth is Clerk, from the owner's own Clerk account (external Clerk), as a separat
 
 | Package | Where | Grade |
 |---|---|---|
-| `@clerk/clerk-react` | web app | CONFIRMED [rulings] |
-| `@clerk/express` | server | CONFIRMED [rulings] |
+| `@clerk/react` 6.20.1 (Clerk Core 3; the slice 2 plan named `@clerk/clerk-react`, corrected Dec 11, 2026) | web app | CONFIRMED [repo `package.json` at a94951a, owner ruling Dec 6-7, 2026] |
+| `@clerk/express` 2.1.105 | server | CONFIRMED [repo `package.json` at a94951a, owner ruling Dec 6-7, 2026] |
 | `@clerk/testing` | dev only, for Playwright sign-in | ASSUMPTION |
 
 ### Session check on the server
@@ -438,3 +438,255 @@ tests/e2e/public.spec.ts
 tests/e2e/auth.setup.ts
 tests/e2e/auth.spec.ts
 ```
+
+---
+
+# Slice 3 amendments (workspace, publishing, admin panel, library templates)
+
+Planned Dec 11, 2026. This is a plan, not a go to build; each issue in `docs/ISSUES.md` starts on its own prompt. Slice 3 is not the full application: uploads are slice 4, AI creation is slice 5, blogging, feed and reactions are slice 6.
+
+Sources added for these sections:
+
+- [study]: the approved feasibility study `augmentrart-slices2-6-feasibility-study-2026-12-06.md` with its Dec 6 addendum (held by Muse; not re-read here, used as stated in the slice 3 brief).
+- [rulings3]: the owner rulings of Dec 6-11, 2026 in the slice 3 planning brief, and the owner's rulings on this plan's assumptions of Dec 11, 2026.
+- [graph]: the owner's five graph rulings of Dec 11, 2026. The schema draft `augmentrart-graph-schema-2026-12-10.md` is held by Muse and was not re-read; where it differs from the built schema, the built schema wins. CONFIRMED [rulings3].
+- [slice2]: `main` at `a94951a`, read for this plan: slices 1 and 2 complete, live at `https://augmentrart-app.replit.app` on Clerk development-instance keys (see "Run and deploy on Replit").
+- [proof]: branch `proof/library-pieces` at `1fc4edb4`: Three.js, A-Frame, SVG, p5.js and c2.js all pass in the sandboxed piece frame, exact versions pinned (Dec 6, 2026). CONFIRMED [rulings3]. The branch was not read for this plan.
+
+## Slice 3 scope
+
+Adds: a signed-in workspace; a piece editor with manual code editing and versions; publish, unpublish and archive; a sole-admin panel; five library starter templates; an opt-in public artist directory; an opt-in public profile photo; a fixed-list profile accent. Adds no upload, no AI, no fork feature, no event log and no edges table. Public routes and the universe home change for a signed-out visitor only by the new "Artists" link in the corner (see `docs/DESIGN.md`). CONFIRMED [rulings3].
+
+Later slices, scope lines only: 4 uploads and the file-serving route; 5 simple AI creation; 6 blogging, feed, reactions, the event log and, when forks or reactions need fast reads, a derived edges table. The domain move to augmentrart.com comes after slice 6. CONFIRMED [rulings3].
+
+## Standing rule: proof for hosted sign-in
+
+A local sign-in through `@clerk/testing` proves the test path only, never Clerk's hosted form. A deployed walk on the live site is the proof for hosted auth. Every slice 3 issue that touches sign-in or identity (issues 26, 31, 33, 35 and 38) names its deployed-walk step; the walks are carried out in issue 40 and recorded per issue. CONFIRMED [rulings3] (lesson of slice 2).
+
+## The graph, versions and deletion
+
+The app is a graph in shape: Artist, Piece, Version, Library. Links are stored as plain data in the core tables. CONFIRMED [graph].
+
+| Link | Stored as | Grade |
+|---|---|---|
+| Piece to Artist | `pieces.artist_id` (slice 1) | CONFIRMED [slice2] |
+| Version to Piece | `piece_versions.piece_id` (slice 1) | CONFIRMED [slice2] |
+| Piece to current Version | `pieces.current_version_id` (slice 1) | CONFIRMED [slice2] |
+| Version to parent Version | `piece_versions.parent_version_id`, new in `0004` | CONFIRMED [graph] (the one new schema fact) |
+| Piece to Library | `pieces.library`, new in `0007`, text id of the starter template used, null for blank pieces, seeds and later uploads | ASSUMPTION (see below) |
+
+Stable ids stay as built (serial ids plus unique slugs). CONFIRMED [graph].
+
+**Versions are Git-like.** CONFIRMED [graph].
+
+- Version content is never edited in place. A save of the latest version, or of a prior one, writes a new `piece_versions` row whose `parent_version_id` is the version it was based on. Edits, restores and (later) forks therefore form one history graph, not a chain.
+- A restore ("Restore this version") writes a new row that copies the old row's three code fields; its parent is the version that was current when the restore was made.
+- Undo is not a new row: it moves `pieces.current_version_id` to the nearest not-deleted ancestor. The version moved away from stays in the history list and can be restored. ASSUMPTION; the owner ruled it stands (Dec 11, 2026). Reason: ruling 5 makes undo free through the pointer, ruling 9 makes a reversion a new version; one control each keeps both true.
+- `version_number` only rises and is never reused, deleted versions included. The save takes a row lock on the piece so two saves at once cannot take the same number. ASSUMPTION.
+- Deleting a version is allowed and is soft (`piece_versions.deleted_at`). The current version cannot be deleted (409). Children of a deleted version keep their own content and parent link; history reads skip a deleted parent and show its nearest live ancestor. ASSUMPTION.
+
+**Deletion model, slice 3 terms.** Soft delete first: the node leaves every public view at once. No hard delete of live data in slice 3, in the workspace, the account panel or the admin panel. CONFIRMED [graph].
+
+- `pieces.deleted_at` and `artists.deleted_at` (migration `0003`), null while live. A deleted row keeps its id and slug (slugs stay reserved), so links and later graph reads stay valid.
+- Public reads (list, piece, render, artist, directory) add `deleted_at IS NULL` for the piece and for its artist. Deleting an artist therefore hides every piece of theirs at once by the join; no piece row is changed; a restore brings them all back. LIKELY (the slice 1 reads all go through the one `PUBLIC_PIECE` query and the artist query in `store.ts`; issue 23 proves it).
+- Account deletion: `DELETE /api/me` sets the artist's `deleted_at`. The Clerk user is untouched (removing the sign-in itself is Clerk's own profile screen). A later `/api/me` answers `410 account_deleted`; lazy creation never makes a second artist for the same Clerk user, because the deleted row still holds the `clerk_user_id`. The admin can restore. ASSUMPTION; owner ruled it stands.
+- Full piece deletion: the workspace "Delete" and the admin action both set the piece's `deleted_at`. Only the admin can restore. ASSUMPTION.
+- **Forks (not built in slice 3).** The shape is reserved so deletion stays compatible: a fork would copy the source's current content into its own version 1 and keep a nullable link to the source piece; "source deleted" is then derived from the source's `deleted_at`, the fork keeps its own content, and the fork page shows an honest "The original was deleted." line. No column is added now. CONFIRMED [graph] for the behaviour; the owner ruled that no fork feature is built in slice 3.
+- **No edges table.** Graph reads (fork tree, more from this artist, similar pieces) are queries over `pieces`, `piece_versions` and `artists`: "more from this artist" is the existing artist page; a fork tree is a recursive query on the parent and source links; "similar pieces" is a query on `pieces.library`. An edges table is derived data, rebuildable at any time; it is added when forks need fast reads or reactions arrive (slice 6). CONFIRMED [graph].
+- **No event log in slice 3.** Slice 3 makes no choice that would block one: versions are append-only, deletes are flags with `deleted_at` times, and every write goes through one named store function, so a slice 6 log has one place to hook. CONFIRMED [graph] for the ruling; the hook-point claim is LIKELY.
+- **Storage.** Piece content stays inline in `piece_versions` (`html_code`, `css_code`, `generated_code`). The draft schema's `content_hash`, `storage_key` and separate versions table shape do not govern. CONFIRMED [graph].
+
+The `pieces.library` link is a choice made in this plan, not in the rulings. The harm it stops: a piece made from a library template could not later be linked to its Library node except by scanning its code. It costs one nullable column, set once at creation. ASSUMPTION; the owner can drop it by removing one line from issue 36.
+
+## Data model delta, slice 3
+
+| Table | Change | Migration | Issue |
+|---|---|---|---|
+| `pieces` | add `deleted_at timestamptz null` | `0003_soft_delete.sql` | 23 |
+| `artists` | add `deleted_at timestamptz null` | `0003_soft_delete.sql` | 23 |
+| `piece_versions` | add `parent_version_id integer null references piece_versions(id)`, `deleted_at timestamptz null` | `0004_version_graph.sql` | 27 |
+| `artists` | add `directory_listed boolean not null default false` | `0005_directory_consent.sql` | 33 |
+| `artists` | add `photo_url text null`, `photo_public boolean not null default false` | `0006_artist_photo.sql` | 35 |
+| `pieces` | add `library text null` | `0007_piece_library.sql` | 36 |
+| `artists` | add `accent text null` | `0008_artist_accent.sql` | 38 |
+
+All additions are nullable or defaulted, so no migration rewrites a row and the six public seed pieces are unchanged. Existing seed versions have a null parent and are roots. Migrations follow the slice 2 rules: forward-only, never edited once applied, one numbered file per change. CONFIRMED [slice2]. If an issue merges in a different order than listed, the file number follows merge order and the document is updated by that issue's own change; numbers in this document are labels.
+
+## Visibility: the states a piece can be in
+
+A piece has a status (`draft`, `active`, `archived`) and may be soft-deleted. Core holds one rule (`src/core/piece.ts`, changed in issue 23): public means status `active`, a current version, the piece not deleted, and its artist not deleted. CONFIRMED [rulings3] (publish is a status change); the deleted terms follow [graph].
+
+| State | Who can see it | Where |
+|---|---|---|
+| `draft` | its artist only | workspace "Drafts"; editor; publish page |
+| `active` ("Published") | everyone, signed in or not | universe, grid, artist page, piece page, render address |
+| `archived` | its artist only | workspace "Archived"; editor and publish page |
+| deleted piece, or any piece of a deleted artist | the admin panel only | `/admin`; not the workspace, not any public view |
+
+Status moves, in `src/core/publishRules.ts` (issue 29): draft to active (publish), active to draft (unpublish), draft or active to archived, archived to draft. Anything else answers 409 `not_allowed`. A publish needs a current version. Drafts and archived pieces answer 404 on every public route, as in slice 1. ASSUMPTION for the move list.
+
+Publishing sets `updated_at`, so a newly published piece appears first in the universe, as slice 1 orders it. CONFIRMED [slice2] for the ordering. The published code is always the piece's current version, so saving a new version of a published piece changes the live piece at once, and Undo is the quick way back. ASSUMPTION; the owner ruled it stands. (The alternative, a separate published pointer, is not built.)
+
+## Wiring that every signed-in feature shares
+
+CONFIRMED [slice2] unless marked: `createApp(store, identity?)` mounts `clerkMiddleware` on `/api/me` only, and `index.ts` builds the readers (`getAuth` for the user id, Clerk for the profile).
+
+- Each slice 3 feature mounts one router in `src/server/app.ts` and its prefix is added to the one pattern that guards `clerkMiddleware`, so the middleware runs on `/api/me`, `/api/workspace`, `/api/editor`, `/api/publishing` and `/api/admin` and on no public route. The server still starts with no keys; every signed-in route then answers 503 `{ "error": "auth_not_configured" }`. ASSUMPTION.
+- `src/server/requireArtist.ts` (issue 24) is the shared guard for workspace, editor and publishing: no session 401 `{ "error": "unauthorized" }`; no keys 503; no artist yet 404 `{ "error": "no_artist" }`; deleted artist 410 `{ "error": "account_deleted" }`; otherwise the artist id. It uses `src/server/db/ownerLookup.ts`, one query by Clerk user id. Both sit outside the feature folders, so the boundary test's feature rules are untouched. ASSUMPTION.
+- A piece that does not exist, belongs to someone else, or is deleted answers 404 `{ "error": "not_found" }` on every signed-in piece route, so no route reveals what exists. ASSUMPTION.
+- The global JSON body limit in `app.ts` rises from Express's 100 kB default to 1 MB (issue 27), because a save sends three code fields. Each field is capped at 100,000 characters; over the cap answers 400 `{ "error": "invalid", "field": ... }`, and an over-limit body answers 413 `{ "error": "too_large" }`. The harm the cap stops: unbounded rows and an unrenderable piece. ASSUMPTION for both numbers.
+- Web features call `getToken()` from `@clerk/react` and send `Authorization: Bearer`, as `identityApi.ts` does; each web feature has its own small api file, because features never import each other. CONFIRMED [slice2] for the pattern.
+
+## Workspace
+
+A signed-in artist's home for their own pieces. Feature `workspace` (issues 24, 25). CONFIRMED [rulings3] for the scope; the shape is ASSUMPTION.
+
+- Screen `/workspace`: own pieces that are not deleted, in three plain groups (Drafts, Published, Archived), each row showing title, state in plain words and last change, with "Open" (the editor), "Publish…" or "Unpublish…" (links to the publishing page) and "Delete". "New piece" opens a small picker: Blank or one of the five templates (issue 36 adds the templates; before that "New piece" makes a blank piece). Delete asks once ("Delete this piece? You can ask the admin to bring it back.") and soft-deletes.
+- A new piece is a `draft` with version 1 (empty code, or the template's code), made in one transaction with the pointer set. Its slug is made from the title (default "Untitled piece"), with a number added until free; the slug never changes afterwards, so shared links stay valid. ASSUMPTION.
+- Signed-out visitors: nothing changes. `/workspace` while signed out goes to `/sign-in`. A signed-in person with no artist yet sees "Set up your artist page first" with a link to `/account` (sign-in already lands there), so the workspace never needs the identity feature's code. ASSUMPTION.
+- Not in slice 3: AI creation (slice 5), uploads (slice 4), duplicate or fork, search, folders.
+
+## Editor and visual/code parity
+
+Feature `editor` (issues 27, 28). Address `/workspace/piece/:slug`. CONFIRMED [rulings3] for the Augment Humankind pattern and for parity being necessary; the rest is ASSUMPTION unless marked.
+
+**What it is.** The piece large in the centre in a sandboxed frame; above or beside it the title; a code view with HTML, CSS and JS tabs; plain controls: Save, Undo, a list "Earlier versions" with Restore and Remove, and a "Publish…" link. One plain prompt box and one plain target picker stand where the pattern puts them. The picker lists exactly the eight targets (background, visual-object, audio, overlay, settings, html, css, js). Choosing html, css or js moves to that code tab, which is the manual edit path in slice 3. The other five targets and the prompt box are shown disabled with one plain line, "AI editing arrives in a later release." The AI edit itself is slice 5. The owner ruled the disabled controls stand.
+
+**Parity rule (binding).** The editor holds one state `{ htmlCode, cssCode, generatedCode }`. It is the only source. The code fields read and write it; the preview is always `buildPieceDocument` of that state, set as `srcDoc` on a frame with `sandbox="allow-scripts"` only (the same function the public piece page and render route use, CONFIRMED [slice2]); Save writes exactly that state as the next version. There is no second model, no scene document, and nothing a visual control could change that is not also text in one of the three fields. In slice 3 there is no direct-manipulation visual editing, so "visual to code" is satisfied by construction and "code to visual" by the live preview. A slice 5 AI edit and any later visual control must write through the same state as code text, and a slice 5 issue must prove it. Proof now: a unit test that the preview document equals `buildPieceDocument` of the saved version, and a Playwright spec that types code, sees the preview change, saves, reloads and sees the same page.
+
+**Save, undo, restore.**
+
+- Save sends the version it was based on (`baseVersionId`). If that is not the piece's current version the answer is 409 `{ "error": "stale" }` and the screen offers "Load the latest". The harm it stops: a second window silently moving the pointer. A save with no change from the current version is refused in the screen without a request.
+- The preview refreshes a moment after typing stops, not on every key. A piece that raises a script error shows "This piece could not run." over the frame with "Undo" (the way back to the last good version, which the slice 1 ruling put in the editor slice) and "Try again"; the code fields stay editable.
+- Title is edited in the editor and saved with `PATCH`; it does not make a version. Description is set only when publishing (see below). Neither is part of the version.
+- Editing never touches a version row. Restore and Remove follow "The graph, versions and deletion" above.
+
+**What it does not do yet.** No AI edit, no upload, no libraries picker beyond the templates, no diff view, no side-by-side compare, no collaboration, no autosave. The editor never runs piece code outside the sandboxed frame.
+
+## Publishing
+
+Feature `publishing` (issues 29, 30). Its own page, `/workspace/piece/:slug/publish`, reached by link from the editor and the workspace rows, because features never import each other. CONFIRMED [rulings3] for the description rule; the page shape is ASSUMPTION.
+
+- Publish is a status change; undo is free through the pointer and through unpublish. CONFIRMED [rulings3].
+- **Description at publish.** The page asks, in the artist's own words, for a description. It is never required and never silent: a textarea prefilled with the piece's current description, a "Publish with this description" button and a visible "Publish without a description" button. The description is also editable there for a piece already published ("Save description"). Description limit 0 to 1,000 characters, ASSUMPTION; empty is allowed.
+- **What a published piece shows.** In the universe as a planet, in the grid as a card, on the artist page as a card, and on its piece page, exactly as seeds do today (CONFIRMED [slice2]), with the title and the description it was published with. An empty description shows nothing extra.
+- The page shows the current state, the allowed moves as plain buttons ("Publish", "Unpublish", "Put away" for archive, "Move to drafts"), and a link to the public address once published.
+
+## Admin panel
+
+Feature `admin` (issues 31, 32). The owner is the sole admin in slice 3. CONFIRMED [rulings3] for scope; the identification is ASSUMPTION and the owner ruled it stands.
+
+- **Who can reach it.** One Clerk user id, held in the name `ADMIN_CLERK_USER_ID` (`.env` locally, a Replit secret when deployed; value in no document or commit). The server compares the session's user id to it. Name unset: every admin route answers 503 `{ "error": "admin_not_configured" }`. Another signed-in user: 403 `{ "error": "forbidden" }`. No session: 401. The screen at `/admin` shows "We could not find that." to anyone who is not the admin, and has no link anywhere; the owner opens it by address.
+- **What it lists.** All artists (name, address, deleted or not, directory yes or no, number of pieces) and all pieces (title, address, artist, status, deleted or not), newest change first, each list capped at 500 rows (ASSUMPTION; paging comes when a number needs it).
+- **What it can change.** Soft-delete and restore a piece; soft-delete and restore an artist. Nothing else. A deleted piece or artist leaves every public view and the owner's workspace at once, and an artist cannot undo an admin delete by republishing, because publish is refused on a deleted piece (404).
+- **What it must never do to live data.** Hard-delete any row; edit a piece's code, a version or a bio; return a Clerk user id or email in any answer; run or preview piece code; change a piece's status; change anyone's consent. It never shows the Clerk user id of any artist.
+- No event log in slice 3: the two writes are single named store functions in `src/server/db/adminStore.ts`, the one place a slice 6 log would attach. Each admin write answers the changed row, so the screen shows the new state without a second read.
+
+## Library starter templates
+
+Feature `workspace` (issue 36 extends it; the template data is plain core code). CONFIRMED [rulings3] for the five libraries and their proof; how each loads is not decided here.
+
+- Where templates live: `src/core/templates/`, one file per library (`threejs.ts`, `aframe.ts`, `svg.ts`, `p5.ts`, `c2.ts`) and `index.ts` holding the list plus a plain Blank starter. Each entry is plain data: `id`, plain `label`, `library`, `version` (the exact pinned version string), and the three code fields. Core holds no web-only code; the web picker and the server both import the list. A test checks that every `version` is an exact version (digits and dots only, no range, no `latest`) and that every template builds a document with `buildPieceDocument`.
+- The exact versions and the way each library is brought into the piece frame are read, by the issue, from `proof/library-pieces` at `1fc4edb4` and copied unchanged. This plan does not state them. ASSUMPTION that the proven method is a pinned external script address per library, which means a piece made from a template needs the network to run. No integrity hash is added: the frame has no same-origin access, so a hostile script is limited to the frame; the owner can rule otherwise. If the proof branch shows a different method, the issue follows the branch and reports.
+- A new piece from a template: the workspace picker sends `{ templateId }`; the server looks the id up in the core list (unknown id answers 400), writes a draft with version 1 holding the template's code, and sets `pieces.library` to the template's library id (null for Blank). The artist then lands in the editor with the piece running. The template data is copied into the version; later changes to a template never touch an existing piece.
+- Acceptance checks name one test piece per library: for each of Three.js, A-Frame, SVG, p5.js and c2.js the Playwright spec creates a piece from its template, opens the editor, and asserts the library's own marker is present in the frame and no piece error appears (and again on the public piece page after publishing). These need the network for the library address; a run offline fails and says why instead of passing quietly.
+
+## Directory with consent, photo with consent, accent
+
+Features: `directory` (issue 34); consent and photo fields extend `identity` (issues 33, 35, 38); the owner's rulings of Dec 7 and Dec 11, 2026 govern. CONFIRMED [rulings3] unless marked.
+
+- **Directory consent.** `artists.directory_listed`, a yes or no for "show me in the public directory", default no, set by `0005`. Nobody is listed by default, and existing artists, seeds included, start unlisted. The account panel gets one toggle with the label "Show me in the artist directory" and the help line: "Off unless you turn it on. When on, your name and bio appear on the Artists page. Your artist page and published pieces are public to anyone with the link either way. You can turn this off at any time and you leave the page at once." The toggle saves with the rest of the profile through `PATCH /api/me`.
+- **The directory page.** `/artists` and `GET /api/directory` (public, no key needed) list only artists with `directory_listed = true` and `deleted_at IS NULL`, by name, each linking to the artist page. Up to 200 are returned (ASSUMPTION; a "More" button comes when a number needs it). The page is read live on every request, with no cache and no copy, so consent withdrawn means gone from the next load. An artist who deleted their account, or who the admin deleted, is never listed whatever their toggle says. The directory never lists an artist's Clerk id or email.
+- **Photo, with its own consent** (owner ruling on this plan, Dec 11, 2026). Clerk holds each user's profile photo and Clerk's own profile screen already lets a user set one. The app stores the photo address only: `artists.photo_url`, refreshed from the Clerk profile image address at sign-in (in practice at each `GET /api/me`, which is where sign-in lands, `/account`), and only when Clerk says the user has an image. `artists.photo_public boolean not null default false`. The account panel gets its own toggle, "Show my profile photo on my artist page", default off, separate from the directory toggle. The artist page and the directory show the photo only when `photo_public` is true; the public routes never return `photo_url` otherwise. Turning it off removes the photo from both pages at once. Reason recorded: a provider sign-in photo can be a real face the user did not choose for this app, so public display needs its own consent. No upload: full uploads of a person's own files stay in slice 4. LIKELY that Clerk's user object gives an image address and says whether an image exists; issue 35 checks this against the real Clerk before relying on it.
+- **Profile styling** (owner ruled it in, Dec 11, 2026). `artists.accent text null`, one value from a fixed list of six in `src/core/artistAccent.ts` (ids and plain names), picked in the account panel with radio buttons, applied on that artist's page as a CSS variable. Null means the app's default accent. Free-form CSS for profiles is out of slice 3. ASSUMPTION for the list size.
+- The additive fields appear on `GET /api/artists/:slug` as optional properties (`photoUrl` only when public, `accent` when set); the slice 1 shape is otherwise unchanged. ASSUMPTION.
+
+## Routes, slice 3
+
+All "signed in" routes use the shared guard above. Errors not listed follow the slice 1 and 2 answers (`500 server_error`).
+
+| Route | Auth | Returns |
+|---|---|---|
+| `GET /api/workspace/pieces` | signed in | `{ pieces: [{ slug, title, status, updatedAt }] }`, own, not deleted |
+| `POST /api/workspace/pieces` `{ title?, templateId? }` | signed in | 201 `{ piece: { slug } }` |
+| `DELETE /api/workspace/pieces/:slug` | signed in, owner | 204 (soft delete) |
+| `GET /api/editor/pieces/:slug` | signed in, owner | `{ piece: { slug, title, status }, version: { id, versionNumber, htmlCode, cssCode, generatedCode }, versions: [{ id, versionNumber, parentVersionId, createdAt }] }` |
+| `PATCH /api/editor/pieces/:slug` `{ title }` | signed in, owner | `{ piece }` |
+| `POST /api/editor/pieces/:slug/versions` `{ baseVersionId, htmlCode, cssCode, generatedCode }` | signed in, owner | 201 as the GET; 409 `stale` |
+| `POST /api/editor/pieces/:slug/undo` | signed in, owner | as the GET; 409 `nothing_to_undo` |
+| `POST /api/editor/pieces/:slug/restore` `{ versionId }` | signed in, owner | 201 as the GET |
+| `DELETE /api/editor/pieces/:slug/versions/:id` | signed in, owner | 204; 409 `current_version` |
+| `GET /api/publishing/pieces/:slug` | signed in, owner | `{ piece: { slug, title, description, status } }` |
+| `POST /api/publishing/pieces/:slug/status` `{ to, description? }` | signed in, owner | `{ piece }`; 409 `not_allowed`; `description` present means set it, absent means leave it |
+| `PATCH /api/publishing/pieces/:slug` `{ description }` | signed in, owner | `{ piece }` |
+| `GET /api/admin/me` | admin | `{ admin: true }` |
+| `GET /api/admin/artists`, `GET /api/admin/pieces` | admin | the lists above |
+| `PATCH /api/admin/artists/:slug`, `PATCH /api/admin/pieces/:slug` `{ deleted }` | admin | the changed row |
+| `GET /api/directory` | public | `{ artists: [{ slug, name, bio, photoUrl? }] }` |
+| `DELETE /api/me` | signed in | 204 (soft delete); later `/api/me` answers 410 |
+| `GET /api/me`, `PATCH /api/me` (changed) | signed in | gain `directoryListed`, `photoPublic`, `photoUrl` (the owner's own, to preview), `accent` |
+
+ASSUMPTION for every shape and limit. The public routes of slice 1 keep their answers except that deleted rows are excluded.
+
+## Keys, slice 3
+
+One new name: `ADMIN_CLERK_USER_ID`, a Clerk user id used only by the server. It joins `.env.example` with no value. It is held in `.env` locally and in Replit secrets when deployed, and no issue writes its value anywhere else. The Clerk user id is not a secret key, but it identifies a person, so it is treated as private. The two Clerk key names and `E2E_CLERK_USER_EMAIL` are unchanged. CONFIRMED [rulings3] for the key rule; the name is ASSUMPTION.
+
+## Playwright, slice 3
+
+Extends the slice 2 suite; same shape and same skip rules. CONFIRMED [slice2] for the base: `tests/e2e/*.spec.ts`, phone 375 and desktop 1280, Chromium only, `test:e2e` apart from `npm test`, signed-in flows run only when the keys and test user are set and never against a non-local `E2E_BASE_URL`, with a printed reason when skipped.
+
+- New specs (issue 37): `workspace`, `editor` (parity, save, undo, restore, stale save), `publishing` (description prompt with the skip choice visible, publish shows in universe and grid, unpublish hides, archive), `admin`, `directory` (default unlisted, toggle on lists, off removes; photo toggle default off, public only when on, off removes) and `templates` (one test piece per library). The sign-in corner assertions in `auth.spec.ts` are updated for the "Workspace" and "Artists" links (issues 25 and 34 change them where they check the exact link set). Profile styling carries its own spec, `accent.spec.ts`, in issue 38.
+- The admin spec reads `GET /api/admin/me` and runs only if it answers 200 for the test user; otherwise it runs the signed-out and non-admin checks (401, 403) and skips the rest with the reason printed. The test user is not made admin by any file.
+- Each signed-in spec soft-deletes the pieces it made, so the disposable database stays small. A piece frame that needs a library address needs the network; the spec says so on failure.
+- Against a deployed address only signed-out specs run; the deployed walk of issue 40 is the proof for hosted sign-in (standing rule above).
+
+## Feature folders and files, slice 3
+
+New work follows the feature module rule. No slice 1 or slice 2 file moves; slice 1 files that change are named in the issues (`store.ts`, `core/piece.ts`, `app.ts`, `index.ts`, `App.tsx`, `styles.css`, `ArtistPage.tsx`, `api.ts` as needed). `tests/boundaries.test.ts` covers the new folders without change.
+
+```
+src/core/pieceRules.ts                      title rule, piece slug maker
+src/core/versionRules.ts                    code field limits, undo target
+src/core/publishRules.ts                    status moves, description rule
+src/core/artistAccent.ts                    the six accents
+src/core/templates/index.ts                 the list plus Blank
+src/core/templates/threejs.ts               (also aframe.ts, svg.ts, p5.ts, c2.ts)
+src/server/requireArtist.ts                 shared signed-in guard
+src/server/db/ownerLookup.ts                artist by Clerk user id
+src/server/db/workspaceStore.ts
+src/server/db/editorStore.ts
+src/server/db/publishingStore.ts
+src/server/db/adminStore.ts
+src/server/db/directoryStore.ts
+src/server/db/migrations/0003_soft_delete.sql
+src/server/db/migrations/0004_version_graph.sql
+src/server/db/migrations/0005_directory_consent.sql
+src/server/db/migrations/0006_artist_photo.sql
+src/server/db/migrations/0007_piece_library.sql
+src/server/db/migrations/0008_artist_accent.sql
+src/server/features/workspace/routes.ts
+src/server/features/editor/routes.ts
+src/server/features/publishing/routes.ts
+src/server/features/admin/routes.ts
+src/server/features/directory/routes.ts
+src/web/features/workspace/WorkspacePage.tsx   and workspaceApi.ts
+src/web/features/editor/EditorPage.tsx         EditorPreview.tsx, previewDocument.ts, editorApi.ts
+src/web/features/publishing/PublishPage.tsx    and publishingApi.ts
+src/web/features/admin/AdminPage.tsx           and adminApi.ts
+src/web/features/directory/DirectoryPage.tsx   and directoryApi.ts
+tests/pieceRules.test.ts, versionRules.test.ts, publishRules.test.ts, artistAccent.test.ts, templates.test.ts, editorParity.test.ts
+tests/workspaceRoutes.test.ts, editorRoutes.test.ts, publishingRoutes.test.ts, adminRoutes.test.ts, directoryRoutes.test.ts
+tests/workspaceStore.test.ts, editorStore.test.ts, publishingStore.test.ts, adminStore.test.ts, directoryStore.test.ts
+tests/e2e/workspace.spec.ts, editor.spec.ts, publishing.spec.ts, admin.spec.ts, directory.spec.ts, templates.spec.ts, accent.spec.ts
+```
+
+The editor builds its own small preview component rather than reusing `PieceFrame`, because `PieceFrame` is bound to the public piece shape and its error words ("Back to the universe"); the editor's error offers Undo instead. The sandbox attribute and the origin check on the error message are the same. ASSUMPTION.
+
+## Named risks, slice 3
+
+- **A save changes a published piece at once.** Accepted (owner). Undo and unpublish are one click.
+- **Library addresses.** A template piece needs the network and a third party to be up. LIKELY. The sandbox without same-origin limits what a hostile script can reach; no integrity hashes are added.
+- **Piece network access.** Pieces can still make network requests from the frame; slice 3 now lets any signed-in artist write and publish such code. The slice 1 note said the showcase slice must look at this again; the slice 3 review (issue 39) reports on it and the owner rules before slice 4 or 5. No new gate is added now, because no harm to another person's data is possible from a frame without same-origin access. LIKELY.
+- **Looping pieces.** The slice 1 risk stands and now also applies in the editor: a piece that loops forever can freeze the editor tab until it is closed. Undo is the way out, and closing the tab always works. A worker or timeout gate is not added; it would need a named harm beyond the artist's own tab.
+- **Clerk development keys.** The live site runs on Clerk development-instance keys until augmentrart.com is attached (CONFIRMED [slice2], "Run and deploy on Replit"). Slice 3 adds no Clerk configuration.

@@ -160,3 +160,108 @@ Rules that apply as everywhere: 44-pixel touch targets, keyboard reachable, no h
 ## What the account panel does not do in slice 2
 
 No publishing, no workspace, no pieces list, no editing or creating pieces, no uploads, no AI, no avatar upload, no followers, notifications, comments or reactions. Those arrive in slices 3 to 6. CONFIRMED [rulings]. The account panel shows the artist's name, address and bio only. Whether Clerk's profile component lets a person delete their account is a Clerk dashboard setting; slice 2 builds nothing for it. ASSUMPTION.
+
+---
+
+# AugmentrART design, slice 3 (workspace, publishing, admin, directory)
+
+Grades as above. Sources: the owner's slice 3 planning brief and rulings of Dec 6-11, 2026 (CONFIRMED where stated) and `docs/ARCHITECTURE.md`, "Slice 3 amendments".
+
+Slice 3 gives the three signed-in people a place to make and publish, and gives the Curious Visitor more to look at without changing how they arrive.
+
+| Profile | What slice 3 gives them |
+|---|---|
+| **Curious Visitor** | Sees only published pieces, as before, and a new **Artists** page listing artists who chose to be listed. Nothing else changes; no account is needed. |
+| **Tinkerer** | Starts a piece from a library template (Three.js, A-Frame, SVG, p5.js or c2.js), sees it run at once, and changes the code to see what happens. |
+| **Aspiring Creator** | Opens the workspace, makes a first piece, saves it, and publishes it so it appears in the universe under their name. |
+| **Independent Interactive Artist** | Keeps versions of each piece and can go back, writes a description when publishing, chooses whether to be listed and whether their photo shows, picks an accent for their artist page, and can delete a piece or their account. |
+
+## The corner
+
+The slice 2 corner (one small text link) grows to a short row of plain links, in this order, at least 44 pixels tall, keyboard reachable, not moving on scroll. ASSUMPTION; the owner ruled the "Artists" link stands.
+
+- Signed out: **Artists**, then **Sign in** (when sign-in is configured). "Artists" shows even with no keys, because the directory needs none.
+- Signed in: **Artists**, **Workspace**, **Account**, then the avatar menu.
+- There is no link to the admin panel anywhere; the owner opens `/admin` by address.
+- The universe, planets, the Universe and Grid switch and every slice 1 layout are otherwise unchanged. On a phone the row wraps under the header rather than overlapping it. ASSUMPTION.
+
+## Rules for every slice 3 screen
+
+All slice 1 and slice 2 rules carry: phone under 700 pixels and desktop from 700; 44-pixel touch targets; keyboard reachable; nothing hover-only; motion gentle and off under reduced motion; no JSON or machine syntax asked of anyone; plain words (piece, artist, universe, grid). Loading says "Loading"; a failed load says "We could not load this. Try again." with a button; an unknown or not-yours address says "We could not find that." with a link home. No dense tool bars, no layers panel, no numeric inspector. CONFIRMED [rules].
+
+Plain state words used everywhere a state is shown: **Draft** (only you), **Published** (everyone), **Archived** (only you, put away). A deleted piece is not shown to its artist at all.
+
+## Workspace (`/workspace`)
+
+- Top: the page title "Your workspace" and a **New piece** button.
+- Three groups with plain headings: **Drafts**, **Published**, **Archived**. An empty group is left out; with no pieces at all: "You have no pieces yet. Start one with New piece."
+- Each piece is a row: title, the state word, "Changed" and a short date, then **Open** (the editor), **Publish…** or **Unpublish…** (the publishing page) and **Delete**. Delete asks once: "Delete this piece? You can ask the admin to bring it back." with "Delete" and "Keep it".
+- **New piece** opens a small chooser, one choice per row with a short plain line: Blank, Three.js, A-Frame, SVG, p5.js, c2.js. Choosing one makes a draft and opens it in the editor.
+- A signed-in person with no artist page yet sees "Set up your artist page first." with a link to the account panel. After an account deletion: "Your account was deleted. Contact the admin to bring it back."
+- Signed out: the visitor is sent to the sign-in screen, as for the account panel.
+
+| Phone | Desktop |
+|---|---|
+| One column. Each row stacks: title and state on the first line, actions on the next, each a full-width 44-pixel button or link. | One column up to about 800 pixels, centred. Row actions sit on the right of each row. |
+
+## Editor (`/workspace/piece/:slug`)
+
+The model is Augment Humankind: the piece large in the centre, one plain prompt box, one plain target picker, and a few plain controls. CONFIRMED [rules].
+
+- Top: "Back to your workspace", the title (editable in place) and the state word.
+- Centre: the piece running in its sealed frame, as large as the screen allows.
+- Below it: the **prompt box** and the **target picker** (Background, Visual object, Audio, Overlay, Settings, HTML, CSS, JS). In slice 3 the prompt box and the first five targets are disabled, with one plain line: "AI editing arrives in a later release." HTML, CSS and JS work: choosing one opens that code tab. ASSUMPTION; the owner ruled the disabled controls stand.
+- **Code view**: three tabs, **HTML**, **CSS**, **JS**, each a plain text area in a fixed-width face. It is the same text the piece is built from, so a change appears in the frame a moment after typing stops. Nothing in the editor changes the piece except these three fields.
+- Controls, in one row: **Save**, **Undo**, **Publish…**. Save is disabled until something changed; after saving: "Saved as version 4." Undo goes back to the version before the current one.
+- **Earlier versions**: a list, newest first: "Version 4 · today 14:02", each with **Restore** and **Remove**. Restore says "Restored as version 5." and Remove asks once. The current version has no Remove.
+- If the script breaks: the frame is covered by "This piece could not run." with **Undo** and **Try again**, and the code stays editable. If a save is stale: "This piece changed in another window." with **Load the latest**. If code is too large: "This piece is too large to save."
+- A page left with unsaved changes asks once before leaving. ASSUMPTION.
+
+| Phone | Desktop |
+|---|---|
+| One column: frame (about 55 percent of the screen height), then the prompt box and picker, then the code tabs with the text area at least 12 lines tall, then controls, then earlier versions. | Two columns from about 1000 pixels: frame on the left (up to about 60 percent of the width), code view and controls on the right; prompt box and picker under the frame; earlier versions under the code. Between 700 and 1000 pixels the phone order is kept. |
+
+## Publishing page (`/workspace/piece/:slug/publish`)
+
+- Title of the piece and its state word, with a link to the editor and, once published, a link to its public address.
+- **Description**, in the artist's own words: "Say something about this piece, in your own words. You can leave it empty." A text area prefilled with the current description.
+- Two equal buttons for a draft: **Publish with this description** and **Publish without a description**. For a piece already published: **Save description**, **Unpublish** ("Back to drafts") and **Put away** (archive). For an archived piece: **Move to drafts**.
+- After publishing: "Published. It now appears in the universe." with "See it in the universe". After unpublishing: "Back to drafts. Only you can see it."
+- A piece with no current version cannot be published; the page says so in plain words. In practice every piece has version 1.
+
+| Phone | Desktop |
+|---|---|
+| One column; buttons full width, stacked. | One column up to about 600 pixels, centred; the two publish buttons side by side. |
+
+## Admin panel (`/admin`)
+
+Reached by address only, by the owner. To anyone else the page shows "We could not find that." CONFIRMED [rulings3] for a fully functional panel kept to the smallest useful set.
+
+- Two plain lists under the headings **Artists** and **Pieces**, with a short filter box per list (matches name or address).
+- Artists: name, address, "Listed" or "Not listed", number of pieces, state (Live or Deleted) and one button: **Delete** or **Restore**.
+- Pieces: title, artist, state word (Draft, Published, Archived), Live or Deleted, and one button: **Delete** or **Restore**. A piece of a deleted artist shows "Hidden with its artist".
+- Delete and Restore each ask once, naming the thing. There is no button that hard-deletes, edits code or shows a piece's code.
+- The panel looks like the rest of the app, not a dashboard of charts and counters.
+
+| Phone | Desktop |
+|---|---|
+| Each row stacks into a small card, button last. | A plain table up to about 1100 pixels, centred. |
+
+## Directory (`/artists`) and consent placement
+
+- **Artists page**: the heading "Artists", one line "Artists who chose to be listed.", then cards: name, a two-line bio and a link to the artist page. A photo appears on a card only for an artist who turned their photo on. With no one listed: "No artists have chosen to be listed yet."
+- **Account panel** (`/account`), under the profile form and above "Sign-in and security", a small group called **Your page**:
+  - Toggle **Show me in the artist directory**, off by default, with the help line: "Off unless you turn it on. When on, your name and bio appear on the Artists page. Your artist page and published pieces are public to anyone with the link either way. You can turn this off at any time and you leave the page at once."
+  - Toggle **Show my profile photo on my artist page**, off by default, separate from the first, with the help line: "Your photo comes from your sign-in profile. It shows on your artist page and on the Artists page only when this is on. Change the photo itself in Sign-in and security." The panel shows the photo (to its owner only) so the choice is informed.
+  - **Accent colour** (issue 38): six plain named swatches as radio buttons, and "Default".
+  - **Delete my account**: a quiet link-style button at the bottom: "Delete my account" asks once: "This hides your artist page and every piece you published. The admin can bring it back." with "Delete" and "Keep my account".
+  - Both toggles and the accent save with the existing Save button; the page says "Saved".
+- **Artist page**: shows the photo above the name only when the artist turned it on. The accent colours the name and links on that page only. No photo means the name alone, with no placeholder. A deleted artist's page says "We could not find that."
+
+| Phone | Desktop |
+|---|---|
+| Directory cards one per row; Your page group full width, toggles with 44-pixel rows. | Directory cards two to four per row up to about 1200 pixels; Your page group in the same centred column of about 600 pixels as the profile form. |
+
+## What slice 3 does not do
+
+No AI creation or AI prompt that works (slice 5), no uploads, no file-serving route (slice 4), no fork or duplicate, no sharing controls, no comments, reactions, feed or blog (slice 6), no search, no free-form profile styling, no event log, no moving to augmentrart.com. CONFIRMED [rulings3].
