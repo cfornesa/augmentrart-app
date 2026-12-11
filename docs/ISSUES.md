@@ -11,10 +11,11 @@ Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
 - Work on the branch the issue names. A build issue ends with: commit, push the branch, verify the remote tip with `git ls-remote`, report all three. CONFIRMED (`CLAUDE.md`).
 - Merges happen in Codex after owner sign-off. Antigravity and OpenCode Go never merge. CONFIRMED (`CLAUDE.md`).
 - Each issue starts from a main branch that holds the issues it depends on.
-- Each issue has one pass test and one stop line. When the pass test passes, stop. When the stop line is reached, stop and report; do not widen the work.
+- Each issue has one pass test and one stop line, held in its build prompt (the stop line in part 1, the pass test in part 5). When the pass test passes, stop. When the stop line is reached, stop and report; do not widen the work.
 - Delete nothing until all checks for the issue have passed.
-- Every issue entry carries, after its header lines, a status line and four parts in this order: Deliverables (what the issue hands over), Functionalities (what a user or the system can do because of it, in plain words), Data structures and algorithms (the tables, fields and structures it touches and the rules or steps it runs), then the acceptance criteria and pass test. CONFIRMED (owner rule, Dec 11, 2026).
-- Each issue's work updates the relevant markdown as part of its close-out: the issue's own entry in `docs/ISSUES.md` gains its status and any framing correction the built result needs, and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` are amended in the same pass when the work changes what they state. A merge is not complete until the documents match the built result. CONFIRMED (owner rule, Dec 11, 2026).
+- `docs/ISSUES.md` has three levels. **Slice** is the outer grouping. **Issue** sits inside its slice and keeps its number, title, status line and depends-on line. **Prompt** sits inside its issue: one sub-entry for each prompt that served the issue, of the kinds planning, build, merge, review, deploy, continuation, proof and documentation. A prompt sub-entry's header gives its kind, tool, model, mode and branch where one exists. Every prompt sub-entry carries five parts in this order: (1) Deliverables (what that prompt handed over), (2) Functionalities (what a user or the system can do because of it, in plain words), (3) Data structures and algorithms (the tables, fields, structures and rules it touched), (4) Testing (the tests it owned or ran, the cases that matter, and the proof it produced), (5) Criteria and pass test (the acceptance lines and their result for closed work, or their planned form for open work). Merge prompts carry the same five parts in short form: the deliverable is the verified merge, and the testing is the Step 0 checks, the diff file list and the remote tip check. An issue's acceptance criteria sit in its build prompt's part 5. CONFIRMED (owner rule, Dec 11, 2026; this replaces the four-part issue framing of the same date).
+- The prompt inventory comes from the owner's starter archive and memory, because the repo does not record every prompt. Where the repo cannot show a prompt's own detail, that prompt's header carries `Grade: LIKELY`, and its facts are written from the archive entry. Where the archive and the repo disagree on a code fact, the repo governs. Prompts of open issues are in planned form and carry `ASSUMPTION` where they are not yet written or run.
+- Each issue's work updates the relevant markdown as part of its close-out: the issue's own entry in `docs/ISSUES.md` gains its status, and the prompt sub-entries that served it gain their result and any framing correction the built result needs, and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` are amended in the same pass when the work changes what they state. A merge is not complete until the documents match the built result. CONFIRMED (owner rule, Dec 11, 2026).
 
 ## Order
 
@@ -31,71 +32,221 @@ Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
 | 9 | Artist page | 8 | no |
 | 10 | Slice 1 review | 9 | no |
 | 11 | Replit run and deploy | 10 | yes |
+| 12 | Slice 1 review fixes | 10 | no |
 
-Issues that run without the owner come first. Issue 11 is last because only the owner can create the Replit app and database.
+Issues that run without the owner come first. Issue 11 is last because only the owner can create the Replit app and database. Issue 12 (the review fixes) is recorded here from the merge history; in time its merge came before Issue 11's.
+
+---
+
+## Planning set (slice 1)
+
+Prompts that made and merged the slice 1 plan. They are not issues; they carry the same five parts.
+
+### Prompt S1.1: planning prompt (slice 1)
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** not recorded in the repo
+- **Mode:** planning
+- **Branch:** `docs/slice-1-planning`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The slice 1 plan as documents: `AGENTS.md`, `CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and the slice 1 list in `docs/ISSUES.md`.
+
+**2. Functionalities**
+Agents and the owner can start each issue from a stated plan with a pass test and a stop line.
+
+**3. Data structures and algorithms**
+The data model (artists, pieces, piece versions), the read routes and the piece document rule, as plans.
+
+**4. Testing**
+Documents have no code tests. Proof is the owner's read and sign-off, and the grades (CONFIRMED, LIKELY, ASSUMPTION) set at each load-bearing claim.
+
+**5. Criteria and pass test**
+- Every issue states tool, model, mode, pass test and stop line.
+
+**Pass test:** the owner signs the plan off. **Result:** signed off; merged below.
+
+### Prompt S1.2: approval-amendments note
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** not recorded in the repo
+- **Mode:** planning
+- **Branch:** `docs/slice-1-planning`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The amendments the owner asked for when approving the plan, folded into the same documents.
+
+**2. Functionalities**
+The plan matches the owner's approval.
+
+**3. Data structures and algorithms**
+Whatever the amendments touched in the documents (none beyond the plan's own).
+
+**4. Testing**
+Documents have no code tests. Proof is the owner's read and sign-off, and the grades (CONFIRMED, LIKELY, ASSUMPTION) set at each load-bearing claim.
+
+**5. Criteria and pass test**
+- The amendments appear in the documents.
+
+**Pass test:** the owner reads them and signs off. **Result:** signed off.
+
+### Prompt S1.3: plan-cleanup note
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** not recorded in the repo
+- **Mode:** planning
+- **Branch:** `docs/slice-1-planning`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+A cleanup pass over the plan documents before the merge.
+
+**2. Functionalities**
+The plan reads cleanly for the build runners.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Documents have no code tests. Proof is the owner's read and sign-off, and the grades (CONFIRMED, LIKELY, ASSUMPTION) set at each load-bearing claim.
+
+**5. Criteria and pass test**
+- No contradictions left between the five documents.
+
+**Pass test:** the owner signs off. **Result:** signed off.
+
+### Prompt S1.4: merge of the planning documents
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** docs/slice-1-planning
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `docs/slice-1-planning` into `main` (merge commit `53960ec`), carrying the slice 1 planning documents.
+
+**2. Functionalities**
+Agents and the owner work from the merged plan. No user-facing behaviour.
+
+**3. Data structures and algorithms**
+None. Documents only.
+
+**4. Testing**
+Step 0 checks: origin and tips as named. Diff file list: `AGENTS.md`, `CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/ISSUES.md` (the files the merge commit shows). Remote tip checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+- The diff holds only the named documents.
+- The remote tip matches the local tip.
+
+**Pass test:** both lines hold. **Result:** merged.
 
 ---
 
 ## Issue 1: Optional static universe proof
 
-- **Tool:** Antigravity
-- **Model:** Gemini 4 Neon
-- **Mode:** Orchestrator
-- **Branch:** `proof/universe-static`
 - **Depends on:** nothing. Nothing depends on this issue; it may be skipped.
 - **Creates:** `prototypes/universe-proof.html`
 - **Status:** Closed (GitHub, Dec 5, 2026). Optional proof; no `prototypes/` folder exists at the pinned main, so no file from it is part of the app.
 
-**Deliverables**
+Prompts for this issue, in order: 1.1: proof build; 1.2: continuation: on the new main tip.
+
+### Prompt 1.1: proof build
+
+- **Kind:** proof
+- **Tool:** Antigravity
+- **Model:** Gemini 4 Neon
+- **Mode:** Orchestrator
+- **Branch:** `proof/universe-static`
+
+**1. Deliverables**
 - One self-contained HTML file, `prototypes/universe-proof.html`, as planned.
 - Built result: the pinned main holds no `prototypes/` folder. The proof was optional, nothing depends on it, and the app does not use it.
 
-**Functionalities**
-- A Curious Visitor, opening the file, sees six made-up planets with titles and can switch between Universe and Grid.
-- Each planet is a link reachable by keyboard.
-
-**Data structures and algorithms**
-- No data and no store: six hard-coded planets in ordinary page elements and CSS. No canvas, no WebGL, no libraries.
-
-**Steps**
+*Steps as planned*
 1. Build one self-contained HTML file with no external files or libraries.
 2. Show the universe home from `docs/DESIGN.md` with six made-up planets and titles, plus the Universe and Grid switch.
 3. Use ordinary page elements and CSS. No canvas or WebGL.
 
-**Acceptance criteria (Curious Visitor)**
+**Stop line:** stop after the one file. No app code, no framework, no merge.
+
+**2. Functionalities**
+- A Curious Visitor, opening the file, sees six made-up planets with titles and can switch between Universe and Grid.
+- Each planet is a link reachable by keyboard.
+
+**3. Data structures and algorithms**
+- No data and no store: six hard-coded planets in ordinary page elements and CSS. No canvas, no WebGL, no libraries.
+
+**4. Testing**
+Test files this prompt owned or changed: none (no new or changed test file is named).
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor)*
 - Opening the file, a Curious Visitor sees named planets and can switch to a grid and back.
 - At 375 and 1280 pixels wide there is no sideways scrolling and no overlapping labels.
 - Each planet is a link that can be reached by keyboard.
 
 **Pass test:** open the file from disk at 375 and 1280 pixels wide and confirm all three criteria, with one screenshot of each width.
 
-**Stop line:** stop after the one file. No app code, no framework, no merge.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 1.2: continuation: on the new main tip
+
+- **Kind:** continuation
+- **Tool:** Antigravity
+- **Model:** Gemini 4 Neon
+- **Mode:** Orchestrator (same runner conversation as the proof prompt)
+- **Branch:** `proof/universe-static`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The proof branch worked on again against the new `main` tip. The proof stays one file and stays outside the app.
+
+**2. Functionalities**
+No new behaviour of its own; it lets the parent prompt reach its pass test.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: the branch and `main` tips as named. Proof: the same pass test as the build prompt (open the file at 375 and 1280 pixels).
+
+**5. Criteria and pass test**
+- The parent prompt's acceptance criteria and pass test (above) are the criteria. This continuation adds none.
+
+**Pass test:** the parent's pass test passes after this continuation. **Result:** recorded through the issue's Closed status.
 
 ---
 
 ## Issue 2: Project scaffold
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/scaffold`
 - **Depends on:** nothing
 - **Creates:** `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `.env.example`, `src/web/main.tsx`, `src/web/App.tsx`, `src/server/index.ts`, `src/server/app.ts`
 - **Status:** Closed (GitHub, Dec 5, 2026). Built as planned; one later change in how the server starts is noted below.
 
-**Deliverables**
+Prompts for this issue, in order: 2.1: build; 2.2: merge of `feat/scaffold`.
+
+### Prompt 2.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/scaffold`
+
+**1. Deliverables**
 - The scaffold files listed under Creates. At the pinned main `package.json` carries the scripts `dev:server`, `dev:web`, `build`, `start`, `db:setup`, `test`, `test:e2e` and `check`.
 - Built result differs: the plan says the server starts without a database. That held for this issue only. At the pinned main `src/server/index.ts` creates the Postgres store at start and throws when `DATABASE_URL` is unset (`createPostgresStore` in `src/server/db/store.ts`).
 
-**Functionalities**
-- The app builds and runs; a Curious Visitor opening it sees the name and the line at phone and desktop width.
-- Any non-`/api` address returns the interface page, so a link opened directly works.
-
-**Data structures and algorithms**
-- `createApp` in `src/server/app.ts` builds the Express app; static files come from `dist/web`; every address not starting with `/api` answers `index.html`.
-- The port rule: `PORT`, else 3000. In development Vite proxies `/api` to the server.
-
-**Steps**
+*Steps as planned*
 1. One `package.json` with React, `react-router`, Express, `pg`, `tsx`, Vite and TypeScript, and the scripts `dev:server`, `dev:web`, `build`, `start`, `db:setup` (runs `src/server/db/setup.ts`, written in Issue 4), `test` (runs `tests/*.test.ts`) and `check`.
 2. Vite builds the interface to `dist/web` and proxies `/api` to the server in development.
 3. `src/server/app.ts` exports a function that creates the app, serves `dist/web`, and returns `index.html` for other non-`/api` addresses. `src/server/index.ts` starts it on `PORT` or 3000.
@@ -103,209 +254,469 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 5. `.env.example` lists `DATABASE_URL` and `PORT` with no real values.
 6. Leave `.gitignore`, `README.md` and `LICENSE` unchanged.
 
-**Acceptance criteria (Curious Visitor)**
+**Stop line:** stop once the pass test passes. No routes, database code or styling work.
+
+**2. Functionalities**
+- The app builds and runs; a Curious Visitor opening it sees the name and the line at phone and desktop width.
+- Any non-`/api` address returns the interface page, so a link opened directly works.
+
+**3. Data structures and algorithms**
+- `createApp` in `src/server/app.ts` builds the Express app; static files come from `dist/web`; every address not starting with `/api` answers `index.html`.
+- The port rule: `PORT`, else 3000. In development Vite proxies `/api` to the server.
+
+**4. Testing**
+Test files this prompt owned or changed: none (no new or changed test file is named).
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor)*
 - A Curious Visitor opening the running app sees the name and the line, at phone and desktop width.
 - The server starts without a database at this stage.
 
 **Pass test:** `npm run check && npm run build && npm start`, then `curl -i http://localhost:3000/` answers 200 with the app page.
 
-**Stop line:** stop once the pass test passes. No routes, database code or styling work.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 2.2: merge of `feat/scaffold`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/scaffold`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/scaffold` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `cf3fa4f` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 3: Core piece model and document builder
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/core-piece`
 - **Depends on:** 2
 - **Creates:** `src/core/piece.ts`, `src/core/pieceDocument.ts`, `tests/pieceDocument.test.ts`
 - **Status:** Closed (GitHub, Dec 5, 2026). Built as planned; the public rule was extended later by Issue 23.
 
-**Deliverables**
+Prompts for this issue, in order: 3.1: build; 3.2: merge of `feat/core-piece`.
+
+### Prompt 3.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/core-piece`
+
+**1. Deliverables**
 - `src/core/piece.ts`, `src/core/pieceDocument.ts` and `tests/pieceDocument.test.ts`.
 - Built result differs: `isPublicPiece` now also tests the soft-delete flags (Issue 23). `Artist` holds `slug`, `name`, `bio` and optional `deletedAt`; it carries no id.
 
-**Functionalities**
-- The system can say, by one rule, whether a piece is public, and can turn a piece's three code fields into one complete, safe page.
-- A piece whose code contains closing tags still builds a whole page.
-
-**Data structures and algorithms**
-- Types: `Artist`, `Piece`, `PieceVersion` (`versionNumber`, `htmlCode`, `cssCode`, `generatedCode`) and the statuses `draft`, `active`, `archived`.
-- Rule: public means status `active`, a current version, and (since Issue 23) neither the piece nor its artist deleted.
-- `buildPieceDocument` steps: escape the title; replace `</style` in the CSS and `</script` in the JS with a safe form (case-insensitive); write the CSS in a style element and the HTML into the body; write the error reporter script first and the piece script second. The reporter posts `{ type: 'augmentrart:piece-error' }` to the parent on an uncaught error or an unhandled rejection.
-
-**Steps**
+*Steps as planned*
 1. In `src/core/piece.ts`, define Artist, Piece, PieceVersion and the status values as in `docs/ARCHITECTURE.md`, and the rule: public means `active` with a current version.
 2. In `src/core/pieceDocument.ts`, write `buildPieceDocument` as described under "One source for code and preview", including the error reporter that posts `{ type: 'augmentrart:piece-error' }` to the parent.
 3. Core imports nothing from the server, the interface, or web-only or Node-only modules.
 4. Test: the three code fields appear in the page; the reporter comes before the piece script; a closing script or style tag inside piece code does not cut the page; drafts, archived pieces and pieces with no current version are not public.
 
-**Acceptance criteria (Curious Visitor)**
+**Stop line:** stop once the pass test passes. No AI target code, no editing or version-switching logic.
+
+**2. Functionalities**
+- The system can say, by one rule, whether a piece is public, and can turn a piece's three code fields into one complete, safe page.
+- A piece whose code contains closing tags still builds a whole page.
+
+**3. Data structures and algorithms**
+- Types: `Artist`, `Piece`, `PieceVersion` (`versionNumber`, `htmlCode`, `cssCode`, `generatedCode`) and the statuses `draft`, `active`, `archived`.
+- Rule: public means status `active`, a current version, and (since Issue 23) neither the piece nor its artist deleted.
+- `buildPieceDocument` steps: escape the title; replace `</style` in the CSS and `</script` in the JS with a safe form (case-insensitive); write the CSS in a style element and the HTML into the body; write the error reporter script first and the piece script second. The reporter posts `{ type: 'augmentrart:piece-error' }` to the parent on an uncaught error or an unhandled rejection.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/pieceDocument.test.ts`
+Cases that matter (as planned):
+- Test: the three code fields appear in the page; the reporter comes before the piece script; a closing script or style tag inside piece code does not cut the page; drafts, archived pieces and pieces with no current version are not public.
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor)*
 - A Curious Visitor can only ever be shown `active` pieces, by this one rule.
 - A piece whose code contains closing tags still builds a whole page.
 
 **Pass test:** `npm test && npm run check` both pass, including the cases in step 4.
 
-**Stop line:** stop once the pass test passes. No AI target code, no editing or version-switching logic.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 3.2: merge of `feat/core-piece`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/core-piece`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/core-piece` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `336df79` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 4: Schema, store and seeds
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/data-seeds`
 - **Depends on:** 3
 - **Creates:** `src/server/db/schema.sql`, `src/server/db/store.ts`, `src/server/db/setup.ts`, `src/server/db/seedData.ts`, `tests/store.test.ts`
 - **Status:** Closed (GitHub, Dec 5, 2026). Built as planned; the schema file has since moved.
 
-**Deliverables**
+Prompts for this issue, in order: 4.1: build; 4.2: continuation: after local Postgres was started; 4.3: merge of `feat/data-seeds`.
+
+### Prompt 4.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/data-seeds`
+
+**1. Deliverables**
 - Store, setup and seed code, and a store test.
 - Built result differs: `src/server/db/schema.sql` no longer exists. Its content lives in `src/server/db/migrations/0001_slice1_schema.sql` (Issue 13), and `setup.ts` now calls the migration runner first.
 
-**Functionalities**
-- After `npm run db:setup` the database holds three artists, six `active` pieces and one `draft` piece (`paper-comet`); running it again adds and changes nothing.
-- The store lists public pieces with a total, reads one public piece by slug, and reads an artist with their public pieces. The draft is never returned.
-
-**Data structures and algorithms**
-- Tables `artists`, `pieces`, `piece_versions` as in `docs/ARCHITECTURE.md`; a unique pair (`piece_id`, `version_number`); a partial index for the public list order; the `current_version_id` foreign key added after both tables exist, behind a guard.
-- Seed steps, in one transaction under an advisory lock: insert each artist `ON CONFLICT (slug) DO NOTHING`; insert each piece `ON CONFLICT (slug) DO NOTHING RETURNING id`; only when a piece row was inserted, add its version 1 and set the pointer. Nothing is ever updated or deleted.
-- Public list query: piece joined to artist and current version, status `active`, newest `updated_at` first then slug, with limit and offset, plus a count.
-
-**Steps**
+*Steps as planned*
 1. Write the three tables from `docs/ARCHITECTURE.md`; running the schema twice must be safe.
 2. Write the seed data: two or three artists, six `active` pieces, one `draft` piece. Pieces use only their own HTML, CSS and JavaScript, no network files, and fill any frame size.
 3. `setup.ts` applies the schema and inserts missing seeds, matched by slug, in one transaction under a database lock. It never updates or deletes.
 4. `store.ts` defines the store the routes will use (list public pieces with total, get public piece by slug, get artist with public pieces) and its Postgres form. All SQL that reads or writes app data lives under `src/server/db/`.
 5. Tests run against the database in `DATABASE_URL`, which must be a disposable development database. They run setup twice and check counts, order, paging, and that the draft is never returned. When `DATABASE_URL` is unset they are skipped, and the run says so.
 
-**Acceptance criteria (Curious Visitor)**
+**Stop line:** stop once the pass test passes. If no disposable Postgres is available, stop and report; do not count skipped tests as a pass.
+
+**2. Functionalities**
+- After `npm run db:setup` the database holds three artists, six `active` pieces and one `draft` piece (`paper-comet`); running it again adds and changes nothing.
+- The store lists public pieces with a total, reads one public piece by slug, and reads an artist with their public pieces. The draft is never returned.
+
+**3. Data structures and algorithms**
+- Tables `artists`, `pieces`, `piece_versions` as in `docs/ARCHITECTURE.md`; a unique pair (`piece_id`, `version_number`); a partial index for the public list order; the `current_version_id` foreign key added after both tables exist, behind a guard.
+- Seed steps, in one transaction under an advisory lock: insert each artist `ON CONFLICT (slug) DO NOTHING`; insert each piece `ON CONFLICT (slug) DO NOTHING RETURNING id`; only when a piece row was inserted, add its version 1 and set the pointer. Nothing is ever updated or deleted.
+- Public list query: piece joined to artist and current version, status `active`, newest `updated_at` first then slug, with limit and offset, plus a count.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/store.test.ts`
+Cases that matter (as planned):
+- Tests run against the database in `DATABASE_URL`, which must be a disposable development database. They run setup twice and check counts, order, paging, and that the draft is never returned. When `DATABASE_URL` is unset they are skipped, and the run says so.
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor)*
 - A Curious Visitor will find six pieces by named artists after one setup.
 - Running setup again adds nothing and changes nothing.
 - The draft piece never comes back from any read.
 
 **Pass test:** `npm run db:setup && npm test && npm run check` with `DATABASE_URL` set, with no skipped tests.
 
-**Stop line:** stop once the pass test passes. If no disposable Postgres is available, stop and report; do not count skipped tests as a pass.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 4.2: continuation: after local Postgres was started
+
+- **Kind:** continuation
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium (same runner conversation as the build prompt)
+- **Branch:** `feat/data-seeds`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The same build re-run once the owner had a local disposable Postgres running, so the store tests ran with no skips.
+
+**2. Functionalities**
+No new behaviour of its own; it lets the parent prompt reach its pass test.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+The Issue 4 pass test run with `DATABASE_URL` set: `npm run db:setup && npm test && npm run check`, no skipped tests (the stop line forbids counting skips as a pass).
+
+**5. Criteria and pass test**
+- The parent prompt's acceptance criteria and pass test (above) are the criteria. This continuation adds none.
+
+**Pass test:** the parent's pass test passes after this continuation. **Result:** recorded through the issue's Closed status.
+
+### Prompt 4.3: merge of `feat/data-seeds`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/data-seeds`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/data-seeds` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `91df402` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 5: Read routes
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/read-routes`
 - **Depends on:** 4
 - **Creates:** `src/server/routes.ts`, `tests/routes.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`
 - **Status:** Closed (GitHub, Dec 5, 2026). Built as planned; `createApp` has since gained a second argument.
 
-**Deliverables**
+Prompts for this issue, in order: 5.1: build; 5.2: merge of `feat/read-routes`.
+
+### Prompt 5.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/read-routes`
+
+**1. Deliverables**
 - `src/server/routes.ts` and `tests/routes.test.ts`; `app.ts` and `index.ts` changed to pass the store.
 - Built result differs: `createApp(store, identity?)` now takes an optional second argument for sign-in (Issue 16); the four read routes are unchanged.
 
-**Functionalities**
-- A Curious Visitor's browser can fetch the list, one piece, its rendered page and its artist.
-- Drafts, archived and unknown slugs answer 404.
-
-**Data structures and algorithms**
-- Routes: `GET /api/pieces`, `GET /api/pieces/:slug`, `GET /api/pieces/:slug/render`, `GET /api/artists/:slug`.
-- Rules: `limit` defaults to 24 and is capped at 100 (zero or a non-whole number falls back to 24); `offset` defaults to 0; not found answers 404 `{ error: 'not_found' }`; a fault answers 500 `{ error: 'server_error' }`.
-- The render route builds the page with `buildPieceDocument` and sends `Content-Security-Policy: sandbox allow-scripts`.
-
-**Steps**
+*Steps as planned*
 1. Add the four routes from `docs/ARCHITECTURE.md`, with the stated shapes, limits and error answers.
 2. The render route uses `buildPieceDocument` and sends `Content-Security-Policy: sandbox allow-scripts`.
 3. `createApp` takes a store; `index.ts` passes the Postgres store.
 4. Route tests use a small in-memory store defined in the test file, so they need no database.
 
-**Acceptance criteria (Curious Visitor)**
+**Stop line:** stop once the pass test passes. No write routes, no sign-in, no extra routes.
+
+**2. Functionalities**
+- A Curious Visitor's browser can fetch the list, one piece, its rendered page and its artist.
+- Drafts, archived and unknown slugs answer 404.
+
+**3. Data structures and algorithms**
+- Routes: `GET /api/pieces`, `GET /api/pieces/:slug`, `GET /api/pieces/:slug/render`, `GET /api/artists/:slug`.
+- Rules: `limit` defaults to 24 and is capped at 100 (zero or a non-whole number falls back to 24); `offset` defaults to 0; not found answers 404 `{ error: 'not_found' }`; a fault answers 500 `{ error: 'server_error' }`.
+- The render route builds the page with `buildPieceDocument` and sends `Content-Security-Policy: sandbox allow-scripts`.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/routes.test.ts`
+Cases that matter (as planned):
+- Route tests use a small in-memory store defined in the test file, so they need no database.
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor)*
 - A Curious Visitor can fetch the list, one piece, its rendered page and its artist.
 - Drafts, archived and unknown slugs answer 404.
 - The rendered page arrives with the sandbox header.
 
 **Pass test:** `npm test && npm run check`, with route tests covering all four routes, the 404 cases, the limit cap and the header. (The database tests from Issue 4 may show as skipped here if `DATABASE_URL` is unset.)
 
-**Stop line:** stop once the pass test passes. No write routes, no sign-in, no extra routes.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 5.2: merge of `feat/read-routes`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/read-routes`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/read-routes` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `277f44e` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 6: Web shell and grid view
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/web-grid`
 - **Depends on:** 5
 - **Creates:** `src/web/api.ts`, `src/web/styles.css`, `src/web/screens/GalleryHome.tsx`, `src/web/components/GridView.tsx`, `src/web/universeLayout.ts`
 - **Changes:** `src/web/main.tsx`, `src/web/App.tsx`
 - **Status:** Closed (GitHub, Dec 5, 2026). Built as planned; the header and footer carry two plain lines the plan did not name.
 
-**Deliverables**
+Prompts for this issue, in order: 6.1: build; 6.2: merge of `feat/web-grid`.
+
+### Prompt 6.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/web-grid`
+
+**1. Deliverables**
 - `api.ts`, `styles.css`, `GalleryHome.tsx`, `GridView.tsx`, `universeLayout.ts`, and page addresses in `App.tsx`.
 - Built result differs: the header also shows the line "A universe gallery" above the name, and the page ends with the footer line "A little room for the extraordinary." (`src/web/screens/GalleryHome.tsx`).
 
-**Functionalities**
-- A Curious Visitor sees all public pieces as cards with title and artist, loads more with "More worlds", and sees a plain error with "Try again" when the server is down.
-- One card per row on a phone, two to four on desktop.
-
-**Data structures and algorithms**
-- `GalleryHome` state: the pieces so far, the total, loading, loading-more and error. First page is 24; "More worlds" asks for the next 24 using the number already held as the offset.
-- `colourForSlug`: a 32-bit hash of the slug turned into a hue (`hsl(hue 68% 58%)`), so a piece keeps its colour on every visit.
-
-**Steps**
+*Steps as planned*
 1. Set up page addresses, with `/` showing the gallery home and unknown addresses showing "We could not find that."
 2. `api.ts` fetches the gallery list.
 3. `universeLayout.ts` gets one plain function that turns a slug into a steady colour.
 4. Build the grid view as in `docs/DESIGN.md`: cards, "More worlds", loading, error and empty states. Until Issue 7, the home screen shows the grid.
 5. Card and artist links point to `/piece/:slug` and `/artist/:slug`; those screens arrive in Issues 8 and 9.
 
-**Acceptance criteria (Curious Visitor)**
+**Stop line:** stop once the pass test passes. No universe view, piece page or artist page.
+
+**2. Functionalities**
+- A Curious Visitor sees all public pieces as cards with title and artist, loads more with "More worlds", and sees a plain error with "Try again" when the server is down.
+- One card per row on a phone, two to four on desktop.
+
+**3. Data structures and algorithms**
+- `GalleryHome` state: the pieces so far, the total, loading, loading-more and error. First page is 24; "More worlds" asks for the next 24 using the number already held as the offset.
+- `colourForSlug`: a 32-bit hash of the slug turned into a hue (`hsl(hue 68% 58%)`), so a piece keeps its colour on every visit.
+
+**4. Testing**
+Test files this prompt owned or changed: none (no new or changed test file is named).
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor)*
 - A Curious Visitor sees all public pieces as cards with title and artist.
 - At 375 pixels: one card per row, no sideways scrolling. At 1280 pixels: two to four per row.
 - With the server stopped, the visitor sees the plain error and a "Try again" button.
 
 **Pass test:** with a set-up database, run the app and confirm the three criteria in a browser at 375 and 1280 pixels, after `npm run check && npm run build` succeed.
 
-**Stop line:** stop once the pass test passes. No universe view, piece page or artist page.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 6.2: merge of `feat/web-grid`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/web-grid`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/web-grid` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `3611711` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 7: Universe view as home
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/universe-home`
 - **Depends on:** 6
 - **Creates:** `src/web/components/UniverseView.tsx`, `tests/universeLayout.test.ts`
 - **Changes:** `src/web/universeLayout.ts`, `src/web/screens/GalleryHome.tsx`, `src/web/styles.css`
 - **Status:** Closed (GitHub, Dec 5, 2026). Built as planned.
 
-**Deliverables**
+Prompts for this issue, in order: 7.1: build; 7.2: merge of `feat/universe-home`.
+
+### Prompt 7.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/universe-home`
+
+**1. Deliverables**
 - `UniverseView.tsx`, `tests/universeLayout.test.ts`, and changes to `universeLayout.ts`, `GalleryHome.tsx` and `styles.css`.
 - Built result differs: `UniverseView` works out its column count itself as well as calling `layoutPlanets`, so the rule exists in two places (`src/web/components/UniverseView.tsx`, `src/web/universeLayout.ts`).
 
-**Functionalities**
-- A Curious Visitor arrives at the universe and sees every public piece as a named planet that is a real link; the grid is one click away (`/?view=grid`) and shows the same pieces.
-- Motion stops under reduced motion; no sideways scrolling at 375 pixels.
-
-**Data structures and algorithms**
-- `layoutPlanets(slugs, width)`: columns are 2 below 700 pixels, else the width divided by 190, kept between 3 and 6. Each planet gets column = index mod columns, a row, a small offset (-4 to 4 pixels each way) and a size (54 to 72 pixels) from a hash of its slug.
-- Because the result depends only on the slug and its position, adding pieces at the end never moves earlier planets.
-
-**Steps**
+*Steps as planned*
 1. Add plain layout functions: from the list of slugs and the available width, give each planet a column, a small steady offset and a size.
 2. Test: same input gives same output; adding pieces to the end does not move earlier ones; planet boxes, labels included, do not overlap for 48 pieces at widths 343 and 1200.
 3. Build the universe view as in `docs/DESIGN.md`, with each planet a real link. No canvas, WebGL or new libraries.
 4. `/` shows the universe, `/?view=grid` shows the grid, and the switch moves between them. "More worlds" works in both.
 5. If `prototypes/universe-proof.html` exists in the main branch, it may be read for look only.
 
-**Acceptance criteria (Curious Visitor)**
+**Stop line:** stop once the pass test passes. No zooming, dragging, 3D or sound.
+
+**2. Functionalities**
+- A Curious Visitor arrives at the universe and sees every public piece as a named planet that is a real link; the grid is one click away (`/?view=grid`) and shows the same pieces.
+- Motion stops under reduced motion; no sideways scrolling at 375 pixels.
+
+**3. Data structures and algorithms**
+- `layoutPlanets(slugs, width)`: columns are 2 below 700 pixels, else the width divided by 190, kept between 3 and 6. Each planet gets column = index mod columns, a row, a small offset (-4 to 4 pixels each way) and a size (54 to 72 pixels) from a hash of its slug.
+- Because the result depends only on the slug and its position, adding pieces at the end never moves earlier planets.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/universeLayout.test.ts`
+Cases that matter (as planned):
+- Test: same input gives same output; adding pieces to the end does not move earlier ones; planet boxes, labels included, do not overlap for 48 pieces at widths 343 and 1200.
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor)*
 - A Curious Visitor arrives at the universe and sees every public piece as a named planet.
 - One click or tap on a planet goes to `/piece/:slug`.
 - The grid is one click away and shows the same pieces.
@@ -314,41 +725,83 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 
 **Pass test:** `npm test && npm run check && npm run build`, then confirm the five criteria in a browser at 375 and 1280 pixels.
 
-**Stop line:** stop once the pass test passes. No zooming, dragging, 3D or sound.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 7.2: merge of `feat/universe-home`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/universe-home`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/universe-home` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `d2574b4` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 8: Piece page and sandboxed frame
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/piece-page`
 - **Depends on:** 7
 - **Creates:** `src/web/screens/PiecePage.tsx`, `src/web/components/PieceFrame.tsx`
 - **Changes:** `src/web/App.tsx`, `src/web/api.ts`, `src/web/styles.css`
 - **Status:** Closed (GitHub, Dec 6, 2026). Built as planned.
 
-**Deliverables**
+Prompts for this issue, in order: 8.1: build; 8.2: merge of `feat/piece-page`.
+
+### Prompt 8.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/piece-page`
+
+**1. Deliverables**
 - `PiecePage.tsx`, `PieceFrame.tsx`, and changes to `App.tsx`, `api.ts` and `styles.css`.
 
-**Functionalities**
-- A Curious Visitor opens a planet and sees the piece running large, with title, artist link and description, "Open on its own" and "Back to the universe".
-- A piece with a broken script shows "This piece could not run." with "Try again" and "Back to the universe"; the rest of the page keeps working. An unknown or draft address shows "We could not find that."
-
-**Data structures and algorithms**
-- `PieceFrame` builds the page with `buildPieceDocument` as `srcDoc` in an iframe with `sandbox="allow-scripts"` only.
-- Error rule: listen for `message` events; accept one only when `event.source` is that frame's own window and the type is `augmentrart:piece-error`; then set failed. "Try again" clears failed and remounts the frame (a counter changes its key).
-- Data: `GET /api/pieces/:slug`; 404 means not found; any other failure shows the load error.
-
-**Steps**
+*Steps as planned*
 1. Add the `/piece/:slug` page and its data fetch.
 2. `PieceFrame` builds the page with `buildPieceDocument` and shows it in an iframe as `srcDoc` with `sandbox="allow-scripts"` only.
 3. Listen for the error message before the frame can send it, accept it only from that frame's own window, and show "This piece could not run." with "Try again" and "Back to the universe". "Try again" reloads the frame.
 4. Show title, artist link, description, "Open on its own" (the render route) and "Back to the universe", laid out as in `docs/DESIGN.md`.
 5. Slice 1 shows the plain error only. Do not build a last-good-version fallback (owner ruling).
 
-**Acceptance criteria (Curious Visitor)**
+**Stop line:** stop once the pass test passes. No editing, versions list, AI or sharing features.
+
+**2. Functionalities**
+- A Curious Visitor opens a planet and sees the piece running large, with title, artist link and description, "Open on its own" and "Back to the universe".
+- A piece with a broken script shows "This piece could not run." with "Try again" and "Back to the universe"; the rest of the page keeps working. An unknown or draft address shows "We could not find that."
+
+**3. Data structures and algorithms**
+- `PieceFrame` builds the page with `buildPieceDocument` as `srcDoc` in an iframe with `sandbox="allow-scripts"` only.
+- Error rule: listen for `message` events; accept one only when `event.source` is that frame's own window and the type is `augmentrart:piece-error`; then set failed. "Try again" clears failed and remounts the frame (a counter changes its key).
+- Data: `GET /api/pieces/:slug`; 404 means not found; any other failure shows the load error.
+
+**4. Testing**
+Test files this prompt owned or changed: none (no new or changed test file is named).
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor)*
 - A Curious Visitor opens a planet and sees the piece running large, with title, artist and description.
 - A piece with a broken script shows the plain error while the rest of the page works.
 - Layout matches the design at 375 and 1280 pixels, and the page can be scrolled on a phone.
@@ -356,118 +809,421 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 
 **Pass test:** after `npm run check && npm run build`, confirm the four criteria in a browser against a disposable development database. For the broken case, set one piece's current version `generated_code` to `(` in that database, check the error, then set the original text back.
 
-**Stop line:** stop once the pass test passes. No editing, versions list, AI or sharing features.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 8.2: merge of `feat/piece-page`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/piece-page`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/piece-page` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `3234b14` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 9: Artist page
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/artist-page`
 - **Depends on:** 8
 - **Creates:** `src/web/screens/ArtistPage.tsx`
 - **Changes:** `src/web/App.tsx`, `src/web/api.ts`, `src/web/styles.css`
 - **Status:** Closed (GitHub, Dec 6, 2026). Built as planned; the artist screen shows no "Pieces by this artist" heading.
 
-**Deliverables**
+Prompts for this issue, in order: 9.1: build; 9.2: merge of `feat/artist-page`.
+
+### Prompt 9.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/artist-page`
+
+**1. Deliverables**
 - `ArtistPage.tsx`, and changes to `App.tsx`, `api.ts` and `styles.css`.
 - Built result differs from `docs/DESIGN.md`, which names a "Pieces by this artist" heading: the screen shows the small label "Artist", the name, the bio (left out when empty) and the cards directly (`src/web/screens/ArtistPage.tsx`). `docs/DESIGN.md` is corrected in this pass.
 
-**Functionalities**
-- From a piece page or a card a Curious Visitor reaches the artist and sees only that artist's public pieces, each card opening its piece.
-- States: loading, error with "Try again", "No pieces yet.", and "We could not find that."
-
-**Data structures and algorithms**
-- `GET /api/artists/:slug` returns the artist and all their public pieces (no paging). The screen reuses `GridView` unchanged.
-
-**Steps**
+*Steps as planned*
 1. Add the `/artist/:slug` page and its data fetch.
 2. Show name, bio and the artist's pieces using `GridView` as it is.
 3. Add "Back to the universe", loading, error, empty and not-found states.
 
-**Acceptance criteria (Curious Visitor)**
+**Stop line:** stop once the pass test passes. No profile editing or other artist features. If `GridView` cannot be reused unchanged, stop and report.
+
+**2. Functionalities**
+- From a piece page or a card a Curious Visitor reaches the artist and sees only that artist's public pieces, each card opening its piece.
+- States: loading, error with "Try again", "No pieces yet.", and "We could not find that."
+
+**3. Data structures and algorithms**
+- `GET /api/artists/:slug` returns the artist and all their public pieces (no paging). The screen reuses `GridView` unchanged.
+
+**4. Testing**
+Test files this prompt owned or changed: none (no new or changed test file is named).
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor)*
 - From a piece page or a card, a Curious Visitor reaches the artist and sees only that artist's public pieces.
 - Each card there opens its piece.
 - Layout matches the design at 375 and 1280 pixels.
 
 **Pass test:** after `npm run check && npm run build`, walk universe, piece, artist, piece, universe in a browser at 375 and 1280 pixels and confirm the three criteria.
 
-**Stop line:** stop once the pass test passes. No profile editing or other artist features. If `GridView` cannot be reused unchanged, stop and report.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 9.2: merge of `feat/artist-page`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/artist-page`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/artist-page` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `23a0b85` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 10: Slice 1 review
 
-- **Tool:** OpenCode Go
-- **Model:** Claude Haiku 5.5
-- **Mode:** read and report (CONFIRMED from the routing sheet, as stated by the owner). No edits in a review run.
 - **Depends on:** 9
 - **Creates or changes:** no files
 - **Status:** Closed (GitHub, Dec 6, 2026). Review run; its findings went to GitHub issue 12, which is closed.
 
-**Deliverables**
+Prompts for this issue, in order: 10.1: review run; 10.2: continuation: first continuation; 10.3: continuation: second continuation.
+
+### Prompt 10.1: review run
+
+- **Kind:** review
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read and report (CONFIRMED from the routing sheet, as stated by the owner). No edits in a review run.
+
+**1. Deliverables**
 - A written review report returned to the owner. No files.
 
-**Functionalities**
-- The owner learns whether a Curious Visitor can arrive, open a planet, view a piece and reach its artist, and which findings block that or their safety.
-
-**Data structures and algorithms**
-- No data or code. The method is a read of `main` against the rules and the acceptance criteria of Issues 2 to 9, with the named checks (layer boundaries, sandbox and render header, drafts hidden, no secrets), each finding tied to a file and line.
-
-**Steps**
+*Steps as planned*
 1. Read the main branch against `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and the acceptance criteria of Issues 2 to 9.
 2. Check in particular: layer boundaries, the frame sandbox and the render header, drafts staying hidden, and no secrets in the repo.
 3. Report each finding with its file, line, what goes wrong and for whom. Say what was not checked.
 
-**Acceptance criteria (Curious Visitor)**
+**Stop line:** stop after one report. No edits, commits, pushes or merges. Fixes become new issues if the owner asks.
+
+**2. Functionalities**
+- The owner learns whether a Curious Visitor can arrive, open a planet, view a piece and reach its artist, and which findings block that or their safety.
+
+**3. Data structures and algorithms**
+- No data or code. The method is a read of `main` against the rules and the acceptance criteria of Issues 2 to 9, with the named checks (layer boundaries, sandbox and render header, drafts hidden, no secrets), each finding tied to a file and line.
+
+**4. Testing**
+No tests are written or run: a review run is read and report, with no edits.
+Checks it ran are the named checks in the planned steps (part 1). Proof: the written report, and `git status` showing no changes.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor)*
 - The report states whether a Curious Visitor can arrive, open a planet, view a piece and reach its artist.
 - Each finding is marked blocking or not blocking for that visitor or their safety.
 
 **Pass test:** a written report, returned to the owner, that answers every check in steps 1 and 2, and `git status` shows no changes.
 
-**Stop line:** stop after one report. No edits, commits, pushes or merges. Fixes become new issues if the owner asks.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 10.2: continuation: first continuation
+
+- **Kind:** continuation
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read and report (same runner conversation as the review prompt)
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+A further read-and-report turn in the same OpenCode Go session. No files.
+
+**2. Functionalities**
+No new behaviour of its own; it lets the parent prompt reach its pass test.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+No tests. Proof: the written answer, and `git status` showing no changes.
+
+**5. Criteria and pass test**
+- The parent prompt's acceptance criteria and pass test (above) are the criteria. This continuation adds none.
+
+**Pass test:** the parent's pass test passes after this continuation. **Result:** recorded through the issue's Closed status.
+
+### Prompt 10.3: continuation: second continuation
+
+- **Kind:** continuation
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read and report (same runner conversation as the review prompt)
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+A second further read-and-report turn in the same session. No files. The findings went to GitHub issue 12.
+
+**2. Functionalities**
+No new behaviour of its own; it lets the parent prompt reach its pass test.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+No tests. Proof: the written answer, and `git status` showing no changes.
+
+**5. Criteria and pass test**
+- The parent prompt's acceptance criteria and pass test (above) are the criteria. This continuation adds none.
+
+**Pass test:** the parent's pass test passes after this continuation. **Result:** recorded through the issue's Closed status.
 
 ---
 
 ## Issue 11: Replit run and deploy
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/replit-deploy`
 - **Depends on:** 10, with blocking findings settled
 - **Creates:** `.replit`
 - **Changes:** `docs/ARCHITECTURE.md` (the "Run and deploy on Replit" section only)
 - **Status:** Closed (GitHub, Dec 6, 2026). The deployed address is live; the verified facts are in `docs/ARCHITECTURE.md`, "Run and deploy on Replit".
 
-**Deliverables**
+Prompts for this issue, in order: 11.1: deploy; 11.2: continuation: Replit app creation; 11.3: continuation: first publish; 11.4: continuation: republish.
+
+### Prompt 11.1: deploy
+
+- **Kind:** deploy
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/replit-deploy`
+
+**1. Deliverables**
 - `.replit` and the verified "Run and deploy on Replit" section of `docs/ARCHITECTURE.md`.
 - Built result: the live site is `https://augmentrart-app.replit.app`.
 
-**Functionalities**
-- A Curious Visitor on the deployed address sees the universe, opens a planet, views the piece and reaches the artist; a restart adds no duplicate pieces.
-
-**Data structures and algorithms**
-- `.replit`: module `nodejs-22`; run `npm run db:setup && npm start`; deployment target Autoscale; deployment build `npm ci && npm run build`.
-- Start rule: every start runs the idempotent setup (migrations, then missing seeds), then serves.
-
 **Owner steps first:** create the one Replit app from this repo and add its Postgres database. Any publish or deploy action is done or approved by the owner.
 
-**Steps**
+*Steps as planned*
 1. Verify each LIKELY item under "Run and deploy on Replit" in the real Replit app: file syntax, build and run commands, port mapping, `DATABASE_URL`, and how development and deployed databases and secrets are separated. Claim nothing from them before this check.
 2. Write `.replit` from what was verified.
 3. Run in the workspace, then deploy once.
 4. Update that one section of `docs/ARCHITECTURE.md` with what was seen, changing grades only where verified.
 
-**Acceptance criteria (Curious Visitor)**
+**Stop line:** stop once the pass test passes. No custom domain, second host or second database. If Replit behaves unlike the plan in a way `.replit` cannot settle, stop and report.
+
+**2. Functionalities**
+- A Curious Visitor on the deployed address sees the universe, opens a planet, views the piece and reaches the artist; a restart adds no duplicate pieces.
+
+**3. Data structures and algorithms**
+- `.replit`: module `nodejs-22`; run `npm run db:setup && npm start`; deployment target Autoscale; deployment build `npm ci && npm run build`.
+- Start rule: every start runs the idempotent setup (migrations, then missing seeds), then serves.
+
+**4. Testing**
+Test files this prompt owned or changed: none (no new or changed test file is named).
+Proof also includes the signed-out smoke on the deployed address (`E2E_BASE_URL=<deployed address> npm run test:e2e`) as the planned steps say.
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor)*
 - A Curious Visitor opening the deployed address on a phone and on a desktop sees the universe, opens a planet, views the piece and reaches the artist.
 - A restart adds no duplicate pieces.
 
 **Pass test:** that visitor walk succeeds on the deployed address, and again after one redeploy with the same six public pieces.
 
-**Stop line:** stop once the pass test passes. No custom domain, second host or second database. If Replit behaves unlike the plan in a way `.replit` cannot settle, stop and report.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 11.2: continuation: Replit app creation
+
+- **Kind:** continuation
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium (same runner conversation as the deploy prompt)
+- **Branch:** `feat/replit-deploy`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The owner created the one Replit app from the repo and added its Postgres database; the runner continued once that existed (owner step first).
+
+**2. Functionalities**
+No new behaviour of its own; it lets the parent prompt reach its pass test.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Proof: the app and database exist and `DATABASE_URL` is seen by the workspace; recorded in the "Run and deploy on Replit" section.
+
+**5. Criteria and pass test**
+- The parent prompt's acceptance criteria and pass test (above) are the criteria. This continuation adds none.
+
+**Pass test:** the parent's pass test passes after this continuation. **Result:** recorded through the issue's Closed status.
+
+### Prompt 11.3: continuation: first publish
+
+- **Kind:** continuation
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium (same runner conversation as the deploy prompt)
+- **Branch:** `feat/replit-deploy`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The first deploy, approved or done by the owner. The live site is `https://augmentrart-app.replit.app`.
+
+**2. Functionalities**
+No new behaviour of its own; it lets the parent prompt reach its pass test.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Proof: the visitor walk on the deployed address at phone and desktop width.
+
+**5. Criteria and pass test**
+- The parent prompt's acceptance criteria and pass test (above) are the criteria. This continuation adds none.
+
+**Pass test:** the parent's pass test passes after this continuation. **Result:** recorded through the issue's Closed status.
+
+### Prompt 11.4: continuation: republish
+
+- **Kind:** continuation
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium (same runner conversation as the deploy prompt)
+- **Branch:** `feat/replit-deploy`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+One redeploy to prove a restart adds no duplicate pieces.
+
+**2. Functionalities**
+No new behaviour of its own; it lets the parent prompt reach its pass test.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Proof: the same visitor walk after the redeploy, with the same six public pieces.
+
+**5. Criteria and pass test**
+- The parent prompt's acceptance criteria and pass test (above) are the criteria. This continuation adds none.
+
+**Pass test:** the parent's pass test passes after this continuation. **Result:** recorded through the issue's Closed status.
+
+---
+
+## Issue 12: Slice 1 review fixes
+
+- **Depends on:** 10
+- **Changes:** `src/server/routes.ts`, `src/web/screens/GalleryHome.tsx`, `src/web/styles.css`, `tsconfig.json` (the four files the merge shows)
+- **Status:** Closed (GitHub). Merged into `main` as `1535398` ("Merge review fixes (#12)"). This entry is new in this pass: the earlier list named GitHub issue 12 only in passing. LIKELY for what the findings were; CONFIRMED for the four files and the merge.
+
+Prompts for this issue, in order: 12.1: build; 12.2: merge of `fix/review-findings`.
+
+### Prompt 12.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/review-findings`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+- The fixes for the findings of the Issue 10 review, on one branch: one commit, "Fix review findings before Replit", touching the four files above.
+
+*Steps as planned*
+1. Fix each finding the Issue 10 report marked blocking, and any non-blocking one the owner chose to include, in the files above only.
+2. Run the project checks.
+
+**Stop line:** stop once the pass test passes. No new features and no edits outside the files the fixes need.
+
+**2. Functionalities**
+- The blocking findings that Issue 11 waited on are settled before the Replit deploy. The findings themselves are in GitHub issue 12 and are not repeated here (LIKELY).
+
+**3. Data structures and algorithms**
+- No schema change and no new file. The touched files are the read routes, the gallery home screen, the stylesheet and the TypeScript config.
+
+**4. Testing**
+Test files this prompt owned or changed: none (no new or changed test file is named).
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor)*
+- The findings marked blocking in the Issue 10 report are settled.
+- The slice 1 walk (universe, piece, artist, back) still works.
+
+**Pass test:** `npm test && npm run check && npm run build` pass on the branch, and the Issue 10 blocking findings are shown settled.
+
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 12.2: merge of `fix/review-findings`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `fix/review-findings`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `fix/review-findings` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `1535398` ("Merge review fixes (#12)"). The archive says this merge also carried the deploy record; the repo shows `1535398` changing only the four source files, and the deploy record (`.replit`, `docs/ARCHITECTURE.md`) arriving in `467ef40` (the Issue 11 branch merge). The archive claim is LIKELY and not seen in the diff.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
@@ -475,7 +1231,7 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 
 Build in the order shown, after slice 1 is complete on `main`. Read `AGENTS.md`, `docs/ARCHITECTURE.md` (especially "Slice 2 amendments") and `docs/DESIGN.md` (especially the slice 2 section) first. This list is a plan. It is not a go to start any issue; each issue starts when the owner sends a prompt for it. The "Rules for every issue" of the slice 1 list above apply unchanged.
 
-Numbering: slice 2 issues are numbered 13 to 20. GitHub issue 12 is the closed slice 1 review-fixes issue and is not part of this list.
+Numbering: slice 2 issues are numbered 13 to 22. Issue 12 is the closed slice 1 review-fixes issue and is now recorded under slice 1. Issues 21 and 22 are the closed review-fixes and Clerk Core 3 follow-ups, recorded at the end of this slice.
 
 Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
 
@@ -493,6 +1249,8 @@ Keys: this slice names two keys, `VITE_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_
 | 18 | e2e auth coverage | 17 | yes: a test user in the Clerk development instance |
 | 19 | Slice 2 review | 18 | no |
 | 20 | Replit deploy | 19 | yes |
+| 21 | Slice 2 review fixes | 19 | no |
+| 22 | Clerk Core 3 upgrade | 20, 21 | partly: the hosted sign-in check |
 
 The feature folder rule (see `docs/ARCHITECTURE.md`) takes effect when Issue 14 can enforce it; the first feature module is created in Issue 16. No issue creates an empty folder for it.
 
@@ -500,152 +1258,338 @@ Owner step, outside every issue: create the Clerk application in the owner's own
 
 ---
 
+## Planning set (slice 2)
+
+Prompts that made and merged the slice 2 plan.
+
+### Prompt S2.1: planning prompt (starter-slice2)
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** not recorded in the repo
+- **Mode:** planning
+- **Branch:** `docs/slice-2-planning`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The slice 2 plan as documents: the slice 2 list in `docs/ISSUES.md`, "Slice 2 amendments" in `docs/ARCHITECTURE.md`, the slice 2 section of `docs/DESIGN.md`, and matching changes to `AGENTS.md` and `CLAUDE.md`.
+
+**2. Functionalities**
+Agents and the owner can start Issues 13 to 20 from a stated plan.
+
+**3. Data structures and algorithms**
+Plans for numbered migrations, the Clerk link on artists, the identity routes and the feature folder rule.
+
+**4. Testing**
+Documents have no code tests. Proof is the owner's read and sign-off, and the grades (CONFIRMED, LIKELY, ASSUMPTION) set at each load-bearing claim.
+
+**5. Criteria and pass test**
+- Every issue states tool, model, mode, pass test and stop line.
+
+**Pass test:** the owner signs the plan off. **Result:** signed off; merged below.
+
+### Prompt S2.2: merge of the planning documents
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** docs/slice-2-planning
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `docs/slice-2-planning` into `main` (merge commit `046b0c4`), carrying the slice 2 planning documents.
+
+**2. Functionalities**
+Agents and the owner work from the merged plan. No user-facing behaviour.
+
+**3. Data structures and algorithms**
+None. Documents only.
+
+**4. Testing**
+Step 0 checks: origin and tips as named. Diff file list: `AGENTS.md`, `CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/ISSUES.md` (the files the merge commit shows). Remote tip checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+- The diff holds only the named documents.
+- The remote tip matches the local tip.
+
+**Pass test:** both lines hold. **Result:** merged.
+
+---
+
 ## Issue 13: Numbered migrations
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/migrations`
 - **Depends on:** 11 and GitHub issue 12 (closed)
 - **Creates:** `src/server/db/migrate.ts`, `src/server/db/migrations/0001_slice1_schema.sql`, `tests/migrate.test.ts`
 - **Changes:** `src/server/db/setup.ts`
 - **Removes:** `src/server/db/schema.sql`, only by moving it to `0001_slice1_schema.sql` (git move), after the pass test passes
 - **Status:** Closed (GitHub, Dec 6, 2026). Built as planned.
 
-**Deliverables**
+Prompts for this issue, in order: 13.1: build; 13.2: merge of `feat/migrations`.
+
+### Prompt 13.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/migrations`
+
+**1. Deliverables**
 - `src/server/db/migrate.ts`, `migrations/0001_slice1_schema.sql` (moved from `schema.sql`), `tests/migrate.test.ts`, and `setup.ts` changed to call the runner.
 
-**Functionalities**
-- Schema changes are now numbered files, each applied once and recorded. An Independent Interactive Artist's later account data has an ordered place to grow.
-- Running `npm run db:setup` twice adds and changes nothing; the six public pieces are unchanged.
-
-**Data structures and algorithms**
-- Table `schema_migrations` (`version` text primary key, `applied_at` timestamp).
-- Runner steps: take a session advisory lock (key from the text `augmentrart schema and seed setup`); create `schema_migrations` if missing; list files in the folder whose names match four digits, an underscore, lowercase name and `.sql`, sorted; for each file not recorded, begin a transaction, run it, record it, commit; on a failure roll back and stop the run; release the lock.
-- `setup.ts` runs the runner first, then seeds under the same lock key.
-
-**Steps**
+*Steps as planned*
 1. Move `schema.sql` to `src/server/db/migrations/0001_slice1_schema.sql` with its content unchanged.
 2. Write `migrate.ts` as described under "Numbered migrations" in `docs/ARCHITECTURE.md`: a `schema_migrations` table, the advisory lock, files applied in number order, each in one transaction and recorded in it, a failing file rolls back and stops the run.
 3. In `setup.ts`, replace the read-and-run of `schema.sql` with a call to the runner. Seeding stays exactly as it is.
 4. Tests (against `DATABASE_URL`, a disposable development database): a fresh database ends with all tables and one recorded migration; running twice records nothing new; a database created by the old `schema.sql` (the test applies the moved file directly to simulate it, with seed rows present) ends with the same tables, columns and row counts as before, plus the recorded migration; a deliberately failing temporary migration file rolls back and records nothing.
 
-**Acceptance criteria (Curious Visitor, Independent Interactive Artist)**
+**Stop line:** stop once the pass test passes. No new tables or columns, no change to seeds, no change to `.replit`. If no disposable Postgres is available, stop and report; skipped tests are not a pass.
+
+**2. Functionalities**
+- Schema changes are now numbered files, each applied once and recorded. An Independent Interactive Artist's later account data has an ordered place to grow.
+- Running `npm run db:setup` twice adds and changes nothing; the six public pieces are unchanged.
+
+**3. Data structures and algorithms**
+- Table `schema_migrations` (`version` text primary key, `applied_at` timestamp).
+- Runner steps: take a session advisory lock (key from the text `augmentrart schema and seed setup`); create `schema_migrations` if missing; list files in the folder whose names match four digits, an underscore, lowercase name and `.sql`, sorted; for each file not recorded, begin a transaction, run it, record it, commit; on a failure roll back and stop the run; release the lock.
+- `setup.ts` runs the runner first, then seeds under the same lock key.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/migrate.test.ts`
+Cases that matter (as planned):
+- Tests (against `DATABASE_URL`, a disposable development database): a fresh database ends with all tables and one recorded migration; running twice records nothing new; a database created by the old `schema.sql` (the test applies the moved file directly to simulate it, with seed rows present) ends with the same tables, columns and row counts as before, plus the recorded migration; a deliberately failing temporary migration file rolls back and records nothing.
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor, Independent Interactive Artist)*
 - A Curious Visitor sees the same six public pieces after the change; no piece, version or artist row changes.
 - An Independent Interactive Artist's later account data has an ordered, recorded place to grow (every later schema change is a numbered file that is recorded once).
 - Running `npm run db:setup` twice adds and changes nothing.
 
 **Pass test:** with `DATABASE_URL` set to a disposable database, `npm run db:setup && npm test && npm run check` pass with no skipped tests, and the table and column lists before and after the runner match for a database made by the old schema.
 
-**Stop line:** stop once the pass test passes. No new tables or columns, no change to seeds, no change to `.replit`. If no disposable Postgres is available, stop and report; skipped tests are not a pass.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 13.2: merge of `feat/migrations`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/migrations`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/migrations` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `39f7562` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 14: Boundary test
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `test/boundaries`
 - **Depends on:** 13
 - **Creates:** `tests/boundaries.test.ts`
 - **Changes:** none
 - **Status:** Closed (GitHub, Dec 6, 2026). Built as planned.
 
-**Deliverables**
+Prompts for this issue, in order: 14.1: build; 14.2: merge of `test/boundaries`.
+
+### Prompt 14.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `test/boundaries`
+
+**1. Deliverables**
 - `tests/boundaries.test.ts`.
 
-**Functionalities**
-- Every `npm test` checks that core is free of web and server code, SQL stays under `src/server/db/`, and features do not reach into each other; a bad import fails the run with the file named.
-
-**Data structures and algorithms**
-- Scan: read every `.ts` and `.tsx` file under `src/`; take import, `export ... from` and dynamic `import()` strings with one pattern; resolve relative paths; test each against six rules (core stays plain; interface stays screens; server stays server; `pg` only under `src/server/db/`; features do not import each other; features are imported only by `app.ts`, `index.ts`, `main.tsx` and `App.tsx`).
-- Self-check: bad samples that each rule must flag and one good sample that must pass, held in the test file.
-
-**Steps**
+*Steps as planned*
 1. Write the one test file with the six rules in `docs/ARCHITECTURE.md`, "Boundary test": core stays plain, interface stays screens, server stays server, `pg` only under `src/server/db/`, features do not import each other, features are imported only by the four composition roots.
 2. Read import, re-export and dynamic-import strings from every `.ts` and `.tsx` file under `src/` with a plain pattern; report each failure with its file and the import.
 3. Include self-checks: small bad samples held in the test file that each rule must flag, and one good sample that must pass.
 4. Run it on `main` as it stands. If slice 1 already breaks a rule, stop and report; do not move or edit slice 1 files.
 
-**Acceptance criteria (Curious Visitor)**
+**Stop line:** stop once the pass test passes. No lint tools, no parser dependency, no edits outside the one new file.
+
+**2. Functionalities**
+- Every `npm test` checks that core is free of web and server code, SQL stays under `src/server/db/`, and features do not reach into each other; a bad import fails the run with the file named.
+
+**3. Data structures and algorithms**
+- Scan: read every `.ts` and `.tsx` file under `src/`; take import, `export ... from` and dynamic `import()` strings with one pattern; resolve relative paths; test each against six rules (core stays plain; interface stays screens; server stays server; `pg` only under `src/server/db/`; features do not import each other; features are imported only by `app.ts`, `index.ts`, `main.tsx` and `App.tsx`).
+- Self-check: bad samples that each rule must flag and one good sample that must pass, held in the test file.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/boundaries.test.ts`
+Cases that matter (as planned):
+- Include self-checks: small bad samples held in the test file that each rule must flag, and one good sample that must pass.
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor)*
 - The structure a Curious Visitor's gallery rests on (core free of web and server code, SQL in one place) is checked on every `npm test`.
 - A temporary import that breaks any one rule makes `npm test` fail with the file named.
 
 **Pass test:** `npm test && npm run check` pass; then, on a scratch change not committed, add one bad import for each rule in turn, confirm `npm test` fails naming the file, and revert each. Report the six results.
 
-**Stop line:** stop once the pass test passes. No lint tools, no parser dependency, no edits outside the one new file.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 14.2: merge of `test/boundaries`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `test/boundaries`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `test/boundaries` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `42d7658` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 15: Playwright setup and signed-out smoke
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/playwright`
 - **Depends on:** 14
 - **Creates:** `playwright.config.ts`, `tests/e2e/public.spec.ts`
 - **Changes:** `package.json`, `package-lock.json`, `.env.example`
 - **Status:** Closed (GitHub, Dec 6, 2026). Built as planned; the config has grown since (see below).
 
-**Deliverables**
+Prompts for this issue, in order: 15.1: build; 15.2: merge of `feat/playwright`.
+
+### Prompt 15.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/playwright`
+
+**1. Deliverables**
 - `playwright.config.ts`, `tests/e2e/public.spec.ts`, `package.json` and `.env.example` changes.
 - Built result differs: the config now also defines two sign-in setup projects that exist only when the Clerk keys and test user are set and no `E2E_BASE_URL` is given (Issue 18), and runs one worker. The two main projects use the iPhone 13 and Desktop Chrome presets at 375 and 1280 pixels wide (`playwright.config.ts`).
 
-**Functionalities**
-- A Curious Visitor's walk (universe, piece, artist, back) is proven in a real browser at both widths, locally or against a deployed address by setting `E2E_BASE_URL`.
-
-**Data structures and algorithms**
-- Config rule: with `E2E_BASE_URL` set, use it as the base address and start no server; otherwise start `npm run build && npm run db:setup && npm start` and reuse a server already running (unless run in CI).
-- Specs live in `tests/e2e/` and end in `.spec.ts`, so the `tests/*.test.ts` glob in `npm test` never picks them up.
-
-**Steps**
+*Steps as planned*
 1. Add `@playwright/test` as a dev dependency and the script `test:e2e` (`playwright test`). `npm test` must not run these specs.
 2. `playwright.config.ts`: two Chromium projects, phone (375 wide) and desktop (1280 wide); a `webServer` that runs `npm run build && npm run db:setup && npm start` and reuses a running server; when `E2E_BASE_URL` is set, use it as `baseURL` and start no server.
 3. `public.spec.ts`, signed-out only: the universe home shows the named planets and the Universe and Grid switch; Grid shows cards; a planet opens its piece page and the piece frame is present; the artist link opens the artist page; an unknown address shows "We could not find that."; no sideways scrolling at either width.
 4. `.env.example` gains the name `E2E_BASE_URL` with no value, with a one-line comment that it is optional.
 5. Document the one-time browser install, `npx playwright install chromium`, in a comment at the top of `playwright.config.ts`. Do not add it to any install script.
 
-**Acceptance criteria (Curious Visitor)**
+**Stop line:** stop once the pass test passes. No Clerk, no signed-in specs, no extra browsers, no CI setup.
+
+**2. Functionalities**
+- A Curious Visitor's walk (universe, piece, artist, back) is proven in a real browser at both widths, locally or against a deployed address by setting `E2E_BASE_URL`.
+
+**3. Data structures and algorithms**
+- Config rule: with `E2E_BASE_URL` set, use it as the base address and start no server; otherwise start `npm run build && npm run db:setup && npm start` and reuse a server already running (unless run in CI).
+- Specs live in `tests/e2e/` and end in `.spec.ts`, so the `tests/*.test.ts` glob in `npm test` never picks them up.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/e2e/public.spec.ts`
+Cases that matter (as planned):
+- `public.spec.ts`, signed-out only: the universe home shows the named planets and the Universe and Grid switch; Grid shows cards; a planet opens its piece page and the piece frame is present; the artist link opens the artist page; an unknown address shows "We could not find that."; no sideways scrolling at either width.
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor)*
 - A Curious Visitor's walk (universe, piece, artist, back) is proven in a real browser at 375 and 1280 pixels.
 - The same specs can be pointed at the deployed address with one setting.
 
 **Pass test:** with a disposable set-up database, `npm run check && npm test && npm run test:e2e` pass, and `npm test` output lists no spec files. Then `E2E_BASE_URL=http://localhost:3000 npm run test:e2e` against an already running app also passes.
 
-**Stop line:** stop once the pass test passes. No Clerk, no signed-in specs, no extra browsers, no CI setup.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 15.2: merge of `feat/playwright`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/playwright`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/playwright` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `0b4de86` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 16: Clerk server and artist link
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/clerk-server`
 - **Depends on:** 15
 - **Creates:** `src/server/db/migrations/0002_identity_clerk_link.sql`, `src/core/artistProfile.ts`, `src/server/features/identity/routes.ts`, `src/server/db/identityStore.ts`, `tests/artistProfile.test.ts`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`
 - **Changes:** `package.json`, `package-lock.json`, `src/server/app.ts`, `src/server/index.ts`, `.env.example`
 - **Status:** Closed (GitHub, Dec 6, 2026). Built as planned; the guard and the lazy-create loop sit where noted below.
 
-**Deliverables**
+Prompts for this issue, in order: 16.1: build; 16.2: merge of `feat/clerk-server`.
+
+### Prompt 16.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/clerk-server`
+
+**1. Deliverables**
 - Migration `0002_identity_clerk_link.sql`, `src/core/artistProfile.ts`, `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, three tests, and changes to `app.ts`, `index.ts`, `.env.example` and the package files.
 - Built result differs: the slug-retry loop for lazy creation lives in the routes file (`getOrCreate`, up to 1,000 tries, adding `-2`, `-3` and so on), not in the store. Sign-in is mounted only when the server has both keys; `clerkMiddleware` runs on `/api/me` only, through a pattern in `app.ts`. With no identity argument at all, `GET` and `PATCH /api/me` answer 503 from `app.ts` itself (`src/server/app.ts`, `src/server/features/identity/routes.ts`).
 
-**Functionalities**
-- An Aspiring Creator's first signed-in call creates exactly one artist from their Clerk name with a usable address.
-- An Independent Interactive Artist can change name, address and bio and gets a plain, specific error for a bad or taken address.
-- No session answers 401; no keys answers 503; public routes keep working in both cases.
-
-**Data structures and algorithms**
-- Column `artists.clerk_user_id` text, unique, null allowed. Seed artists keep it empty; no public route returns it.
-- Profile rules: name trimmed, 1 to 80 characters; bio up to 500; slug 3 to 40 of lowercase letters, digits and single hyphens, not `me`, `new` or `admin`. `makeArtistSlug` strips accents and symbols, falls back to `artist`.
-- Lazy create: find by Clerk user id; else read name (full name, else username, else "New artist"), make a slug, insert `ON CONFLICT (clerk_user_id) DO NOTHING`, select again, and try the next numbered slug on a slug conflict (matched by the `artists_slug_key` constraint).
-- Routes: `GET /api/me` and `PATCH /api/me` answer `{ artist: { slug, name, bio } }`; 400 `{ error: 'invalid', field }`; 409 `{ error: 'slug_taken' }`.
-
 **Owner step first, for the real-Clerk check only:** create the Clerk application and put the two keys in `.env`. Never paste a value into chat, a document or a commit.
 
-**Steps**
+*Steps as planned*
 1. Migration `0002`: add `artists.clerk_user_id text` with a unique constraint, null allowed.
 2. `artistProfile.ts`: plain functions for the name, slug and bio rules and for making a slug from a name, as in "Profile rules and errors" in `docs/ARCHITECTURE.md`. No imports from the server or web.
 3. `identityStore.ts`: find the artist by Clerk user id; create one with `ON CONFLICT (clerk_user_id) DO NOTHING` and select again; update name, slug, bio; map a unique slug violation to a slug-taken result. All SQL stays here.
@@ -654,7 +1598,28 @@ Owner step, outside every issue: create the Clerk application in the owner's own
 6. `.env.example` gains the two key names with no values.
 7. Tests: profile rule cases; route tests with fake readers (401, 503, lazy create once, second call returns the same artist, edit, invalid field, slug taken, response never contains the Clerk user id); store tests against the disposable database (create twice at once gives one artist; unique slug; seed artists untouched), skipped and reported when `DATABASE_URL` is unset.
 
-**Acceptance criteria (Aspiring Creator, Independent Interactive Artist, Curious Visitor)**
+**Stop line:** stop once the pass test passes. No web screens, no webhook, no other Clerk features, no publishing. If `@clerk/express` cannot accept the publishable key as an option or reads only a cookie, stop and report; do not invent a workaround.
+
+**2. Functionalities**
+- An Aspiring Creator's first signed-in call creates exactly one artist from their Clerk name with a usable address.
+- An Independent Interactive Artist can change name, address and bio and gets a plain, specific error for a bad or taken address.
+- No session answers 401; no keys answers 503; public routes keep working in both cases.
+
+**3. Data structures and algorithms**
+- Column `artists.clerk_user_id` text, unique, null allowed. Seed artists keep it empty; no public route returns it.
+- Profile rules: name trimmed, 1 to 80 characters; bio up to 500; slug 3 to 40 of lowercase letters, digits and single hyphens, not `me`, `new` or `admin`. `makeArtistSlug` strips accents and symbols, falls back to `artist`.
+- Lazy create: find by Clerk user id; else read name (full name, else username, else "New artist"), make a slug, insert `ON CONFLICT (clerk_user_id) DO NOTHING`, select again, and try the next numbered slug on a slug conflict (matched by the `artists_slug_key` constraint).
+- Routes: `GET /api/me` and `PATCH /api/me` answer `{ artist: { slug, name, bio } }`; 400 `{ error: 'invalid', field }`; 409 `{ error: 'slug_taken' }`.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/artistProfile.test.ts`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`
+Cases that matter (as planned):
+- Tests: profile rule cases; route tests with fake readers (401, 503, lazy create once, second call returns the same artist, edit, invalid field, slug taken, response never contains the Clerk user id); store tests against the disposable database (create twice at once gives one artist; unique slug; seed artists untouched), skipped and reported when `DATABASE_URL` is unset.
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Aspiring Creator, Independent Interactive Artist, Curious Visitor)*
 - An Aspiring Creator's first signed-in call creates exactly one artist with a name taken from their Clerk profile and a usable slug.
 - An Independent Interactive Artist can change name, slug and bio, and a taken or invalid slug gives a plain, specific error.
 - A Curious Visitor's routes (`/api/pieces`, `/api/pieces/:slug`, render, `/api/artists/:slug`) answer exactly as before, with or without keys.
@@ -662,35 +1627,60 @@ Owner step, outside every issue: create the Clerk application in the owner's own
 
 **Pass test:** `npm run check && npm test && npm run test:e2e` pass with a disposable database and no Clerk keys set (the 503 and the public routes proven). With the owner's keys in `.env`, one header-only call (`Authorization: Bearer` with a token from a signed-in test session) to `GET /api/me` answers 200; report the status codes only, never a token or key.
 
-**Stop line:** stop once the pass test passes. No web screens, no webhook, no other Clerk features, no publishing. If `@clerk/express` cannot accept the publishable key as an option or reads only a cookie, stop and report; do not invent a workaround.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 16.2: merge of `feat/clerk-server`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/clerk-server`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/clerk-server` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `f3da1d0` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 17: Clerk web, sign-in screens and account panel
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/clerk-web-account`
 - **Depends on:** 16
 - **Creates:** `src/web/features/identity/AuthControls.tsx`, `src/web/features/identity/SignInPage.tsx`, `src/web/features/identity/SignUpPage.tsx`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/SecurityPage.tsx`, `src/web/features/identity/identityApi.ts`
 - **Changes:** `package.json`, `package-lock.json`, `src/web/main.tsx`, `src/web/App.tsx`, `src/web/styles.css`
 - **Status:** Closed (GitHub, Dec 6, 2026). Built as planned; the Clerk package is `@clerk/react` since the Core 3 upgrade (GitHub issue 22).
 
-**Deliverables**
+Prompts for this issue, in order: 17.1: build; 17.2: merge of `feat/clerk-web-account`.
+
+### Prompt 17.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/clerk-web-account`
+
+**1. Deliverables**
 - Six files under `src/web/features/identity/` (`AuthControls`, `SignInPage`, `SignUpPage`, `AccountPage`, `SecurityPage`, `identityApi`) and changes to `main.tsx`, `App.tsx`, `styles.css` and the package files.
 - Built result differs: the plan names `@clerk/clerk-react`; the app uses `@clerk/react` (`package.json`). Whether sign-in is shown is decided by the web build's own `VITE_CLERK_PUBLISHABLE_KEY` (`src/web/App.tsx`), not by the server.
 
-**Functionalities**
-- A Curious Visitor sees the universe as before plus one small "Sign in" link (none when the web build has no key).
-- A Tinkerer signs up, lands on `/account`, signs out and in again. An Aspiring Creator finds their name filled in. An Independent Interactive Artist edits name, address and bio and sees "Saved".
-
-**Data structures and algorithms**
-- Addresses (only when the key is set): `/sign-in/*`, `/sign-up/*`, `/account`, `/account/security/*`. The corner is a fixed nav at the top right (`.auth-controls`).
-- `identityApi` sends the Clerk session token as `Authorization: Bearer` on `GET` and `PATCH /api/me`.
-- `AccountPage` rules: signed out or a 401 sends the visitor to `/sign-in`; field errors map from the server answer ("Name is needed.", "Address needs 3 to 40 letters, numbers or hyphens.", "That address is taken.", "Bio is too long."); changing the address shows a note that the old link stops working.
-
-**Steps**
+*Steps as planned*
 1. Add `@clerk/clerk-react`. In `main.tsx`, wrap the app in `ClerkProvider` using `VITE_CLERK_PUBLISHABLE_KEY` only when it is set; when it is not, render the app as in slice 1 and show no auth controls.
 2. In `App.tsx`, add the routes `/sign-in/*`, `/sign-up/*`, `/account`, `/account/security`, and mount `AuthControls` in the corner as in `docs/DESIGN.md`. Nothing else in `App.tsx` changes.
 3. `SignInPage` and `SignUpPage`: Clerk's prebuilt components with path routing, the name and line above, "Back to the universe" below, themed through appearance options only.
@@ -698,7 +1688,24 @@ Owner step, outside every issue: create the Clerk application in the owner's own
 5. `SecurityPage`: Clerk's own profile component under path routing at `/account/security`, with a link back to `/account`.
 6. `AuthControls`: "Sign in" when signed out; "Account" and Clerk's user menu when signed in. Styles go in `styles.css`; slice 1 universe, grid and page styles are not edited.
 
-**Acceptance criteria (Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist)**
+**Stop line:** stop once the pass test passes. No publishing, no workspace, no pieces list, no avatar upload, no custom sign-in form. If the signed-out universe differs from slice 1 in any way other than the link, stop and report.
+
+**2. Functionalities**
+- A Curious Visitor sees the universe as before plus one small "Sign in" link (none when the web build has no key).
+- A Tinkerer signs up, lands on `/account`, signs out and in again. An Aspiring Creator finds their name filled in. An Independent Interactive Artist edits name, address and bio and sees "Saved".
+
+**3. Data structures and algorithms**
+- Addresses (only when the key is set): `/sign-in/*`, `/sign-up/*`, `/account`, `/account/security/*`. The corner is a fixed nav at the top right (`.auth-controls`).
+- `identityApi` sends the Clerk session token as `Authorization: Bearer` on `GET` and `PATCH /api/me`.
+- `AccountPage` rules: signed out or a 401 sends the visitor to `/sign-in`; field errors map from the server answer ("Name is needed.", "Address needs 3 to 40 letters, numbers or hyphens.", "That address is taken.", "Bio is too long."); changing the address shows a note that the old link stops working.
+
+**4. Testing**
+Test files this prompt owned or changed: none (no new or changed test file is named).
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist)*
 - A Curious Visitor at 375 and 1280 pixels sees the universe exactly as before, plus one small "Sign in" link; planets, switch and layout are unchanged.
 - A Tinkerer can sign up, land on `/account`, sign out and sign in again.
 - An Aspiring Creator sees their name filled in on first visit and an artist page that shows it.
@@ -708,35 +1715,61 @@ Owner step, outside every issue: create the Clerk application in the owner's own
 
 **Pass test:** after `npm run check && npm test && npm run build`, confirm each criterion in a browser at 375 and 1280 pixels against a disposable development database, once with the keys in `.env` and once with none. Report any step that needs the Clerk dashboard rather than app code.
 
-**Stop line:** stop once the pass test passes. No publishing, no workspace, no pieces list, no avatar upload, no custom sign-in form. If the signed-out universe differs from slice 1 in any way other than the link, stop and report.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 17.2: merge of `feat/clerk-web-account`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/clerk-web-account`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/clerk-web-account` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `e994b03` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 18: e2e auth coverage
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `test/e2e-auth`
 - **Depends on:** 17
 - **Creates:** `tests/e2e/auth.setup.ts`, `tests/e2e/auth.spec.ts`
 - **Changes:** `playwright.config.ts`, `package.json`, `package-lock.json`, `.env.example`
 - **Status:** Closed (GitHub, Dec 7, 2026). Built as planned.
 
-**Deliverables**
+Prompts for this issue, in order: 18.1: build; 18.2: merge of `test/e2e-auth`.
+
+### Prompt 18.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `test/e2e-auth`
+
+**1. Deliverables**
 - `tests/e2e/auth.setup.ts`, `tests/e2e/auth.spec.ts`, and changes to `playwright.config.ts`, the package files and `.env.example` (adds `E2E_CLERK_USER_EMAIL`).
-
-**Functionalities**
-- A Curious Visitor's signed-out experience, a Tinkerer's sign-in and sign-out, and an artist's profile edit and its public result (including the taken-address error) are proven in a real browser at both widths.
-- Signed-in specs skip with a printed reason, never silently, when the keys or the test user are missing, and never run against a deployed address.
-
-**Data structures and algorithms**
-- Setup: `clerkSetup` with the two keys, then `clerk.signIn` of the test user by email, saving the signed-in browser state to a file in the system temp folder per viewport (removed on exit).
-- Skip rule: the specs read the three key and email names; a missing name builds the printed reason.
 
 **Owner step first:** create one test user in the Clerk development instance and put its email in `.env` as `E2E_CLERK_USER_EMAIL`. No password is stored anywhere.
 
-**Steps**
+*Steps as planned*
 1. Add `@clerk/testing` as a dev dependency; add the name `E2E_CLERK_USER_EMAIL` to `.env.example` with no value.
 2. `auth.setup.ts`: Clerk's testing setup, then a sign-in of that user by email through `CLERK_SECRET_KEY`, saving the signed-in browser state for the specs.
 3. `auth.spec.ts`, signed out: the home shows the planets and the switch plus one "Sign in" link; `/account` leads to the sign-in screen; `GET /api/me` without a session answers 401; the sign-in and sign-up screens render their components.
@@ -744,88 +1777,448 @@ Owner step, outside every issue: create the Clerk application in the owner's own
 5. Wire the config so these specs run in both projects when the keys and the test user are set, and skip with a printed reason, never a silent pass, when they are not. Against `E2E_BASE_URL` addresses that are not local, only the signed-out specs run.
 6. Sign-up completion (email code) is not automated. ASSUMPTION.
 
-**Acceptance criteria (Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist)**
+**Stop line:** stop once the pass test passes. No production-data sign-in, no sign-up automation, no extra browsers. Report any key or token value if one appears in output; do not paste it.
+
+**2. Functionalities**
+- A Curious Visitor's signed-out experience, a Tinkerer's sign-in and sign-out, and an artist's profile edit and its public result (including the taken-address error) are proven in a real browser at both widths.
+- Signed-in specs skip with a printed reason, never silently, when the keys or the test user are missing, and never run against a deployed address.
+
+**3. Data structures and algorithms**
+- Setup: `clerkSetup` with the two keys, then `clerk.signIn` of the test user by email, saving the signed-in browser state to a file in the system temp folder per viewport (removed on exit).
+- Skip rule: the specs read the three key and email names; a missing name builds the printed reason.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/e2e/auth.setup.ts`, `tests/e2e/auth.spec.ts`
+Cases that matter (as planned):
+- `auth.spec.ts`, signed out: the home shows the planets and the switch plus one "Sign in" link; `/account` leads to the sign-in screen; `GET /api/me` without a session answers 401; the sign-in and sign-up screens render their components.
+- `auth.spec.ts`, signed in: the account panel shows an artist with a name and address; editing the bio and reloading keeps it; `/artist/<address>` shows that bio; a taken address shows "That address is taken."; "Sign-in and security" opens Clerk's profile; sign out returns to the home with the "Sign in" link. The spec restores the bio it changed.
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist)*
 - A Curious Visitor's signed-out experience is proven unchanged by a test, at 375 and 1280 pixels.
 - A Tinkerer's sign-in and sign-out are proven.
 - An Aspiring Creator's account shows an artist page, and an Independent Interactive Artist's edit and its public result are proven, including the taken-address error.
 
 **Pass test:** with a disposable database, the keys and the test user set, `npm run check && npm test && npm run test:e2e` pass in both projects with no skips; with the keys unset, the auth specs skip with a printed reason and the public specs still pass.
 
-**Stop line:** stop once the pass test passes. No production-data sign-in, no sign-up automation, no extra browsers. Report any key or token value if one appears in output; do not paste it.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 18.2: merge of `test/e2e-auth`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `test/e2e-auth`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `test/e2e-auth` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 19: Slice 2 review
 
-- **Tool:** OpenCode Go
-- **Model:** Claude Haiku 5.5
-- **Mode:** read and report (CONFIRMED from the routing sheet, as stated by the owner). No edits in a review run.
 - **Depends on:** 18
 - **Creates or changes:** no files
 - **Status:** Closed (GitHub, Dec 7, 2026). Review run; findings went to GitHub issue 21, which is closed.
 
-**Deliverables**
+Prompts for this issue, in order: 19.1: review run.
+
+### Prompt 19.1: review run
+
+- **Kind:** review
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read and report (CONFIRMED from the routing sheet, as stated by the owner). No edits in a review run.
+
+**1. Deliverables**
 - A written review report returned to the owner. No files.
 
-**Functionalities**
-- The owner learns whether each of the four profiles can do what slice 2 promises, and which findings block.
-
-**Data structures and algorithms**
-- No data or code. A read of `main` against the slice 2 rules and Issues 13 to 18, with the named checks (no key values anywhere, public routes keyless-safe, the 401 and 503 answers, safe lazy create, applied migrations never edited).
-
-**Steps**
+*Steps as planned*
 1. Read the main branch against `AGENTS.md`, `docs/ARCHITECTURE.md` ("Slice 2 amendments"), `docs/DESIGN.md` (slice 2) and the acceptance criteria of Issues 13 to 18.
 2. Check in particular: no key or token value anywhere in the repository, history or tests; public routes unchanged and keyless-safe; the 401 and 503 answers; the artist route never returning the Clerk user id; the lazy create being safe for two requests at once; migrations never editing an applied file; the boundary test covering the six rules; the signed-out universe unchanged except one link; `.env.example` holding names only.
 3. Report each finding with its file, line, what goes wrong and for whom. Say what was not checked.
 
-**Acceptance criteria (all four profiles)**
+**Stop line:** stop after one report. No edits, commits, pushes or merges. Fixes become new issues if the owner asks.
+
+**2. Functionalities**
+- The owner learns whether each of the four profiles can do what slice 2 promises, and which findings block.
+
+**3. Data structures and algorithms**
+- No data or code. A read of `main` against the slice 2 rules and Issues 13 to 18, with the named checks (no key values anywhere, public routes keyless-safe, the 401 and 503 answers, safe lazy create, applied migrations never edited).
+
+**4. Testing**
+No tests are written or run: a review run is read and report, with no edits.
+Checks it ran are the named checks in the planned steps (part 1). Proof: the written report, and `git status` showing no changes.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (all four profiles)*
 - The report states whether each of the Curious Visitor, Tinkerer, Aspiring Creator and Independent Interactive Artist can do what slice 2 promises them.
 - Each finding is marked blocking or not blocking for that person or for their safety.
 
 **Pass test:** a written report, returned to the owner, that answers every check in steps 1 and 2, and `git status` shows no changes.
 
-**Stop line:** stop after one report. No edits, commits, pushes or merges. Fixes become new issues if the owner asks.
+**Result:** passed; recorded by the issue's Closed status.
 
 ---
 
 ## Issue 20: Replit deploy
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/replit-deploy-slice2`
 - **Depends on:** 19, with blocking findings settled
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md` (the "Run and deploy on Replit" section and the "Keys and where they live" section only); `.replit` only if a verified need appears
 - **Status:** Closed (GitHub, Dec 7, 2026). Deployed; the verified facts are in `docs/ARCHITECTURE.md`, "Run and deploy on Replit". Hosted sign-in was blocked until the Core 3 upgrade (GitHub issue 22).
 
-**Deliverables**
+Prompts for this issue, in order: 20.1: deploy; 20.2: continuation: runner confirmation reply; 20.3: continuation: smoke recovery; 20.4: merge of `feat/replit-deploy-slice2`.
+
+### Prompt 20.1: deploy
+
+- **Kind:** deploy
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/replit-deploy-slice2`
+
+**1. Deliverables**
 - Updated "Run and deploy on Replit" and "Keys and where they live" sections of `docs/ARCHITECTURE.md`; `.replit` unchanged.
 - Built result: the deployment build saw the publishable key; the deployed address runs on Clerk development-instance keys. The owner's signed-in walk stayed pending in the record, and GitHub issue 22 (Core 3 upgrade) followed because deployed sign-in was blocked.
 
-**Functionalities**
-- A Curious Visitor on the deployed address sees the universe unchanged plus the "Sign in" link; a restart and redeploy keep the six public pieces.
-
-**Data structures and algorithms**
-- Rule recorded: keys live in Replit secrets; migrations run on every start through `npm run db:setup`, so each recorded file runs once.
-
 **Owner steps first:** add `VITE_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` as Replit secrets; allow the Replit address in the Clerk application; publish or approve the publish. Key values stay in Replit secrets and are never pasted.
 
-**Steps**
+*Steps as planned*
 1. Verify each LIKELY or ASSUMPTION item in "Keys and where they live" and "Clerk design" in the real Replit app: whether the deployment build sees the publishable key at build time, whether the deployed server sees the secret key, whether migrations run on start in workspace and deployment, and whether the deployed address works with the development or production Clerk keys. Claim nothing from them before this check.
 2. Run in the workspace, then deploy once, then redeploy once.
 3. Run the signed-out smoke against the deployed address: `E2E_BASE_URL=<deployed address> npm run test:e2e`.
 4. Do one signed-in walk by hand on the deployed address (sign in, open `/account`, edit the bio, see it on the artist page, sign out), by the owner or with the owner present.
 5. Update only the two named sections with what was seen, changing grades only where verified. If the deployed address needs development keys until augmentrart.com is attached, state it there and report it for the owner's ruling.
 
-**Acceptance criteria (all four profiles)**
+**Stop line:** stop once the pass test passes. No custom domain, no second host or database, no change to any key value outside Replit secrets. If Replit or Clerk behaves unlike the plan in a way these two sections cannot settle, stop and report.
+
+**2. Functionalities**
+- A Curious Visitor on the deployed address sees the universe unchanged plus the "Sign in" link; a restart and redeploy keep the six public pieces.
+
+**3. Data structures and algorithms**
+- Rule recorded: keys live in Replit secrets; migrations run on every start through `npm run db:setup`, so each recorded file runs once.
+
+**4. Testing**
+Test files this prompt owned or changed: none (no new or changed test file is named).
+Proof also includes the signed-out smoke on the deployed address (`E2E_BASE_URL=<deployed address> npm run test:e2e`) as the planned steps say.
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (all four profiles)*
 - A Curious Visitor on the deployed address, on a phone and on a desktop, sees the universe unchanged plus the "Sign in" link, opens a planet, views the piece and reaches the artist.
 - A Tinkerer, an Aspiring Creator and an Independent Interactive Artist can sign in on the deployed address, reach their account panel, edit their profile, and see it on their public artist page.
 - A restart and a redeploy keep the same six public pieces, add no duplicate artist for a returning user, and record no migration twice.
 
 **Pass test:** the smoke run and the signed-in walk both succeed on the deployed address, and again after one redeploy; the `schema_migrations` table lists `0001` and `0002` once each.
 
-**Stop line:** stop once the pass test passes. No custom domain, no second host or database, no change to any key value outside Replit secrets. If Replit or Clerk behaves unlike the plan in a way these two sections cannot settle, stop and report.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 20.2: continuation: runner confirmation reply
+
+- **Kind:** continuation
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium (same runner conversation as the deploy prompt)
+- **Branch:** `feat/replit-deploy-slice2`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The owner's reply to the runner's confirmation question during the deploy (secrets added, publish approved).
+
+**2. Functionalities**
+No new behaviour of its own; it lets the parent prompt reach its pass test.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+No tests of its own. Proof: the deploy prompt's steps could proceed.
+
+**5. Criteria and pass test**
+- The parent prompt's acceptance criteria and pass test (above) are the criteria. This continuation adds none.
+
+**Pass test:** the parent's pass test passes after this continuation. **Result:** recorded through the issue's Closed status.
+
+### Prompt 20.3: continuation: smoke recovery
+
+- **Kind:** continuation
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium (same runner conversation as the deploy prompt)
+- **Branch:** `feat/replit-deploy-slice2`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+A recovery turn after the signed-out smoke on the deployed address failed or stalled, so the smoke could finish.
+
+**2. Functionalities**
+No new behaviour of its own; it lets the parent prompt reach its pass test.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+The signed-out smoke run again: `E2E_BASE_URL=<deployed address> npm run test:e2e`.
+
+**5. Criteria and pass test**
+- The parent prompt's acceptance criteria and pass test (above) are the criteria. This continuation adds none.
+
+**Pass test:** the parent's pass test passes after this continuation. **Result:** recorded through the issue's Closed status.
+
+### Prompt 20.4: merge of `feat/replit-deploy-slice2`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/replit-deploy-slice2`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/replit-deploy-slice2` into `main`, after owner sign-off, and the issue's close-out record. It carries the deploy record in `docs/ARCHITECTURE.md` (the two named sections).
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
+
+---
+
+## Issue 21: Slice 2 review fixes
+
+- **Depends on:** 19
+- **Changes:** `playwright.config.ts`, `src/web/features/identity/AccountPage.tsx`, `tests/e2e/auth.spec.ts` (the three files the merge shows)
+- **Status:** Closed (GitHub, Dec 7, 2026). Merged into `main` as `eb581bd` ("Merge slice 2 review fixes"). New entry in this pass; LIKELY for what the findings were, CONFIRMED for the three files and the merge. (The earlier lists called it GitHub issue 21.)
+
+Prompts for this issue, in order: 21.1: build; 21.2: merge of `fix/review-findings-slice2`.
+
+### Prompt 21.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/review-findings-slice2`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+- The fixes for the findings of the Issue 19 review: one commit, "Fix slice 2 review findings", touching the three files above.
+
+*Steps as planned*
+1. Fix each finding the Issue 19 report marked blocking, in the files above only.
+2. Run the project checks, including the e2e run.
+
+**Stop line:** stop once the pass test passes. No new features and no edits outside the files the fixes need.
+
+**2. Functionalities**
+- The blocking findings from the Issue 19 review are settled before the deploy. The findings themselves are in GitHub issue 21 and are not repeated here (LIKELY).
+
+**3. Data structures and algorithms**
+- No schema change and no new file. The touched files are the Playwright config, the account screen and the signed-in e2e spec.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/e2e/auth.spec.ts`
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (all four profiles)*
+- The findings marked blocking in the Issue 19 report are settled.
+- The slice 2 walks still work.
+
+**Pass test:** `npm run check && npm test && npm run test:e2e` pass with a disposable database, and the Issue 19 blocking findings are shown settled.
+
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 21.2: merge of `fix/review-findings-slice2`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `fix/review-findings-slice2`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `fix/review-findings-slice2` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `eb581bd` ("Merge slice 2 review fixes").
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
+
+---
+
+## Issue 22: Clerk Core 3 upgrade
+
+- **Depends on:** 20 (hosted sign-in was blocked on the deployed address), and 21
+- **Changes:** `package.json`, `package-lock.json`, `src/web/main.tsx`, `src/web/features/identity/AccountPage.tsx`, `AuthControls.tsx`, `SecurityPage.tsx`, `SignInPage.tsx`, `SignUpPage.tsx` (the eight files the merge shows)
+- **Status:** Closed (GitHub, Dec 7, 2026). Merged into `main` as `834d023` ("Merge branch 'fix/clerk-core3'"); the web package is `@clerk/react` since this change. New entry in this pass; LIKELY for the reason and the redeploy detail, CONFIRMED for the eight files and the merge.
+
+Prompts for this issue, in order: 22.1: build; 22.2: merge of `fix/clerk-core3`; 22.3: redeploy; 22.4: continuation: dev-database sync.
+
+### Prompt 22.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/clerk-core3`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+- One commit, "Upgrade Clerk packages to Core 3", touching the eight files above. A redeploy followed.
+
+*Steps as planned*
+1. Upgrade the Clerk packages to Core 3 and adjust the five identity screens and `main.tsx` to the new package.
+2. Run the project checks, including the e2e run.
+3. Redeploy and walk the hosted sign-in by hand with the owner.
+
+**Stop line:** stop once the pass test passes. No new Clerk features and no key changes.
+
+**2. Functionalities**
+- Hosted sign-in works on the deployed address with the upgraded Clerk packages, so a Tinkerer, an Aspiring Creator and an Independent Interactive Artist can sign in there.
+
+**3. Data structures and algorithms**
+- No schema change. The identity screens move from `@clerk/clerk-react` to `@clerk/react`; the session token still goes to the server as `Authorization: Bearer`.
+
+**4. Testing**
+Test files this prompt owned or changed: none (no new or changed test file is named).
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Tinkerer, Aspiring Creator, Independent Interactive Artist)*
+- The signed-out universe is unchanged apart from the sign-in link.
+- Sign-in works on the hosted form on the deployed address.
+
+**Pass test:** `npm run check && npm test && npm run build && npm run test:e2e` pass; then the hosted sign-in walk succeeds on the deployed address after the redeploy.
+
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 22.2: merge of `fix/clerk-core3`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `fix/clerk-core3`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `fix/clerk-core3` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `834d023` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
+
+### Prompt 22.3: redeploy
+
+- **Kind:** deploy
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+A redeploy of the deployed address with the Core 3 packages, approved or done by the owner.
+
+**2. Functionalities**
+Hosted sign-in on the deployed address works with the upgraded Clerk packages.
+
+**3. Data structures and algorithms**
+None of its own; the deployment build reads the existing secrets.
+
+**4. Testing**
+The signed-out smoke on the deployed address (`E2E_BASE_URL=<deployed address> npm run test:e2e`) and the owner's hosted sign-in walk.
+
+**5. Criteria and pass test**
+- Sign-in works on the hosted form on the deployed address.
+- A returning user gets no duplicate artist; no migration is recorded twice.
+
+**Pass test:** both lines hold on the deployed address. **Result:** recorded through the issue's Closed status.
+
+### Prompt 22.4: continuation: dev-database sync
+
+- **Kind:** continuation
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium (same runner conversation as the redeploy prompt)
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The development database brought level with the deployed one so local runs and the test user match what the deployed address holds.
+
+**2. Functionalities**
+No new behaviour of its own; it lets the parent prompt reach its pass test.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+The Issue 4 and Issue 16 store tests run again against the synced disposable database, no skips.
+
+**5. Criteria and pass test**
+- The parent prompt's acceptance criteria and pass test (above) are the criteria. This continuation adds none.
+
+**Pass test:** the parent's pass test passes after this continuation. **Result:** recorded through the issue's Closed status.
 
 ---
 
@@ -838,7 +2231,7 @@ Build in the order shown, after slice 2 is complete on `main` (it is, at `a94951
 - Keys and ids: slice 3 adds one name, `ADMIN_CLERK_USER_ID`. Its value lives only in `.env` locally and in Replit secrets when deployed. No report, comment, document or commit may quote it, a Clerk key or a token.
 - Implementation tool, model and mode for every build issue: Codex, GPT Luna 6.1, Medium, as in slices 1 and 2. The review issue runs on OpenCode Go with Claude Haiku 5.5 in read-and-report mode.
 
-Numbering: the numbers here are labels. Slice 3 issues are labelled 23 to 40 (GitHub issues 21 and 22 are closed and are not part of this list). GitHub issues are created in dependency order after the plan is approved; if a number shifts at creation, the created number governs and Muse records the mapping. CONFIRMED (owner ruling, Dec 11, 2026).
+Numbering: the numbers here are labels. Slice 3 issues are labelled 23 to 40 (Issues 21 and 22 are closed and are recorded under slice 2, not in this list). GitHub issues are created in dependency order after the plan is approved; if a number shifts at creation, the created number governs and Muse records the mapping. CONFIRMED (owner ruling, Dec 11, 2026).
 
 Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
 
@@ -871,75 +2264,227 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 
 ---
 
-## Issue 23: Soft delete foundation
+## Planning set (slice 3)
 
+The supporting proof that ran before the slice, and the prompts that made, revised and merged the slice 3 plan.
+
+### Prompt S3.1: library-pieces proof prompt
+
+- **Kind:** proof
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
-- **Branch:** `feat/soft-delete`
+- **Branch:** `proof/library-pieces` (never merged)
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+One proof commit on `proof/library-pieces`, `1fc4edb` ("Add disposable library piece proof seeds"), holding `prototypes/seed-library-pieces.ts`. It is not in `main`.
+
+**2. Functionalities**
+Shows that pieces built on Three.js, A-Frame, SVG, p5.js and c2.js run in the sandboxed frame. Issue 36 copies the proven code from it.
+
+**3. Data structures and algorithms**
+Seed pieces only: HTML, CSS and JS code fields and the exact library versions used.
+
+**4. Testing**
+The proof ran each seed piece in the sandboxed frame. The archive holds the run results; the repo holds only the seed file (LIKELY).
+
+**5. Criteria and pass test**
+- Each library piece runs in the frame with no piece error.
+
+**Pass test:** one test piece per library runs. **Result:** proven (LIKELY); the branch was never merged by design.
+
+### Prompt S3.2: planning prompt (slice 3)
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** not recorded in the repo
+- **Mode:** planning
+- **Branch:** `docs/slice-3-planning`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The slice 3 plan as documents: the slice 3 list (Issues 23 to 40) in `docs/ISSUES.md`, "Slice 3 amendments" in `docs/ARCHITECTURE.md`, the slice 3 section of `docs/DESIGN.md`, and matching changes to `AGENTS.md` and `CLAUDE.md`. Commit `35c33b8`.
+
+**2. Functionalities**
+Agents and the owner can start Issues 23 to 40 from a stated plan.
+
+**3. Data structures and algorithms**
+Plans for soft delete, the workspace, the version graph, publishing, the admin panel, the directory, templates and profile styling.
+
+**4. Testing**
+Documents have no code tests. Proof is the owner's read and sign-off, and the grades (CONFIRMED, LIKELY, ASSUMPTION) set at each load-bearing claim.
+
+**5. Criteria and pass test**
+- Every issue states tool, model, mode, pass test and stop line.
+
+**Pass test:** the owner signs the plan off. **Result:** signed off.
+
+### Prompt S3.3: plan revision note (photo consent and styling rulings)
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** not recorded in the repo
+- **Mode:** planning
+- **Branch:** `docs/slice-3-planning`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The plan revised for the owner's rulings on the opt-in artist directory, the opt-in profile photo with its own consent, and fixed-list profile styling (Dec 11, 2026).
+
+**2. Functionalities**
+The plan holds Issues 33 to 35 and 38 as ruled.
+
+**3. Data structures and algorithms**
+The consent defaults (both no) and the fixed accent list, as plans.
+
+**4. Testing**
+Documents have no code tests. Proof is the owner's read and sign-off, and the grades (CONFIRMED, LIKELY, ASSUMPTION) set at each load-bearing claim.
+
+**5. Criteria and pass test**
+- The three rulings appear in the plan and the issues.
+
+**Pass test:** the owner signs off. **Result:** signed off; merged below.
+
+### Prompt S3.4: merge of the planning documents
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** docs/slice-3-planning
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `docs/slice-3-planning` into `main` (merge commit `d386ce9`), carrying the slice 3 planning documents.
+
+**2. Functionalities**
+Agents and the owner work from the merged plan. No user-facing behaviour.
+
+**3. Data structures and algorithms**
+None. Documents only.
+
+**4. Testing**
+Step 0 checks: origin and tips as named. Diff file list: `AGENTS.md`, `CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/ISSUES.md` (the files the merge commit shows). Remote tip checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+- The diff holds only the named documents.
+- The remote tip matches the local tip.
+
+**Pass test:** both lines hold. **Result:** merged.
+
+---
+
+## Issue 23: Soft delete foundation
+
 - **Depends on:** 22 (slice 2 complete)
 - **Creates:** `src/server/db/migrations/0003_soft_delete.sql`
 - **Changes:** `src/core/piece.ts`, `src/server/db/store.ts`, `tests/pieceDocument.test.ts`, `tests/store.test.ts`, `tests/migrate.test.ts` (only if it lists the recorded migrations)
 - **Status:** Closed (GitHub, Dec 11, 2026). Merged into the pinned main (`0a23650`).
 
-**Deliverables**
+Prompts for this issue, in order: 23.1: build; 23.2: merge of `feat/soft-delete`.
+
+### Prompt 23.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/soft-delete`
+
+**1. Deliverables**
 - Migration `0003_soft_delete.sql`, and changes to `src/core/piece.ts`, `src/server/db/store.ts`, `tests/pieceDocument.test.ts`, `tests/store.test.ts` and `tests/migrate.test.ts`.
 - Built as planned. One fact worth stating: the public queries filter deleted rows in SQL; `deletedAt` on the core types is set by no read yet and exists for the core rule (`src/core/piece.ts`, `src/server/db/store.ts`).
 
-**Functionalities**
-- A deleted piece, and every piece of a deleted artist, leaves the list, the total, the piece page, the render route and the artist page at once, and returns unchanged when `deleted_at` is cleared. The artist page of a deleted artist answers "We could not find that."
-- The six public seed pieces are unchanged. No route, screen or delete button exists yet.
-
-**Data structures and algorithms**
-- Columns `pieces.deleted_at` and `artists.deleted_at`, timestamp, null while live, no default.
-- The one `PUBLIC_PIECE` query and the count query add "piece not deleted and artist not deleted"; the artist query adds "artist not deleted". Because the check is a join condition, deleting an artist hides their pieces without changing any piece row.
-- Core rule `isPublicPiece`: `active`, has a current version, not deleted, artist not deleted.
-
-**Steps**
+*Steps as planned*
 1. Migration `0003`: add `deleted_at timestamptz` (null allowed, no default) to `pieces` and to `artists`.
 2. In `src/core/piece.ts`, add optional `deletedAt` to `Piece` and to `Artist`, and make `isPublicPiece` false when either is set. Optional fields keep slice 1 callers and tests compiling.
 3. In `src/server/db/store.ts`, add "piece not deleted and artist not deleted" to the one `PUBLIC_PIECE` query, to the count query for the list, and "artist not deleted" to the artist query. No other read changes and no new store function.
 4. Tests: core cases for both flags; store cases against the disposable database: a soft-deleted piece leaves the list, the total, the piece read and the artist page; a soft-deleted artist removes the artist page and every one of their pieces; clearing `deleted_at` brings them back; seeds unchanged (six public pieces). The tests set `deleted_at` by direct SQL, since no route exists yet.
 
-**Acceptance criteria (Curious Visitor, Independent Interactive Artist)**
+**Stop line:** stop once the pass test passes. No route, no screen, no delete button, no hard delete. If a slice 1 read does not go through the three queries named in step 3, stop and report; do not edit other files.
+
+**2. Functionalities**
+- A deleted piece, and every piece of a deleted artist, leaves the list, the total, the piece page, the render route and the artist page at once, and returns unchanged when `deleted_at` is cleared. The artist page of a deleted artist answers "We could not find that."
+- The six public seed pieces are unchanged. No route, screen or delete button exists yet.
+
+**3. Data structures and algorithms**
+- Columns `pieces.deleted_at` and `artists.deleted_at`, timestamp, null while live, no default.
+- The one `PUBLIC_PIECE` query and the count query add "piece not deleted and artist not deleted"; the artist query adds "artist not deleted". Because the check is a join condition, deleting an artist hides their pieces without changing any piece row.
+- Core rule `isPublicPiece`: `active`, has a current version, not deleted, artist not deleted.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/pieceDocument.test.ts`, `tests/store.test.ts`, `tests/migrate.test.ts`
+Cases that matter (as planned):
+- Tests: core cases for both flags; store cases against the disposable database: a soft-deleted piece leaves the list, the total, the piece read and the artist page; a soft-deleted artist removes the artist page and every one of their pieces; clearing `deleted_at` brings them back; seeds unchanged (six public pieces). The tests set `deleted_at` by direct SQL, since no route exists yet.
+Proof: the pass test in part 5.
+Result: Passed; the issue is recorded Closed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor, Independent Interactive Artist)*
 - A Curious Visitor sees the same six public pieces after the change, and never sees a deleted piece or a piece of a deleted artist, on any public route.
 - For an Independent Interactive Artist, a deleted piece or artist leaves every public view at once and returns, unchanged, when restored.
 - Running `npm run db:setup` twice adds and changes nothing.
 
 **Pass test:** with a disposable `DATABASE_URL`, `npm run db:setup && npm test && npm run check && npm run test:e2e` pass with no skipped database tests, and `schema_migrations` lists `0001`, `0002` and `0003` once each.
 
-**Stop line:** stop once the pass test passes. No route, no screen, no delete button, no hard delete. If a slice 1 read does not go through the three queries named in step 3, stop and report; do not edit other files.
+**Result:** passed; recorded by the issue's Closed status.
+
+### Prompt 23.2: merge of `feat/soft-delete`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/soft-delete`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/soft-delete` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `0a23650` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 24: Workspace server
 
+- **Depends on:** 23
+- **Creates:** `src/core/pieceRules.ts`, `src/server/requireArtist.ts`, `src/server/db/ownerLookup.ts`, `src/server/db/workspaceStore.ts`, `src/server/features/workspace/routes.ts`, `tests/pieceRules.test.ts`, `tests/workspaceRoutes.test.ts`, `tests/workspaceStore.test.ts`
+- **Changes:** `src/server/app.ts`, `src/server/index.ts`
+- **Status:** Closed (GitHub, Dec 11, 2026). Merged in `dc384eca0e1c74806cd6be3c512897cf7e3215e2`, Dec 11, 2026; 30 unit tests, check, build and 14 e2e passed.
+
+Prompts for this issue, in order: 24.1: build; 24.2: merge of `feat/workspace-server`.
+
+### Prompt 24.1: build
+
+- **Kind:** build
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/workspace-server`
-- **Depends on:** 23
-- **Creates:** `src/core/pieceRules.ts`, `src/server/requireArtist.ts`, `src/server/db/ownerLookup.ts`, `src/server/db/workspaceStore.ts`, `src/server/features/workspace/routes.ts`, `tests/pieceRules.test.ts`, `tests/workspaceRoutes.test.ts`, `tests/workspaceStore.test.ts`
-- **Changes:** `src/server/app.ts`, `src/server/index.ts`
-- **Status:** Open. The build runs on its own branch (`feat/workspace-server`) and is not in the pinned main.
 
-**Deliverables**
+**1. Deliverables**
 - `src/core/pieceRules.ts`, `src/server/requireArtist.ts`, `src/server/db/ownerLookup.ts`, `src/server/db/workspaceStore.ts`, the workspace routes file and three tests, plus changes to `app.ts` and `index.ts`.
 - No migration: slice 3's first new tables or columns arrive in later issues.
-
-**Functionalities**
-- An Aspiring Creator's first create makes one draft with an address of its own.
-- An Independent Interactive Artist can list and delete only their own pieces; a Curious Visitor's routes are unchanged and never show a draft.
-
-**Data structures and algorithms**
-- Title rule: trimmed, 1 to 80 characters, default "Untitled piece". Slug rule: lowercase letters, digits and hyphens, up to 40 characters, a number added until free.
-- Guard `requireArtist`, in order: no keys 503 `auth_not_configured`; no session 401 `unauthorized`; no artist 404 `no_artist`; deleted artist 410 `account_deleted`; else the artist id (found by one query on Clerk user id).
-- Create: one transaction making a draft piece, version 1 with empty code, and the pointer; on a slug collision retry with the next number. Delete: set the piece's `deleted_at`. List: own, not deleted. Another artist's or a missing piece answers 404 `not_found`.
-- Routes: `GET` and `POST /api/workspace/pieces`, `DELETE /api/workspace/pieces/:slug`.
+- Built result differs from the first plan: two helper files, `src/server/requireArtist.ts` and `src/server/db/ownerLookup.ts`, hold the shared guard and the owner lookup; and the guard already answers 410 `account_deleted` for a deleted artist, ahead of Issue 26, which adds the deletion itself (`src/server/requireArtist.ts`).
 
 **Owner step first, for the real-Clerk check only:** the owner's Clerk keys stay in `.env`. Never paste a value anywhere.
 
-**Steps**
+*Steps as planned*
 1. `pieceRules.ts`: plain functions for the title rule (trimmed, 1 to 80 characters, default "Untitled piece") and for making a piece slug from a title (lowercase letters, digits and hyphens, up to 40 characters, a number added until free). No imports from the server or web.
 2. `ownerLookup.ts`: one query, artist id and deleted state by Clerk user id. `requireArtist.ts`: the shared guard in "Wiring that every signed-in feature shares" (401, 503, 404 `no_artist`, 410 `account_deleted`), built from the injected readers.
 3. `workspaceStore.ts`: list the artist's own non-deleted pieces; create a draft with version 1 (empty code) and the pointer set, in one transaction, retrying the slug number on a unique violation; soft-delete the artist's own piece. All SQL stays here.
@@ -947,46 +2492,108 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 5. Wire it: mount the router in `app.ts` and add `/api/workspace` to the pattern that guards `clerkMiddleware`; `index.ts` passes the store. The server still starts with no keys.
 6. Tests: rule cases; route tests with fake readers (401, 503, no artist, deleted artist, list shows only own pieces, create answers a usable slug, delete of own piece, delete of another artist's piece answers 404, no answer holds a Clerk user id); store tests against the disposable database (two creates with the same title get different slugs, two creates at once both succeed, delete leaves the row and hides it from public reads).
 
-**Acceptance criteria (Aspiring Creator, Independent Interactive Artist, Curious Visitor)**
+**Stop line:** stop once the pass test passes. No screens, no editor or publish routes, no templates, no hard delete. If `requireArtist` cannot be built from the existing readers without editing identity files, stop and report.
+
+**2. Functionalities**
+- An Aspiring Creator's first create makes one draft with an address of its own.
+- An Independent Interactive Artist can list and delete only their own pieces; a Curious Visitor's routes are unchanged and never show a draft.
+
+**3. Data structures and algorithms**
+- Title rule: trimmed, 1 to 80 characters, default "Untitled piece". Slug rule: lowercase letters, digits and hyphens, up to 40 characters, a number added until free.
+- Guard `requireArtist`, in order: no keys 503 `auth_not_configured`; no session 401 `unauthorized`; no artist 404 `no_artist`; deleted artist 410 `account_deleted`; else the artist id (found by one query on Clerk user id).
+- Create: one transaction making a draft piece, version 1 with empty code, and the pointer; on a slug collision retry with the next number. Delete: set the piece's `deleted_at`. List: own, not deleted. Another artist's or a missing piece answers 404 `not_found`.
+- Routes: `GET` and `POST /api/workspace/pieces`, `DELETE /api/workspace/pieces/:slug`.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/pieceRules.test.ts`, `tests/workspaceRoutes.test.ts`, `tests/workspaceStore.test.ts`
+Cases that matter (as planned):
+- Tests: rule cases; route tests with fake readers (401, 503, no artist, deleted artist, list shows only own pieces, create answers a usable slug, delete of own piece, delete of another artist's piece answers 404, no answer holds a Clerk user id); store tests against the disposable database (two creates with the same title get different slugs, two creates at once both succeed, delete leaves the row and hides it from public reads).
+Proof: the pass test in part 5.
+Result: passed; merged in `dc384eca0e1c74806cd6be3c512897cf7e3215e2`, Dec 11, 2026; 30 unit tests, check, build and 14 e2e passed.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Aspiring Creator, Independent Interactive Artist, Curious Visitor)*
 - An Aspiring Creator's first create makes one draft with an address of its own.
 - An Independent Interactive Artist can list and delete only their own pieces.
 - A Curious Visitor's routes answer exactly as before, with or without keys, and a new draft never appears on any public route.
 
 **Pass test:** `npm run check && npm test && npm run test:e2e` pass with a disposable database. With the owner's keys in `.env`, one header-only call (`Authorization: Bearer` from a signed-in test session) to `GET /api/workspace/pieces` answers 200; report status codes only.
 
-**Stop line:** stop once the pass test passes. No screens, no editor or publish routes, no templates, no hard delete. If `requireArtist` cannot be built from the existing readers without editing identity files, stop and report.
+**Result:** passed; merged in `dc384eca0e1c74806cd6be3c512897cf7e3215e2`, Dec 11, 2026; 30 unit tests, check, build and 14 e2e passed.
+
+### Prompt 24.2: merge of `feat/workspace-server`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/workspace-server`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `feat/workspace-server` into `main`, after owner sign-off, and the issue's close-out record. The merge commit is `dc384ec` in the history of `main`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
 ## Issue 25: Workspace screen
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/workspace-web`
 - **Depends on:** 24
 - **Creates:** `src/web/features/workspace/WorkspacePage.tsx`, `src/web/features/workspace/workspaceApi.ts`
 - **Changes:** `src/web/App.tsx`, `src/web/features/identity/AuthControls.tsx`, `src/web/styles.css`, `tests/e2e/auth.spec.ts` (only the assertions on the corner's exact link set)
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 25.1: build.
+
+### Prompt 25.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/workspace-web`
+
+**1. Deliverables**
 - `WorkspacePage.tsx` and `workspaceApi.ts`, a **Workspace** link in the corner, and changes to `App.tsx`, `styles.css` and the corner assertions in `tests/e2e/auth.spec.ts`.
 
-**Functionalities**
-- A Tinkerer reaches Workspace from the corner in one click. An Aspiring Creator makes a first piece and sees it under Drafts with its state word. An Independent Interactive Artist deletes a piece after one question and it leaves the list.
-- Signed-out screens and the no-key app are unchanged.
-
-**Data structures and algorithms**
-- Screen state: the list from `GET /api/workspace/pieces` grouped by status into Drafts, Published and Archived; states for loading, failure, empty, no artist yet and deleted account.
-- Rule: the route exists only inside the keyed block of `App.tsx`; a signed-out visitor is sent to `/sign-in`.
-
-**Steps**
+*Steps as planned*
 1. Add the route `/workspace` inside the block that exists only when the Clerk key is set. A signed-out visitor is sent to `/sign-in`.
 2. `WorkspacePage` as in `docs/DESIGN.md`: the three groups, row actions, **New piece** (a blank piece until Issue 36), the delete question, and the states for loading, failure, empty, no artist yet and deleted account. Row links go to `/workspace/piece/:slug` and `/workspace/piece/:slug/publish` by address; those screens arrive in later issues.
 3. `workspaceApi.ts` sends the Clerk session token as `Authorization: Bearer`, as `identityApi.ts` does.
 4. `AuthControls` gains a **Workspace** link when signed in. Styles go in `styles.css`.
 
-**Acceptance criteria (Tinkerer, Aspiring Creator, Independent Interactive Artist, Curious Visitor)**
+**Stop line:** stop once the pass test passes. No editor, no publish, no template chooser. If the corner assertion in `auth.spec.ts` fails for any reason other than the new link, stop and report.
+
+**2. Functionalities**
+- A Tinkerer reaches Workspace from the corner in one click. An Aspiring Creator makes a first piece and sees it under Drafts with its state word. An Independent Interactive Artist deletes a piece after one question and it leaves the list.
+- Signed-out screens and the no-key app are unchanged.
+
+**3. Data structures and algorithms**
+- Screen state: the list from `GET /api/workspace/pieces` grouped by status into Drafts, Published and Archived; states for loading, failure, empty, no artist yet and deleted account.
+- Rule: the route exists only inside the keyed block of `App.tsx`; a signed-out visitor is sent to `/sign-in`.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/e2e/auth.spec.ts`
+Proof: the pass test in part 5.
+Result: open: the prompt is delivered and the work is in flight on `feat/workspace-web`; it is not in the pinned main and no pass is recorded yet.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Tinkerer, Aspiring Creator, Independent Interactive Artist, Curious Visitor)*
 - A Tinkerer signs in and reaches **Workspace** from the corner in one click.
 - An Aspiring Creator makes a first piece and sees it under Drafts with its state word.
 - An Independent Interactive Artist deletes a piece after one question and it leaves the list.
@@ -996,76 +2603,116 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 
 **Pass test:** after `npm run check && npm test && npm run build && npm run test:e2e`, confirm each criterion in a browser at 375 and 1280 pixels against a disposable database, once with the keys and once with none. Deployed-walk proof: none for this issue beyond the Workspace link, which Issue 40 includes in its sign-in walk.
 
-**Stop line:** stop once the pass test passes. No editor, no publish, no template chooser. If the corner assertion in `auth.spec.ts` fails for any reason other than the new link, stop and report.
+**Result:** open: the prompt is delivered and the work is in flight on `feat/workspace-web`; it is not in the pinned main and no pass is recorded yet.
 
 ---
 
 ## Issue 26: Account deletion
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/account-delete`
 - **Depends on:** 23
 - **Creates:** none
 - **Changes:** `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 26.1: build; 26.2: merge of `feat/account-delete`.
+
+### Prompt 26.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/account-delete`
+
+**1. Deliverables**
 - Changes to `identityStore.ts`, the identity routes, `AccountPage.tsx`, `identityApi.ts`, `styles.css` and two tests. No new files, no migration.
-
-**Functionalities**
-- An Independent Interactive Artist can delete their account: their artist page and every piece answer "We could not find that." at once, and signing in again never makes a second artist. The admin can restore.
-- The Clerk user and the sign-in itself are untouched.
-
-**Data structures and algorithms**
-- `softDeleteByClerkUserId` sets `artists.deleted_at` where it is null; the row, slug and `clerk_user_id` stay, which is why lazy creation cannot make a second artist.
-- `DELETE /api/me` answers 204; later `GET`, `PATCH` and `DELETE` answer 410 `account_deleted`.
-- Screen: a quiet "Delete my account" button, one question, then the plain deleted message with a sign-out link.
 
 **Owner step first, for the by-hand check only:** one throwaway account in the Clerk development instance. The e2e test user is never deleted.
 
-**Steps**
+*Steps as planned*
 1. `identityStore.ts`: the find function also tells whether the artist is deleted; add `softDeleteByClerkUserId` setting `deleted_at` where it is null. The row, its slug and its Clerk link stay.
 2. `routes.ts`: `DELETE /api/me` answers 204. `GET` and `PATCH /api/me` answer 410 `{ "error": "account_deleted" }` for a deleted artist, and lazy creation never makes a second artist for that Clerk user.
 3. `AccountPage`: a quiet "Delete my account" button at the bottom, one question as written in `docs/DESIGN.md`, and after deletion the plain message "Your account was deleted. Contact the admin to bring it back." with a sign-out link.
 4. Tests: route cases (204, then 410 on `GET`, `PATCH` and a second `DELETE`; no new artist created on the next `GET`); store cases (the row remains, the slug stays reserved, public reads hide the artist and every piece of theirs; clearing `deleted_at` restores them).
 
-**Acceptance criteria (Independent Interactive Artist, Curious Visitor)**
+**Stop line:** stop once the pass test passes. No hard delete, no removal of the Clerk user, no restore screen (the admin panel restores), no data export.
+
+**2. Functionalities**
+- An Independent Interactive Artist can delete their account: their artist page and every piece answer "We could not find that." at once, and signing in again never makes a second artist. The admin can restore.
+- The Clerk user and the sign-in itself are untouched.
+
+**3. Data structures and algorithms**
+- `softDeleteByClerkUserId` sets `artists.deleted_at` where it is null; the row, slug and `clerk_user_id` stay, which is why lazy creation cannot make a second artist.
+- `DELETE /api/me` answers 204; later `GET`, `PATCH` and `DELETE` answer 410 `account_deleted`.
+- Screen: a quiet "Delete my account" button, one question, then the plain deleted message with a sign-out link.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`
+Cases that matter (as planned):
+- Tests: route cases (204, then 410 on `GET`, `PATCH` and a second `DELETE`; no new artist created on the next `GET`); store cases (the row remains, the slug stays reserved, public reads hide the artist and every piece of theirs; clearing `deleted_at` restores them).
+Proof: the pass test in part 5.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Independent Interactive Artist, Curious Visitor)*
 - An Independent Interactive Artist can delete their account; their artist page and all their pieces answer "We could not find that." at once, and signing in again does not create a second artist.
 - A Curious Visitor never sees them in any list or page.
 
 **Pass test:** `npm run check && npm test && npm run test:e2e` pass with a disposable database; then, by hand with the throwaway account, delete it and confirm both criteria at 375 and 1280 pixels. **Deployed-walk proof:** on the live site with a throwaway account, sign in on the hosted form, delete the account, confirm the artist page is gone; the admin restores it (Issue 40).
 
-**Stop line:** stop once the pass test passes. No hard delete, no removal of the Clerk user, no restore screen (the admin panel restores), no data export.
+**Result:** planned form; not yet run.
+
+### Prompt 26.2: merge of `feat/account-delete`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off (planned)
+- **Branch:** `feat/account-delete`
+- **Grade:** ASSUMPTION (planned form; not yet written or run)
+
+**1. Deliverables**
+The planned verified merge of `feat/account-delete` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
 
 ---
 
 ## Issue 27: Editor server and version graph
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/editor-server`
 - **Depends on:** 24
 - **Creates:** `src/server/db/migrations/0004_version_graph.sql`, `src/core/versionRules.ts`, `src/server/db/editorStore.ts`, `src/server/features/editor/routes.ts`, `tests/versionRules.test.ts`, `tests/editorRoutes.test.ts`, `tests/editorStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `tests/migrate.test.ts` (only if it lists the recorded migrations)
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 27.1: build; 27.2: merge of `feat/editor-server`.
+
+### Prompt 27.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/editor-server`
+
+**1. Deliverables**
 - Migration `0004_version_graph.sql`, `src/core/versionRules.ts`, `src/server/db/editorStore.ts`, the editor routes file, three tests, and changes to `app.ts`, `index.ts` and (if it lists migrations) `tests/migrate.test.ts`.
 
-**Functionalities**
-- An Aspiring Creator's save makes a new version and keeps the old one. An Independent Interactive Artist can undo, restore an earlier version as a new version, and remove a version that is not current; nothing already saved is changed.
-- A published piece changes publicly only when its pointer moves.
-
-**Data structures and algorithms**
-- Columns `piece_versions.parent_version_id` (references `piece_versions`, null allowed) and `piece_versions.deleted_at`. Seed versions keep a null parent.
-- Save: lock the piece row, require `baseVersionId` to equal the current version (else 409 `stale`), insert the next version number with parent = base, move the pointer, bump `updated_at`. Two saves at once cannot take one number.
-- Undo: move the pointer to the nearest not-deleted ancestor (409 `nothing_to_undo` if none). Restore: a new row copying an old one, parent = the current version. Remove: set `deleted_at`, never on the current version (409 `current_version`).
-- Limits: each code field up to 100,000 characters (400 with the field); JSON body limit 1 MB (413 `too_large`).
-
-**Steps**
+*Steps as planned*
 1. Migration `0004`: add `parent_version_id integer` (null allowed, references `piece_versions(id)`) and `deleted_at timestamptz` to `piece_versions`. Seed versions keep a null parent.
 2. `versionRules.ts`: plain functions for the code limits (each field up to 100,000 characters) and for choosing the undo target (the nearest not-deleted ancestor of the current version).
 3. `editorStore.ts`: read a piece for its owner with its current version and the not-deleted versions list; rename; save (lock the piece row, check `baseVersionId` is the current version, insert the next number, parent = base, move the pointer, bump `updated_at`); undo; restore (new version copying an old one, parent = the current version); soft-delete a version (never the current one). No statement updates the code fields of an existing version.
@@ -1073,48 +2720,112 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 5. `app.ts`: mount the router, add `/api/editor` to the `clerkMiddleware` pattern and raise the JSON body limit to 1 MB, with 413 `{ "error": "too_large" }` for a body over it. `index.ts` passes the store.
 6. Tests: rule cases (limits, undo target skips a deleted ancestor); route cases with fake readers (every error answer; save makes version N+1 with the right parent; restore copies content; another artist's piece answers 404; no answer holds a Clerk user id); store cases against the disposable database (the old row is unchanged after a save, two saves at once get different numbers and one answers `stale`, a deleted version leaves the list but its children stay, a migration `0004` run on a database with the seeds leaves the six public pieces).
 
-**Acceptance criteria (Aspiring Creator, Independent Interactive Artist, Curious Visitor)**
+**Stop line:** stop once the pass test passes. No screens, no AI fields, no publish route, no fork. If a save would need to edit an existing version row, stop and report.
+
+**2. Functionalities**
+- An Aspiring Creator's save makes a new version and keeps the old one. An Independent Interactive Artist can undo, restore an earlier version as a new version, and remove a version that is not current; nothing already saved is changed.
+- A published piece changes publicly only when its pointer moves.
+
+**3. Data structures and algorithms**
+- Columns `piece_versions.parent_version_id` (references `piece_versions`, null allowed) and `piece_versions.deleted_at`. Seed versions keep a null parent.
+- Save: lock the piece row, require `baseVersionId` to equal the current version (else 409 `stale`), insert the next version number with parent = base, move the pointer, bump `updated_at`. Two saves at once cannot take one number.
+- Undo: move the pointer to the nearest not-deleted ancestor (409 `nothing_to_undo` if none). Restore: a new row copying an old one, parent = the current version. Remove: set `deleted_at`, never on the current version (409 `current_version`).
+- Limits: each code field up to 100,000 characters (400 with the field); JSON body limit 1 MB (413 `too_large`).
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/versionRules.test.ts`, `tests/editorRoutes.test.ts`, `tests/editorStore.test.ts`, `tests/migrate.test.ts`
+Cases that matter (as planned):
+- Tests: rule cases (limits, undo target skips a deleted ancestor); route cases with fake readers (every error answer; save makes version N+1 with the right parent; restore copies content; another artist's piece answers 404; no answer holds a Clerk user id); store cases against the disposable database (the old row is unchanged after a save, two saves at once get different numbers and one answers `stale`, a deleted version leaves the list but its children stay, a migration `0004` run on a database with the seeds leaves the six public pieces).
+Proof: the pass test in part 5.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Aspiring Creator, Independent Interactive Artist, Curious Visitor)*
 - An Aspiring Creator's save makes a new version and keeps the old one.
 - An Independent Interactive Artist can undo, restore an earlier version as a new version, and remove a version that is not current; nothing already saved is ever changed.
 - A Curious Visitor's public routes answer as before, and see a published piece change only when its pointer moves.
 
 **Pass test:** `npm run check && npm test && npm run test:e2e` pass with a disposable database and no skipped database tests; with the owner's keys, one header-only call to `GET /api/editor/pieces/:slug` for the owner's own piece answers 200; status codes only.
 
-**Stop line:** stop once the pass test passes. No screens, no AI fields, no publish route, no fork. If a save would need to edit an existing version row, stop and report.
+**Result:** planned form; not yet run.
+
+### Prompt 27.2: merge of `feat/editor-server`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off (planned)
+- **Branch:** `feat/editor-server`
+- **Grade:** ASSUMPTION (planned form; not yet written or run)
+
+**1. Deliverables**
+The planned verified merge of `feat/editor-server` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
 
 ---
 
 ## Issue 28: Editor screen
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/editor-web`
 - **Depends on:** 27, 25
 - **Creates:** `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/EditorPreview.tsx`, `src/web/features/editor/previewDocument.ts`, `src/web/features/editor/editorApi.ts`, `tests/editorParity.test.ts`
 - **Changes:** `src/web/App.tsx`, `src/web/styles.css`
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 28.1: build; 28.2: merge of `feat/editor-web`.
+
+### Prompt 28.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/editor-web`
+
+**1. Deliverables**
 - `EditorPage.tsx`, `EditorPreview.tsx`, `previewDocument.ts`, `editorApi.ts`, `tests/editorParity.test.ts`, and changes to `App.tsx` and `styles.css`.
 
-**Functionalities**
-- A Tinkerer changes the JS and sees the piece change within a moment, and undoes a break in one click. An Aspiring Creator saves, reloads and sees the same piece. An Independent Interactive Artist restores an earlier version and sees it as a new version.
-- The prompt box and the first five targets are shown disabled with one plain line; HTML, CSS and JS work.
-
-**Data structures and algorithms**
-- One editor state `{ htmlCode, cssCode, generatedCode }`; the preview is always `buildPieceDocument` of it, set as `srcDoc` in a frame with `sandbox="allow-scripts"` only; Save writes exactly that state.
-- Rules: the preview refreshes a moment after typing stops; a stale save shows "Load the latest"; leaving with unsaved changes asks once.
-- Parity test: the preview document equals `buildPieceDocument` of the same three fields for an empty, a normal and a closing-tag case.
-
-**Steps**
+*Steps as planned*
 1. Add the route `/workspace/piece/:slug` inside the keyed block.
 2. `previewDocument.ts`: one plain function from the editor's one state `{ htmlCode, cssCode, generatedCode }` and the title to `buildPieceDocument`. `EditorPreview` shows that string as `srcDoc` in a frame with `sandbox="allow-scripts"` only, accepts the piece-error message only from its own frame, and covers a failed frame with "This piece could not run." with **Undo** and **Try again**.
 3. `EditorPage` as in `docs/DESIGN.md`: title, the piece, the prompt box and target picker (disabled except HTML, CSS and JS, with the one plain line), the three code tabs, Save, Undo, Earlier versions with Restore and Remove, the **Publish…** link, and the stale, too-large and leave-with-unsaved-changes states.
 4. The preview refreshes a moment after typing stops. Save writes exactly the state shown.
 5. `tests/editorParity.test.ts`: the preview document for a state equals `buildPieceDocument` of the same three fields, for an empty, a normal and a closing-tag-in-code case.
 
-**Acceptance criteria (Tinkerer, Aspiring Creator, Independent Interactive Artist)**
+**Stop line:** stop once the pass test passes. No AI, no diff or compare view, no autosave, no template chooser, no publish logic (the link only). The editor does not reuse `PieceFrame`.
+
+**2. Functionalities**
+- A Tinkerer changes the JS and sees the piece change within a moment, and undoes a break in one click. An Aspiring Creator saves, reloads and sees the same piece. An Independent Interactive Artist restores an earlier version and sees it as a new version.
+- The prompt box and the first five targets are shown disabled with one plain line; HTML, CSS and JS work.
+
+**3. Data structures and algorithms**
+- One editor state `{ htmlCode, cssCode, generatedCode }`; the preview is always `buildPieceDocument` of it, set as `srcDoc` in a frame with `sandbox="allow-scripts"` only; Save writes exactly that state.
+- Rules: the preview refreshes a moment after typing stops; a stale save shows "Load the latest"; leaving with unsaved changes asks once.
+- Parity test: the preview document equals `buildPieceDocument` of the same three fields for an empty, a normal and a closing-tag case.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/editorParity.test.ts`
+Cases that matter (as planned):
+- `tests/editorParity.test.ts`: the preview document for a state equals `buildPieceDocument` of the same three fields, for an empty, a normal and a closing-tag-in-code case.
+Proof: the pass test in part 5.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Tinkerer, Aspiring Creator, Independent Interactive Artist)*
 - A Tinkerer changes the JS, sees the piece change within a moment, and can undo a break with one click.
 - An Aspiring Creator saves and reloads the page and sees the same piece.
 - An Independent Interactive Artist restores an earlier version and sees it as a new version in the list.
@@ -1123,79 +2834,165 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 
 **Pass test:** `npm run check && npm test && npm run build && npm run test:e2e`, then confirm each criterion in a browser at 375 and 1280 pixels with the keys, against a disposable database. For the broken case, save JS of `(`, see the plain error, press Undo, see the last good version.
 
-**Stop line:** stop once the pass test passes. No AI, no diff or compare view, no autosave, no template chooser, no publish logic (the link only). The editor does not reuse `PieceFrame`.
+**Result:** planned form; not yet run.
+
+### Prompt 28.2: merge of `feat/editor-web`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off (planned)
+- **Branch:** `feat/editor-web`
+- **Grade:** ASSUMPTION (planned form; not yet written or run)
+
+**1. Deliverables**
+The planned verified merge of `feat/editor-web` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
 
 ---
 
 ## Issue 29: Publishing server
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/publishing-server`
 - **Depends on:** 27
 - **Creates:** `src/core/publishRules.ts`, `src/server/db/publishingStore.ts`, `src/server/features/publishing/routes.ts`, `tests/publishRules.test.ts`, `tests/publishingRoutes.test.ts`, `tests/publishingStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 29.1: build; 29.2: merge of `feat/publishing-server`.
+
+### Prompt 29.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/publishing-server`
+
+**1. Deliverables**
 - `src/core/publishRules.ts`, `src/server/db/publishingStore.ts`, the publishing routes file, three tests, and changes to `app.ts` and `index.ts`. No migration.
 
-**Functionalities**
-- An Aspiring Creator publishes a draft and it is public at once. An Independent Interactive Artist publishes with or without a description; the description is stored only if given.
-- A Curious Visitor sees only active, not-deleted pieces of not-deleted artists.
-
-**Data structures and algorithms**
-- Status moves: draft to active, active to draft, draft or active to archived, archived to draft; any other answers 409 `not_allowed`. A publish needs a current version.
-- Description rule: 0 to 1,000 characters, empty allowed. A status change bumps `updated_at` (so a published piece is first in the universe) and sets the description in the same statement when one is given; absent means leave it.
-- Routes: `GET /api/publishing/pieces/:slug`, `POST .../status`, `PATCH ...` (description). A deleted, missing or another artist's piece answers 404.
-
-**Steps**
+*Steps as planned*
 1. `publishRules.ts`: the allowed status moves (draft to active, active to draft, draft or active to archived, archived to draft), the rule that a publish needs a current version, and the description rule (0 to 1,000 characters, empty allowed).
 2. `publishingStore.ts`: read a piece's state for its owner; change status (bumping `updated_at`) with an optional description, in one statement; change the description alone.
 3. `routes.ts`: `GET`, `POST .../status` and `PATCH` as in the ARCHITECTURE table, owner only; 409 `not_allowed` for any other move; a description present means set it, absent means leave it as it is.
 4. Mount in `app.ts`, add `/api/publishing` to the `clerkMiddleware` pattern; `index.ts` passes the store.
 5. Tests: rule cases for every move and every refusal; route cases with fake readers; store cases against the disposable database: after a publish the piece is first in `GET /api/pieces`, readable at its piece and render addresses; after an unpublish or an archive both answer 404; a deleted piece answers 404 and cannot be published; another artist's piece answers 404.
 
-**Acceptance criteria (Aspiring Creator, Independent Interactive Artist, Curious Visitor)**
+**Stop line:** stop once the pass test passes. No screens, no admin takedown, no scheduled publish, no separate published pointer. If publishing would need a column, stop and report.
+
+**2. Functionalities**
+- An Aspiring Creator publishes a draft and it is public at once. An Independent Interactive Artist publishes with or without a description; the description is stored only if given.
+- A Curious Visitor sees only active, not-deleted pieces of not-deleted artists.
+
+**3. Data structures and algorithms**
+- Status moves: draft to active, active to draft, draft or active to archived, archived to draft; any other answers 409 `not_allowed`. A publish needs a current version.
+- Description rule: 0 to 1,000 characters, empty allowed. A status change bumps `updated_at` (so a published piece is first in the universe) and sets the description in the same statement when one is given; absent means leave it.
+- Routes: `GET /api/publishing/pieces/:slug`, `POST .../status`, `PATCH ...` (description). A deleted, missing or another artist's piece answers 404.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/publishRules.test.ts`, `tests/publishingRoutes.test.ts`, `tests/publishingStore.test.ts`
+Cases that matter (as planned):
+- Tests: rule cases for every move and every refusal; route cases with fake readers; store cases against the disposable database: after a publish the piece is first in `GET /api/pieces`, readable at its piece and render addresses; after an unpublish or an archive both answer 404; a deleted piece answers 404 and cannot be published; another artist's piece answers 404.
+Proof: the pass test in part 5.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Aspiring Creator, Independent Interactive Artist, Curious Visitor)*
 - An Aspiring Creator publishes a draft and it is public at once.
 - An Independent Interactive Artist publishes with a description, or without one, and the description is stored only if given.
 - A Curious Visitor sees only active, not-deleted pieces of not-deleted artists, on every public route.
 
 **Pass test:** `npm run check && npm test && npm run test:e2e` pass with a disposable database and no skipped database tests; with the owner's keys, one header-only `GET /api/publishing/pieces/:slug` answers 200; status codes only.
 
-**Stop line:** stop once the pass test passes. No screens, no admin takedown, no scheduled publish, no separate published pointer. If publishing would need a column, stop and report.
+**Result:** planned form; not yet run.
+
+### Prompt 29.2: merge of `feat/publishing-server`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off (planned)
+- **Branch:** `feat/publishing-server`
+- **Grade:** ASSUMPTION (planned form; not yet written or run)
+
+**1. Deliverables**
+The planned verified merge of `feat/publishing-server` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
 
 ---
 
 ## Issue 30: Publishing screen
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/publishing-web`
 - **Depends on:** 29, 28
 - **Creates:** `src/web/features/publishing/PublishPage.tsx`, `src/web/features/publishing/publishingApi.ts`
 - **Changes:** `src/web/App.tsx`, `src/web/styles.css`
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 30.1: build; 30.2: merge of `feat/publishing-web`.
+
+### Prompt 30.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/publishing-web`
+
+**1. Deliverables**
 - `PublishPage.tsx`, `publishingApi.ts`, and changes to `App.tsx` and `styles.css`.
 
-**Functionalities**
-- An Aspiring Creator publishes a first piece and finds it in the universe. An Independent Interactive Artist is asked for a description in their own words, can skip it in one click, and can unpublish to drafts with nothing lost.
-- A Curious Visitor sees the title and the description it was published with, and nothing from drafts.
-
-**Data structures and algorithms**
-- Screen shows the state word, the description box prefilled, **Publish with this description** and **Publish without a description** side by side for a draft, and the other moves in plain words.
-- After each move: the plain confirmation line and a link to the public address or the universe.
-
-**Steps**
+*Steps as planned*
 1. Add the route `/workspace/piece/:slug/publish` inside the keyed block.
 2. `PublishPage` as in `docs/DESIGN.md`: the state word, the description box prefilled with the current description, **Publish with this description** and **Publish without a description** side by side for a draft, and the moves for the other states in plain words. The skip choice is always visible; the description is never required.
 3. After a move, the plain confirmation line and a link to the public address or the universe.
 
-**Acceptance criteria (Aspiring Creator, Independent Interactive Artist, Curious Visitor)**
+**Stop line:** stop once the pass test passes. No scheduling, no sharing buttons, no editing of code on this page.
+
+**2. Functionalities**
+- An Aspiring Creator publishes a first piece and finds it in the universe. An Independent Interactive Artist is asked for a description in their own words, can skip it in one click, and can unpublish to drafts with nothing lost.
+- A Curious Visitor sees the title and the description it was published with, and nothing from drafts.
+
+**3. Data structures and algorithms**
+- Screen shows the state word, the description box prefilled, **Publish with this description** and **Publish without a description** side by side for a draft, and the other moves in plain words.
+- After each move: the plain confirmation line and a link to the public address or the universe.
+
+**4. Testing**
+Test files this prompt owned or changed: none (no new or changed test file is named).
+Proof: the pass test in part 5.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Aspiring Creator, Independent Interactive Artist, Curious Visitor)*
 - An Aspiring Creator publishes a first piece and finds it in the universe under their name.
 - An Independent Interactive Artist is asked for a description in their own words at publish, can skip it in one click, and can unpublish to get back to drafts with nothing lost.
 - A Curious Visitor sees the published piece with the title and the description it was published with, and nothing from drafts.
@@ -1203,120 +3000,250 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 
 **Pass test:** `npm run check && npm test && npm run build && npm run test:e2e`, then confirm each criterion in a browser at 375 and 1280 pixels with the keys, against a disposable database: publish with a description, unpublish, publish without one, put away, move to drafts.
 
-**Stop line:** stop once the pass test passes. No scheduling, no sharing buttons, no editing of code on this page.
+**Result:** planned form; not yet run.
+
+### Prompt 30.2: merge of `feat/publishing-web`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off (planned)
+- **Branch:** `feat/publishing-web`
+- **Grade:** ASSUMPTION (planned form; not yet written or run)
+
+**1. Deliverables**
+The planned verified merge of `feat/publishing-web` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
 
 ---
 
 ## Issue 31: Admin server
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/admin-server`
 - **Depends on:** 23, 29
 - **Creates:** `src/server/db/adminStore.ts`, `src/server/features/admin/routes.ts`, `tests/adminRoutes.test.ts`, `tests/adminStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `.env.example`
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 31.1: build; 31.2: merge of `feat/admin-server`.
+
+### Prompt 31.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/admin-server`
+
+**1. Deliverables**
 - `src/server/db/adminStore.ts`, the admin routes file, two tests, and changes to `app.ts`, `index.ts` and `.env.example` (adds the name `ADMIN_CLERK_USER_ID`).
-
-**Functionalities**
-- The owner, signed in as admin, lists every artist and piece and can delete and restore either. A piece or page the admin deleted leaves every public view and the owner artist's workspace at once, and publishing cannot bring it back.
-- Any other signed-in person is refused.
-
-**Data structures and algorithms**
-- Guard: the name unset gives 503 `admin_not_configured`; no session 401; another user 403 `forbidden`; else allowed.
-- Reads: all artists and all pieces, newest change first, up to 500 rows each, never a Clerk id or email. Writes: set or clear `deleted_at` on a piece or an artist; no other write; no hard delete.
-- Routes: `GET /api/admin/me`, `GET /api/admin/artists`, `GET /api/admin/pieces`, `PATCH /api/admin/artists/:slug` and `PATCH /api/admin/pieces/:slug` with `{ deleted }`. Each write answers the changed row.
 
 **Owner step first:** put your own Clerk user id in `.env` as `ADMIN_CLERK_USER_ID`. Never paste the value into chat, a document or a commit.
 
-**Steps**
+*Steps as planned*
 1. `.env.example` gains the name `ADMIN_CLERK_USER_ID` with no value.
 2. `adminStore.ts`: list all artists and all pieces with the fields in the ARCHITECTURE admin section (never a Clerk id or email); set or clear `deleted_at` on a piece; set or clear `deleted_at` on an artist. No other write.
 3. `routes.ts`: the guard (name unset 503 `admin_not_configured`; no session 401; any other user 403 `forbidden`) and the five routes in the ARCHITECTURE table. `index.ts` passes the name as read from the environment.
 4. Mount in `app.ts` and add `/api/admin` to the `clerkMiddleware` pattern.
 5. Tests: guard cases; route cases with fake readers; answers hold no `clerk` text and no email; no route edits code, status, bio or consent (those calls answer 404); store cases against the disposable database: delete and restore of a piece and of an artist have the public effects of Issue 23, row counts never fall, a piece of a deleted artist shows as hidden with its artist.
 
-**Acceptance criteria (Independent Interactive Artist, Curious Visitor, the owner as sole admin)**
+**Stop line:** stop once the pass test passes. No screen, no hard delete, no editing of any piece or bio, no second admin, no event log.
+
+**2. Functionalities**
+- The owner, signed in as admin, lists every artist and piece and can delete and restore either. A piece or page the admin deleted leaves every public view and the owner artist's workspace at once, and publishing cannot bring it back.
+- Any other signed-in person is refused.
+
+**3. Data structures and algorithms**
+- Guard: the name unset gives 503 `admin_not_configured`; no session 401; another user 403 `forbidden`; else allowed.
+- Reads: all artists and all pieces, newest change first, up to 500 rows each, never a Clerk id or email. Writes: set or clear `deleted_at` on a piece or an artist; no other write; no hard delete.
+- Routes: `GET /api/admin/me`, `GET /api/admin/artists`, `GET /api/admin/pieces`, `PATCH /api/admin/artists/:slug` and `PATCH /api/admin/pieces/:slug` with `{ deleted }`. Each write answers the changed row.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/adminRoutes.test.ts`, `tests/adminStore.test.ts`
+Cases that matter (as planned):
+- Tests: guard cases; route cases with fake readers; answers hold no `clerk` text and no email; no route edits code, status, bio or consent (those calls answer 404); store cases against the disposable database: delete and restore of a piece and of an artist have the public effects of Issue 23, row counts never fall, a piece of a deleted artist shows as hidden with its artist.
+Proof: the pass test in part 5.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Independent Interactive Artist, Curious Visitor, the owner as sole admin)*
 - The owner, signed in as the admin, lists every artist and piece and can delete and restore either.
 - An Independent Interactive Artist's piece or page that the admin deleted leaves every public view and their workspace at once, and publishing cannot bring it back.
 - A Curious Visitor never sees deleted rows. Any other signed-in person is refused.
 
 **Pass test:** `npm run check && npm test && npm run test:e2e` pass with a disposable database. With the owner's keys and `ADMIN_CLERK_USER_ID` set, one header-only call to `GET /api/admin/me` with the owner's session answers 200, and with the e2e test user's session answers 403; status codes only. **Deployed-walk proof:** the owner signs in on the hosted form on the live site and opens the admin lists (Issue 40).
 
-**Stop line:** stop once the pass test passes. No screen, no hard delete, no editing of any piece or bio, no second admin, no event log.
+**Result:** planned form; not yet run.
+
+### Prompt 31.2: merge of `feat/admin-server`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off (planned)
+- **Branch:** `feat/admin-server`
+- **Grade:** ASSUMPTION (planned form; not yet written or run)
+
+**1. Deliverables**
+The planned verified merge of `feat/admin-server` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
 
 ---
 
 ## Issue 32: Admin screen
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/admin-web`
 - **Depends on:** 31
 - **Creates:** `src/web/features/admin/AdminPage.tsx`, `src/web/features/admin/adminApi.ts`
 - **Changes:** `src/web/App.tsx`, `src/web/styles.css`
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 32.1: build; 32.2: merge of `feat/admin-web`.
+
+### Prompt 32.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/admin-web`
+
+**1. Deliverables**
 - `AdminPage.tsx`, `adminApi.ts`, and changes to `App.tsx` and `styles.css`.
 
-**Functionalities**
-- The owner deletes and restores a piece and an artist from `/admin` and sees the change on the public site. Anyone else who opens `/admin` sees "We could not find that." and nothing else.
-
-**Data structures and algorithms**
-- Rule: the screen asks `GET /api/admin/me` first; only a 200 shows the two lists, each with a filter box (name or address) and one Delete or Restore button per row with one question.
-- The row updates from the write's answer; there is no second read. No link to `/admin` exists anywhere.
-
-**Steps**
+*Steps as planned*
 1. Add the route `/admin` inside the keyed block, with no link anywhere.
 2. `AdminPage` asks `GET /api/admin/me` first; for anyone who is not the admin, or signed out, it shows "We could not find that." with a link home. For the admin: the two lists, a filter box on each, and one Delete or Restore button per row with one question, as in `docs/DESIGN.md`.
 3. The row updates from the answer; no second read.
 
-**Acceptance criteria (Curious Visitor, Independent Interactive Artist, the owner as sole admin)**
+**Stop line:** stop once the pass test passes. No code viewer, no bulk actions, no counters or charts, no hard delete.
+
+**2. Functionalities**
+- The owner deletes and restores a piece and an artist from `/admin` and sees the change on the public site. Anyone else who opens `/admin` sees "We could not find that." and nothing else.
+
+**3. Data structures and algorithms**
+- Rule: the screen asks `GET /api/admin/me` first; only a 200 shows the two lists, each with a filter box (name or address) and one Delete or Restore button per row with one question.
+- The row updates from the write's answer; there is no second read. No link to `/admin` exists anywhere.
+
+**4. Testing**
+Test files this prompt owned or changed: none (no new or changed test file is named).
+Proof: the pass test in part 5.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor, Independent Interactive Artist, the owner as sole admin)*
 - A Curious Visitor or any non-admin who opens `/admin` sees "We could not find that." and nothing else.
 - The owner deletes and restores a piece and an artist from the panel and sees the change on the public site.
 - At 375 and 1280 pixels the layout matches `docs/DESIGN.md`, with no sideways scrolling, 44-pixel targets and keyboard access.
 
 **Pass test:** `npm run check && npm test && npm run build && npm run test:e2e`, then confirm each criterion in a browser at 375 and 1280 pixels, once as the admin and once as the e2e test user.
 
-**Stop line:** stop once the pass test passes. No code viewer, no bulk actions, no counters or charts, no hard delete.
+**Result:** planned form; not yet run.
+
+### Prompt 32.2: merge of `feat/admin-web`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off (planned)
+- **Branch:** `feat/admin-web`
+- **Grade:** ASSUMPTION (planned form; not yet written or run)
+
+**1. Deliverables**
+The planned verified merge of `feat/admin-web` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
 
 ---
 
 ## Issue 33: Directory consent
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/directory-consent`
 - **Depends on:** 26
 - **Creates:** `src/server/db/migrations/0005_directory_consent.sql`
 - **Changes:** `src/core/artistProfile.ts`, `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/artistProfile.test.ts`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 33.1: build; 33.2: merge of `feat/directory-consent`.
+
+### Prompt 33.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/directory-consent`
+
+**1. Deliverables**
 - Migration `0005_directory_consent.sql`, and changes to `artistProfile.ts`, `identityStore.ts`, the identity routes, `AccountPage.tsx`, `identityApi.ts`, `styles.css` and three tests.
 
-**Functionalities**
-- An Aspiring Creator's first visit shows the toggle **Show me in the artist directory** off; an Independent Interactive Artist turns it on, sees "Saved", and finds it on after reload.
-- A Curious Visitor sees no change yet; the listing page arrives in Issue 34.
-
-**Data structures and algorithms**
-- Column `artists.directory_listed` boolean, not null, default false; every existing artist starts unlisted.
-- Rule: `directoryListed`, when present in a `PATCH /api/me`, must be a boolean (else 400 naming it); absent leaves it as it is. `GET /api/me` returns it.
-
-**Steps**
+*Steps as planned*
 1. Migration `0005`: `artists.directory_listed boolean not null default false`. Every existing artist, seeds included, starts as not listed.
 2. `artistProfile.ts`: a plain check that `directoryListed`, when present, is a boolean; the invalid-field answer may now name `directoryListed`.
 3. Identity store and routes: `GET /api/me` returns `directoryListed`; `PATCH /api/me` accepts it, and a request without it leaves it as it is.
 4. `AccountPage`: the **Your page** group with the toggle **Show me in the artist directory**, off by default, and the help line exactly as in `docs/DESIGN.md`. It saves with the existing Save button.
 5. Tests: rule cases; route cases (default false, set true, set false, absent leaves it, wrong type answers 400); store cases (seeds unlisted, update persists).
 
-**Acceptance criteria (Independent Interactive Artist, Aspiring Creator, Curious Visitor)**
+**Stop line:** stop once the pass test passes. No directory page, no photo, no other consent field. The default stays no.
+
+**2. Functionalities**
+- An Aspiring Creator's first visit shows the toggle **Show me in the artist directory** off; an Independent Interactive Artist turns it on, sees "Saved", and finds it on after reload.
+- A Curious Visitor sees no change yet; the listing page arrives in Issue 34.
+
+**3. Data structures and algorithms**
+- Column `artists.directory_listed` boolean, not null, default false; every existing artist starts unlisted.
+- Rule: `directoryListed`, when present in a `PATCH /api/me`, must be a boolean (else 400 naming it); absent leaves it as it is. `GET /api/me` returns it.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/artistProfile.test.ts`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`
+Cases that matter (as planned):
+- Tests: rule cases; route cases (default false, set true, set false, absent leaves it, wrong type answers 400); store cases (seeds unlisted, update persists).
+Proof: the pass test in part 5.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Independent Interactive Artist, Aspiring Creator, Curious Visitor)*
 - An Aspiring Creator's first visit shows the toggle off; nobody is listed unless they turn it on.
 - An Independent Interactive Artist turns it on, sees "Saved", reloads and finds it on; turns it off and finds it off.
 - A Curious Visitor sees no change anywhere yet (the page that lists artists arrives in Issue 34).
@@ -1324,39 +3251,83 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 
 **Pass test:** `npm run check && npm test && npm run build && npm run test:e2e`, then confirm each criterion in a browser at 375 and 1280 pixels with the keys. **Deployed-walk proof:** on the live site, sign in on the hosted form, turn the toggle on and off, and see it persist (Issue 40).
 
-**Stop line:** stop once the pass test passes. No directory page, no photo, no other consent field. The default stays no.
+**Result:** planned form; not yet run.
+
+### Prompt 33.2: merge of `feat/directory-consent`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off (planned)
+- **Branch:** `feat/directory-consent`
+- **Grade:** ASSUMPTION (planned form; not yet written or run)
+
+**1. Deliverables**
+The planned verified merge of `feat/directory-consent` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
 
 ---
 
 ## Issue 34: Directory page
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/directory`
 - **Depends on:** 33
 - **Creates:** `src/server/db/directoryStore.ts`, `src/server/features/directory/routes.ts`, `src/web/features/directory/DirectoryPage.tsx`, `src/web/features/directory/directoryApi.ts`, `tests/directoryRoutes.test.ts`, `tests/directoryStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `src/web/App.tsx`, `src/web/styles.css`, `tests/e2e/public.spec.ts`, `tests/e2e/auth.spec.ts` (only the assertions on the corner's exact link set)
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 34.1: build; 34.2: merge of `feat/directory`.
+
+### Prompt 34.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/directory`
+
+**1. Deliverables**
 - `src/server/db/directoryStore.ts`, the directory routes file, `DirectoryPage.tsx`, `directoryApi.ts`, two tests, and changes to `app.ts`, `index.ts`, `App.tsx`, `styles.css`, `public.spec.ts` and the corner assertions in `auth.spec.ts`.
 
-**Functionalities**
-- A Curious Visitor opens **Artists**, sees only artists who chose to be listed, and opens an artist page from a card. An artist who turns the toggle off leaves the page at once.
-- The page and the **Artists** corner link work with no Clerk key.
-
-**Data structures and algorithms**
-- Query: artists with `directory_listed` true and `deleted_at` null, by name, up to 200, returning slug, name and bio only.
-- Route: `GET /api/directory`, public, no Clerk middleware, `Cache-Control: no-store`, answering `{ artists: [...] }` and never a Clerk id or email. Read live on every request, so withdrawn consent is gone on the next load.
-
-**Steps**
+*Steps as planned*
 1. `directoryStore.ts`: list artists with `directory_listed` true and `deleted_at` null, by name, up to 200: slug, name, bio only.
 2. `GET /api/directory`, public, no Clerk middleware, `Cache-Control: no-store`. It answers `{ "artists": [...] }` and never holds a Clerk id or email.
 3. `DirectoryPage` at `/artists` as in `docs/DESIGN.md`, with its empty line. `App.tsx` adds the route outside the keyed block and an **Artists** link in the corner, shown with or without keys.
 4. Tests: default list is empty with the seeds; a listed artist appears; withdrawing consent removes them on the next call; a deleted artist is never listed whatever the toggle; the answer holds no Clerk id; the public pieces routes are unchanged.
 
-**Acceptance criteria (Curious Visitor, Independent Interactive Artist)**
+**Stop line:** stop once the pass test passes. No photo, no search, no paging, no sorting choices.
+
+**2. Functionalities**
+- A Curious Visitor opens **Artists**, sees only artists who chose to be listed, and opens an artist page from a card. An artist who turns the toggle off leaves the page at once.
+- The page and the **Artists** corner link work with no Clerk key.
+
+**3. Data structures and algorithms**
+- Query: artists with `directory_listed` true and `deleted_at` null, by name, up to 200, returning slug, name and bio only.
+- Route: `GET /api/directory`, public, no Clerk middleware, `Cache-Control: no-store`, answering `{ artists: [...] }` and never a Clerk id or email. Read live on every request, so withdrawn consent is gone on the next load.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/directoryRoutes.test.ts`, `tests/directoryStore.test.ts`, `tests/e2e/public.spec.ts`, `tests/e2e/auth.spec.ts`
+Cases that matter (as planned):
+- Tests: default list is empty with the seeds; a listed artist appears; withdrawing consent removes them on the next call; a deleted artist is never listed whatever the toggle; the answer holds no Clerk id; the public pieces routes are unchanged.
+Proof: the pass test in part 5.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor, Independent Interactive Artist)*
 - A Curious Visitor opens **Artists**, sees only artists who chose to be listed, and opens an artist page from a card. The universe and grid look as before apart from the corner link.
 - An Independent Interactive Artist who turns the toggle off leaves the page at once; no one is listed by default.
 - With no Clerk key set the page and link still work.
@@ -1364,36 +3335,61 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 
 **Pass test:** `npm run check && npm test && npm run build && npm run test:e2e` pass; confirm in a browser at 375 and 1280 pixels the empty state with the seeds, then a listed artist, then the artist withdrawn.
 
-**Stop line:** stop once the pass test passes. No photo, no search, no paging, no sorting choices.
+**Result:** planned form; not yet run.
+
+### Prompt 34.2: merge of `feat/directory`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off (planned)
+- **Branch:** `feat/directory`
+- **Grade:** ASSUMPTION (planned form; not yet written or run)
+
+**1. Deliverables**
+The planned verified merge of `feat/directory` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
 
 ---
 
 ## Issue 35: Artist photo with its own consent
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/artist-photo`
 - **Depends on:** 34
 - **Creates:** `src/server/db/migrations/0006_artist_photo.sql`
 - **Changes:** `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/server/index.ts`, `src/server/db/store.ts`, `src/server/db/directoryStore.ts`, `src/web/api.ts`, `src/web/screens/ArtistPage.tsx`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/features/directory/DirectoryPage.tsx`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/directoryStore.test.ts`, `tests/routes.test.ts`, `tests/store.test.ts`
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 35.1: build; 35.2: merge of `feat/artist-photo`.
+
+### Prompt 35.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/artist-photo`
+
+**1. Deliverables**
 - Migration `0006_artist_photo.sql`, and changes across the store, identity and directory files, the artist and account screens, `styles.css` and five tests (listed under Changes).
-
-**Functionalities**
-- A person who signed in with a provider photo has no photo shown to anyone until they turn on **Show my profile photo on my artist page**. Turning it on shows the photo on their artist page and, if they are listed, on the Artists page; off removes it from both at once.
-- No upload exists.
-
-**Data structures and algorithms**
-- Columns `artists.photo_url` text (null allowed) and `artists.photo_public` boolean, not null, default false.
-- Refresh rule: at `GET /api/me`, if Clerk reports an image and its address differs from the stored one, store it; if Clerk reports none, clear it.
-- Read rule: the artist route returns `photoUrl` only when `photo_public` is true; the directory returns it only for a listed artist with `photo_public` true; the owner sees their own `photoUrl` in `GET /api/me` to preview.
 
 **Owner step first, for the real-Clerk check only:** the Clerk keys are in `.env`; the owner's test account has a profile photo set in Clerk's own profile screen.
 
-**Steps**
+*Steps as planned*
 1. Migration `0006`: `artists.photo_url text` (null allowed) and `artists.photo_public boolean not null default false`.
 2. The Clerk profile reader also returns the image address and whether an image exists (checked against the real Clerk user object first; if it does not give them, stop and report). `GET /api/me` stores the address when an image exists and it differs from the stored one, and clears it when none exists.
 3. `GET /api/me` returns `photoUrl` (to its owner only) and `photoPublic`; `PATCH /api/me` accepts `photoPublic` and leaves it as it is when absent.
@@ -1401,7 +3397,26 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 5. `AccountPage`: the toggle **Show my profile photo on my artist page**, default off, separate from the directory toggle, with its help line as in `docs/DESIGN.md`, and the owner's own photo shown beside it. `ArtistPage` and `DirectoryPage` show the photo only when the answer has one; no placeholder.
 6. Tests: route and store cases for every combination (no photo, photo and off, photo and on); the artist route and directory never return the address when off; turning off removes it from both at once.
 
-**Acceptance criteria (Independent Interactive Artist, Aspiring Creator, Curious Visitor)**
+**Stop line:** stop once the pass test passes. No upload, no cropping, no second photo field, no photo in any other view. The default stays off.
+
+**2. Functionalities**
+- A person who signed in with a provider photo has no photo shown to anyone until they turn on **Show my profile photo on my artist page**. Turning it on shows the photo on their artist page and, if they are listed, on the Artists page; off removes it from both at once.
+- No upload exists.
+
+**3. Data structures and algorithms**
+- Columns `artists.photo_url` text (null allowed) and `artists.photo_public` boolean, not null, default false.
+- Refresh rule: at `GET /api/me`, if Clerk reports an image and its address differs from the stored one, store it; if Clerk reports none, clear it.
+- Read rule: the artist route returns `photoUrl` only when `photo_public` is true; the directory returns it only for a listed artist with `photo_public` true; the owner sees their own `photoUrl` in `GET /api/me` to preview.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/directoryStore.test.ts`, `tests/routes.test.ts`, `tests/store.test.ts`
+Cases that matter (as planned):
+- Tests: route and store cases for every combination (no photo, photo and off, photo and on); the artist route and directory never return the address when off; turning off removes it from both at once.
+Proof: the pass test in part 5.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Independent Interactive Artist, Aspiring Creator, Curious Visitor)*
 - A person who signed in with a provider photo has no photo shown to anyone until they turn the photo toggle on.
 - An Independent Interactive Artist turns it on and the photo appears on their artist page, and on the Artists page if they are also listed; off removes it from both at once.
 - A Curious Visitor sees a photo only where the artist chose it, and never an address for a photo that is off.
@@ -1409,33 +3424,59 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 
 **Pass test:** `npm run check && npm test && npm run build && npm run test:e2e`, then confirm each criterion in a browser at 375 and 1280 pixels with the keys. **Deployed-walk proof:** on the live site, sign in on the hosted form, confirm the photo is off by default, turn it on and see it on the artist page, turn it off and see it gone (Issue 40).
 
-**Stop line:** stop once the pass test passes. No upload, no cropping, no second photo field, no photo in any other view. The default stays off.
+**Result:** planned form; not yet run.
+
+### Prompt 35.2: merge of `feat/artist-photo`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off (planned)
+- **Branch:** `feat/artist-photo`
+- **Grade:** ASSUMPTION (planned form; not yet written or run)
+
+**1. Deliverables**
+The planned verified merge of `feat/artist-photo` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
 
 ---
 
 ## Issue 36: Library templates
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/library-templates`
 - **Depends on:** 28
 - **Creates:** `src/core/templates/index.ts`, `src/core/templates/threejs.ts`, `src/core/templates/aframe.ts`, `src/core/templates/svg.ts`, `src/core/templates/p5.ts`, `src/core/templates/c2.ts`, `src/server/db/migrations/0007_piece_library.sql`, `tests/templates.test.ts`
 - **Changes:** `src/server/db/workspaceStore.ts`, `src/server/features/workspace/routes.ts`, `src/web/features/workspace/WorkspacePage.tsx`, `src/web/features/workspace/workspaceApi.ts`, `src/web/styles.css`, `tests/workspaceRoutes.test.ts`, `tests/workspaceStore.test.ts`
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 36.1: build; 36.2: merge of `feat/library-templates`.
+
+### Prompt 36.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/library-templates`
+
+**1. Deliverables**
 - Six files under `src/core/templates/` (the list and one file per library), migration `0007_piece_library.sql`, `tests/templates.test.ts`, and changes to the workspace store, routes, `WorkspacePage.tsx`, `workspaceApi.ts`, `styles.css` and two tests.
 
-**Functionalities**
-- A Tinkerer picks a library and sees the piece running in the editor at once. An Aspiring Creator can start from any of six choices (Blank, Three.js, A-Frame, SVG, p5.js, c2.js) and publish the result.
-
-**Data structures and algorithms**
-- Template entry: `id`, plain `label`, `library`, `version` (digits and dots only), and the three code fields, copied unchanged from branch `proof/library-pieces` at `1fc4edb4`.
-- Column `pieces.library` text, null allowed, set once at creation to the template's library id (null for Blank and every earlier piece).
-- Create: `POST /api/workspace/pieces` with `templateId`; an unknown id answers 400 naming `templateId`; version 1 gets a copy of the template code, so later template changes never touch an existing piece.
-
-**Steps**
+*Steps as planned*
 1. Read branch `proof/library-pieces` at `1fc4edb4` (fetch it read-only; do not merge it). For each of Three.js, A-Frame, SVG, p5.js and c2.js, copy the proven piece code and its exact pinned version unchanged into one template file: `id`, plain `label`, `library`, `version`, and the three code fields. If the branch shows a way of loading a library that differs from "a pinned script address", follow the branch and report it.
 2. `index.ts`: the list of the five plus a **Blank** starter. Core only; no web or server imports.
 3. Migration `0007`: `pieces.library text` (null allowed). Set once at creation to the template's library id, null for Blank and every earlier piece.
@@ -1443,171 +3484,444 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 5. `WorkspacePage`: **New piece** opens the chooser from `docs/DESIGN.md`; choosing one makes the draft and opens the editor.
 6. Tests: every template has an exact version (digits and dots only, never a range or `latest`) and builds a page with `buildPieceDocument`; create from each template stores that code and library id; Blank stores null.
 
-**Acceptance criteria (Tinkerer, Aspiring Creator)**
+**Stop line:** stop once the pass test passes. No library beyond the five, no library switcher inside a piece, no integrity hashes unless the owner rules them in, no change to `buildPieceDocument`. If a proven piece needs a change to run in the editor frame, stop and report.
+
+**2. Functionalities**
+- A Tinkerer picks a library and sees the piece running in the editor at once. An Aspiring Creator can start from any of six choices (Blank, Three.js, A-Frame, SVG, p5.js, c2.js) and publish the result.
+
+**3. Data structures and algorithms**
+- Template entry: `id`, plain `label`, `library`, `version` (digits and dots only), and the three code fields, copied unchanged from branch `proof/library-pieces` at `1fc4edb4`.
+- Column `pieces.library` text, null allowed, set once at creation to the template's library id (null for Blank and every earlier piece).
+- Create: `POST /api/workspace/pieces` with `templateId`; an unknown id answers 400 naming `templateId`; version 1 gets a copy of the template code, so later template changes never touch an existing piece.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/templates.test.ts`, `tests/workspaceRoutes.test.ts`, `tests/workspaceStore.test.ts`
+Cases that matter (as planned):
+- Tests: every template has an exact version (digits and dots only, never a range or `latest`) and builds a page with `buildPieceDocument`; create from each template stores that code and library id; Blank stores null.
+Proof: the pass test in part 5.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Tinkerer, Aspiring Creator)*
 - A Tinkerer picks a library and sees the piece running in the editor at once, then changes a value and sees the change.
 - An Aspiring Creator can start from any of the six choices and publish the result.
 - One test piece per library (Three.js, A-Frame, SVG, p5.js, c2.js) runs in the sandboxed frame with no piece error, in the editor and, once published, on its public piece page, at 375 and 1280 pixels.
 
 **Pass test:** `npm run check && npm test && npm run build`, then in a browser with the keys create one test piece from each of the five templates and confirm it runs in the editor and on its public page at both widths, with no error line and no sideways scrolling; report one result per library.
 
-**Stop line:** stop once the pass test passes. No library beyond the five, no library switcher inside a piece, no integrity hashes unless the owner rules them in, no change to `buildPieceDocument`. If a proven piece needs a change to run in the editor frame, stop and report.
+**Result:** planned form; not yet run.
+
+### Prompt 36.2: merge of `feat/library-templates`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off (planned)
+- **Branch:** `feat/library-templates`
+- **Grade:** ASSUMPTION (planned form; not yet written or run)
+
+**1. Deliverables**
+The planned verified merge of `feat/library-templates` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
 
 ---
 
 ## Issue 37: e2e for slice 3 flows
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `test/e2e-slice3`
 - **Depends on:** 36, 35, 34, 32, 30
 - **Creates:** `tests/e2e/workspace.spec.ts`, `tests/e2e/editor.spec.ts`, `tests/e2e/publishing.spec.ts`, `tests/e2e/admin.spec.ts`, `tests/e2e/directory.spec.ts`, `tests/e2e/templates.spec.ts`
 - **Changes:** `playwright.config.ts`
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 37.1: test build; 37.2: merge of `test/e2e-slice3`.
+
+### Prompt 37.1: test build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `test/e2e-slice3`
+
+**1. Deliverables**
 - Six new Playwright specs (`workspace`, `editor`, `publishing`, `admin`, `directory`, `templates`) and one change to `playwright.config.ts`.
-
-**Functionalities**
-- Each profile's slice 3 walk is proven in a real browser at 375 and 1280 pixels, and the signed-out experience is proven unchanged apart from the corner links.
-
-**Data structures and algorithms**
-- Rules: each signed-in spec soft-deletes what it made; signed-in specs skip with a printed reason when keys or the test user are missing and never run against a non-local `E2E_BASE_URL`; admin flows run only if `GET /api/admin/me` answers 200 for the test user; template specs need the network and say so.
-- No data structures of its own.
 
 **Owner step first:** none new. The slice 2 test user in the development Clerk instance is used. To run the admin flows the owner may set `ADMIN_CLERK_USER_ID` to that test user's id in `.env` for the run; the specs do not require it.
 
-**Steps**
+*Steps as planned*
 1. Signed in, every spec in both projects, each soft-deleting what it created: `workspace` (create, list under Drafts, delete); `editor` (type code and see the preview change, save, reload and see the same page, a broken script shows the plain error and Undo restores, restore makes a new version, a stale save from a second page is refused); `publishing` (the description prompt shows both choices, publish with a description appears in the universe and grid and artist page, unpublish hides it, publish with the skip shows no description, archive and move to drafts); `directory` (default unlisted, toggle on lists the artist, off removes them; photo toggle default off, public only when on, off removes it); `templates` (one test piece per library runs in the editor and, published, on its public page).
 2. `admin`: signed out and non-admin checks always run (401, 403, and `/admin` shows "We could not find that."); the admin flows (list, delete and restore a piece and an artist) run only if `GET /api/admin/me` answers 200 for the test user, and otherwise skip with the reason printed.
 3. Skip rules as in slice 2: signed-in specs skip with a printed reason, never silently, when the keys or the test user are missing, and never run against a non-local `E2E_BASE_URL`. A template spec needs the network for the library address and says so when it fails.
 4. `playwright.config.ts`: include the new specs in the signed-in projects; no other change.
 5. A public smoke addition in the existing signed-out project: the **Artists** page opens and the corner shows the Artists link at both widths.
 
-**Acceptance criteria (Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist)**
+**Stop line:** stop once the pass test passes. No production-data sign-in, no sign-up automation, no extra browsers, no CI setup. Report any key, id or token value if one appears in output; do not paste it. Hosted sign-in is not proven here (standing rule); Issue 40 proves it.
+
+**2. Functionalities**
+- Each profile's slice 3 walk is proven in a real browser at 375 and 1280 pixels, and the signed-out experience is proven unchanged apart from the corner links.
+
+**3. Data structures and algorithms**
+- Rules: each signed-in spec soft-deletes what it made; signed-in specs skip with a printed reason when keys or the test user are missing and never run against a non-local `E2E_BASE_URL`; admin flows run only if `GET /api/admin/me` answers 200 for the test user; template specs need the network and say so.
+- No data structures of its own.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/e2e/workspace.spec.ts`, `tests/e2e/editor.spec.ts`, `tests/e2e/publishing.spec.ts`, `tests/e2e/admin.spec.ts`, `tests/e2e/directory.spec.ts`, `tests/e2e/templates.spec.ts`
+Proof: the pass test in part 5.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist)*
 - Each profile's slice 3 walk is proven in a real browser at 375 and 1280 pixels: the Curious Visitor sees only published pieces and the Artists page; the Tinkerer starts from a template; the Aspiring Creator publishes a first piece; the Independent Interactive Artist versions, describes, lists and unlists.
 - The signed-out experience is proven unchanged apart from the corner links.
 
 **Pass test:** with a disposable database, the keys and the test user set, `npm run check && npm test && npm run test:e2e` pass in both projects with no skips (the admin flows count as skipped only if the owner did not set `ADMIN_CLERK_USER_ID`, and the run says so); with the keys unset, the signed-in specs skip with a printed reason and the public specs still pass.
 
-**Stop line:** stop once the pass test passes. No production-data sign-in, no sign-up automation, no extra browsers, no CI setup. Report any key, id or token value if one appears in output; do not paste it. Hosted sign-in is not proven here (standing rule); Issue 40 proves it.
+**Result:** planned form; not yet run.
+
+### Prompt 37.2: merge of `test/e2e-slice3`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off (planned)
+- **Branch:** `test/e2e-slice3`
+- **Grade:** ASSUMPTION (planned form; not yet written or run)
+
+**1. Deliverables**
+The planned verified merge of `test/e2e-slice3` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
 
 ---
 
 ## Issue 38: Profile styling
 
+- **Depends on:** 35, 37
+- **Creates:** `src/server/db/migrations/0008_artist_accent.sql`, `src/core/artistAccent.ts`, `tests/artistAccent.test.ts`, `tests/e2e/accent.spec.ts`
+- **Changes:** `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/server/db/store.ts`, `src/web/api.ts`, `src/web/screens/ArtistPage.tsx`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/routes.test.ts`
+- **Status:** Open. Ruled in by the owner on Dec 11, 2026; standalone.
+
+This issue stands alone: the owner ruled it in on Dec 11, 2026 (CONFIRMED), no other issue depends on it except the slice 3 review, and it can be built or dropped without touching any other issue's files beyond those it names.
+
+Prompts for this issue, in order: 38.1: build; 38.2: merge of `feat/profile-accent`.
+
+### Prompt 38.1: build
+
+- **Kind:** build
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/profile-accent`
-- **Depends on:** 35, 37
-- **Creates:** `src/server/db/migrations/0008_artist_accent.sql`, `src/core/artistAccent.ts`, `tests/artistAccent.test.ts`, `tests/e2e/accent.spec.ts`
-- **Changes:** `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/server/db/store.ts`, `src/web/api.ts`, `src/web/screens/ArtistPage.tsx`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/routes.test.ts`
 
-This issue stands alone: the owner ruled it in on Dec 11, 2026 (CONFIRMED), no other issue depends on it except the slice 3 review, and it can be built or dropped without touching any other issue's files beyond those it names.
-- **Status:** Open. Ruled in by the owner on Dec 11, 2026; standalone.
-
-**Deliverables**
+**1. Deliverables**
 - Migration `0008_artist_accent.sql`, `src/core/artistAccent.ts`, `tests/artistAccent.test.ts`, `tests/e2e/accent.spec.ts`, and changes to the identity store and routes, `store.ts`, `api.ts`, `ArtistPage.tsx`, `AccountPage.tsx`, `identityApi.ts`, `styles.css` and three tests.
 
-**Functionalities**
-- An Independent Interactive Artist picks one of six named accents (or Default), sees "Saved", and finds it on their artist page only. A Curious Visitor sees it on that page only.
-
-**Data structures and algorithms**
-- Column `artists.accent` text, null allowed (null means the default accent).
-- A fixed list of six ids with plain names; an id not on the list answers 400 `{ error: 'invalid', field: 'accent' }`; each accent keeps text at 4.5 to 1 contrast or better on the dark ground, recorded in the test.
-- The artist route returns `accent` when set; the artist page applies it as a CSS variable on that page only.
-
-**Steps**
+*Steps as planned*
 1. Migration `0008`: `artists.accent text` (null allowed; null means the default accent).
 2. `artistAccent.ts`: the fixed list of six accents (an id and a plain name each) and a check that an id is on the list. Each accent must keep text readable on the dark ground (contrast at least 4.5 to 1), checked and recorded in the test. Free-form CSS is out of scope.
 3. `GET` and `PATCH /api/me` carry `accent`; an id not on the list answers 400 `{ "error": "invalid", "field": "accent" }`; the artist route returns `accent` when set.
 4. `AccountPage`: the accent choice in **Your page**, six named swatches as radio buttons plus **Default**. `ArtistPage` applies the accent as a CSS variable on that page only.
 5. Tests: list and check cases; route and store cases; `accent.spec.ts` (choose an accent, see it on the artist page, choose Default and see the standard look, at both widths; same skip rules as slice 2).
 
-**Acceptance criteria (Independent Interactive Artist, Curious Visitor)**
+**Stop line:** stop once the pass test passes. No free-form CSS, no custom colour field, no theme for the universe, no per-piece styling.
+
+**2. Functionalities**
+- An Independent Interactive Artist picks one of six named accents (or Default), sees "Saved", and finds it on their artist page only. A Curious Visitor sees it on that page only.
+
+**3. Data structures and algorithms**
+- Column `artists.accent` text, null allowed (null means the default accent).
+- A fixed list of six ids with plain names; an id not on the list answers 400 `{ error: 'invalid', field: 'accent' }`; each accent keeps text at 4.5 to 1 contrast or better on the dark ground, recorded in the test.
+- The artist route returns `accent` when set; the artist page applies it as a CSS variable on that page only.
+
+**4. Testing**
+Test files this prompt owned or changed: `tests/artistAccent.test.ts`, `tests/e2e/accent.spec.ts`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/routes.test.ts`
+Cases that matter (as planned):
+- Tests: list and check cases; route and store cases; `accent.spec.ts` (choose an accent, see it on the artist page, choose Default and see the standard look, at both widths; same skip rules as slice 2).
+Proof: the pass test in part 5.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (Independent Interactive Artist, Curious Visitor)*
 - An Independent Interactive Artist picks an accent, sees "Saved", and finds it on their artist page; Default returns the standard look.
 - A Curious Visitor sees the chosen accent on that artist's page only; the universe, grid and every other page are unchanged.
 - Both widths: no sideways scrolling, 44-pixel targets, keyboard access.
 
 **Pass test:** `npm run check && npm test && npm run build && npm run test:e2e` pass with a disposable database, the keys and the test user. **Deployed-walk proof:** on the live site, sign in on the hosted form, choose an accent and see it on the artist page, then choose Default (Issue 40).
 
-**Stop line:** stop once the pass test passes. No free-form CSS, no custom colour field, no theme for the universe, no per-piece styling.
+**Result:** planned form; not yet run.
+
+### Prompt 38.2: merge of `feat/profile-accent`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off (planned)
+- **Branch:** `feat/profile-accent`
+- **Grade:** ASSUMPTION (planned form; not yet written or run)
+
+**1. Deliverables**
+The planned verified merge of `feat/profile-accent` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
 
 ---
 
 ## Issue 39: Slice 3 review
 
-- **Tool:** OpenCode Go
-- **Model:** Claude Haiku 5.5
-- **Mode:** read and report (CONFIRMED from the routing sheet, as stated by the owner). No edits in a review run.
 - **Depends on:** 38
 - **Creates or changes:** no files
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 39.1: review run.
+
+### Prompt 39.1: review run
+
+- **Kind:** review
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read and report (CONFIRMED from the routing sheet, as stated by the owner). No edits in a review run.
+
+**1. Deliverables**
 - A written review report returned to the owner. No files.
 
-**Functionalities**
-- The owner learns whether each of the four profiles can do what slice 3 promises, which findings block, and what the named "piece network access" risk looks like in the code.
-
-**Data structures and algorithms**
-- No data or code. A read of `main` against the slice 3 rules and Issues 23 to 38 with the long named check list (no key, token or Clerk id values; deleted rows excluded everywhere public; no hard delete; no update of existing version code; the admin guard; consent defaults and live reads; sandbox attributes; migrations `0003` to `0008` unedited; exact template versions; honest skip rules).
-
-**Steps**
+*Steps as planned*
 1. Read the main branch against `AGENTS.md`, `docs/ARCHITECTURE.md` ("Slice 3 amendments"), `docs/DESIGN.md` (slice 3) and the acceptance criteria of Issues 23 to 38.
 2. Check in particular: no key, token or Clerk id value anywhere in the repository, history or tests; `ADMIN_CLERK_USER_ID` held as a name only; public routes unchanged and keyless-safe, and deleted pieces and artists excluded from every public route, including the directory and render; no hard delete anywhere (every `DELETE FROM` accounted for); no statement that updates the code fields of an existing version; the admin guard (503, 401, 403) and no admin answer holding a Clerk id or email; the directory and photo defaults both no, both read live, and consent withdrawal effective on the next read; `photo_url` never returned by a public route when the photo is off; the editor's one state and `buildPieceDocument` parity; the editor frame `sandbox="allow-scripts"` only; migrations `0003` to `0008` never editing an applied file; the boundary test passing with the new feature folders; template versions exact; the e2e skip rules honest (a printed reason, never a silent pass, and no signed-in run against a deployed address).
 3. Report on the named risk "piece network access": pieces can make network requests from the frame and slice 3 lets any signed-in artist publish code; say what you see, and do not propose a gate without a named harm. The owner rules.
 4. Report each finding with its file, line, what goes wrong and for whom. Say what was not checked.
 
-**Acceptance criteria (all four profiles)**
+**Stop line:** stop after one report. No edits, commits, pushes or merges. Fixes become new issues if the owner asks.
+
+**2. Functionalities**
+- The owner learns whether each of the four profiles can do what slice 3 promises, which findings block, and what the named "piece network access" risk looks like in the code.
+
+**3. Data structures and algorithms**
+- No data or code. A read of `main` against the slice 3 rules and Issues 23 to 38 with the long named check list (no key, token or Clerk id values; deleted rows excluded everywhere public; no hard delete; no update of existing version code; the admin guard; consent defaults and live reads; sandbox attributes; migrations `0003` to `0008` unedited; exact template versions; honest skip rules).
+
+**4. Testing**
+No tests are written or run: a review run is read and report, with no edits.
+Checks it ran are the named checks in the planned steps (part 1). Proof: the written report, and `git status` showing no changes.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (all four profiles)*
 - The report states whether each of the Curious Visitor, Tinkerer, Aspiring Creator and Independent Interactive Artist can do what slice 3 promises them.
 - Each finding is marked blocking or not blocking for that person or for their safety.
 
 **Pass test:** a written report, returned to the owner, that answers every check in steps 1 to 3, and `git status` shows no changes.
 
-**Stop line:** stop after one report. No edits, commits, pushes or merges. Fixes become new issues if the owner asks.
+**Result:** planned form; not yet run.
 
 ---
 
 ## Issue 40: Replit deploy and deployed walk
 
-- **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
-- **Branch:** `feat/replit-deploy-slice3`
 - **Depends on:** 39, with blocking findings settled
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md` (the "Run and deploy on Replit" section and the "Keys and where they live" section only); `.replit` only if a verified need appears
 - **Status:** Open.
 
-**Deliverables**
+Prompts for this issue, in order: 40.1: deploy; 40.2: merge of `feat/replit-deploy-slice3`.
+
+### Prompt 40.1: deploy
+
+- **Kind:** deploy
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/replit-deploy-slice3`
+
+**1. Deliverables**
 - Updated "Run and deploy on Replit" and "Keys and where they live" sections of `docs/ARCHITECTURE.md`, with each issue's deployed-walk result (26, 31, 33, 35, 38) recorded; `.replit` only if a verified need appears.
-
-**Functionalities**
-- On the deployed address the owner, or with the owner present, walks the full slice 3 path on Clerk's hosted sign-in form, and a Curious Visitor sees only published pieces and listed artists. A redeploy keeps the same six public pieces, makes no duplicate artist and records no migration twice.
-
-**Data structures and algorithms**
-- Checks: `schema_migrations` lists `0001` to `0008` once each; the deployment sees `ADMIN_CLERK_USER_ID` as a secret; the signed-out smoke runs with `E2E_BASE_URL`.
-- No data structures of its own.
 
 **Owner steps first:** add `ADMIN_CLERK_USER_ID` as a Replit secret (your own Clerk user id; never paste the value); publish or approve the publish. A second, throwaway sign-in account is needed for the account-deletion step.
 
-**Steps**
+*Steps as planned*
 1. Verify in the real Replit app, claiming nothing before: migrations `0003` to `0008` run on start in the workspace and again in the deployment; the deployment sees `ADMIN_CLERK_USER_ID` as a secret; the live address still runs the development-instance keys, as recorded for slice 2.
 2. Run in the workspace, deploy once, redeploy once.
 3. Signed-out smoke on the deployed address: `E2E_BASE_URL=<deployed address> npm run test:e2e`.
 4. Deployed walk, by the owner or with the owner present, on the hosted sign-in form (the proof for hosted auth, per the standing rule): sign in; open Workspace; make a piece from a library template; edit and save; undo once; publish with a description, and once publish without one; see it in the universe; unpublish; turn the directory toggle on and see the artist on the Artists page, then off and see them gone; with the photo toggle off confirm no photo shows, then on and see it, then off; choose an accent and see it on the artist page, then Default; open `/admin` as the owner and delete and restore one test piece; with the throwaway account, delete the account and confirm its page is gone, then restore it from `/admin`.
 5. Update only the two named sections with what was seen, changing grades only where verified; record each issue's deployed-walk result (26, 31, 33, 35, 38).
 
-**Acceptance criteria (all four profiles)**
+**Stop line:** stop once the pass test passes. No custom domain, no second host or database, no change to any key value outside Replit secrets. If Replit or Clerk behaves unlike the plan in a way these two sections cannot settle, stop and report.
+
+**2. Functionalities**
+- On the deployed address the owner, or with the owner present, walks the full slice 3 path on Clerk's hosted sign-in form, and a Curious Visitor sees only published pieces and listed artists. A redeploy keeps the same six public pieces, makes no duplicate artist and records no migration twice.
+
+**3. Data structures and algorithms**
+- Checks: `schema_migrations` lists `0001` to `0008` once each; the deployment sees `ADMIN_CLERK_USER_ID` as a secret; the signed-out smoke runs with `E2E_BASE_URL`.
+- No data structures of its own.
+
+**4. Testing**
+Test files this prompt owned or changed: none (no new or changed test file is named).
+Proof also includes the signed-out smoke on the deployed address (`E2E_BASE_URL=<deployed address> npm run test:e2e`) as the planned steps say.
+Proof: the pass test in part 5.
+Result: Planned form; not yet run.
+
+**5. Criteria and pass test**
+*Acceptance criteria (all four profiles)*
 - A Curious Visitor on the deployed address, on a phone and on a desktop, sees the universe, opens a planet, opens the Artists page and an artist page, and sees only published pieces and only artists who chose to be listed.
 - A Tinkerer, an Aspiring Creator and an Independent Interactive Artist can do their slice 3 walk on the deployed address.
 - A restart and a redeploy keep the same six public pieces, add no duplicate artist for a returning user, and record no migration twice.
 
 **Pass test:** the smoke run and the deployed walk both succeed on the deployed address, and again after one redeploy; the `schema_migrations` table lists `0001` to `0008` once each.
 
-**Stop line:** stop once the pass test passes. No custom domain, no second host or database, no change to any key value outside Replit secrets. If Replit or Clerk behaves unlike the plan in a way these two sections cannot settle, stop and report.
+**Result:** planned form; not yet run.
+
+### Prompt 40.2: merge of `feat/replit-deploy-slice3`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off (planned)
+- **Branch:** `feat/replit-deploy-slice3`
+- **Grade:** ASSUMPTION (planned form; not yet written or run)
+
+**1. Deliverables**
+The planned verified merge of `feat/replit-deploy-slice3` into `main`, after owner sign-off, and the issue's close-out record.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
+
+---
+
+## Documentation passes
+
+Documentation-only prompts across the plan documents. They are not issues.
+
+### Prompt D1.1: issue-framing prompt (documentation pass 1)
+
+- **Kind:** documentation
+- **Tool:** Claude Code
+- **Model:** not recorded in the repo
+- **Mode:** documentation
+- **Branch:** `docs/issue-framing`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The four-part issue framing (Deliverables, Functionalities, Data structures and algorithms, then acceptance criteria and pass test), current architecture and design, and the close-out rule, in the five documents. Commit `859cd40`.
+
+**2. Functionalities**
+Every issue entry says what it hands over and what a user can do because of it.
+
+**3. Data structures and algorithms**
+None; documents only.
+
+**4. Testing**
+Documents have no code tests. Proof is the owner's read and sign-off, and the grades (CONFIRMED, LIKELY, ASSUMPTION) set at each load-bearing claim.
+
+**5. Criteria and pass test**
+- Every issue entry carries the four parts.
+
+**Pass test:** the owner signs off. **Result:** signed off; merged below.
+
+### Prompt D1.2: merge of the issue-framing documents
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `docs/issue-framing`
+- **Grade:** LIKELY (from the owner's starter archive; the repo does not record this prompt's own text)
+
+**1. Deliverables**
+The verified merge of `docs/issue-framing` into `main`, merge commit `6f4d0d4`.
+
+**2. Functionalities**
+The documents carry the four-part framing for all agents.
+
+**3. Data structures and algorithms**
+None. Documents only.
+
+**4. Testing**
+Step 0 checks; diff file list (`AGENTS.md`, `CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/ISSUES.md`); remote tip checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+- The diff holds only the named documents.
+
+**Pass test:** the line holds. **Result:** merged.
+
+### Prompt D2.1: prompt-level structure (documentation pass 2, this pass)
+
+- **Kind:** documentation
+- **Tool:** Claude Code
+- **Model:** Sonnet 5.5
+- **Mode:** Regular mode (accept edits), Medium reasoning
+- **Branch:** `docs/prompt-structure`
+- **Grade:** CONFIRMED (this pass)
+
+**1. Deliverables**
+This restructured `docs/ISSUES.md` (slice, issue, prompt; five parts per prompt), the amended one-line close-out rule in `AGENTS.md` and `CLAUDE.md`, and the new entries for Issues 12, 21 and 22. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are not touched.
+
+**2. Functionalities**
+The owner and agents can read, for each prompt that served an issue, what it handed over, what it enabled, what it touched, how it was tested and how it passed.
+
+**3. Data structures and algorithms**
+The three-level structure itself: slice, issue (number, title, status, depends-on), prompt (kind, tool, model, mode, branch; five parts).
+
+**4. Testing**
+No code tests. Scans: every issue holds at least one prompt sub-entry; every prompt shows the five parts; the inventory is fully placed; Issue 24 reads Closed; the framing rule is stated in all three files; a scan for key patterns finds none; `git status` shows only the three named files.
+
+**5. Criteria and pass test**
+- All the scans above pass.
+
+**Pass test:** the scans pass and the branch is pushed with the remote tip verified by `git ls-remote`. **Result:** Open until merged (the merge happens in Codex after owner sign-off, in a later conversation).
 
 ---
 
