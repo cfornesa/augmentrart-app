@@ -26,5 +26,19 @@ async function requestProfile(token: string, method: 'GET' | 'PATCH', profile?: 
   return result.artist;
 }
 
-export const fetchMyProfile = (token: string) => requestProfile(token, 'GET');
+export async function fetchMyProfile(token: string, method: 'GET' | 'DELETE' = 'GET'): Promise<ArtistProfile | void> {
+  if (method === 'GET') return requestProfile(token, 'GET');
+  await deleteMyAccount(token);
+}
 export const saveMyProfile = (token: string, profile: ArtistProfile) => requestProfile(token, 'PATCH', profile);
+
+export async function deleteMyAccount(token: string): Promise<void> {
+  const response = await fetch('/api/me', {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({})) as { error?: string };
+    throw new IdentityApiError(response.status, result.error ?? 'request_failed');
+  }
+}

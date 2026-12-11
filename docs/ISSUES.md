@@ -2623,9 +2623,10 @@ Prompts for this issue, in order: 26.1: build; 26.2: merge of `feat/account-dele
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/account-delete`
+- Built on branch feat/account-delete, awaiting merge.
 
 **1. Deliverables**
-- Changes to `identityStore.ts`, the identity routes, `AccountPage.tsx`, `identityApi.ts`, `styles.css` and two tests. No new files, no migration.
+- Changed files: `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, and `docs/ISSUES.md`. No new files, no migration.
 
 **Owner step first, for the by-hand check only:** one throwaway account in the Clerk development instance. The e2e test user is never deleted.
 
@@ -2648,19 +2649,26 @@ Prompts for this issue, in order: 26.1: build; 26.2: merge of `feat/account-dele
 
 **4. Testing**
 Test files this prompt owned or changed: `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`
-Cases that matter (as planned):
-- Tests: route cases (204, then 410 on `GET`, `PATCH` and a second `DELETE`; no new artist created on the next `GET`); store cases (the row remains, the slug stays reserved, public reads hide the artist and every piece of theirs; clearing `deleted_at` restores them).
-Proof: the pass test in part 5.
-Result: Planned form; not yet run.
+Cases run: route cases (204, then 410 on `GET`, `PATCH` and a second `DELETE`; no new artist created on the next `GET`); store cases (the row remains, the slug stays reserved, public artist and piece reads and the public list hide them; clearing `deleted_at` restores them).
+- `npm run check`: PASS.
+- `DATABASE_URL=postgresql:///augmentrart_scratch npm test`: PASS, 31 tests.
+- `npm run build`: PASS.
+- `npm run test:e2e`: PASS, 14 tests across phone and desktop. Initial Chromium launch failed before tests with MachPortRendezvousServer permission error 1100; the documented elevated rerun with a fresh in-clone `TMPDIR` passed. The bundled browser had no quarantine attribute.
+- By-hand deletion at 375 and 1280 pixels: BLOCKED; no throwaway Clerk development account was supplied or created. The configured e2e user was not deleted.
+- Deployed-walk proof: BLOCKED; Issue 40 owns the live-site walk and no throwaway account is available.
 
 **5. Criteria and pass test**
 *Acceptance criteria (Independent Interactive Artist, Curious Visitor)*
 - An Independent Interactive Artist can delete their account; their artist page and all their pieces answer "We could not find that." at once, and signing in again does not create a second artist.
 - A Curious Visitor never sees them in any list or page.
 
-**Pass test:** `npm run check && npm test && npm run test:e2e` pass with a disposable database; then, by hand with the throwaway account, delete it and confirm both criteria at 375 and 1280 pixels. **Deployed-walk proof:** on the live site with a throwaway account, sign in on the hosted form, delete the account, confirm the artist page is gone; the admin restores it (Issue 40).
+The route and store criteria pass in automated tests. The visible delete flow was built to the stated wording; the by-hand viewport deletion check is blocked until the owner creates a throwaway account. The deployed walk remains for Issue 40.
 
-**Result:** planned form; not yet run.
+Plan difference: the account screen invokes DELETE through the existing injected profile-fetch function to preserve the feature import boundary; no user-facing wording or route behavior differs from the plan.
+
+**Pass test:** `npm run check`, `npm test`, `npm run build` and `npm run test:e2e` pass with the disposable database. By-hand deletion at 375 and 1280 pixels is blocked because no throwaway Clerk development account was supplied or created; the e2e test user was preserved. **Deployed-walk proof:** deferred to Issue 40, which uses a throwaway account on the live site and admin restoration.
+
+**Result:** automated pass; by-hand and deployed walks blocked as recorded above. Issue remains Open pending merge and owner follow-up.
 
 ### Prompt 26.2: merge of `feat/account-delete`
 

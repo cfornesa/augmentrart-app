@@ -7,8 +7,8 @@ import type { ArtistProfile } from '../src/core/artistProfile.js';
 import { createIdentityRoutes, type IdentityReaders } from '../src/server/features/identity/routes.js';
 import type { IdentityStore } from '../src/server/db/identityStore.js';
 
-function memoryStore(): IdentityStore & { profiles: Map<string, ArtistProfile>; creates: number } {
-  const profiles = new Map<string, ArtistProfile>();
+function memoryStore(): IdentityStore & { profiles: Map<string, ArtistProfile & { deleted: boolean }>; creates: number } {
+  const profiles = new Map<string, ArtistProfile & { deleted: boolean }>();
   const slugs = new Set(['reserved-world']);
   return {
     profiles, creates: 0,
@@ -16,16 +16,23 @@ function memoryStore(): IdentityStore & { profiles: Map<string, ArtistProfile>; 
     async createForClerkUserId(id, profile) {
       if (slugs.has(profile.slug)) return 'slug_taken';
       slugs.add(profile.slug);
-      profiles.set(id, profile);
+      profiles.set(id, { ...profile, deleted: false });
       this.creates++;
-      return profile;
+      return profiles.get(id)!;
     },
     async updateByClerkUserId(id, profile) {
       if (!profiles.has(id)) return null;
       if ([...slugs].includes(profile.slug) && profiles.get(id)?.slug !== profile.slug) return 'slug_taken';
       slugs.add(profile.slug);
-      profiles.set(id, profile);
-      return profile;
+      const updated = { ...profile, deleted: false };
+      profiles.set(id, updated);
+      return updated;
+    },
+    async softDeleteByClerkUserId(id) {
+      const profile = profiles.get(id);
+      if (!profile || profile.deleted) return false;
+      profiles.set(id, { ...profile, deleted: true });
+      return true;
     },
   };
 }
@@ -71,6 +78,44 @@ test('first signed in call creates once and later call returns the saved artist'
     }
   });
   assert.equal(store.creates, 1);
+});
+
+test('account deletion answers 204 once, then 410 without creating another artist', async () => {
+  let readClerkProfileCalls = 0;
+  const store = memoryStore();
+  const readers: IdentityReaders = {
+    readUserId: (request) => (request as { headers?: Record<string, string> }).headers?.authorization === 'Bearer test-session' ? 'clerk-user-1' : null,
+    readClerkProfile: async () => { readClerkProfileCalls++; return { fullName: 'Ada Lovelace' }; },
+  };
+  const app = express();
+  app.use(express.json());
+  app.use('/api', createIdentityRoutes(store, readers, true));
+  const server = app.listen(0);
+  await once(server, 'listening');
+  const { port } = server.address() as AddressInfo;
+  const url = `http://127.0.0.1:${port}/api/me`;
+  const headers = { authorization: 'Bearer test-session', 'content-type': 'application/json' };
+  try {
+    assert.equal((await fetch(url, { headers })).status, 200);
+    const deletion = await fetch(url, { method: 'DELETE', headers });
+    assert.equal(deletion.status, 204);
+    assert.equal(await deletion.text(), '');
+    for (const request of [
+      fetch(url, { headers }),
+      fetch(url, { method: 'PATCH', headers, body: JSON.stringify({ name: 'Ada', slug: 'ada', bio: '' }) }),
+      fetch(url, { method: 'DELETE', headers }),
+    ]) {
+      const response = await request;
+      assert.equal(response.status, 410);
+      assert.deepEqual(await response.json(), { error: 'account_deleted' });
+    }
+    assert.equal(store.creates, 1);
+    assert.equal(readClerkProfileCalls, 1);
+    assert.equal(store.profiles.get('clerk-user-1')?.deleted, true);
+  } finally {
+    server.close();
+    await once(server, 'close');
+  }
 });
 
 test('profile can be edited and invalid fields or taken slugs return specific errors', async () => {

@@ -2,24 +2,27 @@ import { Pool } from 'pg';
 import type { ArtistProfile } from '../../core/artistProfile.js';
 
 export type IdentityStore = {
-  findByClerkUserId(userId: string): Promise<ArtistProfile | null>;
-  createForClerkUserId(userId: string, profile: ArtistProfile): Promise<ArtistProfile | null | 'slug_taken'>;
-  updateByClerkUserId(userId: string, profile: ArtistProfile): Promise<ArtistProfile | null | 'slug_taken'>;
+  findByClerkUserId(userId: string): Promise<IdentityArtist | null>;
+  createForClerkUserId(userId: string, profile: ArtistProfile): Promise<IdentityArtist | null | 'slug_taken'>;
+  updateByClerkUserId(userId: string, profile: ArtistProfile): Promise<IdentityArtist | null | 'slug_taken'>;
+  softDeleteByClerkUserId(userId: string): Promise<boolean>;
 };
 
-type ArtistRow = ArtistProfile;
+export type IdentityArtist = ArtistProfile & { deleted: boolean };
+
+type ArtistRow = IdentityArtist;
 
 export class PostgresIdentityStore implements IdentityStore {
   constructor(private readonly pool: Pool) {}
 
-  async findByClerkUserId(userId: string): Promise<ArtistProfile | null> {
+  async findByClerkUserId(userId: string): Promise<IdentityArtist | null> {
     const result = await this.pool.query<ArtistRow>(
-      'SELECT slug, name, bio FROM artists WHERE clerk_user_id = $1 LIMIT 1', [userId],
+      'SELECT slug, name, bio, deleted_at IS NOT NULL AS deleted FROM artists WHERE clerk_user_id = $1 LIMIT 1', [userId],
     );
     return result.rows[0] ?? null;
   }
 
-  async createForClerkUserId(userId: string, profile: ArtistProfile): Promise<ArtistProfile | null | 'slug_taken'> {
+  async createForClerkUserId(userId: string, profile: ArtistProfile): Promise<IdentityArtist | null | 'slug_taken'> {
     try {
       await this.pool.query(
         `INSERT INTO artists (clerk_user_id, slug, name, bio)
@@ -33,18 +36,25 @@ export class PostgresIdentityStore implements IdentityStore {
     return this.findByClerkUserId(userId);
   }
 
-  async updateByClerkUserId(userId: string, profile: ArtistProfile): Promise<ArtistProfile | null | 'slug_taken'> {
+  async updateByClerkUserId(userId: string, profile: ArtistProfile): Promise<IdentityArtist | null | 'slug_taken'> {
     try {
-      const result = await this.pool.query<ArtistRow>(
+      const result = await this.pool.query<Pick<ArtistProfile, 'slug' | 'name' | 'bio'>>(
         `UPDATE artists SET slug = $2, name = $3, bio = $4
          WHERE clerk_user_id = $1 RETURNING slug, name, bio`,
         [userId, profile.slug, profile.name, profile.bio],
       );
-      return result.rows[0] ?? null;
+      return result.rows[0] ? { ...result.rows[0], deleted: false } : null;
     } catch (error) {
       if (isSlugConflict(error)) return 'slug_taken';
       throw error;
     }
+  }
+
+  async softDeleteByClerkUserId(userId: string): Promise<boolean> {
+    const result = await this.pool.query(
+      'UPDATE artists SET deleted_at = NOW() WHERE clerk_user_id = $1 AND deleted_at IS NULL', [userId],
+    );
+    return (result.rowCount ?? 0) > 0;
   }
 }
 
