@@ -176,6 +176,38 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .auth-controls { position: fixed; z-index: 20; top: 8px; right: max(16px, calc((100vw - 1200px) / 2)); min-height: 44px; display: flex; align-items: center; gap: 14px; }
 .auth-controls > a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; font-size: .88rem; text-decoration-color: transparent; text-underline-offset: 4px; }
 .auth-controls > a:hover { text-decoration-color: currentColor; }
+.workspace { max-width: 840px; padding-top: 80px; padding-bottom: 56px; }
+.workspace__header { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.workspace__header h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.workspace__group { margin-top: 32px; }
+.workspace__group h2 { margin: 0 0 10px; font-size: 1.2rem; }
+.workspace__group ul { list-style: none; margin: 0; padding: 0; }
+.workspace__row { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.workspace__piece { min-width: 0; display: grid; grid-template-columns: minmax(0, auto) auto; align-items: baseline; gap: 4px 12px; }
+.workspace__title { overflow-wrap: anywhere; font-weight: 650; text-decoration-color: transparent; text-underline-offset: 4px; }
+.workspace__title:hover { text-decoration-color: currentColor; }
+.workspace__state { color: #cdbfff; font-size: .88rem; }
+.workspace__changed { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; }
+.workspace__actions { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+.workspace__actions > a, .workspace__actions > button, .workspace__dialog button { min-height: 44px; }
+.workspace__empty { padding: 36px 0; color: var(--muted); }
+.workspace__error { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; }
+.workspace__dialog-backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(4,3,8,.72); }
+.workspace__dialog { width: min(100%, 440px); padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 24px 80px rgba(0,0,0,.45); }
+.workspace__dialog h2 { margin: 0; font-size: 1.25rem; }
+.workspace__dialog p { color: var(--muted); line-height: 1.5; }
+.workspace__dialog > div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offset: 3px; }
+@media (max-width: 699px) {
+  .workspace { padding-top: 76px; }
+  .workspace__header { align-items: flex-start; flex-direction: column; }
+  .workspace__header .button { width: 100%; }
+  .workspace__row { align-items: stretch; flex-direction: column; gap: 12px; }
+  .workspace__actions { align-items: stretch; flex-direction: column; }
+  .workspace__actions > a, .workspace__actions > button { width: 100%; }
+  .workspace__error { align-items: stretch; flex-direction: column; }
+  .workspace__error .button--secondary { min-height: 44px; justify-content: center; }
+}
 .identity-page { min-height: 100vh; width: min(100% - 32px, 460px); margin: 0 auto; padding: 9vh 0 36px; display: flex; flex-direction: column; align-items: center; }
 .identity-brand { width: 100%; margin-bottom: 28px; text-align: center; }
 .identity-brand h1 { font-size: clamp(2rem, 8vw, 3rem); }
@@ -218,7 +250,7 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 @media (min-width: 1201px) { .piece-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
   .page-shell { width: min(100% - 32px, 560px); }
-  .site-header { min-height: 0; padding: 34px 0 24px; align-items: stretch; flex-direction: column; gap: 22px; }
+  .site-header { min-height: 0; padding: 64px 0 24px; align-items: stretch; flex-direction: column; gap: 22px; }
   .view-switch { width: 100%; }
   .view-switch > a { flex: 1; }
   .piece-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 22px; }

@@ -63,6 +63,7 @@ test.describe('signed out', () => {
     await expect(page.getByRole('navigation', { name: 'Gallery view' }).getByRole('link', { name: 'Universe' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Gallery view' }).getByRole('link', { name: 'Grid' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(1);
+    await expect(page.locator('.auth-controls a')).toHaveText(['Sign in']);
     await expectNoSidewaysScroll(page);
     await captureAccountLinkLayout(page, 'signed-out', test.info().project.name);
   });
@@ -157,6 +158,7 @@ test.describe('signed in', () => {
     }
 
     await page.goto('/');
+    await expect(page.locator('.auth-controls a')).toHaveText(['Workspace', 'Account']);
     await captureAccountLinkLayout(page, 'signed-in', test.info().project.name);
     await clerk.signOut({ page });
     await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
