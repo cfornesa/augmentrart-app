@@ -2705,7 +2705,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - **Depends on:** 24
 - **Creates:** `src/server/db/migrations/0004_version_graph.sql`, `src/core/versionRules.ts`, `src/server/db/editorStore.ts`, `src/server/features/editor/routes.ts`, `tests/versionRules.test.ts`, `tests/editorRoutes.test.ts`, `tests/editorStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `tests/migrate.test.ts` (only if it lists the recorded migrations)
-- **Status:** Open.
+- **Status:** Closed. Merged to `main` in merge commit `1a25bf22ca94d26ac38b695d1459c386d49d29d4` on Dec 11, 2026; 36 unit tests, check, build, and 14 e2e tests passed; migration 0004 is idempotent; the stale-save guard and version graph were proven.
 
 Prompts for this issue, in order: 27.1: build; 27.2: merge of `feat/editor-server`.
 
@@ -2760,9 +2760,7 @@ Cases that matter (as planned):
 
 **Pass test:** `npm run check && npm test && npm run test:e2e` pass with a disposable database and no skipped database tests; with the owner's keys, one header-only call to `GET /api/editor/pieces/:slug` for the owner's own piece answers 200; status codes only.
 
-**Result:** built and pass test passed on `feat/editor-server`; awaiting merge.
-
-Built on branch feat/editor-server, awaiting merge.
+**Result:** built and pass test passed on `feat/editor-server`.
 
 ### Prompt 27.2: merge of `feat/editor-server`
 
@@ -2790,7 +2788,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - The checks pass on the merged `main`.
 - The remote tip matches the local tip.
 
-**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged to `main` with merge commit `1a25bf22ca94d26ac38b695d1459c386d49d29d4`; new remote `main` tip `1a25bf22ca94d26ac38b695d1459c386d49d29d4`.
 
 ---
 
