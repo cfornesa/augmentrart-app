@@ -6,6 +6,7 @@ export interface Artist {
   slug: string;
   name: string;
   bio: string;
+  deletedAt?: string | null;
 }
 
 export interface PieceVersion {
@@ -22,8 +23,10 @@ export interface Piece {
   artist: Artist;
   status: PieceStatus;
   currentVersion: PieceVersion | null;
+  deletedAt?: string | null;
 }
 
 export function isPublicPiece(piece: Piece): boolean {
-  return piece.status === 'active' && piece.currentVersion !== null;
+  return piece.status === 'active' && piece.currentVersion !== null
+    && !piece.deletedAt && !piece.artist.deletedAt;
 }
