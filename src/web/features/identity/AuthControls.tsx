@@ -6,6 +6,7 @@ export default function AuthControls() {
     <nav className="auth-controls" aria-label="Account">
       <Show when="signed-out"><Link to="/sign-in">Sign in</Link></Show>
       <Show when="signed-in">
+        <Link to="/workspace">Workspace</Link>
         <Link to="/account">Account</Link>
         <UserButton />
       </Show>
