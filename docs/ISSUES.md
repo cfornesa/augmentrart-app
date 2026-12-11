@@ -13,6 +13,8 @@ Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
 - Each issue starts from a main branch that holds the issues it depends on.
 - Each issue has one pass test and one stop line. When the pass test passes, stop. When the stop line is reached, stop and report; do not widen the work.
 - Delete nothing until all checks for the issue have passed.
+- Every issue entry carries, after its header lines, a status line and four parts in this order: Deliverables (what the issue hands over), Functionalities (what a user or the system can do because of it, in plain words), Data structures and algorithms (the tables, fields and structures it touches and the rules or steps it runs), then the acceptance criteria and pass test. CONFIRMED (owner rule, Dec 11, 2026).
+- Each issue's work updates the relevant markdown as part of its close-out: the issue's own entry in `docs/ISSUES.md` gains its status and any framing correction the built result needs, and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` are amended in the same pass when the work changes what they state. A merge is not complete until the documents match the built result. CONFIRMED (owner rule, Dec 11, 2026).
 
 ## Order
 
@@ -42,6 +44,18 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 - **Branch:** `proof/universe-static`
 - **Depends on:** nothing. Nothing depends on this issue; it may be skipped.
 - **Creates:** `prototypes/universe-proof.html`
+- **Status:** Closed (GitHub, Dec 5, 2026). Optional proof; no `prototypes/` folder exists at the pinned main, so no file from it is part of the app.
+
+**Deliverables**
+- One self-contained HTML file, `prototypes/universe-proof.html`, as planned.
+- Built result: the pinned main holds no `prototypes/` folder. The proof was optional, nothing depends on it, and the app does not use it.
+
+**Functionalities**
+- A Curious Visitor, opening the file, sees six made-up planets with titles and can switch between Universe and Grid.
+- Each planet is a link reachable by keyboard.
+
+**Data structures and algorithms**
+- No data and no store: six hard-coded planets in ordinary page elements and CSS. No canvas, no WebGL, no libraries.
 
 **Steps**
 1. Build one self-contained HTML file with no external files or libraries.
@@ -67,6 +81,19 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 - **Branch:** `feat/scaffold`
 - **Depends on:** nothing
 - **Creates:** `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `.env.example`, `src/web/main.tsx`, `src/web/App.tsx`, `src/server/index.ts`, `src/server/app.ts`
+- **Status:** Closed (GitHub, Dec 5, 2026). Built as planned; one later change in how the server starts is noted below.
+
+**Deliverables**
+- The scaffold files listed under Creates. At the pinned main `package.json` carries the scripts `dev:server`, `dev:web`, `build`, `start`, `db:setup`, `test`, `test:e2e` and `check`.
+- Built result differs: the plan says the server starts without a database. That held for this issue only. At the pinned main `src/server/index.ts` creates the Postgres store at start and throws when `DATABASE_URL` is unset (`createPostgresStore` in `src/server/db/store.ts`).
+
+**Functionalities**
+- The app builds and runs; a Curious Visitor opening it sees the name and the line at phone and desktop width.
+- Any non-`/api` address returns the interface page, so a link opened directly works.
+
+**Data structures and algorithms**
+- `createApp` in `src/server/app.ts` builds the Express app; static files come from `dist/web`; every address not starting with `/api` answers `index.html`.
+- The port rule: `PORT`, else 3000. In development Vite proxies `/api` to the server.
 
 **Steps**
 1. One `package.json` with React, `react-router`, Express, `pg`, `tsx`, Vite and TypeScript, and the scripts `dev:server`, `dev:web`, `build`, `start`, `db:setup` (runs `src/server/db/setup.ts`, written in Issue 4), `test` (runs `tests/*.test.ts`) and `check`.
@@ -94,6 +121,20 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 - **Branch:** `feat/core-piece`
 - **Depends on:** 2
 - **Creates:** `src/core/piece.ts`, `src/core/pieceDocument.ts`, `tests/pieceDocument.test.ts`
+- **Status:** Closed (GitHub, Dec 5, 2026). Built as planned; the public rule was extended later by Issue 23.
+
+**Deliverables**
+- `src/core/piece.ts`, `src/core/pieceDocument.ts` and `tests/pieceDocument.test.ts`.
+- Built result differs: `isPublicPiece` now also tests the soft-delete flags (Issue 23). `Artist` holds `slug`, `name`, `bio` and optional `deletedAt`; it carries no id.
+
+**Functionalities**
+- The system can say, by one rule, whether a piece is public, and can turn a piece's three code fields into one complete, safe page.
+- A piece whose code contains closing tags still builds a whole page.
+
+**Data structures and algorithms**
+- Types: `Artist`, `Piece`, `PieceVersion` (`versionNumber`, `htmlCode`, `cssCode`, `generatedCode`) and the statuses `draft`, `active`, `archived`.
+- Rule: public means status `active`, a current version, and (since Issue 23) neither the piece nor its artist deleted.
+- `buildPieceDocument` steps: escape the title; replace `</style` in the CSS and `</script` in the JS with a safe form (case-insensitive); write the CSS in a style element and the HTML into the body; write the error reporter script first and the piece script second. The reporter posts `{ type: 'augmentrart:piece-error' }` to the parent on an uncaught error or an unhandled rejection.
 
 **Steps**
 1. In `src/core/piece.ts`, define Artist, Piece, PieceVersion and the status values as in `docs/ARCHITECTURE.md`, and the rule: public means `active` with a current version.
@@ -119,6 +160,20 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 - **Branch:** `feat/data-seeds`
 - **Depends on:** 3
 - **Creates:** `src/server/db/schema.sql`, `src/server/db/store.ts`, `src/server/db/setup.ts`, `src/server/db/seedData.ts`, `tests/store.test.ts`
+- **Status:** Closed (GitHub, Dec 5, 2026). Built as planned; the schema file has since moved.
+
+**Deliverables**
+- Store, setup and seed code, and a store test.
+- Built result differs: `src/server/db/schema.sql` no longer exists. Its content lives in `src/server/db/migrations/0001_slice1_schema.sql` (Issue 13), and `setup.ts` now calls the migration runner first.
+
+**Functionalities**
+- After `npm run db:setup` the database holds three artists, six `active` pieces and one `draft` piece (`paper-comet`); running it again adds and changes nothing.
+- The store lists public pieces with a total, reads one public piece by slug, and reads an artist with their public pieces. The draft is never returned.
+
+**Data structures and algorithms**
+- Tables `artists`, `pieces`, `piece_versions` as in `docs/ARCHITECTURE.md`; a unique pair (`piece_id`, `version_number`); a partial index for the public list order; the `current_version_id` foreign key added after both tables exist, behind a guard.
+- Seed steps, in one transaction under an advisory lock: insert each artist `ON CONFLICT (slug) DO NOTHING`; insert each piece `ON CONFLICT (slug) DO NOTHING RETURNING id`; only when a piece row was inserted, add its version 1 and set the pointer. Nothing is ever updated or deleted.
+- Public list query: piece joined to artist and current version, status `active`, newest `updated_at` first then slug, with limit and offset, plus a count.
 
 **Steps**
 1. Write the three tables from `docs/ARCHITECTURE.md`; running the schema twice must be safe.
@@ -147,6 +202,20 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 - **Depends on:** 4
 - **Creates:** `src/server/routes.ts`, `tests/routes.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`
+- **Status:** Closed (GitHub, Dec 5, 2026). Built as planned; `createApp` has since gained a second argument.
+
+**Deliverables**
+- `src/server/routes.ts` and `tests/routes.test.ts`; `app.ts` and `index.ts` changed to pass the store.
+- Built result differs: `createApp(store, identity?)` now takes an optional second argument for sign-in (Issue 16); the four read routes are unchanged.
+
+**Functionalities**
+- A Curious Visitor's browser can fetch the list, one piece, its rendered page and its artist.
+- Drafts, archived and unknown slugs answer 404.
+
+**Data structures and algorithms**
+- Routes: `GET /api/pieces`, `GET /api/pieces/:slug`, `GET /api/pieces/:slug/render`, `GET /api/artists/:slug`.
+- Rules: `limit` defaults to 24 and is capped at 100 (zero or a non-whole number falls back to 24); `offset` defaults to 0; not found answers 404 `{ error: 'not_found' }`; a fault answers 500 `{ error: 'server_error' }`.
+- The render route builds the page with `buildPieceDocument` and sends `Content-Security-Policy: sandbox allow-scripts`.
 
 **Steps**
 1. Add the four routes from `docs/ARCHITECTURE.md`, with the stated shapes, limits and error answers.
@@ -174,6 +243,19 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 - **Depends on:** 5
 - **Creates:** `src/web/api.ts`, `src/web/styles.css`, `src/web/screens/GalleryHome.tsx`, `src/web/components/GridView.tsx`, `src/web/universeLayout.ts`
 - **Changes:** `src/web/main.tsx`, `src/web/App.tsx`
+- **Status:** Closed (GitHub, Dec 5, 2026). Built as planned; the header and footer carry two plain lines the plan did not name.
+
+**Deliverables**
+- `api.ts`, `styles.css`, `GalleryHome.tsx`, `GridView.tsx`, `universeLayout.ts`, and page addresses in `App.tsx`.
+- Built result differs: the header also shows the line "A universe gallery" above the name, and the page ends with the footer line "A little room for the extraordinary." (`src/web/screens/GalleryHome.tsx`).
+
+**Functionalities**
+- A Curious Visitor sees all public pieces as cards with title and artist, loads more with "More worlds", and sees a plain error with "Try again" when the server is down.
+- One card per row on a phone, two to four on desktop.
+
+**Data structures and algorithms**
+- `GalleryHome` state: the pieces so far, the total, loading, loading-more and error. First page is 24; "More worlds" asks for the next 24 using the number already held as the offset.
+- `colourForSlug`: a 32-bit hash of the slug turned into a hue (`hsl(hue 68% 58%)`), so a piece keeps its colour on every visit.
 
 **Steps**
 1. Set up page addresses, with `/` showing the gallery home and unknown addresses showing "We could not find that."
@@ -202,6 +284,19 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 - **Depends on:** 6
 - **Creates:** `src/web/components/UniverseView.tsx`, `tests/universeLayout.test.ts`
 - **Changes:** `src/web/universeLayout.ts`, `src/web/screens/GalleryHome.tsx`, `src/web/styles.css`
+- **Status:** Closed (GitHub, Dec 5, 2026). Built as planned.
+
+**Deliverables**
+- `UniverseView.tsx`, `tests/universeLayout.test.ts`, and changes to `universeLayout.ts`, `GalleryHome.tsx` and `styles.css`.
+- Built result differs: `UniverseView` works out its column count itself as well as calling `layoutPlanets`, so the rule exists in two places (`src/web/components/UniverseView.tsx`, `src/web/universeLayout.ts`).
+
+**Functionalities**
+- A Curious Visitor arrives at the universe and sees every public piece as a named planet that is a real link; the grid is one click away (`/?view=grid`) and shows the same pieces.
+- Motion stops under reduced motion; no sideways scrolling at 375 pixels.
+
+**Data structures and algorithms**
+- `layoutPlanets(slugs, width)`: columns are 2 below 700 pixels, else the width divided by 190, kept between 3 and 6. Each planet gets column = index mod columns, a row, a small offset (-4 to 4 pixels each way) and a size (54 to 72 pixels) from a hash of its slug.
+- Because the result depends only on the slug and its position, adding pieces at the end never moves earlier planets.
 
 **Steps**
 1. Add plain layout functions: from the list of slugs and the available width, give each planet a column, a small steady offset and a size.
@@ -232,6 +327,19 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 - **Depends on:** 7
 - **Creates:** `src/web/screens/PiecePage.tsx`, `src/web/components/PieceFrame.tsx`
 - **Changes:** `src/web/App.tsx`, `src/web/api.ts`, `src/web/styles.css`
+- **Status:** Closed (GitHub, Dec 6, 2026). Built as planned.
+
+**Deliverables**
+- `PiecePage.tsx`, `PieceFrame.tsx`, and changes to `App.tsx`, `api.ts` and `styles.css`.
+
+**Functionalities**
+- A Curious Visitor opens a planet and sees the piece running large, with title, artist link and description, "Open on its own" and "Back to the universe".
+- A piece with a broken script shows "This piece could not run." with "Try again" and "Back to the universe"; the rest of the page keeps working. An unknown or draft address shows "We could not find that."
+
+**Data structures and algorithms**
+- `PieceFrame` builds the page with `buildPieceDocument` as `srcDoc` in an iframe with `sandbox="allow-scripts"` only.
+- Error rule: listen for `message` events; accept one only when `event.source` is that frame's own window and the type is `augmentrart:piece-error`; then set failed. "Try again" clears failed and remounts the frame (a counter changes its key).
+- Data: `GET /api/pieces/:slug`; 404 means not found; any other failure shows the load error.
 
 **Steps**
 1. Add the `/piece/:slug` page and its data fetch.
@@ -261,6 +369,18 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 - **Depends on:** 8
 - **Creates:** `src/web/screens/ArtistPage.tsx`
 - **Changes:** `src/web/App.tsx`, `src/web/api.ts`, `src/web/styles.css`
+- **Status:** Closed (GitHub, Dec 6, 2026). Built as planned; the artist screen shows no "Pieces by this artist" heading.
+
+**Deliverables**
+- `ArtistPage.tsx`, and changes to `App.tsx`, `api.ts` and `styles.css`.
+- Built result differs from `docs/DESIGN.md`, which names a "Pieces by this artist" heading: the screen shows the small label "Artist", the name, the bio (left out when empty) and the cards directly (`src/web/screens/ArtistPage.tsx`). `docs/DESIGN.md` is corrected in this pass.
+
+**Functionalities**
+- From a piece page or a card a Curious Visitor reaches the artist and sees only that artist's public pieces, each card opening its piece.
+- States: loading, error with "Try again", "No pieces yet.", and "We could not find that."
+
+**Data structures and algorithms**
+- `GET /api/artists/:slug` returns the artist and all their public pieces (no paging). The screen reuses `GridView` unchanged.
 
 **Steps**
 1. Add the `/artist/:slug` page and its data fetch.
@@ -285,6 +405,16 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 - **Mode:** read and report (CONFIRMED from the routing sheet, as stated by the owner). No edits in a review run.
 - **Depends on:** 9
 - **Creates or changes:** no files
+- **Status:** Closed (GitHub, Dec 6, 2026). Review run; its findings went to GitHub issue 12, which is closed.
+
+**Deliverables**
+- A written review report returned to the owner. No files.
+
+**Functionalities**
+- The owner learns whether a Curious Visitor can arrive, open a planet, view a piece and reach its artist, and which findings block that or their safety.
+
+**Data structures and algorithms**
+- No data or code. The method is a read of `main` against the rules and the acceptance criteria of Issues 2 to 9, with the named checks (layer boundaries, sandbox and render header, drafts hidden, no secrets), each finding tied to a file and line.
 
 **Steps**
 1. Read the main branch against `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and the acceptance criteria of Issues 2 to 9.
@@ -310,6 +440,18 @@ Issues that run without the owner come first. Issue 11 is last because only the 
 - **Depends on:** 10, with blocking findings settled
 - **Creates:** `.replit`
 - **Changes:** `docs/ARCHITECTURE.md` (the "Run and deploy on Replit" section only)
+- **Status:** Closed (GitHub, Dec 6, 2026). The deployed address is live; the verified facts are in `docs/ARCHITECTURE.md`, "Run and deploy on Replit".
+
+**Deliverables**
+- `.replit` and the verified "Run and deploy on Replit" section of `docs/ARCHITECTURE.md`.
+- Built result: the live site is `https://augmentrart-app.replit.app`.
+
+**Functionalities**
+- A Curious Visitor on the deployed address sees the universe, opens a planet, views the piece and reaches the artist; a restart adds no duplicate pieces.
+
+**Data structures and algorithms**
+- `.replit`: module `nodejs-22`; run `npm run db:setup && npm start`; deployment target Autoscale; deployment build `npm ci && npm run build`.
+- Start rule: every start runs the idempotent setup (migrations, then missing seeds), then serves.
 
 **Owner steps first:** create the one Replit app from this repo and add its Postgres database. Any publish or deploy action is done or approved by the owner.
 
@@ -368,6 +510,19 @@ Owner step, outside every issue: create the Clerk application in the owner's own
 - **Creates:** `src/server/db/migrate.ts`, `src/server/db/migrations/0001_slice1_schema.sql`, `tests/migrate.test.ts`
 - **Changes:** `src/server/db/setup.ts`
 - **Removes:** `src/server/db/schema.sql`, only by moving it to `0001_slice1_schema.sql` (git move), after the pass test passes
+- **Status:** Closed (GitHub, Dec 6, 2026). Built as planned.
+
+**Deliverables**
+- `src/server/db/migrate.ts`, `migrations/0001_slice1_schema.sql` (moved from `schema.sql`), `tests/migrate.test.ts`, and `setup.ts` changed to call the runner.
+
+**Functionalities**
+- Schema changes are now numbered files, each applied once and recorded. An Independent Interactive Artist's later account data has an ordered place to grow.
+- Running `npm run db:setup` twice adds and changes nothing; the six public pieces are unchanged.
+
+**Data structures and algorithms**
+- Table `schema_migrations` (`version` text primary key, `applied_at` timestamp).
+- Runner steps: take a session advisory lock (key from the text `augmentrart schema and seed setup`); create `schema_migrations` if missing; list files in the folder whose names match four digits, an underscore, lowercase name and `.sql`, sorted; for each file not recorded, begin a transaction, run it, record it, commit; on a failure roll back and stop the run; release the lock.
+- `setup.ts` runs the runner first, then seeds under the same lock key.
 
 **Steps**
 1. Move `schema.sql` to `src/server/db/migrations/0001_slice1_schema.sql` with its content unchanged.
@@ -395,6 +550,17 @@ Owner step, outside every issue: create the Clerk application in the owner's own
 - **Depends on:** 13
 - **Creates:** `tests/boundaries.test.ts`
 - **Changes:** none
+- **Status:** Closed (GitHub, Dec 6, 2026). Built as planned.
+
+**Deliverables**
+- `tests/boundaries.test.ts`.
+
+**Functionalities**
+- Every `npm test` checks that core is free of web and server code, SQL stays under `src/server/db/`, and features do not reach into each other; a bad import fails the run with the file named.
+
+**Data structures and algorithms**
+- Scan: read every `.ts` and `.tsx` file under `src/`; take import, `export ... from` and dynamic `import()` strings with one pattern; resolve relative paths; test each against six rules (core stays plain; interface stays screens; server stays server; `pg` only under `src/server/db/`; features do not import each other; features are imported only by `app.ts`, `index.ts`, `main.tsx` and `App.tsx`).
+- Self-check: bad samples that each rule must flag and one good sample that must pass, held in the test file.
 
 **Steps**
 1. Write the one test file with the six rules in `docs/ARCHITECTURE.md`, "Boundary test": core stays plain, interface stays screens, server stays server, `pg` only under `src/server/db/`, features do not import each other, features are imported only by the four composition roots.
@@ -421,6 +587,18 @@ Owner step, outside every issue: create the Clerk application in the owner's own
 - **Depends on:** 14
 - **Creates:** `playwright.config.ts`, `tests/e2e/public.spec.ts`
 - **Changes:** `package.json`, `package-lock.json`, `.env.example`
+- **Status:** Closed (GitHub, Dec 6, 2026). Built as planned; the config has grown since (see below).
+
+**Deliverables**
+- `playwright.config.ts`, `tests/e2e/public.spec.ts`, `package.json` and `.env.example` changes.
+- Built result differs: the config now also defines two sign-in setup projects that exist only when the Clerk keys and test user are set and no `E2E_BASE_URL` is given (Issue 18), and runs one worker. The two main projects use the iPhone 13 and Desktop Chrome presets at 375 and 1280 pixels wide (`playwright.config.ts`).
+
+**Functionalities**
+- A Curious Visitor's walk (universe, piece, artist, back) is proven in a real browser at both widths, locally or against a deployed address by setting `E2E_BASE_URL`.
+
+**Data structures and algorithms**
+- Config rule: with `E2E_BASE_URL` set, use it as the base address and start no server; otherwise start `npm run build && npm run db:setup && npm start` and reuse a server already running (unless run in CI).
+- Specs live in `tests/e2e/` and end in `.spec.ts`, so the `tests/*.test.ts` glob in `npm test` never picks them up.
 
 **Steps**
 1. Add `@playwright/test` as a dev dependency and the script `test:e2e` (`playwright test`). `npm test` must not run these specs.
@@ -448,6 +626,22 @@ Owner step, outside every issue: create the Clerk application in the owner's own
 - **Depends on:** 15
 - **Creates:** `src/server/db/migrations/0002_identity_clerk_link.sql`, `src/core/artistProfile.ts`, `src/server/features/identity/routes.ts`, `src/server/db/identityStore.ts`, `tests/artistProfile.test.ts`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`
 - **Changes:** `package.json`, `package-lock.json`, `src/server/app.ts`, `src/server/index.ts`, `.env.example`
+- **Status:** Closed (GitHub, Dec 6, 2026). Built as planned; the guard and the lazy-create loop sit where noted below.
+
+**Deliverables**
+- Migration `0002_identity_clerk_link.sql`, `src/core/artistProfile.ts`, `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, three tests, and changes to `app.ts`, `index.ts`, `.env.example` and the package files.
+- Built result differs: the slug-retry loop for lazy creation lives in the routes file (`getOrCreate`, up to 1,000 tries, adding `-2`, `-3` and so on), not in the store. Sign-in is mounted only when the server has both keys; `clerkMiddleware` runs on `/api/me` only, through a pattern in `app.ts`. With no identity argument at all, `GET` and `PATCH /api/me` answer 503 from `app.ts` itself (`src/server/app.ts`, `src/server/features/identity/routes.ts`).
+
+**Functionalities**
+- An Aspiring Creator's first signed-in call creates exactly one artist from their Clerk name with a usable address.
+- An Independent Interactive Artist can change name, address and bio and gets a plain, specific error for a bad or taken address.
+- No session answers 401; no keys answers 503; public routes keep working in both cases.
+
+**Data structures and algorithms**
+- Column `artists.clerk_user_id` text, unique, null allowed. Seed artists keep it empty; no public route returns it.
+- Profile rules: name trimmed, 1 to 80 characters; bio up to 500; slug 3 to 40 of lowercase letters, digits and single hyphens, not `me`, `new` or `admin`. `makeArtistSlug` strips accents and symbols, falls back to `artist`.
+- Lazy create: find by Clerk user id; else read name (full name, else username, else "New artist"), make a slug, insert `ON CONFLICT (clerk_user_id) DO NOTHING`, select again, and try the next numbered slug on a slug conflict (matched by the `artists_slug_key` constraint).
+- Routes: `GET /api/me` and `PATCH /api/me` answer `{ artist: { slug, name, bio } }`; 400 `{ error: 'invalid', field }`; 409 `{ error: 'slug_taken' }`.
 
 **Owner step first, for the real-Clerk check only:** create the Clerk application and put the two keys in `.env`. Never paste a value into chat, a document or a commit.
 
@@ -481,6 +675,20 @@ Owner step, outside every issue: create the Clerk application in the owner's own
 - **Depends on:** 16
 - **Creates:** `src/web/features/identity/AuthControls.tsx`, `src/web/features/identity/SignInPage.tsx`, `src/web/features/identity/SignUpPage.tsx`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/SecurityPage.tsx`, `src/web/features/identity/identityApi.ts`
 - **Changes:** `package.json`, `package-lock.json`, `src/web/main.tsx`, `src/web/App.tsx`, `src/web/styles.css`
+- **Status:** Closed (GitHub, Dec 6, 2026). Built as planned; the Clerk package is `@clerk/react` since the Core 3 upgrade (GitHub issue 22).
+
+**Deliverables**
+- Six files under `src/web/features/identity/` (`AuthControls`, `SignInPage`, `SignUpPage`, `AccountPage`, `SecurityPage`, `identityApi`) and changes to `main.tsx`, `App.tsx`, `styles.css` and the package files.
+- Built result differs: the plan names `@clerk/clerk-react`; the app uses `@clerk/react` (`package.json`). Whether sign-in is shown is decided by the web build's own `VITE_CLERK_PUBLISHABLE_KEY` (`src/web/App.tsx`), not by the server.
+
+**Functionalities**
+- A Curious Visitor sees the universe as before plus one small "Sign in" link (none when the web build has no key).
+- A Tinkerer signs up, lands on `/account`, signs out and in again. An Aspiring Creator finds their name filled in. An Independent Interactive Artist edits name, address and bio and sees "Saved".
+
+**Data structures and algorithms**
+- Addresses (only when the key is set): `/sign-in/*`, `/sign-up/*`, `/account`, `/account/security/*`. The corner is a fixed nav at the top right (`.auth-controls`).
+- `identityApi` sends the Clerk session token as `Authorization: Bearer` on `GET` and `PATCH /api/me`.
+- `AccountPage` rules: signed out or a 401 sends the visitor to `/sign-in`; field errors map from the server answer ("Name is needed.", "Address needs 3 to 40 letters, numbers or hyphens.", "That address is taken.", "Bio is too long."); changing the address shows a note that the old link stops working.
 
 **Steps**
 1. Add `@clerk/clerk-react`. In `main.tsx`, wrap the app in `ClerkProvider` using `VITE_CLERK_PUBLISHABLE_KEY` only when it is set; when it is not, render the app as in slice 1 and show no auth controls.
@@ -513,6 +721,18 @@ Owner step, outside every issue: create the Clerk application in the owner's own
 - **Depends on:** 17
 - **Creates:** `tests/e2e/auth.setup.ts`, `tests/e2e/auth.spec.ts`
 - **Changes:** `playwright.config.ts`, `package.json`, `package-lock.json`, `.env.example`
+- **Status:** Closed (GitHub, Dec 7, 2026). Built as planned.
+
+**Deliverables**
+- `tests/e2e/auth.setup.ts`, `tests/e2e/auth.spec.ts`, and changes to `playwright.config.ts`, the package files and `.env.example` (adds `E2E_CLERK_USER_EMAIL`).
+
+**Functionalities**
+- A Curious Visitor's signed-out experience, a Tinkerer's sign-in and sign-out, and an artist's profile edit and its public result (including the taken-address error) are proven in a real browser at both widths.
+- Signed-in specs skip with a printed reason, never silently, when the keys or the test user are missing, and never run against a deployed address.
+
+**Data structures and algorithms**
+- Setup: `clerkSetup` with the two keys, then `clerk.signIn` of the test user by email, saving the signed-in browser state to a file in the system temp folder per viewport (removed on exit).
+- Skip rule: the specs read the three key and email names; a missing name builds the printed reason.
 
 **Owner step first:** create one test user in the Clerk development instance and put its email in `.env` as `E2E_CLERK_USER_EMAIL`. No password is stored anywhere.
 
@@ -542,6 +762,16 @@ Owner step, outside every issue: create the Clerk application in the owner's own
 - **Mode:** read and report (CONFIRMED from the routing sheet, as stated by the owner). No edits in a review run.
 - **Depends on:** 18
 - **Creates or changes:** no files
+- **Status:** Closed (GitHub, Dec 7, 2026). Review run; findings went to GitHub issue 21, which is closed.
+
+**Deliverables**
+- A written review report returned to the owner. No files.
+
+**Functionalities**
+- The owner learns whether each of the four profiles can do what slice 2 promises, and which findings block.
+
+**Data structures and algorithms**
+- No data or code. A read of `main` against the slice 2 rules and Issues 13 to 18, with the named checks (no key values anywhere, public routes keyless-safe, the 401 and 503 answers, safe lazy create, applied migrations never edited).
 
 **Steps**
 1. Read the main branch against `AGENTS.md`, `docs/ARCHITECTURE.md` ("Slice 2 amendments"), `docs/DESIGN.md` (slice 2) and the acceptance criteria of Issues 13 to 18.
@@ -567,6 +797,17 @@ Owner step, outside every issue: create the Clerk application in the owner's own
 - **Depends on:** 19, with blocking findings settled
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md` (the "Run and deploy on Replit" section and the "Keys and where they live" section only); `.replit` only if a verified need appears
+- **Status:** Closed (GitHub, Dec 7, 2026). Deployed; the verified facts are in `docs/ARCHITECTURE.md`, "Run and deploy on Replit". Hosted sign-in was blocked until the Core 3 upgrade (GitHub issue 22).
+
+**Deliverables**
+- Updated "Run and deploy on Replit" and "Keys and where they live" sections of `docs/ARCHITECTURE.md`; `.replit` unchanged.
+- Built result: the deployment build saw the publishable key; the deployed address runs on Clerk development-instance keys. The owner's signed-in walk stayed pending in the record, and GitHub issue 22 (Core 3 upgrade) followed because deployed sign-in was blocked.
+
+**Functionalities**
+- A Curious Visitor on the deployed address sees the universe unchanged plus the "Sign in" link; a restart and redeploy keep the six public pieces.
+
+**Data structures and algorithms**
+- Rule recorded: keys live in Replit secrets; migrations run on every start through `npm run db:setup`, so each recorded file runs once.
 
 **Owner steps first:** add `VITE_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` as Replit secrets; allow the Replit address in the Clerk application; publish or approve the publish. Key values stay in Replit secrets and are never pasted.
 
@@ -639,6 +880,20 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 22 (slice 2 complete)
 - **Creates:** `src/server/db/migrations/0003_soft_delete.sql`
 - **Changes:** `src/core/piece.ts`, `src/server/db/store.ts`, `tests/pieceDocument.test.ts`, `tests/store.test.ts`, `tests/migrate.test.ts` (only if it lists the recorded migrations)
+- **Status:** Closed (GitHub, Dec 11, 2026). Merged into the pinned main (`0a23650`).
+
+**Deliverables**
+- Migration `0003_soft_delete.sql`, and changes to `src/core/piece.ts`, `src/server/db/store.ts`, `tests/pieceDocument.test.ts`, `tests/store.test.ts` and `tests/migrate.test.ts`.
+- Built as planned. One fact worth stating: the public queries filter deleted rows in SQL; `deletedAt` on the core types is set by no read yet and exists for the core rule (`src/core/piece.ts`, `src/server/db/store.ts`).
+
+**Functionalities**
+- A deleted piece, and every piece of a deleted artist, leaves the list, the total, the piece page, the render route and the artist page at once, and returns unchanged when `deleted_at` is cleared. The artist page of a deleted artist answers "We could not find that."
+- The six public seed pieces are unchanged. No route, screen or delete button exists yet.
+
+**Data structures and algorithms**
+- Columns `pieces.deleted_at` and `artists.deleted_at`, timestamp, null while live, no default.
+- The one `PUBLIC_PIECE` query and the count query add "piece not deleted and artist not deleted"; the artist query adds "artist not deleted". Because the check is a join condition, deleting an artist hides their pieces without changing any piece row.
+- Core rule `isPublicPiece`: `active`, has a current version, not deleted, artist not deleted.
 
 **Steps**
 1. Migration `0003`: add `deleted_at timestamptz` (null allowed, no default) to `pieces` and to `artists`.
@@ -666,6 +921,21 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 23
 - **Creates:** `src/core/pieceRules.ts`, `src/server/requireArtist.ts`, `src/server/db/ownerLookup.ts`, `src/server/db/workspaceStore.ts`, `src/server/features/workspace/routes.ts`, `tests/pieceRules.test.ts`, `tests/workspaceRoutes.test.ts`, `tests/workspaceStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`
+- **Status:** Open. The build runs on its own branch (`feat/workspace-server`) and is not in the pinned main.
+
+**Deliverables**
+- `src/core/pieceRules.ts`, `src/server/requireArtist.ts`, `src/server/db/ownerLookup.ts`, `src/server/db/workspaceStore.ts`, the workspace routes file and three tests, plus changes to `app.ts` and `index.ts`.
+- No migration: slice 3's first new tables or columns arrive in later issues.
+
+**Functionalities**
+- An Aspiring Creator's first create makes one draft with an address of its own.
+- An Independent Interactive Artist can list and delete only their own pieces; a Curious Visitor's routes are unchanged and never show a draft.
+
+**Data structures and algorithms**
+- Title rule: trimmed, 1 to 80 characters, default "Untitled piece". Slug rule: lowercase letters, digits and hyphens, up to 40 characters, a number added until free.
+- Guard `requireArtist`, in order: no keys 503 `auth_not_configured`; no session 401 `unauthorized`; no artist 404 `no_artist`; deleted artist 410 `account_deleted`; else the artist id (found by one query on Clerk user id).
+- Create: one transaction making a draft piece, version 1 with empty code, and the pointer; on a slug collision retry with the next number. Delete: set the piece's `deleted_at`. List: own, not deleted. Another artist's or a missing piece answers 404 `not_found`.
+- Routes: `GET` and `POST /api/workspace/pieces`, `DELETE /api/workspace/pieces/:slug`.
 
 **Owner step first, for the real-Clerk check only:** the owner's Clerk keys stay in `.env`. Never paste a value anywhere.
 
@@ -697,6 +967,18 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 24
 - **Creates:** `src/web/features/workspace/WorkspacePage.tsx`, `src/web/features/workspace/workspaceApi.ts`
 - **Changes:** `src/web/App.tsx`, `src/web/features/identity/AuthControls.tsx`, `src/web/styles.css`, `tests/e2e/auth.spec.ts` (only the assertions on the corner's exact link set)
+- **Status:** Open.
+
+**Deliverables**
+- `WorkspacePage.tsx` and `workspaceApi.ts`, a **Workspace** link in the corner, and changes to `App.tsx`, `styles.css` and the corner assertions in `tests/e2e/auth.spec.ts`.
+
+**Functionalities**
+- A Tinkerer reaches Workspace from the corner in one click. An Aspiring Creator makes a first piece and sees it under Drafts with its state word. An Independent Interactive Artist deletes a piece after one question and it leaves the list.
+- Signed-out screens and the no-key app are unchanged.
+
+**Data structures and algorithms**
+- Screen state: the list from `GET /api/workspace/pieces` grouped by status into Drafts, Published and Archived; states for loading, failure, empty, no artist yet and deleted account.
+- Rule: the route exists only inside the keyed block of `App.tsx`; a signed-out visitor is sent to `/sign-in`.
 
 **Steps**
 1. Add the route `/workspace` inside the block that exists only when the Clerk key is set. A signed-out visitor is sent to `/sign-in`.
@@ -727,6 +1009,19 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 23
 - **Creates:** none
 - **Changes:** `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`
+- **Status:** Open.
+
+**Deliverables**
+- Changes to `identityStore.ts`, the identity routes, `AccountPage.tsx`, `identityApi.ts`, `styles.css` and two tests. No new files, no migration.
+
+**Functionalities**
+- An Independent Interactive Artist can delete their account: their artist page and every piece answer "We could not find that." at once, and signing in again never makes a second artist. The admin can restore.
+- The Clerk user and the sign-in itself are untouched.
+
+**Data structures and algorithms**
+- `softDeleteByClerkUserId` sets `artists.deleted_at` where it is null; the row, slug and `clerk_user_id` stay, which is why lazy creation cannot make a second artist.
+- `DELETE /api/me` answers 204; later `GET`, `PATCH` and `DELETE` answer 410 `account_deleted`.
+- Screen: a quiet "Delete my account" button, one question, then the plain deleted message with a sign-out link.
 
 **Owner step first, for the by-hand check only:** one throwaway account in the Clerk development instance. The e2e test user is never deleted.
 
@@ -755,6 +1050,20 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 24
 - **Creates:** `src/server/db/migrations/0004_version_graph.sql`, `src/core/versionRules.ts`, `src/server/db/editorStore.ts`, `src/server/features/editor/routes.ts`, `tests/versionRules.test.ts`, `tests/editorRoutes.test.ts`, `tests/editorStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `tests/migrate.test.ts` (only if it lists the recorded migrations)
+- **Status:** Open.
+
+**Deliverables**
+- Migration `0004_version_graph.sql`, `src/core/versionRules.ts`, `src/server/db/editorStore.ts`, the editor routes file, three tests, and changes to `app.ts`, `index.ts` and (if it lists migrations) `tests/migrate.test.ts`.
+
+**Functionalities**
+- An Aspiring Creator's save makes a new version and keeps the old one. An Independent Interactive Artist can undo, restore an earlier version as a new version, and remove a version that is not current; nothing already saved is changed.
+- A published piece changes publicly only when its pointer moves.
+
+**Data structures and algorithms**
+- Columns `piece_versions.parent_version_id` (references `piece_versions`, null allowed) and `piece_versions.deleted_at`. Seed versions keep a null parent.
+- Save: lock the piece row, require `baseVersionId` to equal the current version (else 409 `stale`), insert the next version number with parent = base, move the pointer, bump `updated_at`. Two saves at once cannot take one number.
+- Undo: move the pointer to the nearest not-deleted ancestor (409 `nothing_to_undo` if none). Restore: a new row copying an old one, parent = the current version. Remove: set `deleted_at`, never on the current version (409 `current_version`).
+- Limits: each code field up to 100,000 characters (400 with the field); JSON body limit 1 MB (413 `too_large`).
 
 **Steps**
 1. Migration `0004`: add `parent_version_id integer` (null allowed, references `piece_versions(id)`) and `deleted_at timestamptz` to `piece_versions`. Seed versions keep a null parent.
@@ -784,6 +1093,19 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 27, 25
 - **Creates:** `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/EditorPreview.tsx`, `src/web/features/editor/previewDocument.ts`, `src/web/features/editor/editorApi.ts`, `tests/editorParity.test.ts`
 - **Changes:** `src/web/App.tsx`, `src/web/styles.css`
+- **Status:** Open.
+
+**Deliverables**
+- `EditorPage.tsx`, `EditorPreview.tsx`, `previewDocument.ts`, `editorApi.ts`, `tests/editorParity.test.ts`, and changes to `App.tsx` and `styles.css`.
+
+**Functionalities**
+- A Tinkerer changes the JS and sees the piece change within a moment, and undoes a break in one click. An Aspiring Creator saves, reloads and sees the same piece. An Independent Interactive Artist restores an earlier version and sees it as a new version.
+- The prompt box and the first five targets are shown disabled with one plain line; HTML, CSS and JS work.
+
+**Data structures and algorithms**
+- One editor state `{ htmlCode, cssCode, generatedCode }`; the preview is always `buildPieceDocument` of it, set as `srcDoc` in a frame with `sandbox="allow-scripts"` only; Save writes exactly that state.
+- Rules: the preview refreshes a moment after typing stops; a stale save shows "Load the latest"; leaving with unsaved changes asks once.
+- Parity test: the preview document equals `buildPieceDocument` of the same three fields for an empty, a normal and a closing-tag case.
 
 **Steps**
 1. Add the route `/workspace/piece/:slug` inside the keyed block.
@@ -814,6 +1136,19 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 27
 - **Creates:** `src/core/publishRules.ts`, `src/server/db/publishingStore.ts`, `src/server/features/publishing/routes.ts`, `tests/publishRules.test.ts`, `tests/publishingRoutes.test.ts`, `tests/publishingStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`
+- **Status:** Open.
+
+**Deliverables**
+- `src/core/publishRules.ts`, `src/server/db/publishingStore.ts`, the publishing routes file, three tests, and changes to `app.ts` and `index.ts`. No migration.
+
+**Functionalities**
+- An Aspiring Creator publishes a draft and it is public at once. An Independent Interactive Artist publishes with or without a description; the description is stored only if given.
+- A Curious Visitor sees only active, not-deleted pieces of not-deleted artists.
+
+**Data structures and algorithms**
+- Status moves: draft to active, active to draft, draft or active to archived, archived to draft; any other answers 409 `not_allowed`. A publish needs a current version.
+- Description rule: 0 to 1,000 characters, empty allowed. A status change bumps `updated_at` (so a published piece is first in the universe) and sets the description in the same statement when one is given; absent means leave it.
+- Routes: `GET /api/publishing/pieces/:slug`, `POST .../status`, `PATCH ...` (description). A deleted, missing or another artist's piece answers 404.
 
 **Steps**
 1. `publishRules.ts`: the allowed status moves (draft to active, active to draft, draft or active to archived, archived to draft), the rule that a publish needs a current version, and the description rule (0 to 1,000 characters, empty allowed).
@@ -842,6 +1177,18 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 29, 28
 - **Creates:** `src/web/features/publishing/PublishPage.tsx`, `src/web/features/publishing/publishingApi.ts`
 - **Changes:** `src/web/App.tsx`, `src/web/styles.css`
+- **Status:** Open.
+
+**Deliverables**
+- `PublishPage.tsx`, `publishingApi.ts`, and changes to `App.tsx` and `styles.css`.
+
+**Functionalities**
+- An Aspiring Creator publishes a first piece and finds it in the universe. An Independent Interactive Artist is asked for a description in their own words, can skip it in one click, and can unpublish to drafts with nothing lost.
+- A Curious Visitor sees the title and the description it was published with, and nothing from drafts.
+
+**Data structures and algorithms**
+- Screen shows the state word, the description box prefilled, **Publish with this description** and **Publish without a description** side by side for a draft, and the other moves in plain words.
+- After each move: the plain confirmation line and a link to the public address or the universe.
 
 **Steps**
 1. Add the route `/workspace/piece/:slug/publish` inside the keyed block.
@@ -869,6 +1216,19 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 23, 29
 - **Creates:** `src/server/db/adminStore.ts`, `src/server/features/admin/routes.ts`, `tests/adminRoutes.test.ts`, `tests/adminStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `.env.example`
+- **Status:** Open.
+
+**Deliverables**
+- `src/server/db/adminStore.ts`, the admin routes file, two tests, and changes to `app.ts`, `index.ts` and `.env.example` (adds the name `ADMIN_CLERK_USER_ID`).
+
+**Functionalities**
+- The owner, signed in as admin, lists every artist and piece and can delete and restore either. A piece or page the admin deleted leaves every public view and the owner artist's workspace at once, and publishing cannot bring it back.
+- Any other signed-in person is refused.
+
+**Data structures and algorithms**
+- Guard: the name unset gives 503 `admin_not_configured`; no session 401; another user 403 `forbidden`; else allowed.
+- Reads: all artists and all pieces, newest change first, up to 500 rows each, never a Clerk id or email. Writes: set or clear `deleted_at` on a piece or an artist; no other write; no hard delete.
+- Routes: `GET /api/admin/me`, `GET /api/admin/artists`, `GET /api/admin/pieces`, `PATCH /api/admin/artists/:slug` and `PATCH /api/admin/pieces/:slug` with `{ deleted }`. Each write answers the changed row.
 
 **Owner step first:** put your own Clerk user id in `.env` as `ADMIN_CLERK_USER_ID`. Never paste the value into chat, a document or a commit.
 
@@ -899,6 +1259,17 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 31
 - **Creates:** `src/web/features/admin/AdminPage.tsx`, `src/web/features/admin/adminApi.ts`
 - **Changes:** `src/web/App.tsx`, `src/web/styles.css`
+- **Status:** Open.
+
+**Deliverables**
+- `AdminPage.tsx`, `adminApi.ts`, and changes to `App.tsx` and `styles.css`.
+
+**Functionalities**
+- The owner deletes and restores a piece and an artist from `/admin` and sees the change on the public site. Anyone else who opens `/admin` sees "We could not find that." and nothing else.
+
+**Data structures and algorithms**
+- Rule: the screen asks `GET /api/admin/me` first; only a 200 shows the two lists, each with a filter box (name or address) and one Delete or Restore button per row with one question.
+- The row updates from the write's answer; there is no second read. No link to `/admin` exists anywhere.
 
 **Steps**
 1. Add the route `/admin` inside the keyed block, with no link anywhere.
@@ -925,6 +1296,18 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 26
 - **Creates:** `src/server/db/migrations/0005_directory_consent.sql`
 - **Changes:** `src/core/artistProfile.ts`, `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/artistProfile.test.ts`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`
+- **Status:** Open.
+
+**Deliverables**
+- Migration `0005_directory_consent.sql`, and changes to `artistProfile.ts`, `identityStore.ts`, the identity routes, `AccountPage.tsx`, `identityApi.ts`, `styles.css` and three tests.
+
+**Functionalities**
+- An Aspiring Creator's first visit shows the toggle **Show me in the artist directory** off; an Independent Interactive Artist turns it on, sees "Saved", and finds it on after reload.
+- A Curious Visitor sees no change yet; the listing page arrives in Issue 34.
+
+**Data structures and algorithms**
+- Column `artists.directory_listed` boolean, not null, default false; every existing artist starts unlisted.
+- Rule: `directoryListed`, when present in a `PATCH /api/me`, must be a boolean (else 400 naming it); absent leaves it as it is. `GET /api/me` returns it.
 
 **Steps**
 1. Migration `0005`: `artists.directory_listed boolean not null default false`. Every existing artist, seeds included, starts as not listed.
@@ -954,6 +1337,18 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 33
 - **Creates:** `src/server/db/directoryStore.ts`, `src/server/features/directory/routes.ts`, `src/web/features/directory/DirectoryPage.tsx`, `src/web/features/directory/directoryApi.ts`, `tests/directoryRoutes.test.ts`, `tests/directoryStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `src/web/App.tsx`, `src/web/styles.css`, `tests/e2e/public.spec.ts`, `tests/e2e/auth.spec.ts` (only the assertions on the corner's exact link set)
+- **Status:** Open.
+
+**Deliverables**
+- `src/server/db/directoryStore.ts`, the directory routes file, `DirectoryPage.tsx`, `directoryApi.ts`, two tests, and changes to `app.ts`, `index.ts`, `App.tsx`, `styles.css`, `public.spec.ts` and the corner assertions in `auth.spec.ts`.
+
+**Functionalities**
+- A Curious Visitor opens **Artists**, sees only artists who chose to be listed, and opens an artist page from a card. An artist who turns the toggle off leaves the page at once.
+- The page and the **Artists** corner link work with no Clerk key.
+
+**Data structures and algorithms**
+- Query: artists with `directory_listed` true and `deleted_at` null, by name, up to 200, returning slug, name and bio only.
+- Route: `GET /api/directory`, public, no Clerk middleware, `Cache-Control: no-store`, answering `{ artists: [...] }` and never a Clerk id or email. Read live on every request, so withdrawn consent is gone on the next load.
 
 **Steps**
 1. `directoryStore.ts`: list artists with `directory_listed` true and `deleted_at` null, by name, up to 200: slug, name, bio only.
@@ -982,6 +1377,19 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 34
 - **Creates:** `src/server/db/migrations/0006_artist_photo.sql`
 - **Changes:** `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/server/index.ts`, `src/server/db/store.ts`, `src/server/db/directoryStore.ts`, `src/web/api.ts`, `src/web/screens/ArtistPage.tsx`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/features/directory/DirectoryPage.tsx`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/directoryStore.test.ts`, `tests/routes.test.ts`, `tests/store.test.ts`
+- **Status:** Open.
+
+**Deliverables**
+- Migration `0006_artist_photo.sql`, and changes across the store, identity and directory files, the artist and account screens, `styles.css` and five tests (listed under Changes).
+
+**Functionalities**
+- A person who signed in with a provider photo has no photo shown to anyone until they turn on **Show my profile photo on my artist page**. Turning it on shows the photo on their artist page and, if they are listed, on the Artists page; off removes it from both at once.
+- No upload exists.
+
+**Data structures and algorithms**
+- Columns `artists.photo_url` text (null allowed) and `artists.photo_public` boolean, not null, default false.
+- Refresh rule: at `GET /api/me`, if Clerk reports an image and its address differs from the stored one, store it; if Clerk reports none, clear it.
+- Read rule: the artist route returns `photoUrl` only when `photo_public` is true; the directory returns it only for a listed artist with `photo_public` true; the owner sees their own `photoUrl` in `GET /api/me` to preview.
 
 **Owner step first, for the real-Clerk check only:** the Clerk keys are in `.env`; the owner's test account has a profile photo set in Clerk's own profile screen.
 
@@ -1014,6 +1422,18 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 28
 - **Creates:** `src/core/templates/index.ts`, `src/core/templates/threejs.ts`, `src/core/templates/aframe.ts`, `src/core/templates/svg.ts`, `src/core/templates/p5.ts`, `src/core/templates/c2.ts`, `src/server/db/migrations/0007_piece_library.sql`, `tests/templates.test.ts`
 - **Changes:** `src/server/db/workspaceStore.ts`, `src/server/features/workspace/routes.ts`, `src/web/features/workspace/WorkspacePage.tsx`, `src/web/features/workspace/workspaceApi.ts`, `src/web/styles.css`, `tests/workspaceRoutes.test.ts`, `tests/workspaceStore.test.ts`
+- **Status:** Open.
+
+**Deliverables**
+- Six files under `src/core/templates/` (the list and one file per library), migration `0007_piece_library.sql`, `tests/templates.test.ts`, and changes to the workspace store, routes, `WorkspacePage.tsx`, `workspaceApi.ts`, `styles.css` and two tests.
+
+**Functionalities**
+- A Tinkerer picks a library and sees the piece running in the editor at once. An Aspiring Creator can start from any of six choices (Blank, Three.js, A-Frame, SVG, p5.js, c2.js) and publish the result.
+
+**Data structures and algorithms**
+- Template entry: `id`, plain `label`, `library`, `version` (digits and dots only), and the three code fields, copied unchanged from branch `proof/library-pieces` at `1fc4edb4`.
+- Column `pieces.library` text, null allowed, set once at creation to the template's library id (null for Blank and every earlier piece).
+- Create: `POST /api/workspace/pieces` with `templateId`; an unknown id answers 400 naming `templateId`; version 1 gets a copy of the template code, so later template changes never touch an existing piece.
 
 **Steps**
 1. Read branch `proof/library-pieces` at `1fc4edb4` (fetch it read-only; do not merge it). For each of Three.js, A-Frame, SVG, p5.js and c2.js, copy the proven piece code and its exact pinned version unchanged into one template file: `id`, plain `label`, `library`, `version`, and the three code fields. If the branch shows a way of loading a library that differs from "a pinned script address", follow the branch and report it.
@@ -1043,6 +1463,17 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Depends on:** 36, 35, 34, 32, 30
 - **Creates:** `tests/e2e/workspace.spec.ts`, `tests/e2e/editor.spec.ts`, `tests/e2e/publishing.spec.ts`, `tests/e2e/admin.spec.ts`, `tests/e2e/directory.spec.ts`, `tests/e2e/templates.spec.ts`
 - **Changes:** `playwright.config.ts`
+- **Status:** Open.
+
+**Deliverables**
+- Six new Playwright specs (`workspace`, `editor`, `publishing`, `admin`, `directory`, `templates`) and one change to `playwright.config.ts`.
+
+**Functionalities**
+- Each profile's slice 3 walk is proven in a real browser at 375 and 1280 pixels, and the signed-out experience is proven unchanged apart from the corner links.
+
+**Data structures and algorithms**
+- Rules: each signed-in spec soft-deletes what it made; signed-in specs skip with a printed reason when keys or the test user are missing and never run against a non-local `E2E_BASE_URL`; admin flows run only if `GET /api/admin/me` answers 200 for the test user; template specs need the network and say so.
+- No data structures of its own.
 
 **Owner step first:** none new. The slice 2 test user in the development Clerk instance is used. To run the admin flows the owner may set `ADMIN_CLERK_USER_ID` to that test user's id in `.env` for the run; the specs do not require it.
 
@@ -1074,6 +1505,18 @@ Issues that need no key come as early as dependency allows. Issue 40 is last bec
 - **Changes:** `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/server/db/store.ts`, `src/web/api.ts`, `src/web/screens/ArtistPage.tsx`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/routes.test.ts`
 
 This issue stands alone: the owner ruled it in on Dec 11, 2026 (CONFIRMED), no other issue depends on it except the slice 3 review, and it can be built or dropped without touching any other issue's files beyond those it names.
+- **Status:** Open. Ruled in by the owner on Dec 11, 2026; standalone.
+
+**Deliverables**
+- Migration `0008_artist_accent.sql`, `src/core/artistAccent.ts`, `tests/artistAccent.test.ts`, `tests/e2e/accent.spec.ts`, and changes to the identity store and routes, `store.ts`, `api.ts`, `ArtistPage.tsx`, `AccountPage.tsx`, `identityApi.ts`, `styles.css` and three tests.
+
+**Functionalities**
+- An Independent Interactive Artist picks one of six named accents (or Default), sees "Saved", and finds it on their artist page only. A Curious Visitor sees it on that page only.
+
+**Data structures and algorithms**
+- Column `artists.accent` text, null allowed (null means the default accent).
+- A fixed list of six ids with plain names; an id not on the list answers 400 `{ error: 'invalid', field: 'accent' }`; each accent keeps text at 4.5 to 1 contrast or better on the dark ground, recorded in the test.
+- The artist route returns `accent` when set; the artist page applies it as a CSS variable on that page only.
 
 **Steps**
 1. Migration `0008`: `artists.accent text` (null allowed; null means the default accent).
@@ -1100,6 +1543,16 @@ This issue stands alone: the owner ruled it in on Dec 11, 2026 (CONFIRMED), no o
 - **Mode:** read and report (CONFIRMED from the routing sheet, as stated by the owner). No edits in a review run.
 - **Depends on:** 38
 - **Creates or changes:** no files
+- **Status:** Open.
+
+**Deliverables**
+- A written review report returned to the owner. No files.
+
+**Functionalities**
+- The owner learns whether each of the four profiles can do what slice 3 promises, which findings block, and what the named "piece network access" risk looks like in the code.
+
+**Data structures and algorithms**
+- No data or code. A read of `main` against the slice 3 rules and Issues 23 to 38 with the long named check list (no key, token or Clerk id values; deleted rows excluded everywhere public; no hard delete; no update of existing version code; the admin guard; consent defaults and live reads; sandbox attributes; migrations `0003` to `0008` unedited; exact template versions; honest skip rules).
 
 **Steps**
 1. Read the main branch against `AGENTS.md`, `docs/ARCHITECTURE.md` ("Slice 3 amendments"), `docs/DESIGN.md` (slice 3) and the acceptance criteria of Issues 23 to 38.
@@ -1126,6 +1579,17 @@ This issue stands alone: the owner ruled it in on Dec 11, 2026 (CONFIRMED), no o
 - **Depends on:** 39, with blocking findings settled
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md` (the "Run and deploy on Replit" section and the "Keys and where they live" section only); `.replit` only if a verified need appears
+- **Status:** Open.
+
+**Deliverables**
+- Updated "Run and deploy on Replit" and "Keys and where they live" sections of `docs/ARCHITECTURE.md`, with each issue's deployed-walk result (26, 31, 33, 35, 38) recorded; `.replit` only if a verified need appears.
+
+**Functionalities**
+- On the deployed address the owner, or with the owner present, walks the full slice 3 path on Clerk's hosted sign-in form, and a Curious Visitor sees only published pieces and listed artists. A redeploy keeps the same six public pieces, makes no duplicate artist and records no migration twice.
+
+**Data structures and algorithms**
+- Checks: `schema_migrations` lists `0001` to `0008` once each; the deployment sees `ADMIN_CLERK_USER_ID` as a secret; the signed-out smoke runs with `E2E_BASE_URL`.
+- No data structures of its own.
 
 **Owner steps first:** add `ADMIN_CLERK_USER_ID` as a Replit secret (your own Clerk user id; never paste the value); publish or approve the publish. A second, throwaway sign-in account is needed for the account-deletion step.
 

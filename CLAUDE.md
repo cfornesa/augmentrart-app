@@ -62,6 +62,7 @@ Four functions only:
 - Think before coding: state assumptions, ask when unsure, do not guess silently.
 - Define the success test first, then prove it passes.
 - Grade load-bearing claims in documents as CONFIRMED, LIKELY, or ASSUMPTION, at the claim.
+- Each issue's work updates the relevant markdown as part of its close-out: the issue's own entry in `docs/ISSUES.md` gains its status and any framing correction the built result needs, and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` are amended in the same pass when the work changes what they state. A merge is not complete until the documents match the built result.
 - Hosted sign-in is proven by a deployed walk on the live site; a local `@clerk/testing` sign-in proves the test path only. An issue that touches sign-in names its deployed-walk proof.
 - A build task ends with: commit, push the named branch, verify the remote tip with git ls-remote, report all three.
 - Verify with the project checks: npm test and npm run check, once they exist.

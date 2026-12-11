@@ -22,17 +22,17 @@ The model is the original Augment Humankind app: the art is the main thing, with
 
 ## Rules for every screen
 
-- Works at phone width and desktop width. CONFIRMED. "Phone" below means narrower than 700 pixels; "desktop" means 700 and wider. ASSUMPTION.
+- Works at phone width and desktop width. CONFIRMED. "Phone" below means narrower than 700 pixels; "desktop" means 700 and wider. The universe layout code switches at 700 pixels (`src/web/universeLayout.ts`), while the stylesheet's phone rules switch at 760 pixels (`src/web/styles.css`). CONFIRMED; the 700 figure is the design intent and the 760 figure is what is built.
 - Everything that can be clicked can be tapped (at least 44 pixels) and reached by keyboard. Nothing depends on hovering, pinching or special browser features, so a web view can do it all later. CONFIRMED as a requirement for web views; the sizes are ASSUMPTION.
 - Motion is gentle, and stops when the device asks for reduced motion. ASSUMPTION.
 - While loading: a short "Loading" line. If loading fails: "We could not load this. Try again." with a button. If nothing exists: "No pieces yet." ASSUMPTION.
-- An address that leads nowhere shows "We could not find that." with a link home.
+- An address that leads nowhere shows "We could not find that." with a link home. The unknown-address screen links "Back to AugmentrART"; a missing piece or artist links "Back to the universe". CONFIRMED [`src/web/App.tsx`, `src/web/screens/PiecePage.tsx`, `src/web/screens/ArtistPage.tsx`].
 
 ## Home: universe view
 
 The universe is the home screen. CONFIRMED. It is new work: the reference app has only a card grid. CONFIRMED.
 
-- A header with the name "AugmentrART", the line "Your assets. Your world.", and a two-way switch: **Universe** (selected) and **Grid**.
+- A header with the small label "A universe gallery", the name "AugmentrART", the line "Your assets. Your world.", and a two-way switch: **Universe** (selected) and **Grid**. The page ends with the footer line "A little room for the extraordinary." CONFIRMED [`src/web/screens/GalleryHome.tsx`].
 - Below it, a quiet starfield with one planet per public piece. Each planet is a round, coloured body with the piece title under it, always visible. The artist name appears under the title. ASSUMPTION.
 - Planets differ a little in size and sit slightly off a regular pattern, so the sky looks natural. Positions stay the same between visits to the same list, and loading more never moves the planets already shown. A newly added piece appears first and may shift the others. ASSUMPTION.
 - One click or tap on a planet opens its piece page. No pop-up in between.
@@ -59,7 +59,7 @@ The same pieces in the same order, one click from the universe on the switch, an
 
 ## Piece page
 
-- Top: "Back to the universe". If the visitor came from the grid, the browser's back button returns to the grid.
+- Top: "← Back to the universe", with "Open on its own ↗" on the same line. If the visitor came from the grid, the browser's back button returns to the grid. CONFIRMED [`src/web/screens/PiecePage.tsx`].
 - The piece, large and central.
 - Title, artist name (a link to the artist page), description.
 - "Open on its own": shows only the piece, filling the window. ASSUMPTION.
@@ -91,7 +91,7 @@ A piece that loops forever may freeze the page in some browsers or web views. Th
 
 - "Back to the universe".
 - Artist name and short bio.
-- "Pieces by this artist": the same cards as the grid view, each opening its piece page. ASSUMPTION that cards suit this page better than planets.
+- The artist's pieces as the same cards as the grid view, each opening its piece page, directly under the name and bio. There is no "Pieces by this artist" heading; with no pieces the page says "No pieces yet." CONFIRMED [`src/web/screens/ArtistPage.tsx`]. (Corrected in the Dec 11, 2026 documentation pass; the earlier text named a heading that was never built.)
 - No follower counts, contact forms or other profile features. If the bio is empty it is left out.
 
 | Phone | Desktop |
@@ -121,10 +121,10 @@ Slice 2 serves four people. It is built for the last three to get a name, and fo
 
 ## Sign-in placement
 
-- One small text link in the top corner of every screen: **Sign in** when signed out; **Account** and the person's avatar menu when signed in. It sits over the corner of the header, so the universe, the planets, the Universe/Grid switch and every layout in slice 1 stay as they are. ASSUMPTION; the owner can overrule. If overruled, there is no link and `/sign-in` is reached by address only.
+- One small text link in the top corner of every screen: **Sign in** when signed out; **Account** and the person's avatar menu (Clerk's user menu) when signed in. It is a fixed bar at the top right of the window over the corner of the header, so the universe, the planets, the Universe/Grid switch and every layout in slice 1 stay as they are. CONFIRMED as built [`src/web/features/identity/AuthControls.tsx`, `src/web/styles.css`]; the placement itself is an ASSUMPTION the owner can overrule. If overruled, there is no link and `/sign-in` is reached by address only.
 - The link is plain text at least 44 pixels tall to tap, reachable by keyboard, and does not move when the page scrolls. ASSUMPTION.
-- If sign-in is not configured on the server (no keys), the link is not shown and nothing else changes. ASSUMPTION.
-- Addresses (ASSUMPTION): `/sign-in`, `/sign-up`, `/account`, `/account/security`.
+- If the web build has no `VITE_CLERK_PUBLISHABLE_KEY`, the link and every sign-in and account address are absent and nothing else changes. CONFIRMED [`src/web/App.tsx`]. (The earlier text said "on the server"; the web build's own key decides what the screens show, and the server answers 503 without its keys.)
+- Addresses: `/sign-in`, `/sign-up`, `/account`, `/account/security`, each also matching what follows it (`/sign-in/*`). CONFIRMED [`src/web/App.tsx`].
 
 ## Sign-in and sign-up screens
 
@@ -149,11 +149,13 @@ States, in the plain words used elsewhere:
 
 - Loading: "Loading". Failed: "We could not load this. Try again." with a button.
 - Field problems appear under the field: "Name is needed.", "Address needs 3 to 40 letters, numbers or hyphens.", "That address is taken.", "Bio is too long." ASSUMPTION.
-- Changing the address changes the artist page link; a note under the field says so, because the old link will stop working. ASSUMPTION.
+- Changing the address changes the artist page link; a note under the field says so ("Changing this address means the old link will stop working."), because the old link will stop working. A failed save says "We could not save this. Try again." CONFIRMED [`src/web/features/identity/AccountPage.tsx`].
 
 | Phone | Desktop |
 |---|---|
 | One column. Fields full width, Save below the fields. "Sign-in and security" is a link under Save. | One column no wider than about 600 pixels, centred, with "Sign-in and security" as a link beside the page title. |
+
+The page title block reads "Your account" above "Artist profile". CONFIRMED [`src/web/features/identity/AccountPage.tsx`].
 
 Rules that apply as everywhere: 44-pixel touch targets, keyboard reachable, no hover-only controls, no JSON or machine syntax asked of anyone. CONFIRMED [rules].
 
@@ -175,6 +177,10 @@ Slice 3 gives the three signed-in people a place to make and publish, and gives 
 | **Tinkerer** | Starts a piece from a library template (Three.js, A-Frame, SVG, p5.js or c2.js), sees it run at once, and changes the code to see what happens. |
 | **Aspiring Creator** | Opens the workspace, makes a first piece, saves it, and publishes it so it appears in the universe under their name. |
 | **Independent Interactive Artist** | Keeps versions of each piece and can go back, writes a description when publishing, chooses whether to be listed and whether their photo shows, picks an accent for their artist page, and can delete a piece or their account. |
+
+## Built state at the pinned main
+
+At `main` `0a23650` only Issue 23 of slice 3 is built, and it has no screen of its own. Its one visible effect is on the screens above: a piece that is deleted, or whose artist is deleted, is absent from the universe, grid, piece page and render address, and a deleted artist's page shows "We could not find that." CONFIRMED [`src/server/db/store.ts`, `src/web/screens/ArtistPage.tsx`]. Everything below this section (the extended corner, the workspace, editor, publishing page, admin panel, directory, the **Your page** group and **Delete my account**) is planned and not built. The corner as built is the slice 2 corner: **Sign in**, or **Account** and the user menu. CONFIRMED [`src/web/features/identity/AuthControls.tsx`].
 
 ## The corner
 
