@@ -2612,7 +2612,7 @@ Result: open: the prompt is delivered and the work is in flight on `feat/workspa
 - **Depends on:** 23
 - **Creates:** none
 - **Changes:** `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`
-- **Status:** Open.
+- **Status:** Closed: merged to `main` in merge commit `83629dddcb62f3fce58586081c29a3b7ba40aab9` on Dec 11, 2026; `npm run check`, 31 unit tests, build, and 14 e2e tests passed. The by-hand deletion walk was blocked for want of a throwaway Clerk account and is carried to Issue 40.
 
 Prompts for this issue, in order: 26.1: build; 26.2: merge of `feat/account-delete`.
 
@@ -2623,7 +2623,7 @@ Prompts for this issue, in order: 26.1: build; 26.2: merge of `feat/account-dele
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/account-delete`
-- Built on branch feat/account-delete, awaiting merge.
+- Built on branch feat/account-delete.
 
 **1. Deliverables**
 - Changed files: `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, and `docs/ISSUES.md`. No new files, no migration.
@@ -2696,7 +2696,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - The checks pass on the merged `main`.
 - The remote tip matches the local tip.
 
-**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged to `main` with merge commit `83629dddcb62f3fce58586081c29a3b7ba40aab9`; new remote `main` tip `83629dddcb62f3fce58586081c29a3b7ba40aab9`.
 
 ---
 
