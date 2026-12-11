@@ -1,0 +1,24 @@
+const DEFAULT_PIECE_TITLE = 'Untitled piece';
+
+export function normalizePieceTitle(title?: unknown): string | null {
+  if (title === undefined || title === null || (typeof title === 'string' && title.trim() === '')) {
+    return DEFAULT_PIECE_TITLE;
+  }
+  if (typeof title !== 'string') return null;
+  const trimmed = title.trim();
+  return trimmed.length >= 1 && trimmed.length <= 80 ? trimmed : null;
+}
+
+export function makePieceSlug(title: string, number = 1): string {
+  const base = title
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+    .replace(/-+$/g, '') || 'piece';
+  if (number <= 1) return base;
+  const suffix = `-${number}`;
+  return `${base.slice(0, 40 - suffix.length).replace(/-+$/g, '')}${suffix}`;
+}
