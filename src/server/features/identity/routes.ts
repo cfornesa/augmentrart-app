@@ -15,9 +15,9 @@ const responseProfile = (profile: ArtistProfile) => ({ slug: profile.slug, name:
 export function createIdentityRoutes(store: IdentityStore, readers: IdentityReaders, configured: boolean): Router {
   const router = Router();
 
-  async function getOrCreate(userId: string): Promise<ArtistProfile | 'slug_taken'> {
+  async function getOrCreate(userId: string): Promise<ArtistProfile | 'slug_taken' | 'account_deleted'> {
     const existing = await store.findByClerkUserId(userId);
-    if (existing) return existing;
+    if (existing) return existing.deleted ? 'account_deleted' : existing;
     const clerkProfile = await readers.readClerkProfile(userId);
     const name = normalizeArtistName(clerkProfile.fullName || clerkProfile.username || 'New artist');
     const baseSlug = makeArtistSlug(name);
@@ -25,7 +25,10 @@ export function createIdentityRoutes(store: IdentityStore, readers: IdentityRead
       const ending = suffix ? `-${suffix + 1}` : '';
       const slug = `${baseSlug.slice(0, 40 - ending.length).replace(/-$/g, '')}${ending}`;
       const created = await store.createForClerkUserId(userId, { slug, name, bio: '' });
-      if (created !== 'slug_taken') return created ?? await store.findByClerkUserId(userId) ?? 'slug_taken';
+      if (created !== 'slug_taken') {
+        const result = created ?? await store.findByClerkUserId(userId);
+        return result?.deleted ? 'account_deleted' : result ?? 'slug_taken';
+      }
     }
     return 'slug_taken';
   }
@@ -48,6 +51,7 @@ export function createIdentityRoutes(store: IdentityStore, readers: IdentityRead
       const userId = await requireUser(request, response);
       if (!userId) return;
       const profile = await getOrCreate(userId);
+      if (profile === 'account_deleted') return response.status(410).json({ error: 'account_deleted' });
       if (profile === 'slug_taken') return response.status(409).json({ error: 'slug_taken' });
       response.json({ artist: responseProfile(profile) });
     } catch (error) {
@@ -60,10 +64,11 @@ export function createIdentityRoutes(store: IdentityStore, readers: IdentityRead
     try {
       const userId = await requireUser(request, response);
       if (!userId) return;
+      const current = await getOrCreate(userId);
+      if (current === 'account_deleted') return response.status(410).json({ error: 'account_deleted' });
+      if (current === 'slug_taken') return response.status(409).json({ error: 'slug_taken' });
       const invalidField = invalidArtistProfileField(request.body);
       if (invalidField) return response.status(400).json({ error: 'invalid', field: invalidField });
-      const current = await getOrCreate(userId);
-      if (current === 'slug_taken') return response.status(409).json({ error: 'slug_taken' });
       const profile = request.body as ArtistProfile;
       const updated = await store.updateByClerkUserId(userId, {
         ...profile, name: normalizeArtistName(profile.name),
@@ -73,6 +78,22 @@ export function createIdentityRoutes(store: IdentityStore, readers: IdentityRead
       response.json({ artist: responseProfile(updated) });
     } catch (error) {
       console.error('PATCH /me failed', error);
+      response.status(500).json({ error: 'server_error' });
+    }
+  });
+
+  router.delete('/me', async (request, response) => {
+    try {
+      const userId = await requireUser(request, response);
+      if (!userId) return;
+      const current = await getOrCreate(userId);
+      if (current === 'account_deleted') return response.status(410).json({ error: 'account_deleted' });
+      if (current === 'slug_taken') return response.status(409).json({ error: 'slug_taken' });
+      const deleted = await store.softDeleteByClerkUserId(userId);
+      if (!deleted) return response.status(410).json({ error: 'account_deleted' });
+      response.status(204).end();
+    } catch (error) {
+      console.error('DELETE /me failed', error);
       response.status(500).json({ error: 'server_error' });
     }
   });

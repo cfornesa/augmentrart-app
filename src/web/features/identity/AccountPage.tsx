@@ -5,7 +5,7 @@ type ArtistProfile = { slug: string; name: string; bio: string };
 type ProfileField = 'name' | 'slug' | 'bio';
 type IdentityApiErrorLike = Error & { status: number; code: string; field?: ProfileField };
 type AccountPageProps = {
-  fetchProfile(token: string): Promise<ArtistProfile>;
+  fetchProfile(token: string, method?: 'GET' | 'DELETE'): Promise<ArtistProfile | void>;
   saveProfile(token: string, profile: ArtistProfile): Promise<ArtistProfile>;
 };
 
@@ -21,7 +21,7 @@ const fieldMessage: Record<ProfileField, string> = {
 
 export default function AccountPage({ fetchProfile, saveProfile }: AccountPageProps) {
   const { isLoaded, isSignedIn } = useUser();
-  const { getToken } = useAuth();
+  const { getToken, signOut } = useAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<ArtistProfile | null>(null);
   const [originalSlug, setOriginalSlug] = useState('');
@@ -30,6 +30,10 @@ export default function AccountPage({ fetchProfile, saveProfile }: AccountPagePr
   const [saved, setSaved] = useState(false);
   const [failed, setFailed] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [deleted, setDeleted] = useState(false);
+  const [askingToDelete, setAskingToDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<ProfileField, string>>>({});
 
   const load = useCallback(async () => {
@@ -39,10 +43,12 @@ export default function AccountPage({ fetchProfile, saveProfile }: AccountPagePr
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
       const loadedProfile = await fetchProfile(token);
+      if (!loadedProfile) throw new Error('Profile response was empty');
       setProfile(loadedProfile);
       setOriginalSlug(loadedProfile.slug);
     } catch (error) {
       if (isIdentityApiError(error) && error.status === 401) navigate('/sign-in');
+      else if (isIdentityApiError(error) && error.code === 'account_deleted') setDeleted(true);
       else setFailed(true);
     } finally {
       setLoading(false);
@@ -79,7 +85,30 @@ export default function AccountPage({ fetchProfile, saveProfile }: AccountPagePr
     }
   }
 
+  async function deleteAccount() {
+    setDeleting(true);
+    setDeleteFailed(false);
+    try {
+      const token = await getToken();
+      if (!token) { navigate('/sign-in'); return; }
+      await fetchProfile(token, 'DELETE');
+      setDeleted(true);
+    } catch (error) {
+      if (isIdentityApiError(error) && error.status === 401) navigate('/sign-in');
+      else if (isIdentityApiError(error) && error.code === 'account_deleted') setDeleted(true);
+      else setDeleteFailed(true);
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   if (!isLoaded || loading) return <main className="account-page"><p className="state-message" role="status">Loading</p></main>;
+  if (deleted) return (
+    <main className="account-page">
+      <p className="state-message" role="status">Your account was deleted. Contact the admin to bring it back.</p>
+      <p><a className="account-security-link" href="/" onClick={async (event) => { event.preventDefault(); await signOut({ redirectUrl: '/' }); }}>Sign out</a></p>
+    </main>
+  );
   if (failed || !profile) return (
     <main className="account-page">
       <div className="state-message state-message--error" role="alert"><p>We could not load this. Try again.</p><button className="button" type="button" onClick={() => void load()}>Try again</button></div>
@@ -107,6 +136,18 @@ export default function AccountPage({ fetchProfile, saveProfile }: AccountPagePr
         <div className="account-actions"><button className="button" type="submit" disabled={saving}>{saving ? 'Saving' : 'Save'}</button>{saved && <p role="status">Saved</p>}</div>
         <Link className="account-security-mobile" to="/account/security">Sign-in and security</Link>
       </form>
+      <section className="account-delete">
+        {askingToDelete ? (
+          <div className="account-delete-question">
+            <p>This hides your artist page and every piece you published. The admin can bring it back.</p>
+            <button className="button account-delete-confirm" type="button" onClick={() => void deleteAccount()} disabled={deleting}>{deleting ? 'Deleting' : 'Delete'}</button>
+            <button className="account-delete-keep" type="button" onClick={() => setAskingToDelete(false)} disabled={deleting}>Keep my account</button>
+          </div>
+        ) : (
+          <button className="account-delete-link" type="button" onClick={() => setAskingToDelete(true)}>Delete my account</button>
+        )}
+        {deleteFailed && <p className="field-error" role="alert">We could not delete this. Try again.</p>}
+      </section>
     </main>
   );
 }

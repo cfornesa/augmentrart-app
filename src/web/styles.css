@@ -237,6 +237,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .account-actions { min-height: 56px; margin-top: 12px; display: flex; align-items: center; gap: 16px; }
 .account-actions p { margin: 0; color: #c7f2ce; }
 .account-security-mobile { display: none; }
+.account-delete { margin-top: 38px; padding-top: 18px; border-top: 1px solid rgba(235,226,255,.12); }
+.account-delete-link, .account-delete-keep { min-height: 44px; padding: 0; border: 0; background: none; color: #aaa2b8; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.account-delete-question { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.account-delete-question p { flex-basis: 100%; margin: 0; color: #c4bdce; }
+.account-delete-confirm { min-height: 44px; }
+.account-delete-keep { color: #cdbfff; }
 @media (max-width: 760px) {
   .auth-controls { right: 16px; top: 6px; }
   .identity-page { padding-top: 64px; }
