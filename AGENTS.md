@@ -41,6 +41,7 @@ Working rules for every agent in this repo. Project background is in `CLAUDE.md`
 - Surgical changes. No unrelated edits.
 - A new gate is added only if it names the real harm it stops.
 - In documents, grade load-bearing claims CONFIRMED, LIKELY or ASSUMPTION, at the claim.
+- Hosted sign-in is proven by a deployed walk on the live site. A local `@clerk/testing` sign-in proves the test path only. An issue that touches sign-in names its deployed-walk proof.
 
 ## Safety
 
