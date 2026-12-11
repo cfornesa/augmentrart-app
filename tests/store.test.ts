@@ -47,6 +47,28 @@ test('Postgres setup is idempotent and all store reads keep drafts private', { s
     const allArtists = await Promise.all(['mira-sol', 'oren-vale', 'jun-park'].map((slug) => store.getArtistWithPublicPieces(slug)));
     assert.deepEqual(allArtists.map((item) => item?.pieces.length), [3, 2, 1]);
     assert.ok(allArtists.every((item) => item?.pieces.every((entry) => entry.slug !== 'paper-comet')));
+
+    const pool = (store as unknown as { pool: import('pg').Pool }).pool;
+    await pool.query("UPDATE pieces SET deleted_at = NOW() WHERE slug = 'tidal-orbit'");
+    const pieceDeletedList = await store.listPublicPieces(100, 0);
+    assert.equal(pieceDeletedList.total, 5);
+    assert.ok(!pieceDeletedList.pieces.some((entry) => entry.slug === 'tidal-orbit'));
+    assert.equal(await store.getPublicPieceBySlug('tidal-orbit'), null);
+    assert.equal((await store.getArtistWithPublicPieces('mira-sol'))?.pieces.length, 2);
+    await pool.query("UPDATE pieces SET deleted_at = NULL WHERE slug = 'tidal-orbit'");
+
+    await pool.query("UPDATE artists SET deleted_at = NOW() WHERE slug = 'oren-vale'");
+    const artistDeletedList = await store.listPublicPieces(100, 0);
+    assert.equal(artistDeletedList.total, 4);
+    assert.ok(!artistDeletedList.pieces.some((entry) => ['moss-and-metric', 'daybreak-machine'].includes(entry.slug)));
+    assert.equal(await store.getArtistWithPublicPieces('oren-vale'), null);
+    assert.equal(await store.getPublicPieceBySlug('moss-and-metric'), null);
+    assert.equal(await store.getPublicPieceBySlug('daybreak-machine'), null);
+    await pool.query("UPDATE artists SET deleted_at = NULL WHERE slug = 'oren-vale'");
+
+    assert.deepEqual(await store.listPublicPieces(100, 0), before);
+    assert.deepEqual(await store.getArtistWithPublicPieces('oren-vale'), allArtists[1]);
+    assert.ok(await store.getPublicPieceBySlug('moss-and-metric'));
   } finally {
     // Pool is closed below through the store's owned test pool lifecycle.
     await (store as unknown as { pool?: { end: () => Promise<void> } }).pool?.end();

@@ -45,7 +45,7 @@ const PUBLIC_PIECE = `
   FROM pieces p
   JOIN artists a ON a.id = p.artist_id
   JOIN piece_versions v ON v.id = p.current_version_id
-  WHERE p.status = 'active'`;
+  WHERE p.status = 'active' AND p.deleted_at IS NULL AND a.deleted_at IS NULL`;
 
 function toListItem(row: PieceRow): PieceListItem {
   return {
@@ -75,7 +75,7 @@ export class PostgresStore implements Store {
   async listPublicPieces(limit: number, offset: number): Promise<PieceList> {
     const [items, count] = await Promise.all([
       this.pool.query<PieceRow>(`${PUBLIC_PIECE} ORDER BY p.updated_at DESC, p.slug ASC LIMIT $1 OFFSET $2`, [limit, offset]),
-      this.pool.query<{ total: string }>(`SELECT COUNT(*) AS total FROM pieces p WHERE p.status = 'active' AND p.current_version_id IS NOT NULL`),
+      this.pool.query<{ total: string }>(`SELECT COUNT(*) AS total FROM pieces p JOIN artists a ON a.id = p.artist_id WHERE p.status = 'active' AND p.current_version_id IS NOT NULL AND p.deleted_at IS NULL AND a.deleted_at IS NULL`),
     ]);
     return { pieces: items.rows.map(toListItem), total: Number(count.rows[0]?.total ?? 0) };
   }
@@ -87,7 +87,7 @@ export class PostgresStore implements Store {
 
   async getArtistWithPublicPieces(slug: string): Promise<ArtistPage | null> {
     const artistResult = await this.pool.query<Artist>(
-      'SELECT slug, name, bio FROM artists WHERE slug = $1 LIMIT 1', [slug],
+      'SELECT slug, name, bio FROM artists WHERE slug = $1 AND deleted_at IS NULL LIMIT 1', [slug],
     );
     const artist = artistResult.rows[0];
     if (!artist) return null;

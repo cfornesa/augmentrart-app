@@ -42,7 +42,7 @@ test('closing script or style tags in piece code do not cut off the page', () =>
   assert.match(page, /<\/html>\s*$/);
 });
 
-test('only active pieces with a current version are public', () => {
+test('only active, versioned pieces with live piece and artist are public', () => {
   const piece: Piece = {
     slug: 'world',
     title: 'World',
@@ -56,4 +56,6 @@ test('only active pieces with a current version are public', () => {
   assert.equal(isPublicPiece({ ...piece, status: 'draft' }), false);
   assert.equal(isPublicPiece({ ...piece, status: 'archived' }), false);
   assert.equal(isPublicPiece({ ...piece, currentVersion: null }), false);
+  assert.equal(isPublicPiece({ ...piece, deletedAt: '2026-12-11T00:00:00.000Z' }), false);
+  assert.equal(isPublicPiece({ ...piece, artist: { ...piece.artist, deletedAt: '2026-12-11T00:00:00.000Z' } }), false);
 });

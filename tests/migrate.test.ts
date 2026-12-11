@@ -50,10 +50,15 @@ test('fresh database records the schema once and a second run does nothing', { s
     assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, [
       { version: '0001_slice1_schema.sql' },
       { version: '0002_identity_clerk_link.sql' },
+      { version: '0003_soft_delete.sql' },
     ]);
-    assert.deepEqual((await shape(pool)).tables, ['artists', 'piece_versions', 'pieces', 'schema_migrations']);
+    const firstShape = await shape(pool);
+    assert.deepEqual(firstShape.tables, ['artists', 'piece_versions', 'pieces', 'schema_migrations']);
+    assert.ok(firstShape.columns.includes('artists.deleted_at:timestamp with time zone'));
+    assert.ok(firstShape.columns.includes('pieces.deleted_at:timestamp with time zone'));
     await migrateDatabase(url);
-    assert.equal((await pool.query('SELECT count(*)::int AS count FROM schema_migrations')).rows[0].count, 2);
+    assert.deepEqual(await shape(pool), firstShape);
+    assert.equal((await pool.query('SELECT count(*)::int AS count FROM schema_migrations')).rows[0].count, 3);
   });
 });
 
@@ -70,13 +75,16 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
     await migrateDatabase(url);
     const after = await shape(pool);
     assert.deepEqual(after.tables, before.tables);
-    assert.deepEqual(after.columns.filter((column) => column !== 'artists.clerk_user_id:text'), before.columns);
+    assert.deepEqual(
+      after.columns.filter((column) => !['artists.clerk_user_id:text', 'artists.deleted_at:timestamp with time zone', 'pieces.deleted_at:timestamp with time zone'].includes(column)),
+      before.columns,
+    );
     assert.equal(after.counts.artists, before.counts.artists);
     assert.equal(after.counts.pieces, before.counts.pieces);
     assert.equal(after.counts.piece_versions, before.counts.piece_versions);
-    assert.equal(after.counts.schema_migrations, '2');
+    assert.equal(after.counts.schema_migrations, '3');
     assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, [
-      { version: '0001_slice1_schema.sql' }, { version: '0002_identity_clerk_link.sql' },
+      { version: '0001_slice1_schema.sql' }, { version: '0002_identity_clerk_link.sql' }, { version: '0003_soft_delete.sql' },
     ]);
     assert.deepEqual((await pool.query('SELECT clerk_user_id FROM artists')).rows, [{ clerk_user_id: null }]);
   });
