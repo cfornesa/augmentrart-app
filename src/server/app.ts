@@ -8,6 +8,8 @@ import type { Store } from './db/store.js';
 import type { OwnerLookup } from './db/ownerLookup.js';
 import type { WorkspaceStore } from './db/workspaceStore.js';
 import { createWorkspaceRoutes } from './features/workspace/routes.js';
+import type { EditorStore } from './db/editorStore.js';
+import { createEditorRoutes } from './features/editor/routes.js';
 
 const webDirectory = fileURLToPath(new URL('../../dist/web/', import.meta.url));
 const indexFile = fileURLToPath(new URL('../../dist/web/index.html', import.meta.url));
@@ -16,9 +18,10 @@ export function createApp(
   store: Store,
   identity?: { store: IdentityStore; readers: IdentityReaders; publishableKey?: string; configured?: boolean },
   workspace?: { store: WorkspaceStore; lookup: OwnerLookup },
+  editor?: { store: EditorStore; lookup: OwnerLookup },
 ) {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: '1mb' }));
   app.use('/api', createRoutes(store));
   if (identity) {
     const configured = Boolean(identity.configured && identity.publishableKey);
@@ -26,7 +29,7 @@ export function createApp(
     if (configured && identity.publishableKey) {
       const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
       app.use((request, response, next) => {
-        if (/^\/api\/(?:me|workspace)(?:\/|$)/.test(request.path)) {
+        if (/^\/api\/(?:me|workspace|editor)(?:\/|$)/.test(request.path)) {
           return authenticate(request, response, next);
         }
         next();
@@ -46,6 +49,19 @@ export function createApp(
       configured: Boolean(identity?.configured && identity.publishableKey),
     }));
   }
+  if (editor) {
+    app.use('/api', createEditorRoutes(editor.store, {
+      readUserId: identity?.readers.readUserId ?? (() => null),
+      lookup: editor.lookup,
+      configured: Boolean(identity?.configured && identity.publishableKey),
+    }));
+  }
+  app.use((error: unknown, _request: express.Request, response: express.Response, next: express.NextFunction) => {
+    if (error && typeof error === 'object' && 'type' in error && error.type === 'entity.too.large') {
+      return response.status(413).json({ error: 'too_large' });
+    }
+    return next(error);
+  });
   app.use(express.static(webDirectory));
   app.get(/^\/(?!api(?:\/|$)).*/, (_request, response) => {
     response.sendFile(indexFile);

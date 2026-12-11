@@ -2718,7 +2718,9 @@ Prompts for this issue, in order: 27.1: build; 27.2: merge of `feat/editor-serve
 - **Branch:** `feat/editor-server`
 
 **1. Deliverables**
-- Migration `0004_version_graph.sql`, `src/core/versionRules.ts`, `src/server/db/editorStore.ts`, the editor routes file, three tests, and changes to `app.ts`, `index.ts` and (if it lists migrations) `tests/migrate.test.ts`.
+- Added `src/server/db/migrations/0004_version_graph.sql`, `src/core/versionRules.ts`, `src/server/db/editorStore.ts`, `src/server/features/editor/routes.ts`, `tests/versionRules.test.ts`, `tests/editorRoutes.test.ts` and `tests/editorStore.test.ts`.
+- Changed `src/server/app.ts`, `src/server/index.ts`, `tests/migrate.test.ts` and this prompt entry in `docs/ISSUES.md`.
+- Built as planned; no scope or behavior differences.
 
 *Steps as planned*
 1. Migration `0004`: add `parent_version_id integer` (null allowed, references `piece_versions(id)`) and `deleted_at timestamptz` to `piece_versions`. Seed versions keep a null parent.
@@ -2743,9 +2745,12 @@ Prompts for this issue, in order: 27.1: build; 27.2: merge of `feat/editor-serve
 **4. Testing**
 Test files this prompt owned or changed: `tests/versionRules.test.ts`, `tests/editorRoutes.test.ts`, `tests/editorStore.test.ts`, `tests/migrate.test.ts`
 Cases that matter (as planned):
-- Tests: rule cases (limits, undo target skips a deleted ancestor); route cases with fake readers (every error answer; save makes version N+1 with the right parent; restore copies content; another artist's piece answers 404; no answer holds a Clerk user id); store cases against the disposable database (the old row is unchanged after a save, two saves at once get different numbers and one answers `stale`, a deleted version leaves the list but its children stay, a migration `0004` run on a database with the seeds leaves the six public pieces).
-Proof: the pass test in part 5.
-Result: Planned form; not yet run.
+- Rules: each code field accepts 100,000 characters and rejects 100,001; undo skips a deleted ancestor.
+- Routes: guard and validation answers, stale save, no undo target, current-version delete, missing and foreign piece 404s, version N+1 with the right parent, restore copies all code fields, no answer exposes a Clerk user id, and an oversized JSON body returns 413 `too_large`.
+- Store against `augmentrart_scratch`: old version code is unchanged after save; concurrent saves produce one new version and one `stale`; restore, undo, soft delete, child links and the six public seeds behave as planned.
+- Migration idempotency: fresh setup records `0001` through `0004` once each; the second run adds none.
+- Verification: `npm test` passed (36 tests, no skips); `npm run check` passed; `npm run build` passed; `npm run test:e2e` passed (14 tests, phone and desktop); the owner's header-only `GET /api/editor/pieces/:slug` returned status 200. A source check found no store statement updates existing version code fields.
+- Result: pass.
 
 **5. Criteria and pass test**
 *Acceptance criteria (Aspiring Creator, Independent Interactive Artist, Curious Visitor)*
@@ -2755,7 +2760,9 @@ Result: Planned form; not yet run.
 
 **Pass test:** `npm run check && npm test && npm run test:e2e` pass with a disposable database and no skipped database tests; with the owner's keys, one header-only call to `GET /api/editor/pieces/:slug` for the owner's own piece answers 200; status codes only.
 
-**Result:** planned form; not yet run.
+**Result:** built and pass test passed on `feat/editor-server`; awaiting merge.
+
+Built on branch feat/editor-server, awaiting merge.
 
 ### Prompt 27.2: merge of `feat/editor-server`
 

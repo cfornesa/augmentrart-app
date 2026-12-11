@@ -4,6 +4,7 @@ import { createPostgresIdentityStore } from './db/identityStore.js';
 import { createPostgresOwnerLookup } from './db/ownerLookup.js';
 import { createPostgresWorkspaceStore } from './db/workspaceStore.js';
 import { createPostgresStore } from './db/store.js';
+import { createPostgresEditorStore } from './db/editorStore.js';
 
 const port = Number(process.env.PORT) || 3000;
 
@@ -17,6 +18,7 @@ const identityReaders = {
     };
   },
 };
+const ownerLookup = createPostgresOwnerLookup();
 
 createApp(createPostgresStore(), {
   store: createPostgresIdentityStore(),
@@ -25,7 +27,10 @@ createApp(createPostgresStore(), {
   configured: Boolean(process.env.VITE_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY),
 }, {
   store: createPostgresWorkspaceStore(),
-  lookup: createPostgresOwnerLookup(),
+  lookup: ownerLookup,
+}, {
+  store: createPostgresEditorStore(),
+  lookup: ownerLookup,
 }).listen(port, () => {
   console.log(`AugmentrART listening on port ${port}`);
 });
