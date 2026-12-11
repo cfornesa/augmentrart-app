@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Pool } from 'pg';
+import { migrateDatabase } from '../src/server/db/migrate.js';
+import { PostgresStore } from '../src/server/db/store.js';
+import { PostgresWorkspaceStore } from '../src/server/db/workspaceStore.js';
+
+const databaseUrl = process.env.DATABASE_URL;
+
+test('workspace store creates unique drafts concurrently and soft-deletes without removing rows', {
+  skip: !databaseUrl && 'DATABASE_URL is unset',
+}, async () => {
+  const schema = `workspace_test_${process.pid}_${Math.random().toString(36).slice(2)}`;
+  const admin = new Pool({ connectionString: databaseUrl! });
+  await admin.query(`CREATE SCHEMA ${schema}`);
+  const scoped = new URL(databaseUrl!);
+  scoped.searchParams.set('options', `-c search_path=${schema}`);
+  const pool = new Pool({ connectionString: scoped.toString() });
+  try {
+    await migrateDatabase(scoped.toString());
+    const artist = await pool.query<{ id: number }>("INSERT INTO artists (slug, name) VALUES ('workspace-artist', 'Workspace Artist') RETURNING id");
+    const artistId = artist.rows[0]!.id;
+    const store = new PostgresWorkspaceStore(pool);
+    const sequentialOne = await store.createDraft(artistId, 'Repeated title');
+    const sequentialTwo = await store.createDraft(artistId, 'Repeated title');
+    assert.notEqual(sequentialOne.slug, sequentialTwo.slug);
+    const [first, second] = await Promise.all([
+      store.createDraft(artistId, 'Same title'), store.createDraft(artistId, 'Same title'),
+    ]);
+    assert.notEqual(first.slug, second.slug);
+    const pieces = await store.listOwnPieces(artistId);
+    assert.deepEqual(new Set(pieces.map((piece) => piece.slug)), new Set([
+      sequentialOne.slug, sequentialTwo.slug, first.slug, second.slug,
+    ]));
+    const versions = await pool.query<{ count: number }>(
+      'SELECT count(*)::int AS count FROM piece_versions v JOIN pieces p ON p.id = v.piece_id WHERE p.artist_id = $1', [artistId],
+    );
+    assert.equal(versions.rows[0]!.count, 4);
+    assert.equal(await store.softDeleteOwnPiece(artistId, first.slug), true);
+    assert.equal((await pool.query('SELECT id FROM pieces WHERE slug = $1 AND deleted_at IS NOT NULL', [first.slug])).rowCount, 1);
+    assert.equal((await store.listOwnPieces(artistId)).some((piece) => piece.slug === first.slug), false);
+
+    const publicStore = new PostgresStore(pool);
+    assert.equal(await publicStore.getPublicPieceBySlug(second.slug), null);
+    await pool.query("UPDATE pieces SET status = 'active' WHERE slug = $1", [second.slug]);
+    assert.notEqual(await publicStore.getPublicPieceBySlug(second.slug), null);
+    assert.equal(await store.softDeleteOwnPiece(artistId, second.slug), true);
+    assert.equal(await publicStore.getPublicPieceBySlug(second.slug), null);
+  } finally {
+    await pool.end();
+    await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+    await admin.end();
+  }
+});
