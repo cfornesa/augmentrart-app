@@ -15,6 +15,22 @@ Slice 2 (identity and accounts) is planned in "Slice 2 amendments", and slice 3 
 
 Slice 1 covers the gallery and its universe view: gallery home (universe and grid), piece page, artist page, and seed pieces. No sign-in, no AI, no upload. CONFIRMED [brief].
 
+## Built state at the pinned main
+
+Read from `main` at `0a23650` (slices 1 and 2 complete, Issue 23 merged). Issue 24 is in flight on its own branch and is not described here as built. Each line names the file that proves it.
+
+**Migrations.** Built: `0001_slice1_schema.sql`, `0002_identity_clerk_link.sql`, `0003_soft_delete.sql`. CONFIRMED [`src/server/db/migrations/`, `tests/migrate.test.ts`]. Planned: `0004_version_graph.sql` (Issue 27), `0005_directory_consent.sql` (33), `0006_artist_photo.sql` (35), `0007_piece_library.sql` (36), `0008_artist_accent.sql` (38); see "Data model delta, slice 3". The runner accepts only file names of four digits, an underscore, a lowercase name and `.sql`, applied in sorted order. CONFIRMED [`src/server/db/migrate.ts`].
+
+**Routes that exist.** The four public read routes (`GET /api/pieces`, `/api/pieces/:slug`, `/api/pieces/:slug/render`, `/api/artists/:slug`) and `GET` and `PATCH /api/me`. CONFIRMED [`src/server/routes.ts`, `src/server/features/identity/routes.ts`]. Every other route in "Routes, slice 3" is planned. When `createApp` is given no identity argument, `GET` and `PATCH /api/me` answer 503 `auth_not_configured` from `app.ts` itself. CONFIRMED [`src/server/app.ts`].
+
+**Stores that exist.** `Store` in `src/server/db/store.ts` (list, get by slug, artist with pieces) and `IdentityStore` in `src/server/db/identityStore.ts` (find, create, update by Clerk user id), both Postgres classes created from `DATABASE_URL`. No other store file exists yet. CONFIRMED [those two files].
+
+**Interface addresses that exist.** `/`, `/?view=grid`, `/piece/:slug`, `/artist/:slug`, a not-found screen for every other address, and, only when the web build has `VITE_CLERK_PUBLISHABLE_KEY`, `/sign-in/*`, `/sign-up/*`, `/account` and `/account/security/*`. The corner (`AuthControls`) is shown only in that keyed case. CONFIRMED [`src/web/App.tsx`, `src/web/features/identity/AuthControls.tsx`].
+
+**Clerk packages (Clerk Core 3).** `@clerk/react` `^6.20.1` and `@clerk/express` `^2.1.105` in dependencies; `@clerk/testing` `^2.3.15` and `@playwright/test` `^1.65.2` in dev dependencies. CONFIRMED [`package.json`].
+
+**Soft delete rule, as built.** `pieces.deleted_at` and `artists.deleted_at` are nullable timestamps. The one `PUBLIC_PIECE` query, the list's count query and the artist query all exclude a deleted piece and a deleted artist, so a deleted artist hides every piece of theirs without any piece row changing. The core rule `isPublicPiece` states the same. No route, screen or write function sets `deleted_at` yet. CONFIRMED [`src/server/db/store.ts`, `src/core/piece.ts`, `src/server/db/migrations/0003_soft_delete.sql`].
+
 ## Shape
 
 One repo, one Replit app, one deploy path, one Postgres database, one small Node server that serves both the data routes and the built interface. CONFIRMED [brief], [rules].
@@ -33,15 +49,15 @@ src/core            plain TypeScript, used by both sides
 |---|---|---|
 | Language | TypeScript in all layers | CONFIRMED [rules] |
 | Interface | React | CONFIRMED [rules] |
-| Interface build and routing | Vite, `react-router` | ASSUMPTION |
-| Server | Express, run directly with `tsx` (no server build step) | ASSUMPTION |
+| Interface build and routing | Vite `^8.4.1`, `react-router` `^8.5.3` | CONFIRMED [`package.json`] |
+| Server | Express `^5.3.0`, run directly with `tsx` (no server build step) | CONFIRMED [`package.json`, script `start`] |
 | Database | Postgres on Replit | CONFIRMED [rules] |
-| Database access | `pg` with plain SQL, no ORM | ASSUMPTION |
-| Tests | Node's built-in test runner through `tsx`; route tests use `fetch` against the app on a free port | ASSUMPTION |
+| Database access | `pg` with plain SQL, no ORM | CONFIRMED [`src/server/db/store.ts`] |
+| Tests | Node's built-in test runner through `tsx` (`tsx --test tests/*.test.ts`); Playwright for `tests/e2e/` | CONFIRMED [`package.json`] |
 | Packaging | One `package.json`, no workspaces | ASSUMPTION |
 | Node version | 22 or later. This clone's machine has 24.15.0 (CONFIRMED [repo]) | ASSUMPTION that Replit's Node version supports this stack |
 
-Scripts (ASSUMPTION): `dev:server`, `dev:web` (Vite, proxying `/api` to the server), `build`, `start`, `db:setup`, `test`, `check` (type check). `npm test` and `npm run check` are the project checks. CONFIRMED [rules].
+Scripts: `dev:server`, `dev:web` (Vite, proxying `/api` to the server), `build`, `start`, `db:setup`, `test`, `test:e2e`, `check` (type check). CONFIRMED [`package.json`]. `npm test` and `npm run check` are the project checks. CONFIRMED [rules].
 
 ## The three layers
 
@@ -131,7 +147,7 @@ Left out of slice 1: engine, thumbnail, categories and a stored version count. T
 
 ### Publish rule
 
-A piece is public only when its status is `active` and it has a current version. Core holds this rule. Drafts and archived pieces are answered as not found. Publish is a status change. CONFIRMED that publish is a status change [brief]; the not-found answer is ASSUMPTION.
+A piece is public only when its status is `active`, it has a current version, the piece is not deleted and its artist is not deleted (the last two added by migration `0003`; slice 1 had the first two only). CONFIRMED [`src/core/piece.ts`]. Core holds this rule. Drafts and archived pieces are answered as not found. Publish is a status change. CONFIRMED that publish is a status change [brief]; the not-found answer is ASSUMPTION.
 
 ### Later AI work is not blocked
 
@@ -159,7 +175,7 @@ All are read-only. Only public pieces are ever returned.
 - Prompt, vendor and model are not sent to visitors. ASSUMPTION.
 - Any other non-`/api` address returns the interface's `index.html`, so page addresses work when opened directly.
 
-Interface addresses (ASSUMPTION): `/` (universe), `/?view=grid`, `/piece/:slug`, `/artist/:slug`.
+Interface addresses: `/` (universe), `/?view=grid`, `/piece/:slug`, `/artist/:slug`. CONFIRMED [`src/web/App.tsx`, `src/web/screens/GalleryHome.tsx`]. Slice 2 adds the sign-in addresses listed under "Built state at the pinned main".
 
 ## Seed data
 
@@ -227,7 +243,7 @@ vite.config.ts
 docs/ARCHITECTURE.md
 docs/DESIGN.md
 docs/ISSUES.md
-prototypes/universe-proof.html    optional static proof, not part of the app
+prototypes/universe-proof.html    optional static proof, not built: no prototypes folder exists at the pinned main
 src/core/piece.ts                 types and the publish rule
 src/core/pieceDocument.ts         builds the one page from piece code
 src/server/index.ts               starts the server
@@ -280,7 +296,7 @@ Later slices, scope lines only: 3 workspace, publishing, admin panel and library
 Slice 1 applies one `schema.sql` on every start. That cannot add a column to a live table in a tracked way. Slice 2 replaces it with ordered migration files. CONFIRMED [slice1] for the current setup; the design below is ASSUMPTION.
 
 - Files live in `src/server/db/migrations/` and are named `NNNN_name.sql` (four digits, then a short name). Order is the number. The folder is shared by all features, so order is global. ASSUMPTION.
-- `src/server/db/migrate.ts` creates `schema_migrations (version text primary key, applied_at timestamptz default now())`, takes the same kind of advisory lock `setup.ts` uses today, and applies each file not yet recorded, each in its own transaction, recording it in that transaction. A failing file rolls back and stops the run. ASSUMPTION.
+- `src/server/db/migrate.ts` creates `schema_migrations (version text primary key, applied_at timestamptz default now())`, takes the same advisory lock key `setup.ts` uses for seeding, and applies each file not yet recorded, each in its own transaction, recording it in that transaction. A failing file rolls back and stops the run. CONFIRMED [`src/server/db/migrate.ts`].
 - `0001_slice1_schema.sql` is the current `schema.sql` moved without change. Every statement in it is already safe to run twice (CONFIRMED [slice1]: `IF NOT EXISTS`, and the foreign key is guarded), so on the live database it runs once more, changes nothing, and gets recorded. The live data shape does not change. LIKELY; the issue proves it by running the runner on a database made by the old `schema.sql` and comparing table and column lists.
 - An applied migration is never edited. Any change is a new file. There are no down files; the plan for a bad migration is a new forward migration. ASSUMPTION.
 - `setup.ts` calls the runner, then seeds exactly as in slice 1 (insert missing, never update or delete).
@@ -334,13 +350,13 @@ Auth is Clerk, from the owner's own Clerk account (external Clerk), as a separat
 
 | Package | Where | Grade |
 |---|---|---|
-| `@clerk/react` 6.20.1 (Clerk Core 3; the slice 2 plan named `@clerk/clerk-react`, corrected Dec 11, 2026) | web app | CONFIRMED [repo `package.json` at a94951a, owner ruling Dec 6-7, 2026] |
-| `@clerk/express` 2.1.105 | server | CONFIRMED [repo `package.json` at a94951a, owner ruling Dec 6-7, 2026] |
-| `@clerk/testing` | dev only, for Playwright sign-in | ASSUMPTION |
+| `@clerk/react` `^6.20.1` (Clerk Core 3; the slice 2 plan named `@clerk/clerk-react`, corrected Dec 11, 2026) | web app | CONFIRMED [`package.json` at `0a23650`, owner ruling Dec 6-7, 2026] |
+| `@clerk/express` `^2.1.105` | server | CONFIRMED [`package.json` at `0a23650`, owner ruling Dec 6-7, 2026] |
+| `@clerk/testing` `^2.3.15` | dev only, for Playwright sign-in | CONFIRMED [`package.json`, `tests/e2e/auth.setup.ts`] |
 
 ### Session check on the server
 
-- `clerkMiddleware` from `@clerk/express` is mounted only on the identity routes, not on the whole app. A small helper reads the signed-in user id from the request. With no user, the route answers 401 `{ "error": "unauthorized" }` as JSON, with no redirect. ASSUMPTION; `@clerk/express` provides the middleware and request auth helper LIKELY, to be checked in Issue 16.
+- `clerkMiddleware` from `@clerk/express` is mounted only on `/api/me`, by a pattern in `app.ts` (`/^\/api\/me(?:\/|$)/`), and only when the server holds both keys; it is given the publishable key explicitly. A small reader (`getAuth(...).userId`) reads the signed-in user id from the request. With no user, the route answers 401 `{ "error": "unauthorized" }` as JSON, with no redirect. CONFIRMED [`src/server/app.ts`, `src/server/index.ts`, `src/server/features/identity/routes.ts`].
 - Public routes stay public and need no key: `GET /api/pieces`, `GET /api/pieces/:slug`, `GET /api/pieces/:slug/render`, `GET /api/artists/:slug`, and the interface pages. CONFIRMED [rulings] ("the public routes staying public").
 - If the keys are missing, the server still starts and serves every public route. The identity routes answer 503 `{ "error": "auth_not_configured" }`. The harm it stops: a deploy with missing secrets taking the whole gallery down. ASSUMPTION.
 - The web app sends the Clerk session token in an `Authorization: Bearer` header on identity calls (token from `getToken()`), rather than relying on a cookie alone. This keeps the "token the server checks, not one browser" rule for a later web view. LIKELY that `@clerk/express` accepts the header as it does the cookie; Issue 16 proves it with a header-only call.
@@ -359,7 +375,7 @@ Both routes send only these three fields, never the Clerk user id. ASSUMPTION.
 
 1. Look up the artist by `clerk_user_id`. If found, return it.
 2. Otherwise read the user's display name from Clerk (full name, else username, else "New artist"). LIKELY that the Clerk backend client in `@clerk/express` can read this.
-3. Make a slug from that name (lowercase, letters and digits, hyphens). If taken or invalid, add a short number until free. ASSUMPTION.
+3. Make a slug from that name (lowercase, letters and digits, hyphens). If taken or invalid, add `-2`, `-3` and so on until free, up to 1,000 tries, then answer 409 `slug_taken`. The loop lives in the routes file (`getOrCreate`), not in the store. CONFIRMED [`src/server/features/identity/routes.ts`].
 4. Insert with `ON CONFLICT (clerk_user_id) DO NOTHING`, then select again, so two first requests at once make one artist. ASSUMPTION.
 5. The Clerk name is only the starting value. Once the artist exists, the stored name is the name; Clerk is not read again and a later change in Clerk does not overwrite it. ASSUMPTION (the "editable override" ruling).
 
@@ -380,7 +396,7 @@ Two keys, named only. Their values never travel in chat, in documents or in git.
 | `VITE_CLERK_PUBLISHABLE_KEY` | the web build (Vite exposes `VITE_` names to the browser) and, read by name, the server | `.env` locally; Replit secrets when deployed |
 | `CLERK_SECRET_KEY` | the server only | `.env` locally; Replit secrets when deployed |
 
-- `.env.example` gains these two names with no values, and nothing else. The server passes the publishable key to the middleware explicitly, so it needs no third name. LIKELY that `clerkMiddleware` accepts it as an option; Issue 16 checks.
+- `.env.example` gains these two names with no values, and nothing else. The server passes the publishable key to the middleware explicitly, so it needs no third name. CONFIRMED that `clerkMiddleware` accepts it as an option [`src/server/app.ts`].
 - A Vite build embeds `VITE_` values when it runs. The deployment build command (`npm ci && npm run build`, CONFIRMED [slice1]) must therefore see the publishable key at build time. Whether Replit exposes deployment secrets to the build step is not verified. ASSUMPTION, checked in Issue 20. The publishable key is designed to be public in the browser; the secret key never reaches the web build. LIKELY.
 - No issue may require a key value to be written anywhere other than `.env` or Replit secrets. The owner creates the Clerk application and holds the keys. CONFIRMED [rulings].
 - Production instances in Clerk need a domain the owner controls, so the Replit address may have to run on the development instance keys until augmentrart.com is attached. LIKELY, not verified; Issue 20 checks it and the owner rules on the outcome.
@@ -390,10 +406,10 @@ Two keys, named only. Their values never travel in chat, in documents or in git.
 Playwright enters in slice 2 as its own command, apart from `npm test`, and covers the auth flows from the start. CONFIRMED [rulings], [study].
 
 - `@playwright/test` as a dev dependency, `playwright.config.ts`, specs in `tests/e2e/`. Specs end in `.spec.ts` and sit in a subfolder, so the `tests/*.test.ts` glob never picks them up. New script `test:e2e` (`playwright test`). ASSUMPTION.
-- Two projects, Chromium only: phone (375 wide) and desktop (1280 wide), matching the widths slice 1 issues check. ASSUMPTION. Browsers install with `npx playwright install chromium`, a documented setup step, not part of `npm ci`.
+- Two viewport projects, Chromium only: phone (375 wide, the iPhone 13 preset on Chromium) and desktop (1280 wide), plus, only when the three Clerk names are set and `E2E_BASE_URL` is not, two sign-in setup projects (`auth-setup-phone`, `auth-setup-desktop`) that the viewport projects depend on; one worker. CONFIRMED [`playwright.config.ts`]. Browsers install with `npx playwright install chromium`, a documented setup step, not part of `npm ci`.
 - Local run: the config's `webServer` starts the built app (`npm run build && npm run db:setup && npm start`), reusing a server already running. Needs a disposable `DATABASE_URL` and, for the auth specs, the two Clerk keys in `.env`. ASSUMPTION.
 - Smoke against the deployed address: setting `E2E_BASE_URL` (for example the Replit address) skips the local `webServer` and runs the specs against that address. Against a deployed address only the signed-out specs run: the universe home, a piece page and the sign-in screen rendering. No signed-in run against deployed data. ASSUMPTION.
-- Signed-in specs use `@clerk/testing` to sign in a test user that already exists in the development Clerk instance, by email through the secret key, with no password in any file. One more name goes in `.env.example`: `E2E_CLERK_USER_EMAIL`. The owner creates that test user. LIKELY that this sign-in method works as described; Issue 18 verifies.
+- Signed-in specs use `@clerk/testing` to sign in a test user that already exists in the development Clerk instance, by email through the secret key, with no password in any file. One more name goes in `.env.example`: `E2E_CLERK_USER_EMAIL`. The owner creates that test user. The method in use is `clerkSetup` then `clerk.signIn` by email address. CONFIRMED [`tests/e2e/auth.setup.ts`].
 - `npm test` and `npm run check` stay the project checks and do not need a browser. `npm run test:e2e` is added to the checks an issue runs only when its pass test says so. ASSUMPTION.
 
 ## Data model delta, slice 2
@@ -450,6 +466,7 @@ Sources added for these sections:
 - [study]: the approved feasibility study `augmentrart-slices2-6-feasibility-study-2026-12-06.md` with its Dec 6 addendum (held by Muse; not re-read here, used as stated in the slice 3 brief).
 - [rulings3]: the owner rulings of Dec 6-11, 2026 in the slice 3 planning brief, and the owner's rulings on this plan's assumptions of Dec 11, 2026.
 - [graph]: the owner's five graph rulings of Dec 11, 2026. The schema draft `augmentrart-graph-schema-2026-12-10.md` is held by Muse and was not re-read; where it differs from the built schema, the built schema wins. CONFIRMED [rulings3].
+- [main]: `main` at `0a23650` (slices 1 and 2 complete, this plan, and Issue 23 merged), read for the "Built state at the pinned main" section and the corrections marked CONFIRMED [file] in this document.
 - [slice2]: `main` at `a94951a`, read for this plan: slices 1 and 2 complete, live at `https://augmentrart-app.replit.app` on Clerk development-instance keys (see "Run and deploy on Replit").
 - [proof]: branch `proof/library-pieces` at `1fc4edb4`: Three.js, A-Frame, SVG, p5.js and c2.js all pass in the sandboxed piece frame, exact versions pinned (Dec 6, 2026). CONFIRMED [rulings3]. The branch was not read for this plan.
 
@@ -488,7 +505,7 @@ Stable ids stay as built (serial ids plus unique slugs). CONFIRMED [graph].
 **Deletion model, slice 3 terms.** Soft delete first: the node leaves every public view at once. No hard delete of live data in slice 3, in the workspace, the account panel or the admin panel. CONFIRMED [graph].
 
 - `pieces.deleted_at` and `artists.deleted_at` (migration `0003`), null while live. A deleted row keeps its id and slug (slugs stay reserved), so links and later graph reads stay valid.
-- Public reads (list, piece, render, artist, directory) add `deleted_at IS NULL` for the piece and for its artist. Deleting an artist therefore hides every piece of theirs at once by the join; no piece row is changed; a restore brings them all back. LIKELY (the slice 1 reads all go through the one `PUBLIC_PIECE` query and the artist query in `store.ts`; issue 23 proves it).
+- Public reads (list, piece, render, artist, and later the directory) add `deleted_at IS NULL` for the piece and for its artist. Deleting an artist therefore hides every piece of theirs at once by the join; no piece row is changed; a restore brings them all back. CONFIRMED for the built reads [`src/server/db/store.ts`: `PUBLIC_PIECE`, the list's count query and the artist query]; the directory read is planned (issue 34).
 - Account deletion: `DELETE /api/me` sets the artist's `deleted_at`. The Clerk user is untouched (removing the sign-in itself is Clerk's own profile screen). A later `/api/me` answers `410 account_deleted`; lazy creation never makes a second artist for the same Clerk user, because the deleted row still holds the `clerk_user_id`. The admin can restore. ASSUMPTION; owner ruled it stands.
 - Full piece deletion: the workspace "Delete" and the admin action both set the piece's `deleted_at`. Only the admin can restore. ASSUMPTION.
 - **Forks (not built in slice 3).** The shape is reserved so deletion stays compatible: a fork would copy the source's current content into its own version 1 and keep a nullable link to the source piece; "source deleted" is then derived from the source's `deleted_at`, the fork keeps its own content, and the fork page shows an honest "The original was deleted." line. No column is added now. CONFIRMED [graph] for the behaviour; the owner ruled that no fork feature is built in slice 3.
@@ -500,21 +517,21 @@ The `pieces.library` link is a choice made in this plan, not in the rulings. The
 
 ## Data model delta, slice 3
 
-| Table | Change | Migration | Issue |
-|---|---|---|---|
-| `pieces` | add `deleted_at timestamptz null` | `0003_soft_delete.sql` | 23 |
-| `artists` | add `deleted_at timestamptz null` | `0003_soft_delete.sql` | 23 |
-| `piece_versions` | add `parent_version_id integer null references piece_versions(id)`, `deleted_at timestamptz null` | `0004_version_graph.sql` | 27 |
-| `artists` | add `directory_listed boolean not null default false` | `0005_directory_consent.sql` | 33 |
-| `artists` | add `photo_url text null`, `photo_public boolean not null default false` | `0006_artist_photo.sql` | 35 |
-| `pieces` | add `library text null` | `0007_piece_library.sql` | 36 |
-| `artists` | add `accent text null` | `0008_artist_accent.sql` | 38 |
+| Table | Change | Migration | Issue | State at `0a23650` |
+|---|---|---|---|---|
+| `pieces` | add `deleted_at timestamptz null` | `0003_soft_delete.sql` | 23 | Built |
+| `artists` | add `deleted_at timestamptz null` | `0003_soft_delete.sql` | 23 | Built |
+| `piece_versions` | add `parent_version_id integer null references piece_versions(id)`, `deleted_at timestamptz null` | `0004_version_graph.sql` | 27 | Planned |
+| `artists` | add `directory_listed boolean not null default false` | `0005_directory_consent.sql` | 33 | Planned |
+| `artists` | add `photo_url text null`, `photo_public boolean not null default false` | `0006_artist_photo.sql` | 35 | Planned |
+| `pieces` | add `library text null` | `0007_piece_library.sql` | 36 | Planned |
+| `artists` | add `accent text null` | `0008_artist_accent.sql` | 38 | Planned |
 
 All additions are nullable or defaulted, so no migration rewrites a row and the six public seed pieces are unchanged. Existing seed versions have a null parent and are roots. Migrations follow the slice 2 rules: forward-only, never edited once applied, one numbered file per change. CONFIRMED [slice2]. If an issue merges in a different order than listed, the file number follows merge order and the document is updated by that issue's own change; numbers in this document are labels.
 
 ## Visibility: the states a piece can be in
 
-A piece has a status (`draft`, `active`, `archived`) and may be soft-deleted. Core holds one rule (`src/core/piece.ts`, changed in issue 23): public means status `active`, a current version, the piece not deleted, and its artist not deleted. CONFIRMED [rulings3] (publish is a status change); the deleted terms follow [graph].
+A piece has a status (`draft`, `active`, `archived`) and may be soft-deleted. Core holds one rule (`src/core/piece.ts`, changed in issue 23, CONFIRMED built): public means status `active`, a current version, the piece not deleted, and its artist not deleted. CONFIRMED [rulings3] (publish is a status change); the deleted terms follow [graph].
 
 | State | Who can see it | Where |
 |---|---|---|
@@ -531,7 +548,7 @@ Publishing sets `updated_at`, so a newly published piece appears first in the un
 
 CONFIRMED [slice2] unless marked: `createApp(store, identity?)` mounts `clerkMiddleware` on `/api/me` only, and `index.ts` builds the readers (`getAuth` for the user id, Clerk for the profile).
 
-- Each slice 3 feature mounts one router in `src/server/app.ts` and its prefix is added to the one pattern that guards `clerkMiddleware`, so the middleware runs on `/api/me`, `/api/workspace`, `/api/editor`, `/api/publishing` and `/api/admin` and on no public route. The server still starts with no keys; every signed-in route then answers 503 `{ "error": "auth_not_configured" }`. ASSUMPTION.
+- Each slice 3 feature mounts one router in `src/server/app.ts` and its prefix is added to the one pattern that guards `clerkMiddleware` (today the regular expression for `/api/me` alone, CONFIRMED [`src/server/app.ts`]), so the middleware runs on `/api/me`, `/api/workspace`, `/api/editor`, `/api/publishing` and `/api/admin` and on no public route. The server still starts with no keys; every signed-in route then answers 503 `{ "error": "auth_not_configured" }`. ASSUMPTION.
 - `src/server/requireArtist.ts` (issue 24) is the shared guard for workspace, editor and publishing: no session 401 `{ "error": "unauthorized" }`; no keys 503; no artist yet 404 `{ "error": "no_artist" }`; deleted artist 410 `{ "error": "account_deleted" }`; otherwise the artist id. It uses `src/server/db/ownerLookup.ts`, one query by Clerk user id. Both sit outside the feature folders, so the boundary test's feature rules are untouched. ASSUMPTION.
 - A piece that does not exist, belongs to someone else, or is deleted answers 404 `{ "error": "not_found" }` on every signed-in piece route, so no route reveals what exists. ASSUMPTION.
 - The global JSON body limit in `app.ts` rises from Express's 100 kB default to 1 MB (issue 27), because a save sends three code fields. Each field is capped at 100,000 characters; over the cap answers 400 `{ "error": "invalid", "field": ... }`, and an over-limit body answers 413 `{ "error": "too_large" }`. The harm the cap stops: unbounded rows and an unrenderable piece. ASSUMPTION for both numbers.

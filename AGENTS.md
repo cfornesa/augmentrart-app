@@ -41,6 +41,7 @@ Working rules for every agent in this repo. Project background is in `CLAUDE.md`
 - Surgical changes. No unrelated edits.
 - A new gate is added only if it names the real harm it stops.
 - In documents, grade load-bearing claims CONFIRMED, LIKELY or ASSUMPTION, at the claim.
+- Each issue's work updates the relevant markdown at close-out: the issue's entry in `docs/ISSUES.md` gains its status and any framing correction, and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` are amended in the same pass when the work changes what they state. A merge is not complete until the documents match the built result.
 - Hosted sign-in is proven by a deployed walk on the live site. A local `@clerk/testing` sign-in proves the test path only. An issue that touches sign-in names its deployed-walk proof.
 
 ## Safety
