@@ -3687,7 +3687,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - **Depends on:** 35, 37
 - **Creates:** `src/server/db/migrations/0008_artist_accent.sql`, `src/core/artistAccent.ts`, `tests/artistAccent.test.ts`, `tests/e2e/accent.spec.ts`
 - **Changes:** `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/server/db/store.ts`, `src/web/api.ts`, `src/web/screens/ArtistPage.tsx`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/routes.test.ts`, `tests/migrate.test.ts` (standing allowance), `playwright.config.ts` (scope ruling)
-- **Status:** Open. Ruled in by the owner on Dec 11, 2026; standalone.
+- **Status:** Closed. Merged to `main` in merge commit `5504a20a0d0b09529c13ee5e6aa617fc9b671eba` on Dec 11, 2026. `npm run check`, `npm run build`, 54 unit tests, and 44 e2e tests passed; migrations 0001–0008 are idempotent. The six accents' computed contrast ratios on `#0d0b14` are Violet `11.62:1`, Coral `9.88:1`, Amber `13.72:1`, Mint `12.95:1`, Sky `12.43:1`, and Rose `11.31:1`, all above the `4.5:1` floor.
 
 This issue stands alone: the owner ruled it in on Dec 11, 2026 (CONFIRMED), no other issue depends on it except the slice 3 review, and it can be built or dropped without touching any other issue's files beyond those it names.
 
@@ -3700,8 +3700,6 @@ Prompts for this issue, in order: 38.1: build; 38.2: merge of `feat/profile-acce
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/profile-accent`
-
-Built on branch feat/profile-accent, awaiting merge.
 
 **1. Deliverables**
 - Created: `src/server/db/migrations/0008_artist_accent.sql`, `src/core/artistAccent.ts`, `tests/artistAccent.test.ts`, `tests/e2e/accent.spec.ts`.
@@ -3782,7 +3780,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - The checks pass on the merged `main`.
 - The remote tip matches the local tip.
 
-**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged to `main` in merge commit `5504a20a0d0b09529c13ee5e6aa617fc9b671eba`; first push verified remote `main` tip `5504a20a0d0b09529c13ee5e6aa617fc9b671eba`.
 
 ---
 
