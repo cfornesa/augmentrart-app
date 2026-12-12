@@ -3067,7 +3067,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - **Depends on:** 23, 29
 - **Creates:** `src/server/db/adminStore.ts`, `src/server/features/admin/routes.ts`, `tests/adminRoutes.test.ts`, `tests/adminStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `.env.example`
-- **Status:** Open.
+- **Status:** Closed. Merged to `main` in merge commit `51c4ea87399e1264faad625d200a4c2d73cbbbbb` on Dec 11, 2026; check, build, 46 unit tests, and 14 e2e tests passed. The live non-admin 403 remains unproven and is carried to the Issue 40 walk.
 
 Prompts for this issue, in order: 31.1: build; 31.2: merge of `feat/admin-server`.
 
@@ -3087,7 +3087,7 @@ Prompts for this issue, in order: 31.1: build; 31.2: merge of `feat/admin-server
 
 **Owner step first:** put your own Clerk user id in `.env` as `ADMIN_CLERK_USER_ID`. Never paste the value into chat, a document or a commit.
 
-Built on branch `feat/admin-server`, awaiting merge.
+Built on branch `feat/admin-server`.
 
 *Steps as planned*
 1. `.env.example` gains the name `ADMIN_CLERK_USER_ID` with no value.
@@ -3153,7 +3153,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - The checks pass on the merged `main`.
 - The remote tip matches the local tip.
 
-**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged to `main` with merge commit `51c4ea87399e1264faad625d200a4c2d73cbbbbb`; new remote `main` tip `51c4ea87399e1264faad625d200a4c2d73cbbbbb`. The verified diff contains exactly `.env.example`, `docs/ISSUES.md`, `src/server/app.ts`, `src/server/db/adminStore.ts`, `src/server/features/admin/routes.ts`, `src/server/index.ts`, `tests/adminRoutes.test.ts`, and `tests/adminStore.test.ts`. Check, build, 46 unit tests, and 14 e2e tests passed. The live non-admin 403 remains unproven and is carried to the Issue 40 walk.
 
 ---
 
