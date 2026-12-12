@@ -14,6 +14,8 @@ import type { PublishingStore } from './db/publishingStore.js';
 import { createPublishingRoutes } from './features/publishing/routes.js';
 import type { AdminStore } from './db/adminStore.js';
 import { createAdminRoutes } from './features/admin/routes.js';
+import type { DirectoryStore } from './db/directoryStore.js';
+import { createDirectoryRoutes } from './features/directory/routes.js';
 
 const webDirectory = fileURLToPath(new URL('../../dist/web/', import.meta.url));
 const indexFile = fileURLToPath(new URL('../../dist/web/index.html', import.meta.url));
@@ -25,10 +27,12 @@ export function createApp(
   editor?: { store: EditorStore; lookup: OwnerLookup },
   publishing?: { store: PublishingStore; lookup: OwnerLookup },
   admin?: { store: AdminStore; adminUserId?: string },
+  directory?: DirectoryStore,
 ) {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
   app.use('/api', createRoutes(store));
+  if (directory) app.use('/api', createDirectoryRoutes(directory));
   if (identity) {
     const configured = Boolean(identity.configured && identity.publishableKey);
     const identityRoutes = createIdentityRoutes(identity.store, identity.readers, configured);
