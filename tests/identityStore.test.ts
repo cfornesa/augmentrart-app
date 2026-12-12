@@ -33,6 +33,9 @@ test('identity store links one artist under concurrent create and preserves seed
     await store.refreshPhoto('clerk-1', 'https://img.test/profile.png');
     assert.deepEqual(await store.updateByClerkUserId('clerk-1', { ...profile, directoryListed: true, photoPublic: true, accent: 'coral' }), { ...profile, directoryListed: true, photoUrl: 'https://img.test/profile.png', photoPublic: true, accent: 'coral', deleted: false });
     assert.deepEqual(await store.findByClerkUserId('clerk-1'), { ...profile, directoryListed: true, photoUrl: 'https://img.test/profile.png', photoPublic: true, accent: 'coral', deleted: false });
+    await store.refreshPhoto('clerk-1', null);
+    assert.equal((await store.findByClerkUserId('clerk-1'))?.photoUrl, null);
+    await store.refreshPhoto('clerk-1', 'https://img.test/profile.png');
     assert.deepEqual(await store.updateByClerkUserId('clerk-1', { ...profile, accent: null }), { ...profile, directoryListed: true, photoUrl: 'https://img.test/profile.png', photoPublic: true, accent: null, deleted: false });
     assert.equal((await store.findByClerkUserId('clerk-1'))?.accent, null);
     assert.equal((await pool.query('SELECT count(*)::int AS count FROM artists')).rows[0].count, 2);

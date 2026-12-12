@@ -20,9 +20,14 @@ async function bearerHeader(page: import('@playwright/test').Page) {
   return (await pending).headers().authorization!;
 }
 
-test('signed out requests receive 401 and the admin screen is not found', async ({ page, request }) => {
+test('signed out requests match admin configuration and the admin screen is not found', async ({ page, request }) => {
   const response = await request.get('/api/admin/me');
-  expect(response.status()).toBe(401);
+  if (process.env.ADMIN_CLERK_USER_ID) {
+    expect(response.status()).toBe(401);
+  } else {
+    expect(response.status()).toBe(503);
+    expect(await response.json()).toEqual({ error: 'admin_not_configured' });
+  }
   await page.goto('/admin');
   await expect(page.getByText('We could not find that.')).toBeVisible();
 });
@@ -33,6 +38,11 @@ test('a non-admin is forbidden from admin routes', async ({ page }) => {
   await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
   const authHeader = await bearerHeader(page);
   const response = await page.request.get('/api/admin/me', { headers: { Authorization: authHeader } });
+  if (response.status() === 503) {
+    const reason = 'Admin flow skipped: ADMIN_CLERK_USER_ID is unset, so admin routes are not configured for this run.';
+    console.warn(`[e2e admin] ${reason}`);
+    test.skip(true, reason);
+  }
   if (response.status() === 403) expect(response.status()).toBe(403);
   else {
     expect(response.status()).toBe(200);
@@ -50,7 +60,12 @@ test('admin can list, delete, and restore a piece and artist', async ({ page }) 
   const authHeader = await bearerHeader(page);
   const headers = { Authorization: authHeader };
   const probe = await page.request.get('/api/admin/me', { headers });
-  test.skip(probe.status() !== 200, `GET /api/admin/me answered ${probe.status()}; admin flows require the test user to be configured as admin.`);
+  if (probe.status() === 503) {
+    const reason = 'Admin flow skipped: ADMIN_CLERK_USER_ID is unset, so admin routes are not configured for this run.';
+    console.warn(`[e2e admin] ${reason}`);
+    test.skip(true, reason);
+  }
+  expect(probe.status()).toBe(200);
   await page.goto('/workspace');
   await page.getByRole('button', { name: 'New piece' }).click();
   await page.getByRole('dialog').getByRole('button', { name: /Blank/ }).click();

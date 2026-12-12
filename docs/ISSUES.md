@@ -3914,6 +3914,77 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 
 **Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
 
+## Issue 41: Fix review findings B1 and N2
+
+- **Depends on:** 39
+- **Creates or changes:** `tests/e2e/admin.spec.ts`; `tests/e2e/directory.spec.ts` (photo assertions only); `src/server/features/identity/routes.ts`; `src/server/index.ts`; `tests/identityRoutes.test.ts`; `tests/identityStore.test.ts`; `docs/ISSUES.md`. `src/server/db/identityStore.ts` was allowed if its call shape needed to change; it did not.
+- **Status:** Open.
+
+Prompts for this issue, in order: 41.1 build; 41.2 merge.
+
+### Prompt 41.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular mode, Medium reasoning
+- **Branch:** `fix/review-b1-n2`
+
+**1. Deliverables**
+- Exact files changed: `tests/e2e/admin.spec.ts`, `tests/e2e/directory.spec.ts` (photo assertions only), `src/server/features/identity/routes.ts`, `src/server/index.ts`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, and `docs/ISSUES.md`.
+- Plan difference: `tests/e2e/directory.spec.ts` joined under owner ruling 1; its photo visibility assertions are isolated and gated on `/api/me` returning a `photoUrl`.
+- Plan difference: `src/server/db/identityStore.ts` needed no change because `refreshPhoto` already stores and clears an address.
+
+**2. Functionalities**
+- The signed-out admin e2e check always runs and expects 503 with `admin_not_configured` when `ADMIN_CLERK_USER_ID` is absent and 401 when it is present. Signed-in admin checks print a reason and skip only when the endpoint returns 503.
+- The directory consent walk runs in both configurations. Photo visibility assertions read `/api/me` and print a reason before skipping when no image exists.
+- `/api/me` stores the Clerk image address only when `hasImage` is true and clears it when `hasImage` is false. Photo consent behavior is unchanged.
+
+**3. Data structures and algorithms**
+- `IdentityReaders.readClerkProfile` now carries `hasImage`; profile refresh derives the stored photo address from that flag.
+
+**4. Testing**
+- The Homebrew PostgreSQL 17 service was already `started`; its LaunchAgent and autostart state were not changed. `augmentrart_scratch` was freshly recreated for database-backed tests.
+- `npm test` PASS (55/55, no skips); `npm run check` PASS; `npm run build` PASS.
+- Full default-configuration `npm run test:e2e` PASS (40 passed, 6 skipped). Signed-in admin checks printed: `Admin flow skipped: ADMIN_CLERK_USER_ID is unset, so admin routes are not configured for this run.` The phone and desktop photo checks printed: `Photo visibility assertions skipped: the test user has no Clerk profile image; hasImage is false.` Directory consent and signed-out B1 checks passed in both viewports.
+- Full configured `npm run test:e2e` PASS (44 passed, 2 skipped). The same photo reason was printed in both viewports. Admin checks ran in both viewports; the configured test user is an admin, so the non-admin browser view used the existing simulated 403 and printed that reason.
+- The test user's Clerk record has `hasImage` false; its image address is a default avatar and is not stored or treated as a profile photo.
+- Chromium initially hit MachPortRendezvous permission error 1100. The bundled binary had no quarantine attribute; rerunning with elevated access and a fresh clone-local `TMPDIR` passed.
+
+**5. Criteria and pass test**
+- `npm test`, `npm run check`, `npm run build`, and the full default and configured `npm run test:e2e` runs pass, with only the documented reasoned skips.
+- The admin signed-out check runs and passes with the admin name unset and set; signed-in checks skip with a reason only when the endpoint reports 503.
+- Unit cases pass for a present image being stored, no image being stored when `hasImage` is false, and a previously stored address being cleared when the image is gone.
+- Directory consent passes in both full e2e configurations. Photo visibility is skipped with a reason because the test user's `hasImage` is false.
+
+**Pass test:** all criteria pass with the documented reasoned e2e skips. **Result:** Built on branch fix/review-b1-n2, awaiting merge.
+
+### Prompt 41.2: merge of `fix/review-b1-n2`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** merge after owner sign-off
+- **Branch:** `fix/review-b1-n2`
+
+**1. Deliverables**
+The verified merge of the seven build files into `main` and the issue close-out record.
+
+**2. Functionalities**
+No behaviour beyond the build prompt; this records the merged result.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+The project checks run on the merged result, and `git ls-remote` verifies the remote tip.
+
+**5. Criteria and pass test**
+- The merge contains the seven files named in prompt 41.1.
+- The checks pass and the remote tip matches the reported merge commit.
+
+**Pass test:** all lines hold; close Issue 41 after owner sign-off. **Result:** Planned; not run.
+
 ---
 
 ## Documentation passes
