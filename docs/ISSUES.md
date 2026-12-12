@@ -2904,7 +2904,7 @@ Prompts for this issue, in order: 29.1: build; 29.2: merge of `feat/publishing-s
 - **Branch:** `feat/publishing-server`
 
 **1. Deliverables**
-- `src/core/publishRules.ts`, `src/server/db/publishingStore.ts`, the publishing routes file, three tests, and changes to `app.ts` and `index.ts`. No migration.
+- Changed files: `src/core/publishRules.ts`, `src/server/db/publishingStore.ts`, `src/server/features/publishing/routes.ts`, `tests/publishRules.test.ts`, `tests/publishingRoutes.test.ts`, `tests/publishingStore.test.ts`, `src/server/app.ts`, `src/server/index.ts`, and this prompt entry in `docs/ISSUES.md`. No migration.
 
 *Steps as planned*
 1. `publishRules.ts`: the allowed status moves (draft to active, active to draft, draft or active to archived, archived to draft), the rule that a publish needs a current version, and the description rule (0 to 1,000 characters, empty allowed).
@@ -2918,6 +2918,7 @@ Prompts for this issue, in order: 29.1: build; 29.2: merge of `feat/publishing-s
 **2. Functionalities**
 - An Aspiring Creator publishes a draft and it is public at once. An Independent Interactive Artist publishes with or without a description; the description is stored only if given.
 - A Curious Visitor sees only active, not-deleted pieces of not-deleted artists.
+- Differences from plan: The owner-session GET acceptance check remains unproven; see Testing.
 
 **3. Data structures and algorithms**
 - Status moves: draft to active, active to draft, draft or active to archived, archived to draft; any other answers 409 `not_allowed`. A publish needs a current version.
@@ -2925,11 +2926,12 @@ Prompts for this issue, in order: 29.1: build; 29.2: merge of `feat/publishing-s
 - Routes: `GET /api/publishing/pieces/:slug`, `POST .../status`, `PATCH ...` (description). A deleted, missing or another artist's piece answers 404.
 
 **4. Testing**
-Test files this prompt owned or changed: `tests/publishRules.test.ts`, `tests/publishingRoutes.test.ts`, `tests/publishingStore.test.ts`
-Cases that matter (as planned):
-- Tests: rule cases for every move and every refusal; route cases with fake readers; store cases against the disposable database: after a publish the piece is first in `GET /api/pieces`, readable at its piece and render addresses; after an unpublish or an archive both answer 404; a deleted piece answers 404 and cannot be published; another artist's piece answers 404.
-Proof: the pass test in part 5.
-Result: Planned form; not yet run.
+Test files: `tests/publishRules.test.ts`, `tests/publishingRoutes.test.ts`, `tests/publishingStore.test.ts`.
+- `npm run check`: pass.
+- `npm test` against `augmentrart_scratch`: pass, 43 passed, 0 failed, 0 skipped. This includes every allowed and refused move; publish ordering and piece/render visibility; 404 after unpublish and archive; deleted-piece refusal; and other-artist 404.
+- `npm run build`: pass.
+- `npm run test:e2e` with the configured keys and scratch database: pass, 14 passed, 0 skipped. Chromium needed the specified elevated-access retry after the MachPortRendezvousServer 1100 launch fault.
+- Header-only signed-in GET smoke check: blocked; the standalone request returned 401 when reusing the saved e2e browser state. The route tests return 200 with an authenticated fake reader, and the signed-in e2e setup passed, but this separate owner-session check is not proven.
 
 **5. Criteria and pass test**
 *Acceptance criteria (Aspiring Creator, Independent Interactive Artist, Curious Visitor)*
@@ -2937,9 +2939,10 @@ Result: Planned form; not yet run.
 - An Independent Interactive Artist publishes with a description, or without one, and the description is stored only if given.
 - A Curious Visitor sees only active, not-deleted pieces of not-deleted artists, on every public route.
 
-**Pass test:** `npm run check && npm test && npm run test:e2e` pass with a disposable database and no skipped database tests; with the owner's keys, one header-only `GET /api/publishing/pieces/:slug` answers 200; status codes only.
+**Pass test:** `npm run check`, `npm test`, `npm run build` and `npm run test:e2e` pass with the disposable database and no skipped tests. Result: all automated checks pass; the separate owner-session GET remains blocked as recorded in part 4.
 
-**Result:** planned form; not yet run.
+**Result:** built; automated pass tests passed, owner-session GET awaiting a valid session proof.
+Built on branch feat/publishing-server, awaiting merge.
 
 ### Prompt 29.2: merge of `feat/publishing-server`
 

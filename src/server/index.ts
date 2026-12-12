@@ -5,6 +5,7 @@ import { createPostgresOwnerLookup } from './db/ownerLookup.js';
 import { createPostgresWorkspaceStore } from './db/workspaceStore.js';
 import { createPostgresStore } from './db/store.js';
 import { createPostgresEditorStore } from './db/editorStore.js';
+import { createPostgresPublishingStore } from './db/publishingStore.js';
 
 const port = Number(process.env.PORT) || 3000;
 
@@ -30,6 +31,9 @@ createApp(createPostgresStore(), {
   lookup: ownerLookup,
 }, {
   store: createPostgresEditorStore(),
+  lookup: ownerLookup,
+}, {
+  store: createPostgresPublishingStore(),
   lookup: ownerLookup,
 }).listen(port, () => {
   console.log(`AugmentrART listening on port ${port}`);
