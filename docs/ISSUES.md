@@ -2810,7 +2810,8 @@ Prompts for this issue, in order: 28.1: build; 28.2: merge of `feat/editor-web`.
 - **Branch:** `feat/editor-web`
 
 **1. Deliverables**
-- `EditorPage.tsx`, `EditorPreview.tsx`, `previewDocument.ts`, `editorApi.ts`, `tests/editorParity.test.ts`, and changes to `App.tsx` and `styles.css`.
+- Changed files: `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/EditorPreview.tsx`, `src/web/features/editor/previewDocument.ts`, `src/web/features/editor/editorApi.ts`, `tests/editorParity.test.ts`, `src/web/App.tsx`, `src/web/styles.css`, and this `docs/ISSUES.md` entry.
+- Built result differs: `App.tsx` supplies the editor API, preview component and preview document builder from the composition root to keep feature imports within the repository boundary rule.
 
 *Steps as planned*
 1. Add the route `/workspace/piece/:slug` inside the keyed block.
@@ -2834,8 +2835,14 @@ Prompts for this issue, in order: 28.1: build; 28.2: merge of `feat/editor-web`.
 Test files this prompt owned or changed: `tests/editorParity.test.ts`
 Cases that matter (as planned):
 - `tests/editorParity.test.ts`: the preview document for a state equals `buildPieceDocument` of the same three fields, for an empty, a normal and a closing-tag-in-code case.
-Proof: the pass test in part 5.
-Result: Planned form; not yet run.
+- `npm run check`: passed.
+- `npm test` with `DATABASE_URL=postgresql://localhost/augmentrart_scratch`: passed, 39 tests, no skips.
+- `npm run build`: passed.
+- `npm run test:e2e` with the configured Clerk keys and the scratch database: passed, 14 existing Playwright tests across phone and desktop.
+- Signed-in editor browser walk at 375px and 1280px: passed. Changed JS and saw the preview update; saved and reloaded; saved broken JS, saw the error cover, retried and undid to the last good code; restored an earlier version as a new version; confirmed a stale save and loaded the latest; confirmed the too-large state using a simulated 413 response; confirmed the leave-with-unsaved-changes prompt. Checked no horizontal scrolling and a 44px target picker at both widths.
+- The first Chromium launch failed before a check ran with MachPortRendezvousServer permission error 1100. The bundled binary had no quarantine attribute; the task's elevated rerun with a fresh temporary directory inside the clone passed.
+- Local Homebrew PostgreSQL 17 was already started; the disposable `augmentrart_scratch` database was used.
+Result: passed for the checks and browser cases above.
 
 **5. Criteria and pass test**
 *Acceptance criteria (Tinkerer, Aspiring Creator, Independent Interactive Artist)*
@@ -2847,7 +2854,9 @@ Result: Planned form; not yet run.
 
 **Pass test:** `npm run check && npm test && npm run build && npm run test:e2e`, then confirm each criterion in a browser at 375 and 1280 pixels with the keys, against a disposable database. For the broken case, save JS of `(`, see the plain error, press Undo, see the last good version.
 
-**Result:** planned form; not yet run.
+**Result:** built on `feat/editor-web`; the pass test passed. Issue remains Open pending merge.
+
+Built on branch feat/editor-web, awaiting merge.
 
 ### Prompt 28.2: merge of `feat/editor-web`
 

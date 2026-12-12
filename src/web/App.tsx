@@ -10,6 +10,10 @@ import SecurityPage from './features/identity/SecurityPage';
 import { fetchMyProfile, saveMyProfile } from './features/identity/identityApi';
 import WorkspacePage from './features/workspace/WorkspacePage';
 import { createWorkspacePiece, deleteWorkspacePiece, fetchWorkspacePieces } from './features/workspace/workspaceApi';
+import EditorPage from './features/editor/EditorPage';
+import { editorApi } from './features/editor/editorApi';
+import EditorPreview from './features/editor/EditorPreview';
+import { previewDocument } from './features/editor/previewDocument';
 
 function NotFound() {
   return (
@@ -32,6 +36,7 @@ export default function App() {
           <Route path="/account" element={<AccountPage fetchProfile={fetchMyProfile} saveProfile={saveMyProfile} />} />
           <Route path="/account/security/*" element={<SecurityPage />} />
           <Route path="/workspace" element={<WorkspacePage api={{ createWorkspacePiece, deleteWorkspacePiece, fetchWorkspacePieces }} />} />
+          <Route path="/workspace/piece/:slug" element={<EditorPage api={editorApi} Preview={EditorPreview} makePreviewDocument={previewDocument} />} />
         </>}
         <Route path="/" element={<GalleryHome />} />
         <Route path="/piece/:slug" element={<PiecePage />} />

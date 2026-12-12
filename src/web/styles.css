@@ -197,8 +197,53 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .workspace__dialog h2 { margin: 0; font-size: 1.25rem; }
 .workspace__dialog p { color: var(--muted); line-height: 1.5; }
 .workspace__dialog > div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.editor { max-width: 1320px; padding-top: 72px; padding-bottom: 56px; }
+.editor__header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+.editor__header > a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; }
+.editor__header > div { display: flex; align-items: center; gap: 12px; }
+.editor__header input { width: min(48vw, 320px); min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #12101a; color: inherit; font: inherit; font-size: 1.2rem; }
+.editor__header span { color: #cdbfff; }
+.editor__columns { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(320px, .8fr); gap: 20px; }
+.editor__left, .editor__right { min-width: 0; }
+.editor-preview { position: relative; height: min(60vh, 680px); min-height: 360px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #080710; }
+.editor-preview iframe { display: block; width: 100%; height: 100%; border: 0; background: #080710; }
+.editor-preview__error { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #100e17; }
+.editor-preview__error p { margin: 0; }
+.editor__prompt { display: grid; gap: 8px; margin-top: 16px; }
+.editor__prompt label, .editor__versions h2 { font-weight: 650; }
+.editor__prompt textarea, .editor__prompt select, .editor__code textarea { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #12101a; color: inherit; font: inherit; }
+.editor__prompt select { min-height: 44px; }
+.editor__prompt textarea { min-height: 70px; resize: vertical; }
+.editor__prompt textarea:disabled, .editor__prompt select option:disabled { color: var(--muted); }
+.editor__prompt p { margin: 0; color: var(--muted); font-size: .88rem; }
+.editor__code { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: rgba(23,20,32,.8); }
+.editor__tabs { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); }
+.editor__tabs button { min-width: 64px; min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.editor__tabs button[aria-selected="true"] { background: #eae3ff; color: #211837; font-weight: 700; }
+.editor__code textarea { display: block; min-height: 300px; border: 0; border-radius: 0; resize: vertical; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; tab-size: 2; }
+.editor__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.editor__actions > * { min-height: 44px; }
+.editor__versions { margin-top: 24px; }
+.editor__versions h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.editor__versions ul { list-style: none; margin: 0; padding: 0; }
+.editor__versions li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.editor__versions li span { min-width: 0; flex: 1; color: var(--muted); font-size: .88rem; }
+.editor__versions li button { min-height: 44px; padding: 0 12px; }
+.editor__notice { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; padding: 12px; border: 1px solid rgba(255,190,110,.3); border-radius: 10px; }
+.editor__success { color: #c7f2ce; }
 button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offset: 3px; }
 @media (max-width: 699px) {
+  .editor { padding-top: 72px; }
+  .editor__header { align-items: flex-start; flex-direction: column; }
+  .editor__header > div { width: 100%; }
+  .editor__header input { min-width: 0; flex: 1; }
+  .editor__columns { grid-template-columns: minmax(0, 1fr); }
+  .editor-preview { height: 55vh; min-height: 320px; }
+  .editor__code textarea { min-height: 240px; }
+  .editor__versions li { flex-wrap: wrap; }
+  .editor__versions li span { flex-basis: 100%; }
+  .editor__actions > * { flex: 1; }
+  .editor__notice { align-items: stretch; flex-direction: column; }
   .workspace { padding-top: 76px; }
   .workspace__header { align-items: flex-start; flex-direction: column; }
   .workspace__header .button { width: 100%; }
