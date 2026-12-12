@@ -33,6 +33,7 @@ function listItem(piece: PiecePage): PieceListItem {
 }
 
 let artistPhotoUrl: string | null = null;
+let artistAccent: string | null = null;
 const store: Store = {
   async listPublicPieces(limit, offset): Promise<PieceList> {
     return { pieces: pieces.slice(offset, offset + limit).map(listItem), total: pieces.length };
@@ -44,7 +45,7 @@ const store: Store = {
     const artistPieces = pieces.filter((piece) => piece.artist.slug === slug);
     if (!artistPieces.length) return null;
     return {
-      artist: { ...artistPieces[0]!.artist, bio: 'Creates small worlds.', photoUrl: artistPhotoUrl },
+      artist: { ...artistPieces[0]!.artist, bio: 'Creates small worlds.', photoUrl: artistPhotoUrl, accent: artistAccent },
       pieces: artistPieces.map(listItem),
     };
   },
@@ -107,15 +108,19 @@ test('GET /api/pieces/:slug/render builds HTML with the sandbox policy', async (
 test('GET /api/artists/:slug returns artist data and only public pieces', async () => {
   await withServer(async (baseUrl) => {
     artistPhotoUrl = null;
+    artistAccent = null;
     const response = await fetch(`${baseUrl}/api/artists/ada`);
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), {
-      artist: { slug: 'ada', name: 'Ada', bio: 'Creates small worlds.', photoUrl: null },
+      artist: { slug: 'ada', name: 'Ada', bio: 'Creates small worlds.', photoUrl: null, accent: null },
       pieces: [listItem(pieces[0]!), listItem(pieces[1]!)],
     });
     artistPhotoUrl = 'https://img.test/public.png';
     const visible = await (await fetch(`${baseUrl}/api/artists/ada`)).json() as { artist: { photoUrl: string | null } };
     assert.equal(visible.artist.photoUrl, artistPhotoUrl);
+    artistAccent = 'coral';
+    const accented = await (await fetch(`${baseUrl}/api/artists/ada`)).json() as { artist: { accent: string | null } };
+    assert.equal(accented.artist.accent, 'coral');
     artistPhotoUrl = null;
     const withdrawn = await (await fetch(`${baseUrl}/api/artists/ada`)).json() as { artist: { photoUrl: string | null } };
     assert.equal(withdrawn.artist.photoUrl, null);

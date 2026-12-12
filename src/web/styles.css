@@ -156,7 +156,17 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .artist-page__topline a:hover { text-decoration-color: currentColor; }
 .artist-profile { padding: 24px 0 8px; border-bottom: 1px solid var(--line); }
 .artist-profile__photo { display: block; width: 112px; height: 112px; margin: 0 0 18px; border-radius: 50%; object-fit: cover; }
-.artist-profile h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.12; letter-spacing: -.04em; }
+.artist-profile h1 { color: var(--artist-accent, #cdbfff); font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.12; letter-spacing: -.04em; }
+.artist-page a { color: var(--artist-accent, #cdbfff); }
+.accent-choice { min-width: 0; margin: 20px 0 0; padding: 0; border: 0; }
+.accent-choice legend { margin-bottom: 10px; font-weight: 650; }
+.accent-choice__options { display: flex; flex-wrap: wrap; gap: 8px; }
+.accent-option { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.accent-option:has(input:checked) { border-color: #cdbfff; background: rgba(205,191,255,.1); }
+.accent-option input { width: 18px; height: 18px; margin: 0; accent-color: #cdbfff; }
+.accent-option input:focus-visible { outline: 2px solid #cdbfff; outline-offset: 3px; }
+.accent-option__swatch { width: 18px; height: 18px; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; }
+.accent-option__swatch--default { background: linear-gradient(135deg, #cdbfff 0 50%, #0d0b14 50%); }
 .artist-profile__bio { max-width: 70ch; margin: 16px 0 12px; color: var(--muted); font-size: 1rem; line-height: 1.65; }
 .piece-page__topline { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .piece-page__topline a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; text-decoration-color: transparent; text-underline-offset: 4px; }

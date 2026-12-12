@@ -4,6 +4,7 @@ import {
   type ArtistProfile,
 } from '../../../core/artistProfile.js';
 import type { IdentityArtist, IdentityStore } from '../../db/identityStore.js';
+import { isArtistAccent } from '../../../core/artistAccent.js';
 
 export type IdentityReaders = {
   readUserId(request: unknown): Promise<string | null> | string | null;
@@ -14,6 +15,7 @@ const responseProfile = (profile: ArtistProfile) => ({
   slug: profile.slug, name: profile.name, bio: profile.bio, directoryListed: profile.directoryListed ?? false,
   photoUrl: 'photoUrl' in profile ? profile.photoUrl : null,
   photoPublic: 'photoPublic' in profile ? profile.photoPublic : false,
+  accent: 'accent' in profile ? profile.accent : null,
 });
 
 export function createIdentityRoutes(store: IdentityStore, readers: IdentityReaders, configured: boolean): Router {
@@ -82,11 +84,13 @@ export function createIdentityRoutes(store: IdentityStore, readers: IdentityRead
       const invalidField = invalidArtistProfileField(request.body);
       if (invalidField) return response.status(400).json({ error: 'invalid', field: invalidField });
       if (request.body.photoPublic !== undefined && typeof request.body.photoPublic !== 'boolean') return response.status(400).json({ error: 'invalid', field: 'photoPublic' });
-      const profile = request.body as ArtistProfile & { photoPublic?: boolean };
+      if (request.body.accent !== undefined && request.body.accent !== null && !isArtistAccent(request.body.accent)) return response.status(400).json({ error: 'invalid', field: 'accent' });
+      const profile = request.body as ArtistProfile & { photoPublic?: boolean; accent?: string | null };
       const updated = await store.updateByClerkUserId(userId, {
         ...profile, name: normalizeArtistName(profile.name),
         directoryListed: profile.directoryListed ?? current.directoryListed,
         photoPublic: request.body.photoPublic ?? current.photoPublic,
+        accent: profile.accent === undefined ? current.accent : profile.accent,
       });
       if (updated === 'slug_taken') return response.status(409).json({ error: 'slug_taken' });
       if (!updated) return response.status(404).json({ error: 'not_found' });

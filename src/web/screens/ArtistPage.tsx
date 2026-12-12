@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
 import { fetchArtist, type ArtistDetail } from '../api';
 import GridView from '../components/GridView';
+import { artistAccentColor } from '../../core/artistAccent.js';
 
 export default function ArtistPage() {
   const { slug = '' } = useParams();
@@ -47,7 +48,7 @@ export default function ArtistPage() {
   }
 
   return (
-    <main className="page-shell artist-page">
+    <main className="page-shell artist-page" style={{ '--artist-accent': artistAccentColor(result.artist.accent) ?? '#cdbfff' } as CSSProperties}>
       <nav className="artist-page__topline" aria-label="Artist navigation">
         <Link to="/">← Back to the universe</Link>
       </nav>
