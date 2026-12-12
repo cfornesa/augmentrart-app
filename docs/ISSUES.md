@@ -2891,7 +2891,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - **Depends on:** 27
 - **Creates:** `src/core/publishRules.ts`, `src/server/db/publishingStore.ts`, `src/server/features/publishing/routes.ts`, `tests/publishRules.test.ts`, `tests/publishingRoutes.test.ts`, `tests/publishingStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`
-- **Status:** Open.
+- **Status:** Closed. Merged to `main` in merge commit `ad5e634514884343c68ee5b49b1768efa0cb421b` on Dec 11, 2026; `npm run check`, 43 unit tests, build, and 14 e2e tests passed. The saved-session GET check is recorded as unproven and carried to the issue #40 walk.
 
 Prompts for this issue, in order: 29.1: build; 29.2: merge of `feat/publishing-server`.
 
@@ -2942,7 +2942,6 @@ Test files: `tests/publishRules.test.ts`, `tests/publishingRoutes.test.ts`, `tes
 **Pass test:** `npm run check`, `npm test`, `npm run build` and `npm run test:e2e` pass with the disposable database and no skipped tests. Result: all automated checks pass; the separate owner-session GET remains blocked as recorded in part 4.
 
 **Result:** built; automated pass tests passed, owner-session GET awaiting a valid session proof.
-Built on branch feat/publishing-server, awaiting merge.
 
 ### Prompt 29.2: merge of `feat/publishing-server`
 
@@ -2970,7 +2969,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - The checks pass on the merged `main`.
 - The remote tip matches the local tip.
 
-**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged to `main` with merge commit `ad5e634514884343c68ee5b49b1768efa0cb421b`; new remote `main` tip `ad5e634514884343c68ee5b49b1768efa0cb421b`.
 
 ---
 
