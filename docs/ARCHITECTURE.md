@@ -11,25 +11,25 @@
 
 ## Scope
 
-Slice 2 (identity and accounts) is planned in "Slice 2 amendments", and slice 3 (workspace, publishing, admin panel, library starter templates, directory and photo consent, profile styling) in "Slice 3 amendments", both at the end. Slice 1 text above those sections is unchanged except where it points there.
+Slice 2 (identity and accounts) is described in "Slice 2 amendments", and slice 3 (workspace, publishing, admin panel, library starter templates, directory and photo consent, profile styling) in "Slice 3 amendments", both at the end. Slice 1 text above those sections is unchanged except where it points there.
 
 Slice 1 covers the gallery and its universe view: gallery home (universe and grid), piece page, artist page, and seed pieces. No sign-in, no AI, no upload. CONFIRMED [brief].
 
 ## Built state at the pinned main
 
-Read from `main` at `0a23650` (slices 1 and 2 complete, Issue 23 merged). Issue 24 is in flight on its own branch and is not described here as built. Each line names the file that proves it.
+Read from `main` at `9437f5d` (slices 1 to 3 complete and deployed). Each line names the file that proves it.
 
-**Migrations.** Built: `0001_slice1_schema.sql`, `0002_identity_clerk_link.sql`, `0003_soft_delete.sql`. CONFIRMED [`src/server/db/migrations/`, `tests/migrate.test.ts`]. Planned: `0004_version_graph.sql` (Issue 27), `0005_directory_consent.sql` (33), `0006_artist_photo.sql` (35), `0007_piece_library.sql` (36), `0008_artist_accent.sql` (38); see "Data model delta, slice 3". The runner accepts only file names of four digits, an underscore, a lowercase name and `.sql`, applied in sorted order. CONFIRMED [`src/server/db/migrate.ts`].
+**Migrations.** Built: `0001_slice1_schema.sql`, `0002_identity_clerk_link.sql`, `0003_soft_delete.sql`, `0004_version_graph.sql`, `0005_directory_consent.sql`, `0006_artist_photo.sql`, `0007_piece_library.sql`, `0008_artist_accent.sql`. CONFIRMED [`src/server/db/migrations/`, `tests/migrate.test.ts`]. See "Data model delta, slice 3". The runner accepts only file names of four digits, an underscore, a lowercase name and `.sql`, applied in sorted order. CONFIRMED [`src/server/db/migrate.ts`].
 
-**Routes that exist.** The four public read routes (`GET /api/pieces`, `/api/pieces/:slug`, `/api/pieces/:slug/render`, `/api/artists/:slug`) and `GET` and `PATCH /api/me`. CONFIRMED [`src/server/routes.ts`, `src/server/features/identity/routes.ts`]. Every other route in "Routes, slice 3" is planned. When `createApp` is given no identity argument, `GET` and `PATCH /api/me` answer 503 `auth_not_configured` from `app.ts` itself. CONFIRMED [`src/server/app.ts`].
+**Routes that exist.** The four public read routes (`GET /api/pieces`, `/api/pieces/:slug`, `/api/pieces/:slug/render`, `/api/artists/:slug`) and every route in "Routes, slice 3" (identity, workspace, editor, publishing, admin and directory). CONFIRMED [`src/server/routes.ts`, `src/server/features/`]. When `createApp` is given no identity argument, `GET` and `PATCH /api/me` answer 503 `auth_not_configured` from `app.ts` itself. CONFIRMED [`src/server/app.ts`].
 
-**Stores that exist.** `Store` in `src/server/db/store.ts` (list, get by slug, artist with pieces) and `IdentityStore` in `src/server/db/identityStore.ts` (find, create, update by Clerk user id), both Postgres classes created from `DATABASE_URL`. No other store file exists yet. CONFIRMED [those two files].
+**Stores that exist.** `Store` in `src/server/db/store.ts` (list, get by slug, artist with pieces) and `IdentityStore` in `src/server/db/identityStore.ts` (find, create, update by Clerk user id), both Postgres classes created from `DATABASE_URL`, plus `workspaceStore.ts`, `editorStore.ts`, `publishingStore.ts`, `adminStore.ts`, `directoryStore.ts` and `ownerLookup.ts` in the same folder. CONFIRMED [`src/server/db/`].
 
-**Interface addresses that exist.** `/`, `/?view=grid`, `/piece/:slug`, `/artist/:slug`, a not-found screen for every other address, and, only when the web build has `VITE_CLERK_PUBLISHABLE_KEY`, `/sign-in/*`, `/sign-up/*`, `/account` and `/account/security/*`. The corner (`AuthControls`) is shown only in that keyed case. CONFIRMED [`src/web/App.tsx`, `src/web/features/identity/AuthControls.tsx`].
+**Interface addresses that exist.** `/`, `/?view=grid`, `/piece/:slug`, `/artist/:slug`, `/artists`, a not-found screen for every other address, and, only when the web build has `VITE_CLERK_PUBLISHABLE_KEY`, `/sign-in/*`, `/sign-up/*`, `/account`, `/account/security/*`, `/workspace`, `/workspace/piece/:slug`, `/workspace/piece/:slug/publish` and `/admin`. The "Artists" corner link always shows; the sign-in corner (`AuthControls`) only in that keyed case. CONFIRMED [`src/web/App.tsx`, `src/web/features/identity/AuthControls.tsx`].
 
 **Clerk packages (Clerk Core 3).** `@clerk/react` `^6.20.1` and `@clerk/express` `^2.1.105` in dependencies; `@clerk/testing` `^2.3.15` and `@playwright/test` `^1.65.2` in dev dependencies. CONFIRMED [`package.json`].
 
-**Soft delete rule, as built.** `pieces.deleted_at` and `artists.deleted_at` are nullable timestamps. The one `PUBLIC_PIECE` query, the list's count query and the artist query all exclude a deleted piece and a deleted artist, so a deleted artist hides every piece of theirs without any piece row changing. The core rule `isPublicPiece` states the same. No route, screen or write function sets `deleted_at` yet. CONFIRMED [`src/server/db/store.ts`, `src/core/piece.ts`, `src/server/db/migrations/0003_soft_delete.sql`].
+**Soft delete rule, as built.** `pieces.deleted_at` and `artists.deleted_at` are nullable timestamps. The one `PUBLIC_PIECE` query, the list's count query and the artist query all exclude a deleted piece and a deleted artist, so a deleted artist hides every piece of theirs without any piece row changing. The core rule `isPublicPiece` states the same. Account deletion, workspace delete and the admin panel set `deleted_at`; removing a version in the editor sets `piece_versions.deleted_at`. CONFIRMED [`src/server/db/store.ts`, `src/core/piece.ts`, `identityStore.ts`, `workspaceStore.ts`, `adminStore.ts`, `editorStore.ts` in `src/server/db/`].
 
 ## Shape
 
@@ -99,7 +99,7 @@ The page it builds (ASSUMPTION):
 - The render route sends `Content-Security-Policy: sandbox allow-scripts`. The harm it stops: without it, opening that address directly would run piece code with the app's own origin. LIKELY.
 - The error reporter sends a message to the parent on an uncaught script error or unhandled rejection, including a syntax error in `generatedCode`. LIKELY. The interface accepts the message only from that frame's own window, and shows a plain error.
 - Broken HTML or CSS does not raise a script error, so it is not detected. The piece simply looks wrong inside its frame. LIKELY.
-- Pieces can make network requests from inside the frame. Slice 1 pieces are all seeds written for this repo, so no network rule is added now. The showcase slice must look at this again. ASSUMPTION.
+- Pieces can make network requests from inside the frame. Slice 1 pieces are all seeds written for this repo, so no network rule is added now. The slice 3 review looked at this again and the owner accepted the risk for now (see "Named risks, slice 3"). ASSUMPTION.
 
 ### Named risk: a looping piece
 
@@ -155,7 +155,7 @@ The AI target list is exactly: background, visual-object, audio, overlay, settin
 
 ## User and sign-in
 
-Planned in slice 2. See "Slice 2 amendments (identity and accounts)" at the end of this document. The requirement stands: sign-in uses a token the server checks, so it works in a browser and in a web view and does not depend on one browser. CONFIRMED as a requirement [brief], [rules].
+Built in slice 2. See "Slice 2 amendments (identity and accounts)" at the end of this document. The requirement stands: sign-in uses a token the server checks, so it works in a browser and in a web view and does not depend on one browser. CONFIRMED as a requirement [brief], [rules].
 
 ## Routes, slice 1
 
@@ -273,7 +273,7 @@ tests/universeLayout.test.ts
 
 # Slice 2 amendments (identity and accounts)
 
-Planned Dec 6, 2026. This is a plan, not a go to build; each issue in `docs/ISSUES.md` starts on its own prompt.
+Planned Dec 6, 2026, and since built and deployed; the text below is the plan as written. Each issue's record is in `docs/ISSUES.md`.
 
 Sources added for these sections:
 
@@ -394,7 +394,7 @@ Three names, values never travel in chat, in documents or in git. CONFIRMED [rul
 | `ADMIN_CLERK_USER_ID` | the server's admin identity check | `.env` locally; Replit secrets when deployed |
 
 - `.env.example` lists the three names with no values. The server passes the publishable key to the middleware explicitly, so Clerk middleware needs no additional key name. `ADMIN_CLERK_USER_ID` was added Dec 12, 2026. CONFIRMED [repo, deploy record].
-- A Vite build embeds `VITE_` values when it runs. The deployment build command (`npm ci && npm run build`, CONFIRMED [slice1]) must therefore see the publishable key at build time. Whether Replit exposes deployment secrets to the build step is not verified. ASSUMPTION, checked in Issue 20. The publishable key is designed to be public in the browser; the secret key never reaches the web build. LIKELY.
+- A Vite build embeds `VITE_` values when it runs. The deployment build command (`npm ci && npm run build`, CONFIRMED [slice1]) must therefore see the publishable key at build time. The Replit deployment build sees the publishable key. CONFIRMED [Issue 20 record, `docs/ISSUES.md`]. The publishable key is designed to be public in the browser; the secret key never reaches the web build. LIKELY.
 - No issue may require a key value to be written anywhere other than `.env` or Replit secrets. The owner creates the Clerk application and holds the keys. CONFIRMED [rulings].
 - Production instances in Clerk need a domain the owner controls, so the Replit address may have to run on the development instance keys until augmentrart.com is attached. LIKELY, not verified; Issue 20 checks it and the owner rules on the outcome.
 
@@ -456,7 +456,7 @@ tests/e2e/auth.spec.ts
 
 # Slice 3 amendments (workspace, publishing, admin panel, library templates)
 
-Planned Dec 11, 2026. This is a plan, not a go to build; each issue in `docs/ISSUES.md` starts on its own prompt. Slice 3 is not the full application: uploads are slice 4, AI creation is slice 5, blogging, feed and reactions are slice 6.
+Planned Dec 11, 2026, and since built and deployed (Dec 12, 2026); the text below is the plan as written. Each issue's record is in `docs/ISSUES.md`. Slice 3 is not the full application: uploads are slice 4, AI creation is slice 5, blogging, feed and reactions are slice 6.
 
 Sources added for these sections:
 
@@ -471,7 +471,7 @@ Sources added for these sections:
 
 Adds: a signed-in workspace; a piece editor with manual code editing and versions; publish, unpublish and archive; a sole-admin panel; five library starter templates; an opt-in public artist directory; an opt-in public profile photo; a fixed-list profile accent. Adds no upload, no AI, no fork feature, no event log and no edges table. Public routes and the universe home change for a signed-out visitor only by the new "Artists" link in the corner (see `docs/DESIGN.md`). CONFIRMED [rulings3].
 
-Later slices, scope lines only: 4 uploads and the file-serving route; 5 simple AI creation; 6 blogging, feed, reactions, the event log and, when forks or reactions need fast reads, a derived edges table. The domain move to augmentrart.com comes after slice 6. CONFIRMED [rulings3].
+Later slices, scope lines only: 4 uploads and the file-serving route; 5 simple AI creation; 6 blogging, feed, reactions, the event log and, when forks or reactions need fast reads, a derived edges table. CONFIRMED [rulings3]. augmentrart.com is connected to the deployment and is the canonical public address (Dec 12, 2026); the Replit address serves the same deployment. CONFIRMED [deploy record].
 
 ## Standing rule: proof for hosted sign-in
 
@@ -514,15 +514,15 @@ The `pieces.library` link is a choice made in this plan, not in the rulings. The
 
 ## Data model delta, slice 3
 
-| Table | Change | Migration | Issue | State at `0a23650` |
+| Table | Change | Migration | Issue | State |
 |---|---|---|---|---|
 | `pieces` | add `deleted_at timestamptz null` | `0003_soft_delete.sql` | 23 | Built |
 | `artists` | add `deleted_at timestamptz null` | `0003_soft_delete.sql` | 23 | Built |
-| `piece_versions` | add `parent_version_id integer null references piece_versions(id)`, `deleted_at timestamptz null` | `0004_version_graph.sql` | 27 | Planned |
-| `artists` | add `directory_listed boolean not null default false` | `0005_directory_consent.sql` | 33 | Planned |
-| `artists` | add `photo_url text null`, `photo_public boolean not null default false` | `0006_artist_photo.sql` | 35 | Planned |
-| `pieces` | add `library text null` | `0007_piece_library.sql` | 36 | Planned |
-| `artists` | add `accent text null` | `0008_artist_accent.sql` | 38 | Planned |
+| `piece_versions` | add `parent_version_id integer null references piece_versions(id)`, `deleted_at timestamptz null` | `0004_version_graph.sql` | 27 | Built |
+| `artists` | add `directory_listed boolean not null default false` | `0005_directory_consent.sql` | 33 | Built |
+| `artists` | add `photo_url text null`, `photo_public boolean not null default false` | `0006_artist_photo.sql` | 35 | Built |
+| `pieces` | add `library text null` | `0007_piece_library.sql` | 36 | Built |
+| `artists` | add `accent text null` | `0008_artist_accent.sql` | 38 | Built |
 
 All additions are nullable or defaulted, so no migration rewrites a row and the six public seed pieces are unchanged. Existing seed versions have a null parent and are roots. Migrations follow the slice 2 rules: forward-only, never edited once applied, one numbered file per change. CONFIRMED [slice2]. If an issue merges in a different order than listed, the file number follows merge order and the document is updated by that issue's own change; numbers in this document are labels.
 
@@ -701,6 +701,6 @@ The editor builds its own small preview component rather than reusing `PieceFram
 
 - **A save changes a published piece at once.** Accepted (owner). Undo and unpublish are one click.
 - **Library addresses.** A template piece needs the network and a third party to be up. LIKELY. The sandbox without same-origin limits what a hostile script can reach; no integrity hashes are added.
-- **Piece network access.** Pieces can still make network requests from the frame; slice 3 now lets any signed-in artist write and publish such code. The slice 1 note said the showcase slice must look at this again; the slice 3 review (issue 39) reports on it and the owner rules before slice 4 or 5. No new gate is added now, because no harm to another person's data is possible from a frame without same-origin access. LIKELY.
+- **Piece network access.** Pieces can still make network requests from the frame; slice 3 now lets any signed-in artist write and publish such code. The slice 1 note said the showcase slice must look at this again; the slice 3 review (issue 39) reported on it and the owner accepted the risk for now (Dec 11, 2026). No new gate is added now, because no harm to another person's data is possible from a frame without same-origin access. LIKELY.
 - **Looping pieces.** The slice 1 risk stands and now also applies in the editor: a piece that loops forever can freeze the editor tab until it is closed. Undo is the way out, and closing the tab always works. A worker or timeout gate is not added; it would need a named harm beyond the artist's own tab.
 - **Clerk development keys.** The live site runs on Clerk development-instance keys until augmentrart.com is attached (CONFIRMED [slice2], "Run and deploy on Replit"). Slice 3 adds no Clerk configuration.

@@ -4,7 +4,7 @@ Guidance for Claude Code in this repo.
 
 AugmentrART: a universe gallery for showcasing interactive, AI-assisted art. Your assets. Your world.
 
-A small web app, hosted on Replit, served in time at augmentrart.com.
+A small web app, hosted on Replit, served at augmentrart.com.
 Four functions only:
 1. A gallery of art pieces.
 2. The gallery shown as a universe. A piece is a world or a planet in that universe.
@@ -48,7 +48,7 @@ Four functions only:
 - Surgical changes. Touch only the files a task names. No unrelated edits.
 - Never delete anything until all checks for the task have passed.
 - Keys and secrets live in .env, never in code, never in a commit. The .gitignore Node template stays in place.
-- Sign-in, when it comes, uses a token the server checks. It must not depend on one browser only.
+- Sign-in uses a token the server checks. It must not depend on one browser only.
 
 ## Who does what
 
@@ -66,4 +66,4 @@ Four functions only:
 - Each issue's work updates the relevant markdown as part of its close-out: the issue's own entry in `docs/ISSUES.md` gains its status, the prompt sub-entries that served it gain their result and any framing correction the built result needs, and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` are amended in the same pass when the work changes what they state. A merge is not complete until the documents match the built result.
 - Hosted sign-in is proven by a deployed walk on the live site; a local `@clerk/testing` sign-in proves the test path only. An issue that touches sign-in names its deployed-walk proof.
 - A build task ends with: commit, push the named branch, verify the remote tip with git ls-remote, report all three.
-- Verify with the project checks: npm test and npm run check, once they exist.
+- Verify with the project checks: npm test and npm run check.
