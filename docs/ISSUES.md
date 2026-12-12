@@ -3599,7 +3599,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - **Depends on:** 36, 35, 34, 32, 30
 - **Creates:** `tests/e2e/workspace.spec.ts`, `tests/e2e/editor.spec.ts`, `tests/e2e/publishing.spec.ts`, `tests/e2e/admin.spec.ts`, `tests/e2e/directory.spec.ts`, `tests/e2e/templates.spec.ts`
 - **Changes:** `playwright.config.ts`, `tests/e2e/public.spec.ts`
-- **Status:** Open.
+- **Status:** Closed. Merged to `main` in merge commit `d43e312ebfad44a3d012b57cf4bf78f69c6a1ff8` on Dec 11, 2026; check, 52 unit tests, build, and 42 e2e tests passed across both projects with zero failures and zero skips; no application defect exposed.
 
 Prompts for this issue, in order: 37.1: test build; 37.2: merge of `test/e2e-slice3`.
 
@@ -3651,7 +3651,6 @@ No application defect exposed.
 **Pass test:** [CONFIRMED] with `augmentrart_scratch` freshly recreated and the configured local Clerk test user available, `npm run check`, `npm test`, `npm run build`, and `npm run test:e2e` pass; the Playwright run passes in both viewport projects with no skips. If required keys are missing or `E2E_BASE_URL` points to a non-local host, signed-in spec files print the skip reason; public checks remain active.
 
 **Result:** [CONFIRMED] built and verified on `test/e2e-slice3`; no application defects exposed.
-Built on branch test/e2e-slice3, awaiting merge.
 
 ### Prompt 37.2: merge of `test/e2e-slice3`
 
@@ -3679,7 +3678,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - The checks pass on the merged `main`.
 - The remote tip matches the local tip.
 
-**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged to `main` in merge commit `d43e312ebfad44a3d012b57cf4bf78f69c6a1ff8`; new `main` tip `d43e312ebfad44a3d012b57cf4bf78f69c6a1ff8`.
 
 ---
 
