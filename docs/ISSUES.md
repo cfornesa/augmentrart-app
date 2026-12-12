@@ -2978,7 +2978,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - **Depends on:** 29, 28
 - **Creates:** `src/web/features/publishing/PublishPage.tsx`, `src/web/features/publishing/publishingApi.ts`
 - **Changes:** `src/web/App.tsx`, `src/web/styles.css`
-- **Status:** Open.
+- **Status:** Closed — merged to `main` in merge commit `b311a9f690b298a3fcfb01ea024149a096c21004` on Dec 11, 2026; `npm run check`, 43 unit tests, build, and 14 e2e tests passed; the publishing walk passed at 375 and 1280 pixels.
 
 Prompts for this issue, in order: 30.1: build; 30.2: merge of `feat/publishing-web`.
 
@@ -2989,7 +2989,6 @@ Prompts for this issue, in order: 30.1: build; 30.2: merge of `feat/publishing-w
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/publishing-web`
-- Built on branch feat/publishing-web, awaiting merge.
 
 **1. Deliverables**
 - `src/web/features/publishing/PublishPage.tsx`
@@ -3059,7 +3058,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - The checks pass on the merged `main`.
 - The remote tip matches the local tip.
 
-**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged to `main` with merge commit `b311a9f690b298a3fcfb01ea024149a096c21004`; new remote `main` tip `b311a9f690b298a3fcfb01ea024149a096c21004`.
 
 ---
 
