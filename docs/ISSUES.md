@@ -3918,7 +3918,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 
 - **Depends on:** 39
 - **Creates or changes:** `tests/e2e/admin.spec.ts`; `tests/e2e/directory.spec.ts` (photo assertions only); `src/server/features/identity/routes.ts`; `src/server/index.ts`; `tests/identityRoutes.test.ts`; `tests/identityStore.test.ts`; `docs/ISSUES.md`. `src/server/db/identityStore.ts` was allowed if its call shape needed to change; it did not.
-- **Status:** Open.
+- **Status:** Closed. Merged to main in merge commit `33bb0e2039439828231b420afd53405f49125750` on Dec 12, 2026; check, build, and 55 unit tests passed; e2e passed in both admin configurations, with photo checks skipped because the test user has `hasImage` false.
 
 Prompts for this issue, in order: 41.1 build; 41.2 merge.
 
@@ -3957,7 +3957,7 @@ Prompts for this issue, in order: 41.1 build; 41.2 merge.
 - Unit cases pass for a present image being stored, no image being stored when `hasImage` is false, and a previously stored address being cleared when the image is gone.
 - Directory consent passes in both full e2e configurations. Photo visibility is skipped with a reason because the test user's `hasImage` is false.
 
-**Pass test:** all criteria pass with the documented reasoned e2e skips. **Result:** Built on branch fix/review-b1-n2, awaiting merge.
+**Pass test:** all criteria pass with the documented reasoned e2e skips. **Result:** Built on branch fix/review-b1-n2.
 
 ### Prompt 41.2: merge of `fix/review-b1-n2`
 
@@ -3983,7 +3983,7 @@ The project checks run on the merged result, and `git ls-remote` verifies the re
 - The merge contains the seven files named in prompt 41.1.
 - The checks pass and the remote tip matches the reported merge commit.
 
-**Pass test:** all lines hold; close Issue 41 after owner sign-off. **Result:** Planned; not run.
+**Pass test:** all lines hold; close Issue 41 after owner sign-off. **Result:** Merged to main in merge commit `33bb0e2039439828231b420afd53405f49125750`; new main tip `33bb0e2039439828231b420afd53405f49125750`.
 
 ---
 
