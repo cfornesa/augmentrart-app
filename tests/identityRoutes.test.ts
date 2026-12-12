@@ -43,7 +43,7 @@ async function withServer(run: (url: string) => Promise<void>, configured = true
   const store = memoryStore();
   const readers: IdentityReaders = {
     readUserId: (request) => (request as { headers?: Record<string, string> }).headers?.authorization === 'Bearer test-session' ? 'clerk-user-1' : null,
-    readClerkProfile: async () => ({ fullName: 'Ada Lovelace', imageUrl: 'https://img.test/profile.png' }),
+    readClerkProfile: async () => ({ fullName: 'Ada Lovelace', hasImage: true, imageUrl: 'https://img.test/profile.png' }),
   };
   const app = express();
   app.use(express.json());
@@ -82,12 +82,29 @@ test('first signed in call creates once and later call returns the saved artist'
   assert.equal(store.creates, 1);
 });
 
+test('a Clerk default image address is not stored when hasImage is false', async () => {
+  const store = memoryStore();
+  const app = express(); app.use(express.json());
+  app.use('/api', createIdentityRoutes(store, {
+    readUserId: () => 'clerk-user-1',
+    readClerkProfile: async () => ({ fullName: 'Ada Lovelace', hasImage: false, imageUrl: 'https://img.test/default-avatar.png' }),
+  }, true));
+  const server = app.listen(0); await once(server, 'listening');
+  const { port } = server.address() as AddressInfo;
+  try {
+    const response = await fetch(`http://127.0.0.1:${port}/api/me`, { headers: { authorization: 'Bearer test-session' } });
+    assert.equal(response.status, 200);
+    assert.equal(((await response.json()) as { artist: { photoUrl: string | null } }).artist.photoUrl, null);
+    assert.equal(store.profiles.get('clerk-user-1')?.photoUrl, null);
+  } finally { server.close(); await once(server, 'close'); }
+});
+
 test('account deletion answers 204 once, then 410 without creating another artist', async () => {
   let readClerkProfileCalls = 0;
   const store = memoryStore();
   const readers: IdentityReaders = {
     readUserId: (request) => (request as { headers?: Record<string, string> }).headers?.authorization === 'Bearer test-session' ? 'clerk-user-1' : null,
-    readClerkProfile: async () => { readClerkProfileCalls++; return { fullName: 'Ada Lovelace', imageUrl: 'https://img.test/profile.png' }; },
+    readClerkProfile: async () => { readClerkProfileCalls++; return { fullName: 'Ada Lovelace', hasImage: true, imageUrl: 'https://img.test/profile.png' }; },
   };
   const app = express();
   app.use(express.json());
@@ -141,11 +158,12 @@ test('profile can be edited and invalid fields or taken slugs return specific er
   });
 });
 
-test('photo consent defaults off, is independent, retained when absent, and owner refresh clears missing photos', async () => {
+test('photo consent defaults off and remains independent of refreshed photo availability', async () => {
   let imageUrl: string | null = 'https://img.test/profile.png';
+  let hasImage = true;
   const store = memoryStore();
   const readers: IdentityReaders = {
-    readUserId: () => 'clerk-user-1', readClerkProfile: async () => ({ fullName: 'Ada Lovelace', imageUrl }),
+    readUserId: () => 'clerk-user-1', readClerkProfile: async () => ({ fullName: 'Ada Lovelace', hasImage, imageUrl }),
   };
   const app = express(); app.use(express.json()); app.use('/api', createIdentityRoutes(store, readers, true));
   const server = app.listen(0); await once(server, 'listening');
@@ -159,7 +177,8 @@ test('photo consent defaults off, is independent, retained when absent, and owne
       const response = await fetch(url, { method: 'PATCH', headers, body: body(value) });
       assert.equal(((await response.json()) as { artist: { photoPublic: boolean } }).artist.photoPublic, expected);
     }
-    imageUrl = null;
+    imageUrl = 'https://img.test/stale-default-avatar.png';
+    hasImage = false;
     const refreshed = await (await fetch(url, { headers })).json() as { artist: { photoUrl: string | null; photoPublic: boolean } };
     assert.deepEqual([refreshed.artist.photoUrl, refreshed.artist.photoPublic], [null, false]);
     assert.equal(store.profiles.get('clerk-user-1')?.photoUrl, null);

@@ -8,7 +8,7 @@ import { isArtistAccent } from '../../../core/artistAccent.js';
 
 export type IdentityReaders = {
   readUserId(request: unknown): Promise<string | null> | string | null;
-  readClerkProfile(userId: string): Promise<{ fullName?: string | null; username?: string | null; imageUrl?: string | null }>;
+  readClerkProfile(userId: string): Promise<{ fullName?: string | null; username?: string | null; hasImage?: boolean; imageUrl?: string | null }>;
 };
 
 const responseProfile = (profile: ArtistProfile) => ({
@@ -27,8 +27,9 @@ export function createIdentityRoutes(store: IdentityStore, readers: IdentityRead
       if (existing.deleted) return 'account_deleted';
       if (!refreshPhoto) return existing;
       const clerkProfile = await readers.readClerkProfile(userId);
-      await store.refreshPhoto(userId, clerkProfile.imageUrl || null);
-      return { ...existing, photoUrl: clerkProfile.imageUrl || null };
+      const photoUrl = clerkProfile.hasImage ? clerkProfile.imageUrl || null : null;
+      await store.refreshPhoto(userId, photoUrl);
+      return { ...existing, photoUrl };
     }
     const clerkProfile = await readers.readClerkProfile(userId);
     const name = normalizeArtistName(clerkProfile.fullName || clerkProfile.username || 'New artist');
@@ -40,7 +41,11 @@ export function createIdentityRoutes(store: IdentityStore, readers: IdentityRead
       if (created !== 'slug_taken') {
         const result = created ?? await store.findByClerkUserId(userId);
         if (result?.deleted) return 'account_deleted';
-        if (result) { await store.refreshPhoto(userId, clerkProfile.imageUrl || null); return { ...result, photoUrl: clerkProfile.imageUrl || null }; }
+        if (result) {
+          const photoUrl = clerkProfile.hasImage ? clerkProfile.imageUrl || null : null;
+          await store.refreshPhoto(userId, photoUrl);
+          return { ...result, photoUrl };
+        }
         return 'slug_taken';
       }
     }

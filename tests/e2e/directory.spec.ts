@@ -15,25 +15,46 @@ const reason = nonLocalBaseUrl ? 'E2E_BASE_URL points to a non-local host; signe
 if (reason) console.warn(`[e2e directory] Signed-in flow skipped: ${reason}`);
 test.skip(Boolean(reason), reason ?? 'Signed-in flow unavailable.');
 
-test('artist listing and photo visibility toggles control public pages', async ({ page }) => {
+test('artist listing consent controls public directory visibility', async ({ page }) => {
   await page.goto('/');
   await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
   await page.goto('/account');
   const slug = await page.getByLabel('Address').inputValue();
   const artistName = await page.getByLabel('Name').inputValue();
   const listed = page.getByRole('switch', { name: 'Show me in the artist directory' });
-  const photoPublic = page.getByRole('switch', { name: 'Show my profile photo on my artist page' });
   const originalListed = await listed.isChecked();
-  const originalPhoto = await photoPublic.isChecked();
   try {
     if (originalListed) { await listed.uncheck(); await page.getByRole('button', { name: 'Save' }).click(); }
-    if (originalPhoto) { await photoPublic.uncheck(); await page.getByRole('button', { name: 'Save' }).click(); }
     await page.goto('/artists');
     await expect(page.getByRole('link', { name: `Visit ${artistName}` })).toHaveCount(0);
     await page.goto('/account');
     await listed.check(); await page.getByRole('button', { name: 'Save' }).click();
     await page.goto('/artists');
     await expect(page.getByRole('link', { name: /Visit/ })).toBeVisible();
+  } finally {
+    await page.goto('/account');
+    const currentListed = page.getByRole('switch', { name: 'Show me in the artist directory' });
+    await currentListed.setChecked(originalListed);
+    await page.getByRole('button', { name: 'Save' }).click();
+  }
+});
+
+test('profile photo consent controls public visibility when the test user has an image', async ({ page }) => {
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
+  await page.goto('/account');
+  const profile = await page.evaluate(async () => await (await fetch('/api/me')).json() as { artist: { photoUrl: string | null } });
+  if (!profile.artist.photoUrl) {
+    const reason = 'Photo visibility assertions skipped: the test user has no Clerk profile image; hasImage is false.';
+    console.warn(`[e2e directory] ${reason}`);
+    test.skip(true, reason);
+  }
+
+  const slug = await page.getByLabel('Address').inputValue();
+  const photoPublic = page.getByRole('switch', { name: 'Show my profile photo on my artist page' });
+  const originalPhoto = await photoPublic.isChecked();
+  try {
+    if (originalPhoto) { await photoPublic.uncheck(); await page.getByRole('button', { name: 'Save' }).click(); }
     await page.goto(`/artist/${encodeURIComponent(slug)}`);
     await expect(page.locator('.artist-profile__photo')).toHaveCount(0);
     await page.goto('/account');
@@ -42,9 +63,7 @@ test('artist listing and photo visibility toggles control public pages', async (
     await expect(page.locator('.artist-profile__photo')).toBeVisible();
   } finally {
     await page.goto('/account');
-    const currentListed = page.getByRole('switch', { name: 'Show me in the artist directory' });
     const currentPhoto = page.getByRole('switch', { name: 'Show my profile photo on my artist page' });
-    await currentListed.setChecked(originalListed);
     await currentPhoto.setChecked(originalPhoto);
     await page.getByRole('button', { name: 'Save' }).click();
   }
