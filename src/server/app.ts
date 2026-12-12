@@ -10,6 +10,8 @@ import type { WorkspaceStore } from './db/workspaceStore.js';
 import { createWorkspaceRoutes } from './features/workspace/routes.js';
 import type { EditorStore } from './db/editorStore.js';
 import { createEditorRoutes } from './features/editor/routes.js';
+import type { PublishingStore } from './db/publishingStore.js';
+import { createPublishingRoutes } from './features/publishing/routes.js';
 
 const webDirectory = fileURLToPath(new URL('../../dist/web/', import.meta.url));
 const indexFile = fileURLToPath(new URL('../../dist/web/index.html', import.meta.url));
@@ -19,6 +21,7 @@ export function createApp(
   identity?: { store: IdentityStore; readers: IdentityReaders; publishableKey?: string; configured?: boolean },
   workspace?: { store: WorkspaceStore; lookup: OwnerLookup },
   editor?: { store: EditorStore; lookup: OwnerLookup },
+  publishing?: { store: PublishingStore; lookup: OwnerLookup },
 ) {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
@@ -29,7 +32,7 @@ export function createApp(
     if (configured && identity.publishableKey) {
       const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
       app.use((request, response, next) => {
-        if (/^\/api\/(?:me|workspace|editor)(?:\/|$)/.test(request.path)) {
+        if (/^\/api\/(?:me|workspace|editor|publishing)(?:\/|$)/.test(request.path)) {
           return authenticate(request, response, next);
         }
         next();
@@ -53,6 +56,13 @@ export function createApp(
     app.use('/api', createEditorRoutes(editor.store, {
       readUserId: identity?.readers.readUserId ?? (() => null),
       lookup: editor.lookup,
+      configured: Boolean(identity?.configured && identity.publishableKey),
+    }));
+  }
+  if (publishing) {
+    app.use('/api', createPublishingRoutes(publishing.store, {
+      readUserId: identity?.readers.readUserId ?? (() => null),
+      lookup: publishing.lookup,
       configured: Boolean(identity?.configured && identity.publishableKey),
     }));
   }
