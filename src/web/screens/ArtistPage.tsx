@@ -53,6 +53,7 @@ export default function ArtistPage() {
       </nav>
       <header className="artist-profile">
         <p className="eyebrow">Artist</p>
+        {result.artist.photoUrl && <img className="artist-profile__photo" src={result.artist.photoUrl} alt={`${result.artist.name}'s profile`} />}
         <h1>{result.artist.name}</h1>
         {result.artist.bio && <p className="artist-profile__bio">{result.artist.bio}</p>}
       </header>

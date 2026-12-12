@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
-type DirectoryArtist = { slug: string; name: string; bio: string };
+type DirectoryArtist = { slug: string; name: string; bio: string; photoUrl?: string | null };
 export default function DirectoryPage({ fetchArtists }: { fetchArtists: () => Promise<DirectoryArtist[]> }) {
   const [artists, setArtists] = useState<DirectoryArtist[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,6 +33,7 @@ export default function DirectoryPage({ fetchArtists }: { fetchArtists: () => Pr
         <section className="directory-grid" aria-label="Listed artists">
           {artists.map((artist) => (
             <article className="directory-card" key={artist.slug}>
+              {artist.photoUrl && <img className="directory-card__photo" src={artist.photoUrl} alt={`${artist.name}'s profile`} />}
               <h2>{artist.name}</h2>
               <p>{artist.bio}</p>
               <Link to={`/artist/${encodeURIComponent(artist.slug)}`}>Visit {artist.name}</Link>

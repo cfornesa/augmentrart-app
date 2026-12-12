@@ -7,8 +7,9 @@ import type { ArtistProfile } from '../src/core/artistProfile.js';
 import { createIdentityRoutes, type IdentityReaders } from '../src/server/features/identity/routes.js';
 import type { IdentityStore } from '../src/server/db/identityStore.js';
 
-function memoryStore(): IdentityStore & { profiles: Map<string, ArtistProfile & { deleted: boolean }>; creates: number } {
-  const profiles = new Map<string, ArtistProfile & { directoryListed: boolean; deleted: boolean }>();
+type MemoryArtist = ArtistProfile & { directoryListed: boolean; photoUrl: string | null; photoPublic: boolean; deleted: boolean };
+function memoryStore(): IdentityStore & { profiles: Map<string, MemoryArtist>; creates: number } {
+  const profiles = new Map<string, ArtistProfile & { directoryListed: boolean; photoUrl: string | null; photoPublic: boolean; deleted: boolean }>();
   const slugs = new Set(['reserved-world']);
   return {
     profiles, creates: 0,
@@ -16,7 +17,7 @@ function memoryStore(): IdentityStore & { profiles: Map<string, ArtistProfile & 
     async createForClerkUserId(id, profile) {
       if (slugs.has(profile.slug)) return 'slug_taken';
       slugs.add(profile.slug);
-      profiles.set(id, { ...profile, directoryListed: profile.directoryListed ?? false, deleted: false });
+      profiles.set(id, { ...profile, directoryListed: profile.directoryListed ?? false, photoUrl: null, photoPublic: false, deleted: false });
       this.creates++;
       return profiles.get(id)!;
     },
@@ -24,7 +25,7 @@ function memoryStore(): IdentityStore & { profiles: Map<string, ArtistProfile & 
       if (!profiles.has(id)) return null;
       if ([...slugs].includes(profile.slug) && profiles.get(id)?.slug !== profile.slug) return 'slug_taken';
       slugs.add(profile.slug);
-      const updated = { ...profile, directoryListed: profile.directoryListed ?? profiles.get(id)!.directoryListed, deleted: false };
+      const updated = { ...profile, directoryListed: profile.directoryListed ?? profiles.get(id)!.directoryListed, photoUrl: profiles.get(id)!.photoUrl, photoPublic: profile.photoPublic ?? profiles.get(id)!.photoPublic, deleted: false };
       profiles.set(id, updated);
       return updated;
     },
@@ -34,6 +35,7 @@ function memoryStore(): IdentityStore & { profiles: Map<string, ArtistProfile & 
       profiles.set(id, { ...profile, deleted: true });
       return true;
     },
+    async refreshPhoto(id, photoUrl) { const profile = profiles.get(id); if (profile) profiles.set(id, { ...profile, photoUrl }); },
   };
 }
 
@@ -41,7 +43,7 @@ async function withServer(run: (url: string) => Promise<void>, configured = true
   const store = memoryStore();
   const readers: IdentityReaders = {
     readUserId: (request) => (request as { headers?: Record<string, string> }).headers?.authorization === 'Bearer test-session' ? 'clerk-user-1' : null,
-    readClerkProfile: async () => ({ fullName: 'Ada Lovelace' }),
+    readClerkProfile: async () => ({ fullName: 'Ada Lovelace', imageUrl: 'https://img.test/profile.png' }),
   };
   const app = express();
   app.use(express.json());
@@ -73,7 +75,7 @@ test('first signed in call creates once and later call returns the saved artist'
       const response = await fetch(`${url}/api/me`, { headers: { authorization: 'Bearer test-session' } });
       assert.equal(response.status, 200);
       const body = await response.json() as { artist: ArtistProfile };
-      assert.deepEqual(body.artist, { slug: 'ada-lovelace', name: 'Ada Lovelace', bio: '', directoryListed: false });
+      assert.deepEqual(body.artist, { slug: 'ada-lovelace', name: 'Ada Lovelace', bio: '', directoryListed: false, photoUrl: 'https://img.test/profile.png', photoPublic: false });
       assert.equal(JSON.stringify(body).includes('clerk-user-1'), false);
     }
   });
@@ -85,7 +87,7 @@ test('account deletion answers 204 once, then 410 without creating another artis
   const store = memoryStore();
   const readers: IdentityReaders = {
     readUserId: (request) => (request as { headers?: Record<string, string> }).headers?.authorization === 'Bearer test-session' ? 'clerk-user-1' : null,
-    readClerkProfile: async () => { readClerkProfileCalls++; return { fullName: 'Ada Lovelace' }; },
+    readClerkProfile: async () => { readClerkProfileCalls++; return { fullName: 'Ada Lovelace', imageUrl: 'https://img.test/profile.png' }; },
   };
   const app = express();
   app.use(express.json());
@@ -124,7 +126,7 @@ test('profile can be edited and invalid fields or taken slugs return specific er
     await fetch(`${url}/api/me`, { headers: { authorization: headers.authorization } });
     const edit = await fetch(`${url}/api/me`, { method: 'PATCH', headers, body: JSON.stringify({ name: 'Grace Hopper', slug: 'grace-hopper', bio: 'Compiler pioneer' }) });
     assert.equal(edit.status, 200);
-    assert.deepEqual(await edit.json(), { artist: { name: 'Grace Hopper', slug: 'grace-hopper', bio: 'Compiler pioneer', directoryListed: false } });
+    assert.deepEqual(await edit.json(), { artist: { name: 'Grace Hopper', slug: 'grace-hopper', bio: 'Compiler pioneer', directoryListed: false, photoUrl: 'https://img.test/profile.png', photoPublic: false } });
     const invalid = await fetch(`${url}/api/me`, { method: 'PATCH', headers, body: JSON.stringify({ name: '', slug: 'grace-hopper', bio: '' }) });
     assert.equal(invalid.status, 400);
     assert.deepEqual(await invalid.json(), { error: 'invalid', field: 'name' });
@@ -132,6 +134,31 @@ test('profile can be edited and invalid fields or taken slugs return specific er
     assert.equal(taken.status, 409);
     assert.deepEqual(await taken.json(), { error: 'slug_taken' });
   });
+});
+
+test('photo consent defaults off, is independent, retained when absent, and owner refresh clears missing photos', async () => {
+  let imageUrl: string | null = 'https://img.test/profile.png';
+  const store = memoryStore();
+  const readers: IdentityReaders = {
+    readUserId: () => 'clerk-user-1', readClerkProfile: async () => ({ fullName: 'Ada Lovelace', imageUrl }),
+  };
+  const app = express(); app.use(express.json()); app.use('/api', createIdentityRoutes(store, readers, true));
+  const server = app.listen(0); await once(server, 'listening');
+  const { port } = server.address() as AddressInfo; const url = `http://127.0.0.1:${port}/api/me`;
+  const headers = { authorization: 'Bearer test-session', 'content-type': 'application/json' };
+  try {
+    const initial = await (await fetch(url, { headers })).json() as { artist: { photoUrl: string | null; photoPublic: boolean } };
+    assert.deepEqual([initial.artist.photoUrl, initial.artist.photoPublic], [imageUrl, false]);
+    const body = (photoPublic?: boolean) => JSON.stringify({ name: 'Ada Lovelace', slug: 'ada-lovelace', bio: '', ...(photoPublic === undefined ? {} : { photoPublic }) });
+    for (const [value, expected] of [[true, true], [undefined, true], [false, false]] as const) {
+      const response = await fetch(url, { method: 'PATCH', headers, body: body(value) });
+      assert.equal(((await response.json()) as { artist: { photoPublic: boolean } }).artist.photoPublic, expected);
+    }
+    imageUrl = null;
+    const refreshed = await (await fetch(url, { headers })).json() as { artist: { photoUrl: string | null; photoPublic: boolean } };
+    assert.deepEqual([refreshed.artist.photoUrl, refreshed.artist.photoPublic], [null, false]);
+    assert.equal(store.profiles.get('clerk-user-1')?.photoUrl, null);
+  } finally { server.close(); await once(server, 'close'); }
 });
 
 test('directory consent defaults off, can be toggled both ways, and is retained when absent', async () => {

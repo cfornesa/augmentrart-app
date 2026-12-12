@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 
-export type DirectoryArtist = { slug: string; name: string; bio: string };
+export type DirectoryArtist = { slug: string; name: string; bio: string; photoUrl?: string | null };
 
 export interface DirectoryStore {
   listListedArtists(): Promise<DirectoryArtist[]>;
@@ -11,7 +11,7 @@ export class PostgresDirectoryStore implements DirectoryStore {
 
   async listListedArtists(): Promise<DirectoryArtist[]> {
     const result = await this.pool.query<DirectoryArtist>(
-      `SELECT slug, name, bio FROM artists
+      `SELECT slug, name, bio, CASE WHEN photo_public THEN photo_url ELSE NULL END AS "photoUrl" FROM artists
        WHERE directory_listed = TRUE AND deleted_at IS NULL
        ORDER BY name ASC LIMIT 200`,
     );

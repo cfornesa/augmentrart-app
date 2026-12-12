@@ -26,6 +26,7 @@ test('Postgres setup is idempotent and all store reads keep drafts private', { s
     assert.equal(draftBySlugAfter, null);
     assert.deepEqual(artistAfter, artistBefore);
     assert.ok(artistAfter);
+    assert.equal(artistAfter.artist.photoUrl, null);
     assert.equal(artistAfter.pieces.length, 1);
     assert.ok(!after.pieces.some((piece) => piece.slug === 'paper-comet'));
     assert.deepEqual(after.pieces.map((piece) => piece.slug), [
@@ -49,6 +50,13 @@ test('Postgres setup is idempotent and all store reads keep drafts private', { s
     assert.ok(allArtists.every((item) => item?.pieces.every((entry) => entry.slug !== 'paper-comet')));
 
     const pool = (store as unknown as { pool: import('pg').Pool }).pool;
+    await pool.query("UPDATE artists SET photo_url = 'https://img.test/private.png' WHERE slug = 'jun-park'");
+    assert.equal((await store.getArtistWithPublicPieces('jun-park'))?.artist.photoUrl, null);
+    await pool.query("UPDATE artists SET photo_public = TRUE WHERE slug = 'jun-park'");
+    assert.equal((await store.getArtistWithPublicPieces('jun-park'))?.artist.photoUrl, 'https://img.test/private.png');
+    await pool.query("UPDATE artists SET photo_public = FALSE WHERE slug = 'jun-park'");
+    assert.equal((await store.getArtistWithPublicPieces('jun-park'))?.artist.photoUrl, null);
+    await pool.query("UPDATE artists SET photo_url = NULL WHERE slug = 'jun-park'");
     await pool.query("UPDATE pieces SET deleted_at = NOW() WHERE slug = 'tidal-orbit'");
     const pieceDeletedList = await store.listPublicPieces(100, 0);
     assert.equal(pieceDeletedList.total, 5);

@@ -4,11 +4,12 @@ import type { ArtistProfile } from '../../core/artistProfile.js';
 export type IdentityStore = {
   findByClerkUserId(userId: string): Promise<IdentityArtist | null>;
   createForClerkUserId(userId: string, profile: ArtistProfile): Promise<IdentityArtist | null | 'slug_taken'>;
-  updateByClerkUserId(userId: string, profile: ArtistProfile): Promise<IdentityArtist | null | 'slug_taken'>;
+  updateByClerkUserId(userId: string, profile: ArtistProfile & { photoPublic?: boolean }): Promise<IdentityArtist | null | 'slug_taken'>;
+  refreshPhoto(userId: string, photoUrl: string | null): Promise<void>;
   softDeleteByClerkUserId(userId: string): Promise<boolean>;
 };
 
-export type IdentityArtist = ArtistProfile & { directoryListed: boolean; deleted: boolean };
+export type IdentityArtist = ArtistProfile & { directoryListed: boolean; photoUrl: string | null; photoPublic: boolean; deleted: boolean };
 
 type ArtistRow = IdentityArtist;
 
@@ -17,7 +18,7 @@ export class PostgresIdentityStore implements IdentityStore {
 
   async findByClerkUserId(userId: string): Promise<IdentityArtist | null> {
     const result = await this.pool.query<ArtistRow>(
-      'SELECT slug, name, bio, directory_listed AS "directoryListed", deleted_at IS NOT NULL AS deleted FROM artists WHERE clerk_user_id = $1 LIMIT 1', [userId],
+      'SELECT slug, name, bio, directory_listed AS "directoryListed", photo_url AS "photoUrl", photo_public AS "photoPublic", deleted_at IS NOT NULL AS deleted FROM artists WHERE clerk_user_id = $1 LIMIT 1', [userId],
     );
     return result.rows[0] ?? null;
   }
@@ -36,13 +37,13 @@ export class PostgresIdentityStore implements IdentityStore {
     return this.findByClerkUserId(userId);
   }
 
-  async updateByClerkUserId(userId: string, profile: ArtistProfile): Promise<IdentityArtist | null | 'slug_taken'> {
+  async updateByClerkUserId(userId: string, profile: ArtistProfile & { photoPublic?: boolean }): Promise<IdentityArtist | null | 'slug_taken'> {
     try {
-      const result = await this.pool.query<Pick<ArtistProfile, 'slug' | 'name' | 'bio'> & { directoryListed: boolean }>(
+      const result = await this.pool.query<Pick<ArtistProfile, 'slug' | 'name' | 'bio'> & { directoryListed: boolean; photoUrl: string | null; photoPublic: boolean }>(
         `UPDATE artists SET slug = $2, name = $3, bio = $4,
-           directory_listed = COALESCE($5, directory_listed)
-         WHERE clerk_user_id = $1 RETURNING slug, name, bio, directory_listed AS "directoryListed"`,
-        [userId, profile.slug, profile.name, profile.bio, profile.directoryListed ?? null],
+           directory_listed = COALESCE($5, directory_listed), photo_public = COALESCE($6, photo_public)
+         WHERE clerk_user_id = $1 RETURNING slug, name, bio, directory_listed AS "directoryListed", photo_url AS "photoUrl", photo_public AS "photoPublic"`,
+        [userId, profile.slug, profile.name, profile.bio, profile.directoryListed ?? null, profile.photoPublic ?? null],
       );
       return result.rows[0] ? { ...result.rows[0], deleted: false } : null;
     } catch (error) {
@@ -56,6 +57,10 @@ export class PostgresIdentityStore implements IdentityStore {
       'UPDATE artists SET deleted_at = NOW() WHERE clerk_user_id = $1 AND deleted_at IS NULL', [userId],
     );
     return (result.rowCount ?? 0) > 0;
+  }
+
+  async refreshPhoto(userId: string, photoUrl: string | null): Promise<void> {
+    await this.pool.query('UPDATE artists SET photo_url = $2 WHERE clerk_user_id = $1 AND photo_url IS DISTINCT FROM $2', [userId, photoUrl]);
   }
 }
 
