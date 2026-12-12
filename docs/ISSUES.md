@@ -2989,14 +2989,20 @@ Prompts for this issue, in order: 30.1: build; 30.2: merge of `feat/publishing-w
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/publishing-web`
+- Built on branch feat/publishing-web, awaiting merge.
 
 **1. Deliverables**
-- `PublishPage.tsx`, `publishingApi.ts`, and changes to `App.tsx` and `styles.css`.
+- `src/web/features/publishing/PublishPage.tsx`
+- `src/web/features/publishing/publishingApi.ts`
+- Changes to `src/web/App.tsx` and `src/web/styles.css`
+- This prompt's result in `docs/ISSUES.md`
 
 *Steps as planned*
 1. Add the route `/workspace/piece/:slug/publish` inside the keyed block.
 2. `PublishPage` as in `docs/DESIGN.md`: the state word, the description box prefilled with the current description, **Publish with this description** and **Publish without a description** side by side for a draft, and the moves for the other states in plain words. The skip choice is always visible; the description is never required.
 3. After a move, the plain confirmation line and a link to the public address or the universe.
+
+Built result differs from the design: archive and restore also show plain confirmation lines with a link back to the workspace, fulfilling prompt 30.1's after-each-move requirement.
 
 **Stop line:** stop once the pass test passes. No scheduling, no sharing buttons, no editing of code on this page.
 
@@ -3009,9 +3015,12 @@ Prompts for this issue, in order: 30.1: build; 30.2: merge of `feat/publishing-w
 - After each move: the plain confirmation line and a link to the public address or the universe.
 
 **4. Testing**
-Test files this prompt owned or changed: none (no new or changed test file is named).
-Proof: the pass test in part 5.
-Result: Planned form; not yet run.
+Test files this prompt owned or changed: none (the issue names no test file).
+- `npm run check`: pass.
+- `npm test` with `DATABASE_URL` set to the disposable `augmentrart_scratch`: pass, 43 passed, 0 failed, 0 skipped.
+- `npm run build`: pass.
+- `npm run test:e2e` with the configured Clerk keys and scratch database: pass, 14 passed on phone and desktop. The first browser launch stopped before tests with the known MachPortRendezvousServer 1100 error; after the prescribed elevated retry, the suite passed.
+- Browser publishing walk at 375 and 1280 pixels: pass at both widths. Published with a description and found the piece in the universe; unpublishing preserved it and hid it publicly; published without a description; archived and restored it to drafts; confirmed the public page showed the published description and no draft data; confirmed keyboard focus, 44-pixel targets, layout and no sideways scroll.
 
 **5. Criteria and pass test**
 *Acceptance criteria (Aspiring Creator, Independent Interactive Artist, Curious Visitor)*
@@ -3022,7 +3031,7 @@ Result: Planned form; not yet run.
 
 **Pass test:** `npm run check && npm test && npm run build && npm run test:e2e`, then confirm each criterion in a browser at 375 and 1280 pixels with the keys, against a disposable database: publish with a description, unpublish, publish without one, put away, move to drafts.
 
-**Result:** planned form; not yet run.
+**Result:** pass. Aspiring Creator publishes a first piece and finds it in the universe under their name: pass at 375 and 1280 pixels. Independent Interactive Artist can publish with a description or skip it, then unpublish with the description intact: pass at both widths. Curious Visitor sees the published title and description, while drafts and archived pieces are hidden: pass at both widths. Layout, 44-pixel targets, keyboard access and no sideways scrolling: pass at both widths. No scheduling, sharing controls or code editing were added.
 
 ### Prompt 30.2: merge of `feat/publishing-web`
 

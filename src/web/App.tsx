@@ -14,6 +14,8 @@ import EditorPage from './features/editor/EditorPage';
 import { editorApi } from './features/editor/editorApi';
 import EditorPreview from './features/editor/EditorPreview';
 import { previewDocument } from './features/editor/previewDocument';
+import PublishPage from './features/publishing/PublishPage';
+import { publishingApi } from './features/publishing/publishingApi';
 
 function NotFound() {
   return (
@@ -37,6 +39,7 @@ export default function App() {
           <Route path="/account/security/*" element={<SecurityPage />} />
           <Route path="/workspace" element={<WorkspacePage api={{ createWorkspacePiece, deleteWorkspacePiece, fetchWorkspacePieces }} />} />
           <Route path="/workspace/piece/:slug" element={<EditorPage api={editorApi} Preview={EditorPreview} makePreviewDocument={previewDocument} />} />
+          <Route path="/workspace/piece/:slug/publish" element={<PublishPage api={publishingApi} />} />
         </>}
         <Route path="/" element={<GalleryHome />} />
         <Route path="/piece/:slug" element={<PiecePage />} />
