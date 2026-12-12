@@ -3175,7 +3175,9 @@ Prompts for this issue, in order: 32.1: build; 32.2: merge of `feat/admin-web`.
 - **Branch:** `feat/admin-web`
 
 **1. Deliverables**
-- `AdminPage.tsx`, `adminApi.ts`, and changes to `App.tsx` and `styles.css`.
+- Exact changed files: `src/web/features/admin/AdminPage.tsx`, `src/web/features/admin/adminApi.ts`, `src/web/App.tsx`, `src/web/styles.css`, `docs/ISSUES.md`.
+- Built on branch feat/admin-web, awaiting merge.
+- Differences from the plan text: none.
 
 *Steps as planned*
 1. Add the route `/admin` inside the keyed block, with no link anywhere.
@@ -3193,8 +3195,14 @@ Prompts for this issue, in order: 32.1: build; 32.2: merge of `feat/admin-web`.
 
 **4. Testing**
 Test files this prompt owned or changed: none (no new or changed test file is named).
-Proof: the pass test in part 5.
-Result: Planned form; not yet run.
+Proof and results:
+- `npm run check`: PASS.
+- `npm test` with `DATABASE_URL=postgresql:///augmentrart_scratch`: PASS, 46/46.
+- `npm run build`: PASS.
+- `npm run test:e2e`: PASS, 14/14 at 375 and 1280 pixels. Chromium first hit the documented MachPortRendezvous error 1100; after checking that quarantine was absent and retrying with elevated access and fresh clone-local `TMPDIR`, the suite passed.
+- Admin browser walk at 375 and 1280 pixels: PASS for signed-out denial, simulated non-admin 403 denial, filters, delete and restore for a piece and artist, public visibility changing and returning, no `/admin` link, no sideways scrolling, keyboard tab access and 44-pixel targets.
+- Live non-admin Clerk browser session: BLOCKED; only the configured admin test user was available. The server's non-admin 403 behavior passes `tests/adminRoutes.test.ts`, and the browser's 403 response path was exercised with a mocked response.
+Result: checks passed; live non-admin session check blocked as recorded above.
 
 **5. Criteria and pass test**
 *Acceptance criteria (Curious Visitor, Independent Interactive Artist, the owner as sole admin)*
@@ -3202,9 +3210,9 @@ Result: Planned form; not yet run.
 - The owner deletes and restores a piece and an artist from the panel and sees the change on the public site.
 - At 375 and 1280 pixels the layout matches `docs/DESIGN.md`, with no sideways scrolling, 44-pixel targets and keyboard access.
 
-**Pass test:** `npm run check && npm test && npm run build && npm run test:e2e`, then confirm each criterion in a browser at 375 and 1280 pixels, once as the admin and once as the e2e test user.
+**Pass test:** `npm run check && npm test && npm run build && npm run test:e2e`, then confirm each criterion in a browser at 375 and 1280 pixels, once as the admin and once as the e2e test user. Results: check PASS; unit tests PASS (46/46); build PASS; e2e PASS (14/14); admin and signed-out browser walk PASS at both widths; live non-admin browser walk BLOCKED because no non-admin session was available. Admin delete and restore updated public visibility as expected; layout, 44-pixel targets, and keyboard access passed; no `/admin` link was found.
 
-**Result:** planned form; not yet run.
+**Result:** built; pass checks recorded above. The live non-admin session criterion is blocked for lack of a session.
 
 ### Prompt 32.2: merge of `feat/admin-web`
 
