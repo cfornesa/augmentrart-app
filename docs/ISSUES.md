@@ -2797,7 +2797,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - **Depends on:** 27, 25
 - **Creates:** `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/EditorPreview.tsx`, `src/web/features/editor/previewDocument.ts`, `src/web/features/editor/editorApi.ts`, `tests/editorParity.test.ts`
 - **Changes:** `src/web/App.tsx`, `src/web/styles.css`
-- **Status:** Open.
+- **Status:** Closed — merged to `main` in merge commit `e6c8ae0edce68dfe0bde09f3ec71441e263790b6` on Dec 11, 2026; check, 39 unit tests, build, and 14 e2e tests passed; the editor walk passed at 375px and 1280px.
 
 Prompts for this issue, in order: 28.1: build; 28.2: merge of `feat/editor-web`.
 
@@ -2856,8 +2856,6 @@ Result: passed for the checks and browser cases above.
 
 **Result:** built on `feat/editor-web`; the pass test passed. Issue remains Open pending merge.
 
-Built on branch feat/editor-web, awaiting merge.
-
 ### Prompt 28.2: merge of `feat/editor-web`
 
 - **Kind:** merge
@@ -2884,7 +2882,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - The checks pass on the merged `main`.
 - The remote tip matches the local tip.
 
-**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged to `main` with merge commit `e6c8ae0edce68dfe0bde09f3ec71441e263790b6`; new remote `main` tip `e6c8ae0edce68dfe0bde09f3ec71441e263790b6`.
 
 ---
 
