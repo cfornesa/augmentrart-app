@@ -3350,7 +3350,9 @@ Prompts for this issue, in order: 34.1: build; 34.2: merge of `feat/directory`.
 - **Branch:** `feat/directory`
 
 **1. Deliverables**
-- `src/server/db/directoryStore.ts`, the directory routes file, `DirectoryPage.tsx`, `directoryApi.ts`, two tests, and changes to `app.ts`, `index.ts`, `App.tsx`, `styles.css`, `public.spec.ts` and the corner assertions in `auth.spec.ts`.
+- Exact files changed: `src/server/db/directoryStore.ts`, `src/server/features/directory/routes.ts`, `src/web/features/directory/DirectoryPage.tsx`, `src/web/features/directory/directoryApi.ts`, `tests/directoryRoutes.test.ts`, `tests/directoryStore.test.ts`, `src/server/app.ts`, `src/server/index.ts`, `src/web/App.tsx`, `src/web/styles.css`, `tests/e2e/public.spec.ts`, `tests/e2e/auth.spec.ts`, and `docs/ISSUES.md`.
+- Plan differences: none. The **Artists** corner link is an always-visible Directory navigation in `App.tsx`, separate from the Clerk account controls.
+- Built on branch `feat/directory`, awaiting merge.
 
 *Steps as planned*
 1. `directoryStore.ts`: list artists with `directory_listed` true and `deleted_at` null, by name, up to 200: slug, name, bio only.
@@ -3361,19 +3363,20 @@ Prompts for this issue, in order: 34.1: build; 34.2: merge of `feat/directory`.
 **Stop line:** stop once the pass test passes. No photo, no search, no paging, no sorting choices.
 
 **2. Functionalities**
-- A Curious Visitor opens **Artists**, sees only artists who chose to be listed, and opens an artist page from a card. An artist who turns the toggle off leaves the page at once.
-- The page and the **Artists** corner link work with no Clerk key.
+- A Curious Visitor opens **Artists**, sees only listed artists, and opens an artist page from a card. The page shows the planned empty line when no artists are listed.
+- The **Artists** link is visible with or without Clerk keys. The directory route is public and returns no Clerk id or email.
 
 **3. Data structures and algorithms**
-- Query: artists with `directory_listed` true and `deleted_at` null, by name, up to 200, returning slug, name and bio only.
-- Route: `GET /api/directory`, public, no Clerk middleware, `Cache-Control: no-store`, answering `{ artists: [...] }` and never a Clerk id or email. Read live on every request, so withdrawn consent is gone on the next load.
+- Query: artists with `directory_listed` true and `deleted_at` null, ordered by name, limited to 200, selecting slug, name and bio only.
+- Route: `GET /api/directory` is mounted before Clerk middleware, sets `Cache-Control: no-store`, answers `{ artists: [...] }`, and reads the store on every request. The response contains no Clerk id or email.
 
 **4. Testing**
-Test files this prompt owned or changed: `tests/directoryRoutes.test.ts`, `tests/directoryStore.test.ts`, `tests/e2e/public.spec.ts`, `tests/e2e/auth.spec.ts`
-Cases that matter (as planned):
-- Tests: default list is empty with the seeds; a listed artist appears; withdrawing consent removes them on the next call; a deleted artist is never listed whatever the toggle; the answer holds no Clerk id; the public pieces routes are unchanged.
-Proof: the pass test in part 5.
-Result: Planned form; not yet run.
+Test files this prompt owned or changed: `tests/directoryRoutes.test.ts`, `tests/directoryStore.test.ts`, `tests/e2e/public.spec.ts`, `tests/e2e/auth.spec.ts`.
+- Directory store: default-off seed artists are absent; listed live artists appear; turning listing off removes an artist on the next call; deleted artists stay hidden even when listed; results are name ordered, capped at 200, and have only the three public fields.
+- Directory route: public response, `no-store`, no key requirement, no Clerk id/email, immediate reflection of the store change; public pieces list response remains unchanged.
+- Browser: public visitor walk and directory at 375 and 1280 pixels, empty seeded state, a listed artist card and artist page, then empty after withdrawal; corner link assertions with and without keys.
+- Scratch database: `augmentrart_scratch` was freshly dropped and recreated before database setup and the DB-backed run.
+- Results: `npm run check` PASS; `npm test` PASS (49/49, DB-backed); `npm run build` PASS with Clerk variables unset; no-key `npm run test:e2e` PASS (4 passed, 10 auth checks skipped for missing Clerk variables); keyed `npm run test:e2e` PASS (16/16). The initial Chromium MachPort 1100 launch was indeterminate; after the documented elevated rerun with a fresh `TMPDIR`, browser checks passed.
 
 **5. Criteria and pass test**
 *Acceptance criteria (Curious Visitor, Independent Interactive Artist)*
@@ -3382,9 +3385,9 @@ Result: Planned form; not yet run.
 - With no Clerk key set the page and link still work.
 - Both widths: no sideways scrolling, 44-pixel targets, keyboard access.
 
-**Pass test:** `npm run check && npm test && npm run build && npm run test:e2e` pass; confirm in a browser at 375 and 1280 pixels the empty state with the seeds, then a listed artist, then the artist withdrawn.
+**Pass test:** PASS. `npm run check`, `npm test`, and `npm run build` passed. The no-key and keyed e2e runs passed as recorded in part 4. Browser checks at 375 and 1280 pixels confirmed the seeded empty state, a listed artist card linking to its artist page, and the empty state after withdrawal. Public pieces routes remain unchanged.
 
-**Result:** planned form; not yet run.
+**Result:** Built on branch `feat/directory`, awaiting merge.
 
 ### Prompt 34.2: merge of `feat/directory`
 

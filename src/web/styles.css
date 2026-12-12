@@ -176,6 +176,20 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .auth-controls { position: fixed; z-index: 20; top: 8px; right: max(16px, calc((100vw - 1200px) / 2)); min-height: 44px; display: flex; align-items: center; gap: 14px; }
 .auth-controls > a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; font-size: .88rem; text-decoration-color: transparent; text-underline-offset: 4px; }
 .auth-controls > a:hover { text-decoration-color: currentColor; }
+.directory-corner { position: fixed; z-index: 20; top: 8px; left: max(16px, calc((100vw - 1200px) / 2)); min-height: 44px; display: flex; align-items: center; }
+.directory-corner a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; font-size: .88rem; text-underline-offset: 4px; }
+.directory-corner a:focus-visible { outline: 2px solid #cdbfff; outline-offset: 3px; }
+.directory-page { padding-top: 24px; padding-bottom: 48px; }
+.directory-page__topline { min-height: 44px; display: flex; align-items: center; }
+.directory-page__topline a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; text-underline-offset: 4px; }
+.directory-page__header { padding: 26px 0 18px; border-bottom: 1px solid var(--line); }
+.directory-page__header h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.directory-page__header p { margin: 12px 0 0; color: var(--muted); }
+.directory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 24px 0; }
+.directory-card { min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(145deg, #1a1723, #13111a 70%); }
+.directory-card h2 { margin: 0; font: 600 1.2rem/1.3 'Space Grotesk', sans-serif; overflow-wrap: anywhere; }
+.directory-card p { min-height: 3.1em; margin: 14px 0 12px; color: var(--muted); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.directory-card a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; text-underline-offset: 4px; }
 .workspace { max-width: 840px; padding-top: 80px; padding-bottom: 56px; }
 .workspace__header { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .workspace__header h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
@@ -346,12 +360,16 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 }
 
 @media (min-width: 1201px) { .piece-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1201px) { .directory-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
   .page-shell { width: min(100% - 32px, 560px); }
   .site-header { min-height: 0; padding: 64px 0 24px; align-items: stretch; flex-direction: column; gap: 22px; }
   .view-switch { width: 100%; }
   .view-switch > a { flex: 1; }
   .piece-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 22px; }
+  .directory-page { width: min(100% - 32px, 560px); padding-top: 18px; }
+  .directory-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 18px; }
   .piece-card { min-height: 220px; padding: 21px; }
   .piece-page { width: 100%; padding: 20px 0 36px; }
   .artist-page { width: min(100% - 32px, 560px); padding: 20px 0 36px; }

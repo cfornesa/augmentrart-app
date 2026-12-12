@@ -7,6 +7,7 @@ import { createPostgresStore } from './db/store.js';
 import { createPostgresEditorStore } from './db/editorStore.js';
 import { createPostgresPublishingStore } from './db/publishingStore.js';
 import { createPostgresAdminStore } from './db/adminStore.js';
+import { createPostgresDirectoryStore } from './db/directoryStore.js';
 
 const port = Number(process.env.PORT) || 3000;
 
@@ -39,6 +40,6 @@ createApp(createPostgresStore(), {
 }, {
   store: createPostgresAdminStore(),
   adminUserId: process.env.ADMIN_CLERK_USER_ID,
-}).listen(port, () => {
+}, createPostgresDirectoryStore()).listen(port, () => {
   console.log(`AugmentrART listening on port ${port}`);
 });

@@ -15,6 +15,7 @@ async function expectNoSidewaysScroll(page: import('@playwright/test').Page) {
 
 test('a signed-out visitor can explore the universe, piece, and artist', async ({ page }) => {
   await page.goto('/');
+  await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists']);
   await expect(page.getByRole('heading', { name: 'AugmentrART' })).toBeVisible();
   for (const title of publicPlanets) await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Gallery view' }).getByRole('link', { name: 'Universe' })).toBeVisible();
@@ -41,4 +42,33 @@ test('a signed-out visitor can explore the universe, piece, and artist', async (
   await page.goto('/piece/not-a-real-piece');
   await expect(page.getByText('We could not find that.')).toBeVisible();
   await expectNoSidewaysScroll(page);
+});
+
+test('the Artists directory is public, empty by default, and fits phone and desktop widths', async ({ page }) => {
+  await page.goto('/artists');
+  await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists']);
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/artists');
+    await expect(page.getByRole('heading', { name: 'Artists' })).toBeVisible();
+    await expect(page.getByText('Artists who chose to be listed.')).toBeVisible();
+    await expect(page.getByText('No artists have chosen to be listed yet.')).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    const linkHeight = await page.getByRole('navigation', { name: 'Directory' }).getByRole('link').evaluate((element) => element.getBoundingClientRect().height);
+    expect(linkHeight).toBeGreaterThanOrEqual(44);
+  }
+
+  let listed = true;
+  await page.route('**/api/directory', (route) => route.fulfill({
+    contentType: 'application/json',
+    body: JSON.stringify({ artists: listed ? [{ slug: 'mira-sol', name: 'Mira Sol', bio: 'Small worlds shaped by light and quiet motion.' }] : [] }),
+  }));
+  await page.goto('/artists');
+  await expect(page.getByRole('heading', { name: 'Mira Sol' })).toBeVisible();
+  await page.getByRole('link', { name: 'Visit Mira Sol' }).click();
+  await expect(page).toHaveURL(/\/artist\/mira-sol$/);
+  await expect(page.getByRole('heading', { name: 'Mira Sol' })).toBeVisible();
+  listed = false;
+  await page.goto('/artists');
+  await expect(page.getByText('No artists have chosen to be listed yet.')).toBeVisible();
 });

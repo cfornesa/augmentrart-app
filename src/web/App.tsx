@@ -18,6 +18,8 @@ import PublishPage from './features/publishing/PublishPage';
 import { publishingApi } from './features/publishing/publishingApi';
 import AdminPage from './features/admin/AdminPage';
 import { adminApi } from './features/admin/adminApi';
+import DirectoryPage from './features/directory/DirectoryPage';
+import { fetchDirectory } from './features/directory/directoryApi.js';
 
 function NotFound() {
   return (
@@ -32,6 +34,7 @@ export default function App() {
   const clerkConfigured = Boolean((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_CLERK_PUBLISHABLE_KEY);
   return (
     <BrowserRouter>
+      <nav className="directory-corner" aria-label="Directory"><Link to="/artists">Artists</Link></nav>
       {clerkConfigured && <AuthControls />}
       <Routes>
         {clerkConfigured && <>
@@ -47,6 +50,7 @@ export default function App() {
         <Route path="/" element={<GalleryHome />} />
         <Route path="/piece/:slug" element={<PiecePage />} />
         <Route path="/artist/:slug" element={<ArtistPage />} />
+        <Route path="/artists" element={<DirectoryPage fetchArtists={fetchDirectory} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
