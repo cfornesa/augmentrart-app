@@ -83,7 +83,7 @@ Sizes are ASSUMPTION.
 
 If the piece's script breaks, the frame is covered by a plain message: **"This piece could not run."** with two choices: **Try again** and **Back to the universe**. The title, artist and description stay visible, and the rest of the app keeps working. LIKELY that script errors can be detected this way. A piece whose layout is merely wrong, without a script error, is not detected.
 
-**Owner ruling:** slice 1 shows this plain error only. The way back to the last good version arrives with the editor slice. Visitors cannot choose versions in slice 1.
+**Owner ruling:** slice 1 shows this plain error only. The way back to the last good version came with the editor (slice 3). Visitors cannot choose versions in slice 1.
 
 A piece that loops forever may freeze the page in some browsers or web views. This is a known risk, recorded in `docs/ARCHITECTURE.md`.
 
@@ -102,7 +102,7 @@ A piece that loops forever may freeze the page in some browsers or web views. Th
 
 Sign-in, publishing your own art, AI creation, editing, likes, comments and search. CONFIRMED for sign-in, AI and upload; the others are simply not planned here.
 
-When editing arrives later it will be the piece large in the centre, one plain prompt box and one plain target picker. CONFIRMED. It is not designed here.
+Editing arrived in slice 3 (see "Editor" below): the piece large in the centre, one plain prompt box and one plain target picker, with AI editing still to come. CONFIRMED. It is not designed in this section.
 
 ---
 
@@ -115,7 +115,7 @@ Slice 2 serves four people. It is built for the last three to get a name, and fo
 | Profile | What slice 2 gives them |
 |---|---|
 | **Curious Visitor** | Nothing changes. The universe, grid, piece page and artist page work with no account. The only addition is one small "Sign in" link. |
-| **Tinkerer** | Can sign up in a minute, return, and see that the app knows them. There is nothing to build yet; the account is the first step toward trying things in slice 3. |
+| **Tinkerer** | Can sign up in a minute, return, and see that the app knows them. Slice 2 itself has nothing to build with; the account was the first step toward trying things in slice 3. |
 | **Aspiring Creator** | Signs up and gets an artist page of their own, with their name and a short bio, at an address they can share. |
 | **Independent Interactive Artist** | Owns a stable address (`/artist/<slug>`), chooses its slug, name and bio, and manages sign-in details in one familiar place. |
 
@@ -161,7 +161,7 @@ Rules that apply as everywhere: 44-pixel touch targets, keyboard reachable, no h
 
 ## What the account panel does not do in slice 2
 
-No publishing, no workspace, no pieces list, no editing or creating pieces, no uploads, no AI, no avatar upload, no followers, notifications, comments or reactions. Those arrive in slices 3 to 6. CONFIRMED [rulings]. The account panel shows the artist's name, address and bio only. Whether Clerk's profile component lets a person delete their account is a Clerk dashboard setting; slice 2 builds nothing for it. ASSUMPTION.
+No publishing, no workspace, no pieces list, no editing or creating pieces, no uploads, no AI, no avatar upload, no followers, notifications, comments or reactions. Slice 3 has since added the workspace, publishing, the pieces list and editing; the rest belong to slices 4 to 6. CONFIRMED [rulings]. The account panel shows the artist's name, address and bio only. Whether Clerk's profile component lets a person delete their account is a Clerk dashboard setting; slice 2 builds nothing for it. ASSUMPTION.
 
 ---
 
@@ -180,7 +180,7 @@ Slice 3 gives the three signed-in people a place to make and publish, and gives 
 
 ## Built state at the pinned main
 
-At `main` `0a23650` only Issue 23 of slice 3 is built, and it has no screen of its own. Its one visible effect is on the screens above: a piece that is deleted, or whose artist is deleted, is absent from the universe, grid, piece page and render address, and a deleted artist's page shows "We could not find that." CONFIRMED [`src/server/db/store.ts`, `src/web/screens/ArtistPage.tsx`]. Everything below this section (the extended corner, the workspace, editor, publishing page, admin panel, directory, the **Your page** group and **Delete my account**) is planned and not built. The corner as built is the slice 2 corner: **Sign in**, or **Account** and the user menu. CONFIRMED [`src/web/features/identity/AuthControls.tsx`].
+At `main` `9437f5d` slice 3 is built and deployed: the extended corner, the workspace, editor, publishing page, admin panel, directory, the **Your page** group and **Delete my account**. A piece that is deleted, or whose artist is deleted, is absent from the universe, grid, piece page and render address, and a deleted artist's page shows "We could not find that." AI editing is not built (slice 5). CONFIRMED [`src/web/App.tsx`, `src/web/features/`, `src/server/db/store.ts`].
 
 ## The corner
 
@@ -270,4 +270,4 @@ Reached by address only, by the owner. To anyone else the page shows "We could n
 
 ## What slice 3 does not do
 
-No AI creation or AI prompt that works (slice 5), no uploads, no file-serving route (slice 4), no fork or duplicate, no sharing controls, no comments, reactions, feed or blog (slice 6), no search, no free-form profile styling, no event log, no moving to augmentrart.com. CONFIRMED [rulings3].
+No AI creation or AI prompt that works (slice 5), no uploads, no file-serving route (slice 4), no fork or duplicate, no sharing controls, no comments, reactions, feed or blog (slice 6), no search, no free-form profile styling, no event log. CONFIRMED [rulings3]. augmentrart.com has since been connected (Dec 12, 2026).

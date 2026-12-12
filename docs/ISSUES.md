@@ -2556,9 +2556,9 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - **Depends on:** 24
 - **Creates:** `src/web/features/workspace/WorkspacePage.tsx`, `src/web/features/workspace/workspaceApi.ts`
 - **Changes:** `src/web/App.tsx`, `src/web/features/identity/AuthControls.tsx`, `src/web/styles.css`, `tests/e2e/auth.spec.ts` (only the assertions on the corner's exact link set)
-- **Status:** Open.
+- **Status:** Closed (GitHub, Dec 11, 2026). Merged in `99a03756b89a8b6fdf34726aafe17d8e1e0acccb`, Dec 11, 2026; check, 30 unit tests, build, and 14 e2e tests passed; the workspace walk passed at 375 and 1280 pixels.
 
-Prompts for this issue, in order: 25.1: build.
+Prompts for this issue, in order: 25.1: build; 25.2: merge of `feat/workspace-web`.
 
 ### Prompt 25.1: build
 
@@ -2590,7 +2590,7 @@ Prompts for this issue, in order: 25.1: build.
 **4. Testing**
 Test files this prompt owned or changed: `tests/e2e/auth.spec.ts`
 Proof: the pass test in part 5.
-Result: open: the prompt is delivered and the work is in flight on `feat/workspace-web`; it is not in the pinned main and no pass is recorded yet.
+Result: passed; merged in `99a03756b89a8b6fdf34726aafe17d8e1e0acccb`, Dec 11, 2026; check, 30 unit tests, build, and 14 e2e tests passed; the workspace walk passed at 375 and 1280 pixels; the no-key build was clean.
 
 **5. Criteria and pass test**
 *Acceptance criteria (Tinkerer, Aspiring Creator, Independent Interactive Artist, Curious Visitor)*
@@ -2603,7 +2603,37 @@ Result: open: the prompt is delivered and the work is in flight on `feat/workspa
 
 **Pass test:** after `npm run check && npm test && npm run build && npm run test:e2e`, confirm each criterion in a browser at 375 and 1280 pixels against a disposable database, once with the keys and once with none. Deployed-walk proof: none for this issue beyond the Workspace link, which Issue 40 includes in its sign-in walk.
 
-**Result:** open: the prompt is delivered and the work is in flight on `feat/workspace-web`; it is not in the pinned main and no pass is recorded yet.
+**Result:** passed; merged in `99a03756b89a8b6fdf34726aafe17d8e1e0acccb`, Dec 11, 2026; check, 30 unit tests, build, and 14 e2e tests passed; the workspace walk passed at 375 and 1280 pixels; the no-key build was clean.
+
+---
+
+### Prompt 25.2: merge of `feat/workspace-web`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** not recorded in the repo
+- **Mode:** merge after owner sign-off
+- **Branch:** `feat/workspace-web`
+- **Grade:** CONFIRMED (merge commit and parents from git history; the rejected first push and the remade merge from the closing comment on GitHub issue 25). The repo does not record this prompt's own text.
+
+**1. Deliverables**
+The verified merge of `feat/workspace-web` (tip `66a530a`) into `main`, after owner sign-off, and the issue's close-out record. The first merge push was rejected because `main` had advanced; the merge was remade on the re-pinned `main`. The merge commit is `99a03756b89a8b6fdf34726aafe17d8e1e0acccb`.
+
+**2. Functionalities**
+Later issues start from a `main` that holds this issue's result. Nothing new for a user: a merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own. A merge changes no table, field or rule beyond what the build prompt delivered.
+
+**4. Testing**
+Step 0 checks before any write: `git remote -v` shows the named origin; the branch tip and the `main` tip are the ones the owner named. Then the diff file list is compared with the issue's Creates and Changes lines, the project checks run on the merged result (`npm test`, `npm run check`), and after the push `git ls-remote` shows the remote tip. Proof: the merge report with the three values.
+
+**5. Criteria and pass test**
+- The diff holds only files the issue names.
+- The checks pass on the merged `main`.
+- The remote tip matches the local tip.
+
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged; the issue is recorded Closed.
 
 ---
 
@@ -3788,7 +3818,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 
 - **Depends on:** 38
 - **Creates or changes:** no files
-- **Status:** Open.
+- **Status:** Closed (GitHub, Dec 11, 2026). Review run, no branch and no merge, by design; one blocking finding (B1) and eleven non-blocking findings, with B1 and N2 fixed in Issue 41 before deploy.
 
 Prompts for this issue, in order: 39.1: review run.
 
@@ -3819,7 +3849,7 @@ Prompts for this issue, in order: 39.1: review run.
 **4. Testing**
 No tests are written or run: a review run is read and report, with no edits.
 Checks it ran are the named checks in the planned steps (part 1). Proof: the written report, and `git status` showing no changes.
-Result: Planned form; not yet run.
+Result: run on Dec 11, 2026, against `main` at `1899fd88e085f6e07cec8e459525d42d74388052`; one blocking finding (B1) and eleven non-blocking findings.
 
 **5. Criteria and pass test**
 *Acceptance criteria (all four profiles)*
@@ -3828,7 +3858,7 @@ Result: Planned form; not yet run.
 
 **Pass test:** a written report, returned to the owner, that answers every check in steps 1 to 3, and `git status` shows no changes.
 
-**Result:** planned form; not yet run.
+**Result:** report returned to the owner; B1 and N2 were fixed in Issue 41 before deploy.
 
 ---
 
