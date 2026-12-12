@@ -21,6 +21,9 @@ test('artist profile name, slug and bio rules', () => {
   assert.equal(invalidArtistProfileField({ name: 'Ada', slug: 'bad slug', bio: '' }), 'slug');
   assert.equal(invalidArtistProfileField({ name: 'Ada', slug: 'ada', bio: 'x'.repeat(501) }), 'bio');
   assert.equal(invalidArtistProfileField({ name: ' Ada ', slug: 'ada', bio: '' }), null);
+  assert.equal(invalidArtistProfileField({ name: 'Ada', slug: 'ada', bio: '', directoryListed: true }), null);
+  assert.equal(invalidArtistProfileField({ name: 'Ada', slug: 'ada', bio: '', directoryListed: false }), null);
+  assert.equal(invalidArtistProfileField({ name: 'Ada', slug: 'ada', bio: '', directoryListed: 'yes' }), 'directoryListed');
 });
 
 test('artist slug is made from a name', () => {

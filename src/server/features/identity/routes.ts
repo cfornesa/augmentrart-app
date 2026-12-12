@@ -10,7 +10,9 @@ export type IdentityReaders = {
   readClerkProfile(userId: string): Promise<{ fullName?: string | null; username?: string | null }>;
 };
 
-const responseProfile = (profile: ArtistProfile) => ({ slug: profile.slug, name: profile.name, bio: profile.bio });
+const responseProfile = (profile: ArtistProfile) => ({
+  slug: profile.slug, name: profile.name, bio: profile.bio, directoryListed: profile.directoryListed ?? false,
+});
 
 export function createIdentityRoutes(store: IdentityStore, readers: IdentityReaders, configured: boolean): Router {
   const router = Router();
@@ -72,6 +74,7 @@ export function createIdentityRoutes(store: IdentityStore, readers: IdentityRead
       const profile = request.body as ArtistProfile;
       const updated = await store.updateByClerkUserId(userId, {
         ...profile, name: normalizeArtistName(profile.name),
+        directoryListed: profile.directoryListed ?? current.directoryListed,
       });
       if (updated === 'slug_taken') return response.status(409).json({ error: 'slug_taken' });
       if (!updated) return response.status(404).json({ error: 'not_found' });

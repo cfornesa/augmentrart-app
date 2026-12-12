@@ -1,8 +1,8 @@
 import { useAuth, useUser } from '@clerk/react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-type ArtistProfile = { slug: string; name: string; bio: string };
-type ProfileField = 'name' | 'slug' | 'bio';
+type ArtistProfile = { slug: string; name: string; bio: string; directoryListed: boolean };
+type ProfileField = 'name' | 'slug' | 'bio' | 'directoryListed';
 type IdentityApiErrorLike = Error & { status: number; code: string; field?: ProfileField };
 type AccountPageProps = {
   fetchProfile(token: string, method?: 'GET' | 'DELETE'): Promise<ArtistProfile | void>;
@@ -17,6 +17,7 @@ const fieldMessage: Record<ProfileField, string> = {
   name: 'Name is needed.',
   slug: 'Address needs 3 to 40 letters, numbers or hyphens.',
   bio: 'Bio is too long.',
+  directoryListed: 'Choose whether to show your artist page in the directory.',
 };
 
 export default function AccountPage({ fetchProfile, saveProfile }: AccountPageProps) {
@@ -132,6 +133,14 @@ export default function AccountPage({ fetchProfile, saveProfile }: AccountPagePr
         <label htmlFor="artist-bio">Bio</label>
         <textarea id="artist-bio" rows={5} maxLength={500} value={profile.bio} onChange={(event) => { setProfile({ ...profile, bio: event.target.value }); setSaved(false); setSaveFailed(false); setErrors({ ...errors, bio: undefined }); }} aria-invalid={Boolean(errors.bio)} aria-describedby={errors.bio ? 'bio-error' : undefined} />
         {errors.bio && <p className="field-error" id="bio-error">{errors.bio}</p>}
+        <section className="account-page-group" aria-labelledby="your-page-heading">
+          <h2 id="your-page-heading">Your page</h2>
+          <label className="account-toggle" htmlFor="directory-listed">
+            <span>Show me in the artist directory</span>
+            <input id="directory-listed" type="checkbox" role="switch" checked={profile.directoryListed} onChange={(event) => { setProfile({ ...profile, directoryListed: event.target.checked }); setSaved(false); setSaveFailed(false); }} />
+          </label>
+          <p className="field-hint">Off unless you turn it on. When on, your name and bio appear on the Artists page. Your artist page and published pieces are public to anyone with the link either way. You can turn this off at any time and you leave the page at once.</p>
+        </section>
         {saveFailed && <p className="field-error" role="alert">We could not save this. Try again.</p>}
         <div className="account-actions"><button className="button" type="submit" disabled={saving}>{saving ? 'Saving' : 'Save'}</button>{saved && <p role="status">Saved</p>}</div>
         <Link className="account-security-mobile" to="/account/security">Sign-in and security</Link>

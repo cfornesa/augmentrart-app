@@ -311,6 +311,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .account-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
 .account-heading h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
 .account-form { display: grid; gap: 10px; }
+.account-page-group { display: grid; gap: 10px; margin-top: 12px; padding: 16px 0; border-top: 1px solid rgba(235,226,255,.16); }
+.account-page-group h2 { margin: 0; font-size: 1.1rem; }
+.account-toggle { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; }
+.account-toggle input { width: 24px; min-height: 24px; accent-color: #cdbfff; }
 .account-form label { margin-top: 10px; font-weight: 600; }
 .account-form input, .account-form textarea { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid rgba(235,226,255,.2); border-radius: 10px; background: #12101a; color: #f5f2ff; font: inherit; }
 .account-form textarea { min-height: 128px; resize: vertical; }
