@@ -8,7 +8,7 @@ export type IdentityStore = {
   softDeleteByClerkUserId(userId: string): Promise<boolean>;
 };
 
-export type IdentityArtist = ArtistProfile & { deleted: boolean };
+export type IdentityArtist = ArtistProfile & { directoryListed: boolean; deleted: boolean };
 
 type ArtistRow = IdentityArtist;
 
@@ -17,7 +17,7 @@ export class PostgresIdentityStore implements IdentityStore {
 
   async findByClerkUserId(userId: string): Promise<IdentityArtist | null> {
     const result = await this.pool.query<ArtistRow>(
-      'SELECT slug, name, bio, deleted_at IS NOT NULL AS deleted FROM artists WHERE clerk_user_id = $1 LIMIT 1', [userId],
+      'SELECT slug, name, bio, directory_listed AS "directoryListed", deleted_at IS NOT NULL AS deleted FROM artists WHERE clerk_user_id = $1 LIMIT 1', [userId],
     );
     return result.rows[0] ?? null;
   }
@@ -38,10 +38,11 @@ export class PostgresIdentityStore implements IdentityStore {
 
   async updateByClerkUserId(userId: string, profile: ArtistProfile): Promise<IdentityArtist | null | 'slug_taken'> {
     try {
-      const result = await this.pool.query<Pick<ArtistProfile, 'slug' | 'name' | 'bio'>>(
-        `UPDATE artists SET slug = $2, name = $3, bio = $4
-         WHERE clerk_user_id = $1 RETURNING slug, name, bio`,
-        [userId, profile.slug, profile.name, profile.bio],
+      const result = await this.pool.query<Pick<ArtistProfile, 'slug' | 'name' | 'bio'> & { directoryListed: boolean }>(
+        `UPDATE artists SET slug = $2, name = $3, bio = $4,
+           directory_listed = COALESCE($5, directory_listed)
+         WHERE clerk_user_id = $1 RETURNING slug, name, bio, directory_listed AS "directoryListed"`,
+        [userId, profile.slug, profile.name, profile.bio, profile.directoryListed ?? null],
       );
       return result.rows[0] ? { ...result.rows[0], deleted: false } : null;
     } catch (error) {

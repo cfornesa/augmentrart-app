@@ -3261,7 +3261,7 @@ Prompts for this issue, in order: 33.1: build; 33.2: merge of `feat/directory-co
 - **Branch:** `feat/directory-consent`
 
 **1. Deliverables**
-- Migration `0005_directory_consent.sql`, and changes to `artistProfile.ts`, `identityStore.ts`, the identity routes, `AccountPage.tsx`, `identityApi.ts`, `styles.css` and three tests.
+- Exact files changed: `src/server/db/migrations/0005_directory_consent.sql`, `src/core/artistProfile.ts`, `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/artistProfile.test.ts`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/migrate.test.ts`, and `docs/ISSUES.md`.
 
 *Steps as planned*
 1. Migration `0005`: `artists.directory_listed boolean not null default false`. Every existing artist, seeds included, starts as not listed.
@@ -3269,6 +3269,9 @@ Prompts for this issue, in order: 33.1: build; 33.2: merge of `feat/directory-co
 3. Identity store and routes: `GET /api/me` returns `directoryListed`; `PATCH /api/me` accepts it, and a request without it leaves it as it is.
 4. `AccountPage`: the **Your page** group with the toggle **Show me in the artist directory**, off by default, and the help line exactly as in `docs/DESIGN.md`. It saves with the existing Save button.
 5. Tests: rule cases; route cases (default false, set true, set false, absent leaves it, wrong type answers 400); store cases (seeds unlisted, update persists).
+
+*Difference from plan*
+- No product behavior differs from the planned result.
 
 **Stop line:** stop once the pass test passes. No directory page, no photo, no other consent field. The default stays no.
 
@@ -3281,11 +3284,12 @@ Prompts for this issue, in order: 33.1: build; 33.2: merge of `feat/directory-co
 - Rule: `directoryListed`, when present in a `PATCH /api/me`, must be a boolean (else 400 naming it); absent leaves it as it is. `GET /api/me` returns it.
 
 **4. Testing**
-Test files this prompt owned or changed: `tests/artistProfile.test.ts`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`
+Test files this prompt owned or changed: `tests/artistProfile.test.ts`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/migrate.test.ts`
 Cases that matter (as planned):
 - Tests: rule cases; route cases (default false, set true, set false, absent leaves it, wrong type answers 400); store cases (seeds unlisted, update persists).
+The old-schema shape expectation now includes `artists.directory_listed:boolean` and separately asserts not null with default false, because migration 0005 adds that column; the comparison excludes no columns.
 Proof: the pass test in part 5.
-Result: Planned form; not yet run.
+Result: `tests/migrate.test.ts` expects migrations 0001–0005 once each and checks the complete old-plus-new schema, including `directory_listed` as boolean, not null, default false. The earlier `tests/store.test.ts` order failure came from leftover scratch state (4 artists and 9 pieces instead of the 3 seed artists and 7 seed pieces); recreating the disposable database resolved it, and the test passed unchanged. The final DB-backed `npm test` passed 47/47 tests. `npm run check` and `npm run build` passed; `npm run test:e2e` passed all 14 tests. The direct account walk passed at 375 and 1280 pixels: toggle off on first visit, on after save and reload, then off after save and reload. Two setup runs after the unit suite left migrations 0001–0005 recorded exactly once each.
 
 **5. Criteria and pass test**
 *Acceptance criteria (Independent Interactive Artist, Aspiring Creator, Curious Visitor)*
@@ -3294,9 +3298,11 @@ Result: Planned form; not yet run.
 - A Curious Visitor sees no change anywhere yet (the page that lists artists arrives in Issue 34).
 - Both widths: no sideways scrolling, 44-pixel targets, keyboard access.
 
-**Pass test:** `npm run check && npm test && npm run build && npm run test:e2e`, then confirm each criterion in a browser at 375 and 1280 pixels with the keys. **Deployed-walk proof:** on the live site, sign in on the hosted form, turn the toggle on and off, and see it persist (Issue 40).
+**Pass test:** `npm test` PASS (47/47, DB-backed); `npm run check` PASS; `npm run build` PASS; `npm run test:e2e` PASS (14/14); migration idempotency PASS (0001–0005 recorded once, second setup added none); consent rule, route, and store cases PASS; account toggle walk PASS at 375 and 1280 pixels, including off-by-default, save, reload persistence, and restore to off. The store-order failure was resolved by recreating `augmentrart_scratch`; `tests/store.test.ts` remains unchanged. **Deployed-walk proof:** on the live site, sign in on the hosted form, turn the toggle on and off, and see it persist (Issue 40).
 
-**Result:** planned form; not yet run.
+**Result:** Built on branch `feat/directory-consent`, awaiting merge. All local pass criteria passed; deployed-walk proof remains planned for Issue 40.
+
+Built on branch feat/directory-consent, awaiting merge.
 
 ### Prompt 33.2: merge of `feat/directory-consent`
 

@@ -2,9 +2,10 @@ export interface ArtistProfile {
   slug: string;
   name: string;
   bio: string;
+  directoryListed?: boolean;
 }
 
-export type ArtistProfileField = keyof ArtistProfile;
+export type ArtistProfileField = 'name' | 'slug' | 'bio' | 'directoryListed';
 
 export function normalizeArtistName(name: string): string {
   return name.trim();
@@ -29,6 +30,7 @@ export function invalidArtistProfileField(profile: unknown): ArtistProfileField 
   if (!isValidArtistName(fields.name)) return 'name';
   if (!isValidArtistSlug(fields.slug)) return 'slug';
   if (!isValidArtistBio(fields.bio)) return 'bio';
+  if (fields.directoryListed !== undefined && typeof fields.directoryListed !== 'boolean') return 'directoryListed';
   return null;
 }
 

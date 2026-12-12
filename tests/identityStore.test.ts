@@ -23,12 +23,15 @@ test('identity store links one artist under concurrent create and preserves seed
     const results = await Promise.all([
       store.createForClerkUserId('clerk-1', profile), store.createForClerkUserId('clerk-1', profile),
     ]);
-    assert.deepEqual(results[0], { ...profile, deleted: false });
-    assert.deepEqual(results[1], { ...profile, deleted: false });
-    assert.deepEqual(await store.findByClerkUserId('clerk-1'), { ...profile, deleted: false });
+    assert.deepEqual(results[0], { ...profile, directoryListed: false, deleted: false });
+    assert.deepEqual(results[1], { ...profile, directoryListed: false, deleted: false });
+    assert.deepEqual(await store.findByClerkUserId('clerk-1'), { ...profile, directoryListed: false, deleted: false });
     assert.equal(await store.createForClerkUserId('clerk-2', { ...profile, name: 'Other' }), 'slug_taken');
     const seed = await pool.query("SELECT clerk_user_id FROM artists WHERE slug = 'seed-artist'");
     assert.deepEqual(seed.rows, [{ clerk_user_id: null }]);
+    assert.equal((await pool.query("SELECT directory_listed FROM artists WHERE slug = 'seed-artist'")).rows[0]!.directory_listed, false);
+    assert.deepEqual(await store.updateByClerkUserId('clerk-1', { ...profile, directoryListed: true }), { ...profile, directoryListed: true, deleted: false });
+    assert.deepEqual(await store.findByClerkUserId('clerk-1'), { ...profile, directoryListed: true, deleted: false });
     assert.equal((await pool.query('SELECT count(*)::int AS count FROM artists')).rows[0].count, 2);
 
     const artist = await pool.query<{ id: number }>("SELECT id FROM artists WHERE slug = 'linked-artist'");
@@ -46,7 +49,7 @@ test('identity store links one artist under concurrent create and preserves seed
     assert.ok(await publicStore.getPublicPieceBySlug('linked-piece'));
 
     assert.equal(await store.softDeleteByClerkUserId('clerk-1'), true);
-    assert.deepEqual(await store.findByClerkUserId('clerk-1'), { ...profile, deleted: true });
+    assert.deepEqual(await store.findByClerkUserId('clerk-1'), { ...profile, directoryListed: true, deleted: true });
     assert.equal((await pool.query("SELECT count(*)::int AS count FROM artists WHERE clerk_user_id = 'clerk-1'")).rows[0]!.count, 1);
     assert.equal(await store.createForClerkUserId('clerk-2', profile), 'slug_taken');
     assert.equal(await publicStore.getArtistWithPublicPieces('linked-artist'), null);
@@ -54,7 +57,7 @@ test('identity store links one artist under concurrent create and preserves seed
     assert.deepEqual(await publicStore.listPublicPieces(10, 0), { pieces: [], total: 0 });
 
     await pool.query("UPDATE artists SET deleted_at = NULL WHERE clerk_user_id = 'clerk-1'");
-    assert.deepEqual(await store.findByClerkUserId('clerk-1'), { ...profile, deleted: false });
+    assert.deepEqual(await store.findByClerkUserId('clerk-1'), { ...profile, directoryListed: true, deleted: false });
     assert.ok(await publicStore.getArtistWithPublicPieces('linked-artist'));
     assert.ok(await publicStore.getPublicPieceBySlug('linked-piece'));
     assert.deepEqual((await publicStore.listPublicPieces(10, 0)).pieces.map((item) => item.slug), ['linked-piece']);

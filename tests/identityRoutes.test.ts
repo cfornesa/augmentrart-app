@@ -8,7 +8,7 @@ import { createIdentityRoutes, type IdentityReaders } from '../src/server/featur
 import type { IdentityStore } from '../src/server/db/identityStore.js';
 
 function memoryStore(): IdentityStore & { profiles: Map<string, ArtistProfile & { deleted: boolean }>; creates: number } {
-  const profiles = new Map<string, ArtistProfile & { deleted: boolean }>();
+  const profiles = new Map<string, ArtistProfile & { directoryListed: boolean; deleted: boolean }>();
   const slugs = new Set(['reserved-world']);
   return {
     profiles, creates: 0,
@@ -16,7 +16,7 @@ function memoryStore(): IdentityStore & { profiles: Map<string, ArtistProfile & 
     async createForClerkUserId(id, profile) {
       if (slugs.has(profile.slug)) return 'slug_taken';
       slugs.add(profile.slug);
-      profiles.set(id, { ...profile, deleted: false });
+      profiles.set(id, { ...profile, directoryListed: profile.directoryListed ?? false, deleted: false });
       this.creates++;
       return profiles.get(id)!;
     },
@@ -24,7 +24,7 @@ function memoryStore(): IdentityStore & { profiles: Map<string, ArtistProfile & 
       if (!profiles.has(id)) return null;
       if ([...slugs].includes(profile.slug) && profiles.get(id)?.slug !== profile.slug) return 'slug_taken';
       slugs.add(profile.slug);
-      const updated = { ...profile, deleted: false };
+      const updated = { ...profile, directoryListed: profile.directoryListed ?? profiles.get(id)!.directoryListed, deleted: false };
       profiles.set(id, updated);
       return updated;
     },
@@ -73,7 +73,7 @@ test('first signed in call creates once and later call returns the saved artist'
       const response = await fetch(`${url}/api/me`, { headers: { authorization: 'Bearer test-session' } });
       assert.equal(response.status, 200);
       const body = await response.json() as { artist: ArtistProfile };
-      assert.deepEqual(body.artist, { slug: 'ada-lovelace', name: 'Ada Lovelace', bio: '' });
+      assert.deepEqual(body.artist, { slug: 'ada-lovelace', name: 'Ada Lovelace', bio: '', directoryListed: false });
       assert.equal(JSON.stringify(body).includes('clerk-user-1'), false);
     }
   });
@@ -124,12 +124,30 @@ test('profile can be edited and invalid fields or taken slugs return specific er
     await fetch(`${url}/api/me`, { headers: { authorization: headers.authorization } });
     const edit = await fetch(`${url}/api/me`, { method: 'PATCH', headers, body: JSON.stringify({ name: 'Grace Hopper', slug: 'grace-hopper', bio: 'Compiler pioneer' }) });
     assert.equal(edit.status, 200);
-    assert.deepEqual(await edit.json(), { artist: { name: 'Grace Hopper', slug: 'grace-hopper', bio: 'Compiler pioneer' } });
+    assert.deepEqual(await edit.json(), { artist: { name: 'Grace Hopper', slug: 'grace-hopper', bio: 'Compiler pioneer', directoryListed: false } });
     const invalid = await fetch(`${url}/api/me`, { method: 'PATCH', headers, body: JSON.stringify({ name: '', slug: 'grace-hopper', bio: '' }) });
     assert.equal(invalid.status, 400);
     assert.deepEqual(await invalid.json(), { error: 'invalid', field: 'name' });
     const taken = await fetch(`${url}/api/me`, { method: 'PATCH', headers, body: JSON.stringify({ name: 'Taken', slug: 'reserved-world', bio: '' }) });
     assert.equal(taken.status, 409);
     assert.deepEqual(await taken.json(), { error: 'slug_taken' });
+  });
+});
+
+test('directory consent defaults off, can be toggled both ways, and is retained when absent', async () => {
+  await withServer(async (url) => {
+    const headers = { authorization: 'Bearer test-session', 'content-type': 'application/json' };
+    const get = async () => (await fetch(`${url}/api/me`, { headers })).json() as Promise<{ artist: ArtistProfile & { directoryListed: boolean } }>;
+    const body = (directoryListed?: boolean) => JSON.stringify({ name: 'Ada Lovelace', slug: 'ada-lovelace', bio: '', ...(directoryListed === undefined ? {} : { directoryListed }) });
+    assert.equal((await get()).artist.directoryListed, false);
+    for (const value of [true, undefined, false]) {
+      const response = await fetch(`${url}/api/me`, { method: 'PATCH', headers, body: body(value) });
+      assert.equal(response.status, 200);
+      const expected = value === undefined ? true : value;
+      assert.equal(((await response.json()) as { artist: { directoryListed: boolean } }).artist.directoryListed, expected);
+    }
+    const invalid = await fetch(`${url}/api/me`, { method: 'PATCH', headers, body: JSON.stringify({ name: 'Ada', slug: 'ada-lovelace', bio: '', directoryListed: 'true' }) });
+    assert.equal(invalid.status, 400);
+    assert.deepEqual(await invalid.json(), { error: 'invalid', field: 'directoryListed' });
   });
 });
