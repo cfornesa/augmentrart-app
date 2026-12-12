@@ -1,0 +1,109 @@
+import { useAuth } from '@clerk/react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+
+type AdminArtist = { slug: string; name: string; deleted: boolean; directoryListed: boolean; pieceCount: number };
+type AdminPiece = { slug: string; title: string; artist: { slug: string; name: string; deleted: boolean }; status: 'draft' | 'active' | 'archived'; deleted: boolean };
+function isAdminApiError(error: unknown): error is Error & { status: number } {
+  return error instanceof Error && 'status' in error && typeof error.status === 'number';
+}
+
+type AdminApi = {
+  check(token?: string): Promise<{ admin: true }>;
+  lists(token: string): Promise<{ artists: AdminArtist[]; pieces: AdminPiece[] }>;
+  setArtistDeleted(token: string, slug: string, deleted: boolean): Promise<AdminArtist>;
+  setPieceDeleted(token: string, slug: string, deleted: boolean): Promise<AdminPiece>;
+};
+type Pending = { kind: 'artist'; row: AdminArtist } | { kind: 'piece'; row: AdminPiece };
+
+function NotFound() {
+  return <main className="admin page-shell"><p>We could not find that.</p><Link className="button--secondary" to="/">Back to AugmentrART</Link></main>;
+}
+
+export default function AdminPage({ api }: { api: AdminApi }) {
+  const { getToken, isLoaded, isSignedIn } = useAuth();
+  const [authorized, setAuthorized] = useState(false);
+  const [checked, setChecked] = useState(false);
+  const [artists, setArtists] = useState<AdminArtist[]>([]);
+  const [pieces, setPieces] = useState<AdminPiece[]>([]);
+  const [artistFilter, setArtistFilter] = useState('');
+  const [pieceFilter, setPieceFilter] = useState('');
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    let live = true;
+    void (async () => {
+      try {
+        const token = isSignedIn ? await getToken() : undefined;
+        await api.check(token ?? undefined);
+        if (!token) throw Object.assign(new Error('unauthorized'), { status: 401 });
+        const result = await api.lists(token);
+        if (live) { setArtists(result.artists); setPieces(result.pieces); setAuthorized(true); }
+      } catch (error) {
+        if (live) {
+          if (!isAdminApiError(error) || ![401, 403, 503].includes(error.status)) setFailed(true);
+          setAuthorized(false);
+        }
+      } finally { if (live) setChecked(true); }
+    })();
+    return () => { live = false; };
+  }, [api, getToken, isLoaded, isSignedIn]);
+
+  async function confirmChange() {
+    if (!pending) return;
+    setBusy(true); setFailed(false);
+    try {
+      const token = await getToken();
+      if (!token) throw Object.assign(new Error('unauthorized'), { status: 401 });
+      const deleted = !pending.row.deleted;
+      if (pending.kind === 'artist') {
+        const updated = await api.setArtistDeleted(token, pending.row.slug, deleted);
+        setArtists((rows) => rows.map((row) => row.slug === updated.slug ? updated : row));
+      } else {
+        const updated = await api.setPieceDeleted(token, pending.row.slug, deleted);
+        setPieces((rows) => rows.map((row) => row.slug === updated.slug ? updated : row));
+      }
+      setPending(null);
+    } catch (error) {
+      if (isAdminApiError(error) && [401, 403, 503].includes(error.status)) setAuthorized(false);
+      else setFailed(true);
+      setPending(null);
+    } finally { setBusy(false); }
+  }
+
+  if (!isLoaded || !checked) return <main className="admin page-shell"><p role="status">Loading</p></main>;
+  if (!authorized) return <NotFound />;
+  const normalized = (value: string) => value.trim().toLocaleLowerCase();
+  const artistRows = artists.filter((artist) => `${artist.name} ${artist.slug}`.toLocaleLowerCase().includes(normalized(artistFilter)));
+  const pieceRows = pieces.filter((piece) => `${piece.title} ${piece.artist.name} ${piece.slug} ${piece.artist.slug}`.toLocaleLowerCase().includes(normalized(pieceFilter)));
+
+  return <main className="admin page-shell">
+    <h1>Admin</h1>
+    {failed && <p className="admin__error" role="alert">We could not load this. Try again.</p>}
+    <section className="admin__section" aria-labelledby="admin-artists-heading">
+      <h2 id="admin-artists-heading">Artists</h2>
+      <label className="admin__filter">Filter artists<input type="search" value={artistFilter} onChange={(event) => setArtistFilter(event.target.value)} placeholder="Name or address" /></label>
+      <table className="admin__table"><thead><tr><th scope="col">Name</th><th scope="col">Address</th><th scope="col">Directory</th><th scope="col">Pieces</th><th scope="col">State</th><th scope="col">Action</th></tr></thead><tbody>{artistRows.map((artist) => <tr className="admin__row" key={artist.slug}>
+        <td><strong>{artist.name}</strong></td><td>/artist/{artist.slug}</td><td>{artist.directoryListed ? 'Listed' : 'Not listed'}</td><td>{artist.pieceCount}</td><td>{artist.deleted ? 'Deleted' : 'Live'}</td>
+        <td><button className="button--secondary" onClick={() => setPending({ kind: 'artist', row: artist })}>{artist.deleted ? 'Restore' : 'Delete'}</button></td>
+      </tr>)}</tbody></table>
+      {artistRows.length === 0 && <p>No artists found.</p>}
+    </section>
+    <section className="admin__section" aria-labelledby="admin-pieces-heading">
+      <h2 id="admin-pieces-heading">Pieces</h2>
+      <label className="admin__filter">Filter pieces<input type="search" value={pieceFilter} onChange={(event) => setPieceFilter(event.target.value)} placeholder="Name or address" /></label>
+      <table className="admin__table"><thead><tr><th scope="col">Title</th><th scope="col">Artist</th><th scope="col">Status</th><th scope="col">State</th><th scope="col">Action</th></tr></thead><tbody>{pieceRows.map((piece) => <tr className="admin__row" key={piece.slug}>
+        <td><strong>{piece.title}</strong></td><td>{piece.artist.name}</td><td>{piece.status === 'active' ? 'Published' : piece.status === 'draft' ? 'Draft' : 'Archived'}</td><td>{piece.artist.deleted ? 'Hidden with its artist' : piece.deleted ? 'Deleted' : 'Live'}</td>
+        <td><button className="button--secondary" onClick={() => setPending({ kind: 'piece', row: piece })}>{piece.deleted ? 'Restore' : 'Delete'}</button></td>
+      </tr>)}</tbody></table>
+      {pieceRows.length === 0 && <p>No pieces found.</p>}
+    </section>
+    {pending && <div className="admin__backdrop"><section className="admin__dialog" role="dialog" aria-modal="true" aria-labelledby="admin-question">
+      <h2 id="admin-question">{pending.row.deleted ? 'Restore' : 'Delete'} {pending.kind === 'artist' ? pending.row.name : pending.row.title}?</h2>
+      <div><button className="button" onClick={() => void confirmChange()} disabled={busy}>{pending.row.deleted ? 'Restore' : 'Delete'}</button><button className="button--secondary" onClick={() => setPending(null)} disabled={busy}>Cancel</button></div>
+    </section></div>}
+  </main>;
+}
