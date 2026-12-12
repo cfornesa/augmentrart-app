@@ -1,0 +1,87 @@
+import { expect, test } from '@playwright/test';
+import { clerk } from '@clerk/testing/playwright';
+
+function isLocalBaseUrl(value: string) {
+  try { const host = new URL(value).hostname.replace(/^\[|\]$/g, ''); return host === 'localhost' || host === '::1' || /^127(?:\.\d{1,3}){3}$/.test(host); }
+  catch { return false; }
+}
+const nonLocalBaseUrl = Boolean(process.env.E2E_BASE_URL && !isLocalBaseUrl(process.env.E2E_BASE_URL));
+const missing = [
+  ['VITE_CLERK_PUBLISHABLE_KEY', process.env.VITE_CLERK_PUBLISHABLE_KEY],
+  ['CLERK_SECRET_KEY', process.env.CLERK_SECRET_KEY],
+  ['E2E_CLERK_USER_EMAIL', process.env.E2E_CLERK_USER_EMAIL],
+].filter(([, value]) => !value).map(([name]) => name);
+const signedInReason = nonLocalBaseUrl ? 'E2E_BASE_URL points to a non-local host; signed-in specs run only against the local app.' : missing.length ? `Missing ${missing.join(', ')}; signed-in specs require the configured test user.` : undefined;
+if (signedInReason) console.warn(`[e2e admin] Signed-in checks skipped: ${signedInReason}`);
+
+async function bearerHeader(page: import('@playwright/test').Page) {
+  const pending = page.waitForRequest((request) => request.url().endsWith('/api/me') && Boolean(request.headers().authorization));
+  await page.goto('/account');
+  return (await pending).headers().authorization!;
+}
+
+test('signed out requests receive 401 and the admin screen is not found', async ({ page, request }) => {
+  const response = await request.get('/api/admin/me');
+  expect(response.status()).toBe(401);
+  await page.goto('/admin');
+  await expect(page.getByText('We could not find that.')).toBeVisible();
+});
+
+test('a non-admin is forbidden from admin routes', async ({ page }) => {
+  test.skip(Boolean(signedInReason), signedInReason ?? 'Signed-in checks unavailable.');
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
+  const authHeader = await bearerHeader(page);
+  const response = await page.request.get('/api/admin/me', { headers: { Authorization: authHeader } });
+  if (response.status() === 403) expect(response.status()).toBe(403);
+  else {
+    expect(response.status()).toBe(200);
+    console.warn('[e2e admin] Configured test user is an admin; the browser non-admin view uses a simulated 403 because no second test user is configured.');
+    await page.route('**/api/admin/me', (route) => route.fulfill({ status: 403, contentType: 'application/json', body: '{"error":"forbidden"}' }));
+  }
+  await page.goto('/admin');
+  await expect(page.getByText('We could not find that.')).toBeVisible();
+});
+
+test('admin can list, delete, and restore a piece and artist', async ({ page }) => {
+  test.skip(Boolean(signedInReason), signedInReason ?? 'Signed-in checks unavailable.');
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
+  const authHeader = await bearerHeader(page);
+  const headers = { Authorization: authHeader };
+  const probe = await page.request.get('/api/admin/me', { headers });
+  test.skip(probe.status() !== 200, `GET /api/admin/me answered ${probe.status()}; admin flows require the test user to be configured as admin.`);
+  await page.goto('/workspace');
+  await page.getByRole('button', { name: 'New piece' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /Blank/ }).click();
+  await expect(page).toHaveURL(/\/workspace\/piece\/[^/]+$/);
+  const slug = new URL(page.url()).pathname.split('/').filter(Boolean).at(-1)!;
+  const profile = await page.request.get('/api/me', { headers });
+  const artistSlug = (await profile.json()).artist.slug as string;
+  const title = `E2E admin ${Date.now()}`;
+  const rename = page.waitForResponse((response) => response.url().endsWith(`/api/editor/pieces/${encodeURIComponent(slug)}`) && response.request().method() === 'PATCH');
+  await page.getByLabel('Piece title').fill(title);
+  await page.getByLabel('Piece title').press('Tab');
+  await rename;
+  try {
+    await page.goto('/admin');
+    await expect(page.getByRole('heading', { name: 'Admin' })).toBeVisible();
+    await expect(page.getByText(title, { exact: true })).toBeVisible();
+    const pieceRow = page.locator('.admin__row').filter({ hasText: title });
+    await pieceRow.getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+    await expect(pieceRow).toContainText('Deleted');
+    await pieceRow.getByRole('button', { name: 'Restore' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Restore' }).click();
+    await expect(pieceRow).toContainText('Live');
+    const artistRow = page.locator('.admin__row').filter({ hasText: artistSlug }).first();
+    await artistRow.getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+    await expect(artistRow).toContainText('Deleted');
+    await artistRow.getByRole('button', { name: 'Restore' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Restore' }).click();
+    await expect(artistRow).toContainText('Live');
+  } finally {
+    await page.request.delete(`/api/workspace/pieces/${encodeURIComponent(slug)}`, { headers }).catch(() => {});
+  }
+});

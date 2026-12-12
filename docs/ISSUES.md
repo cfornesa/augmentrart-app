@@ -3598,7 +3598,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 
 - **Depends on:** 36, 35, 34, 32, 30
 - **Creates:** `tests/e2e/workspace.spec.ts`, `tests/e2e/editor.spec.ts`, `tests/e2e/publishing.spec.ts`, `tests/e2e/admin.spec.ts`, `tests/e2e/directory.spec.ts`, `tests/e2e/templates.spec.ts`
-- **Changes:** `playwright.config.ts`
+- **Changes:** `playwright.config.ts`, `tests/e2e/public.spec.ts`
 - **Status:** Open.
 
 Prompts for this issue, in order: 37.1: test build; 37.2: merge of `test/e2e-slice3`.
@@ -3612,7 +3612,8 @@ Prompts for this issue, in order: 37.1: test build; 37.2: merge of `test/e2e-sli
 - **Branch:** `test/e2e-slice3`
 
 **1. Deliverables**
-- Six new Playwright specs (`workspace`, `editor`, `publishing`, `admin`, `directory`, `templates`) and one change to `playwright.config.ts`.
+- Changed exactly: `tests/e2e/workspace.spec.ts`, `tests/e2e/editor.spec.ts`, `tests/e2e/publishing.spec.ts`, `tests/e2e/admin.spec.ts`, `tests/e2e/directory.spec.ts`, `tests/e2e/templates.spec.ts`, `tests/e2e/public.spec.ts`, `playwright.config.ts`, and `docs/ISSUES.md`.
+- Six new Playwright specs, the Artists page and corner-link public smoke addition, and the signed-in project selection change.
 
 **Owner step first:** none new. The slice 2 test user in the development Clerk instance is used. To run the admin flows the owner may set `ADMIN_CLERK_USER_ID` to that test user's id in `.env` for the run; the specs do not require it.
 
@@ -3633,18 +3634,24 @@ Prompts for this issue, in order: 37.1: test build; 37.2: merge of `test/e2e-sli
 - No data structures of its own.
 
 **4. Testing**
-Test files this prompt owned or changed: `tests/e2e/workspace.spec.ts`, `tests/e2e/editor.spec.ts`, `tests/e2e/publishing.spec.ts`, `tests/e2e/admin.spec.ts`, `tests/e2e/directory.spec.ts`, `tests/e2e/templates.spec.ts`
-Proof: the pass test in part 5.
-Result: Planned form; not yet run.
+Test files this prompt owned or changed: `tests/e2e/workspace.spec.ts`, `tests/e2e/editor.spec.ts`, `tests/e2e/publishing.spec.ts`, `tests/e2e/admin.spec.ts`, `tests/e2e/directory.spec.ts`, `tests/e2e/templates.spec.ts`, `tests/e2e/public.spec.ts`
+Proof: full local run against freshly recreated disposable `augmentrart_scratch`.
+[CONFIRMED] `npm run check` passed; `npm test` passed (52 passed, 0 failed, 0 skipped); `npm run build` passed; `npm run test:e2e` passed (42 passed across phone and desktop, 0 failed, 0 skipped).
+[CONFIRMED] In both phone and desktop: workspace passed; editor passed; publishing passed; directory passed; admin signed-out checks passed; admin list/delete/restore passed; all five template cases passed; Artists page/corner-link smoke passed. Existing auth and public specs also passed in both projects.
+Built result differences, one line each:
+The configured test user is an admin, so the non-admin browser view check used an explicit simulated 403 response and printed that reason; the server-side 403 guard passed in the existing unit suite.
+No specs skipped.
+No application defect exposed.
 
 **5. Criteria and pass test**
 *Acceptance criteria (Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist)*
 - Each profile's slice 3 walk is proven in a real browser at 375 and 1280 pixels: the Curious Visitor sees only published pieces and the Artists page; the Tinkerer starts from a template; the Aspiring Creator publishes a first piece; the Independent Interactive Artist versions, describes, lists and unlists.
 - The signed-out experience is proven unchanged apart from the corner links.
 
-**Pass test:** with a disposable database, the keys and the test user set, `npm run check && npm test && npm run test:e2e` pass in both projects with no skips (the admin flows count as skipped only if the owner did not set `ADMIN_CLERK_USER_ID`, and the run says so); with the keys unset, the signed-in specs skip with a printed reason and the public specs still pass.
+**Pass test:** [CONFIRMED] with `augmentrart_scratch` freshly recreated and the configured local Clerk test user available, `npm run check`, `npm test`, `npm run build`, and `npm run test:e2e` pass; the Playwright run passes in both viewport projects with no skips. If required keys are missing or `E2E_BASE_URL` points to a non-local host, signed-in spec files print the skip reason; public checks remain active.
 
-**Result:** planned form; not yet run.
+**Result:** [CONFIRMED] built and verified on `test/e2e-slice3`; no application defects exposed.
+Built on branch test/e2e-slice3, awaiting merge.
 
 ### Prompt 37.2: merge of `test/e2e-slice3`
 
