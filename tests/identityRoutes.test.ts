@@ -7,9 +7,9 @@ import type { ArtistProfile } from '../src/core/artistProfile.js';
 import { createIdentityRoutes, type IdentityReaders } from '../src/server/features/identity/routes.js';
 import type { IdentityStore } from '../src/server/db/identityStore.js';
 
-type MemoryArtist = ArtistProfile & { directoryListed: boolean; photoUrl: string | null; photoPublic: boolean; deleted: boolean };
+type MemoryArtist = ArtistProfile & { directoryListed: boolean; photoUrl: string | null; photoPublic: boolean; accent: string | null; deleted: boolean };
 function memoryStore(): IdentityStore & { profiles: Map<string, MemoryArtist>; creates: number } {
-  const profiles = new Map<string, ArtistProfile & { directoryListed: boolean; photoUrl: string | null; photoPublic: boolean; deleted: boolean }>();
+  const profiles = new Map<string, ArtistProfile & { directoryListed: boolean; photoUrl: string | null; photoPublic: boolean; accent: string | null; deleted: boolean }>();
   const slugs = new Set(['reserved-world']);
   return {
     profiles, creates: 0,
@@ -17,7 +17,7 @@ function memoryStore(): IdentityStore & { profiles: Map<string, MemoryArtist>; c
     async createForClerkUserId(id, profile) {
       if (slugs.has(profile.slug)) return 'slug_taken';
       slugs.add(profile.slug);
-      profiles.set(id, { ...profile, directoryListed: profile.directoryListed ?? false, photoUrl: null, photoPublic: false, deleted: false });
+      profiles.set(id, { ...profile, directoryListed: profile.directoryListed ?? false, photoUrl: null, photoPublic: false, accent: null, deleted: false });
       this.creates++;
       return profiles.get(id)!;
     },
@@ -25,7 +25,7 @@ function memoryStore(): IdentityStore & { profiles: Map<string, MemoryArtist>; c
       if (!profiles.has(id)) return null;
       if ([...slugs].includes(profile.slug) && profiles.get(id)?.slug !== profile.slug) return 'slug_taken';
       slugs.add(profile.slug);
-      const updated = { ...profile, directoryListed: profile.directoryListed ?? profiles.get(id)!.directoryListed, photoUrl: profiles.get(id)!.photoUrl, photoPublic: profile.photoPublic ?? profiles.get(id)!.photoPublic, deleted: false };
+      const updated = { ...profile, directoryListed: profile.directoryListed ?? profiles.get(id)!.directoryListed, photoUrl: profiles.get(id)!.photoUrl, photoPublic: profile.photoPublic ?? profiles.get(id)!.photoPublic, accent: profile.accent === undefined ? profiles.get(id)!.accent : profile.accent, deleted: false };
       profiles.set(id, updated);
       return updated;
     },
@@ -75,7 +75,7 @@ test('first signed in call creates once and later call returns the saved artist'
       const response = await fetch(`${url}/api/me`, { headers: { authorization: 'Bearer test-session' } });
       assert.equal(response.status, 200);
       const body = await response.json() as { artist: ArtistProfile };
-      assert.deepEqual(body.artist, { slug: 'ada-lovelace', name: 'Ada Lovelace', bio: '', directoryListed: false, photoUrl: 'https://img.test/profile.png', photoPublic: false });
+      assert.deepEqual(body.artist, { slug: 'ada-lovelace', name: 'Ada Lovelace', bio: '', directoryListed: false, photoUrl: 'https://img.test/profile.png', photoPublic: false, accent: null });
       assert.equal(JSON.stringify(body).includes('clerk-user-1'), false);
     }
   });
@@ -124,9 +124,14 @@ test('profile can be edited and invalid fields or taken slugs return specific er
   await withServer(async (url) => {
     const headers = { authorization: 'Bearer test-session', 'content-type': 'application/json' };
     await fetch(`${url}/api/me`, { headers: { authorization: headers.authorization } });
-    const edit = await fetch(`${url}/api/me`, { method: 'PATCH', headers, body: JSON.stringify({ name: 'Grace Hopper', slug: 'grace-hopper', bio: 'Compiler pioneer' }) });
+    const edit = await fetch(`${url}/api/me`, { method: 'PATCH', headers, body: JSON.stringify({ name: 'Grace Hopper', slug: 'grace-hopper', bio: 'Compiler pioneer', accent: 'coral' }) });
     assert.equal(edit.status, 200);
-    assert.deepEqual(await edit.json(), { artist: { name: 'Grace Hopper', slug: 'grace-hopper', bio: 'Compiler pioneer', directoryListed: false, photoUrl: 'https://img.test/profile.png', photoPublic: false } });
+    assert.deepEqual(await edit.json(), { artist: { name: 'Grace Hopper', slug: 'grace-hopper', bio: 'Compiler pioneer', directoryListed: false, photoUrl: 'https://img.test/profile.png', photoPublic: false, accent: 'coral' } });
+    const defaultAccent = await fetch(`${url}/api/me`, { method: 'PATCH', headers, body: JSON.stringify({ name: 'Grace Hopper', slug: 'grace-hopper', bio: 'Compiler pioneer', accent: null }) });
+    assert.equal(((await defaultAccent.json()) as { artist: { accent: string | null } }).artist.accent, null);
+    const invalidAccent = await fetch(`${url}/api/me`, { method: 'PATCH', headers, body: JSON.stringify({ name: 'Grace Hopper', slug: 'grace-hopper', bio: '', accent: 'ultraviolet' }) });
+    assert.equal(invalidAccent.status, 400);
+    assert.deepEqual(await invalidAccent.json(), { error: 'invalid', field: 'accent' });
     const invalid = await fetch(`${url}/api/me`, { method: 'PATCH', headers, body: JSON.stringify({ name: '', slug: 'grace-hopper', bio: '' }) });
     assert.equal(invalid.status, 400);
     assert.deepEqual(await invalid.json(), { error: 'invalid', field: 'name' });

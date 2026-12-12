@@ -18,7 +18,7 @@ export interface PiecePage {
 }
 
 export interface ArtistPage {
-  artist: Artist & { photoUrl: string | null };
+  artist: Artist & { photoUrl: string | null; accent: string | null };
   pieces: PieceListItem[];
 }
 
@@ -86,8 +86,8 @@ export class PostgresStore implements Store {
   }
 
   async getArtistWithPublicPieces(slug: string): Promise<ArtistPage | null> {
-    const artistResult = await this.pool.query<Artist & { photoUrl: string | null }>(
-      'SELECT slug, name, bio, CASE WHEN photo_public THEN photo_url ELSE NULL END AS "photoUrl" FROM artists WHERE slug = $1 AND deleted_at IS NULL LIMIT 1', [slug],
+    const artistResult = await this.pool.query<Artist & { photoUrl: string | null; accent: string | null }>(
+      'SELECT slug, name, bio, CASE WHEN photo_public THEN photo_url ELSE NULL END AS "photoUrl", accent FROM artists WHERE slug = $1 AND deleted_at IS NULL LIMIT 1', [slug],
     );
     const artist = artistResult.rows[0];
     if (!artist) return null;

@@ -1,8 +1,9 @@
 import { useAuth, useUser } from '@clerk/react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-type ArtistProfile = { slug: string; name: string; bio: string; directoryListed: boolean; photoUrl: string | null; photoPublic: boolean };
-type ProfileField = 'name' | 'slug' | 'bio' | 'directoryListed' | 'photoPublic';
+import { ARTIST_ACCENTS, type ArtistAccent } from '../../../core/artistAccent.js';
+type ArtistProfile = { slug: string; name: string; bio: string; directoryListed: boolean; photoUrl: string | null; photoPublic: boolean; accent: ArtistAccent | null };
+type ProfileField = 'name' | 'slug' | 'bio' | 'directoryListed' | 'photoPublic' | 'accent';
 type IdentityApiErrorLike = Error & { status: number; code: string; field?: ProfileField };
 type AccountPageProps = {
   fetchProfile(token: string, method?: 'GET' | 'DELETE'): Promise<ArtistProfile | void>;
@@ -19,6 +20,7 @@ const fieldMessage: Record<ProfileField, string> = {
   bio: 'Bio is too long.',
   directoryListed: 'Choose whether to show your artist page in the directory.',
   photoPublic: 'Choose whether to show your profile photo on your artist page.',
+  accent: 'Choose an accent from the list.',
 };
 
 export default function AccountPage({ fetchProfile, saveProfile }: AccountPageProps) {
@@ -151,6 +153,16 @@ export default function AccountPage({ fetchProfile, saveProfile }: AccountPagePr
               <p className="field-hint">Your photo comes from your sign-in profile. It shows on your artist page and on the Artists page only when this is on. Change the photo itself in Sign-in and security.</p>
             </div>
           </div>
+          <fieldset className="accent-choice">
+            <legend>Accent colour</legend>
+            <div className="accent-choice__options">
+              <label className="accent-option"><input type="radio" name="artist-accent" value="" checked={profile.accent === null} onChange={() => { setProfile({ ...profile, accent: null }); setSaved(false); setSaveFailed(false); }} /><span className="accent-option__swatch accent-option__swatch--default" aria-hidden="true" />Default</label>
+              {ARTIST_ACCENTS.map((accent) => <label className="accent-option" key={accent.id}>
+                <input type="radio" name="artist-accent" value={accent.id} checked={profile.accent === accent.id} onChange={() => { setProfile({ ...profile, accent: accent.id }); setSaved(false); setSaveFailed(false); }} />
+                <span className="accent-option__swatch" style={{ backgroundColor: accent.color }} aria-hidden="true" />{accent.name}
+              </label>)}
+            </div>
+          </fieldset>
         </section>
         {saveFailed && <p className="field-error" role="alert">We could not save this. Try again.</p>}
         <div className="account-actions"><button className="button" type="submit" disabled={saving}>{saving ? 'Saving' : 'Save'}</button>{saved && <p role="status">Saved</p>}</div>

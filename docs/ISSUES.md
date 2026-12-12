@@ -3686,7 +3686,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 
 - **Depends on:** 35, 37
 - **Creates:** `src/server/db/migrations/0008_artist_accent.sql`, `src/core/artistAccent.ts`, `tests/artistAccent.test.ts`, `tests/e2e/accent.spec.ts`
-- **Changes:** `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/server/db/store.ts`, `src/web/api.ts`, `src/web/screens/ArtistPage.tsx`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/routes.test.ts`
+- **Changes:** `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/server/db/store.ts`, `src/web/api.ts`, `src/web/screens/ArtistPage.tsx`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/routes.test.ts`, `tests/migrate.test.ts` (standing allowance), `playwright.config.ts` (scope ruling)
 - **Status:** Open. Ruled in by the owner on Dec 11, 2026; standalone.
 
 This issue stands alone: the owner ruled it in on Dec 11, 2026 (CONFIRMED), no other issue depends on it except the slice 3 review, and it can be built or dropped without touching any other issue's files beyond those it names.
@@ -3701,15 +3701,22 @@ Prompts for this issue, in order: 38.1: build; 38.2: merge of `feat/profile-acce
 - **Mode:** Medium
 - **Branch:** `feat/profile-accent`
 
+Built on branch feat/profile-accent, awaiting merge.
+
 **1. Deliverables**
-- Migration `0008_artist_accent.sql`, `src/core/artistAccent.ts`, `tests/artistAccent.test.ts`, `tests/e2e/accent.spec.ts`, and changes to the identity store and routes, `store.ts`, `api.ts`, `ArtistPage.tsx`, `AccountPage.tsx`, `identityApi.ts`, `styles.css` and three tests.
+- Created: `src/server/db/migrations/0008_artist_accent.sql`, `src/core/artistAccent.ts`, `tests/artistAccent.test.ts`, `tests/e2e/accent.spec.ts`.
+- Changed: `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/server/db/store.ts`, `src/web/api.ts`, `src/web/screens/ArtistPage.tsx`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/routes.test.ts`, `tests/migrate.test.ts` (standing allowance), `playwright.config.ts` (scope ruling), and `docs/ISSUES.md` (this record).
+- Built result differs from the plan: `playwright.config.ts` adds `accent.spec.ts` to the existing phone and desktop signed-in test patterns because the original patterns excluded it.
+- Built result differs from the plan: `tests/migrate.test.ts` records migrations `0001`–`0008` and checks that `artists.accent` is nullable text, under the standing migration-test allowance.
+- Accents shipped: `violet` — Violet; `coral` — Coral; `amber` — Amber; `mint` — Mint; `sky` — Sky; `rose` — Rose.
+- Computed contrast ratios on `#0d0b14`: Violet `11.62:1`; Coral `9.88:1`; Amber `13.72:1`; Mint `12.95:1`; Sky `12.43:1`; Rose `11.31:1`.
 
 *Steps as planned*
 1. Migration `0008`: `artists.accent text` (null allowed; null means the default accent).
 2. `artistAccent.ts`: the fixed list of six accents (an id and a plain name each) and a check that an id is on the list. Each accent must keep text readable on the dark ground (contrast at least 4.5 to 1), checked and recorded in the test. Free-form CSS is out of scope.
 3. `GET` and `PATCH /api/me` carry `accent`; an id not on the list answers 400 `{ "error": "invalid", "field": "accent" }`; the artist route returns `accent` when set.
 4. `AccountPage`: the accent choice in **Your page**, six named swatches as radio buttons plus **Default**. `ArtistPage` applies the accent as a CSS variable on that page only.
-5. Tests: list and check cases; route and store cases; `accent.spec.ts` (choose an accent, see it on the artist page, choose Default and see the standard look, at both widths; same skip rules as slice 2).
+5. Tests: list and check cases; route and store cases; `accent.spec.ts` (choose an accent, see it on the artist page, choose Default and see the standard look, at both widths; same skip rules as slice 2). The existing phone and desktop signed-in test patterns include this spec.
 
 **Stop line:** stop once the pass test passes. No free-form CSS, no custom colour field, no theme for the universe, no per-piece styling.
 
@@ -3718,15 +3725,26 @@ Prompts for this issue, in order: 38.1: build; 38.2: merge of `feat/profile-acce
 
 **3. Data structures and algorithms**
 - Column `artists.accent` text, null allowed (null means the default accent).
-- A fixed list of six ids with plain names; an id not on the list answers 400 `{ error: 'invalid', field: 'accent' }`; each accent keeps text at 4.5 to 1 contrast or better on the dark ground, recorded in the test.
+- A fixed list of six ids and names: `violet` (Violet), `coral` (Coral), `amber` (Amber), `mint` (Mint), `sky` (Sky), `rose` (Rose). An id not on the list answers 400 `{ error: 'invalid', field: 'accent' }`.
+- Computed WCAG contrast ratios against `#0d0b14`, recorded and asserted in `tests/artistAccent.test.ts`: Violet `11.62:1`, Coral `9.88:1`, Amber `13.72:1`, Mint `12.95:1`, Sky `12.43:1`, Rose `11.31:1` (all at least `4.5:1`).
 - The artist route returns `accent` when set; the artist page applies it as a CSS variable on that page only.
 
 **4. Testing**
-Test files this prompt owned or changed: `tests/artistAccent.test.ts`, `tests/e2e/accent.spec.ts`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/routes.test.ts`
-Cases that matter (as planned):
-- Tests: list and check cases; route and store cases; `accent.spec.ts` (choose an accent, see it on the artist page, choose Default and see the standard look, at both widths; same skip rules as slice 2).
-Proof: the pass test in part 5.
-Result: Planned form; not yet run.
+Test files this prompt owned or changed: `tests/artistAccent.test.ts`, `tests/e2e/accent.spec.ts`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/routes.test.ts`, `tests/migrate.test.ts` (standing allowance).
+Cases and pass results:
+- Accent list and membership checks: **PASS**.
+- Computed contrast against `#0d0b14`: **PASS**, all six recorded ratios are above `4.5:1`.
+- Identity route set, default, and invalid id (`400`, field `accent`); store set/read/default: **PASS**.
+- Artist route includes a selected accent: **PASS**.
+- Fresh migration setup records each migration `0001`–`0008` once; second run adds none; nullable `artists.accent text`: **PASS**. Migration-test allowance used only for the recorded migration list/count and the accent column shape.
+- `npm test`: **PASS**, 54 passed, 0 failed, 0 skipped.
+- `npm run check`: **PASS**.
+- `npm run build`: **PASS**.
+- `npm run test:e2e`: **PASS**, 44 passed. The accent walk passed in both phone and desktop projects, including accent selection, Default, no sideways scroll, 44-pixel choices, and keyboard radio navigation.
+- Database-backed checks used the freshly recreated disposable `augmentrart_scratch`; the Playwright run used the configured test user. No key or email value is recorded here.
+- Chromium's first launch hit MachPort error 1100 before checks ran; the quarantine attribute was absent. The authorized elevated-access rerun with a fresh temporary directory succeeded; temporary files were removed.
+Proof: the full pass test in part 5. Deployed-walk proof remains for Issue 40.
+Result: Passed; this build is on `feat/profile-accent` and awaits merge. The issue status remains Open.
 
 **5. Criteria and pass test**
 *Acceptance criteria (Independent Interactive Artist, Curious Visitor)*
@@ -3736,7 +3754,7 @@ Result: Planned form; not yet run.
 
 **Pass test:** `npm run check && npm test && npm run build && npm run test:e2e` pass with a disposable database, the keys and the test user. **Deployed-walk proof:** on the live site, sign in on the hosted form, choose an accent and see it on the artist page, then choose Default (Issue 40).
 
-**Result:** planned form; not yet run.
+**Result:** passed on `feat/profile-accent`; awaiting merge.
 
 ### Prompt 38.2: merge of `feat/profile-accent`
 
