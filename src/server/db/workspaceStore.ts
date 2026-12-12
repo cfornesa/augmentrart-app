@@ -1,10 +1,11 @@
 import { Pool } from 'pg';
 import { makePieceSlug } from '../../core/pieceRules.js';
+import { findTemplate } from '../../core/templates/index.js';
 
 export type WorkspacePiece = { slug: string; title: string; status: 'draft' | 'active' | 'archived'; updatedAt: string };
 export type WorkspaceStore = {
   listOwnPieces(artistId: number): Promise<WorkspacePiece[]>;
-  createDraft(artistId: number, title: string): Promise<{ slug: string }>;
+  createDraft(artistId: number, title: string, templateId?: string): Promise<{ slug: string }>;
   softDeleteOwnPiece(artistId: number, slug: string): Promise<boolean>;
 };
 
@@ -24,20 +25,21 @@ export class PostgresWorkspaceStore implements WorkspaceStore {
     }));
   }
 
-  async createDraft(artistId: number, title: string): Promise<{ slug: string }> {
+  async createDraft(artistId: number, title: string, templateId?: string): Promise<{ slug: string }> {
+    const template = findTemplate(templateId ?? 'blank')!;
     for (let number = 1; ; number++) {
       const slug = makePieceSlug(title, number);
       const client = await this.pool.connect();
       try {
         await client.query('BEGIN');
         const inserted = await client.query<{ id: number }>(
-          `INSERT INTO pieces (slug, artist_id, title, status)
-           VALUES ($1, $2, $3, 'draft') RETURNING id`, [slug, artistId, title],
+          `INSERT INTO pieces (slug, artist_id, title, status, library)
+           VALUES ($1, $2, $3, 'draft', $4) RETURNING id`, [slug, artistId, title, template.library],
         );
         const pieceId = inserted.rows[0]!.id;
         const version = await client.query<{ id: number }>(
           `INSERT INTO piece_versions (piece_id, version_number, html_code, css_code, generated_code)
-           VALUES ($1, 1, '', '', '') RETURNING id`, [pieceId],
+           VALUES ($1, 1, $2, $3, $4) RETURNING id`, [pieceId, template.htmlCode, template.cssCode, template.generatedCode],
         );
         await client.query('UPDATE pieces SET current_version_id = $1 WHERE id = $2', [version.rows[0]!.id, pieceId]);
         await client.query('COMMIT');

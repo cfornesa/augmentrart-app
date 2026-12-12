@@ -3525,7 +3525,7 @@ Prompts for this issue, in order: 36.1: build; 36.2: merge of `feat/library-temp
 - **Branch:** `feat/library-templates`
 
 **1. Deliverables**
-- Six files under `src/core/templates/` (the list and one file per library), migration `0007_piece_library.sql`, `tests/templates.test.ts`, and changes to the workspace store, routes, `WorkspacePage.tsx`, `workspaceApi.ts`, `styles.css` and two tests.
+- Exact files changed: `src/core/templates/index.ts`, `src/core/templates/threejs.ts`, `src/core/templates/aframe.ts`, `src/core/templates/svg.ts`, `src/core/templates/p5.ts`, `src/core/templates/c2.ts`, `src/server/db/migrations/0007_piece_library.sql`, `src/server/db/workspaceStore.ts`, `src/server/features/workspace/routes.ts`, `src/web/features/workspace/WorkspacePage.tsx`, `src/web/features/workspace/workspaceApi.ts`, `src/web/styles.css`, `tests/templates.test.ts`, `tests/workspaceRoutes.test.ts`, `tests/workspaceStore.test.ts`, `tests/migrate.test.ts` (the standing migration-test allowance), and `docs/ISSUES.md` (this result record).
 
 *Steps as planned*
 1. Read branch `proof/library-pieces` at `1fc4edb4` (fetch it read-only; do not merge it). For each of Three.js, A-Frame, SVG, p5.js and c2.js, copy the proven piece code and its exact pinned version unchanged into one template file: `id`, plain `label`, `library`, `version`, and the three code fields. If the branch shows a way of loading a library that differs from "a pinned script address", follow the branch and report it.
@@ -3534,6 +3534,8 @@ Prompts for this issue, in order: 36.1: build; 36.2: merge of `feat/library-temp
 4. `workspaceStore.ts` and `routes.ts`: `POST /api/workspace/pieces` accepts `templateId`; an unknown id answers 400 `{ "error": "invalid", "field": "templateId" }`; the draft's version 1 holds the template's code. The template data is copied, so a later template change never touches an existing piece.
 5. `WorkspacePage`: **New piece** opens the chooser from `docs/DESIGN.md`; choosing one makes the draft and opens the editor.
 6. Tests: every template has an exact version (digits and dots only, never a range or `latest`) and builds a page with `buildPieceDocument`; create from each template stores that code and library id; Blank stores null.
+
+Built result differs: SVG is inline and has no external script address, as on the proof branch; the template records version `1.1`.
 
 **Stop line:** stop once the pass test passes. No library beyond the five, no library switcher inside a piece, no integrity hashes unless the owner rules them in, no change to `buildPieceDocument`. If a proven piece needs a change to run in the editor frame, stop and report.
 
@@ -3546,11 +3548,11 @@ Prompts for this issue, in order: 36.1: build; 36.2: merge of `feat/library-temp
 - Create: `POST /api/workspace/pieces` with `templateId`; an unknown id answers 400 naming `templateId`; version 1 gets a copy of the template code, so later template changes never touch an existing piece.
 
 **4. Testing**
-Test files this prompt owned or changed: `tests/templates.test.ts`, `tests/workspaceRoutes.test.ts`, `tests/workspaceStore.test.ts`
+Test files this prompt owned or changed: `tests/templates.test.ts`, `tests/workspaceRoutes.test.ts`, `tests/workspaceStore.test.ts`, and `tests/migrate.test.ts` (only the allowed migration 0007 expectations and nullable column shape).
 Cases that matter (as planned):
 - Tests: every template has an exact version (digits and dots only, never a range or `latest`) and builds a page with `buildPieceDocument`; create from each template stores that code and library id; Blank stores null.
 Proof: the pass test in part 5.
-Result: Planned form; not yet run.
+Result: Passed. `npm run check`; `npm test` (52 passed); `npm run build`; Playwright (16 passed). Freshly recreated `augmentrart_scratch` recorded migrations 0001–0007 once each; a second setup added none. Template tests passed; all five templates created version 1 with their exact code and library id, Blank stored null, and an unknown id returned 400 with `field: templateId`. The signed-in workspace chooser opened and created a piece that opened in the editor at 375px and 1280px. Each of Three.js, A-Frame, SVG, p5.js and c2.js ran in the editor and on its public page at both widths with no piece error or sideways scrolling. The first Chromium launch hit macOS error 1100 before checks ran; the approved retry with a clone-local `TMPDIR` passed.
 
 **5. Criteria and pass test**
 *Acceptance criteria (Tinkerer, Aspiring Creator)*
@@ -3560,7 +3562,9 @@ Result: Planned form; not yet run.
 
 **Pass test:** `npm run check && npm test && npm run build`, then in a browser with the keys create one test piece from each of the five templates and confirm it runs in the editor and on its public page at both widths, with no error line and no sideways scrolling; report one result per library.
 
-**Result:** planned form; not yet run.
+**Result:** passed. Each of Three.js, A-Frame, SVG, p5.js and c2.js ran in its sandboxed editor frame and public page at 375px and 1280px, with no piece error and no horizontal overflow. The chooser-to-editor walk passed at both widths. The six starter choices, including Blank, are available; publishing a selected template succeeded.
+
+Built on branch feat/library-templates, awaiting merge.
 
 ### Prompt 36.2: merge of `feat/library-templates`
 

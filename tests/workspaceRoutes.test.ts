@@ -6,6 +6,7 @@ import type { AddressInfo } from 'node:net';
 import { createWorkspaceRoutes } from '../src/server/features/workspace/routes.js';
 import type { OwnerArtist, OwnerLookup } from '../src/server/db/ownerLookup.js';
 import type { WorkspacePiece, WorkspaceStore } from '../src/server/db/workspaceStore.js';
+import { templates } from '../src/core/templates/index.js';
 
 function fixture() {
   const artists = new Map<string, OwnerArtist>([
@@ -13,12 +14,14 @@ function fixture() {
     ['clerk-deleted', { id: 3, deleted: true }],
   ]);
   const pieces = new Map<string, { artistId: number; item: WorkspacePiece; deleted: boolean }>();
+  const created: Array<{ templateId: string | undefined; title: string }> = [];
   const lookup: OwnerLookup = { async findArtistByClerkUserId(id) { return artists.get(id) ?? null; } };
   const store: WorkspaceStore = {
     async listOwnPieces(artistId) {
       return [...pieces.values()].filter((piece) => piece.artistId === artistId && !piece.deleted).map(({ item }) => item);
     },
-    async createDraft(artistId, title) {
+    async createDraft(artistId, title, templateId) {
+      created.push({ templateId, title });
       const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const item = { slug, title, status: 'draft' as const, updatedAt: new Date(0).toISOString() };
       pieces.set(slug, { artistId, item, deleted: false });
@@ -31,7 +34,7 @@ function fixture() {
       return true;
     },
   };
-  return { artists, lookup, pieces, store };
+  return { artists, lookup, pieces, store, created };
 }
 
 async function withServer(run: (url: string, data: ReturnType<typeof fixture>) => Promise<void>, configured = true) {
@@ -100,5 +103,24 @@ test('workspace lists and deletes only the signed-in artist pieces', async () =>
     const ownDelete = await fetch(`${url}/api/workspace/pieces/first-world`, { method: 'DELETE', headers });
     assert.equal(ownDelete.status, 204);
     assert.deepEqual((await (await fetch(`${url}/api/workspace/pieces`, { headers })).json() as { pieces: WorkspacePiece[] }).pieces, []);
+  });
+});
+
+test('workspace creates each template and rejects an unknown template id', async () => {
+  await withServer(async (url, data) => {
+    for (const template of templates) {
+      const response = await fetch(`${url}/api/workspace/pieces`, {
+        method: 'POST', headers: { authorization: 'Bearer user-1', 'content-type': 'application/json' },
+        body: JSON.stringify({ templateId: template.id }),
+      });
+      assert.equal(response.status, 201);
+      assert.equal(data.created.at(-1)?.templateId, template.id);
+    }
+    const unknown = await fetch(`${url}/api/workspace/pieces`, {
+      method: 'POST', headers: { authorization: 'Bearer user-1', 'content-type': 'application/json' },
+      body: JSON.stringify({ templateId: 'unknown' }),
+    });
+    assert.equal(unknown.status, 400);
+    assert.deepEqual(await unknown.json(), { error: 'invalid', field: 'templateId' });
   });
 });

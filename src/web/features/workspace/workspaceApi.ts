@@ -11,14 +11,14 @@ export class WorkspaceApiError extends Error {
   }
 }
 
-async function request<T>(token: string, method: 'GET' | 'POST' | 'DELETE', slug?: string): Promise<T> {
+async function request<T>(token: string, method: 'GET' | 'POST' | 'DELETE', slug?: string, templateId?: string): Promise<T> {
   const response = await fetch(`/api/workspace/pieces${slug ? `/${encodeURIComponent(slug)}` : ''}`, {
     method,
     headers: {
       Authorization: `Bearer ${token}`,
       ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
     },
-    ...(method === 'POST' ? { body: JSON.stringify({ title: 'Untitled piece' }) } : {}),
+    ...(method === 'POST' ? { body: JSON.stringify({ templateId }) } : {}),
   });
   if (response.status === 204) return undefined as T;
   const result = await response.json().catch(() => ({})) as { pieces?: WorkspacePiece[]; piece?: { slug: string }; error?: string };
@@ -32,8 +32,8 @@ export async function fetchWorkspacePieces(token: string): Promise<WorkspacePiec
   return result.pieces;
 }
 
-export async function createWorkspacePiece(token: string): Promise<{ slug: string }> {
-  const result = await request<{ piece?: { slug: string } }>(token, 'POST');
+export async function createWorkspacePiece(token: string, templateId: string): Promise<{ slug: string }> {
+  const result = await request<{ piece?: { slug: string } }>(token, 'POST', undefined, templateId);
   if (!result.piece?.slug) throw new WorkspaceApiError(201, 'invalid_response');
   return result.piece;
 }

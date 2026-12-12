@@ -4,6 +4,7 @@ import { Pool } from 'pg';
 import { migrateDatabase } from '../src/server/db/migrate.js';
 import { PostgresStore } from '../src/server/db/store.js';
 import { PostgresWorkspaceStore } from '../src/server/db/workspaceStore.js';
+import { templates } from '../src/core/templates/index.js';
 
 const databaseUrl = process.env.DATABASE_URL;
 
@@ -36,6 +37,16 @@ test('workspace store creates unique drafts concurrently and soft-deletes withou
       'SELECT count(*)::int AS count FROM piece_versions v JOIN pieces p ON p.id = v.piece_id WHERE p.artist_id = $1', [artistId],
     );
     assert.equal(versions.rows[0]!.count, 4);
+    for (const template of templates) {
+      const created = await store.createDraft(artistId, `${template.label} draft`, template.id);
+      const saved = await pool.query<{ library: string | null; html_code: string; css_code: string; generated_code: string }>(
+        `SELECT p.library, v.html_code, v.css_code, v.generated_code FROM pieces p
+         JOIN piece_versions v ON v.piece_id = p.id WHERE p.slug = $1`, [created.slug],
+      );
+      assert.deepEqual(saved.rows[0], {
+        library: template.library, html_code: template.htmlCode, css_code: template.cssCode, generated_code: template.generatedCode,
+      });
+    }
     assert.equal(await store.softDeleteOwnPiece(artistId, first.slug), true);
     assert.equal((await pool.query('SELECT id FROM pieces WHERE slug = $1 AND deleted_at IS NOT NULL', [first.slug])).rowCount, 1);
     assert.equal((await store.listOwnPieces(artistId)).some((piece) => piece.slug === first.slug), false);
