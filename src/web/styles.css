@@ -231,6 +231,22 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .editor__versions li button { min-height: 44px; padding: 0 12px; }
 .editor__notice { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; padding: 12px; border: 1px solid rgba(255,190,110,.3); border-radius: 10px; }
 .editor__success { color: #c7f2ce; }
+.publishing { width: min(100% - 32px, 600px); padding-top: 76px; padding-bottom: 56px; }
+.publishing__header { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.publishing__header a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; text-decoration-color: transparent; }
+.publishing__header a:hover { text-decoration-color: currentColor; }
+.publishing__header span { color: #cdbfff; }
+.publishing h1 { margin-bottom: 28px; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.12; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.publishing__description { display: grid; gap: 8px; }
+.publishing__description > span:first-child { font-weight: 650; }
+.publishing__description > span:nth-child(2), .publishing__note { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.publishing__description textarea { width: 100%; min-height: 150px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #12101a; color: inherit; font: inherit; line-height: 1.5; resize: vertical; }
+.publishing__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.publishing__actions > * { min-height: 48px; flex: 1 1 0; }
+.publishing__note { margin: 10px 0 0; }
+.publishing__success { margin-top: 24px; color: #c7f2ce; line-height: 1.6; }
+.publishing__success a, .publishing__public-link a { color: #cdbfff; text-underline-offset: 3px; }
+.publishing__public-link { margin-top: 24px; color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
 button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offset: 3px; }
 @media (max-width: 699px) {
   .editor { padding-top: 72px; }
@@ -252,6 +268,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
   .workspace__actions > a, .workspace__actions > button { width: 100%; }
   .workspace__error { align-items: stretch; flex-direction: column; }
   .workspace__error .button--secondary { min-height: 44px; justify-content: center; }
+  .publishing { padding-top: 76px; }
+  .publishing__actions { align-items: stretch; flex-direction: column; }
+  .publishing__actions > * { width: 100%; min-height: 48px; }
 }
 .identity-page { min-height: 100vh; width: min(100% - 32px, 460px); margin: 0 auto; padding: 9vh 0 36px; display: flex; flex-direction: column; align-items: center; }
 .identity-brand { width: 100%; margin-bottom: 28px; text-align: center; }
