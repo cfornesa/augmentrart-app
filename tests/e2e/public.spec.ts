@@ -72,3 +72,17 @@ test('the Artists directory is public, empty by default, and fits phone and desk
   await page.goto('/artists');
   await expect(page.getByText('No artists have chosen to be listed yet.')).toBeVisible();
 });
+
+test('the Artists page and corner link are available at phone and desktop widths', async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/');
+    const corner = page.getByRole('navigation', { name: 'Directory' });
+    await expect(corner.getByRole('link', { name: 'Artists' })).toBeVisible();
+    await corner.getByRole('link', { name: 'Artists' }).click();
+    await expect(page).toHaveURL(/\/artists$/);
+    await expect(page.getByRole('heading', { name: 'Artists' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link', { name: 'Artists' })).toBeVisible();
+    await expectNoSidewaysScroll(page);
+  }
+});
