@@ -3337,7 +3337,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - **Depends on:** 33
 - **Creates:** `src/server/db/directoryStore.ts`, `src/server/features/directory/routes.ts`, `src/web/features/directory/DirectoryPage.tsx`, `src/web/features/directory/directoryApi.ts`, `tests/directoryRoutes.test.ts`, `tests/directoryStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `src/web/App.tsx`, `src/web/styles.css`, `tests/e2e/public.spec.ts`, `tests/e2e/auth.spec.ts` (only the assertions on the corner's exact link set)
-- **Status:** Open.
+- **Status:** Closed (merged to `main` in merge commit `dfab34bc89cac781543f7216adbf8b7ccea2aedd`, Dec 11, 2026; check, 49 unit tests, build, and the keyed e2e run 16 of 16 passed; the directory walk passed at both widths across the empty, listed, and withdrawn states).
 
 Prompts for this issue, in order: 34.1: build; 34.2: merge of `feat/directory`.
 
@@ -3352,7 +3352,6 @@ Prompts for this issue, in order: 34.1: build; 34.2: merge of `feat/directory`.
 **1. Deliverables**
 - Exact files changed: `src/server/db/directoryStore.ts`, `src/server/features/directory/routes.ts`, `src/web/features/directory/DirectoryPage.tsx`, `src/web/features/directory/directoryApi.ts`, `tests/directoryRoutes.test.ts`, `tests/directoryStore.test.ts`, `src/server/app.ts`, `src/server/index.ts`, `src/web/App.tsx`, `src/web/styles.css`, `tests/e2e/public.spec.ts`, `tests/e2e/auth.spec.ts`, and `docs/ISSUES.md`.
 - Plan differences: none. The **Artists** corner link is an always-visible Directory navigation in `App.tsx`, separate from the Clerk account controls.
-- Built on branch `feat/directory`, awaiting merge.
 
 *Steps as planned*
 1. `directoryStore.ts`: list artists with `directory_listed` true and `deleted_at` null, by name, up to 200: slug, name, bio only.
@@ -3387,7 +3386,7 @@ Test files this prompt owned or changed: `tests/directoryRoutes.test.ts`, `tests
 
 **Pass test:** PASS. `npm run check`, `npm test`, and `npm run build` passed. The no-key and keyed e2e runs passed as recorded in part 4. Browser checks at 375 and 1280 pixels confirmed the seeded empty state, a listed artist card linking to its artist page, and the empty state after withdrawal. Public pieces routes remain unchanged.
 
-**Result:** Built on branch `feat/directory`, awaiting merge.
+**Result:** Built on branch `feat/directory`; all local pass criteria passed.
 
 ### Prompt 34.2: merge of `feat/directory`
 
@@ -3415,7 +3414,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - The checks pass on the merged `main`.
 - The remote tip matches the local tip.
 
-**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
+**Pass test:** all three lines hold and the merge is reported. **Result:** merge commit `dfab34bc89cac781543f7216adbf8b7ccea2aedd`; new remote `main` tip after merge `dfab34bc89cac781543f7216adbf8b7ccea2aedd`.
 
 ---
 
