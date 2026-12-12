@@ -3423,7 +3423,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - **Depends on:** 34
 - **Creates:** `src/server/db/migrations/0006_artist_photo.sql`
 - **Changes:** `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/server/index.ts`, `src/server/db/store.ts`, `src/server/db/directoryStore.ts`, `src/web/api.ts`, `src/web/screens/ArtistPage.tsx`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/features/directory/DirectoryPage.tsx`, `src/web/styles.css`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/directoryStore.test.ts`, `tests/routes.test.ts`, `tests/store.test.ts`
-- **Status:** Open.
+- **Status:** Closed (merged to main in merge commit `fec0df37d82397b3ab661e01888c8d3c332ceca9` on Dec 11, 2026; check, 50 unit tests, build, and 16 e2e tests passed; migrations 0001-0006 idempotent; photo consent cases passed for every combination).
 
 Prompts for this issue, in order: 35.1: build; 35.2: merge of `feat/artist-photo`.
 
@@ -3434,8 +3434,6 @@ Prompts for this issue, in order: 35.1: build; 35.2: merge of `feat/artist-photo
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/artist-photo`
-
-Built on branch feat/artist-photo, awaiting merge.
 
 **1. Deliverables**
 - Migration `src/server/db/migrations/0006_artist_photo.sql`; changes to `src/server/db/identityStore.ts`, `src/server/db/store.ts`, `src/server/db/directoryStore.ts`, `src/server/features/identity/routes.ts`, `src/server/index.ts`, `src/web/api.ts`, `src/web/features/identity/identityApi.ts`, `src/web/features/identity/AccountPage.tsx`, `src/web/screens/ArtistPage.tsx`, `src/web/features/directory/DirectoryPage.tsx`, `src/web/styles.css`, and tests `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/directoryStore.test.ts`, `tests/routes.test.ts`, `tests/store.test.ts`. Under the standing migration-test allowance, `tests/migrate.test.ts` also changes only for the 0001-0006 expectation and full column definitions.
@@ -3505,7 +3503,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - The checks pass on the merged `main`.
 - The remote tip matches the local tip.
 
-**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
+**Pass test:** all three lines hold and the merge is reported. **Result:** merge commit `fec0df37d82397b3ab661e01888c8d3c332ceca9`; new remote `main` tip after merge `fec0df37d82397b3ab661e01888c8d3c332ceca9`.
 
 ---
 
