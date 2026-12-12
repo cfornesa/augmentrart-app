@@ -3248,7 +3248,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - **Depends on:** 26
 - **Creates:** `src/server/db/migrations/0005_directory_consent.sql`
 - **Changes:** `src/core/artistProfile.ts`, `src/server/db/identityStore.ts`, `src/server/features/identity/routes.ts`, `src/web/features/identity/AccountPage.tsx`, `src/web/features/identity/identityApi.ts`, `src/web/styles.css`, `tests/artistProfile.test.ts`, `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`
-- **Status:** Open.
+- **Status:** Closed. Merged to `main` in merge commit `c302d5ce86dc99899b86e75b31036dad23988381` on Dec 11, 2026; check, build, 47 unit tests, and 14 e2e tests passed; migration 0005 is idempotent; the two scope rulings are recorded in this entry.
 
 Prompts for this issue, in order: 33.1: build; 33.2: merge of `feat/directory-consent`.
 
@@ -3302,8 +3302,6 @@ Result: `tests/migrate.test.ts` expects migrations 0001–0005 once each and che
 
 **Result:** Built on branch `feat/directory-consent`, awaiting merge. All local pass criteria passed; deployed-walk proof remains planned for Issue 40.
 
-Built on branch feat/directory-consent, awaiting merge.
-
 ### Prompt 33.2: merge of `feat/directory-consent`
 
 - **Kind:** merge
@@ -3330,7 +3328,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - The checks pass on the merged `main`.
 - The remote tip matches the local tip.
 
-**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged to `main` with merge commit `c302d5ce86dc99899b86e75b31036dad23988381`; new remote `main` tip `c302d5ce86dc99899b86e75b31036dad23988381`.
 
 ---
 
