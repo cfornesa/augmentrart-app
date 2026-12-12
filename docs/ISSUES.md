@@ -4088,6 +4088,33 @@ No code tests. Scans: every issue holds at least one prompt sub-entry; every pro
 
 **Pass test:** the scans pass and the branch is pushed with the remote tip verified by `git ls-remote`. **Result:** Open until merged (the merge happens in Codex after owner sign-off, in a later conversation).
 
+### Prompt D3.1: documentation pass 3 close-out
+
+- **Kind:** merge close-out
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/status-repair`
+- **Date:** Dec 12, 2026
+- **Build commit:** `387f00689b6ae1ddf100efd6f18fc96f18aaea68`
+
+**1. Deliverables**
+The documentation pass 3 merge and this close-out record. Merge commit `19b30e93b16e2add1aceb5412a706e1bced75927`.
+
+**2. Functionalities**
+Issue 25 gained its 25.2 merge entry and Closed status; Issue 39 is Closed as a review run. The ARCHITECTURE domain sentence and CLAUDE phrase were corrected, with a same-class sweep of `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `CLAUDE.md`.
+
+**3. Data structures and algorithms**
+None. Documentation only.
+
+**4. Testing**
+No code tests. The four documentation files match the build branch byte for byte after merge; the close-out diff changes only `docs/ISSUES.md`; pushed remote tip verified with `git ls-remote`.
+
+**5. Criteria and pass test**
+- The merge and close-out are separate commits on `main`, both pushed; the four-file merge diff is empty against the build branch.
+
+**Pass test:** both commits are on the verified remote `main` tip and the documentation checks pass. **Result:** passed; close-out pushed and remote tip verified.
+
 ---
 
 # Later slices (scope lines only)
