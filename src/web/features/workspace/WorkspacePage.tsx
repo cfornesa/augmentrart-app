@@ -1,6 +1,7 @@
 import { useAuth } from '@clerk/react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { templates } from '../../../core/templates/index.js';
 
 type WorkspacePiece = { slug: string; title: string; status: 'draft' | 'active' | 'archived'; updatedAt: string };
 type WorkspaceApiError = Error & { status: number; code: string };
@@ -9,7 +10,7 @@ function isWorkspaceApiError(error: unknown): error is WorkspaceApiError {
 }
 type WorkspaceApi = {
   fetchWorkspacePieces(token: string): Promise<WorkspacePiece[]>;
-  createWorkspacePiece(token: string): Promise<{ slug: string }>;
+  createWorkspacePiece(token: string, templateId: string): Promise<{ slug: string }>;
   deleteWorkspacePiece(token: string, slug: string): Promise<void>;
 };
 
@@ -18,6 +19,14 @@ const groups = [
   { status: 'active', title: 'Published', word: 'Published' },
   { status: 'archived', title: 'Archived', word: 'Archived' },
 ] as const;
+const templateDescriptions: Record<string, string> = {
+  blank: 'Start with an empty piece.',
+  threejs: 'Build a moving 3D scene.',
+  aframe: 'Make a scene for exploring in 3D.',
+  svg: 'Draw and animate vector art.',
+  p5: 'Make a sketch with moving shapes.',
+  c2: 'Draw motion on a canvas.',
+};
 
 export default function WorkspacePage({ api }: { api: WorkspaceApi }) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
@@ -27,6 +36,7 @@ export default function WorkspacePage({ api }: { api: WorkspaceApi }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<WorkspacePiece | null>(null);
+  const [choosingTemplate, setChoosingTemplate] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -50,14 +60,14 @@ export default function WorkspacePage({ api }: { api: WorkspaceApi }) {
     else if (isLoaded && isSignedIn) void load();
   }, [isLoaded, isSignedIn, load, navigate]);
 
-  async function createPiece() {
+  async function createPiece(templateId: string) {
     setBusy(true);
     setError('');
     try {
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
-      await api.createWorkspacePiece(token);
-      await load();
+      const piece = await api.createWorkspacePiece(token, templateId);
+      navigate(`/workspace/piece/${encodeURIComponent(piece.slug)}`);
     } catch (cause) {
       if (isWorkspaceApiError(cause) && cause.status === 404 && cause.code === 'no_artist') setError('no_artist');
       else if (isWorkspaceApiError(cause) && cause.status === 410) setError('deleted');
@@ -85,8 +95,9 @@ export default function WorkspacePage({ api }: { api: WorkspaceApi }) {
 
   return (
     <main className="workspace page-shell">
-      <header className="workspace__header"><h1>Your workspace</h1><button className="button" onClick={createPiece} disabled={busy}>New piece</button></header>
+      <header className="workspace__header"><h1>Your workspace</h1><button className="button" onClick={() => setChoosingTemplate(true)} disabled={busy}>New piece</button></header>
       {error === 'failure' && <div className="workspace__error" role="alert"><p>We could not load this. Try again.</p><button className="button--secondary" onClick={() => void load()}>Try again</button></div>}
+      {choosingTemplate && <div className="workspace__dialog-backdrop"><section className="workspace__dialog workspace__templates" role="dialog" aria-modal="true" aria-labelledby="template-question"><h2 id="template-question">Choose a starting point</h2><ul>{templates.map((template) => <li key={template.id}><button className="button--secondary" onClick={() => { setChoosingTemplate(false); void createPiece(template.id); }} disabled={busy}><span><strong>{template.label}</strong><small>{templateDescriptions[template.id]}</small></span></button></li>)}</ul><button className="button--secondary" onClick={() => setChoosingTemplate(false)} disabled={busy}>Cancel</button></section></div>}
       {pieces.length === 0 && !error && <p className="workspace__empty">You have no pieces yet. Start one with New piece.</p>}
       {groups.map((group) => {
         const rows = pieces.filter((piece) => piece.status === group.status);

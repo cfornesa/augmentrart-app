@@ -213,6 +213,10 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .workspace__dialog h2 { margin: 0; font-size: 1.25rem; }
 .workspace__dialog p { color: var(--muted); line-height: 1.5; }
 .workspace__dialog > div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.workspace__templates ul { display: grid; gap: 8px; list-style: none; margin: 20px 0; padding: 0; }
+.workspace__templates li button { width: 100%; min-height: 48px; justify-content: flex-start; }
+.workspace__templates li button > span { display: grid; gap: 3px; text-align: left; }
+.workspace__templates li small { color: var(--muted); font-size: .84rem; }
 .admin { max-width: 1100px; }
 .admin > h1 { margin: 0 0 28px; font-size: clamp(1.8rem, 4vw, 2.6rem); }
 .admin__section { margin-top: 30px; }

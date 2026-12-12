@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { normalizePieceTitle } from '../../../core/pieceRules.js';
+import { findTemplate } from '../../../core/templates/index.js';
 import { requireArtist, type ArtistReaders } from '../../requireArtist.js';
 import type { WorkspaceStore } from '../../db/workspaceStore.js';
 
@@ -28,10 +29,12 @@ export function createWorkspaceRoutes(store: WorkspaceStore, readers: ArtistRead
     try {
       const id = await artistId(request, response);
       if (id === null) return;
-      if (request.body?.templateId !== undefined) return response.status(400).json({ error: 'invalid', field: 'templateId' });
-      const title = normalizePieceTitle(request.body?.title);
+      const templateId = request.body?.templateId === undefined ? 'blank' : request.body.templateId;
+      const template = findTemplate(templateId);
+      if (!template) return response.status(400).json({ error: 'invalid', field: 'templateId' });
+      const title = normalizePieceTitle(request.body?.title ?? `${template.label} piece`);
       if (title === null) return response.status(400).json({ error: 'invalid', field: 'title' });
-      response.status(201).json({ piece: await store.createDraft(id, title) });
+      response.status(201).json({ piece: await store.createDraft(id, title, template.id) });
     } catch (error) {
       console.error('POST /workspace/pieces failed', error);
       response.status(500).json({ error: 'server_error' });
