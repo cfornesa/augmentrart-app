@@ -3162,7 +3162,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - **Depends on:** 31
 - **Creates:** `src/web/features/admin/AdminPage.tsx`, `src/web/features/admin/adminApi.ts`
 - **Changes:** `src/web/App.tsx`, `src/web/styles.css`
-- **Status:** Open.
+- **Status:** Closed. Merged to `main` in merge commit `d3e5cdc47f6e562210e4460e8b05f7d12af81c27` on Dec 11, 2026; check, 46 unit tests, build, and 14 e2e tests passed; the admin walk passed at both widths; the live non-admin browser check was blocked and carried to the Issue 40 walk.
 
 Prompts for this issue, in order: 32.1: build; 32.2: merge of `feat/admin-web`.
 
@@ -3176,7 +3176,6 @@ Prompts for this issue, in order: 32.1: build; 32.2: merge of `feat/admin-web`.
 
 **1. Deliverables**
 - Exact changed files: `src/web/features/admin/AdminPage.tsx`, `src/web/features/admin/adminApi.ts`, `src/web/App.tsx`, `src/web/styles.css`, `docs/ISSUES.md`.
-- Built on branch feat/admin-web, awaiting merge.
 - Differences from the plan text: none.
 
 *Steps as planned*
@@ -3240,7 +3239,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - The checks pass on the merged `main`.
 - The remote tip matches the local tip.
 
-**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged to `main` with merge commit `d3e5cdc47f6e562210e4460e8b05f7d12af81c27`; new remote `main` tip `d3e5cdc47f6e562210e4460e8b05f7d12af81c27`.
 
 ---
 
