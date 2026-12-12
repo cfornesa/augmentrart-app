@@ -155,6 +155,7 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .artist-page__topline a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; text-decoration-color: transparent; text-underline-offset: 4px; }
 .artist-page__topline a:hover { text-decoration-color: currentColor; }
 .artist-profile { padding: 24px 0 8px; border-bottom: 1px solid var(--line); }
+.artist-profile__photo { display: block; width: 112px; height: 112px; margin: 0 0 18px; border-radius: 50%; object-fit: cover; }
 .artist-profile h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.12; letter-spacing: -.04em; }
 .artist-profile__bio { max-width: 70ch; margin: 16px 0 12px; color: var(--muted); font-size: 1rem; line-height: 1.65; }
 .piece-page__topline { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
@@ -187,6 +188,7 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .directory-page__header p { margin: 12px 0 0; color: var(--muted); }
 .directory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 24px 0; }
 .directory-card { min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(145deg, #1a1723, #13111a 70%); }
+.directory-card__photo { display: block; width: 88px; height: 88px; margin-bottom: 16px; border-radius: 50%; object-fit: cover; }
 .directory-card h2 { margin: 0; font: 600 1.2rem/1.3 'Space Grotesk', sans-serif; overflow-wrap: anywhere; }
 .directory-card p { min-height: 3.1em; margin: 14px 0 12px; color: var(--muted); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .directory-card a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; text-underline-offset: 4px; }
@@ -327,6 +329,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .account-form { display: grid; gap: 10px; }
 .account-page-group { display: grid; gap: 10px; margin-top: 12px; padding: 16px 0; border-top: 1px solid rgba(235,226,255,.16); }
 .account-page-group h2 { margin: 0; font-size: 1.1rem; }
+.account-photo-choice { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: start; gap: 16px; }
+.account-photo-choice:has(.account-photo-choice__image) { grid-template-columns: 72px minmax(0, 1fr); }
+.account-photo-choice:not(:has(.account-photo-choice__image)) { grid-template-columns: minmax(0, 1fr); }
+.account-photo-choice__image { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
 .account-toggle { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; }
 .account-toggle input { width: 24px; min-height: 24px; accent-color: #cdbfff; }
 .account-form label { margin-top: 10px; font-weight: 600; }

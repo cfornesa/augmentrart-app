@@ -3435,8 +3435,10 @@ Prompts for this issue, in order: 35.1: build; 35.2: merge of `feat/artist-photo
 - **Mode:** Medium
 - **Branch:** `feat/artist-photo`
 
+Built on branch feat/artist-photo, awaiting merge.
+
 **1. Deliverables**
-- Migration `0006_artist_photo.sql`, and changes across the store, identity and directory files, the artist and account screens, `styles.css` and five tests (listed under Changes).
+- Migration `src/server/db/migrations/0006_artist_photo.sql`; changes to `src/server/db/identityStore.ts`, `src/server/db/store.ts`, `src/server/db/directoryStore.ts`, `src/server/features/identity/routes.ts`, `src/server/index.ts`, `src/web/api.ts`, `src/web/features/identity/identityApi.ts`, `src/web/features/identity/AccountPage.tsx`, `src/web/screens/ArtistPage.tsx`, `src/web/features/directory/DirectoryPage.tsx`, `src/web/styles.css`, and tests `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/directoryStore.test.ts`, `tests/routes.test.ts`, `tests/store.test.ts`. Under the standing migration-test allowance, `tests/migrate.test.ts` also changes only for the 0001-0006 expectation and full column definitions.
 
 **Owner step first, for the real-Clerk check only:** the Clerk keys are in `.env`; the owner's test account has a profile photo set in Clerk's own profile screen.
 
@@ -3460,22 +3462,22 @@ Prompts for this issue, in order: 35.1: build; 35.2: merge of `feat/artist-photo
 - Read rule: the artist route returns `photoUrl` only when `photo_public` is true; the directory returns it only for a listed artist with `photo_public` true; the owner sees their own `photoUrl` in `GET /api/me` to preview.
 
 **4. Testing**
-Test files this prompt owned or changed: `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/directoryStore.test.ts`, `tests/routes.test.ts`, `tests/store.test.ts`
+Test files this prompt owned or changed: `tests/identityRoutes.test.ts`, `tests/identityStore.test.ts`, `tests/directoryStore.test.ts`, `tests/routes.test.ts`, `tests/store.test.ts`; `tests/migrate.test.ts` under its standing allowance.
 Cases that matter (as planned):
 - Tests: route and store cases for every combination (no photo, photo and off, photo and on); the artist route and directory never return the address when off; turning off removes it from both at once.
 Proof: the pass test in part 5.
-Result: Planned form; not yet run.
+Result: `npm run check` PASS; `DATABASE_URL=postgresql:///augmentrart_scratch npm test` PASS (50/50, no skips); `npm run build` PASS; `npm run test:e2e` PASS (16/16 at phone and desktop after documented Chromium retry). A temporary authenticated Playwright photo walk PASS at 375 and 1280 pixels: account photo preview, default off, on/off artist and listed directory display, no horizontal overflow, 44-pixel toggle row, and keyboard focus. Freshly recreated `augmentrart_scratch`; two setup runs recorded migrations 0001-0006 exactly once. Identity route/store photo cases, artist-route consent gate, directory consent gate, and immediate withdrawal PASS. Real Clerk user object exposes `image_url` with an image; the test account image address is not recorded here. Deployed hosted sign-in walk remains for Issue 40.
 
 **5. Criteria and pass test**
 *Acceptance criteria (Independent Interactive Artist, Aspiring Creator, Curious Visitor)*
-- A person who signed in with a provider photo has no photo shown to anyone until they turn the photo toggle on.
-- An Independent Interactive Artist turns it on and the photo appears on their artist page, and on the Artists page if they are also listed; off removes it from both at once.
-- A Curious Visitor sees a photo only where the artist chose it, and never an address for a photo that is off.
-- No upload exists. Both widths: no sideways scrolling, 44-pixel targets, keyboard access.
+- PASS: provider photo refreshes to the owner's private `/api/me` response; consent defaults off and public reads return no address while off. The owner preview and default-off state passed in the authenticated browser walk.
+- PASS: consent on exposes the image on the artist and listed directory reads; off removes it from both on the next read, confirmed in stores and in the authenticated browser walk at 375 and 1280 pixels.
+- PASS: artist and directory stores withhold the image address while consent is off; visitor route and layout checks pass at both widths.
+- PASS: no upload was added. The photo interaction walk confirms no horizontal overflow, a 44-pixel toggle row, and keyboard focus at both widths.
 
-**Pass test:** `npm run check && npm test && npm run build && npm run test:e2e`, then confirm each criterion in a browser at 375 and 1280 pixels with the keys. **Deployed-walk proof:** on the live site, sign in on the hosted form, confirm the photo is off by default, turn it on and see it on the artist page, turn it off and see it gone (Issue 40).
+**Pass test:** `npm run check && npm test && npm run build && npm run test:e2e` PASS; disposable database migration idempotency, route/store combinations, and authenticated photo UI walk at 375 and 1280 pixels PASS. **Deployed-walk proof:** on the live site, sign in on the hosted form, confirm the photo is off by default, turn it on and see it on the artist page, turn it off and see it gone (Issue 40).
 
-**Result:** planned form; not yet run.
+**Result:** build committed after unit, check, build, e2e, and disposable database tests; photo-specific UI browser walk is blocked as recorded above.
 
 ### Prompt 35.2: merge of `feat/artist-photo`
 

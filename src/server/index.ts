@@ -18,6 +18,7 @@ const identityReaders = {
     return {
       fullName: [user.firstName, user.lastName].filter(Boolean).join(' ') || null,
       username: user.username,
+      imageUrl: user.imageUrl || null,
     };
   },
 };

@@ -3,23 +3,31 @@ import {
   invalidArtistProfileField, makeArtistSlug, normalizeArtistName,
   type ArtistProfile,
 } from '../../../core/artistProfile.js';
-import type { IdentityStore } from '../../db/identityStore.js';
+import type { IdentityArtist, IdentityStore } from '../../db/identityStore.js';
 
 export type IdentityReaders = {
   readUserId(request: unknown): Promise<string | null> | string | null;
-  readClerkProfile(userId: string): Promise<{ fullName?: string | null; username?: string | null }>;
+  readClerkProfile(userId: string): Promise<{ fullName?: string | null; username?: string | null; imageUrl?: string | null }>;
 };
 
 const responseProfile = (profile: ArtistProfile) => ({
   slug: profile.slug, name: profile.name, bio: profile.bio, directoryListed: profile.directoryListed ?? false,
+  photoUrl: 'photoUrl' in profile ? profile.photoUrl : null,
+  photoPublic: 'photoPublic' in profile ? profile.photoPublic : false,
 });
 
 export function createIdentityRoutes(store: IdentityStore, readers: IdentityReaders, configured: boolean): Router {
   const router = Router();
 
-  async function getOrCreate(userId: string): Promise<ArtistProfile | 'slug_taken' | 'account_deleted'> {
+  async function getOrCreate(userId: string, refreshPhoto = false): Promise<IdentityArtist | 'slug_taken' | 'account_deleted'> {
     const existing = await store.findByClerkUserId(userId);
-    if (existing) return existing.deleted ? 'account_deleted' : existing;
+    if (existing) {
+      if (existing.deleted) return 'account_deleted';
+      if (!refreshPhoto) return existing;
+      const clerkProfile = await readers.readClerkProfile(userId);
+      await store.refreshPhoto(userId, clerkProfile.imageUrl || null);
+      return { ...existing, photoUrl: clerkProfile.imageUrl || null };
+    }
     const clerkProfile = await readers.readClerkProfile(userId);
     const name = normalizeArtistName(clerkProfile.fullName || clerkProfile.username || 'New artist');
     const baseSlug = makeArtistSlug(name);
@@ -29,7 +37,9 @@ export function createIdentityRoutes(store: IdentityStore, readers: IdentityRead
       const created = await store.createForClerkUserId(userId, { slug, name, bio: '' });
       if (created !== 'slug_taken') {
         const result = created ?? await store.findByClerkUserId(userId);
-        return result?.deleted ? 'account_deleted' : result ?? 'slug_taken';
+        if (result?.deleted) return 'account_deleted';
+        if (result) { await store.refreshPhoto(userId, clerkProfile.imageUrl || null); return { ...result, photoUrl: clerkProfile.imageUrl || null }; }
+        return 'slug_taken';
       }
     }
     return 'slug_taken';
@@ -52,7 +62,7 @@ export function createIdentityRoutes(store: IdentityStore, readers: IdentityRead
     try {
       const userId = await requireUser(request, response);
       if (!userId) return;
-      const profile = await getOrCreate(userId);
+      const profile = await getOrCreate(userId, true);
       if (profile === 'account_deleted') return response.status(410).json({ error: 'account_deleted' });
       if (profile === 'slug_taken') return response.status(409).json({ error: 'slug_taken' });
       response.json({ artist: responseProfile(profile) });
@@ -71,10 +81,12 @@ export function createIdentityRoutes(store: IdentityStore, readers: IdentityRead
       if (current === 'slug_taken') return response.status(409).json({ error: 'slug_taken' });
       const invalidField = invalidArtistProfileField(request.body);
       if (invalidField) return response.status(400).json({ error: 'invalid', field: invalidField });
-      const profile = request.body as ArtistProfile;
+      if (request.body.photoPublic !== undefined && typeof request.body.photoPublic !== 'boolean') return response.status(400).json({ error: 'invalid', field: 'photoPublic' });
+      const profile = request.body as ArtistProfile & { photoPublic?: boolean };
       const updated = await store.updateByClerkUserId(userId, {
         ...profile, name: normalizeArtistName(profile.name),
         directoryListed: profile.directoryListed ?? current.directoryListed,
+        photoPublic: request.body.photoPublic ?? current.photoPublic,
       });
       if (updated === 'slug_taken') return response.status(409).json({ error: 'slug_taken' });
       if (!updated) return response.status(404).json({ error: 'not_found' });

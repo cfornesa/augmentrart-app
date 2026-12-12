@@ -1,5 +1,5 @@
-export type ArtistProfile = { slug: string; name: string; bio: string; directoryListed: boolean };
-export type ProfileField = 'name' | 'slug' | 'bio' | 'directoryListed';
+export type ArtistProfile = { slug: string; name: string; bio: string; directoryListed: boolean; photoUrl: string | null; photoPublic: boolean };
+export type ProfileField = 'name' | 'slug' | 'bio' | 'directoryListed' | 'photoPublic';
 
 export class IdentityApiError extends Error {
   constructor(readonly status: number, readonly code: string, readonly field?: ProfileField) {

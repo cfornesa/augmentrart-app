@@ -22,7 +22,7 @@ export interface PieceDetail extends Omit<GalleryPiece, 'updatedAt'> {
 }
 
 export interface ArtistDetail {
-  artist: { slug: string; name: string; bio: string };
+  artist: { slug: string; name: string; bio: string; photoUrl?: string | null };
   pieces: GalleryPiece[];
 }
 
