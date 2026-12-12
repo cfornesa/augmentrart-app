@@ -3512,7 +3512,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - **Depends on:** 28
 - **Creates:** `src/core/templates/index.ts`, `src/core/templates/threejs.ts`, `src/core/templates/aframe.ts`, `src/core/templates/svg.ts`, `src/core/templates/p5.ts`, `src/core/templates/c2.ts`, `src/server/db/migrations/0007_piece_library.sql`, `tests/templates.test.ts`
 - **Changes:** `src/server/db/workspaceStore.ts`, `src/server/features/workspace/routes.ts`, `src/web/features/workspace/WorkspacePage.tsx`, `src/web/features/workspace/workspaceApi.ts`, `src/web/styles.css`, `tests/workspaceRoutes.test.ts`, `tests/workspaceStore.test.ts`
-- **Status:** Open.
+- **Status:** Closed. Merged to `main` on Dec 11, 2026 in merge commit `cc0246b63dc1aef7285037ac43bad3aea702e8d1`; `npm run check`, 52 unit tests, build, and 16 e2e tests passed; migrations 0001–0007 are idempotent; all five library templates run in the editor and on public pages.
 
 Prompts for this issue, in order: 36.1: build; 36.2: merge of `feat/library-templates`.
 
@@ -3564,8 +3564,6 @@ Result: Passed. `npm run check`; `npm test` (52 passed); `npm run build`; Playwr
 
 **Result:** passed. Each of Three.js, A-Frame, SVG, p5.js and c2.js ran in its sandboxed editor frame and public page at 375px and 1280px, with no piece error and no horizontal overflow. The chooser-to-editor walk passed at both widths. The six starter choices, including Blank, are available; publishing a selected template succeeded.
 
-Built on branch feat/library-templates, awaiting merge.
-
 ### Prompt 36.2: merge of `feat/library-templates`
 
 - **Kind:** merge
@@ -3592,7 +3590,7 @@ Step 0 checks before any write: `git remote -v` shows the named origin; the bran
 - The checks pass on the merged `main`.
 - The remote tip matches the local tip.
 
-**Pass test:** all three lines hold and the merge is reported. **Result:** planned form; not yet run.
+**Pass test:** all three lines hold and the merge is reported. **Result:** merged to `main` with merge commit `cc0246b63dc1aef7285037ac43bad3aea702e8d1`; new remote `main` tip `cc0246b63dc1aef7285037ac43bad3aea702e8d1`.
 
 ---
 
