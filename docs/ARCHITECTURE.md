@@ -204,23 +204,19 @@ interface SeedPiece {
 
 One Replit app, one Postgres database from Replit, one deployment. CONFIRMED as a requirement [brief].
 
-The Replit workspace `augmentrart-app` was checked on 2026-12-06. The `.replit` editor accepted the TOML configuration below, and the refreshed workspace used Node 22.23.5 with npm 10.9.9. CONFIRMED [Replit workspace].
+The workspace was synced to `main` at `6309712d98a937a6a8bffdfc5b51f28720d55fe1` through the Git panel before the deploy. After the deploy, Replit's two publish commits were pushed: `6309712d98a937a6a8bffdfc5b51f28720d55fe1`, `eeda2cc0` (full SHA in the repository history), and `7a9d7bf4cb9a2707ec1b449575562abbbdc498c9` are consecutive `Published your App` commits. The diff from `6309712d` to `origin/main` is empty; these commits changed no files. The repository `.replit` was not changed by the deploy work. CONFIRMED [repo, deploy record, Dec 12, 2026].
 
-- `.replit` selects `nodejs-22`, runs `npm run db:setup && npm start`, and sets the deployment target to Autoscale. Its deployment build and run commands are `npm ci && npm run build` and `npm run db:setup && npm start`. CONFIRMED [Replit workspace `.replit` editor].
-- The exact deployment build command completed in the Replit workspace Shell. It produced `dist/web`. CONFIRMED [Replit workspace Shell].
-- The run command completed and logged `AugmentrART listening on port 3000`. The workspace preview showed the gallery with six public pieces. CONFIRMED [Replit workspace Shell and Preview].
-- `src/server/index.ts` uses `PORT`, or 3000 when unset, and calls `listen` without a host name. `PORT` was unset in the refreshed workspace Shell, and the server listened on 3000. CONFIRMED [repo], [Replit workspace Shell].
-- No deployment port entries are configured. Replit forwards the first internal port that opens to `0.0.0.0:80`; the workspace preview opened on the server's port. CONFIRMED [Replit Publish settings and Preview].
-- Replit Postgres supplied `DATABASE_URL` in the workspace: `npm run db:setup` connected successfully. The Database panel showed `artists` (3 rows), `piece_versions` (7 rows), and `pieces` (7 rows: six public, one draft). CONFIRMED [Replit workspace Database and Shell].
-- `npm test` passed all 14 tests in the Replit workspace with no skips, including the Postgres idempotency test. Re-running database setup kept the six public pieces and one draft. CONFIRMED [Replit workspace Shell and Preview].
-- The deployed app is live at `https://augmentrart-app.replit.app`. The deployed gallery, piece page, and sign-in link rendered during the signed-out visitor walk. CONFIRMED [deployed address, 2026-12-06].
-- The Replit app has the secrets `VITE_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`; values are held only in Replit Secrets and are not recorded here. CONFIRMED [Replit Secrets, 2026-12-06].
-- Issue 20, question 3b: yes. The deployment build saw the publishable key. CONFIRMED [Replit publish logs, 2026-12-06].
-- Issue 20, question 3a: development-instance keys are in use on the deployed address; Clerk's development-keys warning appeared there. CONFIRMED [deployed address, 2026-12-06]. The owner's signed-in walk remains pending before question 3a is fully proven.
+- Replit's publish flow proposed an additive migration of 10 statements: the slice 3 columns from migrations `0003` to `0008`. Muse reviewed the statements and the owner approved them. None dropped data. CONFIRMED [deploy record, Dec 12, 2026].
+- The first publish failed at Promote. Replit had applied the columns directly, while production `schema_migrations` still ended at `0002`. Deployment start (`npm run db:setup`) therefore reran `0003` and failed on the existing `pieces.deleted_at` column. CONFIRMED [deploy record, Dec 12, 2026].
+- The owner approved the ledger repair on Dec 12, 2026. Before writing, production schema was checked read-only: all nine slice 3 columns and the `piece_versions` parent key were present; counts were 4 artists, 7 pieces and 7 versions. Six rows with the exact file names `0003_soft_delete.sql`, `0004_version_graph.sql`, `0005_directory_consent.sql`, `0006_artist_photo.sql`, `0007_piece_library.sql` and `0008_artist_accent.sql` were inserted into production `schema_migrations`. Counts were unchanged after the write. The ledger and schema now agree. CONFIRMED [deploy record, Dec 12, 2026].
+- The standing deployment run remains `npm run db:setup && npm start`, matching the top-level run and this repository's `.replit`. A temporary skip of `db:setup` was set in the Replit workspace for one publish, then restored before the final republish; it never entered the repository and is not the standing configuration. CONFIRMED [repo, deploy record, Dec 12, 2026].
+- The republish after the repair passed Provision, Security checks, Build, Bundle and Promote, with no migration review. The app is Live at `https://augmentrart.com`, the connected canonical public address, and `https://augmentrart-app.replit.app`, which serves the same deployment. CONFIRMED [deploy record, Dec 12, 2026].
+- Standing publish warnings: never approve a publish-time migration that drops data; sync the workspace database with the app's setup first so the diff is empty; if the production ledger and schema disagree again, verify the schema read-only and reconcile the ledger. Do not make skipping setup a standing fix. CONFIRMED [owner ruling, Dec 12, 2026].
+- Deployed walk on Dec 12, 2026, on `augmentrart.com`, by the owner on the real account unless noted: hosted sign-in passed; workspace, Three.js template, edit and save as a new version passed; undo passed; publish with a description passed and `1st Three.js piece` remains published at the owner's choice; publish without a description and unpublish passed. Issue 33 directory toggle cycle passed (listed then withdrawn; directory stands empty); issue 35 photo toggle cycle passed with the owner's real photo; issue 38 accent selection and return to Default passed; issue 31 live non-admin check passed (the throwaway test user cannot see the admin panel); issue 26 account deletion passed (the throwaway account and page were deleted, then the owner restored it from `/admin`); and `/admin` delete and restore of a test piece passed. CONFIRMED [owner walk, Dec 12, 2026].
+- The editor's links show a leave confirmation, `Leave with unsaved changes?`; declining or missing it leaves the click appearing unresponsive with no lasting message. This is a design finding. The owner's broader design feedback (artist-first home, visibility levels, publish-implies-save, brand assets and admin link) is recorded outside this repository for separate planning. CONFIRMED [owner walk, Dec 12, 2026].
+- Deployed smoke on `https://augmentrart.com`, Dec 12, 2026: 14 passed, 28 skipped by design, 2 failed (44 total). Both failures were phone and desktop variants of `tests/e2e/public.spec.ts:16`, “a signed-out visitor can explore the universe, piece, and artist”: line 26 expected 6 `.piece-card` elements and found 7. The seventh is the owner's `1st Three.js piece`, published in the deployed walk and left published by the owner's ruling. This is the test's fixed seed-count mismatch, not an app defect. Recorded finding, not fixed here: `tests/e2e/public.spec.ts` hardcodes the seed piece count, so the smoke fails when a real piece is published; a later issue will make this expectation independent of the live count. The 28 designed skips were signed-in flows restricted to a local app and signed-in auth flows skipped when `E2E_BASE_URL` is set. The first sandboxed run could not launch Chromium; the rerun outside the sandbox produced these counts. CONFIRMED [smoke run and owner ruling, Dec 12, 2026].
 
-Secrets stay in `.env` locally or in Replit's secrets, never in code or a commit. CONFIRMED [rules]. `.env.example` lists names only.
-
-Attaching augmentrart.com is later work and needs no change to the app. ASSUMPTION.
+Secrets stay in `.env` locally or in Replit secrets, never in code or a commit. CONFIRMED [rules]. `.env.example` lists names only.
 
 ## File tree
 
@@ -389,14 +385,15 @@ The rules sit in `src/core/artistProfile.ts` as plain functions (core holds what
 
 ## Keys and where they live
 
-Two keys, named only. Their values never travel in chat, in documents or in git. CONFIRMED [rulings], [rules].
+Three names, values never travel in chat, in documents or in git. CONFIRMED [rulings], [rules].
 
 | Name | Used by | Held in |
 |---|---|---|
 | `VITE_CLERK_PUBLISHABLE_KEY` | the web build (Vite exposes `VITE_` names to the browser) and, read by name, the server | `.env` locally; Replit secrets when deployed |
 | `CLERK_SECRET_KEY` | the server only | `.env` locally; Replit secrets when deployed |
+| `ADMIN_CLERK_USER_ID` | the server's admin identity check | `.env` locally; Replit secrets when deployed |
 
-- `.env.example` gains these two names with no values, and nothing else. The server passes the publishable key to the middleware explicitly, so it needs no third name. CONFIRMED that `clerkMiddleware` accepts it as an option [`src/server/app.ts`].
+- `.env.example` lists the three names with no values. The server passes the publishable key to the middleware explicitly, so Clerk middleware needs no additional key name. `ADMIN_CLERK_USER_ID` was added Dec 12, 2026. CONFIRMED [repo, deploy record].
 - A Vite build embeds `VITE_` values when it runs. The deployment build command (`npm ci && npm run build`, CONFIRMED [slice1]) must therefore see the publishable key at build time. Whether Replit exposes deployment secrets to the build step is not verified. ASSUMPTION, checked in Issue 20. The publishable key is designed to be public in the browser; the secret key never reaches the web build. LIKELY.
 - No issue may require a key value to be written anywhere other than `.env` or Replit secrets. The owner creates the Clerk application and holds the keys. CONFIRMED [rulings].
 - Production instances in Clerk need a domain the owner controls, so the Replit address may have to run on the development instance keys until augmentrart.com is attached. LIKELY, not verified; Issue 20 checks it and the owner rules on the outcome.
