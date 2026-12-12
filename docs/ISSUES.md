@@ -3837,7 +3837,7 @@ Result: Planned form; not yet run.
 - **Depends on:** 39, with blocking findings settled
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md` (the "Run and deploy on Replit" and "Keys and where they live" sections only); `docs/ISSUES.md` (this issue's prompt entries)
-- **Status:** Open (awaiting merge).
+- **Status:** Closed; merged to `main` in merge commit `2a9a1ab33daf0a28fff87e265960c1b6ceb78b11` on Dec 12, 2026.
 
 Prompts for this issue, in order: 40.1: deploy; 40.2: merge of `feat/replit-deploy-slice3`.
 
