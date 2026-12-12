@@ -1,0 +1,88 @@
+import { Pool } from 'pg';
+import type { PieceStatus } from '../../core/piece.js';
+
+export type AdminArtist = { slug: string; name: string; deleted: boolean; directoryListed: boolean; pieceCount: number };
+export type AdminPiece = {
+  slug: string; title: string; artist: { slug: string; name: string; deleted: boolean };
+  status: PieceStatus; deleted: boolean;
+};
+export type AdminStore = {
+  listArtists(): Promise<AdminArtist[]>;
+  listPieces(): Promise<AdminPiece[]>;
+  setPieceDeleted(slug: string, deleted: boolean): Promise<AdminPiece | null>;
+  setArtistDeleted(slug: string, deleted: boolean): Promise<AdminArtist | null>;
+};
+
+type ArtistRow = { slug: string; name: string; deleted: boolean; directory_listed: boolean; piece_count: number };
+type PieceRow = {
+  slug: string; title: string; artist_slug: string; artist_name: string;
+  artist_deleted: boolean; status: PieceStatus; deleted: boolean;
+};
+
+function artist(row: ArtistRow): AdminArtist {
+  return { slug: row.slug, name: row.name, deleted: row.deleted, directoryListed: row.directory_listed, pieceCount: row.piece_count };
+}
+function piece(row: PieceRow): AdminPiece {
+  return {
+    slug: row.slug, title: row.title,
+    artist: { slug: row.artist_slug, name: row.artist_name, deleted: row.artist_deleted },
+    status: row.status, deleted: row.deleted,
+  };
+}
+
+const PIECE_SELECT = `SELECT p.slug, p.title, a.slug AS artist_slug, a.name AS artist_name,
+  (a.deleted_at IS NOT NULL) AS artist_deleted, p.status, (p.deleted_at IS NOT NULL) AS deleted
+  FROM pieces p JOIN artists a ON a.id = p.artist_id`;
+
+export class PostgresAdminStore implements AdminStore {
+  constructor(private readonly pool: Pool) {}
+
+  async listArtists(): Promise<AdminArtist[]> {
+    const result = await this.pool.query<ArtistRow>(
+      `SELECT a.slug, a.name, (a.deleted_at IS NOT NULL) AS deleted,
+        COALESCE((to_jsonb(a)->>'directory_listed')::boolean, false) AS directory_listed,
+        COUNT(p.id)::int AS piece_count
+       FROM artists a LEFT JOIN pieces p ON p.artist_id = a.id
+       GROUP BY a.id
+       ORDER BY GREATEST(a.created_at, COALESCE(MAX(p.updated_at), a.created_at)) DESC, a.slug
+       LIMIT 500`,
+    );
+    return result.rows.map(artist);
+  }
+
+  async listPieces(): Promise<AdminPiece[]> {
+    const result = await this.pool.query<PieceRow>(`${PIECE_SELECT} ORDER BY p.updated_at DESC, p.slug LIMIT 500`);
+    return result.rows.map(piece);
+  }
+
+  async setPieceDeleted(slug: string, deleted: boolean): Promise<AdminPiece | null> {
+    const changed = await this.pool.query<{ id: number }>(
+      `UPDATE pieces SET deleted_at = CASE WHEN $2 THEN COALESCE(deleted_at, NOW()) ELSE NULL END,
+         updated_at = NOW() WHERE slug = $1 RETURNING id`, [slug, deleted],
+    );
+    if (!changed.rows[0]) return null;
+    const result = await this.pool.query<PieceRow>(`${PIECE_SELECT} WHERE p.id = $1`, [changed.rows[0].id]);
+    return result.rows[0] ? piece(result.rows[0]) : null;
+  }
+
+  async setArtistDeleted(slug: string, deleted: boolean): Promise<AdminArtist | null> {
+    const changed = await this.pool.query<{ id: number }>(
+      `UPDATE artists SET deleted_at = CASE WHEN $2 THEN COALESCE(deleted_at, NOW()) ELSE NULL END
+       WHERE slug = $1 RETURNING id`, [slug, deleted],
+    );
+    if (!changed.rows[0]) return null;
+    const result = await this.pool.query<ArtistRow>(
+      `SELECT a.slug, a.name, (a.deleted_at IS NOT NULL) AS deleted,
+        COALESCE((to_jsonb(a)->>'directory_listed')::boolean, false) AS directory_listed,
+        COUNT(p.id)::int AS piece_count
+       FROM artists a LEFT JOIN pieces p ON p.artist_id = a.id
+       WHERE a.id = $1 GROUP BY a.id`, [changed.rows[0].id],
+    );
+    return result.rows[0] ? artist(result.rows[0]) : null;
+  }
+}
+
+export function createPostgresAdminStore(databaseUrl = process.env.DATABASE_URL): PostgresAdminStore {
+  if (!databaseUrl) throw new Error('DATABASE_URL is required to create the admin store');
+  return new PostgresAdminStore(new Pool({ connectionString: databaseUrl }));
+}

@@ -3080,9 +3080,14 @@ Prompts for this issue, in order: 31.1: build; 31.2: merge of `feat/admin-server
 - **Branch:** `feat/admin-server`
 
 **1. Deliverables**
-- `src/server/db/adminStore.ts`, the admin routes file, two tests, and changes to `app.ts`, `index.ts` and `.env.example` (adds the name `ADMIN_CLERK_USER_ID`).
+- Changed files: `.env.example`, `docs/ISSUES.md`, `src/server/app.ts`, `src/server/db/adminStore.ts`, `src/server/features/admin/routes.ts`, `src/server/index.ts`, `tests/adminRoutes.test.ts`, `tests/adminStore.test.ts`.
+- `.env.example` adds `ADMIN_CLERK_USER_ID` with no value. The admin store lists up to 500 artists and pieces and only sets or clears their `deleted_at`; the routes add the guard and the five planned endpoints. The app mounts the routes and Clerk middleware covers `/api/admin`.
+- Plan difference: the directory flag is read from the artist row when that column exists and defaults to false on the current schema, which does not yet have it.
+- Plan difference: the configured e2e test account's header-only request returned 200, so the required live 403 for a non-admin account could not be demonstrated with the supplied account.
 
 **Owner step first:** put your own Clerk user id in `.env` as `ADMIN_CLERK_USER_ID`. Never paste the value into chat, a document or a commit.
+
+Built on branch `feat/admin-server`, awaiting merge.
 
 *Steps as planned*
 1. `.env.example` gains the name `ADMIN_CLERK_USER_ID` with no value.
@@ -3104,10 +3109,13 @@ Prompts for this issue, in order: 31.1: build; 31.2: merge of `feat/admin-server
 
 **4. Testing**
 Test files this prompt owned or changed: `tests/adminRoutes.test.ts`, `tests/adminStore.test.ts`
-Cases that matter (as planned):
-- Tests: guard cases; route cases with fake readers; answers hold no `clerk` text and no email; no route edits code, status, bio or consent (those calls answer 404); store cases against the disposable database: delete and restore of a piece and of an artist have the public effects of Issue 23, row counts never fall, a piece of a deleted artist shows as hidden with its artist.
-Proof: the pass test in part 5.
-Result: Planned form; not yet run.
+- Pass: `npm run check`.
+- Pass: `npm test` against `augmentrart_scratch` (46 passed, 0 failed); includes 503, 401 and 403 guard cases, approved answer shapes, forbidden mutation paths (404), piece and artist delete/restore, public and workspace effects, publishing refusal, hidden-artist annotation, and stable row counts.
+- Pass: `npm run build`.
+- Pass: `npm run test:e2e` (14 passed) after the documented Chromium retry.
+- Pass: header-only `/api/admin/me` without a session returned 401; the configured session returned 200.
+- Not passed: the required live 403 call using the configured e2e test user. Its configured session returned 200, and no second-user session was supplied. The route-level fake-reader 403 case passes.
+- Not run: deployed walk on the hosted sign-in form (Issue 40).
 
 **5. Criteria and pass test**
 *Acceptance criteria (Independent Interactive Artist, Curious Visitor, the owner as sole admin)*
@@ -3115,9 +3123,9 @@ Result: Planned form; not yet run.
 - An Independent Interactive Artist's piece or page that the admin deleted leaves every public view and their workspace at once, and publishing cannot bring it back.
 - A Curious Visitor never sees deleted rows. Any other signed-in person is refused.
 
-**Pass test:** `npm run check && npm test && npm run test:e2e` pass with a disposable database. With the owner's keys and `ADMIN_CLERK_USER_ID` set, one header-only call to `GET /api/admin/me` with the owner's session answers 200, and with the e2e test user's session answers 403; status codes only. **Deployed-walk proof:** the owner signs in on the hosted form on the live site and opens the admin lists (Issue 40).
+**Pass test:** `npm run check`, `npm test`, `npm run build` and `npm run test:e2e` pass with the disposable database. The configured session returned 200 and the signed-out call returned 401. The e2e test user's expected 403 is not proven because the configured session is authorized as admin; no second user was supplied or created. The route-level 403 test passes. **Deployed-walk proof:** the owner signs in on the hosted form on the live site and opens the admin lists (Issue 40); not run.
 
-**Result:** planned form; not yet run.
+**Result:** build and code checks pass; the full pass test is incomplete pending a non-admin session for the live 403 call. The issue status remains Open.
 
 ### Prompt 31.2: merge of `feat/admin-server`
 
