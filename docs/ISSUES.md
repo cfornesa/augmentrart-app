@@ -4271,7 +4271,7 @@ Both commits are on the verified remote `main` tip; the slice 4 set is present, 
 - **Creates:** `src/server/storage/fileStorage.ts`, `appStorage.ts`, `diskStorage.ts`, `src/server/db/fileStore.ts`, `src/server/db/migrations/0009_files.sql`, `tests/fileStorage.test.ts`, `tests/fileStore.test.ts`
 - **Changes:** `package.json`, `package-lock.json`, `.env.example` (the name `FILE_STORE_DIR` only), `tests/migrate.test.ts`, `docs/ISSUES.md`
 - **GitHub number:** not assigned (see the slice header)
-- **Status:** Open
+- **Status:** Closed (Dec 13, 2026; merge `e93d2755595520a4f08c96eba0ff3f0b212e30e2`)
 - **Serves:** all three signed-in profiles (groundwork); the Curious Visitor, who must see no change
 - **What changes for existing users and pieces:** Nothing visible. One new table, no existing row touched.
 - **Must not break:** `npm run db:setup` runs twice with no change; the boundary test; the running server, which this issue does not yet connect to storage.
@@ -4335,10 +4335,10 @@ Later work starts from a `main` that holds this issue. No behaviour of its own.
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result; push; verify the remote tip with `git ls-remote`.
+Step 0 passed: origin `https://github.com/cfornesa/augmentrart-app.git`; `feat/file-storage` tip `a7f5d6e817cfa8aafd3c3da058303c7668fc5f7d`; pre-merge `main` tip `e06c0c01c730be0f56dbbcd556cc23d9ea21d14b`. The diff contains exactly `.env.example`, `docs/ISSUES.md`, `package.json`, `package-lock.json`, `src/server/db/fileStore.ts`, `src/server/db/migrations/0009_files.sql`, `src/server/storage/appStorage.ts`, `src/server/storage/diskStorage.ts`, `src/server/storage/fileStorage.ts`, `tests/fileStorage.test.ts`, `tests/fileStore.test.ts`, and `tests/migrate.test.ts`. On the merged result, `npm run db:setup` passed twice; `npm test` reported 58 passed, 0 failed, 0 skipped; `npm run check` passed. Push and `git ls-remote` verified main at merge `e93d2755595520a4f08c96eba0ff3f0b212e30e2`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Closed Dec 13, 2026. Step 0 matched the required origin and both pinned tips; the merged diff contained exactly the twelve files listed above; setup passed twice; `npm test` passed 58 tests with zero failures and zero skips; `npm run check` passed. Merge commit `e93d2755595520a4f08c96eba0ff3f0b212e30e2`; the branch remains in place. App Storage remains unproven until S4-11, as planned.
 
 ---
 
