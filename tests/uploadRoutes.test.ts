@@ -1,0 +1,140 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import express from 'express';
+import test from 'node:test';
+import type { AddressInfo } from 'node:net';
+import { MAX_UPLOAD_BYTES } from '../src/core/uploadRules.js';
+import type { FileRecord, FileStore, NewFileRecord } from '../src/server/db/fileStore.js';
+import type { OwnerArtist, OwnerLookup } from '../src/server/db/ownerLookup.js';
+import { createUploadRoutes } from '../src/server/features/uploads/routes.js';
+import type { FileStorage } from '../src/server/storage/fileStorage.js';
+import { glbBytes, gltfBytes, jpegBytes, pngBytes, textBytes } from './fixtures/uploadBytes.js';
+
+function makeFixture() {
+  const artists = new Map<string, OwnerArtist>([['owner', { id: 1, deleted: false }], ['other', { id: 2, deleted: false }], ['gone', { id: 3, deleted: true }]]);
+  const lookup: OwnerLookup = { async findArtistByClerkUserId(id) { return artists.get(id) ?? null; } };
+  const records: FileRecord[] = [];
+  const objects = new Map<string, Buffer>();
+  let failPut = false;
+  let failInsert = false;
+  const store: FileStore = {
+    async insert(file: NewFileRecord) {
+      if (failInsert) throw new Error('insert failure');
+      const record = { ...file, createdAt: new Date(0).toISOString() };
+      records.push(record);
+      return record;
+    },
+    async listLiveForArtist(artistId) { return records.filter((record) => record.artistId === artistId); },
+    async findLiveForLiveArtist() { return null; },
+  };
+  const storage: FileStorage = {
+    async put(name, bytes) { if (failPut) throw new Error('put failure'); objects.set(name, bytes); },
+    async read() { throw new Error('unused'); },
+    async remove(name) { objects.delete(name); },
+  };
+  const app = express();
+  app.use('/api', createUploadRoutes(store, storage, {
+    lookup, configured: true,
+    readUserId: (request) => {
+      const auth = (request as { headers?: Record<string, string> }).headers?.authorization;
+      return auth?.startsWith('Bearer ') ? auth.slice(7) : null;
+    },
+  }));
+  app.use((error: unknown, _request: express.Request, response: express.Response, next: express.NextFunction) => {
+    if (error && typeof error === 'object' && 'type' in error && error.type === 'entity.too.large') return response.status(413).json({ error: 'too_large' });
+    next(error);
+  });
+  return { app, records, objects, store, storage, set failPut(value: boolean) { failPut = value; }, set failInsert(value: boolean) { failInsert = value; } };
+}
+
+async function withServer(run: (url: string, fixture: ReturnType<typeof makeFixture>) => Promise<void>) {
+  const fixture = makeFixture();
+  const server = fixture.app.listen(0); await once(server, 'listening');
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  try { await run(url, fixture); } finally { server.close(); await once(server, 'close'); }
+}
+
+test('uploads accepted types, records byte-derived types, and lists only the artist’s live files', async () => {
+  await withServer(async (url, fixture) => {
+    const upload = async (bytes: Buffer, role: string, name: string, token = 'owner') => fetch(`${url}/api/uploads?role=${role}&name=${encodeURIComponent(name)}`, {
+      method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/octet-stream' }, body: new Uint8Array(bytes),
+    });
+    for (const [bytes, role, name, contentType] of [
+      [pngBytes(), 'image', 'misnamed.glb', 'image/png'],
+      [jpegBytes(), 'image', 'photo.jpg', 'image/jpeg'],
+      [glbBytes(), 'model', 'model.bin', 'model/gltf-binary'],
+      [gltfBytes({ asset: { version: '2.0' }, buffers: [{ uri: 'data:application/octet-stream;base64,AA==' }] }), 'model', 'model.gltf', 'model/gltf+json'],
+    ] as const) {
+      const response = await upload(bytes, role, name);
+      assert.equal(response.status, 201);
+      const body = await response.json() as { file: { name: string; contentType: string } };
+      assert.equal(body.file.contentType, contentType);
+      assert.equal(body.file.name, name.trim());
+    }
+    assert.equal((await upload(textBytes(), 'image', 'text.png')).status, 415);
+    assert.equal((await upload(pngBytes(), 'model', 'wrong-role.png')).status, 415);
+    assert.equal(fixture.records.length, 4);
+    assert.equal(fixture.objects.size, 4);
+    assert.equal((await (await fetch(`${url}/api/uploads`, { headers: { authorization: 'Bearer other' } })).json() as { files: FileRecord[] }).files.length, 0);
+    const ownFiles = await (await fetch(`${url}/api/uploads`, { headers: { authorization: 'Bearer owner' } })).json() as { files: Array<{ id: string; name: string; role: string; contentType: string; sizeBytes: number; createdAt: string }>; maxBytes: number };
+    assert.equal(ownFiles.files.length, 4);
+    assert.equal(ownFiles.maxBytes, MAX_UPLOAD_BYTES);
+    assert.equal('objectName' in ownFiles.files[0]!, false);
+  });
+});
+
+test('rejects external model references, SVG, malformed GLB, invalid roles and oversized files before storage', async () => {
+  await withServer(async (url, fixture) => {
+    const send = (bytes: Buffer, role = 'model') => fetch(`${url}/api/uploads?role=${role}`, { method: 'POST', headers: { authorization: 'Bearer owner', 'content-type': 'application/octet-stream' }, body: new Uint8Array(bytes) });
+    assert.equal((await send(gltfBytes({ asset: { version: '2.0' }, buffers: [{ uri: 'mesh.bin' }] }))).status, 415);
+    assert.deepEqual(await (await send(gltfBytes({ asset: { version: '2.0' }, buffers: [{ uri: 'mesh.bin' }] }))).json(), { error: 'model_not_single_file' });
+    assert.equal((await send(textBytes(), 'image')).status, 415);
+    assert.deepEqual(await (await send(pngBytes(), 'unknown')).json(), { error: 'invalid', field: 'role' });
+    const truncated = glbBytes(); truncated.writeUInt32LE(truncated.length + 4, 8);
+    assert.deepEqual(await (await send(truncated)).json(), { error: 'wrong_type' });
+    const tooLarge = await fetch(`${url}/api/uploads?role=image`, { method: 'POST', headers: { authorization: 'Bearer owner', 'content-type': 'application/octet-stream' }, body: new Uint8Array(pngBytes(MAX_UPLOAD_BYTES + 1)) });
+    assert.equal(tooLarge.status, 413); assert.deepEqual(await tooLarge.json(), { error: 'too_large' });
+    const exact = await fetch(`${url}/api/uploads?role=image`, { method: 'POST', headers: { authorization: 'Bearer owner', 'content-type': 'application/octet-stream' }, body: new Uint8Array(pngBytes(MAX_UPLOAD_BYTES)) });
+    assert.equal(exact.status, 201);
+    assert.equal(fixture.records.length, 1);
+    assert.equal(fixture.objects.size, 1);
+  });
+});
+
+test('guards before upload storage and cleans up storage when persistence fails', async () => {
+  await withServer(async (url, fixture) => {
+    const body = pngBytes();
+    const post = (authorization?: string) => fetch(`${url}/api/uploads?role=image`, {
+      method: 'POST', headers: { ...(authorization ? { authorization } : {}), 'content-type': 'application/octet-stream' }, body: new Uint8Array(body),
+    });
+    assert.deepEqual(await (await post()).json(), { error: 'unauthorized' });
+    assert.equal(fixture.records.length, 0); assert.equal(fixture.objects.size, 0);
+    assert.deepEqual(await (await post('Bearer missing')).json(), { error: 'no_artist' });
+    assert.deepEqual(await (await post('Bearer gone')).json(), { error: 'account_deleted' });
+    fixture.failPut = true;
+    assert.equal((await post('Bearer owner')).status, 503);
+    assert.equal(fixture.records.length, 0); assert.equal(fixture.objects.size, 0);
+    fixture.failPut = false; fixture.failInsert = true;
+    assert.equal((await post('Bearer owner')).status, 500);
+    assert.equal(fixture.records.length, 0); assert.equal(fixture.objects.size, 0);
+  });
+});
+
+test('missing auth or storage configuration returns the named unavailable error', async () => {
+  for (const configured of [false, true]) {
+    const app = express();
+    const lookup: OwnerLookup = { async findArtistByClerkUserId(id) { return id === 'owner' ? { id: 1, deleted: false } : null; } };
+    app.use('/api', createUploadRoutes(undefined, undefined, { lookup, configured, readUserId: () => configured ? 'owner' : null }));
+    const server = app.listen(0); await once(server, 'listening');
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      const headers: Record<string, string> = configured ? { authorization: 'Bearer owner' } : {};
+      const get = await fetch(`${url}/api/uploads`, { headers });
+      assert.deepEqual(await get.json(), { error: configured ? 'storage_unavailable' : 'auth_not_configured' });
+      if (configured) {
+        const post = await fetch(`${url}/api/uploads?role=image`, { method: 'POST', headers: { ...headers, 'content-type': 'application/octet-stream' }, body: new Uint8Array(pngBytes()) });
+        assert.deepEqual(await post.json(), { error: 'storage_unavailable' });
+      }
+    } finally { server.close(); await once(server, 'close'); }
+  }
+});

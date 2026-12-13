@@ -16,6 +16,9 @@ import type { AdminStore } from './db/adminStore.js';
 import { createAdminRoutes } from './features/admin/routes.js';
 import type { DirectoryStore } from './db/directoryStore.js';
 import { createDirectoryRoutes } from './features/directory/routes.js';
+import { createUploadRoutes } from './features/uploads/routes.js';
+import type { FileStore } from './db/fileStore.js';
+import type { FileStorage } from './storage/fileStorage.js';
 
 const webDirectory = fileURLToPath(new URL('../../dist/web/', import.meta.url));
 const indexFile = fileURLToPath(new URL('../../dist/web/index.html', import.meta.url));
@@ -28,26 +31,30 @@ export function createApp(
   publishing?: { store: PublishingStore; lookup: OwnerLookup },
   admin?: { store: AdminStore; adminUserId?: string },
   directory?: DirectoryStore,
+  uploads?: { store?: FileStore; storage?: FileStorage; lookup: OwnerLookup },
 ) {
   const app = express();
+  if (identity?.configured && identity.publishableKey) {
+    const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
+    app.use((request, response, next) => {
+      if (/^\/api\/(?:me|workspace|editor|publishing|admin|uploads)(?:\/|$)/.test(request.path)) {
+        return authenticate(request, response, next);
+      }
+      next();
+    });
+  }
+  if (uploads) app.use('/api', createUploadRoutes(uploads.store, uploads.storage, {
+    readUserId: identity?.readers.readUserId ?? (() => null),
+    lookup: uploads.lookup,
+    configured: Boolean(identity?.configured && identity.publishableKey),
+  }));
   app.use(express.json({ limit: '1mb' }));
   app.use('/api', createRoutes(store));
   if (directory) app.use('/api', createDirectoryRoutes(directory));
   if (identity) {
     const configured = Boolean(identity.configured && identity.publishableKey);
     const identityRoutes = createIdentityRoutes(identity.store, identity.readers, configured);
-    if (configured && identity.publishableKey) {
-      const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
-      app.use((request, response, next) => {
-        if (/^\/api\/(?:me|workspace|editor|publishing|admin)(?:\/|$)/.test(request.path)) {
-          return authenticate(request, response, next);
-        }
-        next();
-      });
-      app.use('/api', identityRoutes);
-    } else {
-      app.use('/api', identityRoutes);
-    }
+    app.use('/api', identityRoutes);
   } else {
     app.get('/api/me', (_request, response) => response.status(503).json({ error: 'auth_not_configured' }));
     app.patch('/api/me', (_request, response) => response.status(503).json({ error: 'auth_not_configured' }));

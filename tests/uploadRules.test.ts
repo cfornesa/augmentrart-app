@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { inspectUploadBytes, MAX_UPLOAD_BYTES, trimUploadName } from '../src/core/uploadRules.js';
+import { glbBytes, gltfBytes, jpegBytes, pngBytes, textBytes } from './fixtures/uploadBytes.js';
+
+function inspectedFile(bytes: Buffer) {
+  const result = inspectUploadBytes(bytes);
+  assert.ok('file' in result);
+  return result.file;
+}
+
+test('inspects the four allowed file types from their bytes', () => {
+  assert.equal(inspectedFile(pngBytes()).contentType, 'image/png');
+  assert.equal(inspectedFile(jpegBytes()).contentType, 'image/jpeg');
+  assert.equal(inspectedFile(glbBytes()).contentType, 'model/gltf-binary');
+  assert.equal(inspectedFile(gltfBytes()).contentType, 'model/gltf+json');
+  assert.deepEqual(inspectUploadBytes(textBytes()), { error: 'wrong_type' });
+});
+
+test('refuses malformed and multi-file models, accepting data addresses', () => {
+  const external = { asset: { version: '2.0' }, buffers: [{ uri: 'mesh.bin' }] };
+  assert.deepEqual(inspectUploadBytes(gltfBytes(external)), { error: 'model_not_single_file' });
+  assert.deepEqual(inspectUploadBytes(glbBytes({ asset: { version: '2.0' }, images: [{ uri: 'image.png' }] })), { error: 'model_not_single_file' });
+  assert.equal(inspectedFile(gltfBytes({ asset: { version: '2.0' }, buffers: [{ uri: 'data:application/octet-stream;base64,AA==' }], images: [{ uri: 'data:image/png;base64,AA==' }] })).role, 'model');
+  assert.deepEqual(inspectUploadBytes(Buffer.from('glTF\x02\0\0\0')), { error: 'wrong_type' });
+});
+
+test('defines the ten MiB cap and trims names to the database limit', () => {
+  assert.equal(MAX_UPLOAD_BYTES, 10_485_760);
+  assert.equal(trimUploadName('  artwork.png  '), 'artwork.png');
+  assert.equal(trimUploadName(` ${'x'.repeat(130)} `).length, 120);
+  assert.equal(trimUploadName(undefined), '');
+});

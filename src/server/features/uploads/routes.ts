@@ -1,0 +1,60 @@
+import { Router, raw } from 'express';
+import { inspectUploadBytes, MAX_UPLOAD_BYTES, trimUploadName, type UploadRole } from '../../../core/uploadRules.js';
+import type { FileStore } from '../../db/fileStore.js';
+import type { OwnerLookup } from '../../db/ownerLookup.js';
+import { makeFileId, makeObjectName, type FileStorage } from '../../storage/fileStorage.js';
+import { requireArtist } from '../../requireArtist.js';
+
+export type UploadReaders = { readUserId(request: unknown): Promise<string | null> | string | null; lookup: OwnerLookup; configured: boolean };
+
+function publicFile(file: import('../../db/fileStore.js').FileRecord) {
+  return { id: file.id, name: file.originalName, role: file.role, contentType: file.contentType, sizeBytes: file.sizeBytes, createdAt: file.createdAt };
+}
+
+export function createUploadRoutes(store: FileStore | undefined, storage: FileStorage | undefined, readers: UploadReaders) {
+  const router = Router();
+  const guard = async (request: import('express').Request, response: import('express').Response, next: import('express').NextFunction) => {
+    try {
+      const result = await requireArtist(request, readers);
+      if (!('artistId' in result)) return response.status(result.status).json({ error: result.error });
+      response.locals.artistId = result.artistId;
+      return next();
+    } catch { return response.status(500).json({ error: 'server_error' }); }
+  };
+
+  router.post('/uploads', guard, raw({ type: '*/*', limit: MAX_UPLOAD_BYTES }), async (request, response) => {
+    const role = request.query.role;
+    if (role !== 'image' && role !== 'model') return response.status(400).json({ error: 'invalid', field: 'role' });
+    const bytes = request.body;
+    if (!Buffer.isBuffer(bytes) || bytes.length === 0) return response.status(415).json({ error: 'wrong_type' });
+    const inspected = inspectUploadBytes(bytes);
+    if ('error' in inspected) return response.status(415).json({ error: inspected.error });
+    if (inspected.file.role !== role) return response.status(415).json({ error: 'wrong_type' });
+    if (!store || !storage) return response.status(503).json({ error: 'storage_unavailable' });
+    const artistId = response.locals.artistId as number;
+    const id = makeFileId();
+    const objectName = makeObjectName(artistId, id, inspected.file.extension);
+    try {
+      await storage.put(objectName, bytes);
+    } catch { return response.status(503).json({ error: 'storage_unavailable' }); }
+    try {
+      const file = await store.insert({
+        id, artistId, objectName, role: role as UploadRole, contentType: inspected.file.contentType,
+        sizeBytes: bytes.length, originalName: trimUploadName(request.query.name),
+      });
+      return response.status(201).json({ file: publicFile(file) });
+    } catch {
+      try { await storage.remove(objectName); } catch { /* preserve the database failure response */ }
+      return response.status(500).json({ error: 'server_error' });
+    }
+  });
+
+  router.get('/uploads', guard, async (_request, response) => {
+    if (!store || !storage) return response.status(503).json({ error: 'storage_unavailable' });
+    try {
+      const files = await store.listLiveForArtist(response.locals.artistId as number);
+      return response.json({ files: files.reverse().map(publicFile), maxBytes: MAX_UPLOAD_BYTES });
+    } catch { return response.status(500).json({ error: 'server_error' }); }
+  });
+  return router;
+}
