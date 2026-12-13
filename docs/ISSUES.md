@@ -4154,7 +4154,7 @@ Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
 | S4-03 | File serving route and access rule | S4-02 | Codex, GPT Luna 6.1 | no (access rule ruled) |
 | S4-04 | Uploads screen | S4-03 | Claude Code, Claude Sonnet 5.5 | keys for the walk |
 | S4-05 | Add a picture in the editor | S4-04 | Claude Code, Claude Sonnet 5.5 | keys for the walk |
-| S4-06 | 3D element and add a model | S4-05 | Claude Code, Claude Sonnet 5.5 | keys for the walk, one Draco-compressed `.glb` |
+| S4-06 | 3D element and add a model | S4-05 | Claude Code, Claude Sonnet 5.5 | keys for the walk |
 | S4-07 | Delete a file: server | S4-03 | Codex, GPT Luna 6.1 | no |
 | S4-08 | Delete a file: screen | S4-04, S4-07 | Claude Code, Claude Sonnet 5.5 | keys for the walk |
 | S4-09 | e2e for slice 4 | S4-06, S4-08 | Codex, GPT Luna 6.1 | the existing test user |
@@ -4213,6 +4213,30 @@ No code tests. The diff holds only the three documents; remote tip checked with 
 **5. Criteria and pass test**
 Every ruling is recorded where it stands. **Pass test:** the commit is pushed and verified. **Result:** recorded.
 
+### Prompt S4-00.3: continuation: Draco sample ruling
+
+- **Kind:** continuation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, Medium
+- **Branch:** `docs/slice-4-planning`
+- **Status:** Open (the planning merge close-out flips it)
+
+**1. Deliverables**
+The owner's amendment of Dec 13, 2026: in S4-06 the runner makes the Draco sample itself. The delete warning stands unchanged.
+
+**2. Functionalities**
+Planning only, no code. S4-06 no longer waits on the owner for a sample.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+No code tests. The diff holds only `docs/ISSUES.md`; remote tip checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+No line states the old sample rule. **Pass test:** the commit is pushed and verified. **Result:** recorded.
+
 ### Prompt S4-00.2: merge of the planning documents
 
 - **Kind:** merge
@@ -4222,7 +4246,7 @@ Every ruling is recorded where it stands. **Pass test:** the commit is pushed an
 - **Branch:** `docs/slice-4-planning`
 
 **1. Deliverables**
-First commit: the verified merge of `docs/slice-4-planning` into `main`, after owner sign-off. **Renumber step:** if the walk-feedback documents are already on `main`, resolve the overlap in the three documents and keep both sets in order, walk-feedback first, slice 4 second; assign no GitHub number; if the walk-feedback set added a migration or changed the public-piece rule, note it under S4-01 and S4-03. **Second commit:** flip S4-00 to Closed, record the merge hash, the proof and the owner's rulings.
+First commit: the verified merge of `docs/slice-4-planning` into `main`, after owner sign-off. **Renumber step:** if the walk-feedback documents are already on `main`, resolve the overlap in the three documents and keep both sets in order, walk-feedback first, slice 4 second; assign no GitHub number; if the walk-feedback set added a migration or changed the public-piece rule, note it under S4-01 and S4-03. **Second commit:** flip S4-00, with its continuation entries S4-00.1 and S4-00.3, to Closed, record the merge hash, the proof and the owner's rulings.
 
 **2. Functionalities**
 Agents and the owner work from the merged plan. No user-facing behaviour.
@@ -4633,7 +4657,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 3. The model snippet (script once, then the element) and the picker button.
 4. **Example piece:** made through the real flow (upload the cube, add it, publish) by the artist, not seeded; screenshots of it in the editor and signed out. The same flow is repeated on the live site in S4-11, which is the proof on the live shape of the app.
 5. Check a deleted or missing model file raises no "This piece could not run."
-6. Load one Draco-compressed `.glb` (supplied by the owner, not committed) and record the address the decoder came from; record any KTX2 or meshopt fetch seen.
+6. **Draco sample, made by the runner** (owner ruling, Dec 13, 2026): make a Draco-compressed `.glb` from the uncompressed cube `.glb` already used in this issue, with glTF-Transform's Draco encoder (`@gltf-transform/cli`, `draco` command), run through `npx` at an exact version and not added to `package.json`; record the tool and version used in this entry. gltfpack is not used for this sample: it compresses with meshopt and has no Draco encoder (LIKELY). Confirm the output declares `KHR_draco_mesh_compression`, load it, and record the address the decoder came from, plus any KTX2 or meshopt fetch seen. The sample is a local test file outside the repo and is never committed. The owner supplies a sample only if the runner reports that generation failed, and why.
 - **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Set the grade of the sandbox assumption and record the file served and its size.
 
 **Stop line:** stop once the pass test passes. No three.js loader code for the author, no other 3D controls, no AR, no seed change, no decoder hosting.
