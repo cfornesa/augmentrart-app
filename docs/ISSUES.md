@@ -4117,12 +4117,907 @@ No code tests. The four documentation files match the build branch byte for byte
 
 ---
 
+# AugmentrART issues, slice 4 (uploads)
+
+**Numbering rule.** The owner's slice 3 walk-feedback set stands between slice 3 and slice 4; its planning is prepared but not merged, and it takes the next GitHub numbers from 42. So this section assigns **no GitHub numbers**. The keys S4-00 to S4-11 are local to this slice and are in dependency order. Muse assigns the real GitHub numbers, in this order, when the GitHub issues are created, after the owner approves this plan and after the walk-feedback set has its numbers; the mapping is then recorded here. **Renumber step at merge:** if the walk-feedback documents have landed on `main` before this planning branch is merged, the merge resolves the `docs/ISSUES.md` overlap and keeps both sets, walk-feedback first, slice 4 second. CONFIRMED (owner ruling in the slice 4 planning starter, Dec 13, 2026).
+
+Build in the order shown. Read `AGENTS.md`, `docs/ARCHITECTURE.md` ("Slice 4 amendments") and `docs/DESIGN.md` (the slice 4 section) first. This list is a plan. It is not a go to start any issue; each issue starts when the owner sends a prompt for it, and a planning or registry answer is a ruling to record, never an implementation go.
+
+The "Rules for every issue" above apply, with these additions for slice 4:
+
+- **One prompt, one model.** Routing is per prompt (owner Option B ruling, Dec 13, 2026). A prompt that starts on one model ends on that model, or stops and reports. Server build: Codex, GPT Luna 6.1, Medium. Visual build: Claude Code, Claude Sonnet 5.5, regular mode, Medium. Review: OpenCode Go, Claude Haiku 5.5, read and report. Merges, deploy and deployed walk: Codex, GPT Luna 6.1, Medium. Planning and documentation: Claude Code, Claude Sonnet 5.5. No slice 4 issue names a whole-view prototype, so no Antigravity prompt exists.
+- **Documentation is part of every prompt.** Every implementation prompt updates its own entry here in the same commit; every merge carries a second, close-out commit that flips the status to Closed with the merge hash and proof. Where a build changes what `docs/ARCHITECTURE.md` or `docs/DESIGN.md` states, those files change in that same commit and are then part of the issue's files.
+- **Visual work** passes only with a live walk and a screenshot check at 375 and 1280 pixels. Code that compiles is not a pass.
+- **Read the code as it is.** The walk-feedback set may have changed files named here. If it has changed what an issue relies on, the prompt stops and reports.
+- No issue hard-deletes a row or a stored file a user uploaded. No key or token value appears in any file, report or commit.
+- No real test users exist: testing is simulated, and no public claim rests on a simulation.
+
+Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
+
+## Order
+
+| Key | Issue | Depends on | Build tool and model | Needs the owner |
+|---|---|---|---|---|
+| S4-01 | Storage service and files record | slice 3 on `main` | Codex, GPT Luna 6.1 | no |
+| S4-02 | Upload route and validation | S4-01 | Codex, GPT Luna 6.1 | the cap ruling |
+| S4-03 | File serving route and access rule | S4-02 | Codex, GPT Luna 6.1 | the access ruling |
+| S4-04 | Uploads screen | S4-03 | Claude Code, Claude Sonnet 5.5 | keys for the walk |
+| S4-05 | Add a picture in the editor | S4-04 | Claude Code, Claude Sonnet 5.5 | keys for the walk |
+| S4-06 | 3D element and add a model | S4-05 | Claude Code, Claude Sonnet 5.5 | keys for the walk |
+| S4-07 | Delete a file: server | S4-03 | Codex, GPT Luna 6.1 | no |
+| S4-08 | Delete a file: screen | S4-04, S4-07 | Claude Code, Claude Sonnet 5.5 | keys for the walk |
+| S4-09 | e2e for slice 4 | S4-06, S4-08 | Codex, GPT Luna 6.1 | the existing test user |
+| S4-10 | Slice 4 review | S4-09 | OpenCode Go, Claude Haiku 5.5 | no |
+| S4-11 | Replit deploy and deployed walk | S4-10 | Codex, GPT Luna 6.1 | yes |
+
+Two orderings are **staging choices, not dependencies**: slice 4 as a whole starts after the walk-feedback set (the owner's order), and S4-07 sits after S4-06 although it needs only S4-03. No issue needs a later one in order to be built.
+
+---
+
+## Planning set (slice 4)
+
+### Prompt S4-00: planning prompt (slice 4)
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, Medium
+- **Branch:** `docs/slice-4-planning`
+
+**1. Deliverables**
+The slice 4 amendments in `docs/ARCHITECTURE.md`, the slice 4 section of `docs/DESIGN.md`, and this section of `docs/ISSUES.md`.
+
+**2. Functionalities**
+Planning only, no code. Agents and the owner can start S4-01 to S4-11 from a stated plan.
+
+**3. Data structures and algorithms**
+None built. The `files` table, the storage, upload, serving and access designs, and the `<model-viewer>` hosting are recorded as plans.
+
+**4. Testing**
+The acceptance criteria of the planning starter: every planned area maps to an issue in dependency order; each prompt has five parts and a routing header; the access rule, the `.gltf` answer, the cap and the deletion results are stated and graded; only the three documents changed.
+
+**5. Criteria and pass test**
+Status stays **Open** until its merge close-out flips it. **Pass test:** the three documents are committed and pushed on `docs/slice-4-planning`, the remote tip is verified with `git ls-remote`, and `git status` shows nothing else changed. **Result:** planned; awaiting the owner's rulings and merge.
+
+### Prompt S4-00.2: merge of the planning documents
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-4-planning`
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-4-planning` into `main`, after owner sign-off. **Renumber step:** if the walk-feedback documents are already on `main`, resolve the overlap in the three documents and keep both sets in order, walk-feedback first, slice 4 second; assign no GitHub number; if the walk-feedback set added a migration or changed the public-piece rule, note it under S4-01 and S4-03. **Second commit:** flip S4-00 to Closed, record the merge hash, the proof and the owner's rulings.
+
+**2. Functionalities**
+Agents and the owner work from the merged plan. No user-facing behaviour.
+
+**3. Data structures and algorithms**
+None. Documents only.
+
+**4. Testing**
+Step 0: origin and tips as named. The diff holds only `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/ISSUES.md`. Remote tip checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and both sets of issues are present and in order. **Result:** Open.
+
+---
+
+## S4-01: Storage service and files record
+
+- **Depends on:** slice 3 complete on `main` (and, by staging order, the walk-feedback set)
+- **Creates:** `src/server/storage/fileStorage.ts`, `appStorage.ts`, `diskStorage.ts`, `src/server/db/fileStore.ts`, `src/server/db/migrations/0009_files.sql`, `tests/fileStorage.test.ts`, `tests/fileStore.test.ts`
+- **Changes:** `package.json`, `package-lock.json`, `.env.example` (the name `FILE_STORE_DIR` only), `tests/migrate.test.ts`, `docs/ISSUES.md`
+- **GitHub number:** not assigned (see the slice header)
+- **Status:** Open
+- **Serves:** all three signed-in profiles (groundwork); the Curious Visitor, who must see no change
+- **What changes for existing users and pieces:** Nothing visible. One new table, no existing row touched.
+- **Must not break:** `npm run db:setup` runs twice with no change; the boundary test; the running server, which this issue does not yet connect to storage.
+- **Acceptance criteria and pass test:** in Prompt S4-01.1, part 5.
+
+### Prompt S4-01.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/file-storage`
+
+**1. Deliverables**
+- The files listed above.
+*Steps*
+1. Add `@replit/object-storage`, pinned to an exact version.
+2. `FileStorage` with `put`, `read`, `remove`; the App Storage adapter (client created on first use) and the folder adapter, chosen only when `FILE_STORE_DIR` is set.
+3. Object names `uploads/<artistId>/<32 hex>.<ext>`; a helper that makes the id from 16 random bytes.
+4. Migration `0009_files.sql` (next free number at merge), safe to run twice.
+5. `fileStore.ts`: insert, list one artist's live files, find one live file whose artist is live.
+- **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**.
+
+**Does not do:** no upload route, no serving route, no screen, no delete.
+
+**Stop line:** stop once the pass test passes. If the SDK's methods differ from those in `docs/ARCHITECTURE.md`, stop and report.
+
+**2. Functionalities**
+The server can keep a file's bytes in private storage and remember who owns it. Nobody can upload or fetch anything yet.
+
+**3. Data structures and algorithms**
+Table `files` (`id`, `artist_id`, `object_name`, `role`, `content_type`, `size_bytes`, `original_name`, `created_at`, `deleted_at`) with an index on `artist_id`; the columns and checks are in `docs/ARCHITECTURE.md`.
+
+**4. Testing**
+Folder adapter: put, read back the same bytes, remove, missing object. Store cases on the disposable database: insert and list own only; another artist's file absent; a deleted row or deleted artist not found; `role` and `content_type` checks reject other values. Migration listed once; running it again changes nothing.
+
+**5. Criteria and pass test**
+- Creating either storage adapter makes no network call, so a missing bucket fails only when a file is used.
+- A stored file reads back byte for byte through the interface.
+- No file bytes are in Postgres.
+
+**Pass test:** with a disposable `DATABASE_URL`, `npm run db:setup` twice, `npm test` and `npm run check` pass with no skipped database tests. The App Storage adapter is **not** proven here; S4-11 proves it. **Result:** Open.
+
+### Prompt S4-01.2: merge of `feat/file-storage`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/file-storage`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/file-storage` into `main`, after owner sign-off. **Second commit:** flip S4-01's status in this file to **Closed**, record the merge hash and the proof, and record this prompt's result. Not complete until the documents match the built result.
+
+**2. Functionalities**
+Later work starts from a `main` that holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result; push; verify the remote tip with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+
+---
+
+## S4-02: Upload route and validation
+
+- **Depends on:** S4-01
+- **Creates:** `src/core/uploadRules.ts`, `src/server/features/uploads/routes.ts`, `tests/uploadRules.test.ts`, `tests/uploadRoutes.test.ts`, `tests/fixtures/uploadBytes.ts` (builds small valid and invalid files in code)
+- **Changes:** `src/server/app.ts`, `src/server/index.ts`, `docs/ISSUES.md`
+- **GitHub number:** not assigned (see the slice header)
+- **Status:** Open
+- **Serves:** Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **What changes for existing users and pieces:** Signed-in artists get two new API routes. No screen yet; no piece changes.
+- **Must not break:** the 1 MB JSON limit and every existing route; public routes stay keyless-safe; the gallery starts with no bucket configured.
+- **Acceptance criteria and pass test:** in Prompt S4-02.1, part 5.
+
+### Prompt S4-02.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/upload-route`
+
+**1. Deliverables**
+- The files listed above.
+*Steps*
+1. `uploadRules.ts`: the cap constant (10 MB unless the owner ruled another), roles, type from bytes, the one-file rule for GLB and glTF, name trimming.
+2. `POST /api/uploads` with the check order in `docs/ARCHITECTURE.md` ("Upload route and validation"): guard before body, `express.raw` with the cap, role, type, match, put, insert, remove on insert failure.
+3. `GET /api/uploads`: own live files and `maxBytes`.
+4. Mount in `app.ts`; add `uploads` to the `clerkMiddleware` path pattern; build storage and store in `index.ts`.
+- **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**.
+
+**Stop line:** stop once the pass test passes. No serving route, no screen, no delete, no SVG or any other type.
+
+**2. Functionalities**
+A signed-in artist can store a PNG, JPEG, GLB or self-contained glTF up to the cap, with its role, and list their own files. Everything else is refused with a named error.
+
+**3. Data structures and algorithms**
+Errors: 400 `invalid` (role), 401, 404 `no_artist`, 410, 413 `too_large`, 415 `wrong_type` and `model_not_single_file`, 503 `auth_not_configured` and `storage_unavailable`. Accept table and one-file rule in `docs/ARCHITECTURE.md`.
+
+**4. Testing**
+Each accepted type; a PNG named `.glb` and text named `.png` (bytes win); SVG; truncated GLB; `.gltf` and `.glb` with an outside address (rejected) and with `data:` only (accepted); role mismatch; one byte over the cap and exactly the cap; signed out (401, body not stored); storage put fails (no row); insert fails (object removed); another artist's files absent from the list.
+
+**5. Criteria and pass test**
+- No file is stored or recorded unless every check passed.
+- The type recorded comes from the bytes.
+- A `.gltf` that needs other files is refused, never accepted silently.
+- The server starts and `GET /api/pieces` answers with no bucket and no `FILE_STORE_DIR`; the upload routes then answer 503.
+
+**Pass test:** `npm test` and `npm run check` pass, with the cases above. **Result:** Open.
+
+### Prompt S4-02.2: merge of `feat/upload-route`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/upload-route`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/upload-route` into `main`, after owner sign-off. **Second commit:** flip S4-02's status in this file to **Closed**, record the merge hash and the proof, and record this prompt's result. Not complete until the documents match the built result.
+
+**2. Functionalities**
+Later work starts from a `main` that holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result; push; verify the remote tip with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+
+---
+
+## S4-03: File serving route and access rule
+
+- **Depends on:** S4-02
+- **Creates:** `src/server/fileToken.ts`, `src/core/fileAccess.ts`, `tests/fileAccess.test.ts`, `tests/fileRoutes.test.ts`
+- **Changes:** `src/server/features/uploads/routes.ts`, `src/server/db/fileStore.ts`, `src/server/app.ts`, `src/server/index.ts`, `vite.config.ts` (proxy `/files`), `tests/fileStore.test.ts`, `tests/uploadRoutes.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` (only if the built rule differs)
+- **GitHub number:** not assigned (see the slice header)
+- **Status:** Open
+- **Serves:** Curious Visitor (published pieces must work), Independent Interactive Artist (unpublished work stays private)
+- **What changes for existing users and pieces:** A new public address `/files/<id>`. No existing piece or page changes.
+- **Must not break:** the public read routes and the one public-piece predicate; the interface catch-all for every other address.
+- **Acceptance criteria and pass test:** in Prompt S4-03.1, part 5.
+
+### Prompt S4-03.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/file-serving`
+
+**1. Deliverables**
+- The files listed above.
+*Owner ruling needed first:* the access rule in `docs/ARCHITECTURE.md` ("Serving route and access rule"), or the smaller alternative named there.
+*Steps*
+1. Store query: the live file, and whether a public piece of the same artist has `/files/<id>` in its current version.
+2. Token sign and check (HMAC-SHA-256, key derived from `CLERK_SECRET_KEY`, one hour). `GET /api/uploads` returns `access`.
+3. `GET /files/:id` with the response headers in `docs/ARCHITECTURE.md`, 304 on a matching `ETag` only after the access check, mounted before the catch-all, reading no session.
+4. `fileAccess.ts`: add `?access=` to every `/files/<32 hex>` in a code text (used by S4-04 and S4-05).
+5. In a real browser, check that a `srcdoc` frame with `sandbox="allow-scripts"` shows a served picture by relative address.
+- **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Record the browser check's result.
+
+**Stop line:** stop once the pass test passes. No screen, no insert, no delete, no signed storage link, no public bucket.
+
+**2. Functionalities**
+A published piece's files load for anyone. Unpublished work answers 404 to everyone but the owner. Unpublishing takes effect on the next request.
+
+**3. Data structures and algorithms**
+No new table or column. The access query over `files`, `artists`, `pieces`, `piece_versions`; the token; the header set.
+
+**4. Testing**
+One case per row of the rule table: published by owner (200); draft, archived, deleted piece, unused (404 signed out, 200 with token); only another artist's published piece (404); deleted file and deleted artist (404 even with token); expired, altered and another artist's token (404); an older version only (404); unknown and malformed id (404, JSON, not the interface page); 304 for a public file and 404, not 304, for a private one; headers exact.
+
+**5. Criteria and pass test**
+- A signed-out visitor can load every file a published piece names in its current version.
+- A visitor who may not see the piece gets 404 `not_found`, identical to an unknown id.
+- No cookie or bearer header is read by `/files`.
+
+**Pass test:** `npm test` and `npm run check` pass with the cases above, and the frame check is recorded. **Result:** Open.
+
+### Prompt S4-03.2: merge of `feat/file-serving`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/file-serving`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/file-serving` into `main`, after owner sign-off. **Second commit:** flip S4-03's status in this file to **Closed**, record the merge hash and the proof, and record this prompt's result. Not complete until the documents match the built result.
+
+**2. Functionalities**
+Later work starts from a `main` that holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result; push; verify the remote tip with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+
+---
+
+## S4-04: Uploads screen
+
+- **Depends on:** S4-03
+- **Creates:** `src/web/features/uploads/UploadsPage.tsx`, `uploadsApi.ts`
+- **Changes:** `src/web/App.tsx` (the route `/workspace/uploads`), `src/web/features/workspace/WorkspacePage.tsx` (one link), `src/web/styles.css`, `docs/ISSUES.md`, `docs/DESIGN.md` (only if the built screen differs)
+- **GitHub number:** not assigned (see the slice header)
+- **Status:** Open
+- **Serves:** Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **What changes for existing users and pieces:** Signed-in artists see a **Your files** link in the workspace. A signed-out visitor sees nothing new.
+- **Must not break:** the workspace list and its actions; the build with no Clerk key (no new address then).
+- **Acceptance criteria and pass test:** in Prompt S4-04.1, part 5.
+
+### Prompt S4-04.1: build
+
+- **Kind:** build
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/upload-screen`
+
+**1. Deliverables**
+- The files listed above.
+*Steps*
+1. The screen as in `docs/DESIGN.md` ("Uploads screen"): role picker, file control, Upload, the list, every state and word in its table.
+2. The list shows picture thumbnails using the access token. Its api file sends the bearer token, as the other features do.
+3. Walk it live at 375 and 1280 pixels with `FILE_STORE_DIR` and a disposable database; take screenshots of the empty, filled and error states.
+- **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Record the walk and the screenshot results.
+
+**Stop line:** stop once the pass test passes. No delete button, no insert, no drag-and-drop, no model preview.
+
+**2. Functionalities**
+A signed-in artist uploads a file, names its role and sees their own files. Each refusal says why in plain words.
+
+**3. Data structures and algorithms**
+None new. Uses `GET` and `POST /api/uploads`.
+
+**4. Testing**
+Live walk: each role, a wrong type, an oversize file, a multi-file `.gltf`, signed-out redirect, both widths, keyboard only. `npm test` and `npm run check`. Browser coverage is added in S4-09.
+
+**5. Criteria and pass test**
+- A signed-out visitor is sent to sign in and sees no change elsewhere.
+- Every state in the design table appears with its words.
+- 44-pixel targets; keyboard reachable; no sideways scroll at 375.
+
+**Pass test:** the live walk and the screenshot check at both widths pass, and `npm test` and `npm run check` pass. **Result:** Open.
+
+### Prompt S4-04.2: merge of `feat/upload-screen`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/upload-screen`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/upload-screen` into `main`, after owner sign-off. **Second commit:** flip S4-04's status in this file to **Closed**, record the merge hash and the proof, and record this prompt's result. Not complete until the documents match the built result.
+
+**2. Functionalities**
+Later work starts from a `main` that holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result, then open the screen once on the merged result; push; verify the remote tip with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+
+---
+
+## S4-05: Add a picture in the editor
+
+- **Depends on:** S4-04
+- **Creates:** `src/core/pieceInsert.ts`, `src/web/features/editor/FilePicker.tsx`, `tests/pieceInsert.test.ts`
+- **Changes:** `src/web/features/editor/EditorPage.tsx`, `editorApi.ts`, `previewDocument.ts`, `src/web/styles.css`, `tests/editorParity.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` and `docs/DESIGN.md` (only if the built result differs)
+- **GitHub number:** not assigned (see the slice header)
+- **Status:** Open
+- **Serves:** Aspiring Creator, Tinkerer, Independent Interactive Artist
+- **What changes for existing users and pieces:** The editor gains **Add a picture**. No existing piece changes unless its artist presses Add, which saves a new version.
+- **Must not break:** Save, Undo, Restore, the stale check, the parity rule (with its one stated difference), the frame sandbox.
+- **Acceptance criteria and pass test:** in Prompt S4-05.1, part 5.
+
+### Prompt S4-05.1: build
+
+- **Kind:** build
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/insert-image`
+
+**1. Deliverables**
+- The files listed above.
+*Steps*
+1. `pieceInsert.ts`: the picture snippet from `docs/ARCHITECTURE.md`, with the name escaped, appended to `htmlCode`.
+2. The picker in the editor; **Add** builds the new state and saves through the existing version save. Disabled while there are unsaved changes.
+3. The preview adds the access token to file addresses; the state and saved text never hold it. Fetch a fresh token when the old one is near its end.
+4. Walk live at both widths: add to a blank piece and to a Three.js template piece, undo, publish, open signed out, open the render address.
+- **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Record the walk and the screenshot results.
+
+**Stop line:** stop once the pass test passes. No resizing, moving, cropping or layer control; no server route.
+
+**2. Functionalities**
+A signed-in artist places their picture in a piece with one press and gets a new version; Undo removes it.
+
+**3. Data structures and algorithms**
+No schema change. One insert function; the existing `POST /api/editor/pieces/:slug/versions`.
+
+**4. Testing**
+Unit: the snippet, escaping of a hostile file name, one `htmlCode` change and nothing else, preview differs from the saved document only by the token. Live walk as in step 4 with screenshots.
+
+**5. Criteria and pass test**
+- Add saves exactly one new version; earlier versions are unchanged.
+- The picture is visible in the editor, on the public piece page signed out, and at the render address.
+- No saved code holds a token.
+
+**Pass test:** the live walk and screenshot check pass at 375 and 1280, and `npm test` and `npm run check` pass. **Result:** Open.
+
+### Prompt S4-05.2: merge of `feat/insert-image`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/insert-image`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/insert-image` into `main`, after owner sign-off. **Second commit:** flip S4-05's status in this file to **Closed**, record the merge hash and the proof, and record this prompt's result. Not complete until the documents match the built result.
+
+**2. Functionalities**
+Later work starts from a `main` that holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result, then add one picture on the merged result; push; verify the remote tip with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+
+---
+
+## S4-06: 3D element and add a model
+
+- **Depends on:** S4-05
+- **Creates:** nothing beyond tests if S4-05's files suffice; `tests/vendorRoute.test.ts`
+- **Changes:** `package.json`, `package-lock.json`, `src/server/app.ts` (serve `/vendor/model-viewer.min.js`), `vite.config.ts` (proxy `/vendor`), `src/core/pieceInsert.ts`, `src/web/features/editor/FilePicker.tsx`, `EditorPage.tsx`, `src/web/styles.css`, `tests/pieceInsert.test.ts`, `tests/fixtures/uploadBytes.ts` (a small visible cube), `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
+- **GitHub number:** not assigned (see the slice header)
+- **Status:** Open
+- **Serves:** Aspiring Creator, Independent Interactive Artist; the Curious Visitor sees 3D models
+- **What changes for existing users and pieces:** The editor gains **Add a 3D model**. No existing piece changes.
+- **Must not break:** existing template pieces; the frame stays `sandbox="allow-scripts"` only; public routes.
+- **Acceptance criteria and pass test:** in Prompt S4-06.1, part 5.
+
+### Prompt S4-06.1: build
+
+- **Kind:** build
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/model-viewer`
+
+**1. Deliverables**
+- The files listed above, and one example piece.
+*Steps*
+1. **Prove first** (the load-bearing assumption): a throwaway page, not committed, with a `srcdoc` frame (`allow-scripts` only), the classic build and a small GLB served with `Access-Control-Allow-Origin: *`. If the model does not render, stop and report; change nothing else.
+2. Add `@google/model-viewer` at an exact version with its `three` peer; serve the classic build.
+3. The model snippet (script once, then the element) and the picker button.
+4. **Example piece:** made through the real flow (upload the cube, add it, publish) by the artist, not seeded; screenshots of it in the editor and signed out. The same flow is repeated on the live site in S4-11, which is the proof on the live shape of the app.
+5. Check a deleted or missing model file raises no "This piece could not run."
+- **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Set the grade of the sandbox assumption and record the file served and its size.
+
+**Stop line:** stop once the pass test passes. No three.js loader code for the author, no other 3D controls, no AR, no seed change, no decoder hosting.
+
+**2. Functionalities**
+A signed-in artist adds a GLB or self-contained glTF; it shows in the piece and can be turned.
+
+**3. Data structures and algorithms**
+No schema change. The `/vendor` static route; the snippet.
+
+**4. Testing**
+Unit: the script is added once for two models; the vendor route answers the script with a JavaScript type. Live walk: GLB and self-contained `.gltf`, editor, public page signed out, render address, unpublished file 404 signed out, both widths, screenshots.
+
+**5. Criteria and pass test**
+- A model loads in the sandboxed frame from `/files` with the self-hosted element and no CDN request for the element itself.
+- A signed-out visitor sees the model in a published piece.
+- Draco, KTX2 and meshopt decoder fetching is recorded as observed.
+
+**Pass test:** the live walk and screenshot check pass at both widths, and `npm test`, `npm run check` and `npm run build` pass. **Result:** Open.
+
+### Prompt S4-06.2: merge of `feat/model-viewer`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/model-viewer`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/model-viewer` into `main`, after owner sign-off. **Second commit:** flip S4-06's status in this file to **Closed**, record the merge hash and the proof, and record this prompt's result. Not complete until the documents match the built result.
+
+**2. Functionalities**
+Later work starts from a `main` that holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result and `npm run build`; push; verify the remote tip with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+
+---
+
+## S4-07: Delete a file: server
+
+- **Depends on:** S4-03 (placed after S4-06 as a staging choice)
+- **Creates:** none
+- **Changes:** `src/server/features/uploads/routes.ts`, `src/server/db/fileStore.ts`, `tests/uploadRoutes.test.ts`, `tests/fileStore.test.ts`, `tests/fileRoutes.test.ts`, `docs/ISSUES.md`
+- **GitHub number:** not assigned (see the slice header)
+- **Status:** Open
+- **Serves:** Independent Interactive Artist, Aspiring Creator
+- **What changes for existing users and pieces:** An artist can delete their own file. Pieces keep their code and show a gap.
+- **Must not break:** version rows (never rewritten); piece and account deletion as built.
+- **Acceptance criteria and pass test:** in Prompt S4-07.1, part 5.
+
+### Prompt S4-07.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/file-delete-server`
+
+**1. Deliverables**
+- The changes listed above.
+*Steps*
+1. `DELETE /api/uploads/:id`: set `deleted_at` on the owner's live row; otherwise 404.
+2. `GET /api/uploads` adds `usedIn`: the artist's not-deleted pieces whose current version holds the file's address, with slug, title and status.
+- **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**.
+
+**Stop line:** stop once the pass test passes. No hard delete, no storage removal, no restore, no admin route, no change to any version.
+
+**2. Functionalities**
+A deleted file answers 404 at once. The list says which pieces use each file. Deleting an account hides all its files; an admin restore brings them back.
+
+**3. Data structures and algorithms**
+`files.deleted_at`; the reference query. No new column.
+
+**4. Testing**
+Delete own (204, then 404 at `/files` with and without token); another artist's (404, unchanged); twice (404); signed out (401); `usedIn` for published, draft, archived, deleted piece and none; deleted artist then restored; piece versions byte-identical before and after.
+
+**5. Criteria and pass test**
+- Only the owner can delete a file, and only softly.
+- Piece rows and version rows are unchanged by a file delete.
+- A deleted account's files are not served.
+
+**Pass test:** `npm test` and `npm run check` pass with the cases above. **Result:** Open.
+
+### Prompt S4-07.2: merge of `feat/file-delete-server`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/file-delete-server`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/file-delete-server` into `main`, after owner sign-off. **Second commit:** flip S4-07's status in this file to **Closed**, record the merge hash and the proof, and record this prompt's result. Not complete until the documents match the built result.
+
+**2. Functionalities**
+Later work starts from a `main` that holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result; push; verify the remote tip with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+
+---
+
+## S4-08: Delete a file: screen
+
+- **Depends on:** S4-04, S4-07
+- **Creates:** none
+- **Changes:** `src/web/features/uploads/UploadsPage.tsx`, `uploadsApi.ts`, `src/web/features/identity/AccountPage.tsx` (the delete-account words), `src/web/styles.css`, `docs/ISSUES.md`, `docs/DESIGN.md` (only if the built words differ)
+- **GitHub number:** not assigned (see the slice header)
+- **Status:** Open
+- **Serves:** Independent Interactive Artist, Aspiring Creator
+- **What changes for existing users and pieces:** Each file row shows where it is used and has **Delete**. The delete-account words name files.
+- **Must not break:** the account panel save and account deletion; the upload form.
+- **Acceptance criteria and pass test:** in Prompt S4-08.1, part 5.
+
+### Prompt S4-08.1: build
+
+- **Kind:** build
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/file-delete-screen`
+
+**1. Deliverables**
+- The changes listed above.
+*Steps*
+1. "Used in" line, **Delete** and the confirm words exactly as in `docs/DESIGN.md` ("Deleting a file").
+2. The delete-account words.
+3. Walk live at both widths: delete an unused file and one used by a published piece, then view that piece signed out.
+- **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Record the walk and the screenshot results.
+
+**Stop line:** stop once the pass test passes. No bulk delete, restore or rename.
+
+**2. Functionalities**
+An artist sees their files, what uses them, and deletes one knowing the result.
+
+**3. Data structures and algorithms**
+None new.
+
+**4. Testing**
+Live walk as in step 3 with screenshots; keyboard only; check any e2e text that names the delete-account words and report it for S4-09.
+
+**5. Criteria and pass test**
+- The confirm names the pieces that will show a gap, before anything happens.
+- After delete the row is gone and the published piece shows the gap without a piece error.
+
+**Pass test:** the live walk and screenshot check pass at 375 and 1280, and `npm test` and `npm run check` pass. **Result:** Open.
+
+### Prompt S4-08.2: merge of `feat/file-delete-screen`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/file-delete-screen`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/file-delete-screen` into `main`, after owner sign-off. **Second commit:** flip S4-08's status in this file to **Closed**, record the merge hash and the proof, and record this prompt's result. Not complete until the documents match the built result.
+
+**2. Functionalities**
+Later work starts from a `main` that holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result, then open the list once on the merged result; push; verify the remote tip with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+
+---
+
+## S4-09: e2e for slice 4
+
+- **Depends on:** S4-06, S4-08
+- **Creates:** `tests/e2e/uploads.spec.ts`
+- **Changes:** `playwright.config.ts` (the new spec in the signed-in projects; `FILE_STORE_DIR` for the local web server), `docs/ISSUES.md`
+- **GitHub number:** not assigned (see the slice header)
+- **Status:** Open
+- **Serves:** all four profiles
+- **What changes for existing users and pieces:** Tests only.
+- **Must not break:** the existing specs and skip rules; `npm test` stays browser-free.
+- **Acceptance criteria and pass test:** in Prompt S4-09.1, part 5.
+
+### Prompt S4-09.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `test/e2e-slice4`
+
+**1. Deliverables**
+- The files listed above.
+*Steps*
+1. Signed in, phone and desktop: upload a picture and a model, add each, publish, view signed out, delete, and soft-delete the pieces and files made.
+2. Negative cases: wrong type rejected; oversize rejected; another artist's file not manageable (a delete of an id that is not the user's answers 404); an unpublished piece's file answers 404 to a signed-out context.
+3. Skip rules as in slices 2 and 3: a printed reason when keys or the test user are missing, never a silent pass, no signed-in run against a non-local `E2E_BASE_URL`.
+- **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Record pass, fail and skip counts.
+
+**Stop line:** stop once the pass test passes. No app code change; a defect found is reported, not fixed here.
+
+**2. Functionalities**
+The slice 4 walks are proven in a real browser at both widths.
+
+**3. Data structures and algorithms**
+Fixtures built in code by `tests/fixtures/uploadBytes.ts`.
+
+**4. Testing**
+The specs above, plus the whole existing suite. Where a second real artist is not available, the other-artist case uses a file row owned by a seed artist made in test setup, and says so.
+
+**5. Criteria and pass test**
+- Every case in steps 1 and 2 passes in both projects, or skips with a printed reason.
+- The local pass is recorded as proof of the local storage path only.
+
+**Pass test:** `npm run check`, `npm test`, `npm run build` and `npm run test:e2e` pass on a freshly made disposable database. **Result:** Open.
+
+### Prompt S4-09.2: merge of `test/e2e-slice4`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `test/e2e-slice4`
+
+**1. Deliverables**
+First commit: the verified merge of `test/e2e-slice4` into `main`, after owner sign-off. **Second commit:** flip S4-09's status in this file to **Closed**, record the merge hash and the proof, and record this prompt's result. Not complete until the documents match the built result.
+
+**2. Functionalities**
+Later work starts from a `main` that holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result, `npm run build` and `npm run test:e2e`; push; verify the remote tip with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+
+---
+
+## S4-10: Slice 4 review
+
+- **Depends on:** S4-09
+- **Creates:** no files
+- **Changes:** no files by the review itself; `docs/ISSUES.md` by its close-out
+- **GitHub number:** not assigned (see the slice header)
+- **Status:** Open
+- **Serves:** all four profiles
+- **What changes for existing users and pieces:** Nothing.
+- **Must not break:** the tree: the review edits nothing.
+- **Acceptance criteria and pass test:** in Prompt S4-10.1, part 5.
+
+### Prompt S4-10.1: review run
+
+- **Kind:** review
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read and report; no edits
+- **Branch:** none (reads `main`)
+
+**1. Deliverables**
+- A written report to the owner. No files.
+*Steps*
+1. Read `main` against `AGENTS.md`, the slice 4 sections of the three documents and the criteria of S4-01 to S4-09.
+2. Check: no key or token value in repository, history or tests; no token saved in code; `/files` reads no session and every row of the access table holds; the 404 answers are identical; upload guard runs before the body is read; type from bytes, SVG refused, one-file rule; the cap in one constant; no hard delete and no version update; migration safe to run twice; public routes keyless-safe; frame sandbox unchanged; object names never hold a user's file name; file names escaped; e2e skip rules honest.
+3. Report each finding with file, line, what goes wrong and for whom, marked blocking or not, and say what was not checked.
+**Stop line:** one report. No edits, commits, pushes or merges.
+
+**2. Functionalities**
+The owner learns what blocks deploy and what the token and reference limits look like in the code.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+No tests are written. Proof: the report and a clean `git status`.
+
+**5. Criteria and pass test**
+**Pass test:** the report answers every check in step 2 for all four profiles. **Result:** Open.
+
+### Prompt S4-10.2: review record
+
+- **Kind:** documentation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `docs/slice-4-review`
+
+**1. Deliverables**
+One commit to `docs/ISSUES.md`: the review's date, the `main` hash it read, the findings and the owner's rulings, and this entry's result. S4-10 stays **Open** in this commit. Blocking findings become new entries here before S4-11 starts.
+
+**2. Functionalities**
+The record matches the review.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+The commit changes only `docs/ISSUES.md`; remote tip checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** the commit is pushed and every finding is recorded. **Result:** Open.
+
+### Prompt S4-10.3: merge of `docs/slice-4-review`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-4-review`
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-4-review` into `main`, after owner sign-off. **Second commit:** flip S4-10 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+S4-11 starts from a `main` that holds the review record.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Step 0: origin and tips as named; the diff holds only `docs/ISSUES.md`; remote tip checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip. **Result:** Open.
+
+---
+
+## S4-11: Replit deploy and deployed walk
+
+- **Depends on:** S4-10, with blocking findings settled
+- **Creates:** none
+- **Changes:** `docs/ARCHITECTURE.md` (run, deploy, keys and slice 4 grades), `docs/ISSUES.md`, `.replit` only if Replit itself writes the bucket entry
+- **GitHub number:** not assigned (see the slice header)
+- **Status:** Open
+- **Serves:** all four profiles
+- **What changes for existing users and pieces:** Slice 4 reaches the live site.
+- **Must not break:** every live piece, account and address; production data.
+- **Acceptance criteria and pass test:** in Prompt S4-11.1, part 5.
+
+### Prompt S4-11.1: deploy and deployed walk
+
+- **Kind:** deploy
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/replit-deploy-slice4`
+
+**1. Deliverables**
+- The deploy record.
+*Owner steps first:* create the App Storage bucket in Replit; leave `FILE_STORE_DIR` unset there.
+*Steps*
+1. Sync the workspace, then run `npm run db:setup` so the publish-time migration diff is empty. **Never approve a publish-time migration that drops data.** If ledger and schema disagree, check the schema read-only and report before any write.
+2. Publish; run the signed-out smoke.
+3. Walk on `augmentrart.com` with the owner: upload a picture and a model, add, see each unpublished file answer 404 signed out, publish, view signed out on a phone and a desktop, unpublish, confirm 404, publish again, delete a test file.
+4. Record the network panel: caching of `/files`, any decoder request, file sizes and times.
+- **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend ARCHITECTURE grades with what the live walk showed.
+
+**Stop line:** stop on a failed publish, a migration that drops data, or a failed walk step; report and do not repair by guesswork.
+
+**2. Functionalities**
+Signed-in artists on the live site can bring in their own picture or model.
+
+**3. Data structures and algorithms**
+Production gains the `files` table. No data structure added by this prompt.
+
+**4. Testing**
+The deployed smoke counts and each walk step. This is the only proof of the App Storage and live serving path. A known brittle seed count in `tests/e2e/public.spec.ts` may still fail the smoke; record it if so.
+
+**5. Criteria and pass test**
+- Each walk step is recorded with its result.
+- The published piece loads its files signed out; unpublished files answer 404.
+
+**Pass test:** the publish succeeds with no dropped data and every walk step passes. **Result:** Open.
+
+### Prompt S4-11.2: merge of `feat/replit-deploy-slice4`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/replit-deploy-slice4`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/replit-deploy-slice4` into `main`, after owner sign-off. **Second commit:** flip S4-11's status in this file to **Closed**, record the merge hash and the proof, and record this prompt's result. Not complete until the documents match the built result.
+
+**2. Functionalities**
+Later work starts from a `main` that holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result; push; verify the remote tip with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+
+---
+
 # Later slices (scope lines only)
 
 Planning for slices 4 to 6 starts after slice 3 is reviewed. Nothing here is an issue yet. CONFIRMED (owner allocation map, Dec 6, 2026; graph rulings, Dec 11, 2026).
 
 - **Slice 3: workspace, publishing, admin panel and library starter templates.** Planned above as Issues 23 to 40, with the opt-in artist directory, the opt-in profile photo, and fixed-list profile styling ruled in on Dec 11, 2026.
-- **Slice 4: uploads and the file-serving route.** Full uploads of a user's own files; the profile photo stays read from Clerk until then.
+- **Slice 4: uploads and the file-serving route.** Planned above as S4-00 to S4-11 (Dec 13, 2026), not built. The profile photo stays read from Clerk; slice 4 does not change it.
 - **Slice 5: simple AI creation.** One plain prompt, one run, one piece out, using the target list in `AGENTS.md`. Every AI edit writes through the editor's one state as code text and saves a new version (see "Editor and visual/code parity" in `docs/ARCHITECTURE.md`).
 - **Slice 6: blogging, feed and reactions.** The event log is ideal from here; the derived edges table is added when forks need fast reads or reactions arrive. A fork feature, with its honest "source deleted" state, is planned with it or before it as the owner rules.
 - **After slice 6:** the move to augmentrart.com.

@@ -271,3 +271,87 @@ Reached by address only, by the owner. To anyone else the page shows "We could n
 ## What slice 3 does not do
 
 No AI creation or AI prompt that works (slice 5), no uploads, no file-serving route (slice 4), no fork or duplicate, no sharing controls, no comments, reactions, feed or blog (slice 6), no search, no free-form profile styling, no event log. CONFIRMED [rulings3]. augmentrart.com has since been connected (Dec 12, 2026).
+
+---
+
+# AugmentrART design, slice 4 (uploads)
+
+Grades as above. Sources: the owner's slice 4 planning starter of Dec 13, 2026 (CONFIRMED where stated) and `docs/ARCHITECTURE.md`, "Slice 4 amendments". **Not built.** The walk-feedback set comes first and may move the controls these screens sit beside; each build re-reads the screens as they are then.
+
+Slice 4 lets a signed-in artist bring their own picture or 3D model into a piece. An import is specific: the person names what it is and what it is for. There is no media library, no layers and no new editor layout. CONFIRMED.
+
+| Profile | What slice 4 gives them |
+|---|---|
+| **Curious Visitor** | Sees published pieces that now may hold pictures and 3D models. No new screen, link or control. |
+| **Tinkerer** | Uploads one file, adds it to a piece with one press, and reads the few lines the app wrote. |
+| **Aspiring Creator** | Puts their own artwork into a first piece without writing any code. |
+| **Independent Interactive Artist** | Keeps a plain list of their files, sees which pieces use each, and deletes their own. |
+
+## Rules for these screens
+
+All earlier rules carry: phone under 700 pixels and desktop from 700; 44-pixel touch targets; keyboard reachable; nothing hover-only; plain words; no JSON or machine syntax asked of anyone. Errors shown in words, never as codes. CONFIRMED [rules].
+
+## Uploads screen (`/workspace/uploads`)
+
+- Reached by a plain link, **Your files**, on the workspace under the title. ASSUMPTION. Signed out, the visitor is sent to sign in, as for the workspace.
+- Title "Your files", and "Back to your workspace".
+- **Upload form**, three steps in order:
+  1. The **role picker**: two radio choices, **Picture (PNG or JPEG)** and **3D model (GLB or glTF)**. Neither is chosen at first.
+  2. **Choose a file**: an ordinary file control. No drag-and-drop is required. Under it: "Up to 10 MB per file."
+  3. **Upload**, disabled until a role and a file are chosen.
+- Under the form, one line: "A file stays private until you publish a piece that uses it."
+- **The list**, newest first: a small picture for a picture (no preview for a model, the words "3D model"), the file name, the role, the size, the date.
+
+| State | Words |
+|---|---|
+| Loading | "Loading" |
+| List failed | "We could not load this. Try again." with a button |
+| Nothing uploaded | "You have no files yet." |
+| Uploading | "Uploading…", button disabled |
+| Done | "Uploaded. Open a piece and choose Add a picture or Add a 3D model." |
+| Wrong type | "That file is not a PNG, JPEG, GLB or glTF, so it was not uploaded." |
+| Type does not match the choice | "That file does not match your choice. Pick the other kind, or another file." |
+| Too large | "That file is larger than 10 MB." |
+| Model in several files | "This model points to other files. Export it as a single .glb file and upload that." |
+| Storage not available | "Uploads are not available right now." |
+| Other failure | "We could not upload this. Try again." |
+
+The screen checks the size before sending; the server checks again. A refused file leaves the chosen role in place. ASSUMPTION.
+
+| Phone | Desktop |
+|---|---|
+| One column: form, then one file per row, actions under the name as full-width 44-pixel buttons. | One column up to about 800 pixels, centred; actions on the right of each row. |
+
+## Editor: adding a file
+
+- Two plain buttons beside the editor's existing controls: **Add a picture** and **Add a 3D model** (the second arrives with S4-06). ASSUMPTION.
+- Pressing one opens a short list in place, not a pop-up window: the artist's own files of that kind, each with its name, a small picture where there is one, and an **Add** button; and **Close**.
+- **Add** puts the file in the middle of the piece and saves: "Added. Saved as version 5." **Undo** takes it away again, as any change. CONFIRMED that an insert saves a new version [starter4].
+- With unsaved changes the two buttons are disabled with "Save your changes first." One version, one change. ASSUMPTION.
+- With no files of that kind: "You have no pictures yet." or "You have no 3D models yet.", and a link **Upload a file**.
+- The existing stale and too-large messages apply unchanged.
+- The preview shows the artist's private files; visitors see them only once the piece is published.
+- Moving or resizing is done in the code view in slice 4; there is no drag handle and no number field. CONFIRMED [rules] for no numeric inspector.
+
+| Phone | Desktop |
+|---|---|
+| The two buttons full width in the controls; the list below them, one file per row. | The two buttons in the controls row; the list below in the right column. |
+
+## A 3D model in a piece
+
+- The model fills the piece, turns slowly, and can be turned by dragging or touch. The file name is its accessible description. ASSUMPTION.
+- A published piece shows it to everyone. A piece that loads nothing where a model was shows the rest of the piece.
+
+## Deleting a file
+
+- Each row has **Delete** and, under the name, "Used in: <piece titles>" or "Not used in any piece." Only pieces using it now are named. ASSUMPTION.
+- Delete asks once, with "Delete" and "Keep it":
+  - used in no piece: "Delete this file? You cannot undo this here."
+  - used in pieces: "Delete this file? These pieces will show a gap where it was: <titles>. You cannot undo this here."
+  - used in a published piece, add: "Visitors will see the gap at once."
+- After: "File deleted." A failure: "We could not delete this. Try again."
+- The account panel's **Delete my account** words gain "and your files": "This hides your artist page, every piece you published and your files. The admin can bring it back." ASSUMPTION.
+
+## What slice 4 does not do
+
+No SVG, audio or video upload, no media library shared between artists, no layers, no cropping or editing of files, no thumbnails of models, no replacing a file in place (upload the new one and add it), no admin file list, no AI (slice 5), no blog, feed or reactions (slice 6). CONFIRMED [starter4] for the scope lines; the rest ASSUMPTION.
