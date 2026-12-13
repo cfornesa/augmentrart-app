@@ -1,4 +1,4 @@
-# AugmentrART architecture, slices 1 to 3 (gallery, identity and accounts, workspace and publishing)
+# AugmentrART architecture, slices 1 to 4 (gallery, identity and accounts, workspace and publishing, uploads)
 
 ## How to read the grades
 
@@ -11,7 +11,7 @@
 
 ## Scope
 
-Slice 2 (identity and accounts) is described in "Slice 2 amendments", and slice 3 (workspace, publishing, admin panel, library starter templates, directory and photo consent, profile styling) in "Slice 3 amendments", both at the end. Slice 1 text above those sections is unchanged except where it points there.
+Slice 2 (identity and accounts) is described in "Slice 2 amendments", slice 3 (workspace, publishing, admin panel, library starter templates, directory and photo consent, profile styling) in "Slice 3 amendments", and slice 4 (uploads; planned, not built) in "Slice 4 amendments", all at the end. Slice 1 text above those sections is unchanged except where it points there.
 
 Slice 1 covers the gallery and its universe view: gallery home (universe and grid), piece page, artist page, and seed pieces. No sign-in, no AI, no upload. CONFIRMED [brief].
 
@@ -704,3 +704,211 @@ The editor builds its own small preview component rather than reusing `PieceFram
 - **Piece network access.** Pieces can still make network requests from the frame; slice 3 now lets any signed-in artist write and publish such code. The slice 1 note said the showcase slice must look at this again; the slice 3 review (issue 39) reported on it and the owner accepted the risk for now (Dec 11, 2026). No new gate is added now, because no harm to another person's data is possible from a frame without same-origin access. LIKELY.
 - **Looping pieces.** The slice 1 risk stands and now also applies in the editor: a piece that loops forever can freeze the editor tab until it is closed. Undo is the way out, and closing the tab always works. A worker or timeout gate is not added; it would need a named harm beyond the artist's own tab.
 - **Clerk development keys.** The live site runs on Clerk development-instance keys until augmentrart.com is attached (CONFIRMED [slice2], "Run and deploy on Replit"). Slice 3 adds no Clerk configuration.
+
+---
+
+# Slice 4 amendments (uploads)
+
+Planned Dec 13, 2026. **Not built.** Each issue's record is in `docs/ISSUES.md` under slice 4 (keys S4-00 to S4-11).
+
+Sources added for these sections:
+
+- [starter4]: the owner's slice 4 planning starter of Dec 13, 2026, including the rulings it restates.
+- [rulings4]: the owner's eight rulings on this plan, Dec 13, 2026. They are rulings to record, not a go to implement.
+- [study]: the approved feasibility study of Dec 6, 2026 with its addendum (held by Muse; not re-read here, used as stated in [starter4]).
+- [main4]: `main` at `796d463de3c8d5af4c0a3f3f7d7de67b700e35f0`, read for this plan.
+- [docs]: Replit's App Storage overview and TypeScript SDK reference pages, the `@google/model-viewer` 4.4.0 file list and README, and the npm registry, read Dec 13, 2026.
+
+The owner's slice 3 walk-feedback set is built between slice 3 and slice 4. It may change the editor, the workspace, publishing and the public-piece rule before slice 4 is built. Every slice 4 build prompt re-reads the files it names as they are then. CONFIRMED that the set comes first [starter4]; what it changes is not known here.
+
+## Slice 4 scope
+
+Adds: private file storage, a `files` table, one upload route, one serving route, an uploads screen, two insert actions in the editor (a picture, a 3D model), a self-hosted `<model-viewer>` element, and soft delete of one's own file. Adds no general media library, no layer engine, no unified editor change, no SVG upload, no audio or video, no AI. Signed-out visitors see no new screen or control. CONFIRMED [starter4].
+
+Later slices, scope lines only: 5 simple AI creation; 6 blogging, feed and reactions. CONFIRMED [starter4].
+
+## The shape of an upload
+
+```
+browser (uploads screen)
+  -> POST /api/uploads          signed in; size cap; type read from the bytes
+       -> file storage          App Storage on Replit, a folder locally
+       -> files row             owner, object name, type, size
+piece code holds the address    /files/<id>
+  -> GET /files/:id             one access rule; bytes streamed from storage
+```
+
+File bytes never enter Postgres. CONFIRMED [starter4], [study].
+
+## App Storage service
+
+- Store: Replit App Storage, backed by Google Cloud Storage, reached through the `@replit/object-storage` SDK (version 1.0.0 in the npm registry), not an S3 API. CONFIRMED [starter4], [docs].
+- Buckets are private; Google's public access prevention is enforced. There is no public link for an uploaded file. CONFIRMED [docs].
+- One small interface, `FileStorage`, in `src/server/storage/`: `put(objectName, bytes)`, `read(objectName)` returning a stream, `remove(objectName)`. `remove` exists only to clean up a failed upload (below). The App Storage adapter maps these to `uploadFromBytes`, `downloadAsStream` and `delete`; the first and last answer `{ ok, value, error }`, and stream errors are emitted on the stream. CONFIRMED [docs] for the method names; the interface is ASSUMPTION.
+- A second adapter writes to a local folder. It is used only when `FILE_STORE_DIR` is set, for local runs and tests. That name joins `.env.example` with no value and is never set on Replit: an autoscale deployment's disk is not kept. The harm the second adapter stops: no test or local walk could run, because the SDK pages do not say it works outside Replit. ASSUMPTION.
+- The SDK client is created on first use, not at start, so a missing or unreachable bucket cannot stop the gallery from starting. File routes then answer 503 `{ "error": "storage_unavailable" }`. ASSUMPTION; issue S4-02, which first wires storage into the server, proves it with no bucket.
+- Creating the bucket is an owner step in Replit's App Storage tool. CONFIRMED [docs]. Whether this writes an entry into `.replit` is not stated on the pages read; if it does, issue S4-11 commits that change. ASSUMPTION.
+- The development workspace and the deployment can share a bucket, while their databases differ. LIKELY [docs] ("share data between the development and production environments"). So object names are random, and no script or task ever empties or sweeps the bucket.
+- No per-object size limit is stated in the pages read. **UNVERIFIED** as a platform fact. The app sets its own cap (below).
+
+### Object naming
+
+`uploads/<artistId>/<fileId>.<ext>`, where `fileId` is 16 random bytes written as 32 hex characters and `ext` is one of `png`, `jpg`, `glb`, `gltf`, chosen from the checked bytes. The user's file name never enters the object name. ASSUMPTION.
+
+## Files table
+
+Migration `0009_files.sql`, the next number after `0008`. If the walk-feedback set merges a migration first, this file takes the next free number and the documents are updated by that issue. CONFIRMED [starter4] for "follows 0008"; the renumbering rule is as in slice 3.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | text primary key | the 32-hex `fileId`; used in the address |
+| `artist_id` | references `artists`, required | the owner |
+| `object_name` | text, unique, required | where the bytes are |
+| `role` | text: `image`, `model` | checked by the database |
+| `content_type` | text: `image/png`, `image/jpeg`, `model/gltf-binary`, `model/gltf+json` | checked by the database; set by the server from the bytes |
+| `size_bytes` | integer, greater than 0 | |
+| `original_name` | text, required | shown to its owner only; trimmed to 120 characters |
+| `created_at` | timestamptz, default now | |
+| `deleted_at` | timestamptz, null | soft delete |
+
+Plus one index on `artist_id`. ASSUMPTION for the columns beyond owner, object name, type and size, which are CONFIRMED [starter4].
+
+**The migration must be safe to run twice** (`CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`). The harm it stops: in the slice 3 deploy, Replit applied the schema change to production itself, the ledger did not record it, and start-up reran the file and failed (see "Run and deploy on Replit"). CONFIRMED for that event; LIKELY that Replit would do the same for a new table.
+
+No edges table and no usage table. Which pieces use a file is read from the current versions' code when asked. Version rows are never rewritten. CONFIRMED [starter4] for "the graph reads rows and never rewrites them".
+
+## Upload route and validation
+
+`POST /api/uploads?role=image|model&name=<file name>`, the file as the raw request body with `Content-Type: application/octet-stream`. No multipart form and no new upload package. ASSUMPTION.
+
+Order of checks, each before the next costs anything:
+
+1. The shared signed-in guard (`requireArtist`). It runs **before** the body is read, so a signed-out request cannot make the server hold a large body.
+2. The body is read with `express.raw`, limited to the cap. Over it: 413 `{ "error": "too_large" }`, the answer the app already gives.
+3. `role` is `image` or `model`; anything else is 400 `{ "error": "invalid", "field": "role" }`.
+4. The type is read from the bytes, never from the name or the browser's label (`src/core/uploadRules.ts`).
+5. The type must match the role: PNG or JPEG for `image`; GLB or glTF for `model`.
+6. `put` to storage, then insert the row. If the insert fails, `remove` the object. A row therefore never points at missing bytes.
+
+| Type | Accepted when |
+|---|---|
+| PNG | starts with the eight PNG signature bytes |
+| JPEG | starts `FF D8 FF` |
+| GLB | starts `glTF`, version 2, stated length equals the body length, a readable JSON chunk, and passes the one-file rule |
+| glTF | parses as a JSON object with `asset.version` starting `2`, and passes the one-file rule |
+| anything else, SVG included | 415 `{ "error": "wrong_type" }` |
+
+**One-file rule (the `.gltf` answer).** A model is accepted only if every `buffers[].uri` and `images[].uri` is either absent (GLB's own binary chunk) or a `data:` address. A `.gltf` with any other address points at files that were never uploaded; it is rejected, 415 `{ "error": "model_not_single_file" }`, and the screen says: "This model points to other files. Export it as a single .glb file and upload that." A GLB with an outside address is rejected the same way. A self-contained `.gltf` is accepted. Addresses hidden inside glTF extensions are not looked for. Self-contained only; otherwise the person is asked for a `.glb`, in plain words. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4].
+
+SVG is refused because it can carry script and `/files` must not become a script host on our own origin. CONFIRMED [starter4].
+
+**Upload cap: 10 MB (10,485,760 bytes) per file.** A product rule of this app, not a platform limit. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4]. It lives in one constant in `src/core/uploadRules.ts`, used by the server and by the screen's words. The harm it stops: one file that is slow on a phone, costs transfer on every view, and is held whole in the server's memory.
+
+**Recorded deviation from the feasibility study.** The study [study] describes an upload that the server passes through to storage as it arrives. Slice 4 does not do that: the server reads the whole file into memory, checks it, and only then stores it, because the GLB and glTF checks need the whole file and nothing should reach storage before it passes. At the 10 MB cap the memory used per upload is bounded. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4]. Serving is different: `GET /files/:id` streams the bytes from storage to the browser.
+
+There is no cap on the number of files or the total per artist in slice 4. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4]. Named risk below.
+
+## Serving route and access rule
+
+`GET /files/:id`. Mounted before the catch-all that returns the interface page; `vite.config.ts` proxies `/files` and `/vendor` in development. The address form `/files/<id>` is stored inside piece code, so it cannot change later. ASSUMPTION.
+
+**The constraint that shapes the rule.** A piece runs in a frame with `sandbox="allow-scripts"` and no `allow-same-origin`. Requests from inside it for a picture or a model carry no sign-in: an `<img>` cannot send a token header, and the frame's origin is opaque, so session cookies are not to be relied on. LIKELY (standard web platform behaviour); S4-03 proves it in a real browser. So "only the owner" cannot be checked from a session inside a piece frame.
+
+**The rule.** A live file (its row and its owner not deleted) is served when **either**:
+
+1. **It is published:** the current version of at least one public piece **of the same artist** contains the text `/files/<id>` in one of its three code fields; or
+2. **The request carries the owner's access token for this one file:** `?access=<expiry>.<signature>`, where the signature covers this file's id and the expiry. It is valid for one hour and authorises that file id and no other. It is issued only to the file's owner.
+
+Otherwise the answer is **404 `{ "error": "not_found" }`**, the same answer as an id that does not exist, a deleted file or another artist's private file. It reveals nothing.
+
+Grade: the rule is CONFIRMED (owner ruling, Dec 13, 2026) [rulings4], including the one-file scope of the token. The browser behaviour it depends on is still unproven. Cheapest proving step: a route test per row of the table below, then one browser check that a signed-out visitor sees the picture in a published piece and gets 404 after unpublish.
+
+| File is used by | Signed-out visitor | Owner in the editor or uploads screen |
+|---|---|---|
+| a published piece of its owner | served | served |
+| only drafts, archived or deleted pieces, or nothing | 404 | served, with the token |
+| only another artist's published piece | 404 | served, with the token |
+| a deleted file, or a deleted artist's file | 404 | 404 |
+
+- "Public piece" is the one predicate the public reads use (`PUBLIC_PIECE` in `src/server/db/store.ts`). If the walk-feedback set adds visibility levels, the serving rule follows whatever that predicate then means. CONFIRMED [main4] for today's predicate.
+- Publish, unpublish, save and undo change the answer on the very next request, with no flag to keep in step. An admin deleting a piece also removes public access to its files.
+- **Limit of the reference check.** The address must appear as written text in the current version. A piece that builds it in script (`'/files/' + id`) does not make the file public. ASSUMPTION that no user needs this.
+- **Limit of the ids.** The ids are random and unguessable, but the rule does not rest on that for private files: knowing an id is not enough. For a published file, anyone with the address can fetch it while the piece is published.
+- **Limit of the token.** It opens one file for one hour to whoever holds it, and sits in an address, so it can appear in server request logs. In the editor preview, the piece's own script, including a third-party library it loads, can read the tokens for the files that piece names. It opens no other file of the artist. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4].
+- The token is signed with HMAC-SHA-256. The signing key is derived one way from `CLERK_SECRET_KEY`, by HMAC with a fixed label, so there is no new secret to set and it works across server instances. The secret itself is never the token and never appears in a file address. Rotating the Clerk secret ends every live preview token at once; that is acceptable because a token lives one hour. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4].
+- The route reads no session and no cookie. That is what makes the open cross-origin header safe.
+- **The smaller alternative, not chosen:** serve any live file to anyone who has its unguessable address. No token and no reference check, but unpublished work would be protected only by the address staying secret. [starter4] asks for unpublished work to stay private.
+
+### Response headers
+
+| Header | Value | Why |
+|---|---|---|
+| `Content-Type`, `Content-Length` | from the row | |
+| `X-Content-Type-Options` | `nosniff` | the browser must not guess a different type |
+| `Content-Security-Policy` | `default-src 'none'; sandbox` | a file opened directly can run nothing |
+| `Access-Control-Allow-Origin` | `*` | the model element fetches from the frame's opaque origin. LIKELY required |
+| `ETag` | `"<id>"` | a file's bytes never change |
+| `Cache-Control` | `no-cache` when published; `private, no-store` with a token | the browser asks each time, so unpublishing takes effect at once; an unchanged file answers 304 with no body and no storage read |
+
+Transfer is the meter to watch, because every view can pull a file again. CONFIRMED [study]. Whether a browser caches requests from an opaque-origin frame at all is unverified: **ASSUMPTION** that 304s help; the deployed walk looks at the network panel and records what it sees.
+
+## Insert, and the 3D element
+
+- Inserting is an ordinary code change made by the app: it adds a few lines to `htmlCode` in the editor's one state and saves through the existing version route, giving a **new version**. No version row is edited, no new server route, no piece shape change. CONFIRMED [starter4] for the new version; the mechanism is ASSUMPTION. Plain functions in `src/core/pieceInsert.ts`.
+- A picture adds one `<img src="/files/<id>" alt="<file name>">`, placed over the middle of the piece by an inline style so it is visible even in a full-screen template piece. ASSUMPTION.
+- A model adds `<script src="/vendor/model-viewer.min.js"></script>` (once per piece) and one `<model-viewer src="/files/<id>" alt="<file name>" camera-controls auto-rotate>` that fills the piece. ASSUMPTION.
+- **Hosting.** `@google/model-viewer` pinned to an exact version (4.4.0 is current in the npm registry), with `three` as its peer dependency. The server serves the package's classic build `dist/model-viewer-umd.min.js` at `/vendor/model-viewer.min.js`. CONFIRMED [docs] that the file exists and `three` is a peer dependency; LIKELY that this build carries three.js inside it (about 1 MB). A classic script is chosen because a module script from an opaque origin would need cross-origin approval. LIKELY.
+- **ASSUMPTION, the load-bearing one:** `<model-viewer>` runs inside the sandboxed frame and loads a model from `/files`. Cheapest proving step: a throwaway page with a `srcdoc` frame (`allow-scripts` only), the classic build and one small GLB served with the header above. Issue S4-06 does this first and stops if it fails.
+- A model compressed with Draco, KTX2 or meshopt may make the element fetch a decoder from Google. Accepted for slice 4 as a known external dependency; no rejection rule. The `<model-viewer>` element itself stays self-hosted. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4]. Where the decoder comes from is LIKELY, not verified on the pages read; issue S4-06 records the fetch as observed.
+- Relative addresses resolve inside the frame: a `srcdoc` frame takes the parent page's base address, and the render route has its own. LIKELY; S4-05 proves both.
+
+### The editor preview
+
+The preview is still `buildPieceDocument` of the editor's one state, with one stated difference: each `/files/<id>` in the preview text that is one of the owner's live files gets that file's own `?access=` token. Another address is left as it is. The token is never written into the state and never saved. A unit test holds that the preview differs from the saved document only there. This amends the "Parity rule" of slice 3. ASSUMPTION.
+
+## Deletion
+
+- **A file.** `DELETE /api/uploads/:id` sets `deleted_at` on the owner's row; anyone else gets 404. The bytes stay in storage. The address answers 404 at once.
+- **Pieces that used it** keep their code and their versions unchanged. They show a gap: the picture's name where the picture was, or an empty space where the model was. The rest of the piece runs. Restoring or undoing to a version that uses the file shows the same gap. LIKELY that a missing model raises no piece error; S4-06 checks it.
+- There is no undo of a file delete in slice 4, in the artist's screens or the admin panel. The row and bytes are kept, so a later restore is possible. Before a delete, the screen says in plain words that pieces that use the file will show a gap and that the delete cannot be undone for now; the delete does not proceed without that warning. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4].
+- **A piece.** Deleting a piece changes no file. Its files stay in the artist's list and stop being public unless another published piece of theirs uses them.
+- **An account.** `DELETE /api/me` sets the artist's `deleted_at`, as today. File rows are not changed; every one of the artist's files answers 404 at once, by the join. An admin restore of the artist brings them back. Bytes are kept. CONFIRMED [starter4] for soft delete first; CONFIRMED (owner ruling, Dec 13, 2026) [rulings4] for hidden files and kept bytes.
+- No hard delete and no purge of stored bytes in slice 4. Named risk below.
+
+## Routes, slice 4
+
+| Route | Auth | Returns |
+|---|---|---|
+| `GET /api/uploads` | signed in | `{ files: [{ id, name, role, contentType, sizeBytes, createdAt, usedIn: [{ slug, title, status }], access: { token, expiresAt } }], maxBytes }`, own, not deleted, newest first. Each file's `access` is for that file only and arrives with S4-03; `usedIn` arrives with S4-07 |
+| `POST /api/uploads?role=&name=` | signed in | 201 `{ file }`; 400, 413, 415, 503 as above |
+| `DELETE /api/uploads/:id` | signed in, owner | 204 |
+| `GET /files/:id[?access=]` | public rule or token | the bytes, 304, or 404 |
+| `GET /vendor/model-viewer.min.js` | public | the script |
+
+The `clerkMiddleware` path pattern in `app.ts` gains `uploads`; `/files` and `/vendor` stay outside it. A file name is data: it is escaped wherever it is shown or written into code. ASSUMPTION for every shape.
+
+## Feature folders and files, slice 4
+
+```
+src/core/uploadRules.ts                 types, cap, roles, byte checks, one-file rule
+src/core/fileAccess.ts                  adding the token to file addresses (S4-03)
+src/core/pieceInsert.ts                 the picture and model snippets
+src/server/storage/fileStorage.ts       the interface and the choice of adapter
+src/server/storage/appStorage.ts        Replit App Storage adapter
+src/server/storage/diskStorage.ts       local folder adapter
+src/server/fileToken.ts                 sign and check the access token
+src/server/db/fileStore.ts              all files SQL
+src/server/db/migrations/0009_files.sql
+src/server/features/uploads/routes.ts   upload, list, delete, serve
+src/web/features/uploads/               UploadsPage.tsx, uploadsApi.ts
+src/web/features/editor/                FilePicker.tsx and changes (features never import each other)
+```
+
+The boundary test covers the new folders without change. LIKELY.
+
+## Named risks, slice 4
+
+- **No total limit.** A signed-up person can upload many files. Storage is cheap at this scale and transfer is the meter [study]; the owner watches Replit usage. A per-artist limit is added when a number needs it.
+- **Kept bytes.** Deleted files and deleted accounts leave their bytes in storage. A person who asks for erasure needs a manual step by the owner, and slice 4 builds none.
+- **Uploaded content is not reviewed.** A published file is public. The admin's existing delete of a piece or artist removes public access.
+- **Shared bucket.** Workspace test uploads and live uploads can sit in one bucket. Random names keep them apart; nothing may sweep the bucket.
