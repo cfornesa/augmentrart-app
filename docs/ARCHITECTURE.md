@@ -714,6 +714,7 @@ Planned Dec 13, 2026. **Not built.** Each issue's record is in `docs/ISSUES.md` 
 Sources added for these sections:
 
 - [starter4]: the owner's slice 4 planning starter of Dec 13, 2026, including the rulings it restates.
+- [rulings4]: the owner's eight rulings on this plan, Dec 13, 2026. They are rulings to record, not a go to implement.
 - [study]: the approved feasibility study of Dec 6, 2026 with its addendum (held by Muse; not re-read here, used as stated in [starter4]).
 - [main4]: `main` at `796d463de3c8d5af4c0a3f3f7d7de67b700e35f0`, read for this plan.
 - [docs]: Replit's App Storage overview and TypeScript SDK reference pages, the `@google/model-viewer` 4.4.0 file list and README, and the npm registry, read Dec 13, 2026.
@@ -797,15 +798,15 @@ Order of checks, each before the next costs anything:
 | glTF | parses as a JSON object with `asset.version` starting `2`, and passes the one-file rule |
 | anything else, SVG included | 415 `{ "error": "wrong_type" }` |
 
-**One-file rule (the `.gltf` answer).** A model is accepted only if every `buffers[].uri` and `images[].uri` is either absent (GLB's own binary chunk) or a `data:` address. A `.gltf` with any other address points at files that were never uploaded; it is rejected, 415 `{ "error": "model_not_single_file" }`, and the screen says: "This model points to other files. Export it as a single .glb file and upload that." A GLB with an outside address is rejected the same way. A self-contained `.gltf` is accepted. Addresses hidden inside glTF extensions are not looked for. CONFIRMED [starter4] that it must not be accepted silently; the rule is ASSUMPTION.
+**One-file rule (the `.gltf` answer).** A model is accepted only if every `buffers[].uri` and `images[].uri` is either absent (GLB's own binary chunk) or a `data:` address. A `.gltf` with any other address points at files that were never uploaded; it is rejected, 415 `{ "error": "model_not_single_file" }`, and the screen says: "This model points to other files. Export it as a single .glb file and upload that." A GLB with an outside address is rejected the same way. A self-contained `.gltf` is accepted. Addresses hidden inside glTF extensions are not looked for. Self-contained only; otherwise the person is asked for a `.glb`, in plain words. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4].
 
 SVG is refused because it can carry script and `/files` must not become a script host on our own origin. CONFIRMED [starter4].
 
-**Upload cap: 10 MB (10,485,760 bytes) per file.** A product rule of this app, not a platform limit. **ASSUMPTION, for the owner's ruling.** It lives in one constant in `src/core/uploadRules.ts`, used by the server and by the screen's words. The harm it stops: one file that is slow on a phone, costs transfer on every view, and is held whole in the server's memory.
+**Upload cap: 10 MB (10,485,760 bytes) per file.** A product rule of this app, not a platform limit. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4]. It lives in one constant in `src/core/uploadRules.ts`, used by the server and by the screen's words. The harm it stops: one file that is slow on a phone, costs transfer on every view, and is held whole in the server's memory.
 
-The study's flow says the server streams the upload to storage. With this cap, the plan reads the whole body into memory first, because the GLB and glTF checks need the whole file and nothing should reach storage before it passes. ASSUMPTION; the owner can overrule.
+**Recorded deviation from the feasibility study.** The study [study] describes an upload that the server passes through to storage as it arrives. Slice 4 does not do that: the server reads the whole file into memory, checks it, and only then stores it, because the GLB and glTF checks need the whole file and nothing should reach storage before it passes. At the 10 MB cap the memory used per upload is bounded. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4]. Serving is different: `GET /files/:id` streams the bytes from storage to the browser.
 
-There is no cap on the number of files or the total per artist. Named risk below.
+There is no cap on the number of files or the total per artist in slice 4. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4]. Named risk below.
 
 ## Serving route and access rule
 
@@ -816,11 +817,11 @@ There is no cap on the number of files or the total per artist. Named risk below
 **The rule.** A live file (its row and its owner not deleted) is served when **either**:
 
 1. **It is published:** the current version of at least one public piece **of the same artist** contains the text `/files/<id>` in one of its three code fields; or
-2. **The request carries the owner's access token:** `?access=<artistId>.<expiry>.<signature>`, valid for one hour, for that file's owner.
+2. **The request carries the owner's access token for this one file:** `?access=<expiry>.<signature>`, where the signature covers this file's id and the expiry. It is valid for one hour and authorises that file id and no other. It is issued only to the file's owner.
 
 Otherwise the answer is **404 `{ "error": "not_found" }`**, the same answer as an id that does not exist, a deleted file or another artist's private file. It reveals nothing.
 
-Grade: **ASSUMPTION** (the owner rules). Cheapest proving step: a route test per row of the table below, then one browser check that a signed-out visitor sees the picture in a published piece and gets 404 after unpublish.
+Grade: the rule is CONFIRMED (owner ruling, Dec 13, 2026) [rulings4], including the one-file scope of the token. The browser behaviour it depends on is still unproven. Cheapest proving step: a route test per row of the table below, then one browser check that a signed-out visitor sees the picture in a published piece and gets 404 after unpublish.
 
 | File is used by | Signed-out visitor | Owner in the editor or uploads screen |
 |---|---|---|
@@ -833,8 +834,8 @@ Grade: **ASSUMPTION** (the owner rules). Cheapest proving step: a route test per
 - Publish, unpublish, save and undo change the answer on the very next request, with no flag to keep in step. An admin deleting a piece also removes public access to its files.
 - **Limit of the reference check.** The address must appear as written text in the current version. A piece that builds it in script (`'/files/' + id`) does not make the file public. ASSUMPTION that no user needs this.
 - **Limit of the ids.** The ids are random and unguessable, but the rule does not rest on that for private files: knowing an id is not enough. For a published file, anyone with the address can fetch it while the piece is published.
-- **Limit of the token.** It opens all of one artist's files for one hour to whoever holds it, and sits in an address, so it can appear in server request logs. In the editor preview it is readable by that piece's own script, including a third-party library the piece loads. Accepted for a read-only, one-hour grant.
-- The token is signed with HMAC-SHA-256 using a key derived from `CLERK_SECRET_KEY` with a fixed label, so there is no new secret to set and it works across server instances. ASSUMPTION; the owner may prefer a separate `FILE_ACCESS_SECRET`.
+- **Limit of the token.** It opens one file for one hour to whoever holds it, and sits in an address, so it can appear in server request logs. In the editor preview, the piece's own script, including a third-party library it loads, can read the tokens for the files that piece names. It opens no other file of the artist. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4].
+- The token is signed with HMAC-SHA-256. The signing key is derived one way from `CLERK_SECRET_KEY`, by HMAC with a fixed label, so there is no new secret to set and it works across server instances. The secret itself is never the token and never appears in a file address. Rotating the Clerk secret ends every live preview token at once; that is acceptable because a token lives one hour. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4].
 - The route reads no session and no cookie. That is what makes the open cross-origin header safe.
 - **The smaller alternative, not chosen:** serve any live file to anyone who has its unguessable address. No token and no reference check, but unpublished work would be protected only by the address staying secret. [starter4] asks for unpublished work to stay private.
 
@@ -858,27 +859,27 @@ Transfer is the meter to watch, because every view can pull a file again. CONFIR
 - A model adds `<script src="/vendor/model-viewer.min.js"></script>` (once per piece) and one `<model-viewer src="/files/<id>" alt="<file name>" camera-controls auto-rotate>` that fills the piece. ASSUMPTION.
 - **Hosting.** `@google/model-viewer` pinned to an exact version (4.4.0 is current in the npm registry), with `three` as its peer dependency. The server serves the package's classic build `dist/model-viewer-umd.min.js` at `/vendor/model-viewer.min.js`. CONFIRMED [docs] that the file exists and `three` is a peer dependency; LIKELY that this build carries three.js inside it (about 1 MB). A classic script is chosen because a module script from an opaque origin would need cross-origin approval. LIKELY.
 - **ASSUMPTION, the load-bearing one:** `<model-viewer>` runs inside the sandboxed frame and loads a model from `/files`. Cheapest proving step: a throwaway page with a `srcdoc` frame (`allow-scripts` only), the classic build and one small GLB served with the header above. Issue S4-06 does this first and stops if it fails.
-- A model compressed with Draco, KTX2 or meshopt makes the element fetch a decoder from a Google address by default, so such a model is not fully self-hosted. LIKELY, not verified on the pages read. Accepted and stated; no rejection rule.
+- A model compressed with Draco, KTX2 or meshopt may make the element fetch a decoder from Google. Accepted for slice 4 as a known external dependency; no rejection rule. The `<model-viewer>` element itself stays self-hosted. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4]. Where the decoder comes from is LIKELY, not verified on the pages read; issue S4-06 records the fetch as observed.
 - Relative addresses resolve inside the frame: a `srcdoc` frame takes the parent page's base address, and the render route has its own. LIKELY; S4-05 proves both.
 
 ### The editor preview
 
-The preview is still `buildPieceDocument` of the editor's one state, with one stated difference: each `/files/<id>` in the preview text gets the owner's `?access=` token. The token is never written into the state and never saved. A unit test holds that the preview differs from the saved document only there. This amends the "Parity rule" of slice 3. ASSUMPTION.
+The preview is still `buildPieceDocument` of the editor's one state, with one stated difference: each `/files/<id>` in the preview text that is one of the owner's live files gets that file's own `?access=` token. Another address is left as it is. The token is never written into the state and never saved. A unit test holds that the preview differs from the saved document only there. This amends the "Parity rule" of slice 3. ASSUMPTION.
 
 ## Deletion
 
 - **A file.** `DELETE /api/uploads/:id` sets `deleted_at` on the owner's row; anyone else gets 404. The bytes stay in storage. The address answers 404 at once.
 - **Pieces that used it** keep their code and their versions unchanged. They show a gap: the picture's name where the picture was, or an empty space where the model was. The rest of the piece runs. Restoring or undoing to a version that uses the file shows the same gap. LIKELY that a missing model raises no piece error; S4-06 checks it.
-- There is no undo of a file delete in slice 4, in the artist's screens or the admin panel. The row and bytes are kept, so a later restore is possible. ASSUMPTION; the owner rules.
+- There is no undo of a file delete in slice 4, in the artist's screens or the admin panel. The row and bytes are kept, so a later restore is possible. Before a delete, the screen says in plain words that pieces that use the file will show a gap and that the delete cannot be undone for now; the delete does not proceed without that warning. CONFIRMED (owner ruling, Dec 13, 2026) [rulings4].
 - **A piece.** Deleting a piece changes no file. Its files stay in the artist's list and stop being public unless another published piece of theirs uses them.
-- **An account.** `DELETE /api/me` sets the artist's `deleted_at`, as today. File rows are not changed; every one of the artist's files answers 404 at once, by the join. An admin restore of the artist brings them back. Bytes are kept. CONFIRMED [starter4] for soft delete first.
+- **An account.** `DELETE /api/me` sets the artist's `deleted_at`, as today. File rows are not changed; every one of the artist's files answers 404 at once, by the join. An admin restore of the artist brings them back. Bytes are kept. CONFIRMED [starter4] for soft delete first; CONFIRMED (owner ruling, Dec 13, 2026) [rulings4] for hidden files and kept bytes.
 - No hard delete and no purge of stored bytes in slice 4. Named risk below.
 
 ## Routes, slice 4
 
 | Route | Auth | Returns |
 |---|---|---|
-| `GET /api/uploads` | signed in | `{ files: [{ id, name, role, contentType, sizeBytes, createdAt, usedIn: [{ slug, title, status }] }], access: { token, expiresAt }, maxBytes }`, own, not deleted, newest first. `access` arrives with S4-03, `usedIn` with S4-07 |
+| `GET /api/uploads` | signed in | `{ files: [{ id, name, role, contentType, sizeBytes, createdAt, usedIn: [{ slug, title, status }], access: { token, expiresAt } }], maxBytes }`, own, not deleted, newest first. Each file's `access` is for that file only and arrives with S4-03; `usedIn` arrives with S4-07 |
 | `POST /api/uploads?role=&name=` | signed in | 201 `{ file }`; 400, 413, 415, 503 as above |
 | `DELETE /api/uploads/:id` | signed in, owner | 204 |
 | `GET /files/:id[?access=]` | public rule or token | the bytes, 304, or 404 |

@@ -276,7 +276,7 @@ No AI creation or AI prompt that works (slice 5), no uploads, no file-serving ro
 
 # AugmentrART design, slice 4 (uploads)
 
-Grades as above. Sources: the owner's slice 4 planning starter of Dec 13, 2026 (CONFIRMED where stated) and `docs/ARCHITECTURE.md`, "Slice 4 amendments". **Not built.** The walk-feedback set comes first and may move the controls these screens sit beside; each build re-reads the screens as they are then.
+Grades as above. Sources: the owner's slice 4 planning starter and the owner's eight rulings on the plan, both Dec 13, 2026 (CONFIRMED where stated), and `docs/ARCHITECTURE.md`, "Slice 4 amendments". **Not built.** The walk-feedback set comes first and may move the controls these screens sit beside; each build re-reads the screens as they are then.
 
 Slice 4 lets a signed-in artist bring their own picture or 3D model into a piece. An import is specific: the person names what it is and what it is for. There is no media library, no layers and no new editor layout. CONFIRMED.
 
@@ -316,7 +316,7 @@ All earlier rules carry: phone under 700 pixels and desktop from 700; 44-pixel t
 | Storage not available | "Uploads are not available right now." |
 | Other failure | "We could not upload this. Try again." |
 
-The screen checks the size before sending; the server checks again. A refused file leaves the chosen role in place. ASSUMPTION.
+The 10 MB limit per file, no limit on the number of files, and accepting a `.gltf` only when it is self-contained are CONFIRMED (owner rulings, Dec 13, 2026). The screen checks the size before sending; the server checks again. A refused file leaves the chosen role in place. ASSUMPTION.
 
 | Phone | Desktop |
 |---|---|
@@ -340,15 +340,17 @@ The screen checks the size before sending; the server checks again. A refused fi
 ## A 3D model in a piece
 
 - The model fills the piece, turns slowly, and can be turned by dragging or touch. The file name is its accessible description. ASSUMPTION.
+- A compressed model (Draco, KTX2 or meshopt) may need a decoder fetched from Google to show. The 3D element itself comes from our own site. CONFIRMED (owner ruling, Dec 13, 2026).
 - A published piece shows it to everyone. A piece that loads nothing where a model was shows the rest of the piece.
 
 ## Deleting a file
 
 - Each row has **Delete** and, under the name, "Used in: <piece titles>" or "Not used in any piece." Only pieces using it now are named. ASSUMPTION.
-- Delete asks once, with "Delete" and "Keep it":
-  - used in no piece: "Delete this file? You cannot undo this here."
-  - used in pieces: "Delete this file? These pieces will show a gap where it was: <titles>. You cannot undo this here."
+- Delete asks once, with "Delete" and "Keep it". The warning is always shown, and nothing is deleted until "Delete" is pressed under it:
+  - used in no piece: "Delete this file? Any piece that uses it will show a gap where it was. You cannot undo this yet."
+  - used in pieces: "Delete this file? Pieces that use it will show a gap where it was. Used now in: <titles>. You cannot undo this yet."
   - used in a published piece, add: "Visitors will see the gap at once."
+  "Yet" is the plain word for "not in this release": slice 4 has no undo for a file delete. CONFIRMED (owner ruling, Dec 13, 2026) for the warning and for no undo; the exact words are ASSUMPTION.
 - After: "File deleted." A failure: "We could not delete this. Try again."
 - The account panel's **Delete my account** words gain "and your files": "This hides your artist page, every piece you published and your files. The admin can bring it back." ASSUMPTION.
 

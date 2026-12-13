@@ -4134,16 +4134,27 @@ The "Rules for every issue" above apply, with these additions for slice 4:
 
 Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
 
+**Owner rulings on this plan, Dec 13, 2026** (rulings to record, not a go to implement). CONFIRMED:
+
+1. Access rule accepted: a file is public only while the current version of a published piece by the same artist uses it; otherwise it answers not found, except to the owner. The owner preview token authorises **one file id only**, for one hour.
+2. Upload cap accepted: 10 MB per file. No limit on the number of files per artist in slice 4.
+3. Token key accepted: derived one way from the Clerk secret by HMAC with a fixed label. The secret is never the token and never appears in a file address. Rotating it ends all live preview tokens at once, which is acceptable.
+4. `.gltf`: self-contained only; otherwise the person is asked for a `.glb` in plain words.
+5. Deletion accepted: pieces keep their code and show a gap, no undo in slice 4, bytes kept, account deletion hides all files. The screen must warn of the gap and of no undo before a delete (S4-08).
+6. Upload handling accepted as a recorded deviation: the whole file is read into memory and checked before it is stored. Serving streams.
+7. Compressed models accepted: Draco, KTX2 and meshopt decoders may be fetched from Google; the element stays self-hosted; S4-06 records the fetch as observed.
+8. S4-09 routing accepted: Codex, GPT Luna 6.1, Medium, as in slice 3.
+
 ## Order
 
 | Key | Issue | Depends on | Build tool and model | Needs the owner |
 |---|---|---|---|---|
 | S4-01 | Storage service and files record | slice 3 on `main` | Codex, GPT Luna 6.1 | no |
-| S4-02 | Upload route and validation | S4-01 | Codex, GPT Luna 6.1 | the cap ruling |
-| S4-03 | File serving route and access rule | S4-02 | Codex, GPT Luna 6.1 | the access ruling |
+| S4-02 | Upload route and validation | S4-01 | Codex, GPT Luna 6.1 | no (cap ruled: 10 MB) |
+| S4-03 | File serving route and access rule | S4-02 | Codex, GPT Luna 6.1 | no (access rule ruled) |
 | S4-04 | Uploads screen | S4-03 | Claude Code, Claude Sonnet 5.5 | keys for the walk |
 | S4-05 | Add a picture in the editor | S4-04 | Claude Code, Claude Sonnet 5.5 | keys for the walk |
-| S4-06 | 3D element and add a model | S4-05 | Claude Code, Claude Sonnet 5.5 | keys for the walk |
+| S4-06 | 3D element and add a model | S4-05 | Claude Code, Claude Sonnet 5.5 | keys for the walk, one Draco-compressed `.glb` |
 | S4-07 | Delete a file: server | S4-03 | Codex, GPT Luna 6.1 | no |
 | S4-08 | Delete a file: screen | S4-04, S4-07 | Claude Code, Claude Sonnet 5.5 | keys for the walk |
 | S4-09 | e2e for slice 4 | S4-06, S4-08 | Codex, GPT Luna 6.1 | the existing test user |
@@ -4177,7 +4188,30 @@ None built. The `files` table, the storage, upload, serving and access designs, 
 The acceptance criteria of the planning starter: every planned area maps to an issue in dependency order; each prompt has five parts and a routing header; the access rule, the `.gltf` answer, the cap and the deletion results are stated and graded; only the three documents changed.
 
 **5. Criteria and pass test**
-Status stays **Open** until its merge close-out flips it. **Pass test:** the three documents are committed and pushed on `docs/slice-4-planning`, the remote tip is verified with `git ls-remote`, and `git status` shows nothing else changed. **Result:** planned; awaiting the owner's rulings and merge.
+Status stays **Open** until its merge close-out flips it. **Pass test:** the three documents are committed and pushed on `docs/slice-4-planning`, the remote tip is verified with `git ls-remote`, and `git status` shows nothing else changed. **Result:** planned; the owner's rulings are recorded by S4-00.1; awaiting merge.
+
+### Prompt S4-00.1: continuation: owner rulings
+
+- **Kind:** continuation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `docs/slice-4-planning`
+
+**1. Deliverables**
+The eight owner rulings of Dec 13, 2026 recorded in the three documents, with rulings 1 (one-file token) and 5 (delete warning) changing the plan text.
+
+**2. Functionalities**
+Planning only, no code. The build prompts start from ruled answers.
+
+**3. Data structures and algorithms**
+None built. The planned token changes from one per artist to one per file.
+
+**4. Testing**
+No code tests. The diff holds only the three documents; remote tip checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Every ruling is recorded where it stands. **Pass test:** the commit is pushed and verified. **Result:** recorded.
 
 ### Prompt S4-00.2: merge of the planning documents
 
@@ -4302,8 +4336,8 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 **1. Deliverables**
 - The files listed above.
 *Steps*
-1. `uploadRules.ts`: the cap constant (10 MB unless the owner ruled another), roles, type from bytes, the one-file rule for GLB and glTF, name trimming.
-2. `POST /api/uploads` with the check order in `docs/ARCHITECTURE.md` ("Upload route and validation"): guard before body, `express.raw` with the cap, role, type, match, put, insert, remove on insert failure.
+1. `uploadRules.ts`: the cap constant (10 MB per file, owner ruling; no limit on the number of files), roles, type from bytes, the one-file rule for GLB and glTF, name trimming.
+2. `POST /api/uploads` with the check order in `docs/ARCHITECTURE.md` ("Upload route and validation"): guard before body, `express.raw` with the cap, role, type, match, put, insert, remove on insert failure. The whole file is read into memory and checked before it is stored (a recorded deviation, owner ruling).
 3. `GET /api/uploads`: own live files and `maxBytes`.
 4. Mount in `app.ts`; add `uploads` to the `clerkMiddleware` path pattern; build storage and store in `index.ts`.
 - **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**.
@@ -4322,7 +4356,7 @@ Each accepted type; a PNG named `.glb` and text named `.png` (bytes win); SVG; t
 **5. Criteria and pass test**
 - No file is stored or recorded unless every check passed.
 - The type recorded comes from the bytes.
-- A `.gltf` that needs other files is refused, never accepted silently.
+- A `.gltf` that needs other files is refused, never accepted silently, and the error leads to the plain words asking for a `.glb`.
 - The server starts and `GET /api/pieces` answers with no bucket and no `FILE_STORE_DIR`; the upload routes then answer 503.
 
 **Pass test:** `npm test` and `npm run check` pass, with the cases above. **Result:** Open.
@@ -4374,10 +4408,10 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 
 **1. Deliverables**
 - The files listed above.
-*Owner ruling needed first:* the access rule in `docs/ARCHITECTURE.md` ("Serving route and access rule"), or the smaller alternative named there.
+*Ruled (Dec 13, 2026):* the access rule in `docs/ARCHITECTURE.md` ("Serving route and access rule"), with a one-file token.
 *Steps*
 1. Store query: the live file, and whether a public piece of the same artist has `/files/<id>` in its current version.
-2. Token sign and check (HMAC-SHA-256, key derived from `CLERK_SECRET_KEY`, one hour). `GET /api/uploads` returns `access`.
+2. Token sign and check: HMAC-SHA-256 over one file id and its expiry, one hour, with a key derived one way from `CLERK_SECRET_KEY` by HMAC with a fixed label. `GET /api/uploads` returns each file's own `access`.
 3. `GET /files/:id` with the response headers in `docs/ARCHITECTURE.md`, 304 on a matching `ETag` only after the access check, mounted before the catch-all, reading no session.
 4. `fileAccess.ts`: add `?access=` to every `/files/<32 hex>` in a code text (used by S4-04 and S4-05).
 5. In a real browser, check that a `srcdoc` frame with `sandbox="allow-scripts"` shows a served picture by relative address.
@@ -4389,15 +4423,17 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 A published piece's files load for anyone. Unpublished work answers 404 to everyone but the owner. Unpublishing takes effect on the next request.
 
 **3. Data structures and algorithms**
-No new table or column. The access query over `files`, `artists`, `pieces`, `piece_versions`; the token; the header set.
+No new table or column. The access query over `files`, `artists`, `pieces`, `piece_versions`; the per-file token; the header set.
 
 **4. Testing**
-One case per row of the rule table: published by owner (200); draft, archived, deleted piece, unused (404 signed out, 200 with token); only another artist's published piece (404); deleted file and deleted artist (404 even with token); expired, altered and another artist's token (404); an older version only (404); unknown and malformed id (404, JSON, not the interface page); 304 for a public file and 404, not 304, for a private one; headers exact.
+One case per row of the rule table: published by owner (200); draft, archived, deleted piece, unused (404 signed out, 200 with token); only another artist's published piece (404); deleted file and deleted artist (404 even with token); expired and altered token (404); a token for one file used on another file of the same artist (404); the secret never appears in an address; another derived key rejects an old token; an older version only (404); unknown and malformed id (404, JSON, not the interface page); 304 for a public file and 404, not 304, for a private one; headers exact.
 
 **5. Criteria and pass test**
 - A signed-out visitor can load every file a published piece names in its current version.
 - A visitor who may not see the piece gets 404 `not_found`, identical to an unknown id.
 - No cookie or bearer header is read by `/files`.
+- A token authorises its one file id and no other.
+- The files are streamed from storage when served.
 
 **Pass test:** `npm test` and `npm run check` pass with the cases above, and the frame check is recorded. **Result:** Open.
 
@@ -4450,7 +4486,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - The files listed above.
 *Steps*
 1. The screen as in `docs/DESIGN.md` ("Uploads screen"): role picker, file control, Upload, the list, every state and word in its table.
-2. The list shows picture thumbnails using the access token. Its api file sends the bearer token, as the other features do.
+2. The list shows picture thumbnails, each using that file's own access token. Its api file sends the bearer token, as the other features do.
 3. Walk it live at 375 and 1280 pixels with `FILE_STORE_DIR` and a disposable database; take screenshots of the empty, filled and error states.
 - **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Record the walk and the screenshot results.
 
@@ -4522,7 +4558,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 *Steps*
 1. `pieceInsert.ts`: the picture snippet from `docs/ARCHITECTURE.md`, with the name escaped, appended to `htmlCode`.
 2. The picker in the editor; **Add** builds the new state and saves through the existing version save. Disabled while there are unsaved changes.
-3. The preview adds the access token to file addresses; the state and saved text never hold it. Fetch a fresh token when the old one is near its end.
+3. The preview adds each of the owner's files its own access token; the state and saved text never hold it. Fetch a fresh token when the old one is near its end.
 4. Walk live at both widths: add to a blank piece and to a Three.js template piece, undo, publish, open signed out, open the render address.
 - **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Record the walk and the screenshot results.
 
@@ -4535,7 +4571,7 @@ A signed-in artist places their picture in a piece with one press and gets a new
 No schema change. One insert function; the existing `POST /api/editor/pieces/:slug/versions`.
 
 **4. Testing**
-Unit: the snippet, escaping of a hostile file name, one `htmlCode` change and nothing else, preview differs from the saved document only by the token. Live walk as in step 4 with screenshots.
+Unit: the snippet, escaping of a hostile file name, one `htmlCode` change and nothing else, preview differs from the saved document only by per-file tokens, and an address that is not the owner's file gets none. Live walk as in step 4 with screenshots.
 
 **5. Criteria and pass test**
 - Add saves exactly one new version; earlier versions are unchanged.
@@ -4597,6 +4633,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 3. The model snippet (script once, then the element) and the picker button.
 4. **Example piece:** made through the real flow (upload the cube, add it, publish) by the artist, not seeded; screenshots of it in the editor and signed out. The same flow is repeated on the live site in S4-11, which is the proof on the live shape of the app.
 5. Check a deleted or missing model file raises no "This piece could not run."
+6. Load one Draco-compressed `.glb` (supplied by the owner, not committed) and record the address the decoder came from; record any KTX2 or meshopt fetch seen.
 - **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Set the grade of the sandbox assumption and record the file served and its size.
 
 **Stop line:** stop once the pass test passes. No three.js loader code for the author, no other 3D controls, no AR, no seed change, no decoder hosting.
@@ -4613,9 +4650,9 @@ Unit: the script is added once for two models; the vendor route answers the scri
 **5. Criteria and pass test**
 - A model loads in the sandboxed frame from `/files` with the self-hosted element and no CDN request for the element itself.
 - A signed-out visitor sees the model in a published piece.
-- Draco, KTX2 and meshopt decoder fetching is recorded as observed.
+- The decoder fetch for a compressed model is observed and recorded: a known external dependency to Google, accepted by the owner. The `<model-viewer>` element itself is served by this app.
 
-**Pass test:** the live walk and screenshot check pass at both widths, and `npm test`, `npm run check` and `npm run build` pass. **Result:** Open.
+**Pass test:** the live walk and screenshot check pass at both widths, the decoder fetch is recorded as observed, and `npm test`, `npm run check` and `npm run build` pass. **Result:** Open.
 
 ### Prompt S4-06.2: merge of `feat/model-viewer`
 
@@ -4749,10 +4786,11 @@ An artist sees their files, what uses them, and deletes one knowing the result.
 None new.
 
 **4. Testing**
-Live walk as in step 3 with screenshots; keyboard only; check any e2e text that names the delete-account words and report it for S4-09.
+Live walk as in step 3 with screenshots, including the warning for an unused and a used file, and "Keep it" leaving the file in place; keyboard only; check any e2e text that names the delete-account words and report it for S4-09.
 
 **5. Criteria and pass test**
-- The confirm names the pieces that will show a gap, before anything happens.
+- Before the delete, the screen warns in plain words that pieces that use this file will show a gap and that the delete cannot be undone in slice 4. The delete does not proceed without that warning shown.
+- The warning also names the pieces using the file now.
 - After delete the row is gone and the published piece shows the gap without a piece error.
 
 **Pass test:** the live walk and screenshot check pass at 375 and 1280, and `npm test` and `npm run check` pass. **Result:** Open.
@@ -4801,6 +4839,8 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `test/e2e-slice4`
+
+Routing ruled by the owner, Dec 13, 2026: Codex, GPT Luna 6.1, Medium, as in slice 3.
 
 **1. Deliverables**
 - The files listed above.
@@ -4876,7 +4916,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - A written report to the owner. No files.
 *Steps*
 1. Read `main` against `AGENTS.md`, the slice 4 sections of the three documents and the criteria of S4-01 to S4-09.
-2. Check: no key or token value in repository, history or tests; no token saved in code; `/files` reads no session and every row of the access table holds; the 404 answers are identical; upload guard runs before the body is read; type from bytes, SVG refused, one-file rule; the cap in one constant; no hard delete and no version update; migration safe to run twice; public routes keyless-safe; frame sandbox unchanged; object names never hold a user's file name; file names escaped; e2e skip rules honest.
+2. Check: no key or token value in repository, history or tests; no token saved in code; `/files` reads no session and every row of the access table holds; each token authorises one file id only; no delete proceeds without the gap-and-no-undo warning; the 404 answers are identical; upload guard runs before the body is read; type from bytes, SVG refused, one-file rule; the cap in one constant; no hard delete and no version update; migration safe to run twice; public routes keyless-safe; frame sandbox unchanged; object names never hold a user's file name; file names escaped; e2e skip rules honest.
 3. Report each finding with file, line, what goes wrong and for whom, marked blocking or not, and say what was not checked.
 **Stop line:** one report. No edits, commits, pushes or merges.
 
