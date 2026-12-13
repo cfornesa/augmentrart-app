@@ -33,6 +33,13 @@ test('file store isolates artists and hides deleted files and artists; database 
     assert.deepEqual((await store.listLiveForArtist(firstArtist.id)).map((file) => file.id), [own.id]);
     assert.deepEqual((await store.listLiveForArtist(secondArtist.id)).map((file) => file.id), [other.id]);
     assert.deepEqual(await store.findLiveForLiveArtist(own.id), own);
+    const piece = await pool.query<{ id: number }>(`INSERT INTO pieces (slug, artist_id, title, status) VALUES ('file-public', $1, 'Public', 'active') RETURNING id`, [firstArtist.id]);
+    const version = await pool.query<{ id: number }>(`INSERT INTO piece_versions (piece_id, version_number, html_code) VALUES ($1, 1, $2) RETURNING id`, [piece.rows[0]!.id, `<img src="/files/${own.id}">`]);
+    await pool.query('UPDATE pieces SET current_version_id = $1 WHERE id = $2', [version.rows[0]!.id, piece.rows[0]!.id]);
+    assert.equal((await store.findForServing(own.id))?.isPublic, true);
+    await pool.query("UPDATE pieces SET status = 'draft' WHERE id = $1", [piece.rows[0]!.id]);
+    assert.equal((await store.findForServing(own.id))?.isPublic, false);
+    await pool.query("UPDATE pieces SET status = 'active' WHERE id = $1", [piece.rows[0]!.id]);
     await pool.query('UPDATE files SET deleted_at = NOW() WHERE id = $1', [own.id]);
     assert.deepEqual(await store.listLiveForArtist(firstArtist.id), []);
     assert.equal(await store.findLiveForLiveArtist(own.id), null);
