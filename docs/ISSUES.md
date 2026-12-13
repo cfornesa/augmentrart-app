@@ -4468,7 +4468,7 @@ One case per row of the rule table: published by owner (200); draft, archived, d
 - A token authorises its one file id and no other.
 - The files are streamed from storage when served.
 
-**Pass test:** `npm test` and `npm run check` pass with the cases above, and the frame check is recorded. **Result:** Open.
+**Pass test:** `npm test` and `npm run check` pass with the cases above, and the frame check is recorded. **Result:** Build checks pass; 68 tests passed, 0 failed, 0 skipped; `npm run check` passed. `git diff --check` passed. Store coverage exercises same-artist current-version publication and draft unpublishing; route coverage verifies private 404 before conditional handling, streaming response bytes and documented headers, public 200/304, malformed-id JSON, and per-file/expiry/key token rules. **Browser frame check: not run.** Playwright Chromium was unavailable and `npx playwright install chromium` did not complete; no substitute was counted as the browser proof. Framing correction: none. This run used the Codex session model, not the model label in the prompt header. Prompt S4-03.1 remains Open.
 
 ### Prompt S4-03.2: merge of `feat/file-serving`
 

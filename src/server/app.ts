@@ -16,7 +16,7 @@ import type { AdminStore } from './db/adminStore.js';
 import { createAdminRoutes } from './features/admin/routes.js';
 import type { DirectoryStore } from './db/directoryStore.js';
 import { createDirectoryRoutes } from './features/directory/routes.js';
-import { createUploadRoutes } from './features/uploads/routes.js';
+import { createFileRoutes, createUploadRoutes } from './features/uploads/routes.js';
 import type { FileStore } from './db/fileStore.js';
 import type { FileStorage } from './storage/fileStorage.js';
 
@@ -34,6 +34,7 @@ export function createApp(
   uploads?: { store?: FileStore; storage?: FileStorage; lookup: OwnerLookup },
 ) {
   const app = express();
+  if (uploads) app.use(createFileRoutes(uploads.store, uploads.storage));
   if (identity?.configured && identity.publishableKey) {
     const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
     app.use((request, response, next) => {

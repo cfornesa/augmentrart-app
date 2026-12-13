@@ -20,6 +20,7 @@ export interface FileStore {
   insert(file: NewFileRecord): Promise<FileRecord>;
   listLiveForArtist(artistId: number): Promise<FileRecord[]>;
   findLiveForLiveArtist(id: string): Promise<FileRecord | null>;
+  findForServing(id: string): Promise<{ file: FileRecord; isPublic: boolean } | null>;
 }
 
 type FileRow = {
@@ -63,6 +64,21 @@ export class PostgresFileStore implements FileStore {
        WHERE f.id = $1 AND f.deleted_at IS NULL AND a.deleted_at IS NULL LIMIT 1`, [id],
     );
     return result.rows[0] ? toFileRecord(result.rows[0]) : null;
+  }
+
+  async findForServing(id: string): Promise<{ file: FileRecord; isPublic: boolean } | null> {
+    const result = await this.pool.query<FileRow & { is_public: boolean }>(
+      `SELECT ${joinedFileColumns}, EXISTS (
+         SELECT 1 FROM pieces p JOIN piece_versions v ON v.id = p.current_version_id
+         WHERE p.artist_id = f.artist_id AND p.status = 'active' AND p.deleted_at IS NULL
+           AND (v.html_code ~ $2 OR v.css_code ~ $2 OR v.generated_code ~ $2)
+       ) AS is_public
+       FROM files f JOIN artists a ON a.id = f.artist_id
+       WHERE f.id = $1 AND f.deleted_at IS NULL AND a.deleted_at IS NULL LIMIT 1`,
+      [id, `/files/${id}([^0-9a-fA-F]|$)`],
+    );
+    const row = result.rows[0];
+    return row ? { file: toFileRecord(row), isPublic: row.is_public } : null;
   }
 }
 

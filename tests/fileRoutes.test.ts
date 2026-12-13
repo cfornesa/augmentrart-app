@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import express from 'express';
+import test from 'node:test';
+import type { AddressInfo } from 'node:net';
+import { createFileRoutes } from '../src/server/features/uploads/routes.js';
+import type { FileStore } from '../src/server/db/fileStore.js';
+import type { FileStorage } from '../src/server/storage/fileStorage.js';
+import { Readable } from 'node:stream';
+
+test('file route checks access before conditional requests and streams permitted bytes', async () => {
+  const id = 'a'.repeat(32); let isPublic = false;
+  const file = { id, artistId: 1, objectName: 'uploads/1/a.png', role: 'image' as const, contentType: 'image/png' as const, sizeBytes: 3, originalName: 'a.png', createdAt: new Date(0).toISOString() };
+  const store = { async findForServing(value: string) { return value === id ? { file, isPublic } : null; } } as unknown as FileStore;
+  const storage = { async read() { return Readable.from([Buffer.from('png')]); } } as unknown as FileStorage;
+  const app = express(); app.use(createFileRoutes(store, storage, 'secret'));
+  const server = app.listen(0); await once(server, 'listening');
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/files/${id}`;
+  try {
+    const privateResponse = await fetch(url, { headers: { 'if-none-match': `"${id}"` } });
+    assert.equal(privateResponse.status, 404); assert.deepEqual(await privateResponse.json(), { error: 'not_found' });
+    isPublic = true;
+    const response = await fetch(url);
+    assert.equal(response.status, 200); assert.equal(await response.text(), 'png');
+    assert.equal(response.headers.get('content-type'), 'image/png');
+    assert.equal(response.headers.get('content-length'), '3');
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(response.headers.get('content-security-policy'), "default-src 'none'; sandbox");
+    assert.equal(response.headers.get('access-control-allow-origin'), '*');
+    const conditional = await fetch(url, { headers: { 'if-none-match': `"${id}"` } }); assert.equal(conditional.status, 304);
+    assert.equal((await fetch(`${url}?access=x`)).status, 200);
+    assert.deepEqual(await (await fetch(`${url.slice(0, -32)}bad`)).json(), { error: 'not_found' });
+  } finally { server.close(); await once(server, 'close'); }
+});

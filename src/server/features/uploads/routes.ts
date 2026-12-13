@@ -4,6 +4,7 @@ import type { FileStore } from '../../db/fileStore.js';
 import type { OwnerLookup } from '../../db/ownerLookup.js';
 import { makeFileId, makeObjectName, type FileStorage } from '../../storage/fileStorage.js';
 import { requireArtist } from '../../requireArtist.js';
+import { checkFileToken, issueFileToken } from '../../fileToken.js';
 
 export type UploadReaders = { readUserId(request: unknown): Promise<string | null> | string | null; lookup: OwnerLookup; configured: boolean };
 
@@ -11,7 +12,7 @@ function publicFile(file: import('../../db/fileStore.js').FileRecord) {
   return { id: file.id, name: file.originalName, role: file.role, contentType: file.contentType, sizeBytes: file.sizeBytes, createdAt: file.createdAt };
 }
 
-export function createUploadRoutes(store: FileStore | undefined, storage: FileStorage | undefined, readers: UploadReaders) {
+export function createUploadRoutes(store: FileStore | undefined, storage: FileStorage | undefined, readers: UploadReaders, secret = process.env.CLERK_SECRET_KEY) {
   const router = Router();
   const guard = async (request: import('express').Request, response: import('express').Response, next: import('express').NextFunction) => {
     try {
@@ -53,8 +54,29 @@ export function createUploadRoutes(store: FileStore | undefined, storage: FileSt
     if (!store || !storage) return response.status(503).json({ error: 'storage_unavailable' });
     try {
       const files = await store.listLiveForArtist(response.locals.artistId as number);
-      return response.json({ files: files.reverse().map(publicFile), maxBytes: MAX_UPLOAD_BYTES });
+      return response.json({ files: files.reverse().map((file) => ({ ...publicFile(file), access: issueFileToken(file.id, secret ?? '') })), maxBytes: MAX_UPLOAD_BYTES });
     } catch { return response.status(500).json({ error: 'server_error' }); }
+  });
+  return router;
+}
+
+export function createFileRoutes(store: FileStore | undefined, storage: FileStorage | undefined, secret = process.env.CLERK_SECRET_KEY) {
+  const router = Router();
+  router.get('/files/:id', async (request, response) => {
+    const id = request.params.id;
+    const notFound = () => response.status(404).json({ error: 'not_found' });
+    if (!/^[a-f0-9]{32}$/.test(id ?? '') || !store || !storage) return notFound();
+    try {
+      const found = await store.findForServing(id!);
+      if (!found) return notFound();
+      const tokenAllowed = checkFileToken(id!, typeof request.query.access === 'string' ? request.query.access : undefined, secret);
+      if (!found.isPublic && !tokenAllowed) return notFound();
+      response.set({ 'Content-Type': found.file.contentType, 'Content-Length': String(found.file.sizeBytes), 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Access-Control-Allow-Origin': '*', ETag: `"${id}"`, 'Cache-Control': found.isPublic ? 'no-cache' : 'private, no-store' });
+      if (request.get('If-None-Match') === `"${id}"`) return response.status(304).end();
+      const stream = await storage.read(found.file.objectName);
+      stream.on('error', () => { if (!response.headersSent) response.status(404).json({ error: 'not_found' }); else response.destroy(); });
+      return stream.pipe(response);
+    } catch { return notFound(); }
   });
   return router;
 }

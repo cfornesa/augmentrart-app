@@ -26,6 +26,7 @@ function makeFixture() {
     },
     async listLiveForArtist(artistId) { return records.filter((record) => record.artistId === artistId); },
     async findLiveForLiveArtist() { return null; },
+    async findForServing() { return null; },
   };
   const storage: FileStorage = {
     async put(name, bytes) { if (failPut) throw new Error('put failure'); objects.set(name, bytes); },
