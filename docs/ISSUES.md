@@ -4313,7 +4313,9 @@ Folder adapter: put, read back the same bytes, remove, missing object. Store cas
 - A stored file reads back byte for byte through the interface.
 - No file bytes are in Postgres.
 
-**Pass test:** with a disposable `DATABASE_URL`, `npm run db:setup` twice, `npm test` and `npm run check` pass with no skipped database tests. The App Storage adapter is **not** proven here; S4-11 proves it. **Result:** Open.
+**Pass test:** with a disposable `DATABASE_URL`, `npm run db:setup` twice, `npm test` and `npm run check` pass with no skipped database tests. The App Storage adapter is **not** proven here; S4-11 proves it. **Result:** Open. Build completed on `feat/file-storage`. Added the exact `@replit/object-storage` 1.0.0 dependency; lazy App Storage and folder adapters; random 16-byte IDs and object naming; the safe `0009_files.sql` migration; and a Postgres file store for insert, artist-scoped live listing, and live-file/live-artist lookup. Updated the migration tests and added storage and store tests. The published 1.0.0 SDK declarations match the planned `uploadFromBytes`, `downloadAsStream`, and `delete` methods; no contract correction was needed. Framing correction: the old-schema migration test now expects the migration to add the new `files` table.
+
+Commands and results: `npm run db:setup` passed twice against the disposable local `augmentrart_s4_01_test` database. The first full `npm test` run reported 57 passed, 1 failed, 0 skipped because of the stale old-schema table expectation; after correcting that expectation, `npm test` reported 58 passed, 0 failed, 0 skipped. `npm run check` passed; `git diff --check` passed. The App Storage service itself was not exercised, as planned.
 
 ### Prompt S4-01.2: merge of `feat/file-storage`
 
