@@ -1,0 +1,63 @@
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+export type UploadRole = 'image' | 'model';
+export type UploadContentType = 'image/png' | 'image/jpeg' | 'model/gltf-binary' | 'model/gltf+json';
+export type UploadFileType = { contentType: UploadContentType; extension: 'png' | 'jpg' | 'glb' | 'gltf'; role: UploadRole };
+
+function isModelJson(json: unknown): json is { asset: { version: string }; buffers?: unknown; images?: unknown } {
+  if (!json || typeof json !== 'object' || Array.isArray(json)) return false;
+  const model = json as { asset?: { version?: unknown }; buffers?: unknown; images?: unknown };
+  return typeof model.asset?.version === 'string' && model.asset.version.startsWith('2');
+}
+
+function isSingleModel(json: unknown): boolean {
+  if (!isModelJson(json)) return false;
+  const model = json;
+  for (const entries of [model.buffers, model.images]) {
+    if (entries === undefined) continue;
+    if (!Array.isArray(entries)) return false;
+    for (const entry of entries) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return false;
+      const uri = (entry as { uri?: unknown }).uri;
+      if (uri !== undefined && (typeof uri !== 'string' || !uri.startsWith('data:'))) return false;
+    }
+  }
+  return true;
+}
+
+function parseJson(bytes: Buffer): unknown {
+  try { return JSON.parse(bytes.toString('utf8').replace(/[\u0000\u0020]+$/g, '')); }
+  catch { return null; }
+}
+
+export type UploadInspection = { file: UploadFileType } | { error: 'wrong_type' | 'model_not_single_file' };
+
+export function inspectUploadBytes(bytes: Buffer): UploadInspection {
+  if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
+    return { file: { contentType: 'image/png', extension: 'png', role: 'image' } };
+  }
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return { file: { contentType: 'image/jpeg', extension: 'jpg', role: 'image' } };
+  }
+  if (bytes.length >= 12 && bytes.toString('ascii', 0, 4) === 'glTF') {
+    if (bytes.readUInt32LE(4) !== 2 || bytes.readUInt32LE(8) !== bytes.length || bytes.length < 20) return { error: 'wrong_type' };
+    const chunkLength = bytes.readUInt32LE(12);
+    if (bytes.readUInt32LE(16) !== 0x4e4f534a || chunkLength < 2 || 20 + chunkLength > bytes.length) return { error: 'wrong_type' };
+    const json = parseJson(bytes.subarray(20, 20 + chunkLength));
+    if (!json || typeof json !== 'object' || Array.isArray(json)) return { error: 'wrong_type' };
+    if (!isModelJson(json)) return { error: 'wrong_type' };
+    if (!isSingleModel(json)) return { error: 'model_not_single_file' };
+    return { file: { contentType: 'model/gltf-binary', extension: 'glb', role: 'model' } };
+  }
+  const json = parseJson(bytes);
+  if (json && typeof json === 'object' && !Array.isArray(json) && 'asset' in json) {
+    if (!isModelJson(json)) return { error: 'wrong_type' };
+    if (!isSingleModel(json)) return { error: 'model_not_single_file' };
+    return { file: { contentType: 'model/gltf+json', extension: 'gltf', role: 'model' } };
+  }
+  return { error: 'wrong_type' };
+}
+
+export function trimUploadName(value: unknown): string {
+  return (typeof value === 'string' ? value : '').trim().slice(0, 120);
+}

@@ -4390,6 +4390,8 @@ Each accepted type; a PNG named `.glb` and text named `.png` (bytes win); SVG; t
 
 **Pass test:** `npm test` and `npm run check` pass, with the cases above. **Result:** Open.
 
+**Prompt S4-02.1 result (Dec 13, 2026):** Built the byte-based PNG, JPEG, GLB and self-contained glTF checks, single-file model rule, guarded raw upload route, owner-only live-file list and lazy storage wiring. The upload body parser is mounted before the shared JSON parser and after the signed-in guard, preserving the existing 1 MB JSON limit and ensuring unauthenticated uploads are not buffered. `npm test`: 65 passed, 0 failed, 0 skipped. `npm run check`: passed. `git diff --check`: passed. A local server started with `FILE_STORE_DIR` unset and the disposable database; keyless `GET /api/pieces` returned 200. Step 0 matched the specified origin and `origin/main` tip. Framing correction: none. Assumption: App Storage availability is discovered on the first storage operation; the SDK client remains lazy so its absence does not stop public routes from starting.
+
 ### Prompt S4-02.2: merge of `feat/upload-route`
 
 - **Kind:** merge
