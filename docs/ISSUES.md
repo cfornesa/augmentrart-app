@@ -4425,7 +4425,8 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Creates:** `src/server/fileToken.ts`, `src/core/fileAccess.ts`, `tests/fileAccess.test.ts`, `tests/fileRoutes.test.ts`
 - **Changes:** `src/server/features/uploads/routes.ts`, `src/server/db/fileStore.ts`, `src/server/app.ts`, `src/server/index.ts`, `vite.config.ts` (proxy `/files`), `tests/fileStore.test.ts`, `tests/uploadRoutes.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` (only if the built rule differs)
 - **GitHub number:** not assigned (see the slice header)
-- **Status:** Open
+- **Status:** Closed
+- **Close-out proof (Dec 13, 2026):** Step 0 passed: origin `https://github.com/cfornesa/augmentrart-app.git`; remote `feat/file-serving` `05a3e03c2eb87161835f275ea11adaa68a425031`; pre-merge remote `main` `882477ebf3f1dc493adb703eac071827e6a43fc9`. Merge commit: `8ae85e06591a475f48380093a47d24dcf07a93be`. The diff contained exactly `docs/ISSUES.md`, `src/core/fileAccess.ts`, `src/server/app.ts`, `src/server/db/fileStore.ts`, `src/server/features/uploads/routes.ts`, `src/server/fileToken.ts`, `tests/fileAccess.test.ts`, `tests/fileRoutes.test.ts`, `tests/fileStore.test.ts`, `tests/uploadRoutes.test.ts`, and `vite.config.ts`. Merged-result `npm test`: 68 passed, 0 failed, 0 skipped; `npm run check`: passed. The browser frame check remains not run and open for later slice 4 work.
 - **Serves:** Curious Visitor (published pieces must work), Independent Interactive Artist (unpublished work stays private)
 - **What changes for existing users and pieces:** A new public address `/files/<id>`. No existing piece or page changes.
 - **Must not break:** the public read routes and the one public-piece predicate; the interface catch-all for every other address.
@@ -4491,7 +4492,9 @@ None of its own.
 Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result; push; verify the remote tip with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Closed.
+
+**Result (Dec 13, 2026):** Closed. Merge commit `8ae85e06591a475f48380093a47d24dcf07a93be` pushed to `main`; merged-result `npm test` passed (68 passed, 0 failed, 0 skipped), and `npm run check` passed. The eleven-file diff matched the specified list. Browser frame check remains not run. Framing correction: none. The `feat/file-serving` branch remains in place.
 
 ---
 
