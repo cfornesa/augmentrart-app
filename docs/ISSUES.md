@@ -4174,6 +4174,7 @@ Two orderings are **staging choices, not dependencies**: slice 4 as a whole star
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, Medium
 - **Branch:** `docs/slice-4-planning`
+- **Status:** Closed (Dec 13, 2026; merge `6e25989f110a2e42818f102fbc32acd23fbbcf10`)
 
 **1. Deliverables**
 The slice 4 amendments in `docs/ARCHITECTURE.md`, the slice 4 section of `docs/DESIGN.md`, and this section of `docs/ISSUES.md`.
@@ -4188,7 +4189,7 @@ None built. The `files` table, the storage, upload, serving and access designs, 
 The acceptance criteria of the planning starter: every planned area maps to an issue in dependency order; each prompt has five parts and a routing header; the access rule, the `.gltf` answer, the cap and the deletion results are stated and graded; only the three documents changed.
 
 **5. Criteria and pass test**
-Status stays **Open** until its merge close-out flips it. **Pass test:** the three documents are committed and pushed on `docs/slice-4-planning`, the remote tip is verified with `git ls-remote`, and `git status` shows nothing else changed. **Result:** planned; the owner's rulings are recorded by S4-00.1; awaiting merge.
+**Pass test:** the three documents are committed and pushed on `docs/slice-4-planning`, the remote tip is verified with `git ls-remote`, and `git status` shows nothing else changed. **Result:** Closed Dec 13, 2026. Owner's eight rulings are recorded below. Merge commit `6e25989f110a2e42818f102fbc32acd23fbbcf10`; origin was `https://github.com/cfornesa/augmentrart-app.git`, planning branch tip was `efa6cb0cd788768deb1a0baaca2710fad3426900`, pre-merge main was `796d463de3c8d5af4c0a3f3f7d7de67b700e35f0`; diff file list was exactly `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, and `docs/ISSUES.md`. The renumber step was not needed because main was still at the allowed base tip.
 
 ### Prompt S4-00.1: continuation: owner rulings
 
@@ -4197,6 +4198,7 @@ Status stays **Open** until its merge close-out flips it. **Pass test:** the thr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `docs/slice-4-planning`
+- **Status:** Closed (Dec 13, 2026; rulings carried by merge `6e25989f110a2e42818f102fbc32acd23fbbcf10`)
 
 **1. Deliverables**
 The eight owner rulings of Dec 13, 2026 recorded in the three documents, with rulings 1 (one-file token) and 5 (delete warning) changing the plan text.
@@ -4211,7 +4213,7 @@ None built. The planned token changes from one per artist to one per file.
 No code tests. The diff holds only the three documents; remote tip checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Every ruling is recorded where it stands. **Pass test:** the commit is pushed and verified. **Result:** recorded.
+Every ruling is recorded where it stands. **Pass test:** the commit is pushed and verified. **Result:** Closed Dec 13, 2026; all eight owner rulings listed below were included in the merged plan: one-file preview token, 10 MB cap with no file-count cap, HMAC-derived token key, self-contained `.gltf`, deletion gap/no undo/retained bytes with warning, whole-file memory validation before storage and streaming on serve, Google-hosted Draco/KTX2/meshopt decoders with observed fetch, and S4-09 routing to Codex GPT Luna 6.1 Medium. Merge commit `6e25989f110a2e42818f102fbc32acd23fbbcf10`.
 
 ### Prompt S4-00.3: continuation: Draco sample ruling
 
@@ -4220,7 +4222,7 @@ Every ruling is recorded where it stands. **Pass test:** the commit is pushed an
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, Medium
 - **Branch:** `docs/slice-4-planning`
-- **Status:** Open (the planning merge close-out flips it)
+- **Status:** Closed (Dec 13, 2026; merge `6e25989f110a2e42818f102fbc32acd23fbbcf10`)
 
 **1. Deliverables**
 The owner's amendment of Dec 13, 2026: in S4-06 the runner makes the Draco sample itself. The delete warning stands unchanged.
@@ -4235,7 +4237,7 @@ None.
 No code tests. The diff holds only `docs/ISSUES.md`; remote tip checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-No line states the old sample rule. **Pass test:** the commit is pushed and verified. **Result:** recorded.
+No line states the old sample rule. **Pass test:** the commit is pushed and verified. **Result:** Closed Dec 13, 2026; the owner's Draco amendment is retained: the S4-06 runner generates the sample itself, and the delete warning is unchanged. Merge commit `6e25989f110a2e42818f102fbc32acd23fbbcf10`.
 
 ### Prompt S4-00.2: merge of the planning documents
 
@@ -4244,6 +4246,7 @@ No line states the old sample rule. **Pass test:** the commit is pushed and veri
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-4-planning`
+- **Status:** Closed (Dec 13, 2026)
 
 **1. Deliverables**
 First commit: the verified merge of `docs/slice-4-planning` into `main`, after owner sign-off. **Renumber step:** if the walk-feedback documents are already on `main`, resolve the overlap in the three documents and keep both sets in order, walk-feedback first, slice 4 second; assign no GitHub number; if the walk-feedback set added a migration or changed the public-piece rule, note it under S4-01 and S4-03. **Second commit:** flip S4-00, with its continuation entries S4-00.1 and S4-00.3, to Closed, record the merge hash, the proof and the owner's rulings.
@@ -4258,7 +4261,7 @@ None. Documents only.
 Step 0: origin and tips as named. The diff holds only `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/ISSUES.md`. Remote tip checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and both sets of issues are present and in order. **Result:** Open.
+Both commits are on the verified remote `main` tip; the slice 4 set is present, and where the walk-feedback set is present it precedes slice 4. **Result:** Closed Dec 13, 2026; the slice 4 plan and its Dec 13 owner rulings are on `main`. Step 0 passed: origin `https://github.com/cfornesa/augmentrart-app.git`; planning branch tip `efa6cb0cd788768deb1a0baaca2710fad3426900`; pre-merge main tip `796d463de3c8d5af4c0a3f3f7d7de67b700e35f0` (the allowed exact base state). The merge diff contains exactly `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, and `docs/ISSUES.md`; the renumber step was not needed. Merge commit `6e25989f110a2e42818f102fbc32acd23fbbcf10`. This entry was recorded and closed in the documentation close-out commit.
 
 ---
 
