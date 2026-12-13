@@ -4348,11 +4348,13 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Creates:** `src/core/uploadRules.ts`, `src/server/features/uploads/routes.ts`, `tests/uploadRules.test.ts`, `tests/uploadRoutes.test.ts`, `tests/fixtures/uploadBytes.ts` (builds small valid and invalid files in code)
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `docs/ISSUES.md`
 - **GitHub number:** not assigned (see the slice header)
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **What changes for existing users and pieces:** Signed-in artists get two new API routes. No screen yet; no piece changes.
 - **Must not break:** the 1 MB JSON limit and every existing route; public routes stay keyless-safe; the gallery starts with no bucket configured.
 - **Acceptance criteria and pass test:** in Prompt S4-02.1, part 5.
+
+**S4-02 close-out (Dec 13, 2026):** Merge commit `a9205b0cdcab1bc28371d6d1fc3519f285814eb7`. Step 0 passed: origin `https://github.com/cfornesa/augmentrart-app.git`; `feat/upload-route` tip `b801da6c848db2ac0795b04d1a24596421220551`; pre-merge `main` tip `b54c0492284299bffbfabe9b1b9063a56203dd68`. The diff from pre-merge main contains exactly `docs/ISSUES.md`, `src/core/uploadRules.ts`, `src/server/features/uploads/routes.ts`, `src/server/app.ts`, `src/server/index.ts`, `tests/fixtures/uploadBytes.ts`, `tests/uploadRoutes.test.ts`, and `tests/uploadRules.test.ts`. On the merged result, `npm test`: 65 passed, 0 failed, 0 skipped; `npm run check`: passed. Push verified with `git ls-remote`: main at `a9205b0cdcab1bc28371d6d1fc3519f285814eb7`; `feat/upload-route` remains at `b801da6c848db2ac0795b04d1a24596421220551`.
 
 ### Prompt S4-02.1: build
 
@@ -4410,10 +4412,10 @@ Later work starts from a `main` that holds this issue. No behaviour of its own.
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result; push; verify the remote tip with `git ls-remote`.
+Step 0 passed with the specified origin and pinned tips. The diff contains exactly the eight files recorded in the S4-02 close-out above. Merged-result `npm test`: 65 passed, 0 failed, 0 skipped; `npm run check`: passed. Push succeeded and `git ls-remote` verified main at merge commit `a9205b0cdcab1bc28371d6d1fc3519f285814eb7`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Closed Dec 13, 2026. Merge commit `a9205b0cdcab1bc28371d6d1fc3519f285814eb7`; 65 tests passed with 0 failures and 0 skips; type check passed. Framing correction: none. The `feat/upload-route` branch remains in place.
 
 ---
 
