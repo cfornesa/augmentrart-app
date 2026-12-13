@@ -1,0 +1,72 @@
+import { Pool } from 'pg';
+
+export type StoredFileRole = 'image' | 'model';
+export type StoredFileContentType = 'image/png' | 'image/jpeg' | 'model/gltf-binary' | 'model/gltf+json';
+
+export type FileRecord = {
+  id: string;
+  artistId: number;
+  objectName: string;
+  role: StoredFileRole;
+  contentType: StoredFileContentType;
+  sizeBytes: number;
+  originalName: string;
+  createdAt: string;
+};
+
+export type NewFileRecord = Omit<FileRecord, 'createdAt'>;
+
+export interface FileStore {
+  insert(file: NewFileRecord): Promise<FileRecord>;
+  listLiveForArtist(artistId: number): Promise<FileRecord[]>;
+  findLiveForLiveArtist(id: string): Promise<FileRecord | null>;
+}
+
+type FileRow = {
+  id: string; artist_id: number; object_name: string; role: StoredFileRole;
+  content_type: StoredFileContentType; size_bytes: number; original_name: string; created_at: Date;
+};
+
+const fileColumns = 'id, artist_id, object_name, role, content_type, size_bytes, original_name, created_at';
+const joinedFileColumns = 'f.id, f.artist_id, f.object_name, f.role, f.content_type, f.size_bytes, f.original_name, f.created_at';
+
+function toFileRecord(row: FileRow): FileRecord {
+  return {
+    id: row.id, artistId: row.artist_id, objectName: row.object_name,
+    role: row.role, contentType: row.content_type, sizeBytes: row.size_bytes,
+    originalName: row.original_name, createdAt: row.created_at.toISOString(),
+  };
+}
+
+export class PostgresFileStore implements FileStore {
+  constructor(private readonly pool: Pool) {}
+
+  async insert(file: NewFileRecord): Promise<FileRecord> {
+    const result = await this.pool.query<FileRow>(
+      `INSERT INTO files (id, artist_id, object_name, role, content_type, size_bytes, original_name)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ${fileColumns}`,
+      [file.id, file.artistId, file.objectName, file.role, file.contentType, file.sizeBytes, file.originalName],
+    );
+    return toFileRecord(result.rows[0]!);
+  }
+
+  async listLiveForArtist(artistId: number): Promise<FileRecord[]> {
+    const result = await this.pool.query<FileRow>(
+      `SELECT ${fileColumns} FROM files WHERE artist_id = $1 AND deleted_at IS NULL ORDER BY created_at, id`, [artistId],
+    );
+    return result.rows.map(toFileRecord);
+  }
+
+  async findLiveForLiveArtist(id: string): Promise<FileRecord | null> {
+    const result = await this.pool.query<FileRow>(
+      `SELECT ${joinedFileColumns} FROM files f JOIN artists a ON a.id = f.artist_id
+       WHERE f.id = $1 AND f.deleted_at IS NULL AND a.deleted_at IS NULL LIMIT 1`, [id],
+    );
+    return result.rows[0] ? toFileRecord(result.rows[0]) : null;
+  }
+}
+
+export function createPostgresFileStore(databaseUrl = process.env.DATABASE_URL): PostgresFileStore {
+  if (!databaseUrl) throw new Error('DATABASE_URL is required to create the file store');
+  return new PostgresFileStore(new Pool({ connectionString: databaseUrl }));
+}
