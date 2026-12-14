@@ -1,0 +1,154 @@
+import { randomBytes } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { Pool } from 'pg';
+import { expect, test, type Page } from '@playwright/test';
+import { clerk } from '@clerk/testing/playwright';
+import { cubeGlbBytes, pngBytes, textBytes } from '../fixtures/uploadBytes.js';
+
+function isLocalBaseUrl(value: string) {
+  try {
+    const host = new URL(value).hostname.replace(/^\[|\]$/g, '');
+    return host === 'localhost' || host === '::1' || /^127(?:\.\d{1,3}){3}$/.test(host);
+  } catch { return false; }
+}
+
+const nonLocalBaseUrl = Boolean(process.env.E2E_BASE_URL && !isLocalBaseUrl(process.env.E2E_BASE_URL));
+const missing = [
+  ['VITE_CLERK_PUBLISHABLE_KEY', process.env.VITE_CLERK_PUBLISHABLE_KEY],
+  ['CLERK_SECRET_KEY', process.env.CLERK_SECRET_KEY],
+  ['E2E_CLERK_USER_EMAIL', process.env.E2E_CLERK_USER_EMAIL],
+].filter(([, value]) => !value).map(([name]) => name);
+const reason = nonLocalBaseUrl
+  ? 'E2E_BASE_URL points to a non-local host; signed-in specs run only against the local app.'
+  : missing.length ? `Missing ${missing.join(', ')}; signed-in specs require the configured test user.` : undefined;
+if (reason) console.warn(`[e2e uploads] Signed-in flow skipped: ${reason}`);
+test.skip(Boolean(reason), reason ?? 'Signed-in flow unavailable.');
+
+async function bearerHeader(page: Page) {
+  const pending = page.waitForRequest((request) => request.url().endsWith('/api/me') && Boolean(request.headers().authorization));
+  await page.goto('/account');
+  return (await pending).headers().authorization!;
+}
+
+async function makePiece(page: Page) {
+  await page.goto('/workspace');
+  await page.getByRole('button', { name: 'New piece' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /Blank/ }).click();
+  await expect(page).toHaveURL(/\/workspace\/piece\/[^/]+$/);
+  return new URL(page.url()).pathname.split('/').filter(Boolean).at(-1)!;
+}
+
+async function upload(page: Page, role: 'image' | 'model', name: string, buffer: Buffer) {
+  await page.goto('/workspace/uploads');
+  await page.getByLabel(role === 'image' ? 'Picture (PNG or JPEG)' : '3D model (GLB or glTF)').check();
+  await page.locator('#uploads-file').setInputFiles({ name, mimeType: 'application/octet-stream', buffer });
+  await page.getByRole('button', { name: 'Upload' }).click();
+  await expect(page.getByRole('status')).toContainText('Uploaded.');
+  const row = page.locator('.uploads__row').filter({ has: page.getByText(name, { exact: true }) });
+  await expect(row).toBeVisible();
+  const response = await page.request.get('/api/uploads', { headers: { Authorization: await bearerHeader(page) } });
+  const body = await response.json() as { files: Array<{ id: string; name: string }> };
+  return body.files.find((file) => file.name === name)!.id;
+}
+
+async function addFile(page: Page, role: 'image' | 'model', name: string) {
+  await page.getByRole('button', { name: role === 'image' ? 'Add a picture' : 'Add a 3D model' }).click();
+  await page.getByRole('button', { name: `Add ${name}` }).click();
+  await expect(page.getByRole('status')).toContainText('Added.');
+}
+
+async function publish(page: Page, slug: string) {
+  await page.goto(`/workspace/piece/${encodeURIComponent(slug)}/publish`);
+  await page.getByRole('button', { name: 'Publish without a description' }).click();
+  await expect(page.getByRole('status')).toContainText('Published.');
+}
+
+test('uploads, attaches, publishes, protects, and soft-deletes pictures, models, and pieces', async ({ page, request }) => {
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
+  const authorization = await bearerHeader(page);
+  const pieceSlugs: string[] = [];
+  const fileIds: string[] = [];
+  let otherFileId: string | undefined;
+  let otherFilePool: Pool | undefined;
+  let otherObjectName: string | undefined;
+
+  try {
+    const pictureName = `e2e-picture-${randomBytes(4).toString('hex')}.png`;
+    const modelName = `e2e-model-${randomBytes(4).toString('hex')}.glb`;
+    const pictureId = await upload(page, 'image', pictureName, pngBytes());
+    fileIds.push(pictureId);
+    const modelId = await upload(page, 'model', modelName, cubeGlbBytes());
+    fileIds.push(modelId);
+
+    await page.goto('/workspace/uploads');
+    await page.getByLabel('Picture (PNG or JPEG)').check();
+    await page.locator('#uploads-file').setInputFiles({ name: 'wrong.svg', mimeType: 'image/svg+xml', buffer: textBytes() });
+    await page.getByRole('button', { name: 'Upload' }).click();
+    await expect(page.getByRole('alert')).toContainText('That file is not a PNG, JPEG, GLB or glTF');
+    await expect(page.getByText('wrong.svg', { exact: true })).toHaveCount(0);
+
+    await page.locator('#uploads-file').setInputFiles({ name: 'too-large.png', mimeType: 'image/png', buffer: pngBytes(10 * 1024 * 1024 + 1) });
+    await page.getByRole('button', { name: 'Upload' }).click();
+    await expect(page.getByRole('alert')).toContainText('larger than 10 MB');
+    await expect(page.getByText('too-large.png', { exact: true })).toHaveCount(0);
+
+    // A seed artist file row provides a genuine different owner without a second Clerk session.
+    otherFilePool = new Pool({ connectionString: process.env.DATABASE_URL });
+    const seed = await otherFilePool.query<{ id: number }>("SELECT id FROM artists WHERE slug = 'mira-sol'");
+    const seedArtistId = seed.rows[0]!.id;
+    otherFileId = randomBytes(16).toString('hex');
+    otherObjectName = `uploads/${seedArtistId}/${otherFileId}.png`;
+    const objectPath = path.resolve(process.env.FILE_STORE_DIR!, otherObjectName);
+    await mkdir(path.dirname(objectPath), { recursive: true });
+    await writeFile(objectPath, pngBytes());
+    await otherFilePool.query(
+      `INSERT INTO files (id, artist_id, object_name, role, content_type, size_bytes, original_name)
+       VALUES ($1, $2, $3, 'image', 'image/png', $4, 'other-artist.png')`,
+      [otherFileId, seedArtistId, otherObjectName, pngBytes().length],
+    );
+    const otherDelete = await request.delete(`/api/uploads/${otherFileId}`, { headers: { Authorization: authorization } });
+    expect(otherDelete.status(), 'deleting a seed artist-owned file must answer 404').toBe(404);
+
+    const picturePiece = await makePiece(page);
+    pieceSlugs.push(picturePiece);
+    await addFile(page, 'image', pictureName);
+    const privatePicture = await request.get(`/files/${pictureId}`);
+    expect(privatePicture.status(), 'an unpublished piece file must remain private').toBe(404);
+    await publish(page, picturePiece);
+    expect((await request.get(`/files/${pictureId}`)).status()).toBe(200);
+    await page.goto(`/piece/${encodeURIComponent(picturePiece)}`);
+
+    const modelPiece = await makePiece(page);
+    pieceSlugs.push(modelPiece);
+    await addFile(page, 'model', modelName);
+    expect((await request.get(`/files/${modelId}`)).status(), 'an unpublished model file must remain private').toBe(404);
+    await publish(page, modelPiece);
+    expect((await request.get(`/files/${modelId}`)).status()).toBe(200);
+    await clerk.signOut({ page });
+    await page.goto(`/piece/${encodeURIComponent(picturePiece)}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.goto(`/piece/${encodeURIComponent(modelPiece)}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.goto(`/piece/${encodeURIComponent(modelPiece)}`);
+
+    for (const slug of pieceSlugs) {
+      const deleted = await request.delete(`/api/workspace/pieces/${encodeURIComponent(slug)}`, { headers: { Authorization: authorization } });
+      expect([200, 204]).toContain(deleted.status());
+    }
+    for (const id of fileIds) {
+      const deleted = await request.delete(`/api/uploads/${id}`, { headers: { Authorization: authorization } });
+      expect(deleted.status()).toBe(204);
+    }
+    await expect.poll(async () => (await request.get(`/files/${pictureId}`)).status()).toBe(404);
+    await expect.poll(async () => (await request.get(`/files/${modelId}`)).status()).toBe(404);
+  } finally {
+    for (const slug of pieceSlugs) await request.delete(`/api/workspace/pieces/${encodeURIComponent(slug)}`, { headers: { Authorization: authorization } }).catch(() => {});
+    for (const id of fileIds) await request.delete(`/api/uploads/${id}`, { headers: { Authorization: authorization } }).catch(() => {});
+    if (otherFilePool && otherFileId) {
+      await otherFilePool.query('UPDATE files SET deleted_at = NOW() WHERE id = $1', [otherFileId]).catch(() => {});
+      await otherFilePool.end();
+    }
+  }
+});
