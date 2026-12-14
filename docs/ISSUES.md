@@ -4504,11 +4504,12 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Creates:** `src/web/features/uploads/UploadsPage.tsx`, `uploadsApi.ts`
 - **Changes:** `src/web/App.tsx` (the route `/workspace/uploads`), `src/web/features/workspace/WorkspacePage.tsx` (one link), `src/web/styles.css`, `docs/ISSUES.md`, `docs/DESIGN.md` (only if the built screen differs)
 - **GitHub number:** not assigned (see the slice header)
-- **Status:** Open
+- **Status:** Closed (Dec 13, 2026; merge `3ab99fad183797c570abf305eceda7e4bc012239`)
 - **Serves:** Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **What changes for existing users and pieces:** Signed-in artists see a **Your files** link in the workspace. A signed-out visitor sees nothing new.
 - **Must not break:** the workspace list and its actions; the build with no Clerk key (no new address then).
 - **Acceptance criteria and pass test:** in Prompt S4-04.1, part 5.
+- **Merge close-out proof (Dec 13, 2026):** Merge `3ab99fad183797c570abf305eceda7e4bc012239`; origin `https://github.com/cfornesa/augmentrart-app.git`; pinned branch tip `5fe6621ba28104e1f63207b3f0adcd43af905117`; pre-merge `main` `d06236870e090f4b49a578bc641946f875068100`. The diff from pre-merge `main` contained exactly `docs/ISSUES.md`, `src/web/App.tsx`, `src/web/features/uploads/UploadsPage.tsx`, `src/web/features/uploads/uploadsApi.ts`, `src/web/features/workspace/WorkspacePage.tsx`, and `src/web/styles.css`. `npm test`: 68 passed, 0 failed, 0 skipped; `npm run check`: passed. The merged app opened `/workspace/uploads`; signed-out access redirected to `/sign-in` as expected.
 
 ### Prompt S4-04.1: build
 
@@ -4565,7 +4566,7 @@ None of its own.
 Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result, then open the screen once on the merged result; push; verify the remote tip with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Closed. (Dec 13, 2026) Origin: `https://github.com/cfornesa/augmentrart-app.git`; `feat/upload-screen` tip: `5fe6621ba28104e1f63207b3f0adcd43af905117`; pre-merge `main`: `d06236870e090f4b49a578bc641946f875068100`. Merge: `3ab99fad183797c570abf305eceda7e4bc012239`. Diff file list exactly: `docs/ISSUES.md`, `src/web/App.tsx`, `src/web/features/uploads/UploadsPage.tsx`, `src/web/features/uploads/uploadsApi.ts`, `src/web/features/workspace/WorkspacePage.tsx`, `src/web/styles.css`. `npm test`: 68 passed, 0 failed, 0 skipped; `npm run check`: passed. The merged app opened `/workspace/uploads` in the in-app browser; signed-out access redirected to `/sign-in` as expected. The `feat/upload-screen` branch remains in place.
 
 ---
 
