@@ -5385,7 +5385,7 @@ The rulings on the plan's assumptions, given later the same day, are in Prompt S
 | S5-05 | Specific edit: screen | S5-03, S5-04 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
 | S5-06 | Example pieces and visual check | S5-05 | Claude Code, Claude Sonnet 5.5 | the AI key and spend limit |
 | S5-07 | e2e for slice 5 | S5-05, S5-06 | Codex, GPT Luna 6.1 | the existing test user |
-| S5-11 | Piece download | S5-07 | Codex, GPT Luna 6.1 | the media decision; test user keys for the walk |
+| S5-11 | Piece download | S5-07 | Codex, GPT Luna 6.1 | test user keys for the walk |
 | S5-12 | Piece embed | S5-07 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
 | S5-08 | Slice 5 review and platform check | S5-06, S5-07 | OpenCode Go, Claude Haiku 5.5 | no |
 | S5-09 | Replit deploy and deployed walk | S5-08, blocking findings settled | Codex, GPT Luna 6.1 | yes |
@@ -6328,7 +6328,7 @@ Both commits are on the verified remote `main` tip and S5-10 reads Closed. **Res
 - **What changes for existing users and pieces:** An owner can download their own piece as one HTML file. No piece changes.
 - **Must not break:** piece serving, the files route and visibility. A download is the owner's own action on their own piece; no new public surface.
 - **Platform goal (desktop and mobile):** the downloaded file is the standalone form of the piece; the piece format does not change. Saving a file from inside a web view may need the later wrapper's help. LIKELY.
-- **Owner decision needed before the build:** how the file treats media from the uploads library. See Prompt S5-11.1, part 5.
+- **Media ruling:** the downloaded file carries the owner's referenced uploads and the 3D element's script inside it. CONFIRMED (owner ruling, Dec 14, 2026).
 - **Acceptance criteria and pass test:** in Prompt S5-11.1, part 5.
 
 ### Prompt S5-11.1: build
@@ -6341,26 +6341,28 @@ Both commits are on the verified remote `main` tip and S5-10 reads Closed. **Res
 
 **1. Deliverables**
 - A signed-in, owner-only download of one piece as one self-contained HTML file, offered on the workspace card and, to the signed-in owner only, on the piece page (`/piece/:slug`).
-- **Files** (all inferred from the record, not ruled): `src/server/features/download/routes.ts` (new), its mount and sign-in path pattern in `src/server/app.ts` and `src/server/index.ts`, an owner read in `src/server/db/`, `src/web/features/download/` (new: button and api file), passed into `src/web/features/workspace/WorkspacePage.tsx` and `src/web/screens/PiecePage.tsx` through `src/web/App.tsx` because features never import each other, `src/web/styles.css`, `tests/downloadRoutes.test.ts` (new).
-- **Stop line:** stop and report if the media decision in part 5 is not recorded, or if the work needs a schema change, a new public route, or a change to the files route or the piece format.
+- Uploaded pictures and models the piece uses, and the 3D element's script, are put inside the file.
+- **Files** (all inferred from the record, not ruled): a plain function in `src/core/` that replaces the addresses in the code, `src/server/features/download/routes.ts` (new), its mount and sign-in path pattern in `src/server/app.ts` and `src/server/index.ts`, an owner read in `src/server/db/`, `src/web/features/download/` (new: button and api file), passed into `src/web/features/workspace/WorkspacePage.tsx` and `src/web/screens/PiecePage.tsx` through `src/web/App.tsx` because features never import each other, `src/web/styles.css`, `tests/downloadRoutes.test.ts` (new).
+- **Stop line:** stop and report if the work needs a schema change, a new public route, or a change to the files route or the piece format, or if a model or picture put inside the file does not show when the file is opened from disk.
 - **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the build changes what they state. The issue status stays **Open**.
 
 **2. Functionalities**
 The owner presses Download on their own piece and gets an HTML file that opens and runs by itself. A draft or archived piece downloads from the workspace the same way.
 
 **3. Data structures and algorithms**
-The route takes the piece's current saved version and builds the page with `buildPieceDocument` (`src/core/pieceDocument.ts`), the same function the frame and the render route use, then answers it as an `.html` attachment. A piece that does not exist, belongs to someone else or is deleted answers 404 `{ "error": "not_found" }`; no session answers 401. Media is handled as the owner decides (part 5). No schema change.
+The route takes the piece's current saved version and builds the page with `buildPieceDocument` (`src/core/pieceDocument.ts`), the same function the frame and the render route use, then answers it as an `.html` attachment. A piece that does not exist, belongs to someone else or is deleted answers 404 `{ "error": "not_found" }`; no session answers 401. In the downloaded copy only, each `/files/<id>` that is one of the owner's live files becomes a `data:` address holding that file's bytes, read from the existing file storage, and the `/vendor/model-viewer.min.js` script tag becomes the script itself. An address that is deleted or not the owner's is left as written and shows the usual gap. The saved piece does not change. No schema change. That a model loads from a `data:` address in a file opened from disk is not yet proven. ASSUMPTION.
 
 **4. Testing**
-`tests/downloadRoutes.test.ts`: the owner gets an attachment holding the piece's three code fields, for draft, published and archived; signed out gets 401; another artist and a deleted piece get 404. `npm test` with a disposable `DATABASE_URL`, and `npm run check`. A local walk opens a downloaded file from disk and checks that the piece runs.
+`tests/downloadRoutes.test.ts`: the owner gets an attachment holding the piece's three code fields, for draft, published and archived; signed out gets 401; another artist and a deleted piece get 404; a piece with a picture and a model downloads with both and the script inside, and another artist's file address is not filled in. `npm test` with a disposable `DATABASE_URL`, and `npm run check`. A local walk opens a downloaded file from disk, with the network off for a piece that uses no template library, and checks that the piece, its picture and its model show.
 
 **5. Criteria and pass test**
 - Serves Aspiring Creator and Independent Interactive Artist: the file of their own piece opens and runs outside AugmentrART.
+- The owner's uploaded pictures and models are inside the file and show without AugmentrART.
 - Nobody else can download it. Piece serving, the files route and visibility behave as before.
 - The button is checked by screenshot at 375 and 1280 pixels.
 - It touches sign-in, so the S5-09 deployed walk proves it on the live site.
-- A piece made from a library template still loads its library from an outside address, so its file needs the network. This is a stated limit, not part of the decision below. CONFIRMED (read in `src/core/templates/`: the libraries load from `cdn.jsdelivr.net`).
-- **Owner decision, open:** the record does not settle how the download treats media. Piece code holds uploaded pictures and models as app-relative `/files/<id>` addresses, and a model also loads `/vendor/model-viewer.min.js`. Neither works in a file opened from disk, and no document says the download inlines them. The choices: (a) put the owner's own referenced files and that script inside the file; (b) leave the addresses as they are, so a piece with media is not self-contained. CONFIRMED (read in `docs/ARCHITECTURE.md`, slice 4 amendments, and `src/core/pieceInsert.ts`).
+- A piece made from a library template still loads its library from an outside address, so its file needs the network. This is a stated limit; the media ruling does not cover libraries. CONFIRMED (read in `src/core/templates/`: the libraries load from `cdn.jsdelivr.net`).
+- **Owner ruling, media:** put the owner's own referenced files and the 3D element's script inside the file. The record did not settle this before the ruling: piece code holds uploads as app-relative `/files/<id>` addresses, and a model also loads `/vendor/model-viewer.min.js`, neither of which works in a file opened from disk. CONFIRMED (owner ruling, Dec 14, 2026).
 
 **Pass test:** `npm test` and `npm run check` pass with the cases above, and a downloaded file runs from disk. **Result:** Open.
 
