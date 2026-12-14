@@ -925,7 +925,7 @@ The boundary test covers the new folders without change. LIKELY.
 
 # Slice 5 amendments (simple AI creation)
 
-Planned Dec 14, 2026. This section records the slice 5 plan and the built state. S5-01 (the provider-neutral AI call path and run ledger) and S5-02 (the creation server) are built on their feature branches; the creation screen and later work remain planned. Each issue's record is in `docs/ISSUES.md` under slice 5 (keys S5-00 to S5-09).
+Planned Dec 14, 2026. This section records the slice 5 plan and the built state. S5-01 (the provider-neutral AI call path and run ledger) and S5-02 (the creation server) are built and merged; S5-03 (the creation screen) is built on its feature branch; later work remains planned. Each issue's record is in `docs/ISSUES.md` under slice 5 (keys S5-00 to S5-09).
 
 Sources added for these sections:
 
@@ -1055,6 +1055,8 @@ Nothing is saved on any failure. Every answer is `{ "error": <code> }`, with `fi
 | 503 | `ai_not_configured` | no key, or a stub set beside a real key |
 | 504 | `ai_timeout` | over 180 seconds |
 
+**As built (S5-02):** a timeout is recorded as `ai_timeout` in the run ledger but answered as 502 `ai_unavailable`. CONFIRMED.
+
 The shared guard's answers (401, 404 `no_artist`, 410, 503 `auth_not_configured`) are unchanged.
 
 ## Safety
@@ -1067,6 +1069,8 @@ The shared guard's answers (401, 404 `no_artist`, 410, 503 `auth_not_configured`
 ## The test stub
 
 `AI_STUB=1` selects a fixture generator in `src/server/ai/stub.ts`, chosen by a marker in the prompt (`[stub:fail]`, `[stub:empty]`, `[stub:broken]`, otherwise a good piece). If `MISTRAL_API_KEY` is also set, the generator answers `ai_not_configured`: a fixture is never used on an origin that holds a real key. With the stub, `src/server/index.ts` passes high run limits so repeated test runs are not blocked; the limits are proven by route and store tests. `GET /api/ai/status` reports `stub`, and the browser tests create nothing unless it is true. The stub is never set on Replit. The raised limits stand on two conditions: the stub is never set on Replit, and AI requests are disabled when a real key is also set, so raised limits can never spend real money. CONFIRMED (owner ruling, Dec 14, 2026); the rule the stub serves is CONFIRMED [starter5].
+
+**As built:** `src/server/index.ts` does not pass high run limits; the normal limits apply with the stub too. CONFIRMED (read in S5-03).
 
 ## Feature folders and files, slice 5
 

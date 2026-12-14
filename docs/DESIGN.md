@@ -362,7 +362,7 @@ No SVG, audio or video upload, no media library shared between artists, no layer
 
 # AugmentrART design, slice 5 (simple AI creation)
 
-Grades as above. Sources: the owner's slice 5 planning starter of Dec 13, 2026, the owner's rulings of Dec 14, 2026 (including those on the plan's assumptions, Prompts S5-00.1 and S5-00.3 in `docs/ISSUES.md`), and `docs/ARCHITECTURE.md`, "Slice 5 amendments". This is a plan for the later screens; the server-side call path groundwork is built in S5-01.
+Grades as above. Sources: the owner's slice 5 planning starter of Dec 13, 2026, the owner's rulings of Dec 14, 2026 (including those on the plan's assumptions, Prompts S5-00.1 and S5-00.3 in `docs/ISSUES.md`), and `docs/ARCHITECTURE.md`, "Slice 5 amendments". The server-side call path is built (S5-01, S5-02) and the creation screen is built (S5-03); changing one part is still a plan.
 
 Slice 5 lets a signed-in person describe a piece in plain words and get one piece back, then change one part of it at a time. One prompt, one run, one piece. CONFIRMED [starter5].
 
@@ -386,11 +386,12 @@ The workspace header gains **Make with a prompt** beside **New piece**. CONFIRME
 - Title "Make a piece", and "Back to your workspace".
 - One large text box, labelled **Describe the piece you want to see**, with an example as its placeholder: "A night ocean where each tap sends out a ring of light." Up to 1,000 characters.
 - **Make it**, disabled while the box is empty.
-- Under it: "You have 7 runs left today." and "The prompt and the piece code are sent to the AI service to make or change the piece." No extra consent step. CONFIRMED (owner ruling, Dec 14, 2026).
+- Under it: "You have 7 runs left today." ("1 run" for one; left out while AI is off) and "The prompt and the piece code are sent to the AI service to make or change the piece." No extra consent step. CONFIRMED (owner ruling, Dec 14, 2026).
 - No target picker, no options, no settings. CONFIRMED that creation is one plain prompt [starter5].
 - While waiting: "Making your piece. This can take a few minutes." with "If you leave, it will appear in your workspace." The button is disabled and the words stay in the box.
 - On success the editor opens with the piece running. Title, code view, Save, Undo and **Publish…** are already there; publishing asks for a description as before, never required and never silent.
 - A failure keeps the words in the box, so trying again is one press.
+- With AI off the screen says so when it opens, and **Make it** stays disabled.
 - Signed out: sent to the sign-in screen. No artist page yet: "Set up your artist page first." as in the workspace.
 
 | Phone | Desktop |
@@ -438,7 +439,7 @@ The prompt box and the picker that slice 3 showed disabled become live, in the s
 | Words too long | "Keep your description under 1,000 characters." |
 | Refused | "The AI would not make that. Try describing it another way." |
 | Provider failed | "We could not reach the AI. Nothing was saved. Try again." |
-| Took too long | "That took too long, so nothing was saved. Try something simpler." |
+| Took too long | "That took too long, so nothing was saved. Try something simpler." (the server currently answers a timeout as the provider-failed case, so that sentence shows instead) |
 | No usable answer, or empty | "The AI did not send back a piece. Nothing was saved. Try again." |
 | Answer cut off | "That came out too big to finish. Ask for something smaller." |
 | Change could not be applied | "The AI could not make that change. Nothing changed. Try naming the part differently." |
