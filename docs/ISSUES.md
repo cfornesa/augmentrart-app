@@ -5234,7 +5234,7 @@ The trim goes from a backtracking regex (quadratic on space-then-letter input) t
 **5. Criteria and pass test**
 - The timing test passes: the crafted body is answered inside its time bound.
 - Every existing upload rule test passes unchanged.
-- **Pass test:** `npm test` and `npm run check` pass. **Result:** Open.
+- **Pass test:** `npm test` and `npm run check` pass. **Result:** Pass, Dec 13, 2026. Step 0 confirmed origin `https://github.com/cfornesa/augmentrart-app.git` and pinned `main` tip `26bbea18fdfc2193ffef3e2127f1efe1026d925b`. Replaced the JSON parser's trailing NUL/space regex trim with `trimEnd`; added a 10 MiB spaces-then-`x` rejection test with a 1,500 ms bound. Measured 18.9 ms. `npm test`: 79 passed, 0 failed, 0 skipped; `npm run check`: passed; `git diff --check`: clean. Tests ran on a fresh disposable PostgreSQL database over TCP. Assumption: this invalid near-cap body exercises the same JSON parse path reached by both glTF and GLB JSON chunks. No framing correction.
 
 ### Prompt S4-12.2: merge of `fix/upload-parser-stall`
 
