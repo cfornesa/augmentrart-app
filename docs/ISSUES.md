@@ -5382,7 +5382,7 @@ The rulings on the plan's assumptions, given later the same day, are in Prompt S
 | S5-03 | Creation screen | S5-02 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
 | S5-04 | Specific edit: server | S5-02 | Codex, GPT Luna 6.1 | no |
 | S5-05 | Specific edit: screen | S5-03, S5-04 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
-| S5-06 | Example pieces and visual check | S5-05 | Claude Code, Claude Sonnet 5.5 | the AI key |
+| S5-06 | Example pieces and visual check | S5-05 | Claude Code, Claude Sonnet 5.5 | the AI key and spend limit |
 | S5-07 | e2e for slice 5 | S5-05, S5-06 | Codex, GPT Luna 6.1 | the existing test user |
 | S5-08 | Slice 5 review and platform check | S5-06, S5-07 | OpenCode Go, Claude Haiku 5.5 | no |
 | S5-09 | Replit deploy and deployed walk | S5-08, blocking findings settled | Codex, GPT Luna 6.1 | yes |
@@ -5414,7 +5414,7 @@ None built. The AI call path, key handling, run ledger, limits, save shapes, sma
 The acceptance criteria of the planning starter: every planned area maps to an issue in dependency order (1: S5-01; 2: S5-02; 3: S5-03; 4: S5-04 and S5-05; 5: S5-06; 6: S5-07; 7: S5-08 and S5-09); each prompt has five parts and a routing header; provider, key, cost and limit answers are stated and graded; only the three documents changed.
 
 **5. Criteria and pass test**
-**Pass test:** the three documents are committed and pushed on `docs/slice-5-planning`, the remote tip is verified with `git ls-remote`, and `git status` shows nothing else changed. **Result:** Open until the merge close-out.
+**Pass test:** the three documents are committed and pushed on `docs/slice-5-planning`, the remote tip is verified with `git ls-remote`, and `git status` shows nothing else changed. **Result:** Closed by merge `95d7ccf57de60902b9302b5236266c40446fb7ea`; the merge diff is exactly `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/ISSUES.md`, and `git diff --check` is clean.
 
 ### Prompt S5-00.1: slice 5 plan rulings
 
@@ -5458,7 +5458,7 @@ None built. To hold ruling 5, the planned `ai_runs.status` gains `not_sent` for 
 The diff holds only the three documents; `git diff --check` is clean; every reference to the merge entry reads S5-00.2.
 
 **5. Criteria and pass test**
-All twelve rulings are recorded. **Pass test:** committed and pushed on `docs/slice-5-planning`, the remote tip verified with `git ls-remote`. **Result:** Open until the merge close-out.
+All twelve rulings are recorded. **Pass test:** committed and pushed on `docs/slice-5-planning`, the remote tip verified with `git ls-remote`. **Result:** Closed by merge `95d7ccf57de60902b9302b5236266c40446fb7ea`; the merge diff is exactly `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/ISSUES.md`, and `git diff --check` is clean.
 
 ### Prompt S5-00.2: merge of `docs/slice-5-planning`
 
@@ -5469,7 +5469,7 @@ All twelve rulings are recorded. **Pass test:** committed and pushed on `docs/sl
 - **Branch:** `docs/slice-5-planning`
 
 **1. Deliverables**
-First commit: the verified merge of `docs/slice-5-planning` into `main`, after owner sign-off. **Second commit:** flip S5-00 and S5-00.1 to **Closed** and record the merge hash and the proof.
+First commit: the verified merge of `docs/slice-5-planning` into `main`, after owner sign-off. **Second commit:** flip S5-00, S5-00.1 and S5-00.2 to **Closed** and record the merge hash and the proof.
 
 **2. Functionalities**
 `main` holds the branch's work and documents that match it. No behaviour of its own.
@@ -5481,7 +5481,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/ISSUES.md`; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-00 and S5-00.1 read Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip. S5-00, S5-00.1 and S5-00.2 read Closed. **Result:** Closed. Merge commit: `95d7ccf57de60902b9302b5236266c40446fb7ea`; `git diff --check` passed; the merge diff contained exactly `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/ISSUES.md`.
 
 ---
 
