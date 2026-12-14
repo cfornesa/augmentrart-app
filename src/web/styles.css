@@ -342,6 +342,13 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .uploads__details > span:first-of-type { grid-column: 1; }
 .uploads__details > span:last-of-type { grid-column: 2; grid-row: 2; }
 .uploads__details time { grid-column: 3; grid-row: 2; }
+.uploads__used { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.uploads__row { flex-wrap: wrap; }
+.uploads__details { flex: 1 1 0; }
+.uploads__delete, .uploads__question .button, .uploads__question .button--secondary { min-height: 44px; background-color: transparent; font: inherit; font-weight: 600; cursor: pointer; }
+.uploads__question .button { background-color: #ece5ff; }
+.uploads__question { flex: 0 0 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.uploads__question p { flex: 0 0 100%; margin: 0; overflow-wrap: anywhere; line-height: 1.55; }
 button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offset: 3px; }
 @media (max-width: 699px) {
   .editor { padding-top: 72px; }
@@ -369,6 +376,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
   .uploads__row { align-items: flex-start; }
   .uploads__details { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .uploads__details > span:first-of-type, .uploads__details > span:last-of-type, .uploads__details time { grid-column: 1; grid-row: auto; }
+  .uploads__delete, .uploads__question .button, .uploads__question .button--secondary { width: 100%; justify-content: center; }
   .uploads__load-error { align-items: stretch; flex-direction: column; }
   .uploads__load-error .button--secondary { justify-content: center; }
   .admin__table, .admin__table tbody { display: block; }

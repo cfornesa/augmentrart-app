@@ -6,13 +6,21 @@ export type UploadedFile = {
   sizeBytes: number;
   createdAt: string;
   access: string;
+  usedIn: { slug: string; title: string; status: 'draft' | 'active' | 'archived' }[];
 };
 
 export class UploadsApiError extends Error {
   constructor(readonly status: number, readonly code: string) { super(code); }
 }
 
-export async function fetchUploads(token: string): Promise<UploadedFile[]> {
+// With `deleteId`, deletes that file instead of listing, as the profile call does for the account.
+export async function fetchUploads(token: string, deleteId?: string): Promise<UploadedFile[] | void> {
+  if (deleteId) {
+    const deleted = await fetch(`/api/uploads/${encodeURIComponent(deleteId)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+    if (deleted.ok) return;
+    const failure = await deleted.json().catch(() => ({})) as { error?: string };
+    throw new UploadsApiError(deleted.status, failure.error ?? 'request_failed');
+  }
   const response = await fetch('/api/uploads', { headers: { Authorization: `Bearer ${token}` } });
   const result = await response.json().catch(() => ({})) as { files?: UploadedFile[]; error?: string };
   if (!response.ok) throw new UploadsApiError(response.status, result.error ?? 'request_failed');

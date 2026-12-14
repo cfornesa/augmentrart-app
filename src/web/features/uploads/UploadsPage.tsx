@@ -1,5 +1,5 @@
 import { useAuth } from '@clerk/react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { MAX_UPLOAD_BYTES } from '../../../core/uploadRules.js';
 
@@ -11,10 +11,11 @@ type UploadedFile = {
   sizeBytes: number;
   createdAt: string;
   access: string;
+  usedIn: { title: string; status: 'draft' | 'active' | 'archived' }[];
 };
 type UploadsApiError = Error & { status: number; code: string };
 type UploadsApi = {
-  fetchUploads(token: string): Promise<UploadedFile[]>;
+  fetchUploads(token: string, deleteId?: string): Promise<UploadedFile[] | void>;
   uploadFile(token: string, file: File, role: UploadRole): Promise<void>;
 };
 
@@ -36,6 +37,13 @@ function formatSize(size: number): string {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function deleteWarning(usedIn: UploadedFile['usedIn']): string {
+  if (usedIn.length === 0) return 'Delete this file? Any piece that uses it will show a gap where it was. You cannot undo this yet.';
+  const titles = usedIn.map((piece) => piece.title).join(', ');
+  const visitors = usedIn.some((piece) => piece.status === 'active') ? ' Visitors will see the gap at once.' : '';
+  return `Delete this file? Pieces that use it will show a gap where it was. Used now in: ${titles}. You cannot undo this yet.${visitors}`;
+}
+
 export default function UploadsPage({ api }: { api: UploadsApi }) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const navigate = useNavigate();
@@ -46,6 +54,23 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
   const [selected, setSelected] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState('');
+  const [askingId, setAskingId] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const [deleted, setDeleted] = useState(false);
+  const keepButton = useRef<HTMLButtonElement>(null);
+  const deletedMessage = useRef<HTMLParagraphElement>(null);
+  const returnFocusTo = useRef('');
+
+  // The pressed button leaves the page, so the focus is placed by hand for keyboard users.
+  useEffect(() => {
+    if (askingId) keepButton.current?.focus();
+    else if (returnFocusTo.current) {
+      document.getElementById(`delete-${returnFocusTo.current}`)?.focus();
+      returnFocusTo.current = '';
+    }
+  }, [askingId, deleteFailed]);
+  useEffect(() => { if (deleted) deletedMessage.current?.focus(); }, [deleted]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -53,7 +78,7 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
     try {
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
-      setFiles(await api.fetchUploads(token));
+      setFiles(await api.fetchUploads(token) ?? []);
     } catch (error) {
       if (isApiError(error) && error.status === 401) navigate('/sign-in');
       else setLoadError(true);
@@ -92,6 +117,35 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
     } finally { setUploading(false); }
   }
 
+  function ask(id: string) {
+    setDeleteFailed(false);
+    setDeleted(false);
+    setAskingId(id);
+  }
+
+  function keep() {
+    returnFocusTo.current = askingId;
+    setDeleteFailed(false);
+    setAskingId('');
+  }
+
+  async function deleteFile(id: string) {
+    setDeleting(true);
+    setDeleteFailed(false);
+    try {
+      const token = await getToken();
+      if (!token) { navigate('/sign-in'); return; }
+      await api.fetchUploads(token, id);
+      setFiles((current) => current.filter((file) => file.id !== id));
+      setAskingId('');
+      setUploadMessage('');
+      setDeleted(true);
+    } catch (error) {
+      if (isApiError(error) && error.status === 401) navigate('/sign-in');
+      else setDeleteFailed(true);
+    } finally { setDeleting(false); }
+  }
+
   if (!isLoaded || loading) return <main className="uploads page-shell"><p role="status">Loading</p></main>;
   if (!isSignedIn) return null;
 
@@ -113,11 +167,22 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
     <p className="uploads__privacy">A file stays private until you publish a piece that uses it.</p>
     <section className="uploads__list" aria-labelledby="uploads-list-heading">
       <h2 id="uploads-list-heading">Your files</h2>
+      {deleted && <p className="uploads__success" role="status" tabIndex={-1} ref={deletedMessage}>File deleted.</p>}
       {loadError ? <div className="uploads__load-error" role="alert"><p>We could not load this. Try again.</p><button className="button--secondary" onClick={() => void load()}>Try again</button></div>
         : files.length === 0 ? <p className="uploads__empty">You have no files yet.</p>
           : <ul>{files.map((file) => <li className="uploads__row" key={file.id}>
             {file.role === 'image' ? <img className="uploads__thumbnail" src={`/files/${encodeURIComponent(file.id)}?access=${encodeURIComponent(file.access)}`} alt="" /> : <span className="uploads__model" aria-label="3D model">3D model</span>}
-            <div className="uploads__details"><strong>{file.name}</strong><span>{file.role === 'image' ? 'Picture' : '3D model'}</span><span>{formatSize(file.sizeBytes)}</span><time dateTime={file.createdAt}>{new Date(file.createdAt).toLocaleDateString()}</time></div>
+            <div className="uploads__details"><strong>{file.name}</strong><span>{file.role === 'image' ? 'Picture' : '3D model'}</span><span>{formatSize(file.sizeBytes)}</span><time dateTime={file.createdAt}>{new Date(file.createdAt).toLocaleDateString()}</time><p className="uploads__used">{file.usedIn.length === 0 ? 'Not used in any piece.' : `Used in: ${file.usedIn.map((piece) => piece.title).join(', ')}`}</p></div>
+            {askingId === file.id ? (
+              <div className="uploads__question" role="group" aria-labelledby={`delete-question-${file.id}`}>
+                <p id={`delete-question-${file.id}`}>{deleteWarning(file.usedIn)}</p>
+                {deleteFailed && <p className="uploads__error" role="alert">We could not delete this. Try again.</p>}
+                <button className="button" type="button" aria-describedby={`delete-question-${file.id}`} disabled={deleting} onClick={() => void deleteFile(file.id)}>Delete</button>
+                <button className="button--secondary" type="button" aria-describedby={`delete-question-${file.id}`} disabled={deleting} ref={keepButton} onClick={keep}>Keep it</button>
+              </div>
+            ) : (
+              <button className="button--secondary uploads__delete" type="button" id={`delete-${file.id}`} aria-label={`Delete ${file.name}`} disabled={deleting} onClick={() => ask(file.id)}>Delete</button>
+            )}
           </li>)}</ul>}
     </section>
   </main>;
