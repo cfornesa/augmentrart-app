@@ -879,7 +879,7 @@ The preview is still `buildPieceDocument` of the editor's one state, with one st
 
 | Route | Auth | Returns |
 |---|---|---|
-| `GET /api/uploads` | signed in | `{ files: [{ id, name, role, contentType, sizeBytes, createdAt, usedIn: [{ slug, title, status }], access: { token, expiresAt } }], maxBytes }`, own, not deleted, newest first. Each file's `access` is for that file only and arrives with S4-03; `usedIn` arrives with S4-07 |
+| `GET /api/uploads` | signed in | `{ files: [{ id, name, role, contentType, sizeBytes, createdAt, usedIn: [{ slug, title, status }], access }], maxBytes }`, own, not deleted, newest first. Each file's `access` is one string, `<expiry>.<signature>` (the expiry in milliseconds), for that file only, and arrives with S4-03; `usedIn` arrives with S4-07 |
 | `POST /api/uploads?role=&name=` | signed in | 201 `{ file }`; 400, 413, 415, 503 as above |
 | `DELETE /api/uploads/:id` | signed in, owner | 204 |
 | `GET /files/:id[?access=]` | public rule or token | the bytes, 304, or 404 |
@@ -901,7 +901,7 @@ src/server/db/fileStore.ts              all files SQL
 src/server/db/migrations/0009_files.sql
 src/server/features/uploads/routes.ts   upload, list, delete, serve
 src/web/features/uploads/               UploadsPage.tsx, uploadsApi.ts
-src/web/features/editor/                FilePicker.tsx and changes (features never import each other)
+src/web/features/editor/                FilePicker.tsx and changes (App.tsx passes FilePicker to EditorPage; features never import each other)
 ```
 
 The boundary test covers the new folders without change. LIKELY.

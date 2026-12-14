@@ -4574,7 +4574,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 
 - **Depends on:** S4-04
 - **Creates:** `src/core/pieceInsert.ts`, `src/web/features/editor/FilePicker.tsx`, `tests/pieceInsert.test.ts`
-- **Changes:** `src/web/features/editor/EditorPage.tsx`, `editorApi.ts`, `previewDocument.ts`, `src/web/styles.css`, `tests/editorParity.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` and `docs/DESIGN.md` (only if the built result differs)
+- **Changes:** `src/web/features/editor/EditorPage.tsx`, `editorApi.ts`, `previewDocument.ts`, `src/web/App.tsx` (added by the build: one import and one prop), `src/web/styles.css`, `tests/editorParity.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` and `docs/DESIGN.md` (only if the built result differs)
 - **GitHub number:** not assigned (see the slice header)
 - **Status:** Open
 - **Serves:** Aspiring Creator, Tinkerer, Independent Interactive Artist
@@ -4615,7 +4615,16 @@ Unit: the snippet, escaping of a hostile file name, one `htmlCode` change and no
 - The picture is visible in the editor, on the public piece page signed out, and at the render address.
 - No saved code holds a token.
 
-**Pass test:** the live walk and screenshot check pass at 375 and 1280, and `npm test` and `npm run check` pass. **Result:** Open.
+**Pass test:** the live walk and screenshot check pass at 375 and 1280, and `npm test` and `npm run check` pass. **Result:** Build pass test met (Dec 13, 2026); the issue stays Open until S4-05.2.
+
+- **Built:** `insertPicture` appends one escaped `<img>` with a fixed, centred inline style to `htmlCode`. The editor has **Add a picture**, which opens the artist's pictures in place; **Add** saves through the existing version route and closes the list. The preview adds each owned file's token to all three code texts. The editor reads the files when it opens and when the list is opened, keeps a token that still has time left, and reads again five minutes before the earliest one ends (never more often than once a minute).
+- **Commands and counts:** `npm ci`; `npm run db:setup` and `npm test` against a disposable local database: 73 passed, 0 failed, 0 skipped (with no `DATABASE_URL`: 62 passed, 11 skipped). `npm run check`: passed. `npm run build`: passed. `git diff --check`: clean.
+- **Walk:** automated, headless Chromium, local production build, disposable database and `FILE_STORE_DIR`, the development Clerk instance's non-admin test user signed in by `@clerk/testing`; no manual step. At 375 and 1280, on a Blank and a Three.js piece: Add disabled with unsaved changes; exactly one new version, the earlier one unchanged; no `access=` in any saved version or in the code view; undo removes the picture; private file 404 signed out before publish; after adding again and publishing, the picture loads signed out on the piece page and at `/api/pieces/:slug/render`; no sideways scroll; 44-pixel buttons. At 1280, moving the page clock 56 minutes made the editor read the files again and the preview take a new token. Passed.
+- **Screenshots:** 24 (six states, two pieces, two widths), looked at, in `/private/tmp/augmentrart-s4-05-shots/` (not committed). The walk script is not committed either; browser coverage belongs to S4-09.
+- **Frame evidence:** **the picture did render inside the sandboxed preview frame** (`srcdoc`, `sandbox="allow-scripts"` only, no `src`) by its relative `/files/<id>` address, with its token, resolved against the app's own address: natural size 240 by 160 at both widths. The public piece page's frame showed it by the same relative address with no token. Headless Chromium against the local folder adapter only; other browsers and App Storage were not tried. This is evidence for the open S4-03 browser check; the S4-03 entry is not edited here.
+- **Framing corrections:** (1) `src/web/App.tsx` was not in this issue's file list but had to change: the boundary test lets only composition roots import a feature module, even from within the same feature, so `FilePicker` is passed to `EditorPage` as `Preview` already is. (2) The uploads list returns `access` as one string, not `{ token, expiresAt }`; `docs/ARCHITECTURE.md` is corrected. `docs/DESIGN.md` needed no change.
+- **Assumption:** of the two users in the development Clerk instance, the one that is not the admin is the test user (`E2E_CLERK_USER_EMAIL` is not in the main checkout `.env`).
+- **Noted, not changed:** `addFileAccess` (S4-03) matches `/files/<id>` anywhere, so an address an artist writes by hand on another host, with one of their own file ids, would also get that file's token in the preview. The app itself writes no such address.
 
 ### Prompt S4-05.2: merge of `feat/insert-image`
 

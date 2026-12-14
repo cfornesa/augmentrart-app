@@ -6,6 +6,8 @@ export type EditorView = {
   versions: EditorVersion[];
 };
 
+export type EditorFile = { id: string; name: string; role: 'image' | 'model'; access: string };
+
 export class EditorApiError extends Error {
   constructor(readonly status: number, readonly code: string) { super(code); }
 }
@@ -22,7 +24,16 @@ async function request<T>(token: string, slug: string, action = '', method = 'GE
   return payload as T;
 }
 
+// The editor's own read of the artist's files; features do not import each other.
+async function files(token: string): Promise<EditorFile[]> {
+  const response = await fetch('/api/uploads', { headers: { Authorization: `Bearer ${token}` } });
+  const payload = await response.json().catch(() => ({})) as { files?: EditorFile[]; error?: string };
+  if (!response.ok || !Array.isArray(payload.files)) throw new EditorApiError(response.status, payload.error ?? 'request_failed');
+  return payload.files;
+}
+
 export const editorApi = {
+  files,
   read: (token: string, slug: string) => request<EditorView>(token, slug),
   rename: (token: string, slug: string, title: string) => request<{ piece: EditorView['piece'] }>(token, slug, '', 'PATCH', { title }),
   save: (token: string, slug: string, baseVersionId: number, state: EditorState) => request<EditorView>(token, slug, '/versions', 'POST', { baseVersionId, ...state }),
