@@ -1,0 +1,18 @@
+import type { AiProvider, AiRequest, AiProviderResponse } from './generate.js';
+
+export function createFixtureProvider(): AiProvider {
+  return {
+    async generate(request: AiRequest): Promise<AiProviderResponse> {
+      if (request.prompt.includes('[stub:before-send]')) throw Object.assign(new Error('Fixture failed before send'), { reachedProvider: false });
+      if (request.prompt.includes('[stub:fail]')) throw Object.assign(new Error('Fixture provider failure'), { reachedProvider: true });
+      if (request.prompt.includes('[stub:empty]')) return { text: '', inputTokens: 0, outputTokens: 0, finish: 'stop' };
+      if (request.prompt.includes('[stub:refuse]')) return { text: '', inputTokens: 2, outputTokens: 1, finish: 'refusal' };
+      if (request.prompt.includes('[stub:cutoff]')) return { text: '', inputTokens: 2, outputTokens: 16000, finish: 'length' };
+      if (request.prompt.includes('[stub:broken]')) return { text: '{broken', inputTokens: 2, outputTokens: 1, finish: 'stop' };
+      const answer = request.kind === 'create'
+        ? { title: 'A Small Imagined World', htmlCode: '<main>Made from a thought</main>', cssCode: 'body { color: #fff; background: #18213b; }', generatedCode: '' }
+        : { edits: [{ field: 'htmlCode', find: '', replace: '\n<!-- a small change -->' }] };
+      return { text: JSON.stringify(answer), inputTokens: 12, outputTokens: 24, finish: 'stop' };
+    },
+  };
+}

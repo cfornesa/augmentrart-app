@@ -946,7 +946,7 @@ Later slices, scope lines only: 6 blogging, feed and reactions. CONFIRMED [start
 creation screen or editor (src/web)         words in, result shown
   -> /api/ai/...        signed in
        -> limits        src/core/aiRules.ts, counted in ai_runs
-       -> AI call       src/server/ai/  -> Anthropic
+       -> AI call       src/server/ai/  -> configured provider (Mistral first)
        -> check         src/core/aiRules.ts, src/core/aiEdit.ts
        -> save          a new draft piece, or a new version
 piece frame                                  unchanged, sandboxed
@@ -954,18 +954,18 @@ piece frame                                  unchanged, sandboxed
 
 ## AI call path and key
 
-- **One call path.** `src/server/ai/` is the only place that imports the provider SDK `@anthropic-ai/sdk`, pinned to an exact version. `tests/boundaries.test.ts` gains that rule. The harm it stops: the SDK, and with it the key, reaching the web bundle. ASSUMPTION for the design.
-- **Provider and model.** Anthropic, model `claude-opus-5-5`, held in one constant, used for creation and for edits. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5].
+- **One call path.** `src/server/ai/generate.ts` owns the provider-neutral interface and dispatch. `src/server/ai/providers/` contains wired provider adapters; only that server folder imports provider SDKs. The boundary test enforces the rule. The harm it stops: provider SDKs and keys reaching the web bundle. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5.3].
+- **Provider and model.** `AI_PROVIDER` defaults to `mistral`; Mistral is the first wired provider. `AI_MODEL` defaults to `mistral-small-latest` (Mistral Small 4), for both creation and edits. Unknown provider names report not configured. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5.3].
 - **No second model.** A refusal from the model answers 422 `ai_refused` and saves nothing. No fallback model runs in slice 5, silently or otherwise. A fallback later needs its own ruling and a named model. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5].
-- **The key.** One app key, `ANTHROPIC_API_KEY`: `.env` locally, a Replit secret when deployed, a name only in `.env.example`, never in a document, commit or log. The server reads that name and passes it to the SDK client itself, so no other sign-in on a developer's machine is picked up. It never reaches the browser. CONFIRMED that the owner pays on an app key [rulings5]; the handling is ASSUMPTION.
+- **The key.** `MISTRAL_API_KEY`: `.env` locally, a Replit secret when deployed, a name only in `.env.example`, never in a document, commit or log. The server passes it explicitly to the Mistral SDK client. It never reaches the browser. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5.3].
 - **No key.** The server starts and the whole gallery works. AI routes answer 503 `{ "error": "ai_not_configured" }` and the screens say so. The same answer as missing Clerk keys in shape. ASSUMPTION.
-- **Call settings.** The answer is structured JSON: `{ title, htmlCode, cssCode, generatedCode }` for creation, `{ edits: [{ field, find, replace }] }` for an edit. The server reads it as a stream and waits for the end. Output limit 16,000 tokens (thinking included), effort `medium` for creation and `low` for an edit, no automatic retry, 180-second timeout. Every value is approved by the owner, Dec 14, 2026; ASSUMPTION until S5-06 measures a real run. S5-06 is the proof point for the edit effort: if its real edit walk shows weak edits, that result comes back for a new ruling before S5-07 runs (owner ruling, Dec 14, 2026). The exact SDK parameter names are LIKELY [apiref]; issue S5-01 proves them against the installed SDK, and S5-06 proves the values with real runs.
+- **Call settings.** The answer is JSON Schema structured output: `{ title, htmlCode, cssCode, generatedCode }` for creation, `{ edits: [{ field, find, replace }] }` for an edit. The server streams and waits for the end. Output limit is 16,000 tokens, with no automatic retry and a 180-second timeout. No effort setting is used; medium/low effort was specific to the superseded Anthropic plan. The SDK call shape is CONFIRMED against the exact installed Mistral SDK by S5-01. The real run values remain ASSUMPTION until S5-06 measures them.
 
 ## Cost
 
-- List price of the model: $4 per million input tokens, $20 per million output tokens. LIKELY [apiref].
-- Ceiling per run: about $0.33 for a creation that uses the whole output limit, about $0.37 for an edit of a piece at the size cap. At the app-wide cap of 50 runs that is under $19 in 24 hours. These ceilings are approved by the owner, Dec 14, 2026; ASSUMPTION until S5-06 measures a real run. S5-06 measures the real tokens, time and cost and records them; the API returns the token counts, stored in `ai_runs`.
-- **Owner step, set in S5-06 and checked in S5-09:** set a monthly spend limit in the Anthropic console, in the same sitting as the key is created, as the backstop if the app's own limits have a fault. S5-06 holds the first real-money runs, so the limit exists before the first real spend. At deploy time S5-09 checks that it is still in place and records the check. CONFIRMED as the owner's step (owner ruling and amendment, Dec 14, 2026); LIKELY that the console offers it.
+- Mistral list price checked Dec 14, 2026: $0.15 per million input tokens and $0.60 per million output tokens. LIKELY [owner price check, Dec 14, 2026].
+- At 16,000 output tokens, one run costs about $0.01 and 50 runs cost about $0.55 a day, including estimated input use. ASSUMPTION until S5-06 measures a real run. S5-06 records actual tokens, time and cost; the API returns token counts stored in `ai_runs`.
+- **Owner step, set in S5-06 and checked in S5-09:** create the Mistral key and set the spend limit in the Mistral console, in the same sitting, before the first real run. At deploy time S5-09 checks that the limit is still in place and records the check. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5.3].
 
 ## Run limits
 
@@ -984,7 +984,7 @@ The limits protect spend and the memory of one small server. The model call is a
 
 "ASSUMPTION, approved" means approved by the owner, Dec 14, 2026; ASSUMPTION until S5-06 measures a real run. The numbers are core constants in `src/core/aiRules.ts`; a later, normal issue can change them. They are counted in Postgres, not in memory, because an autoscale deployment restarts and may run more than one instance. LIKELY.
 
-**Migration `0010_ai_runs.sql`**, after `0009_files.sql` (the last on `main`, CONFIRMED [main5]), safe to run twice as `0009` is:
+**Migration `0010_ai_runs.sql`**, after `0009_files.sql` (the last on `main`, CONFIRMED [main5]), safe to run twice:
 
 | Column | Type | Notes |
 |---|---|---|
@@ -1066,7 +1066,7 @@ The shared guard's answers (401, 404 `no_artist`, 410, 503 `auth_not_configured`
 
 ## The test stub
 
-`AI_STUB=1` selects a fixture generator in `src/server/ai/stub.ts`, chosen by a marker in the prompt (`[stub:fail]`, `[stub:empty]`, `[stub:broken]`, otherwise a good piece). If `ANTHROPIC_API_KEY` is also set, the AI routes answer 503 `ai_not_configured`: a fixture is never saved on an origin that holds a real key. With the stub, `src/server/index.ts` passes high run limits so repeated test runs are not blocked; the limits are proven by route and store tests. `GET /api/ai/status` reports `stub`, and the browser tests create nothing unless it is true. The stub is never set on Replit. The raised limits stand on two conditions: the stub is never set on Replit, and the AI routes answer 503 when a real key is also set, so raised limits can never spend real money. CONFIRMED (owner ruling, Dec 14, 2026); the rule the stub serves is CONFIRMED [starter5].
+`AI_STUB=1` selects a fixture generator in `src/server/ai/stub.ts`, chosen by a marker in the prompt (`[stub:fail]`, `[stub:empty]`, `[stub:broken]`, otherwise a good piece). If `MISTRAL_API_KEY` is also set, the generator answers `ai_not_configured`: a fixture is never used on an origin that holds a real key. With the stub, `src/server/index.ts` passes high run limits so repeated test runs are not blocked; the limits are proven by route and store tests. `GET /api/ai/status` reports `stub`, and the browser tests create nothing unless it is true. The stub is never set on Replit. The raised limits stand on two conditions: the stub is never set on Replit, and AI requests are disabled when a real key is also set, so raised limits can never spend real money. CONFIRMED (owner ruling, Dec 14, 2026); the rule the stub serves is CONFIRMED [starter5].
 
 ## Feature folders and files, slice 5
 
