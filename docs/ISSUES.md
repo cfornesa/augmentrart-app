@@ -5385,6 +5385,8 @@ The rulings on the plan's assumptions, given later the same day, are in Prompt S
 | S5-05 | Specific edit: screen | S5-03, S5-04 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
 | S5-06 | Example pieces and visual check | S5-05 | Claude Code, Claude Sonnet 5.5 | the AI key and spend limit |
 | S5-07 | e2e for slice 5 | S5-05, S5-06 | Codex, GPT Luna 6.1 | the existing test user |
+| S5-11 | Piece download | S5-07 | Codex, GPT Luna 6.1 | the media decision; test user keys for the walk |
+| S5-12 | Piece embed | S5-07 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
 | S5-08 | Slice 5 review and platform check | S5-06, S5-07 | OpenCode Go, Claude Haiku 5.5 | no |
 | S5-09 | Replit deploy and deployed walk | S5-08, blocking findings settled | Codex, GPT Luna 6.1 | yes |
 
@@ -5530,6 +5532,32 @@ Documents only: `git diff --check` is clean, the diff holds `docs/ISSUES.md` onl
 
 **5. Criteria and pass test**
 S5-10.1 carries the five parts, its routing header, the named files and its stop line. **Pass test:** committed and pushed on `docs/slice-5-timeout-entry`, the remote tip verified with `git ls-remote`. **Result:** Closed Dec 14, 2026. Merge commit `520d46a6ec445e5cb551cd498a8be9d22eed5e0c`; merged-tree verification: S5-00.4 Closed, S5-10 Open, S5-10 order-table row between S5-03 and S5-04, and S5-02 unchanged. Merge diff: `docs/ISSUES.md` only; `git diff --check` clean. First push verified with `git ls-remote`: main at `520d46a6ec445e5cb551cd498a8be9d22eed5e0c`.
+
+---
+
+### Prompt S5-00.5: download and embed entries
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode for the entry shapes, then regular mode, Medium
+- **Branch:** `docs/slice-5-download-embed-entries`
+- **Status:** Open (closes with this pass's merge)
+
+**1. Deliverables**
+This entry, the S5-11 issue with Prompts S5-11.1 and S5-11.2, the S5-12 issue with Prompts S5-12.1 and S5-12.2, the S5-11 and S5-12 rows in the slice 5 order table, and the slice 5 and slice 6 lines under "Later slices". `docs/ISSUES.md` only. The owner's ruling (Dec 14, 2026), which corrects his own earlier ruling of the same day: piece download and piece embed are slice 5 issues, not slice 6. He first ruled slice 6, then corrected himself: he had meant slice 5. Both build after S5-07 and before S5-08, so the S5-08 review and the S5-09 deployed walk cover them. Camera input for pieces stays parked as a named later item, after slice 6. CONFIRMED (owner ruling, Dec 14, 2026).
+
+**2. Functionalities**
+Planning only, no code. The entries make the two builds possible under the record rule, in the order the owner ruled.
+
+**3. Data structures and algorithms**
+None built. Each new issue states its feature's shape in words.
+
+**4. Testing**
+Documents only: `git diff --check` is clean, the diff holds `docs/ISSUES.md` only, and no key-like string stands in it. `npm test` is not run, because no code, test or config file changes.
+
+**5. Criteria and pass test**
+S5-11.1 and S5-12.1 each carry the five parts, a routing header, named files and a stop line, and the two "Later slices" lines state the corrected ruling. **Pass test:** committed and pushed on `docs/slice-5-download-embed-entries`, the remote tip verified with `git ls-remote`. **Result:** Open. The owner's starter text named Public, Community and Private visibility levels. They are not built; the owner corrected the scope on Dec 14, 2026 to today's public rule, and S5-12 is worded on that rule.
 
 ---
 
@@ -6289,14 +6317,159 @@ Both commits are on the verified remote `main` tip and S5-10 reads Closed. **Res
 
 ---
 
+## S5-11: Piece download
+
+- **Depends on:** S5-07. Built before S5-08, so the review and the deployed walk cover it.
+- **Creates** (inferred): `src/server/features/download/routes.ts`, `src/web/features/download/`, `tests/downloadRoutes.test.ts`
+- **Changes** (inferred): `src/server/app.ts`, `src/server/index.ts`, a read in `src/server/db/`, `src/web/App.tsx`, `src/web/features/workspace/WorkspacePage.tsx`, `src/web/screens/PiecePage.tsx`, `src/web/styles.css`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** none yet
+- **Status:** Open
+- **Serves:** Aspiring Creator and Independent Interactive Artist (the export step of the core loop)
+- **What changes for existing users and pieces:** An owner can download their own piece as one HTML file. No piece changes.
+- **Must not break:** piece serving, the files route and visibility. A download is the owner's own action on their own piece; no new public surface.
+- **Platform goal (desktop and mobile):** the downloaded file is the standalone form of the piece; the piece format does not change. Saving a file from inside a web view may need the later wrapper's help. LIKELY.
+- **Owner decision needed before the build:** how the file treats media from the uploads library. See Prompt S5-11.1, part 5.
+- **Acceptance criteria and pass test:** in Prompt S5-11.1, part 5.
+
+### Prompt S5-11.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/piece-download`
+
+**1. Deliverables**
+- A signed-in, owner-only download of one piece as one self-contained HTML file, offered on the workspace card and, to the signed-in owner only, on the piece page (`/piece/:slug`).
+- **Files** (all inferred from the record, not ruled): `src/server/features/download/routes.ts` (new), its mount and sign-in path pattern in `src/server/app.ts` and `src/server/index.ts`, an owner read in `src/server/db/`, `src/web/features/download/` (new: button and api file), passed into `src/web/features/workspace/WorkspacePage.tsx` and `src/web/screens/PiecePage.tsx` through `src/web/App.tsx` because features never import each other, `src/web/styles.css`, `tests/downloadRoutes.test.ts` (new).
+- **Stop line:** stop and report if the media decision in part 5 is not recorded, or if the work needs a schema change, a new public route, or a change to the files route or the piece format.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the build changes what they state. The issue status stays **Open**.
+
+**2. Functionalities**
+The owner presses Download on their own piece and gets an HTML file that opens and runs by itself. A draft or archived piece downloads from the workspace the same way.
+
+**3. Data structures and algorithms**
+The route takes the piece's current saved version and builds the page with `buildPieceDocument` (`src/core/pieceDocument.ts`), the same function the frame and the render route use, then answers it as an `.html` attachment. A piece that does not exist, belongs to someone else or is deleted answers 404 `{ "error": "not_found" }`; no session answers 401. Media is handled as the owner decides (part 5). No schema change.
+
+**4. Testing**
+`tests/downloadRoutes.test.ts`: the owner gets an attachment holding the piece's three code fields, for draft, published and archived; signed out gets 401; another artist and a deleted piece get 404. `npm test` with a disposable `DATABASE_URL`, and `npm run check`. A local walk opens a downloaded file from disk and checks that the piece runs.
+
+**5. Criteria and pass test**
+- Serves Aspiring Creator and Independent Interactive Artist: the file of their own piece opens and runs outside AugmentrART.
+- Nobody else can download it. Piece serving, the files route and visibility behave as before.
+- The button is checked by screenshot at 375 and 1280 pixels.
+- It touches sign-in, so the S5-09 deployed walk proves it on the live site.
+- A piece made from a library template still loads its library from an outside address, so its file needs the network. This is a stated limit, not part of the decision below. CONFIRMED (read in `src/core/templates/`: the libraries load from `cdn.jsdelivr.net`).
+- **Owner decision, open:** the record does not settle how the download treats media. Piece code holds uploaded pictures and models as app-relative `/files/<id>` addresses, and a model also loads `/vendor/model-viewer.min.js`. Neither works in a file opened from disk, and no document says the download inlines them. The choices: (a) put the owner's own referenced files and that script inside the file; (b) leave the addresses as they are, so a piece with media is not self-contained. CONFIRMED (read in `docs/ARCHITECTURE.md`, slice 4 amendments, and `src/core/pieceInsert.ts`).
+
+**Pass test:** `npm test` and `npm run check` pass with the cases above, and a downloaded file runs from disk. **Result:** Open.
+
+### Prompt S5-11.2: merge of `feat/piece-download`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/piece-download`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/piece-download` into `main`, after owner sign-off. **Second commit:** flip S5-11 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-11 reads Closed. **Result:** Open.
+
+---
+
+## S5-12: Piece embed
+
+- **Depends on:** S5-07. Built before S5-08, so the review and the deployed walk cover it.
+- **Creates** (inferred): `src/web/features/embed/`, `tests/e2e/embed.spec.ts`
+- **Changes** (inferred): `src/web/App.tsx`, `src/web/screens/PiecePage.tsx`, `src/web/styles.css`, `playwright.config.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** none yet
+- **Status:** Open
+- **Serves:** Curious Visitor (the audience the embed reaches) and Aspiring Creator (the artist who shares)
+- **What changes for existing users and pieces:** A published piece gains a bare embed page, and its owner gains a code block to copy on the public piece page. No piece changes.
+- **Must not break:** the piece sandbox rules, today's public rule, and the public piece page.
+- **Platform goal (desktop and mobile):** the embed page is a plain web page any site can frame; no new piece format.
+- **Visibility:** only a piece that today's public rule serves (status Published, not deleted, artist not deleted) has an embed page. Draft and archived pieces gain none. If Community and Private visibility levels are added later, only the Public level embeds; those levels are not in the record yet and this issue does not build them. CONFIRMED (owner ruling, Dec 14, 2026).
+- **Acceptance criteria and pass test:** in Prompt S5-12.1, part 5.
+
+### Prompt S5-12.1: build
+
+- **Kind:** build
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Medium (a new public visual surface)
+- **Branch:** `feat/piece-embed`
+
+**1. Deliverables**
+- A bare embed page that plays one public piece alone, with the piece title, the artist name and a link back to the piece on AugmentrART.
+- An embed code block on the public piece page that the signed-in owner can copy.
+- **Files** (all inferred from the record, not ruled): `src/web/features/embed/` (new: the page, the code block and its owner check), `src/web/App.tsx` (the `/embed/:slug` route, without the site's corner links), `src/web/screens/PiecePage.tsx` (the block, passed in through `App.tsx`), `src/web/styles.css`, `tests/e2e/embed.spec.ts` (new), `playwright.config.ts`.
+- **Stop line:** stop and report if the work needs a new public data route, a schema change, a change to the piece document or the frame's sandbox attribute, or a change to the public rule.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the build changes what they state. The issue status stays **Open**.
+
+**2. Functionalities**
+An artist copies the code from their piece page into their own site. Visitors there see the piece play, its title and artist, and a link to it on AugmentrART.
+
+**3. Data structures and algorithms**
+The embed page reads the existing public `GET /api/pieces/:slug`, so today's public rule decides what it can show, and plays the piece in the existing `PieceFrame`, with `sandbox="allow-scripts"` only. A piece that rule does not serve shows "We could not find that." and no piece. The code block is one `<iframe>` whose address is the piece's `/embed/:slug` page on the site's own origin. The owner check reuses an existing owner-only read, such as `GET /api/editor/pieces/:slug`. No server, schema or format change. The app sets no header that forbids framing (CONFIRMED, `src/server/app.ts`); the host's own headers are not checked. ASSUMPTION.
+
+**4. Testing**
+`tests/e2e/embed.spec.ts`: a signed-out visit to a published piece's embed page shows the piece, title, artist and link; a draft or unknown piece shows the not-found words and no frame. A local walk frames the embed page from a page on another origin. `npm test` and `npm run check`.
+
+**5. Criteria and pass test**
+- Serves Curious Visitor: the piece plays on another site, signed out, with its title, artist and a way back.
+- Serves Aspiring Creator: the owner copies the code without writing any.
+- Unpublishing removes the piece from the embed page on the next load.
+- The piece sandbox rules, today's public rule and the public piece page are unchanged.
+- A live walk with screenshots at 375 and 1280 pixels.
+- The owner-only block touches sign-in, so the S5-09 deployed walk proves it and the embed page on the live site.
+
+**Pass test:** the spec, `npm test` and `npm run check` pass, and the framed page plays the piece from another origin. **Result:** Open.
+
+### Prompt S5-12.2: merge of `feat/piece-embed`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/piece-embed`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/piece-embed` into `main`, after owner sign-off. **Second commit:** flip S5-12 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-12 reads Closed. **Result:** Open.
+
+---
+
 # Later slices (scope lines only)
 
 Planning for slices 4 to 6 starts after slice 3 is reviewed. Nothing here is an issue yet. CONFIRMED (owner allocation map, Dec 6, 2026; graph rulings, Dec 11, 2026).
 
 - **Slice 3: workspace, publishing, admin panel and library starter templates.** Planned above as Issues 23 to 40, with the opt-in artist directory, the opt-in profile photo, and fixed-list profile styling ruled in on Dec 11, 2026.
 - **Slice 4: uploads and the file-serving route.** Planned above as S4-00 to S4-12 (Dec 13, 2026), and since built and deployed (Dec 13, 2026). The profile photo stays read from Clerk; slice 4 does not change it.
-- **Slice 5: simple AI creation.** Planned above as S5-00 to S5-10 (Dec 14, 2026); building, with S5-01 to S5-03 built and merged (Dec 14, 2026).
-- **Slice 6: blogging, feed and reactions.** Piece download and piece embed fold into this slice (owner ruling, Dec 14, 2026). Camera input for pieces is parked as a named later item, after this slice. The event log is ideal from here; the derived edges table is added when forks need fast reads or reactions arrive. A fork feature, with its honest "source deleted" state, is planned with it or before it as the owner rules.
+- **Slice 5: simple AI creation.** Planned above as S5-00 to S5-12 (Dec 14, 2026); building, with S5-01 to S5-03 and S5-10 built and merged (Dec 14, 2026).
+- **Slice 6: blogging, feed and reactions.** Piece download and piece embed moved to slice 5 (S5-11 and S5-12) under the owner's Dec 14, 2026 correction. Camera input for pieces is parked as a named later item, after this slice. The event log is ideal from here; the derived edges table is added when forks need fast reads or reactions arrive. A fork feature, with its honest "source deleted" state, is planned with it or before it as the owner rules.
 - **augmentrart.com (record):** connected, and the canonical live address since Dec 12, 2026. CONFIRMED (deploy record).
 - **Proposed slice 7: platform shells proof.** One mobile wrapper proof and one desktop wrapper proof, the same web app, walked on a real phone and a real PC. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
 - **Proposed slice 8: store and standalone release.** Listings, signing, privacy text, moderation and reporting flow, update path, standalone PC installer; starts only after slice 7 passes. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
