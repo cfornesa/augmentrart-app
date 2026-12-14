@@ -5380,6 +5380,7 @@ The rulings on the plan's assumptions, given later the same day, are in Prompt S
 | S5-01 | AI call path, key and run limits | slices 1 to 4 on `main` | Codex, GPT Luna 6.1 | no |
 | S5-02 | Creation server | S5-01 | Codex, GPT Luna 6.1 | no |
 | S5-03 | Creation screen | S5-02 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
+| S5-10 | Timeout answer fix | S5-02 | Codex, GPT Luna 6.1 | no |
 | S5-04 | Specific edit: server | S5-02 | Codex, GPT Luna 6.1 | no |
 | S5-05 | Specific edit: screen | S5-03, S5-04 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
 | S5-06 | Example pieces and visual check | S5-05 | Claude Code, Claude Sonnet 5.5 | the AI key and spend limit |
@@ -5505,6 +5506,30 @@ The S5-01 build proves SDK capability, exact pin, provider boundary and fake-pro
 
 **5. Criteria and pass test**
 The docs and build describe the same provider-neutral interface and first Mistral adapter. **Result:** Closed Dec 14, 2026, with S5-01 merge commit `fdd2c63c4ee593b0303c8b7bc09f92e058712566`.
+
+### Prompt S5-00.4: timeout fix entry
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode for the entry shape, then regular mode, Medium
+- **Branch:** `docs/slice-5-timeout-entry`
+- **Status:** Open
+
+**1. Deliverables**
+This entry, the S5-10 issue with Prompts S5-10.1 and S5-10.2, and the S5-10 row in the slice 5 order table. `docs/ISSUES.md` only. The owner's ruling (Dec 14, 2026): the timeout fix gets its entry before its build, because builds run from entries. CONFIRMED.
+
+**2. Functionalities**
+Planning only, no code. After this pass merges, Muse creates the GitHub issue for S5-10, and Codex builds the fix before S5-04, which changes the same routes file.
+
+**3. Data structures and algorithms**
+None built. The change S5-10 will make, in words: the timeout code in the run ledger maps to the timeout response in the API, as the error table names it.
+
+**4. Testing**
+Documents only: `git diff --check` is clean, the diff holds `docs/ISSUES.md` only, and no key-like string stands in it. `npm test` is not run, because no code, test or config file changes.
+
+**5. Criteria and pass test**
+S5-10.1 carries the five parts, its routing header, the named files and its stop line. **Pass test:** committed and pushed on `docs/slice-5-timeout-entry`, the remote tip verified with `git ls-remote`. **Result:** Open. This entry closes with the merge of this pass; that merge's close-out flips it to Closed.
 
 ---
 
@@ -6188,6 +6213,77 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE
 
 **5. Criteria and pass test**
 Both commits are on the verified remote `main` tip and S5-09 reads Closed. **Result:** Open.
+
+---
+
+## S5-10: Timeout answer fix
+
+- **Depends on:** S5-02. Built before S5-04, which changes the same routes file.
+- **Creates:** none
+- **Changes:** `src/server/features/ai/routes.ts`, `tests/aiRoutes.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** none yet
+- **Status:** Open
+- **Serves:** Tinkerer and Aspiring Creator (the artists who create pieces)
+- **What changes for existing users and pieces:** A timed-out run now shows the timeout sentence. Nothing else changes.
+- **Must not break:** every other error answer on the creation route.
+- **Platform goal (desktop and mobile):** no change to the API shape beyond the corrected error code, and no change to the piece format.
+- **The fault:** the run ledger stores a timeout as `ai_timeout` (S5-01, S5-02), but the creation route answers it as a provider failure, 502 `ai_unavailable`, so the design's "That took too long" sentence never appears. Found in the S5-03 walk, Dec 14, 2026, and left there because S5-03 changed screens only. CONFIRMED.
+- **Correction to the S5-02 record:** its statement that answering `ai_unavailable` "follows the error table" was wrong. The table names 504 `ai_timeout`. The S5-02 text stays as the historic record. CONFIRMED (owner ruling, Dec 14, 2026).
+- **Acceptance criteria and pass test:** in Prompt S5-10.1, part 5.
+
+### Prompt S5-10.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/ai-timeout-fix`
+
+**1. Deliverables**
+- In `src/server/features/ai/routes.ts`, a run that ends with the timeout code answers 504 `{ "error": "ai_timeout" }`.
+- The matching case in `tests/aiRoutes.test.ts`.
+- If present, remove the two "as built" timeout notes from S5-03: the "As built (S5-02)" line under the error table in `docs/ARCHITECTURE.md`, and the parenthetical in the "Took too long" row of `docs/DESIGN.md`.
+**Stop line:** stop if the fix needs a schema change or a change outside the error mapping in that one routes file. The stop line governs code; the test and document changes named above are part of this prompt.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**.
+
+**2. Functionalities**
+On the creation screen, a timed-out run shows "That took too long, so nothing was saved. Try something simpler."
+
+**3. Data structures and algorithms**
+The ledger code `ai_timeout` maps to the response `ai_timeout` with status 504, as in "Error shapes". Every other error mapping stays as it is. No schema change.
+
+**4. Testing**
+In `tests/aiRoutes.test.ts`, the timeout case expects 504 `ai_timeout` instead of 502 `ai_unavailable`; its ledger status and every other case stay as they are. `npm test` and `npm run check`.
+
+**5. Criteria and pass test**
+- A timeout answers 504 `ai_timeout` and saves nothing.
+- Every other error answer on the creation route is unchanged.
+- Platform check at 375 and 1280: nothing under `src/web/` changes, so neither width gains a browser-only step; the diff file list is the proof.
+
+**Pass test:** `npm test` and `npm run check` pass with the case above. **Result:** Open.
+
+### Prompt S5-10.2: merge of `feat/ai-timeout-fix`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/ai-timeout-fix`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/ai-timeout-fix` into `main`, after owner sign-off. **Second commit:** flip S5-10 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-10 reads Closed. **Result:** Open.
 
 ---
 
