@@ -5514,7 +5514,7 @@ The docs and build describe the same provider-neutral interface and first Mistra
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode for the entry shape, then regular mode, Medium
 - **Branch:** `docs/slice-5-timeout-entry`
-- **Status:** Open
+- **Status:** Closed (Dec 14, 2026; merge commit `520d46a6ec445e5cb551cd498a8be9d22eed5e0c`)
 
 **1. Deliverables**
 This entry, the S5-10 issue with Prompts S5-10.1 and S5-10.2, and the S5-10 row in the slice 5 order table. `docs/ISSUES.md` only. The owner's ruling (Dec 14, 2026): the timeout fix gets its entry before its build, because builds run from entries. CONFIRMED.
@@ -5529,7 +5529,7 @@ None built. The change S5-10 will make, in words: the timeout code in the run le
 Documents only: `git diff --check` is clean, the diff holds `docs/ISSUES.md` only, and no key-like string stands in it. `npm test` is not run, because no code, test or config file changes.
 
 **5. Criteria and pass test**
-S5-10.1 carries the five parts, its routing header, the named files and its stop line. **Pass test:** committed and pushed on `docs/slice-5-timeout-entry`, the remote tip verified with `git ls-remote`. **Result:** Open. This entry closes with the merge of this pass; that merge's close-out flips it to Closed.
+S5-10.1 carries the five parts, its routing header, the named files and its stop line. **Pass test:** committed and pushed on `docs/slice-5-timeout-entry`, the remote tip verified with `git ls-remote`. **Result:** Closed Dec 14, 2026. Merge commit `520d46a6ec445e5cb551cd498a8be9d22eed5e0c`; merged-tree verification: S5-00.4 Closed, S5-10 Open, S5-10 order-table row between S5-03 and S5-04, and S5-02 unchanged. Merge diff: `docs/ISSUES.md` only; `git diff --check` clean. First push verified with `git ls-remote`: main at `520d46a6ec445e5cb551cd498a8be9d22eed5e0c`.
 
 ---
 
@@ -6293,8 +6293,8 @@ Planning for slices 4 to 6 starts after slice 3 is reviewed. Nothing here is an 
 
 - **Slice 3: workspace, publishing, admin panel and library starter templates.** Planned above as Issues 23 to 40, with the opt-in artist directory, the opt-in profile photo, and fixed-list profile styling ruled in on Dec 11, 2026.
 - **Slice 4: uploads and the file-serving route.** Planned above as S4-00 to S4-12 (Dec 13, 2026), and since built and deployed (Dec 13, 2026). The profile photo stays read from Clerk; slice 4 does not change it.
-- **Slice 5: simple AI creation.** Planned above as S5-00 to S5-09 (Dec 14, 2026); not built.
-- **Slice 6: blogging, feed and reactions.** The event log is ideal from here; the derived edges table is added when forks need fast reads or reactions arrive. A fork feature, with its honest "source deleted" state, is planned with it or before it as the owner rules.
+- **Slice 5: simple AI creation.** Planned above as S5-00 to S5-10 (Dec 14, 2026); building, with S5-01 to S5-03 built and merged (Dec 14, 2026).
+- **Slice 6: blogging, feed and reactions.** Piece download and piece embed fold into this slice (owner ruling, Dec 14, 2026). Camera input for pieces is parked as a named later item, after this slice. The event log is ideal from here; the derived edges table is added when forks need fast reads or reactions arrive. A fork feature, with its honest "source deleted" state, is planned with it or before it as the owner rules.
 - **augmentrart.com (record):** connected, and the canonical live address since Dec 12, 2026. CONFIRMED (deploy record).
 - **Proposed slice 7: platform shells proof.** One mobile wrapper proof and one desktop wrapper proof, the same web app, walked on a real phone and a real PC. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
 - **Proposed slice 8: store and standalone release.** Listings, signing, privacy text, moderation and reporting flow, update path, standalone PC installer; starts only after slice 7 passes. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
