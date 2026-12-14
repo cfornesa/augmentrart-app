@@ -14,6 +14,7 @@ function makeFixture() {
   const artists = new Map<string, OwnerArtist>([['owner', { id: 1, deleted: false }], ['other', { id: 2, deleted: false }], ['gone', { id: 3, deleted: true }]]);
   const lookup: OwnerLookup = { async findArtistByClerkUserId(id) { return artists.get(id) ?? null; } };
   const records: FileRecord[] = [];
+  const deletedIds = new Set<string>();
   const objects = new Map<string, Buffer>();
   let failPut = false;
   let failInsert = false;
@@ -24,7 +25,13 @@ function makeFixture() {
       records.push(record);
       return record;
     },
-    async listLiveForArtist(artistId) { return records.filter((record) => record.artistId === artistId); },
+    async listLiveForArtist(artistId) { return records.filter((record) => record.artistId === artistId && !deletedIds.has(record.id)).map((record) => ({ ...record, usedIn: [] })); },
+    async softDelete(id, artistId) {
+      const record = records.find((file) => file.id === id && file.artistId === artistId && !deletedIds.has(file.id));
+      if (!record) return false;
+      deletedIds.add(record.id);
+      return true;
+    },
     async findLiveForLiveArtist() { return null; },
     async findForServing() { return null; },
   };
@@ -77,10 +84,11 @@ test('uploads accepted types, records byte-derived types, and lists only the art
     assert.equal(fixture.records.length, 4);
     assert.equal(fixture.objects.size, 4);
     assert.equal((await (await fetch(`${url}/api/uploads`, { headers: { authorization: 'Bearer other' } })).json() as { files: FileRecord[] }).files.length, 0);
-    const ownFiles = await (await fetch(`${url}/api/uploads`, { headers: { authorization: 'Bearer owner' } })).json() as { files: Array<{ id: string; name: string; role: string; contentType: string; sizeBytes: number; createdAt: string }>; maxBytes: number };
+    const ownFiles = await (await fetch(`${url}/api/uploads`, { headers: { authorization: 'Bearer owner' } })).json() as { files: Array<{ id: string; name: string; role: string; contentType: string; sizeBytes: number; createdAt: string; usedIn: unknown[] }>; maxBytes: number };
     assert.equal(ownFiles.files.length, 4);
     assert.equal(ownFiles.maxBytes, MAX_UPLOAD_BYTES);
     assert.equal('objectName' in ownFiles.files[0]!, false);
+    assert.deepEqual(ownFiles.files[0]!.usedIn, []);
   });
 });
 
@@ -138,4 +146,20 @@ test('missing auth or storage configuration returns the named unavailable error'
       }
     } finally { server.close(); await once(server, 'close'); }
   }
+});
+
+test('file delete is owner-only, soft, and requires sign-in', async () => {
+  await withServer(async (url, fixture) => {
+    const uploaded = await fetch(`${url}/api/uploads?role=image`, { method: 'POST', headers: { authorization: 'Bearer owner', 'content-type': 'application/octet-stream' }, body: new Uint8Array(pngBytes()) });
+    const { file } = await uploaded.json() as { file: { id: string } };
+    const address = `${url}/files/${file.id}`;
+    assert.equal((await fetch(`${url}/api/uploads/${file.id}`, { method: 'DELETE' })).status, 401);
+    assert.equal((await fetch(`${url}/api/uploads/${file.id}`, { method: 'DELETE', headers: { authorization: 'Bearer other' } })).status, 404);
+    assert.equal(fixture.objects.size, 1);
+    assert.equal((await fetch(`${url}/api/uploads/${file.id}`, { method: 'DELETE', headers: { authorization: 'Bearer owner' } })).status, 204);
+    assert.equal((await fetch(address, { headers: { authorization: 'Bearer owner' } })).status, 404);
+    assert.equal((await fetch(`${address}?access=${encodeURIComponent('1.invalid')}`)).status, 404);
+    assert.equal((await fetch(`${url}/api/uploads/${file.id}`, { method: 'DELETE', headers: { authorization: 'Bearer owner' } })).status, 404);
+    assert.equal(fixture.objects.size, 1);
+  });
 });

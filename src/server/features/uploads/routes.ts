@@ -54,7 +54,16 @@ export function createUploadRoutes(store: FileStore | undefined, storage: FileSt
     if (!store || !storage) return response.status(503).json({ error: 'storage_unavailable' });
     try {
       const files = await store.listLiveForArtist(response.locals.artistId as number);
-      return response.json({ files: files.reverse().map((file) => ({ ...publicFile(file), access: issueFileToken(file.id, secret ?? '') })), maxBytes: MAX_UPLOAD_BYTES });
+      return response.json({ files: files.reverse().map((file) => ({ ...publicFile(file), usedIn: file.usedIn, access: issueFileToken(file.id, secret ?? '') })), maxBytes: MAX_UPLOAD_BYTES });
+    } catch { return response.status(500).json({ error: 'server_error' }); }
+  });
+  router.delete('/uploads/:id', guard, async (request, response) => {
+    if (!store) return response.status(503).json({ error: 'storage_unavailable' });
+    const id = request.params.id;
+    if (typeof id !== 'string' || !/^[a-f0-9]{32}$/.test(id)) return response.status(404).json({ error: 'not_found' });
+    try {
+      const deleted = await store.softDelete(id, response.locals.artistId as number);
+      return deleted ? response.status(204).end() : response.status(404).json({ error: 'not_found' });
     } catch { return response.status(500).json({ error: 'server_error' }); }
   });
   return router;

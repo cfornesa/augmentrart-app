@@ -4783,6 +4783,9 @@ Delete own (204, then 404 at `/files` with and without token); another artist's 
 - A deleted account's files are not served.
 
 **Pass test:** `npm test` and `npm run check` pass with the cases above. **Result:** Open.
+- **Build result (Dec 13, 2026):** Added owner-only soft deletion; stored bytes and piece versions remain unchanged. `GET /api/uploads` now reports `usedIn` from each live piece's current version, including draft and archived pieces and excluding deleted pieces. A deleted artist's files remain unavailable to `/files`, and restoring the artist makes undeleted files available again.
+- **Commands and counts:** `npm ci`; `npm test` against a fresh disposable local Postgres database and temporary `FILE_STORE_DIR`: 78 passed, 0 failed, 0 skipped. `npm run check`: passed, 0 skipped. `git diff --check`: clean.
+- **Framing correction:** None. No schema, architecture or design change was needed; the existing deletion and usage rules describe the implementation.
 
 ### Prompt S4-07.2: merge of `feat/file-delete-server`
 

@@ -7,11 +7,12 @@ import { createFileRoutes } from '../src/server/features/uploads/routes.js';
 import type { FileStore } from '../src/server/db/fileStore.js';
 import type { FileStorage } from '../src/server/storage/fileStorage.js';
 import { Readable } from 'node:stream';
+import { issueFileToken } from '../src/server/fileToken.js';
 
 test('file route checks access before conditional requests and streams permitted bytes', async () => {
-  const id = 'a'.repeat(32); let isPublic = false;
+  const id = 'a'.repeat(32); let isPublic = false; let live = true;
   const file = { id, artistId: 1, objectName: 'uploads/1/a.png', role: 'image' as const, contentType: 'image/png' as const, sizeBytes: 3, originalName: 'a.png', createdAt: new Date(0).toISOString() };
-  const store = { async findForServing(value: string) { return value === id ? { file, isPublic } : null; } } as unknown as FileStore;
+  const store = { async findForServing(value: string) { return value === id && live ? { file, isPublic } : null; } } as unknown as FileStore;
   const storage = { async read() { return Readable.from([Buffer.from('png')]); } } as unknown as FileStorage;
   const app = express(); app.use(createFileRoutes(store, storage, 'secret'));
   const server = app.listen(0); await once(server, 'listening');
@@ -19,6 +20,11 @@ test('file route checks access before conditional requests and streams permitted
   try {
     const privateResponse = await fetch(url, { headers: { 'if-none-match': `"${id}"` } });
     assert.equal(privateResponse.status, 404); assert.deepEqual(await privateResponse.json(), { error: 'not_found' });
+    const access = issueFileToken(id, 'secret');
+    live = false;
+    assert.equal((await fetch(url)).status, 404);
+    assert.equal((await fetch(`${url}?access=${encodeURIComponent(access)}`)).status, 404);
+    live = true;
     isPublic = true;
     const response = await fetch(url);
     assert.equal(response.status, 200); assert.equal(await response.text(), 'png');
