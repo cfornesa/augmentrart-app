@@ -4940,6 +4940,11 @@ Fixtures built in code by `tests/fixtures/uploadBytes.ts`.
 **4. Testing**
 The specs above, plus the whole existing suite. Where a second real artist is not available, the other-artist case uses a file row owned by a seed artist made in test setup, and says so.
 
+- **Built:** `tests/e2e/uploads.spec.ts` uploads a PNG and a visible GLB from in-code fixtures, rejects an SVG and a file over 10 MiB, creates and attaches each asset to its own piece, proves private 404 and published signed-out visibility, checks a seed artist's file cannot be deleted by the test user, and soft-deletes the two pieces and files in cleanup. It also signs out and opens both published pieces. The seed artist row is Mira Sol and is soft-deleted during cleanup. `tests/fixtures/uploadBytes.ts` already existed at the pinned base, so its PNG, GLB and wrong-type builders were reused; it was not rewritten. `playwright.config.ts` includes the spec in phone and desktop projects and gives the local server a temporary disk-storage directory.
+- **Commands and counts:** Step 0 passed: origin was `https://github.com/cfornesa/augmentrart-app.git`; remote `main` was `a01881790eab52acc8f15b7e6f1b44cfca1d9adb`; branch started at that commit. `npm run check`: PASS, 0 failed, 0 skipped. `npm test`: PASS, 78 passed, 0 failed, 0 skipped. `npm run build`: PASS, 0 failed, 0 skipped. `npm run test:e2e`: PASS, 46 passed, 0 failed, 2 skipped (phone and desktop). Initial browser launch failed before running tests with the host Chromium MachPort 1100 permission error; the elevated retry with a fresh temporary directory passed.
+- **Skip reason:** the two existing directory photo-visibility checks skipped because the configured Clerk test user has no profile image (`hasImage` is false). The new upload spec and all other e2e checks ran.
+- **Framing correction:** the planned fixture file did not need creation because it was already present at the pinned base. The local pass proves the local disk storage path only; App Storage remains for S4-11.
+
 **5. Criteria and pass test**
 - Every case in steps 1 and 2 passes in both projects, or skips with a printed reason.
 - The local pass is recorded as proof of the local storage path only.
