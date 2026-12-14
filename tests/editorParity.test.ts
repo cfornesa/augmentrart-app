@@ -14,3 +14,28 @@ for (const { name, state } of cases) {
     assert.equal(previewDocument(state, 'Parity title'), buildPieceDocument({ title: 'Parity title', version: state }));
   });
 }
+
+const owned = 'a'.repeat(32);
+const second = 'b'.repeat(32);
+const foreign = 'c'.repeat(32);
+const access = { [owned]: '111.aaa', [second]: '222.bbb' };
+
+test('the preview differs from the saved document only by per-file tokens', () => {
+  const state = {
+    htmlCode: `<img src="/files/${owned}" alt="one">`,
+    cssCode: `body { background: url(/files/${second}); }`,
+    generatedCode: `const picture = "/files/${owned}";`,
+  };
+  const before = { ...state };
+  const preview = previewDocument(state, 'Parity title', access);
+  assert.ok(preview.includes(`/files/${owned}?access=111.aaa`));
+  assert.ok(preview.includes(`/files/${second}?access=222.bbb`));
+  const stripped = preview.replaceAll('?access=111.aaa', '').replaceAll('?access=222.bbb', '');
+  assert.equal(stripped, buildPieceDocument({ title: 'Parity title', version: state }));
+  assert.deepEqual(state, before);
+});
+
+test('an address that is not one of the owner\'s files gets no token', () => {
+  const state = { htmlCode: `<img src="/files/${foreign}"><img src="/files/${owned}0"><img src="/other/${owned}">`, cssCode: '', generatedCode: '' };
+  assert.equal(previewDocument(state, 'Parity title', access), buildPieceDocument({ title: 'Parity title', version: state }));
+});
