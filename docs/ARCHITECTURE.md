@@ -925,7 +925,7 @@ The boundary test covers the new folders without change. LIKELY.
 
 # Slice 5 amendments (simple AI creation)
 
-Planned Dec 14, 2026. A plan, not a go to implement: nothing in this section is built. Each issue's record is in `docs/ISSUES.md` under slice 5 (keys S5-00 to S5-09).
+Planned Dec 14, 2026. This section records the slice 5 plan and the built state. S5-01 (the provider-neutral AI call path and run ledger) and S5-02 (the creation server) are built on their feature branches; the creation screen and later work remain planned. Each issue's record is in `docs/ISSUES.md` under slice 5 (keys S5-00 to S5-09).
 
 Sources added for these sections:
 

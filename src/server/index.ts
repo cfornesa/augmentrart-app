@@ -10,6 +10,8 @@ import { createPostgresAdminStore } from './db/adminStore.js';
 import { createPostgresDirectoryStore } from './db/directoryStore.js';
 import { createPostgresFileStore } from './db/fileStore.js';
 import { createFileStorage } from './storage/appStorage.js';
+import { createAiGenerator } from './ai/generate.js';
+import { createPostgresAiStore } from './db/aiStore.js';
 
 const port = Number(process.env.PORT) || 3000;
 
@@ -26,6 +28,11 @@ const identityReaders = {
   },
 };
 const ownerLookup = createPostgresOwnerLookup();
+const workspaceStore = createPostgresWorkspaceStore();
+const aiProvider = process.env.AI_PROVIDER ?? 'mistral';
+const aiModel = process.env.AI_MODEL ?? 'mistral-small-latest';
+const aiStub = aiProvider === 'mistral' && Boolean(process.env.AI_STUB && !process.env.MISTRAL_API_KEY);
+const aiConfigured = aiProvider === 'mistral' && Boolean(process.env.MISTRAL_API_KEY || process.env.AI_STUB) && !Boolean(process.env.MISTRAL_API_KEY && process.env.AI_STUB);
 
 createApp(createPostgresStore(), {
   store: createPostgresIdentityStore(),
@@ -33,7 +40,7 @@ createApp(createPostgresStore(), {
   publishableKey: process.env.VITE_CLERK_PUBLISHABLE_KEY,
   configured: Boolean(process.env.VITE_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY),
 }, {
-  store: createPostgresWorkspaceStore(),
+  store: workspaceStore,
   lookup: ownerLookup,
 }, {
   store: createPostgresEditorStore(),
@@ -48,6 +55,14 @@ createApp(createPostgresStore(), {
   store: createPostgresFileStore(),
   storage: createFileStorage(),
   lookup: ownerLookup,
+}, {
+  aiStore: createPostgresAiStore(),
+  workspaceStore,
+  generator: createAiGenerator(),
+  provider: aiProvider,
+  model: aiModel,
+  configured: aiConfigured,
+  stub: aiStub,
 }).listen(port, () => {
   console.log(`AugmentrART listening on port ${port}`);
 });

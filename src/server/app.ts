@@ -19,6 +19,7 @@ import { createDirectoryRoutes } from './features/directory/routes.js';
 import { createFileRoutes, createUploadRoutes } from './features/uploads/routes.js';
 import type { FileStore } from './db/fileStore.js';
 import type { FileStorage } from './storage/fileStorage.js';
+import { createAiRoutes, type AiRouteDependencies } from './features/ai/routes.js';
 
 const webDirectory = fileURLToPath(new URL('../../dist/web/', import.meta.url));
 const indexFile = fileURLToPath(new URL('../../dist/web/index.html', import.meta.url));
@@ -33,6 +34,7 @@ export function createApp(
   admin?: { store: AdminStore; adminUserId?: string },
   directory?: DirectoryStore,
   uploads?: { store?: FileStore; storage?: FileStorage; lookup: OwnerLookup },
+  ai?: Omit<AiRouteDependencies, 'readers'>,
 ) {
   const app = express();
   // The 3D element's classic build: pieces load it from this app, never from a CDN.
@@ -43,7 +45,7 @@ export function createApp(
   if (identity?.configured && identity.publishableKey) {
     const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
     app.use((request, response, next) => {
-      if (/^\/api\/(?:me|workspace|editor|publishing|admin|uploads)(?:\/|$)/.test(request.path)) {
+      if (/^\/api\/(?:me|workspace|editor|publishing|admin|uploads|ai)(?:\/|$)/.test(request.path)) {
         return authenticate(request, response, next);
       }
       next();
@@ -55,6 +57,14 @@ export function createApp(
     configured: Boolean(identity?.configured && identity.publishableKey),
   }));
   app.use(express.json({ limit: '1mb' }));
+  if (ai) app.use('/api', createAiRoutes({
+    ...ai,
+    readers: {
+      readUserId: identity?.readers.readUserId ?? (() => null),
+      lookup: workspace?.lookup ?? { async findArtistByClerkUserId() { return null; } },
+      configured: Boolean(identity?.configured && identity.publishableKey),
+    },
+  }));
   app.use('/api', createRoutes(store));
   if (directory) app.use('/api', createDirectoryRoutes(directory));
   if (identity) {
