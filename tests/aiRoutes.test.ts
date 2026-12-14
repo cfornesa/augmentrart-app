@@ -1,0 +1,183 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import express from 'express';
+import test from 'node:test';
+import type { AddressInfo } from 'node:net';
+import { AI_LIMITS, type AiCreateAnswer } from '../src/core/aiRules.js';
+import { createAiRoutes } from '../src/server/features/ai/routes.js';
+import type { AiGenerator, AiResult } from '../src/server/ai/generate.js';
+import type { AiStore, Reservation } from '../src/server/db/aiStore.js';
+import type { OwnerArtist, OwnerLookup } from '../src/server/db/ownerLookup.js';
+import type { WorkspaceStore } from '../src/server/db/workspaceStore.js';
+
+const answer: AiCreateAnswer = { title: 'Generated World', htmlCode: '<main>Hi</main>', cssCode: 'main { color: red }', generatedCode: 'document.body.dataset.ready = "yes";' };
+type Outcome = { status: number; error: string };
+
+function fixture(options: { configured?: boolean; result?: AiResult<AiCreateAnswer>; reservation?: Reservation } = {}) {
+  const artists = new Map<string, OwnerArtist>([
+    ['user-1', { id: 1, deleted: false }], ['deleted', { id: 2, deleted: true }],
+  ]);
+  const lookup: OwnerLookup = { async findArtistByClerkUserId(id) { return artists.get(id) ?? null; } };
+  const saved: Array<{ artistId: number; title: string; templateId?: string; content?: Parameters<WorkspaceStore['createDraft']>[3] }> = [];
+  const workspaceStore: WorkspaceStore = {
+    async listOwnPieces() { return []; },
+    async createDraft(artistId, title, templateId, content) {
+      saved.push({ artistId, title, templateId, content });
+      return { slug: 'generated-world' };
+    },
+    async softDeleteOwnPiece() { return false; },
+  };
+  const finished: Array<{ id: number; status: string; error?: string }> = [];
+  const aiStore: AiStore = {
+    async reserve(_artistId, _kind, _model) { return options.reservation ?? { ok: true, id: 1 }; },
+    async finish(id, status, error) { finished.push({ id, status, error }); },
+    async remaining() { return { artist: AI_LIMITS.dailyPerArtist, app: AI_LIMITS.dailyApp }; },
+  };
+  let createCalls = 0;
+  const generator: AiGenerator = {
+    async create() { createCalls++; return options.result ?? { ok: true, value: answer, inputTokens: 12, outputTokens: 34 }; },
+    async edit() { throw new Error('edit should not be called'); },
+  };
+  return { lookup, workspaceStore, saved, aiStore, finished, generator, get createCalls() { return createCalls; }, configured: options.configured ?? true };
+}
+
+async function withServer(run: (url: string, data: ReturnType<typeof fixture>) => Promise<void>, options: Parameters<typeof fixture>[0] = {}, authConfigured = true) {
+  const data = fixture(options);
+  const app = express();
+  app.use(express.json());
+  app.use('/api', createAiRoutes({
+    readers: {
+      configured: authConfigured,
+      lookup: data.lookup,
+      readUserId(request) {
+        const authorization = (request as { headers?: Record<string, string> }).headers?.authorization;
+        return authorization === 'Bearer user-1' ? 'user-1' : authorization === 'Bearer deleted' ? 'deleted' : authorization === 'Bearer no-artist' ? 'missing' : null;
+      },
+    },
+    aiStore: data.aiStore,
+    workspaceStore: data.workspaceStore,
+    generator: data.generator,
+    provider: 'mistral',
+    model: 'mistral-small-latest',
+    configured: data.configured,
+    stub: false,
+  }));
+  const server = app.listen(0);
+  await once(server, 'listening');
+  const { port } = server.address() as AddressInfo;
+  try { await run(`http://127.0.0.1:${port}`, data); }
+  finally { server.close(); await once(server, 'close'); }
+}
+
+async function post(url: string, body: unknown = { prompt: 'A bright, moving world' }, authorization = 'Bearer user-1') {
+  return fetch(`${url}/api/ai/pieces`, {
+    method: 'POST',
+    headers: { authorization, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+test('AI status and create guard return the identity error shapes', async () => {
+  await withServer(async (url) => {
+    for (const [authorization, status, error] of [
+      ['', 401, 'unauthorized'], ['Bearer no-artist', 404, 'no_artist'], ['Bearer deleted', 410, 'account_deleted'],
+    ] as const) {
+      const headers: Record<string, string> = authorization ? { authorization } : {};
+      const response = await fetch(`${url}/api/ai/status`, { headers });
+      assert.equal(response.status, status);
+      assert.deepEqual(await response.json(), { error });
+      const createResponse = await post(url, { prompt: 'A bright world' }, authorization);
+      assert.equal(createResponse.status, status);
+      assert.deepEqual(await createResponse.json(), { error });
+    }
+  });
+  await withServer(async (url) => {
+    const response = await post(url);
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { error: 'auth_not_configured' });
+  }, {}, false);
+});
+
+test('status reports AI availability and remaining artist runs', async () => {
+  await withServer(async (url) => {
+    const response = await fetch(`${url}/api/ai/status`, { headers: { authorization: 'Bearer user-1' } });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { configured: true, stub: false, remainingToday: 10 });
+  });
+  await withServer(async (url) => {
+    const response = await fetch(`${url}/api/ai/status`, { headers: { authorization: 'Bearer user-1' } });
+    assert.deepEqual(await response.json(), { configured: false, stub: false, remainingToday: 10 });
+  }, { configured: false });
+});
+
+test('creation saves one draft with version provenance and completes the run', async () => {
+  await withServer(async (url, data) => {
+    const response = await post(url);
+    assert.equal(response.status, 201);
+    assert.deepEqual(await response.json(), { piece: { slug: 'generated-world' } });
+    assert.equal(data.saved.length, 1);
+    assert.equal(data.saved[0]!.artistId, 1);
+    assert.equal(data.saved[0]!.title, 'Generated World');
+    assert.deepEqual(data.saved[0]!.content, {
+      code: { htmlCode: answer.htmlCode, cssCode: answer.cssCode, generatedCode: answer.generatedCode },
+      provenance: { prompt: 'A bright, moving world', vendor: 'mistral', model: 'mistral-small-latest' },
+    });
+    assert.deepEqual(data.finished, [{ id: 1, status: 'done', error: undefined }]);
+  });
+});
+
+test('prompt boundaries and missing AI configuration do no work', async () => {
+  for (const prompt of ['', '  ', 'x'.repeat(AI_LIMITS.promptCharacters.max + 1), 4, null]) {
+    await withServer(async (url, data) => {
+      const response = await post(url, { prompt });
+      assert.equal(response.status, 400);
+      assert.deepEqual(await response.json(), { error: 'invalid', field: 'prompt' });
+      assert.equal(data.createCalls, 0);
+      assert.equal(data.saved.length, 0);
+      assert.equal(data.finished.length, 0);
+    });
+  }
+  await withServer(async (url, data) => {
+    const response = await post(url);
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { error: 'ai_not_configured' });
+    assert.equal(data.createCalls, 0);
+    assert.equal(data.finished.length, 0);
+  }, { configured: false });
+});
+
+test('run reservation limits have their named errors and do not call the generator', async () => {
+  for (const [reason, status, error] of [
+    ['artist_in_flight', 409, 'run_in_progress'], ['daily_limit', 429, 'daily_limit'], ['app_limit', 429, 'app_limit'], ['app_busy', 429, 'busy'],
+  ] as const) {
+    await withServer(async (url, data) => {
+      const response = await post(url);
+      assert.equal(response.status, status);
+      assert.deepEqual(await response.json(), { error });
+      assert.equal(data.createCalls, 0);
+      assert.equal(data.saved.length, 0);
+      assert.equal(data.finished.length, 0);
+    }, { reservation: { ok: false, reason } });
+  }
+});
+
+test('refusal, cut-off, empty, malformed, oversized, provider failure and timeout save nothing', async () => {
+  const cases: Array<{ result: AiResult<AiCreateAnswer>; status: number; error: string; runStatus: string }> = [
+    { result: { ok: false, error: 'ai_refused', reachedProvider: true }, status: 422, error: 'ai_refused', runStatus: 'failed' },
+    { result: { ok: false, error: 'ai_too_long', reachedProvider: true }, status: 502, error: 'ai_too_long', runStatus: 'failed' },
+    { result: { ok: false, error: 'ai_empty', reachedProvider: true }, status: 502, error: 'ai_empty', runStatus: 'failed' },
+    { result: { ok: false, error: 'ai_bad_output', reachedProvider: true }, status: 502, error: 'ai_bad_output', runStatus: 'failed' },
+    { result: { ok: true, value: { ...answer, cssCode: 'x'.repeat(100_001) }, inputTokens: 1, outputTokens: 2 }, status: 502, error: 'ai_bad_output', runStatus: 'failed' },
+    { result: { ok: false, error: 'ai_unavailable', reachedProvider: true }, status: 502, error: 'ai_unavailable', runStatus: 'failed' },
+    { result: { ok: false, error: 'ai_timeout', reachedProvider: false }, status: 502, error: 'ai_unavailable', runStatus: 'not_sent' },
+  ];
+  for (const item of cases) {
+    await withServer(async (url, data) => {
+      const response = await post(url);
+      assert.equal(response.status, item.status);
+      assert.deepEqual(await response.json(), { error: item.error });
+      assert.equal(data.saved.length, 0);
+      assert.deepEqual(data.finished, [{ id: 1, status: item.runStatus, error: item.result.ok ? 'ai_bad_output' : item.result.error }]);
+    }, { result: item.result });
+  }
+});

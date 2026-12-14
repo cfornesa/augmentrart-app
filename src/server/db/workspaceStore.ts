@@ -1,11 +1,15 @@
 import { Pool } from 'pg';
 import { makePieceSlug } from '../../core/pieceRules.js';
 import { findTemplate } from '../../core/templates/index.js';
+import type { AiPieceCode } from '../../core/aiRules.js';
 
 export type WorkspacePiece = { slug: string; title: string; status: 'draft' | 'active' | 'archived'; updatedAt: string };
 export type WorkspaceStore = {
   listOwnPieces(artistId: number): Promise<WorkspacePiece[]>;
-  createDraft(artistId: number, title: string, templateId?: string): Promise<{ slug: string }>;
+  createDraft(artistId: number, title: string, templateId?: string, content?: {
+    code?: AiPieceCode;
+    provenance?: { prompt: string; vendor: string; model: string };
+  }): Promise<{ slug: string }>;
   softDeleteOwnPiece(artistId: number, slug: string): Promise<boolean>;
 };
 
@@ -25,8 +29,13 @@ export class PostgresWorkspaceStore implements WorkspaceStore {
     }));
   }
 
-  async createDraft(artistId: number, title: string, templateId?: string): Promise<{ slug: string }> {
+  async createDraft(artistId: number, title: string, templateId?: string, content?: {
+    code?: AiPieceCode;
+    provenance?: { prompt: string; vendor: string; model: string };
+  }): Promise<{ slug: string }> {
     const template = findTemplate(templateId ?? 'blank')!;
+    const code = content?.code ?? template;
+    const provenance = content?.provenance;
     for (let number = 1; ; number++) {
       const slug = makePieceSlug(title, number);
       const client = await this.pool.connect();
@@ -38,8 +47,9 @@ export class PostgresWorkspaceStore implements WorkspaceStore {
         );
         const pieceId = inserted.rows[0]!.id;
         const version = await client.query<{ id: number }>(
-          `INSERT INTO piece_versions (piece_id, version_number, html_code, css_code, generated_code)
-           VALUES ($1, 1, $2, $3, $4) RETURNING id`, [pieceId, template.htmlCode, template.cssCode, template.generatedCode],
+          `INSERT INTO piece_versions (piece_id, version_number, html_code, css_code, generated_code, prompt, vendor, model)
+           VALUES ($1, 1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+          [pieceId, code.htmlCode, code.cssCode, code.generatedCode, provenance?.prompt ?? null, provenance?.vendor ?? null, provenance?.model ?? null],
         );
         await client.query('UPDATE pieces SET current_version_id = $1 WHERE id = $2', [version.rows[0]!.id, pieceId]);
         await client.query('COMMIT');

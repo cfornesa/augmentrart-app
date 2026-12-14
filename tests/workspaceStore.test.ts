@@ -25,18 +25,33 @@ test('workspace store creates unique drafts concurrently and soft-deletes withou
     const sequentialOne = await store.createDraft(artistId, 'Repeated title');
     const sequentialTwo = await store.createDraft(artistId, 'Repeated title');
     assert.notEqual(sequentialOne.slug, sequentialTwo.slug);
+    await store.createDraft(artistId, 'AI provenance');
+    const generated = await store.createDraft(artistId, 'AI provenance', undefined, {
+      code: { htmlCode: '<main>Generated</main>', cssCode: 'main { color: blue }', generatedCode: 'window.generated = true;' },
+      provenance: { prompt: 'Make a blue world', vendor: 'mistral', model: 'mistral-small-latest' },
+    });
+    assert.equal(generated.slug, 'ai-provenance-2');
+    const generatedVersion = await pool.query<{ version_number: number; html_code: string; css_code: string; generated_code: string; prompt: string; vendor: string; model: string }>(
+      `SELECT v.version_number, v.html_code, v.css_code, v.generated_code, v.prompt, v.vendor, v.model
+       FROM pieces p JOIN piece_versions v ON v.piece_id = p.id AND v.version_number = 1 WHERE p.slug = $1`, [generated.slug],
+    );
+    assert.deepEqual(generatedVersion.rows[0], {
+      version_number: 1, html_code: '<main>Generated</main>', css_code: 'main { color: blue }',
+      generated_code: 'window.generated = true;', prompt: 'Make a blue world', vendor: 'mistral', model: 'mistral-small-latest',
+    });
+    assert.equal(await new PostgresStore(pool).getPublicPieceBySlug(generated.slug), null);
     const [first, second] = await Promise.all([
       store.createDraft(artistId, 'Same title'), store.createDraft(artistId, 'Same title'),
     ]);
     assert.notEqual(first.slug, second.slug);
     const pieces = await store.listOwnPieces(artistId);
     assert.deepEqual(new Set(pieces.map((piece) => piece.slug)), new Set([
-      sequentialOne.slug, sequentialTwo.slug, first.slug, second.slug,
+      sequentialOne.slug, sequentialTwo.slug, 'ai-provenance', generated.slug, first.slug, second.slug,
     ]));
     const versions = await pool.query<{ count: number }>(
       'SELECT count(*)::int AS count FROM piece_versions v JOIN pieces p ON p.id = v.piece_id WHERE p.artist_id = $1', [artistId],
     );
-    assert.equal(versions.rows[0]!.count, 4);
+    assert.equal(versions.rows[0]!.count, 6);
     for (const template of templates) {
       const created = await store.createDraft(artistId, `${template.label} draft`, template.id);
       const saved = await pool.query<{ library: string | null; html_code: string; css_code: string; generated_code: string }>(

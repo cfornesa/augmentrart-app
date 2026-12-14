@@ -5604,6 +5604,7 @@ Both commits are on verified remote `main`; S5-01 and S5-00.3 read Closed. **Res
 **1. Deliverables**
 - `GET /api/ai/status` and `POST /api/ai/pieces`, mounted in `app.ts`, with `ai` in the `clerkMiddleware` pattern.
 - `createDraft` gains optional code and provenance.
+**Result:** Built on `feat/ai-create-server`. Draft code and `prompt`/`vendor`/`model` provenance are saved with version 1 in the existing transaction; no migration was needed. `docs/ARCHITECTURE.md` now identifies S5-01 and S5-02 as built while keeping the remaining slice 5 work planned.
 **Stop line:** stop if the save needs a schema change beyond `0010`.
 - **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the built result differs from what they state.
 
@@ -5616,13 +5617,15 @@ Order: guard, input check, key check, reserve, generate, check the answer, save 
 **4. Testing**
 Route tests with a fake generator and stores: success; 401, 404 `no_artist`, 410, 503 (no auth, no AI); bad prompt; each limit; refusal, cut-off, empty, bad shape, oversize field, provider failure, timeout. Store test: a draft from given code carries its provenance, and a slug clash still takes the next number.
 
+**Result:** `createdb -h 127.0.0.1 -p 5432 augmentrart_s5_02_disposable` created a disposable TCP database; PostgreSQL 17 was already running. `npm ci` completed. The first `npm test` run reported 99/100 because the new store assertion omitted the initial slug-clash fixture from its expected set; after correcting that expectation, `DATABASE_URL=postgresql://Fornesus@127.0.0.1:5432/augmentrart_s5_02_disposable npm test` passed 100/100 (0 failed, 0 skipped), and `npm run check` passed. The test suite used a fake generator and no provider key or network call.
+
 **5. Criteria and pass test**
 - Success saves one draft and version 1 and answers its slug.
 - Every failure saves no piece and no version, and a reserved run ends `failed`, or `not_sent` when it never reached the provider, with its code.
 - The draft is not public until published.
 - Platform check at 375 and 1280: nothing under `src/web/` changes, so neither width gains a browser-only step; the diff file list is the proof.
 
-**Pass test:** `npm test` and `npm run check` pass with the cases above. **Result:** Open.
+**Pass test:** `npm test` and `npm run check` pass with the cases above. **Result:** Open; final suite 100/100 and type check passed. No `src/web/` files changed. Framing correction: the architecture's slice 5 introduction previously said nothing in the section was built; it now records S5-01 and S5-02 as built and leaves subsequent work planned. Timeout framing follows the error table: the run ledger records `ai_timeout`, and the public response uses `ai_unavailable`. The API and piece format match the plan.
 
 ### Prompt S5-02.2: merge of `feat/ai-create-server`
 
