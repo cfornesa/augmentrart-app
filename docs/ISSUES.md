@@ -4119,7 +4119,7 @@ No code tests. The four documentation files match the build branch byte for byte
 
 # AugmentrART issues, slice 4 (uploads)
 
-**Numbering rule.** The owner's slice 3 walk-feedback set stands between slice 3 and slice 4; its planning is prepared but not merged, and it takes the next GitHub numbers from 42. So this section assigns **no GitHub numbers**. The keys S4-00 to S4-11 are local to this slice and are in dependency order. Muse assigns the real GitHub numbers, in this order, when the GitHub issues are created, after the owner approves this plan and after the walk-feedback set has its numbers; the mapping is then recorded here. **Renumber step at merge:** if the walk-feedback documents have landed on `main` before this planning branch is merged, the merge resolves the `docs/ISSUES.md` overlap and keeps both sets, walk-feedback first, slice 4 second. CONFIRMED (owner ruling in the slice 4 planning starter, Dec 13, 2026).
+**Numbering rule.** The slice 4 GitHub issues were created Dec 13, 2026, in the owner's order. Numbers 42 to 53 stand assigned to S4-00 to S4-11 in that order; the walk-feedback set takes numbers from 54. The keys S4-00 to S4-11 are local to this slice and are in dependency order. CONFIRMED (owner ruling, Dec 13, 2026).
 
 Build in the order shown. Read `AGENTS.md`, `docs/ARCHITECTURE.md` ("Slice 4 amendments") and `docs/DESIGN.md` (the slice 4 section) first. This list is a plan. It is not a go to start any issue; each issue starts when the owner sends a prompt for it, and a planning or registry answer is a ruling to record, never an implementation go.
 
@@ -4174,6 +4174,7 @@ Two orderings are **staging choices, not dependencies**: slice 4 as a whole star
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, Medium
 - **Branch:** `docs/slice-4-planning`
+- **GitHub number:** 42
 - **Status:** Closed (Dec 13, 2026; merge `6e25989f110a2e42818f102fbc32acd23fbbcf10`)
 
 **1. Deliverables**
@@ -4270,7 +4271,7 @@ Both commits are on the verified remote `main` tip; the slice 4 set is present, 
 - **Depends on:** slice 3 complete on `main` (and, by staging order, the walk-feedback set)
 - **Creates:** `src/server/storage/fileStorage.ts`, `appStorage.ts`, `diskStorage.ts`, `src/server/db/fileStore.ts`, `src/server/db/migrations/0009_files.sql`, `tests/fileStorage.test.ts`, `tests/fileStore.test.ts`
 - **Changes:** `package.json`, `package-lock.json`, `.env.example` (the name `FILE_STORE_DIR` only), `tests/migrate.test.ts`, `docs/ISSUES.md`
-- **GitHub number:** not assigned (see the slice header)
+- **GitHub number:** 43
 - **Status:** Closed (Dec 13, 2026; merge `e93d2755595520a4f08c96eba0ff3f0b212e30e2`)
 - **Serves:** all three signed-in profiles (groundwork); the Curious Visitor, who must see no change
 - **What changes for existing users and pieces:** Nothing visible. One new table, no existing row touched.
@@ -4347,7 +4348,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Depends on:** S4-01
 - **Creates:** `src/core/uploadRules.ts`, `src/server/features/uploads/routes.ts`, `tests/uploadRules.test.ts`, `tests/uploadRoutes.test.ts`, `tests/fixtures/uploadBytes.ts` (builds small valid and invalid files in code)
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `docs/ISSUES.md`
-- **GitHub number:** not assigned (see the slice header)
+- **GitHub number:** 44
 - **Status:** Closed
 - **Serves:** Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **What changes for existing users and pieces:** Signed-in artists get two new API routes. No screen yet; no piece changes.
@@ -4424,7 +4425,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Depends on:** S4-02
 - **Creates:** `src/server/fileToken.ts`, `src/core/fileAccess.ts`, `tests/fileAccess.test.ts`, `tests/fileRoutes.test.ts`
 - **Changes:** `src/server/features/uploads/routes.ts`, `src/server/db/fileStore.ts`, `src/server/app.ts`, `src/server/index.ts`, `vite.config.ts` (proxy `/files`), `tests/fileStore.test.ts`, `tests/uploadRoutes.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` (only if the built rule differs)
-- **GitHub number:** not assigned (see the slice header)
+- **GitHub number:** 45
 - **Status:** Closed
 - **Close-out proof (Dec 13, 2026):** Step 0 passed: origin `https://github.com/cfornesa/augmentrart-app.git`; remote `feat/file-serving` `05a3e03c2eb87161835f275ea11adaa68a425031`; pre-merge remote `main` `882477ebf3f1dc493adb703eac071827e6a43fc9`. Merge commit: `8ae85e06591a475f48380093a47d24dcf07a93be`. The diff contained exactly `docs/ISSUES.md`, `src/core/fileAccess.ts`, `src/server/app.ts`, `src/server/db/fileStore.ts`, `src/server/features/uploads/routes.ts`, `src/server/fileToken.ts`, `tests/fileAccess.test.ts`, `tests/fileRoutes.test.ts`, `tests/fileStore.test.ts`, `tests/uploadRoutes.test.ts`, and `vite.config.ts`. Merged-result `npm test`: 68 passed, 0 failed, 0 skipped; `npm run check`: passed. The browser frame check remains not run and open for later slice 4 work.
 - **Serves:** Curious Visitor (published pieces must work), Independent Interactive Artist (unpublished work stays private)
@@ -4503,7 +4504,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Depends on:** S4-03
 - **Creates:** `src/web/features/uploads/UploadsPage.tsx`, `uploadsApi.ts`
 - **Changes:** `src/web/App.tsx` (the route `/workspace/uploads`), `src/web/features/workspace/WorkspacePage.tsx` (one link), `src/web/styles.css`, `docs/ISSUES.md`, `docs/DESIGN.md` (only if the built screen differs)
-- **GitHub number:** not assigned (see the slice header)
+- **GitHub number:** 46
 - **Status:** Closed (Dec 13, 2026; merge `3ab99fad183797c570abf305eceda7e4bc012239`)
 - **Serves:** Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **What changes for existing users and pieces:** Signed-in artists see a **Your files** link in the workspace. A signed-out visitor sees nothing new.
@@ -4575,7 +4576,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Depends on:** S4-04
 - **Creates:** `src/core/pieceInsert.ts`, `src/web/features/editor/FilePicker.tsx`, `tests/pieceInsert.test.ts`
 - **Changes:** `src/web/features/editor/EditorPage.tsx`, `editorApi.ts`, `previewDocument.ts`, `src/web/App.tsx` (added by the build: one import and one prop), `src/web/styles.css`, `tests/editorParity.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` and `docs/DESIGN.md` (only if the built result differs)
-- **GitHub number:** not assigned (see the slice header)
+- **GitHub number:** 47
 - **Status:** Closed (Dec 13, 2026; merge `8d7d3cae01fb6d045fc4b1d1bd0bc8bdb7697031`)
 - **Serves:** Aspiring Creator, Tinkerer, Independent Interactive Artist
 - **What changes for existing users and pieces:** The editor gains **Add a picture**. No existing piece changes unless its artist presses Add, which saves a new version.
@@ -4657,9 +4658,9 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Depends on:** S4-05
 - **Creates:** nothing beyond tests if S4-05's files suffice; `tests/vendorRoute.test.ts`
 - **Changes:** `package.json`, `package-lock.json`, `src/server/app.ts` (serve `/vendor/model-viewer.min.js`), `vite.config.ts` (proxy `/vendor`), `src/core/pieceInsert.ts`, `src/web/features/editor/FilePicker.tsx`, `EditorPage.tsx`, `src/web/styles.css`, `tests/pieceInsert.test.ts`, `tests/fixtures/uploadBytes.ts` (a small visible cube), `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
-- **GitHub number:** not assigned (see the slice header)
-- **Status:** Open
-- **Serves:** Aspiring Creator, Independent Interactive Artist; the Curious Visitor sees 3D models
+- **GitHub number:** 48
+- **Status:** Closed (Dec 13, 2026; merge `253c08ef93c26f7b8b50c870439168c785871848`)
+- **Close-out proof (Dec 13, 2026):** Step 0 passed: origin `https://github.com/cfornesa/augmentrart-app.git`; remote `feat/model-viewer` `73f04196bfecd260b2d075f3cdbcf1364d5f12c0`; pre-merge remote `main` `f2119cec6448f50478e2f9bda4c8be167f71e9e6`. Merge commit: `253c08ef93c26f7b8b50c870439168c785871848`. The diff contained exactly `docs/ARCHITECTURE.md`, `docs/ISSUES.md`, `package-lock.json`, `package.json`, `src/core/pieceInsert.ts`, `src/server/app.ts`, `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/FilePicker.tsx`, `tests/fixtures/uploadBytes.ts`, `tests/pieceInsert.test.ts`, `tests/vendorRoute.test.ts`, and `vite.config.ts`. On the fresh disposable database, `npm run db:setup` passed; `npm test`: 76 passed, 0 failed, 0 skipped; `npm run check`: passed, 0 skipped; `npm run build`: passed, 0 skipped. Remote `main` after merge: `253c08ef93c26f7b8b50c870439168c785871848`.
 - **What changes for existing users and pieces:** The editor gains **Add a 3D model**. No existing piece changes.
 - **Must not break:** existing template pieces; the frame stays `sandbox="allow-scripts"` only; public routes.
 - **Acceptance criteria and pass test:** in Prompt S4-06.1, part 5.
@@ -4734,7 +4735,7 @@ None of its own.
 Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result and `npm run build`; push; verify the remote tip with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+Merge commit `253c08ef93c26f7b8b50c870439168c785871848` is on remote `main`; this documentation close-out commit was pushed to `main`, and the post-push tip was verified with `git ls-remote`. Step 0 pins matched; the exact twelve-file diff is recorded in S4-06 above. Merged-result checks: `npm run db:setup` passed, `npm test` 76 passed / 0 failed / 0 skipped, `npm run check` passed / 0 skipped, and `npm run build` passed / 0 skipped. The branch `feat/model-viewer` remains in place. **Result:** Closed Dec 13, 2026.
 
 ---
 
@@ -4743,7 +4744,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Depends on:** S4-03 (placed after S4-06 as a staging choice)
 - **Creates:** none
 - **Changes:** `src/server/features/uploads/routes.ts`, `src/server/db/fileStore.ts`, `tests/uploadRoutes.test.ts`, `tests/fileStore.test.ts`, `tests/fileRoutes.test.ts`, `docs/ISSUES.md`
-- **GitHub number:** not assigned (see the slice header)
+- **GitHub number:** 49
 - **Status:** Open
 - **Serves:** Independent Interactive Artist, Aspiring Creator
 - **What changes for existing users and pieces:** An artist can delete their own file. Pieces keep their code and show a gap.
@@ -4813,7 +4814,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Depends on:** S4-04, S4-07
 - **Creates:** none
 - **Changes:** `src/web/features/uploads/UploadsPage.tsx`, `uploadsApi.ts`, `src/web/features/identity/AccountPage.tsx` (the delete-account words), `src/web/styles.css`, `docs/ISSUES.md`, `docs/DESIGN.md` (only if the built words differ)
-- **GitHub number:** not assigned (see the slice header)
+- **GitHub number:** 50
 - **Status:** Open
 - **Serves:** Independent Interactive Artist, Aspiring Creator
 - **What changes for existing users and pieces:** Each file row shows where it is used and has **Delete**. The delete-account words name files.
@@ -4884,7 +4885,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Depends on:** S4-06, S4-08
 - **Creates:** `tests/e2e/uploads.spec.ts`
 - **Changes:** `playwright.config.ts` (the new spec in the signed-in projects; `FILE_STORE_DIR` for the local web server), `docs/ISSUES.md`
-- **GitHub number:** not assigned (see the slice header)
+- **GitHub number:** 51
 - **Status:** Open
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Tests only.
@@ -4956,7 +4957,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Depends on:** S4-09
 - **Creates:** no files
 - **Changes:** no files by the review itself; `docs/ISSUES.md` by its close-out
-- **GitHub number:** not assigned (see the slice header)
+- **GitHub number:** 52
 - **Status:** Open
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Nothing.
@@ -5044,7 +5045,7 @@ Both commits are on the verified remote `main` tip. **Result:** Open.
 - **Depends on:** S4-10, with blocking findings settled
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md` (run, deploy, keys and slice 4 grades), `docs/ISSUES.md`, `.replit` only if Replit itself writes the bucket entry
-- **GitHub number:** not assigned (see the slice header)
+- **GitHub number:** 53
 - **Status:** Open
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Slice 4 reaches the live site.
