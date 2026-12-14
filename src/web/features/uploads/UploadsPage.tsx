@@ -1,0 +1,124 @@
+import { useAuth } from '@clerk/react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { MAX_UPLOAD_BYTES } from '../../../core/uploadRules.js';
+
+type UploadRole = 'image' | 'model';
+type UploadedFile = {
+  id: string;
+  name: string;
+  role: UploadRole;
+  sizeBytes: number;
+  createdAt: string;
+  access: string;
+};
+type UploadsApiError = Error & { status: number; code: string };
+type UploadsApi = {
+  fetchUploads(token: string): Promise<UploadedFile[]>;
+  uploadFile(token: string, file: File, role: UploadRole): Promise<void>;
+};
+
+function isApiError(error: unknown): error is UploadsApiError {
+  return error instanceof Error && 'status' in error && 'code' in error;
+}
+
+function messageFor(error: unknown): string {
+  if (isApiError(error) && error.status === 413) return 'That file is larger than 10 MB.';
+  if (isApiError(error) && error.code === 'model_not_single_file') return 'This model points to other files. Export it as a single .glb file and upload that.';
+  if (isApiError(error) && error.code === 'storage_unavailable') return 'Uploads are not available right now.';
+  if (isApiError(error) && (error.code === 'wrong_type' || error.code === 'invalid')) return 'That file is not a PNG, JPEG, GLB or glTF, so it was not uploaded.';
+  return 'We could not upload this. Try again.';
+}
+
+function formatSize(size: number): string {
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export default function UploadsPage({ api }: { api: UploadsApi }) {
+  const { getToken, isLoaded, isSignedIn } = useAuth();
+  const navigate = useNavigate();
+  const [files, setFiles] = useState<UploadedFile[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [role, setRole] = useState<UploadRole | ''>('');
+  const [selected, setSelected] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadMessage, setUploadMessage] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const token = await getToken();
+      if (!token) { navigate('/sign-in'); return; }
+      setFiles(await api.fetchUploads(token));
+    } catch (error) {
+      if (isApiError(error) && error.status === 401) navigate('/sign-in');
+      else setLoadError(true);
+    } finally { setLoading(false); }
+  }, [api, getToken, navigate]);
+
+  useEffect(() => {
+    if (isLoaded && !isSignedIn) navigate('/sign-in');
+    else if (isLoaded && isSignedIn) void load();
+  }, [isLoaded, isSignedIn, load, navigate]);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selected || !role || uploading) return;
+    setUploadMessage('');
+    if (selected.size > MAX_UPLOAD_BYTES) { setUploadMessage('That file is larger than 10 MB.'); return; }
+    const extension = selected.name.split('.').pop()?.toLowerCase();
+    if ((role === 'image' && ['glb', 'gltf'].includes(extension ?? '')) || (role === 'model' && ['png', 'jpg', 'jpeg'].includes(extension ?? ''))) {
+      setUploadMessage('That file does not match your choice. Pick the other kind, or another file.');
+      return;
+    }
+    setUploading(true);
+    try {
+      const token = await getToken();
+      if (!token) { navigate('/sign-in'); return; }
+      await api.uploadFile(token, selected, role);
+      setSelected(null);
+      setRole('');
+      const input = document.getElementById('uploads-file') as HTMLInputElement | null;
+      if (input) input.value = '';
+      await load();
+      setUploadMessage('Uploaded. Open a piece and choose Add a picture or Add a 3D model.');
+    } catch (error) {
+      if (isApiError(error) && error.status === 401) navigate('/sign-in');
+      else setUploadMessage(messageFor(error));
+    } finally { setUploading(false); }
+  }
+
+  if (!isLoaded || loading) return <main className="uploads page-shell"><p role="status">Loading</p></main>;
+  if (!isSignedIn) return null;
+
+  return <main className="uploads page-shell">
+    <div className="uploads__topline"><Link to="/workspace">Back to your workspace</Link></div>
+    <h1>Your files</h1>
+    <form className="uploads__form" onSubmit={(event) => void submit(event)}>
+      <fieldset className="uploads__roles">
+        <legend>What are you uploading?</legend>
+        <label className="uploads__choice"><input type="radio" name="upload-role" value="image" checked={role === 'image'} onChange={() => setRole('image')} />Picture (PNG or JPEG)</label>
+        <label className="uploads__choice"><input type="radio" name="upload-role" value="model" checked={role === 'model'} onChange={() => setRole('model')} />3D model (GLB or glTF)</label>
+      </fieldset>
+      <label className="uploads__file-label" htmlFor="uploads-file">Choose a file</label>
+      <input id="uploads-file" className="uploads__file" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg,.glb,.gltf,model/gltf-binary,model/gltf+json" onChange={(event) => setSelected(event.currentTarget.files?.[0] ?? null)} />
+      <p className="uploads__limit">Up to 10 MB per file.</p>
+      <button className="button" type="submit" disabled={!role || !selected || uploading}>{uploading ? 'Uploading…' : 'Upload'}</button>
+      {uploadMessage && <p className={uploadMessage.startsWith('Uploaded.') ? 'uploads__success' : 'uploads__error'} role={uploadMessage.startsWith('Uploaded.') ? 'status' : 'alert'}>{uploadMessage}</p>}
+    </form>
+    <p className="uploads__privacy">A file stays private until you publish a piece that uses it.</p>
+    <section className="uploads__list" aria-labelledby="uploads-list-heading">
+      <h2 id="uploads-list-heading">Your files</h2>
+      {loadError ? <div className="uploads__load-error" role="alert"><p>We could not load this. Try again.</p><button className="button--secondary" onClick={() => void load()}>Try again</button></div>
+        : files.length === 0 ? <p className="uploads__empty">You have no files yet.</p>
+          : <ul>{files.map((file) => <li className="uploads__row" key={file.id}>
+            {file.role === 'image' ? <img className="uploads__thumbnail" src={`/files/${encodeURIComponent(file.id)}?access=${encodeURIComponent(file.access)}`} alt="" /> : <span className="uploads__model" aria-label="3D model">3D model</span>}
+            <div className="uploads__details"><strong>{file.name}</strong><span>{file.role === 'image' ? 'Picture' : '3D model'}</span><span>{formatSize(file.sizeBytes)}</span><time dateTime={file.createdAt}>{new Date(file.createdAt).toLocaleDateString()}</time></div>
+          </li>)}</ul>}
+    </section>
+  </main>;
+}
