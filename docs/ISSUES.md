@@ -5913,7 +5913,19 @@ A test that the preview after an edit equals `buildPieceDocument` of the saved v
 - After an edit the preview, the code tabs and the saved version agree.
 - Platform check at 375 and 1280: no hover, drag, pop-up window, clipboard or other browser-only step is needed to edit.
 
-**Pass test:** the walk, the screenshots, `npm test` and `npm run check`. **Result:** Open.
+**Pass test:** the walk, the screenshots, `npm test` and `npm run check`. **Result:** Open. Built on `feat/ai-edit-screen`; no server change. The pass test is recorded below.
+
+**Build result (Dec 14, 2026):** The editor prompt and target picker are live in `EditorPage.tsx`, and `editorApi.ts` posts the plain prompt, target id and current `baseVersionId` to `POST /api/ai/pieces/:slug/edits`. The successful response replaces the saved editor view as Restore does. The eight approved labels map to the exact target ids. Waiting locks the prompt, target picker, code tabs and editor actions; an edit success clears the prompt and reports the saved version. Published and unsaved-change lines match the design. Error codes map to the design's sentences, including stale with **Load the latest**, the timeout sentence and connection loss. No API, piece format or server file changed. The screen matches `docs/DESIGN.md`, so no design amendment was needed.
+
+*Commands and counts:* `npm ci` passed. With `DATABASE_URL=postgresql://127.0.0.1:5432/augmentrart_s5_05_walk`, `npm test` passed 109/109 (0 failed, 0 skipped); the one-test increase from pinned main's 108 is the new editor parity case. `npm run check` and `npm run build` passed. `git diff --check` passed.
+
+*Local walk:* the built app ran at port 4773 on the fresh disposable TCP database above, with `AI_STUB=1` and no provider key. Sign-in used the test account through the local Clerk development sign-in form; this is a local test walk and does not prove hosted sign-in. The walk covered successful edits for **Background**, **Picture or shape** with a named shape, and **Layout (HTML)**; Undo; manual Save, Undo and Restore; a real stale response after a newer save in a second Chrome tab; the published warning; and the disabled panel with unsaved code. Six stub provider outcomes were checked: `[stub:fail]`, `[stub:empty]`, `[stub:refuse]`, `[stub:cutoff]`, `[stub:broken]` and `[stub:before-send]`. The remaining route error codes were checked at the browser response boundary, including timeout and connection loss; these response simulations verified the screen's sentence mapping and did not alter the server. The temporary test piece was soft-deleted from the disposable database afterward.
+
+*Screenshots:* eight browser screenshots (ready, waiting, done and error at 375 and 1280 pixels) were captured and visually reviewed. The phone and desktop layouts kept the prompt, target picker and button usable; no horizontal overflow appeared in the checked states.
+
+*Framing corrections:*
+1. The local fixture has no timeout trigger. The timeout sentence was checked with a simulated 504 `ai_timeout` response at the browser boundary; the existing server route's timeout mapping is covered by the route suite. No server change was needed.
+2. The routing header in this entry names Claude Code and Sonnet 5.5; this build ran in Codex on GPT-6, as required by the repository's implementation routing. The screen and server scope stayed as listed.
 
 ### Prompt S5-05.2: merge of `feat/ai-edit-screen`
 

@@ -37,6 +37,15 @@ export const editorApi = {
   read: (token: string, slug: string) => request<EditorView>(token, slug),
   rename: (token: string, slug: string, title: string) => request<{ piece: EditorView['piece'] }>(token, slug, '', 'PATCH', { title }),
   save: (token: string, slug: string, baseVersionId: number, state: EditorState) => request<EditorView>(token, slug, '/versions', 'POST', { baseVersionId, ...state }),
+  edit: (token: string, slug: string, baseVersionId: number, target: string, prompt: string) => fetch(`/api/ai/pieces/${encodeURIComponent(slug)}/edits`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ baseVersionId, target, prompt }),
+  }).then(async (response) => {
+    const payload = await response.json().catch(() => ({})) as EditorView & { error?: string };
+    if (!response.ok) throw new EditorApiError(response.status, payload.error ?? 'request_failed');
+    return payload;
+  }),
   undo: (token: string, slug: string) => request<EditorView>(token, slug, '/undo', 'POST', {}),
   restore: (token: string, slug: string, versionId: number) => request<EditorView>(token, slug, '/restore', 'POST', { versionId }),
   remove: (token: string, slug: string, versionId: number) => request<void>(token, slug, `/versions/${versionId}`, 'DELETE'),

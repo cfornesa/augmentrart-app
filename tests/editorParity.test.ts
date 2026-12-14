@@ -15,6 +15,15 @@ for (const { name, state } of cases) {
   });
 }
 
+test('after an edit, the preview matches the saved version', () => {
+  const savedVersion = {
+    htmlCode: '<main>The edited shape</main>',
+    cssCode: 'main { color: blue; }',
+    generatedCode: 'document.body.dataset.edited = "yes";',
+  };
+  assert.equal(previewDocument(savedVersion, 'Edited piece'), buildPieceDocument({ title: 'Edited piece', version: savedVersion }));
+});
+
 const owned = 'a'.repeat(32);
 const second = 'b'.repeat(32);
 const foreign = 'c'.repeat(32);

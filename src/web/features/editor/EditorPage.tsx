@@ -12,6 +12,7 @@ type Api = {
   read(token: string, slug: string): Promise<EditorView>;
   rename(token: string, slug: string, title: string): Promise<{ piece: EditorView['piece'] }>;
   save(token: string, slug: string, baseVersionId: number, state: EditorState): Promise<EditorView>;
+  edit(token: string, slug: string, baseVersionId: number, target: string, prompt: string): Promise<EditorView>;
   undo(token: string, slug: string): Promise<EditorView>;
   restore(token: string, slug: string, versionId: number): Promise<EditorView>;
   remove(token: string, slug: string, versionId: number): Promise<void>;
@@ -24,7 +25,31 @@ const same = (a: EditorState, b: EditorState) => a.htmlCode === b.htmlCode && a.
 const tabs = [
   { key: 'htmlCode', title: 'HTML' }, { key: 'cssCode', title: 'CSS' }, { key: 'generatedCode', title: 'JS' },
 ] as const;
-const targets = ['Background', 'Visual object', 'Audio', 'Overlay', 'Settings', 'HTML', 'CSS', 'JS'];
+const targets = [
+  { id: 'background', label: 'Background' }, { id: 'visual-object', label: 'Picture or shape' },
+  { id: 'audio', label: 'Sound' }, { id: 'overlay', label: 'Text or overlay' },
+  { id: 'settings', label: 'Settings' }, { id: 'html', label: 'Layout (HTML)' },
+  { id: 'css', label: 'Style (CSS)' }, { id: 'js', label: 'Behaviour (JS)' },
+];
+const editSentences: Record<string, string> = {
+  ai_not_configured: 'Making with AI is not available right now.',
+  daily_limit: 'You have used your runs for today. Try again tomorrow.',
+  app_limit: "AugmentrART has used all of today's AI runs. Try again tomorrow.",
+  busy: 'The AI is busy. Try again in a minute.',
+  run_in_progress: 'You already have a run going. Wait for it to finish.',
+  invalid: 'Keep your description under 1,000 characters.',
+  ai_refused: 'The AI would not make that. Try describing it another way.',
+  ai_unavailable: 'We could not reach the AI. Nothing was saved. Try again.',
+  ai_timeout: 'That took too long, so nothing was saved. Try something simpler.',
+  ai_bad_output: 'The AI did not send back a piece. Nothing was saved. Try again.',
+  ai_empty: 'The AI did not send back a piece. Nothing was saved. Try again.',
+  ai_too_long: 'That came out too big to finish. Ask for something smaller.',
+  ai_no_change: 'The AI could not make that change. Nothing changed. Try naming the part differently.',
+  piece_too_large: 'This piece is too large for AI changes. You can still edit the code.',
+  too_large: 'This piece is too large for AI changes. You can still edit the code.',
+  stale: 'This piece changed in another window.',
+  connection: 'We lost the connection. Check your workspace before trying again.',
+};
 // A token starts with its expiry time. Fetch a new one this long before it ends.
 const TOKEN_MARGIN = 5 * 60 * 1000;
 const expiresAt = (access: string) => Number(access.split('.')[0]);
@@ -45,11 +70,13 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
   const [saved, setSaved] = useState<EditorState>(blank);
   const [title, setTitle] = useState('');
   const [tab, setTab] = useState<(typeof tabs)[number]['key']>('htmlCode');
-  const [target, setTarget] = useState('HTML');
+  const [target, setTarget] = useState('html');
+  const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [editError, setEditError] = useState('');
   const [previewSrcDoc, setPreviewSrcDoc] = useState('');
   const [files, setFiles] = useState<EditorFile[] | null>(null);
   const [filesFailed, setFilesFailed] = useState(false);
@@ -71,7 +98,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
   }, [api, getToken]);
 
   const load = useCallback(async () => {
-    setLoading(true); setError('');
+    setLoading(true); setError(''); setEditError('');
     try {
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
@@ -103,7 +130,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
   }, [files, filesChecked, loadFiles]);
 
   async function withToken(action: (token: string) => Promise<void>) {
-    setBusy(true); setError(''); setMessage('');
+    setBusy(true); setError(''); setEditError(''); setMessage('');
     try { const token = await getToken(); if (!token) { navigate('/sign-in'); return; } await action(token); }
     catch (cause) {
       if (isApiError(cause) && cause.status === 409 && cause.code === 'stale') setError('stale');
@@ -117,6 +144,20 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
       const next = await api.save(token, slug, view.version.id, state);
       setView(next); setState(next.version); setSaved(next.version); setMessage(`Saved as version ${next.version.versionNumber}.`);
     });
+  }
+  async function changeIt() {
+    if (!view || dirty || busy || !prompt.trim()) return;
+    setBusy(true); setEditError(''); setMessage('');
+    try {
+      const token = await getToken();
+      if (!token) { navigate('/sign-in'); return; }
+      const next = await api.edit(token, slug, view.version.id, target, prompt);
+      setView(next); setState(next.version); setSaved(next.version);
+      setPrompt(''); setMessage(`Changed. Saved as version ${next.version.versionNumber}. Undo takes it back.`);
+    } catch (cause) {
+      const code = isApiError(cause) ? cause.code : 'connection';
+      setEditError(code);
+    } finally { setBusy(false); }
   }
   async function add(file: EditorFile) {
     if (!view || dirty) return;
@@ -167,13 +208,26 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
     <div className="editor__columns">
       <div className="editor__left">
         <Preview title={title} srcDoc={previewSrcDoc} hasEarlier={hasEarlier} onUndo={() => void undo()} onLeave={leave} />
-        <section className="editor__prompt"><label htmlFor="editor-prompt">Describe the change</label><textarea id="editor-prompt" disabled placeholder="AI editing arrives in a later release." /><label htmlFor="editor-target">Target</label><select id="editor-target" value={target} onChange={(event) => { setTarget(event.target.value); if (event.target.value === 'HTML') setTab('htmlCode'); if (event.target.value === 'CSS') setTab('cssCode'); if (event.target.value === 'JS') setTab('generatedCode'); }}>
-          {targets.map((item, index) => <option key={item} value={item} disabled={index < 5}>{item}</option>)}
-        </select><p>AI editing arrives in a later release.</p></section>
+        <section className="editor__prompt" aria-label="Change one part">
+          <label htmlFor="editor-prompt">Describe the change</label>
+          <textarea id="editor-prompt" placeholder="Name the part, for example: make the big circle slower." value={prompt} disabled={busy || dirty} onChange={(event) => { setPrompt(event.target.value); setMessage(''); setEditError(''); }} />
+          <div className="editor__target-row"><div className="editor__target-control"><label htmlFor="editor-target">What should change</label>
+          <select id="editor-target" value={target} disabled={busy || dirty} onChange={(event) => {
+            const next = event.target.value; setTarget(next);
+            if (next === 'html') setTab('htmlCode'); if (next === 'css') setTab('cssCode'); if (next === 'js') setTab('generatedCode');
+          }}>
+            {targets.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select></div>
+          <button className="button" disabled={busy || dirty || !prompt.trim()} onClick={() => void changeIt()}>{busy ? 'Changing…' : message.startsWith('Changed.') ? 'Changed' : 'Change it'}</button></div>
+          {dirty && <p>Save your changes first.</p>}
+          {view.piece.status === 'active' && <p>This piece is published. A change shows to visitors at once.</p>}
+          {busy && <p role="status">Changing your piece. This can take a few minutes.</p>}
+          {editError && <p className="editor__edit-error" role="alert">{editSentences[editError] ?? 'We could not do that. Try again.'}{editError === 'stale' && <> <button className="button--secondary" onClick={() => void load()}>Load the latest</button></>}</p>}
+        </section>
       </div>
       <div className="editor__right">
-        <section className="editor__code" aria-label="Code view"><div className="editor__tabs" role="tablist">{tabs.map((item) => <button key={item.key} role="tab" aria-selected={tab === item.key} onClick={() => { setTab(item.key); setTarget(item.title); }}>{item.title}</button>)}</div>
-          <textarea aria-label={`${currentTab.title} code`} spellCheck={false} value={state[tab]} onChange={(event) => setState((value) => ({ ...value, [tab]: event.target.value }))} />
+        <section className="editor__code" aria-label="Code view"><div className="editor__tabs" role="tablist">{tabs.map((item) => <button key={item.key} role="tab" aria-selected={tab === item.key} disabled={busy} onClick={() => { setTab(item.key); setTarget(item.key === 'htmlCode' ? 'html' : item.key === 'cssCode' ? 'css' : 'js'); }}>{item.title}</button>)}</div>
+          <textarea aria-label={`${currentTab.title} code`} spellCheck={false} readOnly={busy} value={state[tab]} onChange={(event) => { setState((value) => ({ ...value, [tab]: event.target.value })); setEditError(''); }} />
         </section>
         <div className="editor__actions"><button className="button" disabled={!dirty || busy} onClick={() => void save()}>Save</button><button className="button--secondary" disabled={busy || !hasEarlier} onClick={() => void undo()}>Undo</button><Link className="button--secondary" to={`/workspace/piece/${encodeURIComponent(slug)}/publish`} onClick={leave}>Publish…</Link><button className="button--secondary editor__add" disabled={dirty || busy} aria-expanded={picking === 'image'} aria-controls="editor-picker" onClick={() => togglePicker('image')}>Add a picture</button><button className="button--secondary editor__add" disabled={dirty || busy} aria-expanded={picking === 'model'} aria-controls="editor-picker" onClick={() => togglePicker('model')}>Add a 3D model</button></div>
         {dirty && <p className="editor__hint">Save your changes first.</p>}
