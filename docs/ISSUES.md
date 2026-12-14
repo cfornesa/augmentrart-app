@@ -5658,7 +5658,7 @@ Both commits are on the verified remote `main` tip and S5-02 reads Closed. **Res
 - **Creates:** `src/web/features/create/CreatePage.tsx`, `src/web/features/create/createApi.ts`
 - **Changes:** `src/web/App.tsx`, `src/web/features/workspace/WorkspacePage.tsx`, `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/EditorPreview.tsx`, `src/web/styles.css`, `docs/ISSUES.md`, `docs/DESIGN.md` if the screen differs
 - **GitHub number:** 59
-- **Status:** Open
+- **Status:** Closed (Dec 14, 2026; merge commit `602c1a902539a95a51499b0a417eafc676f5e579`)
 - **Serves:** Tinkerer, Aspiring Creator
 - **What changes for existing users and pieces:** The workspace gains **Make with a prompt**. The editor's failed-piece cover offers **Make another** when there is no earlier version.
 - **Must not break:** New piece and the templates; the editor's Undo on pieces that have an earlier version; signed-out screens.
@@ -5744,10 +5744,10 @@ First commit: the verified merge of `feat/ai-create-screen` into `main`, after o
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+Step 0 passed: origin `https://github.com/cfornesa/augmentrart-app.git`; `origin/feat/ai-create-screen` `375b4688a00e1501825531582506ea9c5485c84c`; pre-merge `origin/main` `36de0d19fe3eedd30eeb30e150be79e1e950f4f8`; one commit ahead. The diff contained exactly `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/ISSUES.md`, `src/web/App.tsx`, `src/web/features/create/CreatePage.tsx`, `src/web/features/create/createApi.ts`, `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/EditorPreview.tsx`, `src/web/features/workspace/WorkspacePage.tsx`, and `src/web/styles.css` (+226/−11). PostgreSQL 17 was already running; fresh disposable TCP database `augmentrart_s5_03_merge` was created. On the merged tree, `npm test` passed 100/100 (0 failed, 0 skipped) and `npm run check` passed. S5-03 was Open before close-out; its walk record and framing corrections remain in this entry; no server file is in the merge diff. First push verified with `git ls-remote`: main at merge commit `602c1a902539a95a51499b0a417eafc676f5e579`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-03 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S5-03 reads Closed. **Result:** Closed Dec 14, 2026. Merge commit `602c1a902539a95a51499b0a417eafc676f5e579`; exact merge diff is the 10 files listed above (+226/−11); merged-tree suite passed 100/100 (0 failed, 0 skipped), and type check passed. First push tip: `602c1a902539a95a51499b0a417eafc676f5e579`; second push verified the docs-only close-out commit as remote `main` tip. Walk record and framing corrections confirmed; no server file changed. Framing correction for this merge: none.
 
 ---
 
