@@ -4982,7 +4982,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Creates:** no files
 - **Changes:** no files by the review itself; `docs/ISSUES.md` by its close-out
 - **GitHub number:** 52
-- **Status:** Open
+- **Status:** Closed (Dec 13, 2026; merge `66f9a4322817b44c1be20df83dd7f639f781713f`)
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Nothing.
 - **Must not break:** the tree: the review edits nothing.
@@ -5115,7 +5115,7 @@ None.
 Step 0: origin and tips as named; the diff holds only `docs/ISSUES.md`; remote tip checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip. **Result:** Open.
+Both commits are on the verified remote `main` tip. **Result:** Closed Dec 13, 2026. Step 0 passed: origin was `https://github.com/cfornesa/augmentrart-app.git`, `docs/slice-4-review` was `6646ab649a25098bfacbafdb409d82d958e70e07`, and pre-merge `main` was `5ecdbbf1d17bdd17e6b4fcc625e6d3cc0c90849a`. The branch diff and the merge-result diff from pre-merge `main` each contain exactly `docs/ISSUES.md`. Merge commit `66f9a4322817b44c1be20df83dd7f639f781713f` was pushed and verified as remote `main` before this documentation close-out commit.
 
 ---
 
