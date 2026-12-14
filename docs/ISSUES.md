@@ -5284,11 +5284,13 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Creates:** no files
 - **Changes:** `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/ISSUES.md`
 - **GitHub number:** 55
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Nothing, documents only.
 - **Must not break:** the record of slices 1 to 4.
 - **Acceptance criteria and pass test:** in Prompt S4-13.1, part 5.
+
+**Merge close-out:** Closed Dec 13, 2026. Step 0 passed: origin was `https://github.com/cfornesa/augmentrart-app.git`; remote `docs/slice-4-doc-pass` was `f95cb38d60ce2c1d994e1b3bbb443aced40aae7a`; remote `main` before merge was `135752dc1576c47d1ac52976e07938603a6b0940`. The branch held two commits on top of main. The merge commit is `ae5481e85f1212ce5ea13ef51dbaa9e69d373c52`; the diff from the pre-merge main tip contains exactly `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/ISSUES.md`. Close-out commit and final remote main tip are recorded after push.
 
 ### Prompt S4-13.1: documentation pass
 
@@ -5339,6 +5341,8 @@ Step 0: origin and tips as named; the diff holds only `docs/ARCHITECTURE.md`, `d
 
 **5. Criteria and pass test**
 Both commits are on the verified remote `main` tip and the S4-13 status reads Closed.
+
+**Result:** Closed Dec 13, 2026. The pinned branch and main tips passed Step 0, and the branch contained the two stated commits. The merge commit `ae5481e85f1212ce5ea13ef51dbaa9e69d373c52` passed the exact three-file diff check and was pushed to `main`. No tests were run because this merge changes documents only. The documentation close-out is this commit; remote `main` is verified with `git ls-remote` after push. The source branch remains in place.
 
 ---
 
