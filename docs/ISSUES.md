@@ -4576,11 +4576,12 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Creates:** `src/core/pieceInsert.ts`, `src/web/features/editor/FilePicker.tsx`, `tests/pieceInsert.test.ts`
 - **Changes:** `src/web/features/editor/EditorPage.tsx`, `editorApi.ts`, `previewDocument.ts`, `src/web/App.tsx` (added by the build: one import and one prop), `src/web/styles.css`, `tests/editorParity.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` and `docs/DESIGN.md` (only if the built result differs)
 - **GitHub number:** not assigned (see the slice header)
-- **Status:** Open
+- **Status:** Closed (Dec 13, 2026; merge `8d7d3cae01fb6d045fc4b1d1bd0bc8bdb7697031`)
 - **Serves:** Aspiring Creator, Tinkerer, Independent Interactive Artist
 - **What changes for existing users and pieces:** The editor gains **Add a picture**. No existing piece changes unless its artist presses Add, which saves a new version.
 - **Must not break:** Save, Undo, Restore, the stale check, the parity rule (with its one stated difference), the frame sandbox.
 - **Acceptance criteria and pass test:** in Prompt S4-05.1, part 5.
+- **Known gap:** If an artist hand-writes another site's address containing `/files/<their own file id>`, the editor preview adds that file's token to it. The app never writes such an address. The cause is in `fileAccess.ts` from S4-03. This is not fixed in slice 4 unless the owner rules otherwise.
 
 ### Prompt S4-05.1: build
 
@@ -4647,7 +4648,7 @@ None of its own.
 Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result, then add one picture on the merged result; push; verify the remote tip with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Closed (Dec 13, 2026). Step 0 passed: origin `https://github.com/cfornesa/augmentrart-app.git`; remote `feat/insert-image` tip `87fa4340ac6fc3de62a1c2326747ec6780957d88`; pre-merge remote `main` tip `1fec05fcb9ebe62100f8c0b419407b8b813b06d5`. Merge commit `8d7d3cae01fb6d045fc4b1d1bd0bc8bdb7697031`. The pre-merge-to-merge file list was exactly `docs/ARCHITECTURE.md`, `docs/ISSUES.md`, `src/core/pieceInsert.ts`, `src/web/App.tsx`, `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/FilePicker.tsx`, `src/web/features/editor/editorApi.ts`, `src/web/features/editor/previewDocument.ts`, `src/web/styles.css`, `tests/editorParity.test.ts`, and `tests/pieceInsert.test.ts`. Merged result: `npm run db:setup` passed; `npm test`: 73 passed, 0 failed, 0 skipped; `npm run check`: passed, 0 skipped (type check, no tests). Automated local Chromium walk with the Clerk testing user and disposable database/storage added one uploaded picture to a blank piece as version 2; the saved version advanced exactly once and the picture appeared in the editor preview from its `/files/` address. The merge was pushed; final remote tip is recorded in Prompt S4-05.2. `feat/insert-image` remains in place.
 
 ---
 
