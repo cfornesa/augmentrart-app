@@ -5586,7 +5586,7 @@ Both commits are on verified remote `main`; S5-01 and S5-00.3 read Closed. **Res
 - **Creates:** `src/server/features/ai/routes.ts`, `tests/aiRoutes.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `src/server/db/workspaceStore.ts`, `tests/workspaceStore.test.ts`, `docs/ISSUES.md`
 - **GitHub number:** 58
-- **Status:** Open
+- **Status:** Closed (Dec 14, 2026; merge commit `9db97c8c1aa71ece9b89a5a6a7250a0bc8adf08f`)
 - **Serves:** Tinkerer, Aspiring Creator
 - **What changes for existing users and pieces:** Signed-in artists gain an address that makes a draft. No screen yet; no existing piece changes.
 - **Must not break:** the workspace's New piece, templates, every public route, start-up without keys.
@@ -5645,10 +5645,10 @@ First commit: the verified merge of `feat/ai-create-server` into `main`, after o
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+Step 0 passed: origin `https://github.com/cfornesa/augmentrart-app.git`; `origin/feat/ai-create-server` `7e4366348c14d68d3a068626c52e7fd65e176b19`; pre-merge `origin/main` `8aaccfc5899f819d03de88bf8397fe631f574665`; one commit ahead. The diff contained exactly `docs/ARCHITECTURE.md`, `docs/ISSUES.md`, `src/server/app.ts`, `src/server/db/workspaceStore.ts`, `src/server/features/ai/routes.ts`, `src/server/index.ts`, `tests/aiRoutes.test.ts` and `tests/workspaceStore.test.ts` (+363/−10). On the merged tree, `npm test` against disposable TCP database `augmentrart_s5_02_merge_disposable` passed 100/100 (0 failed, 0 skipped), and `npm run check` passed. S5-02 was Open before close-out; its framing correction records S5-01 and S5-02 as built, with ledger `ai_timeout` and public response `ai_unavailable`; no `src/web/` files changed. First push verified with `git ls-remote`: main at merge commit `9db97c8c1aa71ece9b89a5a6a7250a0bc8adf08f`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-02 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S5-02 reads Closed. **Result:** Closed Dec 14, 2026. Merge commit `9db97c8c1aa71ece9b89a5a6a7250a0bc8adf08f`; merged-tree suite passed 100/100 (0 failed, 0 skipped), type check passed, and `git diff --check` passed. First push tip: `9db97c8c1aa71ece9b89a5a6a7250a0bc8adf08f`; second push verified the docs-only close-out commit as remote `main` tip. Exact merge diff: `docs/ARCHITECTURE.md`, `docs/ISSUES.md`, `src/server/app.ts`, `src/server/db/workspaceStore.ts`, `src/server/features/ai/routes.ts`, `src/server/index.ts`, `tests/aiRoutes.test.ts`, `tests/workspaceStore.test.ts`. Framing correction confirmed: S5-01 and S5-02 are recorded as built; timeout ledger code is `ai_timeout` and public response code is `ai_unavailable`; no `src/web/` file changed.
 
 ---
 
