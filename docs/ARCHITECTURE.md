@@ -1,4 +1,4 @@
-# AugmentrART architecture, slices 1 to 4 (gallery, identity and accounts, workspace and publishing, uploads)
+# AugmentrART architecture, slices 1 to 5 (gallery, identity and accounts, workspace and publishing, uploads, simple AI creation)
 
 ## How to read the grades
 
@@ -11,7 +11,7 @@
 
 ## Scope
 
-Slice 2 (identity and accounts) is described in "Slice 2 amendments", slice 3 (workspace, publishing, admin panel, library starter templates, directory and photo consent, profile styling) in "Slice 3 amendments", and slice 4 (uploads; built and deployed, Dec 13, 2026) in "Slice 4 amendments", all at the end. Slice 1 text above those sections is unchanged except where it points there.
+Slice 2 (identity and accounts) is described in "Slice 2 amendments", slice 3 (workspace, publishing, admin panel, library starter templates, directory and photo consent, profile styling) in "Slice 3 amendments", slice 4 (uploads; built and deployed, Dec 13, 2026) in "Slice 4 amendments", and slice 5 (simple AI creation; planned Dec 14, 2026, not built) in "Slice 5 amendments", all at the end. Slice 1 text above those sections is unchanged except where it points there.
 
 Slice 1 covers the gallery and its universe view: gallery home (universe and grid), piece page, artist page, and seed pieces. No sign-in, no AI, no upload. CONFIRMED [brief].
 
@@ -920,3 +920,184 @@ The boundary test covers the new folders without change. LIKELY.
 - **Kept bytes.** Deleted files and deleted accounts leave their bytes in storage. A person who asks for erasure needs a manual step by the owner, and slice 4 builds none.
 - **Uploaded content is not reviewed.** A published file is public. The admin's existing delete of a piece or artist removes public access.
 - **Shared bucket.** Workspace test uploads and live uploads can sit in one bucket. Random names keep them apart; nothing may sweep the bucket.
+
+---
+
+# Slice 5 amendments (simple AI creation)
+
+Planned Dec 14, 2026. A plan, not a go to implement: nothing in this section is built. Each issue's record is in `docs/ISSUES.md` under slice 5 (keys S5-00 to S5-09).
+
+Sources added for these sections:
+
+- [starter5]: the owner's slice 5 planning starter of Dec 13, 2026, including the platform goal it sets.
+- [rulings5]: the owner's rulings and plan amendments in the planning conversation, Dec 14, 2026. They are rulings to record, not a go to implement.
+- [main5]: `main` at `d98538fc8ca7e0d68f55b9e775b97abc99d80f8e`, read for this plan.
+- [apiref]: the Claude API reference bundled with Claude Code (model table cached Nov 3, 2026), read Dec 14, 2026. It was not checked against the live pages.
+
+The staged order puts the owner's nine-point walk-feedback set before slice 5. That set is not recorded in this repo, so what it changes is not known here. Every slice 5 build prompt re-reads the files it names as they are then. CONFIRMED that the set stands first [starter5]; LIKELY that it touches the workspace or editor.
+
+## Slice 5 scope
+
+Adds: one server-side AI call, a run ledger with limits, a create route and a creation screen, an edit route and the live prompt box and target picker in the editor. Adds no layers, plan chains, per-layer runs, persona chains, chat history, image or audio generation, new piece format, new file type or contract change. No store, desktop or mobile shell work. CONFIRMED [starter5].
+
+Later slices, scope lines only: 6 blogging, feed and reactions. CONFIRMED [starter5].
+
+```
+creation screen or editor (src/web)         words in, result shown
+  -> /api/ai/...        signed in
+       -> limits        src/core/aiRules.ts, counted in ai_runs
+       -> AI call       src/server/ai/  -> Anthropic
+       -> check         src/core/aiRules.ts, src/core/aiEdit.ts
+       -> save          a new draft piece, or a new version
+piece frame                                  unchanged, sandboxed
+```
+
+## AI call path and key
+
+- **One call path.** `src/server/ai/` is the only place that imports the provider SDK `@anthropic-ai/sdk`, pinned to an exact version. `tests/boundaries.test.ts` gains that rule. The harm it stops: the SDK, and with it the key, reaching the web bundle. ASSUMPTION for the design.
+- **Provider and model.** Anthropic, model `claude-opus-5-5`, held in one constant, used for creation and for edits. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5].
+- **No second model.** A refusal from the model answers 422 `ai_refused` and saves nothing. No fallback model runs in slice 5, silently or otherwise. A fallback later needs its own ruling and a named model. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5].
+- **The key.** One app key, `ANTHROPIC_API_KEY`: `.env` locally, a Replit secret when deployed, a name only in `.env.example`, never in a document, commit or log. The server reads that name and passes it to the SDK client itself, so no other sign-in on a developer's machine is picked up. It never reaches the browser. CONFIRMED that the owner pays on an app key [rulings5]; the handling is ASSUMPTION.
+- **No key.** The server starts and the whole gallery works. AI routes answer 503 `{ "error": "ai_not_configured" }` and the screens say so. The same answer as missing Clerk keys in shape. ASSUMPTION.
+- **Call settings.** The answer is structured JSON: `{ title, htmlCode, cssCode, generatedCode }` for creation, `{ edits: [{ field, find, replace }] }` for an edit. The server reads it as a stream and waits for the end. Output limit 16,000 tokens (thinking included), effort `medium` for creation and `low` for an edit, no automatic retry, 180-second timeout. ASSUMPTION for every value. The exact SDK parameter names are LIKELY [apiref]; issue S5-01 proves them against the installed SDK, and S5-06 proves the values with real runs.
+
+## Cost
+
+- List price of the model: $4 per million input tokens, $20 per million output tokens. LIKELY [apiref].
+- Ceiling per run: about $0.33 for a creation that uses the whole output limit, about $0.37 for an edit of a piece at the size cap. At the app-wide cap of 50 runs that is under $19 in 24 hours. ASSUMPTION. Cheapest proving step: one real run in S5-06, reading the token counts the API returns (they are stored in `ai_runs`).
+- **Owner step:** set a monthly spend limit for the key in the provider's console, as the backstop if the app's own limits have a fault. LIKELY that the console offers it.
+
+## Run limits
+
+The limits protect spend and the memory of one small server. The model call is asynchronous, so a waiting run does not block other requests in the Node process. LIKELY.
+
+| Limit | Value | Grade |
+|---|---|---|
+| Prompt length | 1 to 1,000 characters | ASSUMPTION |
+| Runs in flight per artist | 1 | ASSUMPTION |
+| Runs in flight, whole app | 3 | ASSUMPTION |
+| Runs per artist in any 24 hours | 10 | CONFIRMED (owner ruling, Dec 14, 2026) |
+| Runs for the whole app in any 24 hours | 50 | CONFIRMED (owner ruling, Dec 14, 2026) |
+| Time per run | 180 seconds | ASSUMPTION |
+| Output per run | 16,000 tokens | ASSUMPTION |
+| Code an edit will accept | 40,000 characters across the three fields | ASSUMPTION |
+
+The numbers live in `src/core/aiRules.ts`. They are counted in Postgres, not in memory, because an autoscale deployment restarts and may run more than one instance. LIKELY.
+
+**Migration `0010_ai_runs.sql`**, after `0009_files.sql` (the last on `main`, CONFIRMED [main5]), safe to run twice as `0009` is:
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | serial primary key | |
+| `artist_id` | references `artists`, required | |
+| `kind` | text: `create`, `edit` | checked by the database |
+| `status` | text: `running`, `done`, `failed` | checked by the database |
+| `error` | text, null | the error code of a failed run |
+| `model` | text, required | |
+| `input_tokens`, `output_tokens` | integer, null | as the provider reports them |
+| `started_at` | timestamptz, default now | |
+| `finished_at` | timestamptz, null | |
+
+No prompt text is stored in this table. A run is reserved before the call: under one advisory lock, count, then insert a `running` row. Every reserved run counts toward the 24-hour limits, failed ones included, because it can cost money. Checks that need no provider (bad input, stale version, piece too large, no key) come before the reservation and count nothing. A `running` row older than 5 minutes no longer counts as in flight, so a restart cannot lock an artist out. ASSUMPTION. If the publish of a slice changes production by itself, the ledger steps in "Run and deploy on Replit" apply.
+
+## Routes, slice 5
+
+All are signed in through `requireArtist`; `ai` joins the `clerkMiddleware` path pattern in `src/server/app.ts`. No public route changes.
+
+| Route | Returns |
+|---|---|
+| `GET /api/ai/status` | `{ configured, stub, remainingToday }` |
+| `POST /api/ai/pieces` `{ prompt }` | 201 `{ piece: { slug } }` |
+| `POST /api/ai/pieces/:slug/edits` `{ baseVersionId, target, prompt }` | 201, the same shape as `GET /api/editor/pieces/:slug` |
+
+`target` is one of exactly: `background`, `visual-object`, `audio`, `overlay`, `settings`, `html`, `css`, `js`. CONFIRMED [rules], [rulings5]. There is no whole-piece edit; a single element is named in the prompt.
+
+## Save shape
+
+- **Creation** writes a `draft` piece and its version 1 in one transaction, through the same slug loop as a new workspace piece. The AI's title passes `normalizePieceTitle` (cut to 80 characters first; empty becomes "Untitled piece"). `library` stays null.
+- **An edit** writes a new version whose parent is the version it was based on, through the editor's existing save, with its row lock and stale check. No version row is edited. CONFIRMED (graph rulings) for new versions.
+- `piece_versions.prompt`, `vendor` and `model` exist since `0001` and are unused; slice 5 fills them for AI versions. Visitors are still not sent them. CONFIRMED [main5] that the columns exist.
+- **Reuse:** `createDraft` in `src/server/db/workspaceStore.ts` gains optional code and provenance; `save` in `src/server/db/editorStore.ts` gains optional provenance; size checks use `invalidVersionField` and `VERSION_CODE_LIMIT` from `src/core/versionRules.ts`. ASSUMPTION.
+- No piece changes shape and no existing piece is changed by the migration or by creation.
+- Undo, restore and publish work on AI versions as on any other. An AI edit to a published piece changes the live piece at once, as a save does today. ASSUMPTION; the owner can rule otherwise.
+
+## The smallest-change rule
+
+An edit is not a rewritten piece. The model returns find-and-replace pairs, and a plain core function (`src/core/aiEdit.ts`) applies them:
+
+1. `field` is one of the three code fields. For the targets `html`, `css` and `js` it must be that field.
+2. A non-empty `find` must occur exactly once in the field. An empty `find` adds `replace` at the end.
+3. If any pair fails, none is applied.
+4. A result that equals the base code is a failure, not a new version.
+
+So text outside the replaced spans is the same to the byte. An edit never touches the title, the description, the status, another piece or an earlier version. **Limit:** that the replaced span is really the part the user named is model behaviour; no code proves it, and only walks show it. ASSUMPTION for the design.
+
+An edit keeps the parity rule: it starts from the saved version (the screen refuses with unsaved changes), and its result is code text in the editor's one state, so the preview is still `buildPieceDocument` of that state. S5-05 proves it.
+
+## Error shapes
+
+Nothing is saved on any failure. Every answer is `{ "error": <code> }`, with `field` for `invalid`.
+
+| Status | Code | When |
+|---|---|---|
+| 400 | `invalid` (`prompt`, `target`, `baseVersionId`) | bad input |
+| 404 | `not_found` | not your piece, deleted, or no such piece |
+| 409 | `run_in_progress` | this artist already has a run in flight |
+| 409 | `stale` | the base version is no longer current (checked before the call and again at save) |
+| 413 | `piece_too_large` | the code is over the edit cap |
+| 422 | `ai_refused` | the model refused |
+| 422 | `ai_no_change` | a `find` is missing or appears more than once, or nothing changed |
+| 429 | `daily_limit` / `app_limit` / `busy` | artist cap, app cap, too many in flight |
+| 502 | `ai_unavailable` | the provider failed or could not be reached |
+| 502 | `ai_bad_output` | the answer is not the expected shape, edits a field it may not, or a field is over the size limit |
+| 502 | `ai_empty` | all three code fields are blank |
+| 502 | `ai_too_long` | the answer hit the output limit |
+| 503 | `ai_not_configured` | no key, or a stub set beside a real key |
+| 504 | `ai_timeout` | over 180 seconds |
+
+The shared guard's answers (401, 404 `no_artist`, 410, 503 `auth_not_configured`) are unchanged.
+
+## Safety
+
+- AI output is untrusted piece code. It goes into the same frame (`sandbox="allow-scripts"` only) and the same publish flow as hand-written code. The server never runs it, and nothing runs it outside the frame. CONFIRMED [starter5].
+- Code of the right shape that fails when it runs is saved, and the frame shows "This piece could not run." A new piece has no earlier version to undo to, so the way back is to make another or to edit the code.
+- The instructions ask for self-contained code with no outside address or library. That is asked, not enforced; the network risk the owner accepted in slice 3 stands. ASSUMPTION.
+- **Sent to the provider:** the prompt and, for an edit, the piece's title and code. No name, email, Clerk id or file token (the saved code never holds a token). The screens say in one line that the words go to an AI service. ASSUMPTION that no further consent step is needed.
+
+## The test stub
+
+`AI_STUB=1` selects a fixture generator in `src/server/ai/stub.ts`, chosen by a marker in the prompt (`[stub:fail]`, `[stub:empty]`, `[stub:broken]`, otherwise a good piece). If `ANTHROPIC_API_KEY` is also set, the AI routes answer 503 `ai_not_configured`: a fixture is never saved on an origin that holds a real key. With the stub, `src/server/index.ts` passes high run limits so repeated test runs are not blocked; the limits are proven by route and store tests. `GET /api/ai/status` reports `stub`, and the browser tests create nothing unless it is true. The stub is never set on Replit. ASSUMPTION; the rule it serves is CONFIRMED [starter5].
+
+## Feature folders and files, slice 5
+
+```
+src/core/aiRules.ts                     targets, limits, input and output checks
+src/core/aiEdit.ts                      apply find-and-replace pairs
+src/core/aiInstructions.ts              the words sent to the model
+src/server/ai/generate.ts               the one AI call path
+src/server/ai/stub.ts                   the fixture generator for tests
+src/server/db/aiStore.ts                the run ledger SQL
+src/server/db/migrations/0010_ai_runs.sql
+src/server/features/ai/routes.ts        status, create, edit
+src/web/features/create/                CreatePage.tsx, createApi.ts
+src/web/features/editor/                the live prompt box and picker
+```
+
+## Named risks, slice 5
+
+- **A long request may be cut.** A run can take minutes, and this plan assumes Replit's front proxy keeps the request open for 180 seconds. ASSUMPTION. Proof: the deployed walk in S5-09 records the duration. If the connection drops, the server still finishes and saves, and the piece shows in the workspace. If the walk shows cuts, a follow-up issue changes the call to start-then-check on the run row.
+- **Open sign-up on the owner's key.** The app-wide cap bounds spend; a few accounts can use it up for everyone for a day.
+- **Unreviewed AI output can be published.** The admin's delete removes it.
+- **Kept rows.** `ai_runs` rows of a deleted account are kept; they hold no words of the artist.
+
+## Platform goal
+
+**The goal** (owner, Dec 13, 2026), four working forms: (1) the browser application, live at augmentrart.com; (2) a desktop-native application; (3) a mobile-native application, listed in the Apple App Store and in Google Play; (4) a standalone PC application. CONFIRMED [starter5].
+
+**The portability rules** that bind every slice (Dec 5, 2026 new-repo plan): the core is plain TypeScript with no web-only code and holds the business rules; the interface holds no business rules; a piece runs in a web view in every form and its files do not change; screens work at phone and desktop width; the app uses relative links; sign-in uses a token the server checks and does not depend on one browser; no feature depends on a browser-only trick a web view cannot do. CONFIRMED [starter5].
+
+**Open routes.** A wrapper (for example Capacitor for phones, Tauri or Electron for desktop) or a native front end on the same core and server. No route and no tool is chosen. CONFIRMED [starter5].
+
+**What slice 5 keeps.** The AI call and key stay on the server behind the API; creation rules are in core; the piece format is unchanged; calls are relative `/api` paths with a token header. A later shell that does not load the pages from our own server would need a server address setting. LIKELY. S5-08 checks the slice 5 code for anything that would block a web view.
+
+**Proposed, not ruled** (recorded only, not planned): slice 7, platform shells proof; slice 8, store and standalone release. See "Later slices" in `docs/ISSUES.md`. **PROPOSED, NOT RULED** [starter5].

@@ -5346,12 +5346,753 @@ Both commits are on the verified remote `main` tip and the S4-13 status reads Cl
 
 ---
 
+# AugmentrART issues, slice 5 (simple AI creation)
+
+**Numbering rule.** Slice 5 uses slice-local keys and no GitHub numbers. Muse assigns the real numbers at issue creation, in the order the sets are created at that time, and the owner rules that order before any issue is created. The keys S5-00 to S5-09 are local to this slice and are in dependency order. CONFIRMED (owner ruling, Dec 14, 2026).
+
+Build in the order shown. Read `AGENTS.md`, `docs/ARCHITECTURE.md` ("Slice 5 amendments") and `docs/DESIGN.md` (the slice 5 section) first. This list is a plan. It is not a go to start any issue; each issue starts when the owner sends a prompt for it, and a planning or registry answer is a ruling to record, never an implementation go.
+
+The "Rules for every issue" above apply, with these additions for slice 5:
+
+- **One prompt, one model.** Routing is per prompt (owner Option B ruling, Dec 13, 2026). A prompt that starts on one model ends on that model, or stops and reports. Server build: Codex, GPT Luna 6.1, Medium. Visual build: Claude Code, Claude Sonnet 5.5, regular mode, Medium. Review: OpenCode Go, Claude Haiku 5.5, read and report. Merges, deploy and deployed walk: Codex, GPT Luna 6.1, Medium. Planning and documentation: Claude Code, Claude Sonnet 5.5. No slice 5 issue names a whole-view prototype, so no Antigravity prompt exists.
+- **Documentation is part of every prompt.** Every implementation prompt updates its own entry here in the same commit; the status stays Open in that commit. Every merge carries a second, close-out commit that flips the status to Closed with the merge hash and proof. Where a build changes what `docs/ARCHITECTURE.md` or `docs/DESIGN.md` states, those files change in that same commit and are then part of the issue's files. A merge is not complete until the documents match the built result.
+- **Read the code as it is.** The walk-feedback set comes first in the staged order and may change files named here. If it has changed what an issue relies on, the prompt stops and reports.
+- **Visual work** passes only with a live walk and a screenshot check at 375 and 1280 pixels. Code that compiles is not a pass.
+- **No key in the repo.** No key or token value appears in any file, report or commit. Automated tests use a fake or the stub, never a real key, and nothing saves a fixture on an origin that holds a real key.
+- No real test users exist: testing is simulated, and no public claim rests on a simulation.
+
+Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
+
+**Owner rulings on this plan, Dec 14, 2026** (rulings to record, not a go to implement). CONFIRMED:
+
+1. One model, `claude-opus-5-5`, on one app key, for creation and edits.
+2. No refusal fallback and no second model. A refusal saves nothing. A fallback later needs its own ruling and a named model.
+3. The owner pays. 10 runs per artist and 50 for the whole app in any 24 hours.
+4. The edit targets stay the exact eight ids, with plain labels. A named element is named in the prompt; there is no whole-piece edit.
+5. Numbering as stated above.
+
+## Order
+
+| Key | Issue | Depends on | Build tool and model | Needs the owner |
+|---|---|---|---|---|
+| S5-01 | AI call path, key and run limits | slices 1 to 4 on `main` | Codex, GPT Luna 6.1 | no |
+| S5-02 | Creation server | S5-01 | Codex, GPT Luna 6.1 | no |
+| S5-03 | Creation screen | S5-02 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
+| S5-04 | Specific edit: server | S5-02 | Codex, GPT Luna 6.1 | no |
+| S5-05 | Specific edit: screen | S5-03, S5-04 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
+| S5-06 | Example pieces and visual check | S5-05 | Claude Code, Claude Sonnet 5.5 | the AI key |
+| S5-07 | e2e for slice 5 | S5-05 | Codex, GPT Luna 6.1 | the existing test user |
+| S5-08 | Slice 5 review and platform check | S5-06, S5-07 | OpenCode Go, Claude Haiku 5.5 | no |
+| S5-09 | Replit deploy and deployed walk | S5-08, blocking findings settled | Codex, GPT Luna 6.1 | yes |
+
+Two orderings are **staging choices, not dependencies**: S5-04 sits after S5-03 although it needs only S5-02, and S5-07 sits after S5-06 although it needs only S5-05. No issue needs a later one in order to be built.
+
+---
+
+## Planning set (slice 5)
+
+### Prompt S5-00: planning prompt (slice 5)
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, Medium
+- **Branch:** `docs/slice-5-planning`
+
+**1. Deliverables**
+The slice 5 amendments in `docs/ARCHITECTURE.md`, the slice 5 section of `docs/DESIGN.md`, and this section and the "Later slices" lines of `docs/ISSUES.md`.
+
+**2. Functionalities**
+Planning only, no code. Agents and the owner can start S5-01 to S5-09 from a stated plan.
+
+**3. Data structures and algorithms**
+None built. The AI call path, key handling, run ledger, limits, save shapes, smallest-change rule and error shapes are recorded as plans.
+
+**4. Testing**
+The acceptance criteria of the planning starter: every planned area maps to an issue in dependency order (1: S5-01; 2: S5-02; 3: S5-03; 4: S5-04 and S5-05; 5: S5-06; 6: S5-07; 7: S5-08 and S5-09); each prompt has five parts and a routing header; provider, key, cost and limit answers are stated and graded; only the three documents changed.
+
+**5. Criteria and pass test**
+**Pass test:** the three documents are committed and pushed on `docs/slice-5-planning`, the remote tip is verified with `git ls-remote`, and `git status` shows nothing else changed. **Result:** Open until the merge close-out.
+
+### Prompt S5-00.1: merge of `docs/slice-5-planning`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-5-planning`
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-5-planning` into `main`, after owner sign-off. **Second commit:** flip S5-00 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/ISSUES.md`; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-00 reads Closed. **Result:** Open.
+
+---
+
+## S5-01: AI call path, key and run limits
+
+- **Depends on:** slices 1 to 4 on `main`
+- **Creates:** `src/core/aiRules.ts`, `src/core/aiInstructions.ts`, `src/server/ai/generate.ts`, `src/server/ai/stub.ts`, `src/server/db/aiStore.ts`, `src/server/db/migrations/0010_ai_runs.sql` (or the next free number), `tests/aiRules.test.ts`, `tests/aiGenerate.test.ts`, `tests/aiStore.test.ts`
+- **Changes:** `package.json`, `package-lock.json`, `.env.example` (`ANTHROPIC_API_KEY`, `AI_STUB`, names only), `tests/boundaries.test.ts`, `tests/migrate.test.ts` if it lists migrations, `docs/ISSUES.md`
+- **GitHub number:** none yet (numbering rule)
+- **Status:** Open
+- **Serves:** all four profiles, later
+- **What changes for existing users and pieces:** Nothing visible. No route is added.
+- **Must not break:** start-up with no key; every existing route and migration.
+- **Platform goal (desktop and mobile):** no change to the API or the piece format. The AI call stays on the server, so a desktop or mobile app never holds the key.
+- **Acceptance criteria and pass test:** in Prompt S5-01.1, part 5.
+
+### Prompt S5-01.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/ai-call-path`
+
+**1. Deliverables**
+- The one AI call path, the fixture generator, the run ledger with its migration, and the limit rules in core.
+- `@anthropic-ai/sdk` pinned to an exact version; the boundary test gains the rule that only `src/server/ai/` imports it.
+**Stop line:** stop if the installed SDK cannot do a structured, streamed, timed call with one named model and no fallback; report what differs.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the built result differs from what they state.
+
+**2. Functionalities**
+The server can ask the model for one piece or one set of edits, refuse to when a limit is reached, and record each run. Nobody can reach it yet.
+
+**3. Data structures and algorithms**
+Migration: `ai_runs` as in "Run limits", safe to run twice. Store: `reserve` (advisory lock, count, insert `running`), `finish` (status, error code, token counts), `remaining`. Core: the eight target ids, the limits, prompt and answer checks. Generator: `create(prompt)` and `edit(piece, target, prompt)`, model `claude-opus-5-5`, structured answer, streamed, 16,000 output tokens, 180 seconds, no retry, no fallback model; refusal, cut-off, empty, bad shape and provider failure become the named codes.
+
+**4. Testing**
+Unit: every limit and answer check, with a fake SDK client for each outcome. Store: on a disposable database, the per-artist, app-wide, in-flight and stale-row cases, two reservations at once, and the migration run twice. No network call and no real key.
+
+**5. Criteria and pass test**
+- With no key the app starts and the generator reports not configured; with `AI_STUB` and a key both set it reports not configured.
+- A prompt over 1,000 characters, a second run in flight and the 11th run in 24 hours are refused.
+- The request names only `claude-opus-5-5` and sends no fallback parameter.
+- The boundary test fails on an SDK import outside `src/server/ai/`.
+- Platform check at 375 and 1280: nothing under `src/web/` changes, so neither width gains a browser-only step; the diff file list is the proof.
+
+**Pass test:** `npm test` and `npm run check` pass with the cases above. **Result:** Open.
+
+### Prompt S5-01.2: merge of `feat/ai-call-path`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/ai-call-path`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/ai-call-path` into `main`, after owner sign-off. **Second commit:** flip S5-01 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-01 reads Closed. **Result:** Open.
+
+---
+
+## S5-02: Creation server
+
+- **Depends on:** S5-01
+- **Creates:** `src/server/features/ai/routes.ts`, `tests/aiRoutes.test.ts`
+- **Changes:** `src/server/app.ts`, `src/server/index.ts`, `src/server/db/workspaceStore.ts`, `tests/workspaceStore.test.ts`, `docs/ISSUES.md`
+- **GitHub number:** none yet (numbering rule)
+- **Status:** Open
+- **Serves:** Tinkerer, Aspiring Creator
+- **What changes for existing users and pieces:** Signed-in artists gain an address that makes a draft. No screen yet; no existing piece changes.
+- **Must not break:** the workspace's New piece, templates, every public route, start-up without keys.
+- **Platform goal (desktop and mobile):** no change to the piece format; two new signed-in API routes with a token header, usable by any later shell.
+- **Acceptance criteria and pass test:** in Prompt S5-02.1, part 5.
+
+### Prompt S5-02.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/ai-create-server`
+
+**1. Deliverables**
+- `GET /api/ai/status` and `POST /api/ai/pieces`, mounted in `app.ts`, with `ai` in the `clerkMiddleware` pattern.
+- `createDraft` gains optional code and provenance.
+**Stop line:** stop if the save needs a schema change beyond `0010`.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the built result differs from what they state.
+
+**2. Functionalities**
+A signed-in artist's one prompt becomes one draft piece with a first version, or a plain named error and nothing saved.
+
+**3. Data structures and algorithms**
+Order: guard, input check, key check, reserve, generate, check the answer, save in one transaction (piece, version 1 with `prompt`, `vendor`, `model`, pointer), finish the run. Title through `normalizePieceTitle`. Errors as in "Error shapes".
+
+**4. Testing**
+Route tests with a fake generator and stores: success; 401, 404 `no_artist`, 410, 503 (no auth, no AI); bad prompt; each limit; refusal, cut-off, empty, bad shape, oversize field, provider failure, timeout. Store test: a draft from given code carries its provenance, and a slug clash still takes the next number.
+
+**5. Criteria and pass test**
+- Success saves one draft and version 1 and answers its slug.
+- Every failure saves no piece and no version, and a reserved run ends `failed` with its code.
+- The draft is not public until published.
+- Platform check at 375 and 1280: nothing under `src/web/` changes, so neither width gains a browser-only step; the diff file list is the proof.
+
+**Pass test:** `npm test` and `npm run check` pass with the cases above. **Result:** Open.
+
+### Prompt S5-02.2: merge of `feat/ai-create-server`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/ai-create-server`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/ai-create-server` into `main`, after owner sign-off. **Second commit:** flip S5-02 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-02 reads Closed. **Result:** Open.
+
+---
+
+## S5-03: Creation screen
+
+- **Depends on:** S5-02
+- **Creates:** `src/web/features/create/CreatePage.tsx`, `src/web/features/create/createApi.ts`
+- **Changes:** `src/web/App.tsx`, `src/web/features/workspace/WorkspacePage.tsx`, `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/EditorPreview.tsx`, `src/web/styles.css`, `docs/ISSUES.md`, `docs/DESIGN.md` if the screen differs
+- **GitHub number:** none yet (numbering rule)
+- **Status:** Open
+- **Serves:** Tinkerer, Aspiring Creator
+- **What changes for existing users and pieces:** The workspace gains **Make with a prompt**. The editor's failed-piece cover offers **Make another** when there is no earlier version.
+- **Must not break:** New piece and the templates; the editor's Undo on pieces that have an earlier version; signed-out screens.
+- **Platform goal (desktop and mobile):** no change to the API or piece format; a text box and a button, which any web view and any native front end can do.
+- **Acceptance criteria and pass test:** in Prompt S5-03.1, part 5.
+
+### Prompt S5-03.1: build
+
+- **Kind:** build
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/ai-create-screen`
+
+**1. Deliverables**
+- `/workspace/create` as in the design: prompt box, run, waiting and error states, then the editor.
+- The workspace link, and the way out for a new piece that does not run.
+**Stop line:** stop if a server change is needed; report it.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the built result differs from what they state.
+
+**2. Functionalities**
+A signed-in artist describes a piece in plain words, waits, lands in the editor with it running, and can publish it.
+
+**3. Data structures and algorithms**
+Screen state only: words, running or not, error code, runs left. Each error code maps to its sentence in the design. Calls carry the token in a header.
+
+**4. Testing**
+Live walk on the local app with the stub: success, `[stub:fail]`, `[stub:empty]`, `[stub:broken]`, a limit message, the no-key state, leaving while it waits. Screenshots at 375 and 1280, looked at.
+
+**5. Criteria and pass test**
+- The walk and screenshots pass at both widths, with no sideways scroll and 44-pixel controls.
+- A failed run keeps the words in the box. A broken new piece offers **Make another**.
+- Platform check at 375 and 1280: no hover, drag, pop-up window, clipboard or other browser-only step is needed to create.
+
+**Pass test:** the walk, the screenshots, `npm test` and `npm run check`. **Result:** Open.
+
+### Prompt S5-03.2: merge of `feat/ai-create-screen`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/ai-create-screen`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/ai-create-screen` into `main`, after owner sign-off. **Second commit:** flip S5-03 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-03 reads Closed. **Result:** Open.
+
+---
+
+## S5-04: Specific edit: server
+
+- **Depends on:** S5-02 (sits after S5-03 as a staging choice)
+- **Creates:** `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`
+- **Changes:** `src/server/features/ai/routes.ts`, `src/server/db/editorStore.ts`, `tests/aiRoutes.test.ts`, `tests/editorStore.test.ts`, `docs/ISSUES.md`
+- **GitHub number:** none yet (numbering rule)
+- **Status:** Open
+- **Serves:** Aspiring Creator, Independent Interactive Artist
+- **What changes for existing users and pieces:** An artist's own piece can get a new version from an edit. No screen yet.
+- **Must not break:** the editor's save, undo, restore and stale check; earlier versions are never changed.
+- **Platform goal (desktop and mobile):** no change to the piece format; one more signed-in route.
+- **Acceptance criteria and pass test:** in Prompt S5-04.1, part 5.
+
+### Prompt S5-04.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/ai-edit-server`
+
+**1. Deliverables**
+- `POST /api/ai/pieces/:slug/edits`, the apply function in core, and optional provenance on `EditorStore.save`.
+**Stop line:** stop if the smallest-change rule cannot be held by find-and-replace pairs; report, do not rewrite whole fields instead.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the built result differs from what they state.
+
+**2. Functionalities**
+A change named by a target and plain words saves a new version in which only the replaced text differs. Undo takes it back.
+
+**3. Data structures and algorithms**
+Order: guard, input, ownership read, stale and size checks, reserve, generate, apply, check, save with `baseVersionId`, finish. Apply rules as in "The smallest-change rule".
+
+**4. Testing**
+Unit: one match, no match, two matches, empty `find`, a field not allowed for `html`, `css`, `js`, all-or-nothing, no change. Route: another artist's piece and a deleted piece 404; stale and too large refused before any provider call. Store: the parent pointer and provenance.
+
+**5. Criteria and pass test**
+- Fields and text outside the replaced spans are the same to the byte.
+- A missing or repeated `find` saves nothing.
+- Title, description, status and earlier versions are unchanged.
+- `/files/<id>` addresses outside a replaced span are unchanged.
+- Platform check at 375 and 1280: nothing under `src/web/` changes, so neither width gains a browser-only step; the diff file list is the proof.
+
+**Pass test:** `npm test` and `npm run check` pass with the cases above. **Result:** Open.
+
+### Prompt S5-04.2: merge of `feat/ai-edit-server`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/ai-edit-server`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/ai-edit-server` into `main`, after owner sign-off. **Second commit:** flip S5-04 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-04 reads Closed. **Result:** Open.
+
+---
+
+## S5-05: Specific edit: screen
+
+- **Depends on:** S5-03, S5-04
+- **Creates:** no files
+- **Changes:** `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/editorApi.ts`, `src/web/styles.css`, `tests/editorParity.test.ts`, `docs/ISSUES.md`, `docs/DESIGN.md` if the screen differs
+- **GitHub number:** none yet (numbering rule)
+- **Status:** Open
+- **Serves:** Aspiring Creator, Independent Interactive Artist
+- **What changes for existing users and pieces:** The disabled prompt box and picker become live, with plain labels over the eight targets. "AI editing arrives in a later release." goes.
+- **Must not break:** manual editing, Save, Undo, Restore, adding a picture or model, the unsaved-changes warning.
+- **Platform goal (desktop and mobile):** no change to the API or piece format; a text box, a list and a button.
+- **Acceptance criteria and pass test:** in Prompt S5-05.1, part 5.
+
+### Prompt S5-05.1: build
+
+- **Kind:** build
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/ai-edit-screen`
+
+**1. Deliverables**
+- The live prompt box, the labelled picker, **Change it**, its waiting, done and error states.
+**Stop line:** stop if a server change is needed; report it.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the built result differs from what they state.
+
+**2. Functionalities**
+The artist names a part and a change, sees the piece update, and can undo it.
+
+**3. Data structures and algorithms**
+Labels map to the eight ids. The edit sends the current `baseVersionId`; the response replaces the editor's one state, as Restore does. Disabled with unsaved changes; code tabs read-only while waiting.
+
+**4. Testing**
+A test that the preview after an edit equals `buildPieceDocument` of the saved version (parity). Live walk with the stub: each error, stale from a second window, a published piece's warning line, Undo. Screenshots at 375 and 1280, looked at.
+
+**5. Criteria and pass test**
+- The walk and screenshots pass at both widths.
+- After an edit the preview, the code tabs and the saved version agree.
+- Platform check at 375 and 1280: no hover, drag, pop-up window, clipboard or other browser-only step is needed to edit.
+
+**Pass test:** the walk, the screenshots, `npm test` and `npm run check`. **Result:** Open.
+
+### Prompt S5-05.2: merge of `feat/ai-edit-screen`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/ai-edit-screen`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/ai-edit-screen` into `main`, after owner sign-off. **Second commit:** flip S5-05 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-05 reads Closed. **Result:** Open.
+
+---
+
+## S5-06: Example pieces and visual check
+
+- **Depends on:** S5-05
+- **Creates:** no files
+- **Changes:** `src/core/aiInstructions.ts`, `src/web/styles.css` if the walk shows a fault, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` (cost and setting grades)
+- **GitHub number:** none yet (numbering rule)
+- **Status:** Open
+- **Serves:** Tinkerer, Aspiring Creator
+- **What changes for existing users and pieces:** Better instructions to the model. No seed data changes.
+- **Must not break:** the seed set and its tests; the limits.
+- **Platform goal (desktop and mobile):** no change. The pieces made are ordinary HTML, CSS and JavaScript, so they run in any web view.
+- **Acceptance criteria and pass test:** in Prompt S5-06.1, part 5.
+
+### Prompt S5-06.1: build
+
+- **Kind:** build
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/ai-example-pieces`
+
+**1. Deliverables**
+- At least one piece made by the real flow and one real edit of it, on the local app with the owner's key in `.env`.
+- Tuned instructions, and the record of time, token counts and cost per run.
+*Owner step first:* put `ANTHROPIC_API_KEY` in the local `.env` and set a spend limit in the provider's console.
+**Stop line:** stop after 15 real runs, or if a limit or time setting must change; report.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the built result differs from what they state.
+
+**2. Functionalities**
+First creations are wide and imaginative; edits stay small. The owner can see what a run costs.
+
+**3. Data structures and algorithms**
+No structure added. The instructions are plain text in core; token counts come from `ai_runs`.
+
+**4. Testing**
+Walk at 375 and 1280: create, look, edit one named part, look, undo, publish, view signed out. Screenshots looked at and their paths reported, not committed. For the edit, compare the two versions and record what changed outside the named part.
+
+**5. Criteria and pass test**
+- The made piece runs, fills the frame at both widths and responds to touch or says plainly that it does not.
+- The edit changes the named part and nothing else visible.
+- Time, tokens and cost are recorded; the cost grade is updated.
+- Platform check at 375 and 1280: the made pieces need no hover or keyboard to show.
+
+**Pass test:** the walk and screenshots pass, and `npm test` and `npm run check`. **Result:** Open.
+
+### Prompt S5-06.2: merge of `feat/ai-example-pieces`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/ai-example-pieces`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/ai-example-pieces` into `main`, after owner sign-off. **Second commit:** flip S5-06 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-06 reads Closed. **Result:** Open.
+
+---
+
+## S5-07: e2e for slice 5
+
+- **Depends on:** S5-05 (sits after S5-06 as a staging choice)
+- **Creates:** `tests/e2e/ai.spec.ts`
+- **Changes:** `playwright.config.ts`, `tests/e2e/public.spec.ts`, `docs/ISSUES.md`
+- **GitHub number:** none yet (numbering rule)
+- **Status:** Open
+- **Serves:** all four profiles
+- **What changes for existing users and pieces:** Nothing; tests only.
+- **Must not break:** the slice 2 to 4 specs and their skip rules.
+- **Platform goal (desktop and mobile):** no change. The specs run at phone and desktop width.
+- **Acceptance criteria and pass test:** in Prompt S5-07.1, part 5.
+
+### Prompt S5-07.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `test/e2e-slice5`
+
+**1. Deliverables**
+- `ai.spec.ts` in both viewport projects. The local web server starts with `AI_STUB=1` and an empty `ANTHROPIC_API_KEY`.
+- `public.spec.ts` no longer expects exactly 6 piece cards; it finds each seed piece, using **More worlds** if needed.
+- **Source line:** the count-independent fix for the fixed count of 6 in `tests/e2e/public.spec.ts` comes from the nine-point walk-feedback set, where it was first planned. S5-07 takes it because the slice 5 deployed walk needs a smoke test that does not fail on the owner's piece count. The walk-feedback plan does not plan it a second time. CONFIRMED (owner, Dec 14, 2026).
+**Stop line:** stop on a product defect; record it and do not fix it here.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the built result differs from what they state.
+
+**2. Functionalities**
+The slice 5 flows are checked in a browser without a real key or a provider call.
+
+**3. Data structures and algorithms**
+None. The stub's prompt markers drive the failure cases.
+
+**4. Testing**
+Signed in: create, edit, save, undo, publish, then view signed out. Negative: no key (status answer replaced in the browser with not configured; the server case is a route test), failed run, empty output, and a seed artist's piece that the test user cannot edit (404). Signed out: `/workspace/create` goes to sign-in. Same skip rules as slices 2 to 4; the spec creates nothing unless `GET /api/ai/status` says `stub`, and never runs signed in against a non-local address. Each spec deletes what it made.
+
+**5. Criteria and pass test**
+- Passes at 375 and 1280 with the counts and every skip reason printed.
+- No real key is read and no provider call is made.
+- Platform check at 375 and 1280: each flow is done with taps or clicks and typing only.
+
+**Pass test:** `npm run test:e2e`, `npm test` and `npm run check`. **Result:** Open.
+
+### Prompt S5-07.2: merge of `test/e2e-slice5`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `test/e2e-slice5`
+
+**1. Deliverables**
+First commit: the verified merge of `test/e2e-slice5` into `main`, after owner sign-off. **Second commit:** flip S5-07 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-07 reads Closed. **Result:** Open.
+
+---
+
+## S5-08: Slice 5 review and platform check
+
+- **Depends on:** S5-06, S5-07
+- **Creates:** no files
+- **Changes:** `docs/ISSUES.md`
+- **GitHub number:** none yet (numbering rule)
+- **Status:** Open
+- **Serves:** all four profiles
+- **What changes for existing users and pieces:** Nothing.
+- **Must not break:** nothing is edited but the record.
+- **Platform goal (desktop and mobile):** this issue is the platform check for the slice.
+- **Acceptance criteria and pass test:** in Prompt S5-08.1, part 5.
+
+### Prompt S5-08.1: review run
+
+- **Kind:** review
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read and report, no edits
+- **Branch:** none (reads `main`)
+
+**1. Deliverables**
+A findings report: each finding with file and line, a plain failure case, blocking or not.
+**Stop line:** report only; no file is edited.
+
+**2. Functionalities**
+A second reading of slice 5 before it is deployed.
+
+**3. Data structures and algorithms**
+None built. Reads the call path, limits, apply function, routes and screens.
+
+**4. Testing**
+Checks: the key cannot reach the web bundle; no fallback or second model; nothing saved on any failure; limits under concurrent requests; another artist's piece; AI output only in the sandboxed frame; documents match code. **Platform check:** read the slice 5 code and list each place that would block a web view wrapper.
+
+**5. Criteria and pass test**
+- Every check above has an answer. A clean platform list is the pass; a blocked place is a finding with a named fix issue.
+- Platform check at 375 and 1280 is part of the list.
+
+**Pass test:** the report is returned and `git status` is clean. **Result:** Open.
+
+### Prompt S5-08.2: continuation: review record
+
+- **Kind:** documentation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `docs/slice-5-review`
+
+**1. Deliverables**
+The findings and the platform list recorded here, and one named fix issue (slice-local key from S5-10) for each blocking finding or blocked place.
+- **Documentation, in the same commit:** this entry and S5-08.1's result. The issue status stays **Open**.
+
+**2. Functionalities**
+The owner can see what stands between slice 5 and deploy.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Each finding is checked against the code before it is recorded. `git diff --check` clean.
+
+**5. Criteria and pass test**
+- Only `docs/ISSUES.md` changes.
+
+**Pass test:** pushed on `docs/slice-5-review` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S5-08.3: merge of `docs/slice-5-review`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-5-review`
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-5-review` into `main`, after owner sign-off. **Second commit:** flip S5-08 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-08 reads Closed. **Result:** Open.
+
+---
+
+## S5-09: Replit deploy and deployed walk
+
+- **Depends on:** S5-08, with blocking findings settled
+- **Creates:** none
+- **Changes:** `docs/ARCHITECTURE.md` (run, deploy, keys and slice 5 grades), `docs/ISSUES.md`
+- **GitHub number:** none yet (numbering rule)
+- **Status:** Open
+- **Serves:** all four profiles
+- **What changes for existing users and pieces:** Slice 5 reaches the live site.
+- **Must not break:** every live piece, account and address; production data.
+- **Platform goal (desktop and mobile):** no change to the API or piece format; the live walk is at phone and desktop width.
+- **Acceptance criteria and pass test:** in Prompt S5-09.1, part 5.
+
+### Prompt S5-09.1: deploy and deployed walk
+
+- **Kind:** deploy
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/replit-deploy-slice5`
+
+**1. Deliverables**
+- The deploy record.
+*Owner steps first:* add `ANTHROPIC_API_KEY` as a Replit secret; set a spend limit in the provider's console; leave `AI_STUB` unset.
+*Steps*
+1. Sync the workspace, run `npm run db:setup` so the publish-time migration diff is empty. **Never approve a publish-time migration that drops data.** Production may show the additive `ai_runs` table; read and classify the whole diff first. If ledger and schema disagree, check read-only and report before any write.
+2. Publish; run the signed-out smoke.
+3. Walk on `augmentrart.com` with the owner: create from a prompt, edit one part, undo, publish, view signed out on a phone and a desktop, unpublish.
+4. Record the duration of each run, the token counts, and that no key text appears in the served web files.
+**Stop line:** stop on a failed publish, a migration that drops data, or a failed walk step; report and do not repair by guesswork.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the built result differs from what they state.
+
+**2. Functionalities**
+Signed-in artists on the live site can make a piece from a prompt and change it.
+
+**3. Data structures and algorithms**
+Production gains the `ai_runs` table. No other structure.
+
+**4. Testing**
+The deployed smoke counts and each walk step. This is the only proof of the live AI path and of the hosted sign-in in front of it (the deployed-walk proof for this issue).
+
+**5. Criteria and pass test**
+- Each walk step is recorded with its result.
+- A real run completes on the live site; if a connection is cut before the answer, that is recorded and a fix issue is named.
+- Platform check at 375 and 1280: the walk is done with taps or clicks and typing only.
+
+**Pass test:** the publish succeeds with no dropped data and every walk step passes. **Result:** Open.
+
+### Prompt S5-09.2: merge of `feat/replit-deploy-slice5`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/replit-deploy-slice5`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/replit-deploy-slice5` into `main`, after owner sign-off. **Second commit:** flip S5-09 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE.md` and `docs/ISSUES.md`; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-09 reads Closed. **Result:** Open.
+
+---
+
 # Later slices (scope lines only)
 
 Planning for slices 4 to 6 starts after slice 3 is reviewed. Nothing here is an issue yet. CONFIRMED (owner allocation map, Dec 6, 2026; graph rulings, Dec 11, 2026).
 
 - **Slice 3: workspace, publishing, admin panel and library starter templates.** Planned above as Issues 23 to 40, with the opt-in artist directory, the opt-in profile photo, and fixed-list profile styling ruled in on Dec 11, 2026.
 - **Slice 4: uploads and the file-serving route.** Planned above as S4-00 to S4-12 (Dec 13, 2026), and since built and deployed (Dec 13, 2026). The profile photo stays read from Clerk; slice 4 does not change it.
-- **Slice 5: simple AI creation.** One plain prompt, one run, one piece out, using the target list in `AGENTS.md`. Every AI edit writes through the editor's one state as code text and saves a new version (see "Editor and visual/code parity" in `docs/ARCHITECTURE.md`).
+- **Slice 5: simple AI creation.** Planned above as S5-00 to S5-09 (Dec 14, 2026); not built.
 - **Slice 6: blogging, feed and reactions.** The event log is ideal from here; the derived edges table is added when forks need fast reads or reactions arrive. A fork feature, with its honest "source deleted" state, is planned with it or before it as the owner rules.
-- **After slice 6:** the move to augmentrart.com.
+- **augmentrart.com (record):** connected, and the canonical live address since Dec 12, 2026. CONFIRMED (deploy record).
+- **Proposed slice 7: platform shells proof.** One mobile wrapper proof and one desktop wrapper proof, the same web app, walked on a real phone and a real PC. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
+- **Proposed slice 8: store and standalone release.** Listings, signing, privacy text, moderation and reporting flow, update path, standalone PC installer; starts only after slice 7 passes. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
