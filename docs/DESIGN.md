@@ -357,3 +357,100 @@ The 10 MB limit per file, no limit on the number of files, and accepting a `.glt
 ## What slice 4 does not do
 
 No SVG, audio or video upload, no media library shared between artists, no layers, no cropping or editing of files, no thumbnails of models, no replacing a file in place (upload the new one and add it), no admin file list, no AI (slice 5), no blog, feed or reactions (slice 6). CONFIRMED [starter4] for the scope lines; the rest ASSUMPTION.
+
+---
+
+# AugmentrART design, slice 5 (simple AI creation)
+
+Grades as above. Sources: the owner's slice 5 planning starter of Dec 13, 2026, the owner's rulings of Dec 14, 2026 (including those on the plan's assumptions, Prompt S5-00.1 in `docs/ISSUES.md`), and `docs/ARCHITECTURE.md`, "Slice 5 amendments". This is a plan; nothing here is built.
+
+Slice 5 lets a signed-in person describe a piece in plain words and get one piece back, then change one part of it at a time. One prompt, one run, one piece. CONFIRMED [starter5].
+
+| Profile | What slice 5 gives them |
+|---|---|
+| **Curious Visitor** | Sees published pieces as before. No new screen for anyone signed out. |
+| **Tinkerer** | Types one line, gets a running piece, and reads the code it came with. |
+| **Aspiring Creator** | Makes a first piece without writing code, changes one part, and publishes it. |
+| **Independent Interactive Artist** | Uses a prompt for a small change and keeps every version to go back to. |
+
+## Rules for these screens
+
+All earlier rules carry: phone under 700 pixels and desktop from 700; 44-pixel touch targets; keyboard reachable; nothing hover-only; motion off under reduced motion; plain words; no JSON or machine syntax asked of anyone; errors in words, never as codes. No browser-only step: a text box, a list and buttons. CONFIRMED [rules].
+
+## Where it starts
+
+The workspace header gains **Make with a prompt** beside **New piece**. CONFIRMED, button names approved (owner ruling, Dec 14, 2026). The button names and target labels on these screens are the approved ones.
+
+## Creation screen (`/workspace/create`)
+
+- Title "Make a piece", and "Back to your workspace".
+- One large text box, labelled **Describe the piece you want to see**, with an example as its placeholder: "A night ocean where each tap sends out a ring of light." Up to 1,000 characters.
+- **Make it**, disabled while the box is empty.
+- Under it: "You have 7 runs left today." and "Your words are sent to an AI service to make the piece." No extra consent step. CONFIRMED (owner ruling, Dec 14, 2026).
+- No target picker, no options, no settings. CONFIRMED that creation is one plain prompt [starter5].
+- While waiting: "Making your piece. This can take a few minutes." with "If you leave, it will appear in your workspace." The button is disabled and the words stay in the box.
+- On success the editor opens with the piece running. Title, code view, Save, Undo and **Publish…** are already there; publishing asks for a description as before, never required and never silent.
+- A failure keeps the words in the box, so trying again is one press.
+- Signed out: sent to the sign-in screen. No artist page yet: "Set up your artist page first." as in the workspace.
+
+| Phone | Desktop |
+|---|---|
+| One column, box at least 6 lines, button full width. | One column up to about 700 pixels, centred. |
+
+## Editor: changing one part
+
+The prompt box and the picker that slice 3 showed disabled become live, in the same place.
+
+- Box: **Describe the change**, placeholder "Name the part, for example: make the big circle slower."
+- Picker: **What should change**. Its plain labels stand for the eight fixed targets; both the labels and the targets are CONFIRMED (owner ruling, Dec 14, 2026).
+
+| Label | Target |
+|---|---|
+| Background | `background` |
+| Picture or shape | `visual-object` |
+| Sound | `audio` |
+| Text or overlay | `overlay` |
+| Settings | `settings` |
+| Layout (HTML) | `html` |
+| Style (CSS) | `css` |
+| Behaviour (JS) | `js` |
+
+- Choosing Layout, Style or Behaviour also opens that code tab, as today.
+- Button **Change it**. Disabled while the box is empty, while a run is going, and with unsaved changes ("Save your changes first.").
+- On a published piece, one line by the button: "This piece is published. A change shows to visitors at once." Undo takes it back. CONFIRMED (owner ruling, Dec 14, 2026).
+- While waiting: "Changing your piece. This can take a few minutes." The code tabs are read-only until it ends.
+- Done: "Changed. Saved as version 5. Undo takes it back." The box is cleared.
+- There is no "whole piece" choice. To start over, make a new piece.
+
+| Phone | Desktop |
+|---|---|
+| Box, picker and button stacked full width under the frame. | Under the frame in the left column, picker and button on one row. |
+
+## Words for every state
+
+| State | Words |
+|---|---|
+| No key, or AI off | "Making with AI is not available right now." |
+| Your daily limit | "You have used your runs for today. Try again tomorrow." |
+| App daily limit | "AugmentrART has used all of today's AI runs. Try again tomorrow." |
+| Too many at once | "The AI is busy. Try again in a minute." |
+| You already have one going | "You already have a run going. Wait for it to finish." |
+| Words too long | "Keep your description under 1,000 characters." |
+| Refused | "The AI would not make that. Try describing it another way." |
+| Provider failed | "We could not reach the AI. Nothing was saved. Try again." |
+| Took too long | "That took too long, so nothing was saved. Try something simpler." |
+| No usable answer, or empty | "The AI did not send back a piece. Nothing was saved. Try again." |
+| Answer cut off | "That came out too big to finish. Ask for something smaller." |
+| Change could not be applied | "The AI could not make that change. Nothing changed. Try naming the part differently." |
+| Piece too large to change | "This piece is too large for AI changes. You can still edit the code." |
+| Changed in another window | "This piece changed in another window." with **Load the latest** |
+| Connection lost | "We lost the connection. Check your workspace before trying again." |
+| Anything else | "We could not do that. Try again." |
+
+## A new piece that does not run
+
+The frame shows "This piece could not run." with **Try again**. When the piece has no earlier version, **Undo** is replaced by **Make another**, which opens the creation screen. The code stays editable. A piece with an earlier version keeps **Undo**, the way back to the last good one. CONFIRMED (owner ruling, Dec 14, 2026).
+
+## What slice 5 does not do
+
+No chat thread, no multi-step plans, no layers, no per-layer runs, no personas, no model or setting choice, no image or sound files made by AI, no whole-piece rewrite, no store, desktop or mobile app. CONFIRMED [starter5].
