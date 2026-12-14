@@ -5693,7 +5693,38 @@ Live walk on the local app with the stub: success, `[stub:fail]`, `[stub:empty]`
 - A failed run keeps the words in the box. A broken new piece offers **Make another**.
 - Platform check at 375 and 1280: no hover, drag, pop-up window, clipboard or other browser-only step is needed to create.
 
-**Pass test:** the walk, the screenshots, `npm test` and `npm run check`. **Result:** Open.
+**Pass test:** the walk, the screenshots, `npm test` and `npm run check`. **Result:** Open (built and walked on the branch; not merged).
+
+**Build result (Dec 14, 2026):** Built on `feat/ai-create-screen` from `main` at `36de0d19fe3eedd30eeb30e150be79e1e950f4f8`. `/workspace/create` (`CreatePage.tsx`, `createApi.ts`), the **Make with a prompt** link, and **Make another** on the editor's failed-piece cover when the current version has no parent. No server file changed.
+
+*Commands and counts:* `npm ci`; `DATABASE_URL=postgresql://Fornesus@127.0.0.1:5432/augmentrart_s5_03_disposable npm test` passed 100/100 (0 failed, 0 skipped); `npm run check` passed; `npm run build` passed.
+
+*Walk:* the built app (`npm run db:setup`, `npm start`) on port 4739 against the disposable database `augmentrart_s5_03_walk`, with the main checkout `.env`, `AI_STUB=1` and no provider key. A scripted Chromium walk, signed in through `@clerk/testing`, at 375 and 1280: 153 checks passed, 0 failed. The no-key state was walked in a second start without the stub. Screenshots at both widths were looked at; no sideways scroll, and the measured controls are 44 pixels or more. This proves the test sign-in path only, not hosted sign-in.
+
+| Case | Outcome at both widths |
+|---|---|
+| Signed out; no artist page (375 only, first visit) | Sent to sign-in; "Set up your artist page first." |
+| Success, by keyboard | Waiting words shown, editor opens with the piece running; published from there |
+| `[stub:fail]` | "We could not reach the AI..."; words kept, nothing saved |
+| `[stub:empty]`, `[stub:broken]` | "The AI did not send back a piece..."; words kept, nothing saved |
+| `[stub:refuse]`, `[stub:cutoff]`, 1,001 characters | Their own sentences; words kept |
+| Daily, app, in-flight and busy limits (seeded `ai_runs` rows) | Their own sentences; words kept |
+| Dropped request | "We lost the connection..." |
+| No key | "Making with AI is not available right now.", **Make it** disabled |
+| Leaving while it waits | The run finishes, the artist is not moved, the piece is in the workspace |
+| New piece that does not run | **Make another** and **Try again**, no **Undo**; unsaved code asks before leaving |
+| Broken piece with an earlier version | **Undo** kept, returns to the good version |
+
+*Found and fixed during the walk:* the error sentence showed while the button was still disabled and the waiting words were still up, until the runs-left count was re-read.
+
+*Framing corrections:*
+1. There is no `npm run dev` script; the walk used `npm run build` and `npm start`.
+2. The main checkout `.env` holds no `DATABASE_URL`; the walk and tests set it inline to disposable local databases.
+3. `[stub:broken]` makes a broken *answer*, not a piece that fails to run. The broken new piece was made by putting throwing code in the piece: unsaved in the editor, then in version 1 of the walk database.
+4. The server answers a timeout as 502 `ai_unavailable` (S5-02), so the screen shows "We could not reach the AI..." and the "That took too long" sentence is mapped but never reached.
+5. The planned raised limits with the stub are not in `src/server/index.ts`: the normal 10 and 50 apply. S5-07 needs to know this.
+
+*Assumptions:* one run reads "You have 1 run left today."; the box has no hard length cut, so a long paste is kept and the server's answer says the limit; a gateway answer (502 and up) with no error code counts as a lost connection; with AI off the runs-left line is left out.
 
 ### Prompt S5-03.2: merge of `feat/ai-create-screen`
 

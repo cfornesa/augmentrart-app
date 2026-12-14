@@ -16,7 +16,7 @@ type Api = {
   restore(token: string, slug: string, versionId: number): Promise<EditorView>;
   remove(token: string, slug: string, versionId: number): Promise<void>;
 };
-type PreviewProps = { title: string; srcDoc: string; onUndo: () => void };
+type PreviewProps = { title: string; srcDoc: string; hasEarlier: boolean; onUndo: () => void; onLeave: (event: MouseEvent<HTMLAnchorElement>) => void };
 type PickerProps = { role: EditorFile['role']; files: EditorFile[] | null; failed: boolean; disabled: boolean; onAdd: (file: EditorFile) => void; onRetry: () => void; onClose: () => void; onLeave: (event: MouseEvent<HTMLAnchorElement>) => void };
 function isApiError(error: unknown): error is Error & { status: number; code: string } { return error instanceof Error && 'status' in error && 'code' in error; }
 const blank: EditorState = { htmlCode: '', cssCode: '', generatedCode: '' };
@@ -152,6 +152,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
   }
 
   const currentTab = useMemo(() => tabs.find((item) => item.key === tab)!, [tab]);
+  const hasEarlier = Boolean(view?.versions.some((item) => item.id === view.version.id && item.parentVersionId !== null));
   if (!isLoaded || loading) return <main className="editor page-shell"><p role="status">Loading</p></main>;
   if (!isSignedIn) return null;
   if (error === 'not_found') return <main className="editor page-shell"><p>We could not find that.</p><Link to="/workspace">Back to your workspace</Link></main>;
@@ -165,7 +166,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
     {message && <p className="editor__success" role="status">{message}</p>}
     <div className="editor__columns">
       <div className="editor__left">
-        <Preview title={title} srcDoc={previewSrcDoc} onUndo={() => void undo()} />
+        <Preview title={title} srcDoc={previewSrcDoc} hasEarlier={hasEarlier} onUndo={() => void undo()} onLeave={leave} />
         <section className="editor__prompt"><label htmlFor="editor-prompt">Describe the change</label><textarea id="editor-prompt" disabled placeholder="AI editing arrives in a later release." /><label htmlFor="editor-target">Target</label><select id="editor-target" value={target} onChange={(event) => { setTarget(event.target.value); if (event.target.value === 'HTML') setTab('htmlCode'); if (event.target.value === 'CSS') setTab('cssCode'); if (event.target.value === 'JS') setTab('generatedCode'); }}>
           {targets.map((item, index) => <option key={item} value={item} disabled={index < 5}>{item}</option>)}
         </select><p>AI editing arrives in a later release.</p></section>
@@ -174,7 +175,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
         <section className="editor__code" aria-label="Code view"><div className="editor__tabs" role="tablist">{tabs.map((item) => <button key={item.key} role="tab" aria-selected={tab === item.key} onClick={() => { setTab(item.key); setTarget(item.title); }}>{item.title}</button>)}</div>
           <textarea aria-label={`${currentTab.title} code`} spellCheck={false} value={state[tab]} onChange={(event) => setState((value) => ({ ...value, [tab]: event.target.value }))} />
         </section>
-        <div className="editor__actions"><button className="button" disabled={!dirty || busy} onClick={() => void save()}>Save</button><button className="button--secondary" disabled={busy || !view.versions.some((item) => item.id === view.version.id && item.parentVersionId !== null)} onClick={() => void undo()}>Undo</button><Link className="button--secondary" to={`/workspace/piece/${encodeURIComponent(slug)}/publish`} onClick={leave}>Publish…</Link><button className="button--secondary editor__add" disabled={dirty || busy} aria-expanded={picking === 'image'} aria-controls="editor-picker" onClick={() => togglePicker('image')}>Add a picture</button><button className="button--secondary editor__add" disabled={dirty || busy} aria-expanded={picking === 'model'} aria-controls="editor-picker" onClick={() => togglePicker('model')}>Add a 3D model</button></div>
+        <div className="editor__actions"><button className="button" disabled={!dirty || busy} onClick={() => void save()}>Save</button><button className="button--secondary" disabled={busy || !hasEarlier} onClick={() => void undo()}>Undo</button><Link className="button--secondary" to={`/workspace/piece/${encodeURIComponent(slug)}/publish`} onClick={leave}>Publish…</Link><button className="button--secondary editor__add" disabled={dirty || busy} aria-expanded={picking === 'image'} aria-controls="editor-picker" onClick={() => togglePicker('image')}>Add a picture</button><button className="button--secondary editor__add" disabled={dirty || busy} aria-expanded={picking === 'model'} aria-controls="editor-picker" onClick={() => togglePicker('model')}>Add a 3D model</button></div>
         {dirty && <p className="editor__hint">Save your changes first.</p>}
         {picking && <Picker role={picking} files={files && files.filter((file) => file.role === picking)} failed={filesFailed && !files} disabled={dirty || busy} onAdd={(file) => void add(file)} onRetry={() => void loadFiles()} onClose={() => setPicking(null)} onLeave={leave} />}
         <section className="editor__versions"><h2>Earlier versions</h2><ul>{view.versions.filter((item) => item.id !== view.version.id).map((version) => <li key={version.id}><span>Version {version.versionNumber} · {new Date(version.createdAt).toLocaleString()}</span><button className="button--secondary" disabled={busy} onClick={() => void restore(version.id)}>Restore</button><button className="button--secondary" disabled={busy} onClick={() => void remove(version.id)}>Remove</button></li>)}</ul></section>
