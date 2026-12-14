@@ -5371,6 +5371,8 @@ Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
 4. The edit targets stay the exact eight ids, with plain labels. A named element is named in the prompt; there is no whole-piece edit.
 5. Numbering as stated above.
 
+The rulings on the plan's assumptions, given later the same day, are in Prompt S5-00.1.
+
 ## Order
 
 | Key | Issue | Depends on | Build tool and model | Needs the owner |
@@ -5381,11 +5383,11 @@ Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
 | S5-04 | Specific edit: server | S5-02 | Codex, GPT Luna 6.1 | no |
 | S5-05 | Specific edit: screen | S5-03, S5-04 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
 | S5-06 | Example pieces and visual check | S5-05 | Claude Code, Claude Sonnet 5.5 | the AI key |
-| S5-07 | e2e for slice 5 | S5-05 | Codex, GPT Luna 6.1 | the existing test user |
+| S5-07 | e2e for slice 5 | S5-05, S5-06 | Codex, GPT Luna 6.1 | the existing test user |
 | S5-08 | Slice 5 review and platform check | S5-06, S5-07 | OpenCode Go, Claude Haiku 5.5 | no |
 | S5-09 | Replit deploy and deployed walk | S5-08, blocking findings settled | Codex, GPT Luna 6.1 | yes |
 
-Two orderings are **staging choices, not dependencies**: S5-04 sits after S5-03 although it needs only S5-02, and S5-07 sits after S5-06 although it needs only S5-05. No issue needs a later one in order to be built.
+One ordering is a **staging choice, not a dependency**: S5-04 sits after S5-03 although it needs only S5-02. S5-07 follows S5-06 by ruling: S5-06's real edit walk is checked before S5-07 runs. No issue needs a later one in order to be built.
 
 ---
 
@@ -5414,7 +5416,50 @@ The acceptance criteria of the planning starter: every planned area maps to an i
 **5. Criteria and pass test**
 **Pass test:** the three documents are committed and pushed on `docs/slice-5-planning`, the remote tip is verified with `git ls-remote`, and `git status` shows nothing else changed. **Result:** Open until the merge close-out.
 
-### Prompt S5-00.1: merge of `docs/slice-5-planning`
+### Prompt S5-00.1: slice 5 plan rulings
+
+- **Kind:** continuation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Medium
+- **Branch:** `docs/slice-5-planning`
+
+**1. Deliverables**
+The owner's rulings on the plan's assumptions (Dec 14, 2026), recorded here and in `docs/ARCHITECTURE.md` and `docs/DESIGN.md`; the merge entry renumbered to S5-00.2. Rulings to record, not a go to implement. CONFIRMED:
+
+*Cost and limits* (all stay ASSUMPTION until S5-06 measures a real run)
+1. Per-run ceilings stand: about $0.33 to create, $0.37 to edit, under $19 a day at the 50-run cap. S5-06 measures and records tokens, time and cost.
+2. The Anthropic console spend limit is the owner's backstop step in S5-09, at deploy time.
+3. One run in flight per artist, three app-wide, prompt at most 1,000 characters, no edit of a piece over 40,000 characters of code. Core constants, changeable by a normal issue.
+4. At most 16,000 output tokens, 180 seconds, no automatic retry, effort medium to create and low to edit. S5-06 proves the edit effort: weak edits come back for a new ruling before S5-07 runs.
+5. Failed runs that reached the provider count toward the daily limit.
+
+*Behaviour*
+6. An AI edit to a published piece is live at once; Undo takes it back; the plain warning stands.
+7. Prompts, and a piece's title and code for edits, go to Anthropic. The disclosure line stands; no extra consent step.
+8. Asking AI pieces to load nothing from outside is not enforced; the accepted slice 3 network risk stands.
+9. A new piece that fails to run offers **Make another** instead of Undo.
+10. The plain target labels and button names in `docs/DESIGN.md` are approved.
+
+*Technical*
+11. The Replit proxy point stays ASSUMPTION: 180 seconds, proven only by the S5-09 walk; the named fallback is a follow-up start-then-poll issue.
+12. With the test stub on, run limits are raised. Two conditions stand beside it: the stub is never set on Replit, and AI routes answer 503 when a real key is also set, so raised limits can never spend real money.
+
+*Found items:* no change. The walk-feedback set stays unrecorded in the repo and the slice 4 header number line stays a found note. The GitHub issue creation order is ruled later, before any issue is created.
+
+**2. Functionalities**
+Planning record only. Later prompts build from ruled values.
+
+**3. Data structures and algorithms**
+None built. To hold ruling 5, the planned `ai_runs.status` gains `not_sent` for a run that never reached the provider.
+
+**4. Testing**
+The diff holds only the three documents; `git diff --check` is clean; every reference to the merge entry reads S5-00.2.
+
+**5. Criteria and pass test**
+All twelve rulings are recorded. **Pass test:** committed and pushed on `docs/slice-5-planning`, the remote tip verified with `git ls-remote`. **Result:** Open until the merge close-out.
+
+### Prompt S5-00.2: merge of `docs/slice-5-planning`
 
 - **Kind:** merge
 - **Tool:** Codex
@@ -5423,7 +5468,7 @@ The acceptance criteria of the planning starter: every planned area maps to an i
 - **Branch:** `docs/slice-5-planning`
 
 **1. Deliverables**
-First commit: the verified merge of `docs/slice-5-planning` into `main`, after owner sign-off. **Second commit:** flip S5-00 to **Closed** and record the merge hash and the proof.
+First commit: the verified merge of `docs/slice-5-planning` into `main`, after owner sign-off. **Second commit:** flip S5-00 and S5-00.1 to **Closed** and record the merge hash and the proof.
 
 **2. Functionalities**
 `main` holds the branch's work and documents that match it. No behaviour of its own.
@@ -5435,7 +5480,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/ISSUES.md`; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-00 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S5-00 and S5-00.1 read Closed. **Result:** Open.
 
 ---
 
@@ -5470,10 +5515,10 @@ Both commits are on the verified remote `main` tip and S5-00 reads Closed. **Res
 The server can ask the model for one piece or one set of edits, refuse to when a limit is reached, and record each run. Nobody can reach it yet.
 
 **3. Data structures and algorithms**
-Migration: `ai_runs` as in "Run limits", safe to run twice. Store: `reserve` (advisory lock, count, insert `running`), `finish` (status, error code, token counts), `remaining`. Core: the eight target ids, the limits, prompt and answer checks. Generator: `create(prompt)` and `edit(piece, target, prompt)`, model `claude-opus-5-5`, structured answer, streamed, 16,000 output tokens, 180 seconds, no retry, no fallback model; refusal, cut-off, empty, bad shape and provider failure become the named codes.
+Migration: `ai_runs` as in "Run limits", safe to run twice. Store: `reserve` (advisory lock, count, insert `running`), `finish` (status `done`, `failed` or `not_sent`, error code, token counts), `remaining`, which does not count `not_sent`. Core: the eight target ids, the limits, prompt and answer checks. Generator: `create(prompt)` and `edit(piece, target, prompt)`, model `claude-opus-5-5`, structured answer, streamed, 16,000 output tokens, 180 seconds, no retry, no fallback model; refusal, cut-off, empty, bad shape and provider failure become the named codes.
 
 **4. Testing**
-Unit: every limit and answer check, with a fake SDK client for each outcome. Store: on a disposable database, the per-artist, app-wide, in-flight and stale-row cases, two reservations at once, and the migration run twice. No network call and no real key.
+Unit: every limit and answer check, with a fake SDK client for each outcome. Store: on a disposable database, the per-artist, app-wide, in-flight and stale-row cases, two reservations at once, a failed run that reached the provider counted and a `not_sent` one not counted, and the migration run twice. No network call and no real key.
 
 **5. Criteria and pass test**
 - With no key the app starts and the generator reports not configured; with `AI_STUB` and a key both set it reports not configured.
@@ -5547,7 +5592,7 @@ Route tests with a fake generator and stores: success; 401, 404 `no_artist`, 410
 
 **5. Criteria and pass test**
 - Success saves one draft and version 1 and answers its slug.
-- Every failure saves no piece and no version, and a reserved run ends `failed` with its code.
+- Every failure saves no piece and no version, and a reserved run ends `failed`, or `not_sent` when it never reached the provider, with its code.
 - The draft is not public until published.
 - Platform check at 375 and 1280: nothing under `src/web/` changes, so neither width gains a browser-only step; the diff file list is the proof.
 
@@ -5806,7 +5851,7 @@ Both commits are on the verified remote `main` tip and S5-05 reads Closed. **Res
 **1. Deliverables**
 - At least one piece made by the real flow and one real edit of it, on the local app with the owner's key in `.env`.
 - Tuned instructions, and the record of time, token counts and cost per run.
-*Owner step first:* put `ANTHROPIC_API_KEY` in the local `.env` and set a spend limit in the provider's console.
+*Owner step first:* put `ANTHROPIC_API_KEY` in the local `.env`.
 **Stop line:** stop after 15 real runs, or if a limit or time setting must change; report.
 - **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the built result differs from what they state.
 
@@ -5822,7 +5867,8 @@ Walk at 375 and 1280: create, look, edit one named part, look, undo, publish, vi
 **5. Criteria and pass test**
 - The made piece runs, fills the frame at both widths and responds to touch or says plainly that it does not.
 - The edit changes the named part and nothing else visible.
-- Time, tokens and cost are recorded; the cost grade is updated.
+- Time, tokens and cost are recorded; the cost and setting grades are updated.
+- The edit effort (`low`) is judged: if the edits are weak, the prompt reports it for a new ruling, and S5-07 does not run before that ruling.
 - Platform check at 375 and 1280: the made pieces need no hover or keyboard to show.
 
 **Pass test:** the walk and screenshots pass, and `npm test` and `npm run check`. **Result:** Open.
@@ -5854,7 +5900,7 @@ Both commits are on the verified remote `main` tip and S5-06 reads Closed. **Res
 
 ## S5-07: e2e for slice 5
 
-- **Depends on:** S5-05 (sits after S5-06 as a staging choice)
+- **Depends on:** S5-05, and S5-06's edit result: if the real edit walk shows weak edits, a new ruling comes first (owner ruling, Dec 14, 2026)
 - **Creates:** `tests/e2e/ai.spec.ts`
 - **Changes:** `playwright.config.ts`, `tests/e2e/public.spec.ts`, `docs/ISSUES.md`
 - **GitHub number:** none yet (numbering rule)
@@ -6035,7 +6081,7 @@ Both commits are on the verified remote `main` tip and S5-08 reads Closed. **Res
 
 **1. Deliverables**
 - The deploy record.
-*Owner steps first:* add `ANTHROPIC_API_KEY` as a Replit secret; set a spend limit in the provider's console; leave `AI_STUB` unset.
+*Owner steps first:* add `ANTHROPIC_API_KEY` as a Replit secret; set the spend limit in the Anthropic console (the backstop); leave `AI_STUB` unset.
 *Steps*
 1. Sync the workspace, run `npm run db:setup` so the publish-time migration diff is empty. **Never approve a publish-time migration that drops data.** Production may show the additive `ai_runs` table; read and classify the whole diff first. If ledger and schema disagree, check read-only and report before any write.
 2. Publish; run the signed-out smoke.
@@ -6055,7 +6101,7 @@ The deployed smoke counts and each walk step. This is the only proof of the live
 
 **5. Criteria and pass test**
 - Each walk step is recorded with its result.
-- A real run completes on the live site; if a connection is cut before the answer, that is recorded and a fix issue is named.
+- A real run completes on the live site; if a connection is cut before the answer, that is recorded and the follow-up start-then-poll issue is named.
 - Platform check at 375 and 1280: the walk is done with taps or clicks and typing only.
 
 **Pass test:** the publish succeeds with no dropped data and every walk step passes. **Result:** Open.

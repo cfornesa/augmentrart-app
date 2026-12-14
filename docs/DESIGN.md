@@ -362,7 +362,7 @@ No SVG, audio or video upload, no media library shared between artists, no layer
 
 # AugmentrART design, slice 5 (simple AI creation)
 
-Grades as above. Sources: the owner's slice 5 planning starter of Dec 13, 2026, the owner's rulings of Dec 14, 2026, and `docs/ARCHITECTURE.md`, "Slice 5 amendments". This is a plan; nothing here is built.
+Grades as above. Sources: the owner's slice 5 planning starter of Dec 13, 2026, the owner's rulings of Dec 14, 2026 (including those on the plan's assumptions, Prompt S5-00.1 in `docs/ISSUES.md`), and `docs/ARCHITECTURE.md`, "Slice 5 amendments". This is a plan; nothing here is built.
 
 Slice 5 lets a signed-in person describe a piece in plain words and get one piece back, then change one part of it at a time. One prompt, one run, one piece. CONFIRMED [starter5].
 
@@ -379,14 +379,14 @@ All earlier rules carry: phone under 700 pixels and desktop from 700; 44-pixel t
 
 ## Where it starts
 
-The workspace header gains **Make with a prompt** beside **New piece**. ASSUMPTION.
+The workspace header gains **Make with a prompt** beside **New piece**. CONFIRMED, button names approved (owner ruling, Dec 14, 2026). The button names and target labels on these screens are the approved ones.
 
 ## Creation screen (`/workspace/create`)
 
 - Title "Make a piece", and "Back to your workspace".
 - One large text box, labelled **Describe the piece you want to see**, with an example as its placeholder: "A night ocean where each tap sends out a ring of light." Up to 1,000 characters.
 - **Make it**, disabled while the box is empty.
-- Under it: "You have 7 runs left today." and "Your words are sent to an AI service to make the piece."
+- Under it: "You have 7 runs left today." and "Your words are sent to an AI service to make the piece." No extra consent step. CONFIRMED (owner ruling, Dec 14, 2026).
 - No target picker, no options, no settings. CONFIRMED that creation is one plain prompt [starter5].
 - While waiting: "Making your piece. This can take a few minutes." with "If you leave, it will appear in your workspace." The button is disabled and the words stay in the box.
 - On success the editor opens with the piece running. Title, code view, Save, Undo and **Publish…** are already there; publishing asks for a description as before, never required and never silent.
@@ -402,7 +402,7 @@ The workspace header gains **Make with a prompt** beside **New piece**. ASSUMPTI
 The prompt box and the picker that slice 3 showed disabled become live, in the same place.
 
 - Box: **Describe the change**, placeholder "Name the part, for example: make the big circle slower."
-- Picker: **What should change**. Its plain labels stand for the eight fixed targets; the labels are ASSUMPTION, the targets are CONFIRMED (owner ruling, Dec 14, 2026).
+- Picker: **What should change**. Its plain labels stand for the eight fixed targets; both the labels and the targets are CONFIRMED (owner ruling, Dec 14, 2026).
 
 | Label | Target |
 |---|---|
@@ -417,7 +417,7 @@ The prompt box and the picker that slice 3 showed disabled become live, in the s
 
 - Choosing Layout, Style or Behaviour also opens that code tab, as today.
 - Button **Change it**. Disabled while the box is empty, while a run is going, and with unsaved changes ("Save your changes first.").
-- On a published piece, one line by the button: "This piece is published. A change shows to visitors at once."
+- On a published piece, one line by the button: "This piece is published. A change shows to visitors at once." Undo takes it back. CONFIRMED (owner ruling, Dec 14, 2026).
 - While waiting: "Changing your piece. This can take a few minutes." The code tabs are read-only until it ends.
 - Done: "Changed. Saved as version 5. Undo takes it back." The box is cleared.
 - There is no "whole piece" choice. To start over, make a new piece.
@@ -449,7 +449,7 @@ The prompt box and the picker that slice 3 showed disabled become live, in the s
 
 ## A new piece that does not run
 
-The frame shows "This piece could not run." with **Try again**. When the piece has no earlier version, **Undo** is replaced by **Make another**, which opens the creation screen. The code stays editable. A piece with an earlier version keeps **Undo**, the way back to the last good one. ASSUMPTION.
+The frame shows "This piece could not run." with **Try again**. When the piece has no earlier version, **Undo** is replaced by **Make another**, which opens the creation screen. The code stays editable. A piece with an earlier version keeps **Undo**, the way back to the last good one. CONFIRMED (owner ruling, Dec 14, 2026).
 
 ## What slice 5 does not do
 

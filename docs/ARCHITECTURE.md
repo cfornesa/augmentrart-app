@@ -930,7 +930,7 @@ Planned Dec 14, 2026. A plan, not a go to implement: nothing in this section is 
 Sources added for these sections:
 
 - [starter5]: the owner's slice 5 planning starter of Dec 13, 2026, including the platform goal it sets.
-- [rulings5]: the owner's rulings and plan amendments in the planning conversation, Dec 14, 2026. They are rulings to record, not a go to implement.
+- [rulings5]: the owner's rulings and plan amendments in the planning conversation, Dec 14, 2026. They are rulings to record, not a go to implement. The rulings on the plan's assumptions are listed in Prompt S5-00.1 in `docs/ISSUES.md`.
 - [main5]: `main` at `d98538fc8ca7e0d68f55b9e775b97abc99d80f8e`, read for this plan.
 - [apiref]: the Claude API reference bundled with Claude Code (model table cached Nov 3, 2026), read Dec 14, 2026. It was not checked against the live pages.
 
@@ -959,13 +959,13 @@ piece frame                                  unchanged, sandboxed
 - **No second model.** A refusal from the model answers 422 `ai_refused` and saves nothing. No fallback model runs in slice 5, silently or otherwise. A fallback later needs its own ruling and a named model. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5].
 - **The key.** One app key, `ANTHROPIC_API_KEY`: `.env` locally, a Replit secret when deployed, a name only in `.env.example`, never in a document, commit or log. The server reads that name and passes it to the SDK client itself, so no other sign-in on a developer's machine is picked up. It never reaches the browser. CONFIRMED that the owner pays on an app key [rulings5]; the handling is ASSUMPTION.
 - **No key.** The server starts and the whole gallery works. AI routes answer 503 `{ "error": "ai_not_configured" }` and the screens say so. The same answer as missing Clerk keys in shape. ASSUMPTION.
-- **Call settings.** The answer is structured JSON: `{ title, htmlCode, cssCode, generatedCode }` for creation, `{ edits: [{ field, find, replace }] }` for an edit. The server reads it as a stream and waits for the end. Output limit 16,000 tokens (thinking included), effort `medium` for creation and `low` for an edit, no automatic retry, 180-second timeout. ASSUMPTION for every value. The exact SDK parameter names are LIKELY [apiref]; issue S5-01 proves them against the installed SDK, and S5-06 proves the values with real runs.
+- **Call settings.** The answer is structured JSON: `{ title, htmlCode, cssCode, generatedCode }` for creation, `{ edits: [{ field, find, replace }] }` for an edit. The server reads it as a stream and waits for the end. Output limit 16,000 tokens (thinking included), effort `medium` for creation and `low` for an edit, no automatic retry, 180-second timeout. Every value is approved by the owner, Dec 14, 2026; ASSUMPTION until S5-06 measures a real run. S5-06 is the proof point for the edit effort: if its real edit walk shows weak edits, that result comes back for a new ruling before S5-07 runs (owner ruling, Dec 14, 2026). The exact SDK parameter names are LIKELY [apiref]; issue S5-01 proves them against the installed SDK, and S5-06 proves the values with real runs.
 
 ## Cost
 
 - List price of the model: $4 per million input tokens, $20 per million output tokens. LIKELY [apiref].
-- Ceiling per run: about $0.33 for a creation that uses the whole output limit, about $0.37 for an edit of a piece at the size cap. At the app-wide cap of 50 runs that is under $19 in 24 hours. ASSUMPTION. Cheapest proving step: one real run in S5-06, reading the token counts the API returns (they are stored in `ai_runs`).
-- **Owner step:** set a monthly spend limit for the key in the provider's console, as the backstop if the app's own limits have a fault. LIKELY that the console offers it.
+- Ceiling per run: about $0.33 for a creation that uses the whole output limit, about $0.37 for an edit of a piece at the size cap. At the app-wide cap of 50 runs that is under $19 in 24 hours. These ceilings are approved by the owner, Dec 14, 2026; ASSUMPTION until S5-06 measures a real run. S5-06 measures the real tokens, time and cost and records them; the API returns the token counts, stored in `ai_runs`.
+- **Owner step, in S5-09 at deploy time:** set a monthly spend limit for the key in the Anthropic console, as the backstop if the app's own limits have a fault. CONFIRMED as the owner's step (owner ruling, Dec 14, 2026); LIKELY that the console offers it.
 
 ## Run limits
 
@@ -973,16 +973,16 @@ The limits protect spend and the memory of one small server. The model call is a
 
 | Limit | Value | Grade |
 |---|---|---|
-| Prompt length | 1 to 1,000 characters | ASSUMPTION |
-| Runs in flight per artist | 1 | ASSUMPTION |
-| Runs in flight, whole app | 3 | ASSUMPTION |
+| Prompt length | 1 to 1,000 characters | ASSUMPTION, approved |
+| Runs in flight per artist | 1 | ASSUMPTION, approved |
+| Runs in flight, whole app | 3 | ASSUMPTION, approved |
 | Runs per artist in any 24 hours | 10 | CONFIRMED (owner ruling, Dec 14, 2026) |
 | Runs for the whole app in any 24 hours | 50 | CONFIRMED (owner ruling, Dec 14, 2026) |
-| Time per run | 180 seconds | ASSUMPTION |
-| Output per run | 16,000 tokens | ASSUMPTION |
-| Code an edit will accept | 40,000 characters across the three fields | ASSUMPTION |
+| Time per run | 180 seconds | ASSUMPTION, approved |
+| Output per run | 16,000 tokens | ASSUMPTION, approved |
+| Code an edit will accept | 40,000 characters across the three fields | ASSUMPTION, approved |
 
-The numbers live in `src/core/aiRules.ts`. They are counted in Postgres, not in memory, because an autoscale deployment restarts and may run more than one instance. LIKELY.
+"ASSUMPTION, approved" means approved by the owner, Dec 14, 2026; ASSUMPTION until S5-06 measures a real run. The numbers are core constants in `src/core/aiRules.ts`; a later, normal issue can change them. They are counted in Postgres, not in memory, because an autoscale deployment restarts and may run more than one instance. LIKELY.
 
 **Migration `0010_ai_runs.sql`**, after `0009_files.sql` (the last on `main`, CONFIRMED [main5]), safe to run twice as `0009` is:
 
@@ -991,14 +991,14 @@ The numbers live in `src/core/aiRules.ts`. They are counted in Postgres, not in 
 | `id` | serial primary key | |
 | `artist_id` | references `artists`, required | |
 | `kind` | text: `create`, `edit` | checked by the database |
-| `status` | text: `running`, `done`, `failed` | checked by the database |
+| `status` | text: `running`, `done`, `failed`, `not_sent` | checked by the database; `not_sent` is a run that never reached the provider |
 | `error` | text, null | the error code of a failed run |
 | `model` | text, required | |
 | `input_tokens`, `output_tokens` | integer, null | as the provider reports them |
 | `started_at` | timestamptz, default now | |
 | `finished_at` | timestamptz, null | |
 
-No prompt text is stored in this table. A run is reserved before the call: under one advisory lock, count, then insert a `running` row. Every reserved run counts toward the 24-hour limits, failed ones included, because it can cost money. Checks that need no provider (bad input, stale version, piece too large, no key) come before the reservation and count nothing. A `running` row older than 5 minutes no longer counts as in flight, so a restart cannot lock an artist out. ASSUMPTION. If the publish of a slice changes production by itself, the ledger steps in "Run and deploy on Replit" apply.
+No prompt text is stored in this table. A run is reserved before the call: under one advisory lock, count, then insert a `running` row. A run that reached the provider counts toward the 24-hour limits, failed or not, because it can cost money. A run that failed before reaching the provider is marked `not_sent` and does not count; where the server cannot tell, the run counts. CONFIRMED that failed runs that reached the provider count (owner ruling, Dec 14, 2026); the `not_sent` mark is ASSUMPTION. Checks that need no provider (bad input, stale version, piece too large, no key) come before the reservation and count nothing. A `running` row older than 5 minutes no longer counts as in flight, so a restart cannot lock an artist out. ASSUMPTION. If the publish of a slice changes production by itself, the ledger steps in "Run and deploy on Replit" apply.
 
 ## Routes, slice 5
 
@@ -1019,7 +1019,7 @@ All are signed in through `requireArtist`; `ai` joins the `clerkMiddleware` path
 - `piece_versions.prompt`, `vendor` and `model` exist since `0001` and are unused; slice 5 fills them for AI versions. Visitors are still not sent them. CONFIRMED [main5] that the columns exist.
 - **Reuse:** `createDraft` in `src/server/db/workspaceStore.ts` gains optional code and provenance; `save` in `src/server/db/editorStore.ts` gains optional provenance; size checks use `invalidVersionField` and `VERSION_CODE_LIMIT` from `src/core/versionRules.ts`. ASSUMPTION.
 - No piece changes shape and no existing piece is changed by the migration or by creation.
-- Undo, restore and publish work on AI versions as on any other. An AI edit to a published piece changes the live piece at once, as a save does today. ASSUMPTION; the owner can rule otherwise.
+- Undo, restore and publish work on AI versions as on any other. An AI edit to a published piece changes the live piece at once, as a save does today, and Undo takes it back. CONFIRMED (owner ruling, Dec 14, 2026).
 
 ## The smallest-change rule
 
@@ -1061,12 +1061,12 @@ The shared guard's answers (401, 404 `no_artist`, 410, 503 `auth_not_configured`
 
 - AI output is untrusted piece code. It goes into the same frame (`sandbox="allow-scripts"` only) and the same publish flow as hand-written code. The server never runs it, and nothing runs it outside the frame. CONFIRMED [starter5].
 - Code of the right shape that fails when it runs is saved, and the frame shows "This piece could not run." A new piece has no earlier version to undo to, so the way back is to make another or to edit the code.
-- The instructions ask for self-contained code with no outside address or library. That is asked, not enforced; the network risk the owner accepted in slice 3 stands. ASSUMPTION.
-- **Sent to the provider:** the prompt and, for an edit, the piece's title and code. No name, email, Clerk id or file token (the saved code never holds a token). The screens say in one line that the words go to an AI service. ASSUMPTION that no further consent step is needed.
+- The instructions ask for self-contained code with no outside address or library. That is asked, not enforced; the network risk the owner accepted in slice 3 stands. CONFIRMED (owner ruling, Dec 14, 2026).
+- **Sent to the provider:** the prompt and, for an edit, the piece's title and code. No name, email, Clerk id or file token (the saved code never holds a token). The screens say in one line that the words go to an AI service. No further consent step is added. CONFIRMED (owner ruling, Dec 14, 2026).
 
 ## The test stub
 
-`AI_STUB=1` selects a fixture generator in `src/server/ai/stub.ts`, chosen by a marker in the prompt (`[stub:fail]`, `[stub:empty]`, `[stub:broken]`, otherwise a good piece). If `ANTHROPIC_API_KEY` is also set, the AI routes answer 503 `ai_not_configured`: a fixture is never saved on an origin that holds a real key. With the stub, `src/server/index.ts` passes high run limits so repeated test runs are not blocked; the limits are proven by route and store tests. `GET /api/ai/status` reports `stub`, and the browser tests create nothing unless it is true. The stub is never set on Replit. ASSUMPTION; the rule it serves is CONFIRMED [starter5].
+`AI_STUB=1` selects a fixture generator in `src/server/ai/stub.ts`, chosen by a marker in the prompt (`[stub:fail]`, `[stub:empty]`, `[stub:broken]`, otherwise a good piece). If `ANTHROPIC_API_KEY` is also set, the AI routes answer 503 `ai_not_configured`: a fixture is never saved on an origin that holds a real key. With the stub, `src/server/index.ts` passes high run limits so repeated test runs are not blocked; the limits are proven by route and store tests. `GET /api/ai/status` reports `stub`, and the browser tests create nothing unless it is true. The stub is never set on Replit. The raised limits stand on two conditions: the stub is never set on Replit, and the AI routes answer 503 when a real key is also set, so raised limits can never spend real money. CONFIRMED (owner ruling, Dec 14, 2026); the rule the stub serves is CONFIRMED [starter5].
 
 ## Feature folders and files, slice 5
 
@@ -1085,7 +1085,7 @@ src/web/features/editor/                the live prompt box and picker
 
 ## Named risks, slice 5
 
-- **A long request may be cut.** A run can take minutes, and this plan assumes Replit's front proxy keeps the request open for 180 seconds. ASSUMPTION. Proof: the deployed walk in S5-09 records the duration. If the connection drops, the server still finishes and saves, and the piece shows in the workspace. If the walk shows cuts, a follow-up issue changes the call to start-then-check on the run row.
+- **A long request may be cut.** A run can take minutes, and this plan assumes Replit's front proxy keeps the request open for 180 seconds. ASSUMPTION; it stays one until the deployed walk in S5-09 records the duration, the only proof (owner ruling, Dec 14, 2026). If the connection drops, the server still finishes and saves, and the piece shows in the workspace. The named fallback, if the walk shows cuts, is a follow-up issue that changes the call to start-then-poll on the run row.
 - **Open sign-up on the owner's key.** The app-wide cap bounds spend; a few accounts can use it up for everyone for a day.
 - **Unreviewed AI output can be published.** The admin's delete removes it.
 - **Kept rows.** `ai_runs` rows of a deleted account are kept; they hold no words of the artist.
