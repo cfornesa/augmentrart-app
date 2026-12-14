@@ -5489,7 +5489,7 @@ Both commits are on the verified remote `main` tip. S5-00, S5-00.1 and S5-00.2 r
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular mode, Medium reasoning
-- **Status:** Open; closes with the S5-01 merge
+- **Status:** Closed (Dec 14, 2026; closed with S5-01)
 
 **1. Deliverables**
 Record the owner's Dec 14, 2026 ruling: one model- and service-agnostic AI call path, Mistral as the first wired provider, default model Mistral Small 4 (`mistral-small-latest`), and the provider-specific Anthropic effort split dropped. Amend the S5-01 plan, cost and secret steps, and the slice 5 architecture and design wording. This ruling is not a go for another issue.
@@ -5504,7 +5504,7 @@ Provider configuration is `AI_PROVIDER` (default `mistral`), `AI_MODEL` (default
 The S5-01 build proves SDK capability, exact pin, provider boundary and fake-provider outcomes. The S5-06 owner step creates the Mistral key and sets the spend limit before real spend; S5-09 checks the Replit secret and the spend limit.
 
 **5. Criteria and pass test**
-The docs and build describe the same provider-neutral interface and first Mistral adapter. **Result:** Open, to close with S5-01.
+The docs and build describe the same provider-neutral interface and first Mistral adapter. **Result:** Closed Dec 14, 2026, with S5-01 merge commit `fdd2c63c4ee593b0303c8b7bc09f92e058712566`.
 
 ---
 
@@ -5514,7 +5514,7 @@ The docs and build describe the same provider-neutral interface and first Mistra
 - **Creates:** `src/core/aiRules.ts`, `src/core/aiInstructions.ts`, `src/server/ai/generate.ts`, `src/server/ai/providers/mistral.ts`, `src/server/ai/stub.ts`, `src/server/db/aiStore.ts`, `src/server/db/migrations/0010_ai_runs.sql`, `tests/aiRules.test.ts`, `tests/aiGenerate.test.ts`, `tests/aiStore.test.ts`
 - **Changes:** `package.json`, `package-lock.json`, `.env.example` (`MISTRAL_API_KEY`, `AI_PROVIDER`, `AI_MODEL`, `AI_STUB`, names only), `tests/boundaries.test.ts`, `tests/migrate.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 57
-- **Status:** Open
+- **Status:** Closed (Dec 14, 2026; merge commit `fdd2c63c4ee593b0303c8b7bc09f92e058712566`)
 - **Serves:** all four profiles, later
 - **What changes for existing users and pieces:** Nothing visible. No route is added.
 - **Must not break:** start-up with no key; every existing route and migration.
@@ -5573,10 +5573,10 @@ First commit: the verified merge of `feat/ai-call-path` into `main`, after owner
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+Step 0 passed: origin `https://github.com/cfornesa/augmentrart-app.git`; `origin/feat/ai-call-path` `4b4d2077214be7a5df0874fbe34d1c2ca2ddf563`; pre-merge `origin/main` `82b6b510f8edf2cfc50f1b4a90d66b83be652437`; one commit ahead. The diff contained exactly `.env.example`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/ISSUES.md`, `package.json`, `package-lock.json`, `src/core/aiInstructions.ts`, `src/core/aiRules.ts`, `src/server/ai/generate.ts`, `src/server/ai/providers/mistral.ts`, `src/server/ai/stub.ts`, `src/server/db/aiStore.ts`, `src/server/db/migrations/0010_ai_runs.sql`, `tests/aiGenerate.test.ts`, `tests/aiRules.test.ts`, `tests/aiStore.test.ts`, `tests/boundaries.test.ts` and `tests/migrate.test.ts` (+942/−46). On the merged result, `npm test` against disposable TCP database `augmentrart_s5_01_merge_disposable` passed 94/94 (0 failed, 0 skipped); `npm run check` passed. S5-01 was Open before close-out; GitHub numbers 56–65 were filled in; `package.json` and `src/` contain no Anthropic references. First push and `git ls-remote` verified main at merge commit `fdd2c63c4ee593b0303c8b7bc09f92e058712566`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-01 reads Closed. **Result:** Open.
+Both commits are on verified remote `main`; S5-01 and S5-00.3 read Closed. **Result:** Closed Dec 14, 2026. Merge commit `fdd2c63c4ee593b0303c8b7bc09f92e058712566`; merge diff exactly the 18 files listed above; 94 tests passed with 0 failures and 0 skips; type check passed. First push tip: `fdd2c63c4ee593b0303c8b7bc09f92e058712566`; second push verifies the docs-only close-out commit as remote `main` tip. Framing correction: none.
 
 ---
 
