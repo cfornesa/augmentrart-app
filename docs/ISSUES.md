@@ -4905,7 +4905,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Creates:** `tests/e2e/uploads.spec.ts`
 - **Changes:** `playwright.config.ts` (the new spec in the signed-in projects; `FILE_STORE_DIR` for the local web server), `docs/ISSUES.md`
 - **GitHub number:** 51
-- **Status:** Open
+- **Status:** Closed (Dec 13, 2026; merge `e4372b5437f06e314e597963f940eeebc3c6c940`)
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Tests only.
 - **Must not break:** the existing specs and skip rules; `npm test` stays browser-free.
@@ -4949,7 +4949,7 @@ The specs above, plus the whole existing suite. Where a second real artist is no
 - Every case in steps 1 and 2 passes in both projects, or skips with a printed reason.
 - The local pass is recorded as proof of the local storage path only.
 
-**Pass test:** `npm run check`, `npm test`, `npm run build` and `npm run test:e2e` pass on a freshly made disposable database. **Result:** Open.
+**Pass test:** `npm run check`, `npm test`, `npm run build` and `npm run test:e2e` pass on a freshly made disposable database. **Result:** Closed Dec 13, 2026. Step 0 passed: origin `https://github.com/cfornesa/augmentrart-app.git`; remote `test/e2e-slice4` tip `95e0c295b5e712123d0382b637ba09a4b6bf9986`; pre-merge `main` tip `a01881790eab52acc8f15b7e6f1b44cfca1d9adb`. The merge diff from that main tip contains exactly `docs/ISSUES.md`, `playwright.config.ts`, and `tests/e2e/uploads.spec.ts`. On the merged result, `npm run db:setup` passed against a fresh disposable database over TCP at `127.0.0.1` with a temporary `FILE_STORE_DIR`; `npm test`: 78 passed, 0 failed, 0 skipped; `npm run check`: passed; `npm run build`: passed. The first `npm run test:e2e` attempt stopped before tests ran because Chromium launch hit the sandbox MachPort permission error 1100 (2 auth setup failures, 46 tests not run). As explicitly authorized in the continuation, the elevated rerun passed: 46 passed, 0 failed, 2 skipped. The only skips were the phone and desktop profile photo visibility checks; each printed that the configured Clerk user has no profile image (`hasImage` is false). Merge commit `e4372b5437f06e314e597963f940eeebc3c6c940`; the merge commit was pushed to `main` and verified with `git ls-remote` before this close-out.
 
 ### Prompt S4-09.2: merge of `test/e2e-slice4`
 
@@ -4972,7 +4972,7 @@ None of its own.
 Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result, `npm run build` and `npm run test:e2e`; push; verify the remote tip with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Closed Dec 13, 2026. Step 0 values matched: origin `https://github.com/cfornesa/augmentrart-app.git`, branch tip `95e0c295b5e712123d0382b637ba09a4b6bf9986`, and pre-merge `main` tip `a01881790eab52acc8f15b7e6f1b44cfca1d9adb`. The diff contains exactly `docs/ISSUES.md`, `playwright.config.ts`, and `tests/e2e/uploads.spec.ts`. Merged checks: `npm run db:setup` passed on a fresh disposable TCP database; `npm test` 78 passed, 0 failed, 0 skipped; `npm run check` passed; `npm run build` passed. The initial e2e run stopped as required after Chromium failed to launch with MachPort permission error 1100 before any test ran (2 setup failures, 46 not run). The authorized elevated rerun passed with 46 passed, 0 failed, 2 skipped; the phone and desktop profile photo visibility skips each printed that the configured Clerk user has no image (`hasImage` is false). Merge commit `e4372b5437f06e314e597963f940eeebc3c6c940` was pushed and verified as remote `main` before this docs-only close-out commit.
 
 ---
 
