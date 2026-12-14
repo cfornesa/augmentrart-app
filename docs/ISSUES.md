@@ -6222,7 +6222,7 @@ Both commits are on the verified remote `main` tip and S5-09 reads Closed. **Res
 - **Creates:** none
 - **Changes:** `src/server/features/ai/routes.ts`, `tests/aiRoutes.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 66
-- **Status:** Open
+- **Status:** Closed (Dec 14, 2026; merge `d7d39681f37ec257e3745a58d458334a2ff3edda`)
 - **Serves:** Tinkerer and Aspiring Creator (the artists who create pieces)
 - **What changes for existing users and pieces:** A timed-out run now shows the timeout sentence. Nothing else changes.
 - **Must not break:** every other error answer on the creation route.
@@ -6285,7 +6285,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass; the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-10 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S5-10 reads Closed. **Result:** Closed Dec 14, 2026. Merge commit `d7d39681f37ec257e3745a58d458334a2ff3edda`; exact merge diff: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/ISSUES.md`, `src/server/features/ai/routes.ts`, and `tests/aiRoutes.test.ts` (+7/−6). On the merged tree, `npm test` passed 100/100 (0 failed, 0 skipped), including the 504 `ai_timeout` case, and `npm run check` passed. S5-10 was Open with GitHub number 66 before close-out; the two S5-03 timeout notes were removed, and no `src/web/` file changed. First push verified by `git ls-remote`: `main` at merge commit `d7d39681f37ec257e3745a58d458334a2ff3edda`. Framing correction: none.
 
 ---
 
