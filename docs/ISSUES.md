@@ -4745,11 +4745,12 @@ Merge commit `253c08ef93c26f7b8b50c870439168c785871848` is on remote `main`; thi
 - **Creates:** none
 - **Changes:** `src/server/features/uploads/routes.ts`, `src/server/db/fileStore.ts`, `tests/uploadRoutes.test.ts`, `tests/fileStore.test.ts`, `tests/fileRoutes.test.ts`, `docs/ISSUES.md`
 - **GitHub number:** 49
-- **Status:** Open
+- **Status:** Closed (merged Dec 13, 2026)
 - **Serves:** Independent Interactive Artist, Aspiring Creator
 - **What changes for existing users and pieces:** An artist can delete their own file. Pieces keep their code and show a gap.
 - **Must not break:** version rows (never rewritten); piece and account deletion as built.
 - **Acceptance criteria and pass test:** in Prompt S4-07.1, part 5.
+- **Merge proof:** Step 0 matched origin `https://github.com/cfornesa/augmentrart-app.git`, feature tip `1b023931319567dca51b43e3b8b905974a68cb64`, and pre-merge main `413532c9e83047defd01f2f6627b8e5534ff3831`. Merge commit: `8db2dd3b378687c72f731061169813fd52410822`. The diff contains exactly `src/server/features/uploads/routes.ts`, `src/server/db/fileStore.ts`, `tests/uploadRoutes.test.ts`, `tests/fileStore.test.ts`, `tests/fileRoutes.test.ts`, and `docs/ISSUES.md`. Merged-result checks: `npm run db:setup` passed on a fresh disposable database reached over TCP at `127.0.0.1`; `npm test` passed 78, failed 0, skipped 0; `npm run check` passed, skipped 0. The initial socket-side database was dropped by its exact name and recreated over TCP; no other database was touched. The merge was pushed and its remote main tip verified before documentation close-out.
 
 ### Prompt S4-07.1: build
 
@@ -4808,7 +4809,7 @@ None of its own.
 Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result; push; verify the remote tip with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Passed; merge and documentation close-out pushed to `main`, and the post-push remote tip verified.
 
 ---
 
