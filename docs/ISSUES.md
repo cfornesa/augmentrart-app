@@ -4513,9 +4513,9 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 ### Prompt S4-04.1: build
 
 - **Kind:** build
-- **Tool:** Claude Code
-- **Model:** Claude Sonnet 5.5
-- **Mode:** regular mode, Medium
+- **Tool:** Codex
+- **Model:** GPT-6
+- **Mode:** implementation
 - **Branch:** `feat/upload-screen`
 
 **1. Deliverables**
@@ -4542,7 +4542,7 @@ Live walk: each role, a wrong type, an oversize file, a multi-file `.gltf`, sign
 - Every state in the design table appears with its words.
 - 44-pixel targets; keyboard reachable; no sideways scroll at 375.
 
-**Pass test:** the live walk and the screenshot check at both widths pass, and `npm test` and `npm run check` pass. **Result:** Open.
+**Pass test:** the live walk and the screenshot check at both widths pass, and `npm test` and `npm run check` pass. **Result:** Open. Built the uploads route, workspace link, role and file form, list, and per-picture access-token thumbnails. `npm test`: 68 passed, 0 failed, 0 skipped. `npm run check`: passed. `git diff --check`: clean. A keyless `npm run build` passed. The automated local browser walk passed at 375 and 1280: both roles uploaded and listed; wrong role, unsupported type, over 10 MB, and external-reference `.gltf` refusals showed the design wording; signed-out access redirected to `/sign-in`; no horizontal overflow. Keyboard-only role selection, file chooser activation, and upload submission passed at both widths. Supplemental checks passed for Loading, list failure and retry, Uploading…, storage unavailable, and other upload failure. Six visually checked screenshots (empty, filled, and error at both widths) are in `/private/tmp/augmentrart-s4-04-shots/`. The walk used a disposable local database and `FILE_STORE_DIR`. Framing correction: the pasted task header names Claude Code, while `AGENTS.md` assigns implementation to Codex; the written uploads design needed no correction. **Result:** Open.
 
 ### Prompt S4-04.2: merge of `feat/upload-screen`
 

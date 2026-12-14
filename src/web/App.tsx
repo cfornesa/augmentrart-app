@@ -20,6 +20,8 @@ import AdminPage from './features/admin/AdminPage';
 import { adminApi } from './features/admin/adminApi';
 import DirectoryPage from './features/directory/DirectoryPage';
 import { fetchDirectory } from './features/directory/directoryApi.js';
+import UploadsPage from './features/uploads/UploadsPage';
+import { fetchUploads, uploadFile } from './features/uploads/uploadsApi';
 
 function NotFound() {
   return (
@@ -43,6 +45,7 @@ export default function App() {
           <Route path="/account" element={<AccountPage fetchProfile={fetchMyProfile} saveProfile={saveMyProfile} />} />
           <Route path="/account/security/*" element={<SecurityPage />} />
           <Route path="/workspace" element={<WorkspacePage api={{ createWorkspacePiece, deleteWorkspacePiece, fetchWorkspacePieces }} />} />
+          <Route path="/workspace/uploads" element={<UploadsPage api={{ fetchUploads, uploadFile }} />} />
           <Route path="/workspace/piece/:slug" element={<EditorPage api={editorApi} Preview={EditorPreview} makePreviewDocument={previewDocument} />} />
           <Route path="/workspace/piece/:slug/publish" element={<PublishPage api={publishingApi} />} />
           <Route path="/admin" element={<AdminPage api={adminApi} />} />
