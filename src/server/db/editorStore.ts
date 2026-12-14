@@ -6,10 +6,11 @@ export type EditorCurrentVersion = VersionCode & { id: number; versionNumber: nu
 export type EditorPiece = { slug: string; title: string; status: 'draft' | 'active' | 'archived' };
 export type EditorView = { piece: EditorPiece; version: EditorCurrentVersion; versions: EditorVersion[] };
 export type EditorWriteResult = EditorView | 'not_found' | 'stale' | 'nothing_to_undo' | 'current_version';
+export type EditorSaveProvenance = { prompt: string; vendor: string; model: string };
 export type EditorStore = {
   read(artistId: number, slug: string): Promise<EditorView | null>;
   rename(artistId: number, slug: string, title: string): Promise<EditorPiece | null>;
-  save(artistId: number, slug: string, baseVersionId: number, code: VersionCode): Promise<EditorWriteResult>;
+  save(artistId: number, slug: string, baseVersionId: number, code: VersionCode, provenance?: EditorSaveProvenance): Promise<EditorWriteResult>;
   undo(artistId: number, slug: string): Promise<EditorWriteResult>;
   restore(artistId: number, slug: string, versionId: number): Promise<EditorWriteResult>;
   softDeleteVersion(artistId: number, slug: string, versionId: number): Promise<boolean | 'current_version' | 'not_found'>;
@@ -60,14 +61,15 @@ export class PostgresEditorStore implements EditorStore {
     return result.rows[0] ?? null;
   }
 
-  async save(artistId: number, slug: string, baseVersionId: number, code: VersionCode): Promise<EditorWriteResult> {
+  async save(artistId: number, slug: string, baseVersionId: number, code: VersionCode, provenance?: EditorSaveProvenance): Promise<EditorWriteResult> {
     return this.withLockedPiece(artistId, slug, async (client, piece) => {
       if (piece.current_version_id !== baseVersionId) return 'stale';
       const next = await client.query<{ version_number: number }>('SELECT COALESCE(MAX(version_number), 0) + 1 AS version_number FROM piece_versions WHERE piece_id = $1', [piece.id]);
       const inserted = await client.query<{ id: number }>(
-        `INSERT INTO piece_versions (piece_id, version_number, parent_version_id, html_code, css_code, generated_code)
-         VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-        [piece.id, next.rows[0]!.version_number, baseVersionId, code.htmlCode, code.cssCode, code.generatedCode],
+        `INSERT INTO piece_versions (piece_id, version_number, parent_version_id, html_code, css_code, generated_code, prompt, vendor, model)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+        [piece.id, next.rows[0]!.version_number, baseVersionId, code.htmlCode, code.cssCode, code.generatedCode,
+          provenance?.prompt ?? null, provenance?.vendor ?? null, provenance?.model ?? null],
       );
       await client.query('UPDATE pieces SET current_version_id = $1, updated_at = NOW() WHERE id = $2', [inserted.rows[0]!.id, piece.id]);
       return (await readWith(client, artistId, slug))!;

@@ -59,6 +59,7 @@ export function createApp(
   app.use(express.json({ limit: '1mb' }));
   if (ai) app.use('/api', createAiRoutes({
     ...ai,
+    editorStore: editor?.store ?? ai.editorStore,
     readers: {
       readUserId: identity?.readers.readUserId ?? (() => null),
       lookup: workspace?.lookup ?? { async findArtistByClerkUserId() { return null; } },
