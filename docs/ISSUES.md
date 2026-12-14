@@ -5542,7 +5542,7 @@ S5-10.1 carries the five parts, its routing header, the named files and its stop
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode for the entry shapes, then regular mode, Medium
 - **Branch:** `docs/slice-5-download-embed-entries`
-- **Status:** Open (closes with this pass's merge)
+- **Status:** Closed (Dec 14, 2026; merge commit `ba44fe035605a2b4966cdc3be81069098e937966`)
 
 **1. Deliverables**
 This entry, the S5-11 issue with Prompts S5-11.1 and S5-11.2, the S5-12 issue with Prompts S5-12.1 and S5-12.2, the S5-11 and S5-12 rows in the slice 5 order table, and the slice 5 and slice 6 lines under "Later slices". `docs/ISSUES.md` only. The owner's ruling (Dec 14, 2026), which corrects his own earlier ruling of the same day: piece download and piece embed are slice 5 issues, not slice 6. He first ruled slice 6, then corrected himself: he had meant slice 5. Both build after S5-07 and before S5-08, so the S5-08 review and the S5-09 deployed walk cover them. Camera input for pieces stays parked as a named later item, after slice 6. CONFIRMED (owner ruling, Dec 14, 2026).
@@ -5557,7 +5557,7 @@ None built. Each new issue states its feature's shape in words.
 Documents only: `git diff --check` is clean, the diff holds `docs/ISSUES.md` only, and no key-like string stands in it. `npm test` is not run, because no code, test or config file changes.
 
 **5. Criteria and pass test**
-S5-11.1 and S5-12.1 each carry the five parts, a routing header, named files and a stop line, and the two "Later slices" lines state the corrected ruling. **Pass test:** committed and pushed on `docs/slice-5-download-embed-entries`, the remote tip verified with `git ls-remote`. **Result:** Open. The owner's starter text named Public, Community and Private visibility levels. They are not built; the owner corrected the scope on Dec 14, 2026 to today's public rule, and S5-12 is worded on that rule.
+S5-11.1 and S5-12.1 each carry the five parts, a routing header, named files and a stop line, and the two "Later slices" lines state the corrected ruling. **Pass test:** committed and pushed on `docs/slice-5-download-embed-entries`, the remote tip verified with `git ls-remote`. **Result:** Closed Dec 14, 2026 by merge commit `ba44fe035605a2b4966cdc3be81069098e937966`; the merge diff contained only `docs/ISSUES.md` (+177/−2), and `git diff --check` was clean. The order rows, issue entries, and Later slices corrections were read back on merged `main`; the media ruling stands recorded in S5-11. The owner's starter text named Public, Community and Private visibility levels. They are not built; the owner corrected the scope on Dec 14, 2026 to today's public rule, and S5-12 is worded on that rule.
 
 ---
 
@@ -6083,6 +6083,7 @@ Both commits are on the verified remote `main` tip and S5-07 reads Closed. **Res
 ## S5-08: Slice 5 review and platform check
 
 - **Depends on:** S5-06, S5-07
+- **Review scope:** covers S5-11 (piece download) and S5-12 (piece embed) with the rest of slice 5.
 - **Creates:** no files
 - **Changes:** `docs/ISSUES.md`
 - **GitHub number:** 64
@@ -6200,6 +6201,7 @@ Both commits are on the verified remote `main` tip and S5-08 reads Closed. **Res
 2. Publish; run the signed-out smoke.
 3. Walk on `augmentrart.com` with the owner: create from a prompt, edit one part, undo, publish, view signed out on a phone and a desktop, unpublish.
 4. Record the duration of each run, the token counts, and that no key text appears in the served web files.
+5. Check a piece download (the file opens and runs on its own, media inside) and a piece embed (the embed page plays on another origin) with the rest of the slice.
 **Stop line:** stop on a failed publish, a migration that drops data, or a failed walk step; report and do not repair by guesswork.
 - **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the built result differs from what they state.
 
