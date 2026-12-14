@@ -5197,11 +5197,12 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Creates:** no files
 - **Changes:** `src/core/uploadRules.ts`, `tests/uploadRules.test.ts`, `docs/ISSUES.md`
 - **GitHub number:** 54
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** all four profiles (the stall blocks the single Node process for every visitor and artist)
 - **What changes for existing users and pieces:** Nothing visible. Uploads of valid PNG, JPEG, GLB and glTF files behave exactly as before.
 - **Must not break:** the upload rules of S4-02 (type from bytes, SVG refused, one-file rule, the size cap), and the GLB JSON chunk parse.
 - **Acceptance criteria and pass test:** in Prompt S4-12.1, part 5.
+- **Close-out (Dec 13, 2026):** Closed after merge commit `97048d060a969045a2d3d93c1e99cb0b661a5f23` was pushed to and verified as remote `main`. Step 0 passed: origin was `https://github.com/cfornesa/augmentrart-app.git`, `fix/upload-parser-stall` was `58576f7580aca11b302a50959cbdb207c6b026f4`, and pre-merge `main` was `26bbea18fdfc2193ffef3e2127f1efe1026d925b`. The merge-result diff contains exactly `docs/ISSUES.md`, `src/core/uploadRules.ts`, and `tests/uploadRules.test.ts`. On the merged result, `npm run db:setup` passed; `npm test` passed 79 tests, 0 failed and 0 skipped, including the timing test; `npm run check` passed.
 
 ### Prompt S4-12.1: build
 
@@ -5257,7 +5258,7 @@ None of its own.
 Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result; push; verify the remote tip with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Closed Dec 13, 2026. The verified merge commit is `97048d060a969045a2d3d93c1e99cb0b661a5f23`; the exact three-file diff check passed; `npm run db:setup` passed, `npm test` passed 79 with 0 skipped, and `npm run check` passed. The merge commit was verified on remote `main` before close-out. This prompt's documentation-only close-out is recorded in the following commit; its remote tip is verified after push.
 
 ---
 
