@@ -5810,7 +5810,7 @@ Both commits are on the verified remote `main` tip and S5-03 reads Closed. **Res
 - **Creates:** `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`
 - **Changes:** `src/server/features/ai/routes.ts`, `src/server/db/editorStore.ts`, `tests/aiRoutes.test.ts`, `tests/editorStore.test.ts`, `docs/ISSUES.md`
 - **GitHub number:** 60
-- **Status:** Open
+- **Status:** Closed (Dec 14, 2026; merge `778ab9249b4d82f2343ddc46217753e606b4a1b7`)
 - **Serves:** Aspiring Creator, Independent Interactive Artist
 - **What changes for existing users and pieces:** An artist's own piece can get a new version from an edit. No screen yet.
 - **Must not break:** the editor's save, undo, restore and stale check; earlier versions are never changed.
@@ -5866,10 +5866,10 @@ First commit: the verified merge of `feat/ai-edit-server` into `main`, after own
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+Step 0 passed: origin was `https://github.com/cfornesa/augmentrart-app.git`; `origin/feat/ai-edit-server` was `ba3413748548907cf9ab711084d21bfa978cf63d`, one commit on `origin/main`; `origin/main` was `a248390467a668ed1ff9279426c09b5bfbec94df`; the branch diff was exactly `docs/ISSUES.md`, `src/core/aiEdit.ts`, `src/server/app.ts`, `src/server/db/editorStore.ts`, `src/server/features/ai/routes.ts`, `tests/aiEdit.test.ts`, `tests/aiRoutes.test.ts`, and `tests/editorStore.test.ts` (+231/−12). On the merged tree, with the disposable local database, `npm test` passed 108/108 and `npm run check` passed. No `src/web/` file was in the merge diff. `git ls-remote` verified the remote tip after each push.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-04 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S5-04 reads Closed. **Result:** Merge commit `778ab9249b4d82f2343ddc46217753e606b4a1b7` pushed; first remote `main` tip verified as the same hash. The docs-only close-out commit was pushed and its remote `main` tip verified; S5-04 was read back as Closed on pushed `main`. Framing correction: the supplied routing header names GPT Luna 6.1; the runtime model is GPT-6.
 
 ---
 
