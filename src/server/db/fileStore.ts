@@ -15,10 +15,13 @@ export type FileRecord = {
 };
 
 export type NewFileRecord = Omit<FileRecord, 'createdAt'>;
+export type UsedInPiece = { slug: string; title: string; status: 'draft' | 'active' | 'archived' };
+export type ListedFile = FileRecord & { usedIn: UsedInPiece[] };
 
 export interface FileStore {
   insert(file: NewFileRecord): Promise<FileRecord>;
-  listLiveForArtist(artistId: number): Promise<FileRecord[]>;
+  listLiveForArtist(artistId: number): Promise<ListedFile[]>;
+  softDelete(id: string, artistId: number): Promise<boolean>;
   findLiveForLiveArtist(id: string): Promise<FileRecord | null>;
   findForServing(id: string): Promise<{ file: FileRecord; isPublic: boolean } | null>;
 }
@@ -51,11 +54,27 @@ export class PostgresFileStore implements FileStore {
     return toFileRecord(result.rows[0]!);
   }
 
-  async listLiveForArtist(artistId: number): Promise<FileRecord[]> {
-    const result = await this.pool.query<FileRow>(
-      `SELECT ${fileColumns} FROM files WHERE artist_id = $1 AND deleted_at IS NULL ORDER BY created_at, id`, [artistId],
+  async listLiveForArtist(artistId: number): Promise<ListedFile[]> {
+    const result = await this.pool.query<FileRow & { used_in: UsedInPiece[] }>(
+      `SELECT ${fileColumns}, COALESCE((
+         SELECT json_agg(json_build_object('slug', p.slug, 'title', p.title, 'status', p.status) ORDER BY p.slug)
+         FROM pieces p JOIN piece_versions v ON v.id = p.current_version_id
+         WHERE p.artist_id = files.artist_id AND p.deleted_at IS NULL
+           AND (v.html_code ~ ('/files/' || files.id || '([^0-9a-fA-F]|$)')
+             OR v.css_code ~ ('/files/' || files.id || '([^0-9a-fA-F]|$)')
+             OR v.generated_code ~ ('/files/' || files.id || '([^0-9a-fA-F]|$)'))
+       ), '[]'::json) AS used_in
+       FROM files WHERE artist_id = $1 AND deleted_at IS NULL ORDER BY created_at, id`, [artistId],
     );
-    return result.rows.map(toFileRecord);
+    return result.rows.map((row) => ({ ...toFileRecord(row), usedIn: row.used_in ?? [] }));
+  }
+
+  async softDelete(id: string, artistId: number): Promise<boolean> {
+    const result = await this.pool.query(
+      `UPDATE files SET deleted_at = NOW() WHERE id = $1 AND artist_id = $2 AND deleted_at IS NULL
+       AND EXISTS (SELECT 1 FROM artists WHERE id = $2 AND deleted_at IS NULL)`, [id, artistId],
+    );
+    return result.rowCount === 1;
   }
 
   async findLiveForLiveArtist(id: string): Promise<FileRecord | null> {
