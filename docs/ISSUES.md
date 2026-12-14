@@ -6221,7 +6221,7 @@ Both commits are on the verified remote `main` tip and S5-09 reads Closed. **Res
 - **Depends on:** S5-02. Built before S5-04, which changes the same routes file.
 - **Creates:** none
 - **Changes:** `src/server/features/ai/routes.ts`, `tests/aiRoutes.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** none yet
+- **GitHub number:** 66
 - **Status:** Open
 - **Serves:** Tinkerer and Aspiring Creator (the artists who create pieces)
 - **What changes for existing users and pieces:** A timed-out run now shows the timeout sentence. Nothing else changes.
@@ -6235,7 +6235,7 @@ Both commits are on the verified remote `main` tip and S5-09 reads Closed. **Res
 
 - **Kind:** build
 - **Tool:** Codex
-- **Model:** GPT Luna 6.1
+- **Model:** GPT-6
 - **Mode:** Medium
 - **Branch:** `feat/ai-timeout-fix`
 
@@ -6261,6 +6261,8 @@ In `tests/aiRoutes.test.ts`, the timeout case expects 504 `ai_timeout` instead o
 - Platform check at 375 and 1280: nothing under `src/web/` changes, so neither width gains a browser-only step; the diff file list is the proof.
 
 **Pass test:** `npm test` and `npm run check` pass with the case above. **Result:** Open.
+
+**Build result (Dec 14, 2026):** Added the `ai_timeout` response mapping as 504 and flipped only the timeout expectation; its ledger status remains `not_sent`. Removed the two S5-03 timeout notes. `npm ci` passed; with `DATABASE_URL=postgresql://127.0.0.1:5432/augmentrart_s5_10`, `npm test` passed 100/100 (0 failed, 0 skipped), including the PostgreSQL store tests; `npm run check` passed. `git diff --check` passed. No schema or web files changed. Framing correction: the supplied routing header names GPT Luna 6.1, while this run's runtime model is GPT-6.
 
 ### Prompt S5-10.2: merge of `feat/ai-timeout-fix`
 

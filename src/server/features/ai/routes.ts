@@ -113,5 +113,6 @@ function sendAiError(response: import('express').Response, result: Extract<AiRes
   else if (result.error === 'ai_too_long') response.status(502).json({ error: 'ai_too_long' });
   else if (result.error === 'ai_bad_output') response.status(502).json({ error: 'ai_bad_output' });
   else if (result.error === 'invalid') response.status(400).json({ error: 'invalid', field: 'prompt' });
+  else if (result.error === 'ai_timeout') response.status(504).json({ error: 'ai_timeout' });
   else response.status(502).json({ error: 'ai_unavailable' });
 }

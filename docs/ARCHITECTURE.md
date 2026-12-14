@@ -1055,8 +1055,6 @@ Nothing is saved on any failure. Every answer is `{ "error": <code> }`, with `fi
 | 503 | `ai_not_configured` | no key, or a stub set beside a real key |
 | 504 | `ai_timeout` | over 180 seconds |
 
-**As built (S5-02):** a timeout is recorded as `ai_timeout` in the run ledger but answered as 502 `ai_unavailable`. CONFIRMED.
-
 The shared guard's answers (401, 404 `no_artist`, 410, 503 `auth_not_configured`) are unchanged.
 
 ## Safety

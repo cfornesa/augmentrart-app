@@ -439,7 +439,7 @@ The prompt box and the picker that slice 3 showed disabled become live, in the s
 | Words too long | "Keep your description under 1,000 characters." |
 | Refused | "The AI would not make that. Try describing it another way." |
 | Provider failed | "We could not reach the AI. Nothing was saved. Try again." |
-| Took too long | "That took too long, so nothing was saved. Try something simpler." (the server currently answers a timeout as the provider-failed case, so that sentence shows instead) |
+| Took too long | "That took too long, so nothing was saved. Try something simpler." |
 | No usable answer, or empty | "The AI did not send back a piece. Nothing was saved. Try again." |
 | Answer cut off | "That came out too big to finish. Ask for something smaller." |
 | Change could not be applied | "The AI could not make that change. Nothing changed. Try naming the part differently." |
