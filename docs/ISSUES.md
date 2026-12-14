@@ -5879,7 +5879,7 @@ Both commits are on the verified remote `main` tip and S5-04 reads Closed. **Res
 - **Creates:** no files
 - **Changes:** `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/editorApi.ts`, `src/web/styles.css`, `tests/editorParity.test.ts`, `docs/ISSUES.md`, `docs/DESIGN.md` if the screen differs
 - **GitHub number:** 61
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** Aspiring Creator, Independent Interactive Artist
 - **What changes for existing users and pieces:** The disabled prompt box and picker become live, with plain labels over the eight targets. "AI editing arrives in a later release." goes.
 - **Must not break:** manual editing, Save, Undo, Restore, adding a picture or model, the unsaved-changes warning.
@@ -5945,10 +5945,10 @@ First commit: the verified merge of `feat/ai-edit-screen` into `main`, after own
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+Step 0 passed: origin was `https://github.com/cfornesa/augmentrart-app.git`; `origin/feat/ai-edit-screen` was `6c78d1198c6b938b52f2de01aa152b6528718845`, one commit on `origin/main`; `origin/main` was `b2df216e5f9eaee13f271967a08a89812d375297`; the branch diff was exactly `docs/ISSUES.md`, `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/editorApi.ts`, `src/web/styles.css` and `tests/editorParity.test.ts` (+102/−11). S5-05 stood Open with the build and local walk record, and no server file was in the merge diff. On the merged tree, using the fresh disposable local database `augmentrart_s5_05_merge`, `npm test` passed 109/109 (0 failed, 0 skipped) and `npm run check` passed. `git ls-remote` verified `main` after each push.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-05 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S5-05 reads Closed. **Result:** Merge commit `f9a7e1737c16111df96ffa82bcd189db46d8595b` was pushed to `main`; the first remote tip verified by `git ls-remote` was the same hash. The docs-only close-out commit was pushed, its remote `main` tip was verified, and the S5-05 status was read back as Closed on pushed `main`. Framing correction: this prompt's routing header names GPT Luna 6.1; the runtime model is GPT-6.
 
 ---
 
