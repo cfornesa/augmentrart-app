@@ -1,16 +1,19 @@
 import { Router } from 'express';
 import { normalizePieceTitle } from '../../../core/pieceRules.js';
-import { validatePrompt } from '../../../core/aiRules.js';
+import { codeIsWithinEditLimit, isAiTarget, validatePrompt } from '../../../core/aiRules.js';
+import { applyAiEdit } from '../../../core/aiEdit.js';
 import { invalidVersionField } from '../../../core/versionRules.js';
 import type { AiGenerator, AiResult } from '../../ai/generate.js';
 import type { AiStore, Reservation } from '../../db/aiStore.js';
 import type { WorkspaceStore } from '../../db/workspaceStore.js';
+import type { EditorStore } from '../../db/editorStore.js';
 import { requireArtist, type ArtistReaders } from '../../requireArtist.js';
 
 export type AiRouteDependencies = {
   readers: ArtistReaders;
   aiStore: AiStore;
   workspaceStore: WorkspaceStore;
+  editorStore?: EditorStore;
   generator: AiGenerator;
   provider: string;
   model: string;
@@ -93,6 +96,78 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
         }
       }
       response.status(500).json({ error: 'server_error' });
+    }
+  });
+
+  router.post('/ai/pieces/:slug/edits', async (request, response) => {
+    let reservation: Extract<Reservation, { ok: true }> | undefined;
+    try {
+      const editorStore = dependencies.editorStore;
+      const id = await artistId(request, response);
+      if (id === null) return;
+
+      const prompt = request.body?.prompt;
+      const target = request.body?.target;
+      const baseVersionId = request.body?.baseVersionId;
+      const promptError = validatePrompt(prompt);
+      if (promptError) return response.status(400).json({ error: 'invalid', field: promptError });
+      if (!isAiTarget(target)) return response.status(400).json({ error: 'invalid', field: 'target' });
+      if (!Number.isInteger(baseVersionId) || baseVersionId < 1) return response.status(400).json({ error: 'invalid', field: 'baseVersionId' });
+      if (!editorStore) return response.status(500).json({ error: 'server_error' });
+
+      const current = await editorStore.read(id, request.params.slug!);
+      if (!current) return response.status(404).json({ error: 'not_found' });
+      if (current.version.id !== baseVersionId) return response.status(409).json({ error: 'stale' });
+      if (!codeIsWithinEditLimit(current.version)) return response.status(413).json({ error: 'piece_too_large' });
+      if (!dependencies.configured) return response.status(503).json({ error: 'ai_not_configured' });
+
+      const reserved = await aiStore.reserve(id, 'edit', dependencies.model);
+      if (!reserved.ok) return sendReservationError(response, reserved);
+      reservation = reserved;
+
+      const baseCode = {
+        htmlCode: current.version.htmlCode,
+        cssCode: current.version.cssCode,
+        generatedCode: current.version.generatedCode,
+      };
+      const generated = await generator.edit({ ...baseCode, title: current.piece.title }, target, prompt as string);
+      if (!generated.ok) {
+        await aiStore.finish(reservation.id, generated.reachedProvider ? 'failed' : 'not_sent', generated.error,
+          generated.inputTokens ?? null, generated.outputTokens ?? null);
+        return sendAiError(response, generated);
+      }
+
+      const applied = applyAiEdit(baseCode, target, generated.value.edits);
+      if (!applied.ok) {
+        await aiStore.finish(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
+        return response.status(422).json({ error: 'ai_no_change' });
+      }
+      const field = invalidVersionField(applied.code);
+      if (field) {
+        await aiStore.finish(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
+        return response.status(502).json({ error: 'ai_bad_output' });
+      }
+
+      const saved = await editorStore.save(id, request.params.slug!, baseVersionId, applied.code,
+        { prompt, vendor: dependencies.provider, model: dependencies.model });
+      if (saved === 'not_found') {
+        await aiStore.finish(reservation.id, 'failed', 'not_found', generated.inputTokens, generated.outputTokens);
+        return response.status(404).json({ error: 'not_found' });
+      }
+      if (saved === 'stale') {
+        await aiStore.finish(reservation.id, 'failed', 'stale', generated.inputTokens, generated.outputTokens);
+        return response.status(409).json({ error: 'stale' });
+      }
+      await aiStore.finish(reservation.id, 'done', undefined, generated.inputTokens, generated.outputTokens);
+      return response.status(201).json(saved);
+    } catch (error) {
+      console.error('POST /ai/pieces/:slug/edits failed', error);
+      if (reservation) {
+        try { await aiStore.finish(reservation.id, 'failed', 'ai_unavailable'); } catch (finishError) {
+          console.error('POST /ai/pieces/:slug/edits could not finish run', finishError);
+        }
+      }
+      return response.status(500).json({ error: 'server_error' });
     }
   });
 

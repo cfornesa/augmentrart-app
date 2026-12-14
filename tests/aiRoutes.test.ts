@@ -3,22 +3,38 @@ import { once } from 'node:events';
 import express from 'express';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
-import { AI_LIMITS, type AiCreateAnswer } from '../src/core/aiRules.js';
+import { AI_LIMITS, type AiCreateAnswer, type AiEditAnswer, type AiPieceCode } from '../src/core/aiRules.js';
 import { createAiRoutes } from '../src/server/features/ai/routes.js';
 import type { AiGenerator, AiResult } from '../src/server/ai/generate.js';
 import type { AiStore, Reservation } from '../src/server/db/aiStore.js';
 import type { OwnerArtist, OwnerLookup } from '../src/server/db/ownerLookup.js';
 import type { WorkspaceStore } from '../src/server/db/workspaceStore.js';
+import type { EditorStore, EditorView } from '../src/server/db/editorStore.js';
 
 const answer: AiCreateAnswer = { title: 'Generated World', htmlCode: '<main>Hi</main>', cssCode: 'main { color: red }', generatedCode: 'document.body.dataset.ready = "yes";' };
 type Outcome = { status: number; error: string };
 
-function fixture(options: { configured?: boolean; result?: AiResult<AiCreateAnswer>; reservation?: Reservation } = {}) {
+function fixture(options: { configured?: boolean; result?: AiResult<AiCreateAnswer>; editResult?: AiResult<AiEditAnswer>; reservation?: Reservation } = {}) {
   const artists = new Map<string, OwnerArtist>([
     ['user-1', { id: 1, deleted: false }], ['deleted', { id: 2, deleted: true }],
   ]);
   const lookup: OwnerLookup = { async findArtistByClerkUserId(id) { return artists.get(id) ?? null; } };
   const saved: Array<{ artistId: number; title: string; templateId?: string; content?: Parameters<WorkspaceStore['createDraft']>[3] }> = [];
+  const editSaves: Array<{ artistId: number; slug: string; baseVersionId: number; code: AiPieceCode; provenance?: Parameters<EditorStore['save']>[4] }> = [];
+  const view: EditorView = {
+    piece: { slug: 'my-world', title: 'My World', status: 'active' },
+    version: { id: 7, versionNumber: 2, htmlCode: '<main>Hi</main>', cssCode: 'main { color: red }', generatedCode: 'document.body.dataset.ready = "yes";' },
+    versions: [{ id: 7, versionNumber: 2, parentVersionId: 6, createdAt: '2026-01-01T00:00:00.000Z', htmlCode: '<main>Hi</main>', cssCode: 'main { color: red }', generatedCode: 'document.body.dataset.ready = "yes";' }],
+  };
+  const editorStore: EditorStore = {
+    async read(artistId, slug) { return artistId === 1 && slug !== 'other' && slug !== 'deleted' ? view : null; },
+    async rename() { return null; },
+    async save(artistId, slug, baseVersionId, code, provenance) {
+      editSaves.push({ artistId, slug, baseVersionId, code, provenance });
+      return { ...view, version: { ...code, id: 8, versionNumber: 3 } };
+    },
+    async undo() { return 'not_found'; }, async restore() { return 'not_found'; }, async softDeleteVersion() { return false; },
+  };
   const workspaceStore: WorkspaceStore = {
     async listOwnPieces() { return []; },
     async createDraft(artistId, title, templateId, content) {
@@ -34,11 +50,12 @@ function fixture(options: { configured?: boolean; result?: AiResult<AiCreateAnsw
     async remaining() { return { artist: AI_LIMITS.dailyPerArtist, app: AI_LIMITS.dailyApp }; },
   };
   let createCalls = 0;
+  let editCalls = 0;
   const generator: AiGenerator = {
     async create() { createCalls++; return options.result ?? { ok: true, value: answer, inputTokens: 12, outputTokens: 34 }; },
-    async edit() { throw new Error('edit should not be called'); },
+    async edit() { editCalls++; return options.editResult ?? { ok: true, value: { edits: [{ field: 'htmlCode', find: 'Hi', replace: 'Hello' }] }, inputTokens: 12, outputTokens: 34 }; },
   };
-  return { lookup, workspaceStore, saved, aiStore, finished, generator, get createCalls() { return createCalls; }, configured: options.configured ?? true };
+  return { lookup, workspaceStore, editorStore, saved, editSaves, aiStore, finished, generator, get createCalls() { return createCalls; }, get editCalls() { return editCalls; }, configured: options.configured ?? true };
 }
 
 async function withServer(run: (url: string, data: ReturnType<typeof fixture>) => Promise<void>, options: Parameters<typeof fixture>[0] = {}, authConfigured = true) {
@@ -56,6 +73,7 @@ async function withServer(run: (url: string, data: ReturnType<typeof fixture>) =
     },
     aiStore: data.aiStore,
     workspaceStore: data.workspaceStore,
+    editorStore: data.editorStore,
     generator: data.generator,
     provider: 'mistral',
     model: 'mistral-small-latest',
@@ -75,6 +93,10 @@ async function post(url: string, body: unknown = { prompt: 'A bright, moving wor
     headers: { authorization, 'content-type': 'application/json' },
     body: JSON.stringify(body),
   });
+}
+
+async function postEdit(url: string, slug = 'my-world', body: unknown = { baseVersionId: 7, target: 'html', prompt: 'Say hello' }) {
+  return fetch(`${url}/api/ai/pieces/${slug}/edits`, { method: 'POST', headers: { authorization: 'Bearer user-1', 'content-type': 'application/json' }, body: JSON.stringify(body) });
 }
 
 test('AI status and create guard return the identity error shapes', async () => {
@@ -180,4 +202,53 @@ test('refusal, cut-off, empty, malformed, oversized, provider failure and timeou
       assert.deepEqual(data.finished, [{ id: 1, status: item.runStatus, error: item.result.ok ? 'ai_bad_output' : item.result.error }]);
     }, { result: item.result });
   }
+});
+
+test('edit route hides other artists and deleted pieces', async () => {
+  for (const slug of ['other', 'deleted']) await withServer(async (url, data) => {
+    const response = await postEdit(url, slug);
+    assert.equal(response.status, 404);
+    assert.deepEqual(await response.json(), { error: 'not_found' });
+    assert.equal(data.editCalls, 0);
+  });
+});
+
+test('stale and oversized edits are refused before the provider call', async () => {
+  await withServer(async (url, data) => {
+    const response = await postEdit(url, 'my-world', { baseVersionId: 6, target: 'html', prompt: 'Say hello' });
+    assert.equal(response.status, 409);
+    assert.deepEqual(await response.json(), { error: 'stale' });
+    assert.equal(data.editCalls, 0);
+  });
+  await withServer(async (url, data) => {
+    // A second fixture store response models a piece at the edit limit.
+    data.editorStore.read = async () => ({
+      piece: { slug: 'my-world', title: 'My World', status: 'draft' },
+      version: { id: 7, versionNumber: 2, htmlCode: 'x'.repeat(40001), cssCode: '', generatedCode: '' }, versions: [],
+    });
+    const response = await postEdit(url);
+    assert.equal(response.status, 413);
+    assert.deepEqual(await response.json(), { error: 'piece_too_large' });
+    assert.equal(data.editCalls, 0);
+  });
+});
+
+test('model refusal answers 422 and a successful edit saves one version with provenance', async () => {
+  await withServer(async (url, data) => {
+    const response = await postEdit(url);
+    assert.equal(response.status, 422);
+    assert.deepEqual(await response.json(), { error: 'ai_refused' });
+    assert.equal(data.editSaves.length, 0);
+  }, { editResult: { ok: false, error: 'ai_refused', reachedProvider: true } });
+  await withServer(async (url, data) => {
+    const response = await postEdit(url);
+    assert.equal(response.status, 201);
+    assert.equal(data.editSaves.length, 1);
+    assert.deepEqual(data.editSaves[0], {
+      artistId: 1, slug: 'my-world', baseVersionId: 7,
+      code: { htmlCode: '<main>Hello</main>', cssCode: 'main { color: red }', generatedCode: 'document.body.dataset.ready = "yes";' },
+      provenance: { prompt: 'Say hello', vendor: 'mistral', model: 'mistral-small-latest' },
+    });
+    assert.deepEqual(data.finished, [{ id: 1, status: 'done', error: undefined }]);
+  });
 });

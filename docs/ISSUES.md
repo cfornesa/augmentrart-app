@@ -5846,7 +5846,7 @@ Unit: one match, no match, two matches, empty `find`, a field not allowed for `h
 - `/files/<id>` addresses outside a replaced span are unchanged.
 - Platform check at 375 and 1280: nothing under `src/web/` changes, so neither width gains a browser-only step; the diff file list is the proof.
 
-**Pass test:** `npm test` and `npm run check` pass with the cases above. **Result:** Open.
+**Pass test:** `DATABASE_URL=postgresql://127.0.0.1:5432/augmentrart_s5_04 npm test` passed (108 tests, 108 pass); `DATABASE_URL=postgresql://127.0.0.1:5432/augmentrart_s5_04 npm run check` passed. **Result:** Open. The starter's first version misstated the empty-`find` rule; the architecture rule governed. `src/server/app.ts` also wires the existing editor store into the AI router so the new route can read and save versions; this was missing from the starter file list. No other framing correction.
 
 ### Prompt S5-04.2: merge of `feat/ai-edit-server`
 
