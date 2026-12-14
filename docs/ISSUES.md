@@ -4819,7 +4819,7 @@ Both commits are on the verified remote `main` tip and the status reads Closed. 
 - **Creates:** none
 - **Changes:** `src/web/features/uploads/UploadsPage.tsx`, `uploadsApi.ts`, `src/web/features/identity/AccountPage.tsx` (the delete-account words), `src/web/styles.css`, `docs/ISSUES.md`, `docs/DESIGN.md` (only if the built words differ)
 - **GitHub number:** 50
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** Independent Interactive Artist, Aspiring Creator
 - **What changes for existing users and pieces:** Each file row shows where it is used and has **Delete**. The delete-account words name files.
 - **Must not break:** the account panel save and account deletion; the upload form.
@@ -4889,7 +4889,13 @@ None of its own.
 Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result, then open the list once on the merged result; push; verify the remote tip with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Passed; merge `c5063c3bfb2d8c0bd7119e862b85a14e99e34eaa` and this documentation close-out were pushed to `main`, and the post-push tip was verified.
+
+- **Step 0:** origin fetch/push URL was `https://github.com/cfornesa/augmentrart-app.git`; remote `feat/file-delete-screen` tip was `1e24706063a835d0e43212af9862ba580d39cf68`; remote pre-merge `main` tip was `a9b359db2bb75539de04fefd9901cfe6a647adef`. All pins matched.
+- **Diff check:** compared pre-merge `main` with merge `c5063c3bfb2d8c0bd7119e862b85a14e99e34eaa`; exactly `src/web/features/uploads/UploadsPage.tsx`, `src/web/features/uploads/uploadsApi.ts`, `src/web/features/identity/AccountPage.tsx`, `src/web/styles.css`, and `docs/ISSUES.md` changed.
+- **Merged checks:** `npm run db:setup` passed against a fresh disposable local database over TCP at `127.0.0.1` with a temporary `FILE_STORE_DIR`; `npm test`: 78 passed, 0 failed, 0 skipped; `npm run check`: passed.
+- **List open:** signed in with the automated Clerk test user in headless Chromium at 1280×800. After opening `/account` to initialize the artist in the fresh database, `/workspace/uploads` rendered **Your files** and **You have no files yet.**
+- **This prompt's result:** merge and documentation close-out committed and pushed to `main`; remote tip verified. `feat/file-delete-screen` was left in place.
 
 ---
 
