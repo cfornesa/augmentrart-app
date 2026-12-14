@@ -169,7 +169,7 @@ test('refusal, cut-off, empty, malformed, oversized, provider failure and timeou
     { result: { ok: false, error: 'ai_bad_output', reachedProvider: true }, status: 502, error: 'ai_bad_output', runStatus: 'failed' },
     { result: { ok: true, value: { ...answer, cssCode: 'x'.repeat(100_001) }, inputTokens: 1, outputTokens: 2 }, status: 502, error: 'ai_bad_output', runStatus: 'failed' },
     { result: { ok: false, error: 'ai_unavailable', reachedProvider: true }, status: 502, error: 'ai_unavailable', runStatus: 'failed' },
-    { result: { ok: false, error: 'ai_timeout', reachedProvider: false }, status: 502, error: 'ai_unavailable', runStatus: 'not_sent' },
+    { result: { ok: false, error: 'ai_timeout', reachedProvider: false }, status: 504, error: 'ai_timeout', runStatus: 'not_sent' },
   ];
   for (const item of cases) {
     await withServer(async (url, data) => {
