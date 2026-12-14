@@ -5014,7 +5014,62 @@ None.
 No tests are written. Proof: the report and a clean `git status`.
 
 **5. Criteria and pass test**
-**Pass test:** the report answers every check in step 2 for all four profiles. **Result:** Open.
+**Pass test:** the report answers every check in step 2 for all four profiles. **Result:** Review run Dec 13, 2026; the report answers all 16 checks. The record follows.
+
+#### Review record
+
+Review run Dec 13, 2026, by OpenCode Go, Claude Haiku 5.5, read and report only. It read `main` at `5ecdbbf1d17bdd17e6b4fcc625e6d3cc0c90849a` in a fresh clone, detached, clean; the owner's main checkout was not touched. It ran no npm command, no tests, no server, no Postgres and no Playwright. Findings come from reading the code, grepping the tree and history, and one timing run of a regex in plain Node from `/tmp`.
+
+**Verdict summary:** 14 of 16 checks hold by code reading. Checks 11 and 12 hold by inspection, not executed. One blocking finding (F1). Findings F2 to F12 are non-blocking.
+
+**Verdicts, check by check:**
+
+1. No key or token value in repo, history or tests: Holds. Pattern scan of the working tree and all 140 commits found no provider keys, no secret values, no PEM blocks, no database URLs with passwords, and no `.env` file ever added. `.env.example` is empty; `.gitignore` covers `.env`. Tests use literal 'secret' and 'owner' strings only. Pattern scan, not an entropy scan.
+2. No token saved in code; tokens computed: Holds. Computed per call (`fileToken.ts`, uploads routes). The client keeps tokens in React state only, and saved editor state holds no tokens.
+3. `/files` reads no session; access table holds: Holds. The route reads no session and is mounted before Clerk. The store filters hold (same artist, status active, `deleted_at`). Browser behaviour for unpublish is not proven (F5).
+4. Each token authorises one file id only: Holds. The signature covers the id and the expiry; a test checks that a different id is refused; the preview map is per id.
+5. No delete without the warning shown first: Holds, UI only. The only path to the delete call is the Delete button inside the warning, and the warning text matches the design. The server cannot enforce a warning. Not covered by a test (F4).
+6. 404 identical for missing, deleted, not visible: Holds. One `notFound()` answer for every case; deleted rows return null; tests cover the cases. Headers differ only by Content-Type.
+7. Upload guard runs before body read: Holds. The guard precedes the raw body read; the artist check returns before any body is read; the upload router is mounted before the JSON parser. No test measures the read itself.
+8. Type from bytes, SVG refused, one-file rule: Holds, with F1 in the same function. Magic bytes and the GLB/glTF parse decide the type; SVG falls through to `wrong_type`; the one-file rule is tested. Extension references inside glTF are not checked, as the design says.
+9. Size cap in one constant: Holds. One constant, used by the routes and the screen. The size words in the screen text are hard-coded (F9).
+10. No hard delete; no delete updates a piece version: Holds. No DELETE FROM and no piece version update in the slice 4 code; the file delete sets `deleted_at` only; stored bytes are removed only on a failed insert. The slice 3 version removal is outside this check (F7).
+11. Migration 0009 safe to run twice: Holds by inspection, not executed. IF NOT EXISTS on the table and the index; the migration ledger skips recorded files.
+12. Public routes keyless-safe: Holds by inspection, not executed. Clerk is mounted only when configured; the upload guard answers 503 when not configured; `/files` never touches Clerk; startup needs only `DATABASE_URL`. The keyless `/api/pieces` 200 stands recorded in S4-02, not re-run here.
+13. Preview sandbox unchanged: Holds. Both frames are `allow-scripts` only; no `allow-same-origin` anywhere in `src/` or `tests/`.
+14. Object names never hold the user's file name: Holds. Object names use the artist id, a random id and an enum extension; the original name goes only to the database; a traversal guard stands in the disk storage.
+15. File names escaped where shown: Holds. React text on the screens; attribute escaping in the piece insert code, with a test.
+16. e2e skip rules honest: Holds. The spec prints a reason and skips; the node tests use a printed skip reason. The database risk stands as F10.
+
+**Findings:**
+
+- **F1 (BLOCKING for S4-11): Quadratic regex in the upload parser.** `src/core/uploadRules.ts`, the trailing-space trim in the JSON parse path (the `.gltf` path and the GLB JSON chunk both reach it). Input of many spaces followed by one non-space character runs in quadratic time: measured in Node 24, 20,000 spaces 0.64 s, 40,000 spaces 2.6 s, 80,000 spaces 10.3 s. A body near the 10 MB cap would stall far longer. A signed-in artist can send it (the guard runs first, as designed), and the stall blocks the single Node process for every visitor and artist. Fix: a linear trim (`trimEnd`); JSON.parse already tolerates trailing spaces, and glTF pads chunks with spaces. Add a timing test. Owned by new issue S4-12, GitHub issue 54.
+- **F2 (non-blocking): Wrong message for a role mismatch the client did not catch.** The upload route returns 415 `wrong_type` when the bytes are a PNG but the role is model; the screen then shows the generic "not a PNG, JPEG, GLB or glTF" text, while the design's "does not match your choice" text fires only on a file extension mismatch. A PNG named `.glb` gets a misleading sentence. Hits Tinkerer and Aspiring Creator.
+- **F3 (non-blocking): Lone surrogate on name truncation.** The stored file name is cut with `.slice(0, 120)`, which can split a UTF-16 pair and store a lone surrogate. Minor.
+- **F4 (non-blocking): Delete warning not covered by tests.** The warning and the Keep it path are only in the UI; the e2e spec deletes through the API directly. Check 5 holds by reading the UI code, but no test would catch a regression.
+- **F5 (non-blocking): Missing browser and route proofs for the access rule.** No e2e step checks that a published picture returns 404 to a signed-out visitor after unpublish; the spec checks headings only at that point. The file route tests have no case for a valid token reading a private file. Both are required by the design's access table.
+- **F6 (non-blocking): Migration not run twice in any test.** The SQL is idempotent and the ledger skips recorded files, but no test runs the 0009 SQL a second time.
+- **F7 (non-blocking): Design text conflicts with slice 3 code.** `docs/DESIGN.md` says version rows are never rewritten; the slice 3 editor store soft-deletes a version row on Remove. The file delete does not touch versions, so check 10 holds. The design line needs a fix, in a later doc pass.
+- **F8 (non-blocking): Upload request sends the browser's MIME type.** The client sends `file.type`; the design says `application/octet-stream`. The server ignores the header, so nothing breaks today.
+- **F9 (non-blocking): Size words are hard-coded.** The cap value stands in one constant, but "10 MB" is typed in three places in the uploads screen. A future cap change would leave wrong words.
+- **F10 (non-blocking): The e2e spec writes straight to whatever `DATABASE_URL` points at.** The uploads spec inserts a row for a seed artist and writes to `FILE_STORE_DIR`; its skip guard checks the base URL, not the database. Repo rules say database tests run only against a disposable database. The spec should be guarded. The deployed site is non-local, so the spec skips there.
+- **F11 (non-blocking): Possible open-stream leak on client abort.** The file serving route pipes the stream to the response; if the client disconnects, the source stream is not destroyed. LIKELY, not tested.
+- **F12 (non-blocking): Known gaps, already in the docs.** The preview token code matches any host's `/files/<id>`, so a hand-written foreign address gets a token in the preview; the piece's own script can read the preview tokens. Both stand recorded in the owner's rulings or the S4-05 entry.
+
+**What was not checked:**
+
+- No `npm ci`, `npm test`, `npm run check`, `npm run build`, server run, migration run, Postgres or Playwright run. Checks 11 and 12 are by inspection only.
+- App Storage (`@replit/object-storage`) and the Replit deploy were not tested. S4-11 owns that.
+- No browser was run. The frame and unpublish behaviour rests on the S4-05 and S4-06 records, not re-verified.
+- The Draco decoder fetch and the walk screenshots recorded in `docs/ISSUES.md` were not re-checked.
+- Slice 3 code was not read beyond the lines the checks touch; the public-piece route was not read.
+- The boundaries import check was not run on the slice 4 folders.
+- The other e2e specs, the vendor route test, the upload fixture builder in full, the editor parity test in full, and the CSS were not read.
+- The secret check is a pattern scan of all refs, not a full secret scanner.
+- The GitHub state of issue 52 and any Muse-side record were not checked.
+- The parseJson timing used a standalone Node script in `/tmp`, not the app's code path.
+
+**Owner's rulings (Dec 13, 2026, recorded with this record):** F1 is fixed before S4-11 starts, as new issue S4-12 (GitHub issue 54). Findings F2 to F12 are recorded with no fix in slice 4; F7 waits for a later doc pass. F12 was already recorded in earlier rulings and entries.
 
 ### Prompt S4-10.2: review record
 
@@ -5037,7 +5092,7 @@ None.
 The commit changes only `docs/ISSUES.md`; remote tip checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-**Pass test:** the commit is pushed and every finding is recorded. **Result:** Open.
+**Pass test:** the commit is pushed and every finding is recorded. **Result:** Recorded Dec 13, 2026, on `docs/slice-4-review` from `main` at `5ecdbbf1d17bdd17e6b4fcc625e6d3cc0c90849a`: F1 to F12, the verdicts, the not-checked list, the owner's rulings and the S4-12 entry. Only `docs/ISSUES.md` changed. The remote tip is verified with `git ls-remote` after the push. S4-10 stays **Open**.
 
 ### Prompt S4-10.3: merge of `docs/slice-4-review`
 
@@ -5124,6 +5179,76 @@ First commit: the verified merge of `feat/replit-deploy-slice4` into `main`, aft
 
 **2. Functionalities**
 Later work starts from a `main` that holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result; push; verify the remote tip with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+
+---
+
+## S4-12: Fix the upload parser stall (from the S4-10 review)
+
+- **Depends on:** S4-10 (the finding), S4-09 (merged code)
+- **Creates:** no files
+- **Changes:** `src/core/uploadRules.ts`, `tests/uploadRules.test.ts`, `docs/ISSUES.md`
+- **GitHub number:** 54
+- **Status:** Open
+- **Serves:** all four profiles (the stall blocks the single Node process for every visitor and artist)
+- **What changes for existing users and pieces:** Nothing visible. Uploads of valid PNG, JPEG, GLB and glTF files behave exactly as before.
+- **Must not break:** the upload rules of S4-02 (type from bytes, SVG refused, one-file rule, the size cap), and the GLB JSON chunk parse.
+- **Acceptance criteria and pass test:** in Prompt S4-12.1, part 5.
+
+### Prompt S4-12.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/upload-parser-stall`
+
+Routing: server code and its tests are Codex work under the owner's Option B ruling of Dec 13, 2026.
+
+**1. Deliverables**
+- The files listed above.
+*Steps*
+1. In `src/core/uploadRules.ts`, replace the trailing-space regex trim in the JSON parse path with a linear trim (`trimEnd`), so no input can make the parse run in quadratic time. Change nothing else in the file's behaviour: JSON.parse already tolerates trailing spaces, and glTF pads its chunks with spaces.
+2. Add a test in `tests/uploadRules.test.ts`: a large body of spaces followed by one non-space character (at or near the size cap) is answered within a set time bound, and the valid glTF and GLB JSON parses from the existing tests still pass unchanged.
+- **Documentation, in the same commit:** update this prompt's entry below with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**.
+
+**Stop line:** stop once the pass test passes. No other file, no other fix from the review list.
+
+**2. Functionalities**
+A signed-in artist can no longer stall the process with a crafted upload body. Every visitor and artist on the process keeps service.
+
+**3. Data structures and algorithms**
+The trim goes from a backtracking regex (quadratic on space-then-letter input) to a linear scan. No data structure changes.
+
+**4. Testing**
+`npm test` and `npm run check` on a fresh disposable database; the new timing test; the existing upload rule tests unchanged and passing.
+
+**5. Criteria and pass test**
+- The timing test passes: the crafted body is answered inside its time bound.
+- Every existing upload rule test passes unchanged.
+- **Pass test:** `npm test` and `npm run check` pass. **Result:** Open.
+
+### Prompt S4-12.2: merge of `fix/upload-parser-stall`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/upload-parser-stall`
+
+**1. Deliverables**
+First commit: the verified merge of `fix/upload-parser-stall` into `main`, after owner sign-off. **Second commit:** flip S4-12's status in this file to **Closed**, record the merge hash and the proof, and record this prompt's result. Not complete until the documents match the built result.
+
+**2. Functionalities**
+S4-11 starts from a `main` with the stall fixed. No behaviour of its own.
 
 **3. Data structures and algorithms**
 None of its own.
