@@ -362,7 +362,7 @@ No SVG, audio or video upload, no media library shared between artists, no layer
 
 # AugmentrART design, slice 5 (simple AI creation)
 
-Grades as above. Sources: the owner's slice 5 planning starter of Dec 13, 2026, the owner's rulings of Dec 14, 2026 (including those on the plan's assumptions, Prompt S5-00.1 in `docs/ISSUES.md`), and `docs/ARCHITECTURE.md`, "Slice 5 amendments". This is a plan; nothing here is built.
+Grades as above. Sources: the owner's slice 5 planning starter of Dec 13, 2026, the owner's rulings of Dec 14, 2026 (including those on the plan's assumptions, Prompts S5-00.1 and S5-00.3 in `docs/ISSUES.md`), and `docs/ARCHITECTURE.md`, "Slice 5 amendments". This is a plan for the later screens; the server-side call path groundwork is built in S5-01.
 
 Slice 5 lets a signed-in person describe a piece in plain words and get one piece back, then change one part of it at a time. One prompt, one run, one piece. CONFIRMED [starter5].
 
@@ -386,7 +386,7 @@ The workspace header gains **Make with a prompt** beside **New piece**. CONFIRME
 - Title "Make a piece", and "Back to your workspace".
 - One large text box, labelled **Describe the piece you want to see**, with an example as its placeholder: "A night ocean where each tap sends out a ring of light." Up to 1,000 characters.
 - **Make it**, disabled while the box is empty.
-- Under it: "You have 7 runs left today." and "Your words are sent to an AI service to make the piece." No extra consent step. CONFIRMED (owner ruling, Dec 14, 2026).
+- Under it: "You have 7 runs left today." and "The prompt and the piece code are sent to the AI service to make or change the piece." No extra consent step. CONFIRMED (owner ruling, Dec 14, 2026).
 - No target picker, no options, no settings. CONFIRMED that creation is one plain prompt [starter5].
 - While waiting: "Making your piece. This can take a few minutes." with "If you leave, it will appear in your workspace." The button is disabled and the words stay in the box.
 - On success the editor opens with the piece running. Title, code view, Save, Undo and **Publish…** are already there; publishing asks for a description as before, never required and never silent.

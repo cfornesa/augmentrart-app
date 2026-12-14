@@ -37,6 +37,7 @@ function findViolations(file: string, source: string): Violation[] {
     const targetFeatureRoot = target.match(/^src\/(server|web)\/features\/([^/]+)/);
     const isPg = /^pg(?:\/|$)/.test(specifier);
     const isClerk = /^@clerk\//.test(specifier);
+    const isAiProviderSdk = /^@mistralai\/mistralai$/.test(specifier);
     let rule: string | undefined;
 
     if (
@@ -61,6 +62,8 @@ function findViolations(file: string, source: string): Violation[] {
       rule = 'Server stays server';
     } else if (isPg && !inDb) {
       rule = 'pg only under src/server/db/';
+    } else if (isAiProviderSdk && !file.startsWith('src/server/ai/')) {
+      rule = 'AI provider SDK only under src/server/ai/';
     } else if (
       featureRoot &&
       targetFeatureRoot &&
@@ -132,6 +135,12 @@ test('the scanner flags a bad sample for every boundary rule and accepts a good 
       specifier: 'pg',
     },
     {
+      file: 'src/server/routes.ts',
+      source: "import { Mistral } from '@mistralai/mistralai';",
+      rule: 'AI provider SDK only under src/server/ai/',
+      specifier: '@mistralai/mistralai',
+    },
+    {
       file: 'src/server/features/identity/route.ts',
       source: "import { piece } from '../../features/pieces/store.js';",
       rule: 'Features do not import each other',
@@ -160,6 +169,10 @@ test('the scanner flags a bad sample for every boundary rule and accepts a good 
 
   assert.deepEqual(
     findViolations('src/server/db/store.ts', "import pg from 'pg';"),
+    [],
+  );
+  assert.deepEqual(
+    findViolations('src/server/ai/providers/mistral.ts', "import { Mistral } from '@mistralai/mistralai';"),
     [],
   );
 });

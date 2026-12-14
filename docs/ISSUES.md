@@ -5348,7 +5348,7 @@ Both commits are on the verified remote `main` tip and the S4-13 status reads Cl
 
 # AugmentrART issues, slice 5 (simple AI creation)
 
-**Numbering rule.** Slice 5 uses slice-local keys and no GitHub numbers. Muse assigns the real numbers at issue creation, in the order the sets are created at that time, and the owner rules that order before any issue is created. The keys S5-00 to S5-09 are local to this slice and are in dependency order. CONFIRMED (owner ruling, Dec 14, 2026).
+**GitHub numbers.** S5-00 = 56, S5-01 = 57, S5-02 = 58, S5-03 = 59, S5-04 = 60, S5-05 = 61, S5-06 = 62, S5-07 = 63, S5-08 = 64, S5-09 = 65. The keys remain in dependency order. CONFIRMED (owner ruling, Dec 14, 2026).
 
 Build in the order shown. Read `AGENTS.md`, `docs/ARCHITECTURE.md` ("Slice 5 amendments") and `docs/DESIGN.md` (the slice 5 section) first. This list is a plan. It is not a go to start any issue; each issue starts when the owner sends a prompt for it, and a planning or registry answer is a ruling to record, never an implementation go.
 
@@ -5365,7 +5365,7 @@ Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
 
 **Owner rulings on this plan, Dec 14, 2026** (rulings to record, not a go to implement). CONFIRMED:
 
-1. One model, `claude-opus-5-5`, on one app key, for creation and edits.
+1. One model, `claude-opus-5-5`, on one app key, for creation and edits. **Superseded by Prompt S5-00.3:** the path is provider-agnostic, with Mistral first and `mistral-small-latest` as default.
 2. No refusal fallback and no second model. A refusal saves nothing. A fallback later needs its own ruling and a named model.
 3. The owner pays. 10 runs per artist and 50 for the whole app in any 24 hours.
 4. The edit targets stay the exact eight ids, with plain labels. A named element is named in the prompt; there is no whole-piece edit.
@@ -5428,16 +5428,16 @@ The acceptance criteria of the planning starter: every planned area maps to an i
 The owner's rulings on the plan's assumptions (Dec 14, 2026), recorded here and in `docs/ARCHITECTURE.md` and `docs/DESIGN.md`; the merge entry renumbered to S5-00.2. Rulings to record, not a go to implement. CONFIRMED:
 
 *Cost and limits* (all stay ASSUMPTION until S5-06 measures a real run)
-1. Per-run ceilings stand: about $0.33 to create, $0.37 to edit, under $19 a day at the 50-run cap. S5-06 measures and records tokens, time and cost.
-2. The Anthropic console spend limit is the owner's backstop step in S5-09, at deploy time.
+1. Per-run ceilings stand: about $0.33 to create, $0.37 to edit, under $19 a day at the 50-run cap. **Superseded by Prompt S5-00.3:** use the Mistral prices and estimates recorded in `docs/ARCHITECTURE.md`; S5-06 measures actual tokens, time and cost.
+2. The provider console spend limit is the owner's backstop step in S5-09, at deploy time. **Superseded by Prompt S5-00.3:** use the Mistral console.
    - **Amendment (owner, Dec 14, 2026):** the spend limit step stands in both S5-06 (set, in the same sitting as the key is created, so it exists before the first real spend) and S5-09 (check that it is still in place, and record the check).
 3. One run in flight per artist, three app-wide, prompt at most 1,000 characters, no edit of a piece over 40,000 characters of code. Core constants, changeable by a normal issue.
-4. At most 16,000 output tokens, 180 seconds, no automatic retry, effort medium to create and low to edit. S5-06 proves the edit effort: weak edits come back for a new ruling before S5-07 runs.
+4. At most 16,000 output tokens, 180 seconds, no automatic retry, effort medium to create and low to edit. **Superseded by Prompt S5-00.3:** effort was provider-specific and is dropped.
 5. Failed runs that reached the provider count toward the daily limit.
 
 *Behaviour*
 6. An AI edit to a published piece is live at once; Undo takes it back; the plain warning stands.
-7. Prompts, and a piece's title and code for edits, go to Anthropic. The disclosure line stands; no extra consent step.
+7. Prompts, and a piece's title and code for edits, go to the configured AI service. The disclosure line stands; no extra consent step. CONFIRMED after Prompt S5-00.3.
 8. Asking AI pieces to load nothing from outside is not enforced; the accepted slice 3 network risk stands.
 9. A new piece that fails to run offers **Make another** instead of Undo.
 10. The plain target labels and button names in `docs/DESIGN.md` are approved.
@@ -5483,14 +5483,37 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE
 **5. Criteria and pass test**
 Both commits are on the verified remote `main` tip. S5-00, S5-00.1 and S5-00.2 read Closed. **Result:** Closed. Merge commit: `95d7ccf57de60902b9302b5236266c40446fb7ea`; `git diff --check` passed; the merge diff contained exactly `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/ISSUES.md`.
 
+### Prompt S5-00.3: provider amendment
+
+- **Kind:** continuation / planning ruling
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular mode, Medium reasoning
+- **Status:** Open; closes with the S5-01 merge
+
+**1. Deliverables**
+Record the owner's Dec 14, 2026 ruling: one model- and service-agnostic AI call path, Mistral as the first wired provider, default model Mistral Small 4 (`mistral-small-latest`), and the provider-specific Anthropic effort split dropped. Amend the S5-01 plan, cost and secret steps, and the slice 5 architecture and design wording. This ruling is not a go for another issue.
+
+**2. Functionalities**
+One provider interface with a Mistral implementation. Run limits, the `not_sent` ledger rule, targets, routes and the existing edit workflow remain as ruled.
+
+**3. Data structures and algorithms**
+Provider configuration is `AI_PROVIDER` (default `mistral`), `AI_MODEL` (default `mistral-small-latest`) and `MISTRAL_API_KEY`. Mistral structured streaming uses 16,000 output tokens, a 180-second timeout and retries off; no effort setting.
+
+**4. Testing**
+The S5-01 build proves SDK capability, exact pin, provider boundary and fake-provider outcomes. The S5-06 owner step creates the Mistral key and sets the spend limit before real spend; S5-09 checks the Replit secret and the spend limit.
+
+**5. Criteria and pass test**
+The docs and build describe the same provider-neutral interface and first Mistral adapter. **Result:** Open, to close with S5-01.
+
 ---
 
 ## S5-01: AI call path, key and run limits
 
 - **Depends on:** slices 1 to 4 on `main`
-- **Creates:** `src/core/aiRules.ts`, `src/core/aiInstructions.ts`, `src/server/ai/generate.ts`, `src/server/ai/stub.ts`, `src/server/db/aiStore.ts`, `src/server/db/migrations/0010_ai_runs.sql` (or the next free number), `tests/aiRules.test.ts`, `tests/aiGenerate.test.ts`, `tests/aiStore.test.ts`
-- **Changes:** `package.json`, `package-lock.json`, `.env.example` (`ANTHROPIC_API_KEY`, `AI_STUB`, names only), `tests/boundaries.test.ts`, `tests/migrate.test.ts` if it lists migrations, `docs/ISSUES.md`
-- **GitHub number:** none yet (numbering rule)
+- **Creates:** `src/core/aiRules.ts`, `src/core/aiInstructions.ts`, `src/server/ai/generate.ts`, `src/server/ai/providers/mistral.ts`, `src/server/ai/stub.ts`, `src/server/db/aiStore.ts`, `src/server/db/migrations/0010_ai_runs.sql`, `tests/aiRules.test.ts`, `tests/aiGenerate.test.ts`, `tests/aiStore.test.ts`
+- **Changes:** `package.json`, `package-lock.json`, `.env.example` (`MISTRAL_API_KEY`, `AI_PROVIDER`, `AI_MODEL`, `AI_STUB`, names only), `tests/boundaries.test.ts`, `tests/migrate.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** 57
 - **Status:** Open
 - **Serves:** all four profiles, later
 - **What changes for existing users and pieces:** Nothing visible. No route is added.
@@ -5507,28 +5530,30 @@ Both commits are on the verified remote `main` tip. S5-00, S5-00.1 and S5-00.2 r
 - **Branch:** `feat/ai-call-path`
 
 **1. Deliverables**
-- The one AI call path, the fixture generator, the run ledger with its migration, and the limit rules in core.
-- `@anthropic-ai/sdk` pinned to an exact version; the boundary test gains the rule that only `src/server/ai/` imports it.
-**Stop line:** stop if the installed SDK cannot do a structured, streamed, timed call with one named model and no fallback; report what differs.
+- A provider-neutral call path, the Mistral provider, fixture generator, run ledger with migration, and limit rules in core.
+- `@mistralai/mistralai` pinned to an exact version; the boundary test rejects a provider SDK import outside `src/server/ai/`.
+**Stop line:** stop if the installed Mistral SDK cannot do a structured, streamed, timed call with retries off; report what differs.
 - **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the built result differs from what they state.
 
 **2. Functionalities**
 The server can ask the model for one piece or one set of edits, refuse to when a limit is reached, and record each run. Nobody can reach it yet.
 
 **3. Data structures and algorithms**
-Migration: `ai_runs` as in "Run limits", safe to run twice. Store: `reserve` (advisory lock, count, insert `running`), `finish` (status `done`, `failed` or `not_sent`, error code, token counts), `remaining`, which does not count `not_sent`. Core: the eight target ids, the limits, prompt and answer checks. Generator: `create(prompt)` and `edit(piece, target, prompt)`, model `claude-opus-5-5`, structured answer, streamed, 16,000 output tokens, 180 seconds, no retry, no fallback model; refusal, cut-off, empty, bad shape and provider failure become the named codes.
+Migration: `ai_runs` as in "Run limits", safe to run twice. Store: `reserve` (advisory lock, count, insert `running`), `finish` (status `done`, `failed` or `not_sent`, error code, token counts), `remaining`, which does not count `not_sent`. Core: the eight target ids, the limits, prompt and answer checks. Generator: `create(prompt)` and `edit(piece, target, prompt)` behind a provider interface; settings `AI_PROVIDER` and `AI_MODEL`; first provider Mistral, default `mistral-small-latest`; structured streamed answer, 16,000 output tokens, 180 seconds, retries off, no effort setting; refusal, cut-off, empty, bad shape and provider failure become the named codes. Unknown providers and missing configuration report `ai_not_configured`.
 
 **4. Testing**
-Unit: every limit and answer check, with a fake SDK client for each outcome. Store: on a disposable database, the per-artist, app-wide, in-flight and stale-row cases, two reservations at once, a failed run that reached the provider counted and a `not_sent` one not counted, and the migration run twice. No network call and no real key.
+Unit: every limit and answer check, with a fake provider interface for each outcome. Store: on a disposable database, the per-artist, app-wide, in-flight and stale-row cases, two reservations at once, a failed run that reached the provider counted and a `not_sent` one not counted, and the migration run twice. No network call and no real key.
 
 **5. Criteria and pass test**
-- With no key the app starts and the generator reports not configured; with `AI_STUB` and a key both set it reports not configured.
+- With no key the app starts and the generator reports not configured; with `AI_STUB` and a key both set, or an unknown `AI_PROVIDER`, it reports not configured.
 - A prompt over 1,000 characters, a second run in flight and the 11th run in 24 hours are refused.
-- The request names only `claude-opus-5-5` and sends no fallback parameter.
-- The boundary test fails on an SDK import outside `src/server/ai/`.
+- The configured provider and model are selected (defaults Mistral and `mistral-small-latest`); no other provider SDK or fallback is present.
+- The boundary test fails on a Mistral SDK import outside `src/server/ai/`.
 - Platform check at 375 and 1280: nothing under `src/web/` changes, so neither width gains a browser-only step; the diff file list is the proof.
 
 **Pass test:** `npm test` and `npm run check` pass with the cases above. **Result:** Open.
+
+**Build result (Dec 14, 2026):** Pinned `@mistralai/mistralai` 4.1.0; verified its published API exposes structured JSON Schema streaming, request timeout, and disabled retries; added the provider-neutral dispatcher, Mistral adapter, fixture provider, run ledger and idempotent migration. The retained `aiRules.ts`, `aiInstructions.ts`, `aiStore.ts` and migration had no Anthropic-specific wording or shapes. Framing correction: replaced the Anthropic-only model/key and effort settings with `AI_PROVIDER`, `AI_MODEL`, `MISTRAL_API_KEY`, default Mistral Small 4, and no effort setting; provider failures carry `reachedProvider` so callers can distinguish known pre-send failures from failures that count. `npm uninstall @anthropic-ai/sdk` and `npm install --save-exact @mistralai/mistralai@4.1.0` completed. With `DATABASE_URL=postgresql://Fornesus@127.0.0.1:5432/augmentrart_s5_01_disposable`, `npm test` passed 94/94 (0 failed, 0 skipped), including a twice-run migration and store limits on TCP; `npm run check` passed. With AI settings and key unset, `npm start` started and `GET /api/pieces` returned 200. No real key or provider network call was used. `git diff --check` passed. S5-01 remains Open; no browser files changed.
 
 ### Prompt S5-01.2: merge of `feat/ai-call-path`
 
@@ -5560,7 +5585,7 @@ Both commits are on the verified remote `main` tip and S5-01 reads Closed. **Res
 - **Depends on:** S5-01
 - **Creates:** `src/server/features/ai/routes.ts`, `tests/aiRoutes.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `src/server/db/workspaceStore.ts`, `tests/workspaceStore.test.ts`, `docs/ISSUES.md`
-- **GitHub number:** none yet (numbering rule)
+- **GitHub number:** 58
 - **Status:** Open
 - **Serves:** Tinkerer, Aspiring Creator
 - **What changes for existing users and pieces:** Signed-in artists gain an address that makes a draft. No screen yet; no existing piece changes.
@@ -5629,7 +5654,7 @@ Both commits are on the verified remote `main` tip and S5-02 reads Closed. **Res
 - **Depends on:** S5-02
 - **Creates:** `src/web/features/create/CreatePage.tsx`, `src/web/features/create/createApi.ts`
 - **Changes:** `src/web/App.tsx`, `src/web/features/workspace/WorkspacePage.tsx`, `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/EditorPreview.tsx`, `src/web/styles.css`, `docs/ISSUES.md`, `docs/DESIGN.md` if the screen differs
-- **GitHub number:** none yet (numbering rule)
+- **GitHub number:** 59
 - **Status:** Open
 - **Serves:** Tinkerer, Aspiring Creator
 - **What changes for existing users and pieces:** The workspace gains **Make with a prompt**. The editor's failed-piece cover offers **Make another** when there is no earlier version.
@@ -5697,7 +5722,7 @@ Both commits are on the verified remote `main` tip and S5-03 reads Closed. **Res
 - **Depends on:** S5-02 (sits after S5-03 as a staging choice)
 - **Creates:** `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`
 - **Changes:** `src/server/features/ai/routes.ts`, `src/server/db/editorStore.ts`, `tests/aiRoutes.test.ts`, `tests/editorStore.test.ts`, `docs/ISSUES.md`
-- **GitHub number:** none yet (numbering rule)
+- **GitHub number:** 60
 - **Status:** Open
 - **Serves:** Aspiring Creator, Independent Interactive Artist
 - **What changes for existing users and pieces:** An artist's own piece can get a new version from an edit. No screen yet.
@@ -5766,7 +5791,7 @@ Both commits are on the verified remote `main` tip and S5-04 reads Closed. **Res
 - **Depends on:** S5-03, S5-04
 - **Creates:** no files
 - **Changes:** `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/editorApi.ts`, `src/web/styles.css`, `tests/editorParity.test.ts`, `docs/ISSUES.md`, `docs/DESIGN.md` if the screen differs
-- **GitHub number:** none yet (numbering rule)
+- **GitHub number:** 61
 - **Status:** Open
 - **Serves:** Aspiring Creator, Independent Interactive Artist
 - **What changes for existing users and pieces:** The disabled prompt box and picker become live, with plain labels over the eight targets. "AI editing arrives in a later release." goes.
@@ -5833,7 +5858,7 @@ Both commits are on the verified remote `main` tip and S5-05 reads Closed. **Res
 - **Depends on:** S5-05
 - **Creates:** no files
 - **Changes:** `src/core/aiInstructions.ts`, `src/web/styles.css` if the walk shows a fault, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` (cost and setting grades)
-- **GitHub number:** none yet (numbering rule)
+- **GitHub number:** 62
 - **Status:** Open
 - **Serves:** Tinkerer, Aspiring Creator
 - **What changes for existing users and pieces:** Better instructions to the model. No seed data changes.
@@ -5852,7 +5877,7 @@ Both commits are on the verified remote `main` tip and S5-05 reads Closed. **Res
 **1. Deliverables**
 - At least one piece made by the real flow and one real edit of it, on the local app with the owner's key in `.env`.
 - Tuned instructions, and the record of time, token counts and cost per run.
-*Owner steps first, in one sitting:* create the key and set a spend limit in the Anthropic console, before the first real run; put `ANTHROPIC_API_KEY` in the local `.env`.
+*Owner steps first, in one sitting:* create the Mistral key and set a spend limit in the Mistral console before the first real run; put `MISTRAL_API_KEY` in the local `.env`.
 **Stop line:** stop after 15 real runs, or if a limit or time setting must change; report.
 - **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the built result differs from what they state.
 
@@ -5869,7 +5894,7 @@ Walk at 375 and 1280: create, look, edit one named part, look, undo, publish, vi
 - The made piece runs, fills the frame at both widths and responds to touch or says plainly that it does not.
 - The edit changes the named part and nothing else visible.
 - Time, tokens and cost are recorded; the cost and setting grades are updated.
-- The edit effort (`low`) is judged: if the edits are weak, the prompt reports it for a new ruling, and S5-07 does not run before that ruling.
+- Actual Mistral model performance is judged; if edits are weak, the prompt reports it for a new ruling before S5-07 runs.
 - Platform check at 375 and 1280: the made pieces need no hover or keyboard to show.
 
 **Pass test:** the walk and screenshots pass, and `npm test` and `npm run check`. **Result:** Open.
@@ -5904,7 +5929,7 @@ Both commits are on the verified remote `main` tip and S5-06 reads Closed. **Res
 - **Depends on:** S5-05, and S5-06's edit result: if the real edit walk shows weak edits, a new ruling comes first (owner ruling, Dec 14, 2026)
 - **Creates:** `tests/e2e/ai.spec.ts`
 - **Changes:** `playwright.config.ts`, `tests/e2e/public.spec.ts`, `docs/ISSUES.md`
-- **GitHub number:** none yet (numbering rule)
+- **GitHub number:** 63
 - **Status:** Open
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Nothing; tests only.
@@ -5921,7 +5946,7 @@ Both commits are on the verified remote `main` tip and S5-06 reads Closed. **Res
 - **Branch:** `test/e2e-slice5`
 
 **1. Deliverables**
-- `ai.spec.ts` in both viewport projects. The local web server starts with `AI_STUB=1` and an empty `ANTHROPIC_API_KEY`.
+- `ai.spec.ts` in both viewport projects. The local web server starts with `AI_STUB=1` and an empty `MISTRAL_API_KEY`.
 - `public.spec.ts` no longer expects exactly 6 piece cards; it finds each seed piece, using **More worlds** if needed.
 - **Source line:** the count-independent fix for the fixed count of 6 in `tests/e2e/public.spec.ts` comes from the nine-point walk-feedback set, where it was first planned. S5-07 takes it because the slice 5 deployed walk needs a smoke test that does not fail on the owner's piece count. The walk-feedback plan does not plan it a second time. CONFIRMED (owner, Dec 14, 2026).
 **Stop line:** stop on a product defect; record it and do not fix it here.
@@ -5973,7 +5998,7 @@ Both commits are on the verified remote `main` tip and S5-07 reads Closed. **Res
 - **Depends on:** S5-06, S5-07
 - **Creates:** no files
 - **Changes:** `docs/ISSUES.md`
-- **GitHub number:** none yet (numbering rule)
+- **GitHub number:** 64
 - **Status:** Open
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Nothing.
@@ -6064,7 +6089,7 @@ Both commits are on the verified remote `main` tip and S5-08 reads Closed. **Res
 - **Depends on:** S5-08, with blocking findings settled
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md` (run, deploy, keys and slice 5 grades), `docs/ISSUES.md`
-- **GitHub number:** none yet (numbering rule)
+- **GitHub number:** 65
 - **Status:** Open
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Slice 5 reaches the live site.
@@ -6082,7 +6107,7 @@ Both commits are on the verified remote `main` tip and S5-08 reads Closed. **Res
 
 **1. Deliverables**
 - The deploy record.
-*Owner steps first:* add `ANTHROPIC_API_KEY` as a Replit secret; check that the spend limit set at S5-06 is still in place in the Anthropic console, and record that check in this entry; leave `AI_STUB` unset.
+*Owner steps first:* add `MISTRAL_API_KEY` as a Replit secret; check that the spend limit set at S5-06 is still in place in the Mistral console, and record that check in this entry; leave `AI_STUB` unset.
 *Steps*
 1. Sync the workspace, run `npm run db:setup` so the publish-time migration diff is empty. **Never approve a publish-time migration that drops data.** Production may show the additive `ai_runs` table; read and classify the whole diff first. If ledger and schema disagree, check read-only and report before any write.
 2. Publish; run the signed-out smoke.

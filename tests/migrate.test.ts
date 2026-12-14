@@ -57,9 +57,12 @@ test('fresh database records the schema once and a second run does nothing', { s
       { version: '0007_piece_library.sql' },
       { version: '0008_artist_accent.sql' },
       { version: '0009_files.sql' },
+      { version: '0010_ai_runs.sql' },
     ]);
     const firstShape = await shape(pool);
-    assert.deepEqual(firstShape.tables, ['artists', 'files', 'piece_versions', 'pieces', 'schema_migrations']);
+    assert.deepEqual(firstShape.tables, ['ai_runs', 'artists', 'files', 'piece_versions', 'pieces', 'schema_migrations']);
+    assert.ok(firstShape.columns.includes('ai_runs.artist_id:integer'));
+    assert.ok(firstShape.columns.includes('ai_runs.status:text'));
     assert.ok(firstShape.columns.includes('files.id:text'));
     assert.ok(firstShape.columns.includes('files.object_name:text'));
     assert.ok(firstShape.columns.includes('artists.deleted_at:timestamp with time zone'));
@@ -69,7 +72,7 @@ test('fresh database records the schema once and a second run does nothing', { s
     assert.ok(firstShape.columns.includes('piece_versions.deleted_at:timestamp with time zone'));
     await migrateDatabase(url);
     assert.deepEqual(await shape(pool), firstShape);
-    assert.equal((await pool.query('SELECT count(*)::int AS count FROM schema_migrations')).rows[0].count, 9);
+    assert.equal((await pool.query('SELECT count(*)::int AS count FROM schema_migrations')).rows[0].count, 10);
   });
 });
 
@@ -85,7 +88,7 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
     await pool.query("INSERT INTO schema_migrations (version) VALUES ('0001_slice1_schema.sql')");
     await migrateDatabase(url);
     const after = await shape(pool);
-    assert.deepEqual(after.tables, [...before.tables, 'files'].sort());
+    assert.deepEqual(after.tables, [...before.tables, 'files', 'ai_runs'].sort());
     assert.deepEqual([...after.columns].sort(), [...before.columns,
       'artists.clerk_user_id:text',
       'artists.deleted_at:timestamp with time zone',
@@ -100,6 +103,9 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
       'files.id:text', 'files.artist_id:integer', 'files.object_name:text', 'files.role:text',
       'files.content_type:text', 'files.size_bytes:integer', 'files.original_name:text',
       'files.created_at:timestamp with time zone', 'files.deleted_at:timestamp with time zone',
+      'ai_runs.id:integer', 'ai_runs.artist_id:integer', 'ai_runs.kind:text', 'ai_runs.status:text', 'ai_runs.error:text',
+      'ai_runs.model:text', 'ai_runs.input_tokens:integer', 'ai_runs.output_tokens:integer',
+      'ai_runs.started_at:timestamp with time zone', 'ai_runs.finished_at:timestamp with time zone',
     ].sort());
     assert.deepEqual((await pool.query<{ data_type: string; is_nullable: string; column_default: string }>(
       `SELECT data_type, is_nullable, column_default FROM information_schema.columns
@@ -124,9 +130,9 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
     assert.equal(after.counts.artists, before.counts.artists);
     assert.equal(after.counts.pieces, before.counts.pieces);
     assert.equal(after.counts.piece_versions, before.counts.piece_versions);
-    assert.equal(after.counts.schema_migrations, '9');
+    assert.equal(after.counts.schema_migrations, '10');
     assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, [
-      { version: '0001_slice1_schema.sql' }, { version: '0002_identity_clerk_link.sql' }, { version: '0003_soft_delete.sql' }, { version: '0004_version_graph.sql' }, { version: '0005_directory_consent.sql' }, { version: '0006_artist_photo.sql' }, { version: '0007_piece_library.sql' }, { version: '0008_artist_accent.sql' }, { version: '0009_files.sql' },
+      { version: '0001_slice1_schema.sql' }, { version: '0002_identity_clerk_link.sql' }, { version: '0003_soft_delete.sql' }, { version: '0004_version_graph.sql' }, { version: '0005_directory_consent.sql' }, { version: '0006_artist_photo.sql' }, { version: '0007_piece_library.sql' }, { version: '0008_artist_accent.sql' }, { version: '0009_files.sql' }, { version: '0010_ai_runs.sql' },
     ]);
     assert.deepEqual((await pool.query('SELECT clerk_user_id FROM artists')).rows, [{ clerk_user_id: null }]);
   });
