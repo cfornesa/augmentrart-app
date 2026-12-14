@@ -22,6 +22,7 @@ import type { FileStorage } from './storage/fileStorage.js';
 
 const webDirectory = fileURLToPath(new URL('../../dist/web/', import.meta.url));
 const indexFile = fileURLToPath(new URL('../../dist/web/index.html', import.meta.url));
+const vendorDirectory = fileURLToPath(new URL('../../node_modules/@google/model-viewer/dist/', import.meta.url));
 
 export function createApp(
   store: Store,
@@ -34,6 +35,10 @@ export function createApp(
   uploads?: { store?: FileStore; storage?: FileStorage; lookup: OwnerLookup },
 ) {
   const app = express();
+  // The 3D element's classic build: pieces load it from this app, never from a CDN.
+  app.get('/vendor/model-viewer.min.js', (_request, response) => {
+    response.sendFile('model-viewer-umd.min.js', { root: vendorDirectory });
+  });
   if (uploads) app.use(createFileRoutes(uploads.store, uploads.storage));
   if (identity?.configured && identity.publishableKey) {
     const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });

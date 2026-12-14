@@ -16,12 +16,14 @@
   "dependencies": {
     "@clerk/express": "^2.1.105",
     "@clerk/react": "^6.20.1",
+    "@google/model-viewer": "4.4.0",
     "@replit/object-storage": "1.0.0",
     "express": "^5.3.0",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router": "^8.5.3"
+    "react-router": "^8.5.3",
+    "three": "0.183.2"
   },
   "devDependencies": {
     "@clerk/testing": "^2.3.15",
