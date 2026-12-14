@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { performance } from 'node:perf_hooks';
 import { inspectUploadBytes, MAX_UPLOAD_BYTES, trimUploadName } from '../src/core/uploadRules.js';
 import { glbBytes, gltfBytes, jpegBytes, pngBytes, textBytes } from './fixtures/uploadBytes.js';
 
@@ -30,4 +31,13 @@ test('defines the ten MiB cap and trims names to the database limit', () => {
   assert.equal(trimUploadName('  artwork.png  '), 'artwork.png');
   assert.equal(trimUploadName(` ${'x'.repeat(130)} `).length, 120);
   assert.equal(trimUploadName(undefined), '');
+});
+
+test('rejects a near-cap space-then-character body within the time bound', () => {
+  const bytes = Buffer.alloc(MAX_UPLOAD_BYTES, 0x20);
+  bytes[bytes.length - 1] = 0x78;
+  const started = performance.now();
+  assert.deepEqual(inspectUploadBytes(bytes), { error: 'wrong_type' });
+  const elapsedMs = performance.now() - started;
+  assert.ok(elapsedMs < 1_500, `inspection took ${elapsedMs.toFixed(1)} ms (limit: 1500 ms)`);
 });

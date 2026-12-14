@@ -26,7 +26,7 @@ function isSingleModel(json: unknown): boolean {
 }
 
 function parseJson(bytes: Buffer): unknown {
-  try { return JSON.parse(bytes.toString('utf8').replace(/[\u0000\u0020]+$/g, '')); }
+  try { return JSON.parse(bytes.toString('utf8').trimEnd()); }
   catch { return null; }
 }
 
