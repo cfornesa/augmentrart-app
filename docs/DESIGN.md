@@ -276,7 +276,7 @@ No AI creation or AI prompt that works (slice 5), no uploads, no file-serving ro
 
 # AugmentrART design, slice 4 (uploads)
 
-Grades as above. Sources: the owner's slice 4 planning starter and the owner's eight rulings on the plan, both Dec 13, 2026 (CONFIRMED where stated), and `docs/ARCHITECTURE.md`, "Slice 4 amendments". **Not built.** The walk-feedback set comes first and may move the controls these screens sit beside; each build re-reads the screens as they are then.
+Grades as above. Sources: the owner's slice 4 planning starter and the owner's eight rulings on the plan, both Dec 13, 2026 (CONFIRMED where stated), and `docs/ARCHITECTURE.md`, "Slice 4 amendments". Slice 4 is built and deployed (Dec 13, 2026). The walk-feedback set was planned to come first, but slice 4 was built first in the end, so the screens stand as built.
 
 Slice 4 lets a signed-in artist bring their own picture or 3D model into a piece. An import is specific: the person names what it is and what it is for. There is no media library, no layers and no new editor layout. CONFIRMED.
 

@@ -11,7 +11,7 @@
 
 ## Scope
 
-Slice 2 (identity and accounts) is described in "Slice 2 amendments", slice 3 (workspace, publishing, admin panel, library starter templates, directory and photo consent, profile styling) in "Slice 3 amendments", and slice 4 (uploads; planned, not built) in "Slice 4 amendments", all at the end. Slice 1 text above those sections is unchanged except where it points there.
+Slice 2 (identity and accounts) is described in "Slice 2 amendments", slice 3 (workspace, publishing, admin panel, library starter templates, directory and photo consent, profile styling) in "Slice 3 amendments", and slice 4 (uploads; built and deployed, Dec 13, 2026) in "Slice 4 amendments", all at the end. Slice 1 text above those sections is unchanged except where it points there.
 
 Slice 1 covers the gallery and its universe view: gallery home (universe and grid), piece page, artist page, and seed pieces. No sign-in, no AI, no upload. CONFIRMED [brief].
 
@@ -716,7 +716,7 @@ The editor builds its own small preview component rather than reusing `PieceFram
 
 # Slice 4 amendments (uploads)
 
-Planned Dec 13, 2026. **Not built.** Each issue's record is in `docs/ISSUES.md` under slice 4 (keys S4-00 to S4-11).
+Planned Dec 13, 2026, and since built and deployed (Dec 13, 2026); the text below is the plan as written. Each issue's record is in `docs/ISSUES.md` under slice 4 (keys S4-00 to S4-12).
 
 Sources added for these sections:
 
@@ -783,7 +783,7 @@ Plus one index on `artist_id`. ASSUMPTION for the columns beyond owner, object n
 
 **The migration must be safe to run twice** (`CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`). The harm it stops: in the slice 3 deploy, Replit applied the schema change to production itself, the ledger did not record it, and start-up reran the file and failed (see "Run and deploy on Replit"). CONFIRMED for that event; LIKELY that Replit would do the same for a new table.
 
-No edges table and no usage table. Which pieces use a file is read from the current versions' code when asked. Version rows are never rewritten. CONFIRMED [starter4] for "the graph reads rows and never rewrites them".
+No edges table and no usage table. Which pieces use a file is read from the current versions' code when asked. A version's content is never edited in place; the editor's Remove soft-deletes a version row (slice 3); a file delete never touches version rows; graph reads never rewrite rows. CONFIRMED [starter4] for "the graph reads rows and never rewrites them".
 
 ## Upload route and validation
 
