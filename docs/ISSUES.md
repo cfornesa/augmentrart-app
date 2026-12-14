@@ -5125,11 +5125,12 @@ Both commits are on the verified remote `main` tip. **Result:** Closed Dec 13, 2
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md` (run, deploy, keys and slice 4 grades), `docs/ISSUES.md`, `.replit` only if Replit itself writes the bucket entry
 - **GitHub number:** 53
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Slice 4 reaches the live site.
 - **Must not break:** every live piece, account and address; production data.
 - **Acceptance criteria and pass test:** in Prompt S4-11.1, part 5.
+- **Close-out (Dec 13, 2026):** Closed after merge commit `62c3a9e4424c097d61cd6d547c1218f5927ff7c7` was pushed to and verified as remote `main`. Step 0 passed: origin was `https://github.com/cfornesa/augmentrart-app.git`, `feat/replit-deploy-slice4` was `f9b477afb86e845dde72daea3d6ab9ad02f3e338`, and pre-merge `main` was `a954708f5f4890f0096414ed2574e3dab7d8fc84`. The merged-result diff contains exactly `docs/ARCHITECTURE.md` and `docs/ISSUES.md`. On the merged result, `npm run db:setup` passed; `npm test` passed 79 tests, 0 failed and 0 skipped; `npm run check` passed. The branch remains in place.
 
 ### Prompt S4-11.1: deploy and deployed walk
 
@@ -5201,7 +5202,7 @@ None of its own.
 Step 0: origin and both tips as named; the diff file list holds only the files this issue lists; `npm test` and `npm run check` on the merged result; push; verify the remote tip with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Closed Dec 13, 2026. Step 0 matched the required origin and both pinned tips; the merge-result diff contains exactly `docs/ARCHITECTURE.md` and `docs/ISSUES.md`; `npm run db:setup` passed, `npm test` passed 79 tests with 0 failures and 0 skips, and `npm run check` passed. Merge commit `62c3a9e4424c097d61cd6d547c1218f5927ff7c7` was pushed and verified as remote `main` before this documentation close-out commit.
 
 ---
 
