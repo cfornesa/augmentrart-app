@@ -965,7 +965,7 @@ piece frame                                  unchanged, sandboxed
 
 - List price of the model: $4 per million input tokens, $20 per million output tokens. LIKELY [apiref].
 - Ceiling per run: about $0.33 for a creation that uses the whole output limit, about $0.37 for an edit of a piece at the size cap. At the app-wide cap of 50 runs that is under $19 in 24 hours. These ceilings are approved by the owner, Dec 14, 2026; ASSUMPTION until S5-06 measures a real run. S5-06 measures the real tokens, time and cost and records them; the API returns the token counts, stored in `ai_runs`.
-- **Owner step, in S5-09 at deploy time:** set a monthly spend limit for the key in the Anthropic console, as the backstop if the app's own limits have a fault. CONFIRMED as the owner's step (owner ruling, Dec 14, 2026); LIKELY that the console offers it.
+- **Owner step, set in S5-06 and checked in S5-09:** set a monthly spend limit in the Anthropic console, in the same sitting as the key is created, as the backstop if the app's own limits have a fault. S5-06 holds the first real-money runs, so the limit exists before the first real spend. At deploy time S5-09 checks that it is still in place and records the check. CONFIRMED as the owner's step (owner ruling and amendment, Dec 14, 2026); LIKELY that the console offers it.
 
 ## Run limits
 

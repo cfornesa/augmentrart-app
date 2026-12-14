@@ -5430,6 +5430,7 @@ The owner's rulings on the plan's assumptions (Dec 14, 2026), recorded here and 
 *Cost and limits* (all stay ASSUMPTION until S5-06 measures a real run)
 1. Per-run ceilings stand: about $0.33 to create, $0.37 to edit, under $19 a day at the 50-run cap. S5-06 measures and records tokens, time and cost.
 2. The Anthropic console spend limit is the owner's backstop step in S5-09, at deploy time.
+   - **Amendment (owner, Dec 14, 2026):** the spend limit step stands in both S5-06 (set, in the same sitting as the key is created, so it exists before the first real spend) and S5-09 (check that it is still in place, and record the check).
 3. One run in flight per artist, three app-wide, prompt at most 1,000 characters, no edit of a piece over 40,000 characters of code. Core constants, changeable by a normal issue.
 4. At most 16,000 output tokens, 180 seconds, no automatic retry, effort medium to create and low to edit. S5-06 proves the edit effort: weak edits come back for a new ruling before S5-07 runs.
 5. Failed runs that reached the provider count toward the daily limit.
@@ -5851,7 +5852,7 @@ Both commits are on the verified remote `main` tip and S5-05 reads Closed. **Res
 **1. Deliverables**
 - At least one piece made by the real flow and one real edit of it, on the local app with the owner's key in `.env`.
 - Tuned instructions, and the record of time, token counts and cost per run.
-*Owner step first:* put `ANTHROPIC_API_KEY` in the local `.env`.
+*Owner steps first, in one sitting:* create the key and set a spend limit in the Anthropic console, before the first real run; put `ANTHROPIC_API_KEY` in the local `.env`.
 **Stop line:** stop after 15 real runs, or if a limit or time setting must change; report.
 - **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction. The issue status stays **Open**. Amend `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the built result differs from what they state.
 
@@ -6081,7 +6082,7 @@ Both commits are on the verified remote `main` tip and S5-08 reads Closed. **Res
 
 **1. Deliverables**
 - The deploy record.
-*Owner steps first:* add `ANTHROPIC_API_KEY` as a Replit secret; set the spend limit in the Anthropic console (the backstop); leave `AI_STUB` unset.
+*Owner steps first:* add `ANTHROPIC_API_KEY` as a Replit secret; check that the spend limit set at S5-06 is still in place in the Anthropic console, and record that check in this entry; leave `AI_STUB` unset.
 *Steps*
 1. Sync the workspace, run `npm run db:setup` so the publish-time migration diff is empty. **Never approve a publish-time migration that drops data.** Production may show the additive `ai_runs` table; read and classify the whole diff first. If ledger and schema disagree, check read-only and report before any write.
 2. Publish; run the signed-out smoke.
