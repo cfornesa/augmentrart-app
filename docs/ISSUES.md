@@ -4159,6 +4159,7 @@ Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
 | S4-08 | Delete a file: screen | S4-04, S4-07 | Claude Code, Claude Sonnet 5.5 | keys for the walk |
 | S4-09 | e2e for slice 4 | S4-06, S4-08 | Codex, GPT Luna 6.1 | the existing test user |
 | S4-10 | Slice 4 review | S4-09 | OpenCode Go, Claude Haiku 5.5 | no |
+| S4-12 | Fix the upload parser stall | S4-10 | Codex, GPT Luna 6.1 | no |
 | S4-11 | Replit deploy and deployed walk | S4-10 | Codex, GPT Luna 6.1 | yes |
 
 Two orderings are **staging choices, not dependencies**: slice 4 as a whole starts after the walk-feedback set (the owner's order), and S4-07 sits after S4-06 although it needs only S4-03. No issue needs a later one in order to be built.
@@ -5274,6 +5275,70 @@ Step 0: origin and both tips as named; the diff file list holds only the files t
 
 **5. Criteria and pass test**
 Both commits are on the verified remote `main` tip and the status reads Closed. **Result:** Closed Dec 13, 2026. The verified merge commit is `97048d060a969045a2d3d93c1e99cb0b661a5f23`; the exact three-file diff check passed; `npm run db:setup` passed, `npm test` passed 79 with 0 skipped, and `npm run check` passed. The merge commit was verified on remote `main` before close-out. This prompt's documentation-only close-out is recorded in the following commit; its remote tip is verified after push.
+
+---
+
+## S4-13: Slice 4 documentation pass
+
+- **Depends on:** S4-11, S4-12
+- **Creates:** no files
+- **Changes:** `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/ISSUES.md`
+- **GitHub number:** 55
+- **Status:** Open
+- **Serves:** all four profiles
+- **What changes for existing users and pieces:** Nothing, documents only.
+- **Must not break:** the record of slices 1 to 4.
+- **Acceptance criteria and pass test:** in Prompt S4-13.1, part 5.
+
+### Prompt S4-13.1: documentation pass
+
+- **Kind:** documentation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `docs/slice-4-doc-pass`
+
+Routing: documentation is Claude Code work under the owner's Option B ruling of Dec 13, 2026.
+
+**1. Deliverables**
+One commit with five corrections, found by Muse's documentation audit of Dec 13, 2026 against `main` `135752dc`, and this S4-13 entry.
+
+**2. Functionalities**
+The documents match the built slice 4. (1) The `docs/ARCHITECTURE.md` contents note says slice 4 is built and deployed. (2) The "Slice 4 amendments" header says the same and names keys S4-00 to S4-12. (3) The slice 4 opening in `docs/DESIGN.md` says slice 4 is built and deployed, ahead of the walk-feedback set. (4) The slice 4 order table gains the S4-12 row. (5) The version-row sentence in `docs/ARCHITECTURE.md` states the true rule (finding F7 of the S4-10 review). The delete-account words quoted in the slice 3 section of `docs/DESIGN.md` are not in this pass; the owner has not ruled on that section.
+
+**3. Data structures and algorithms**
+None. Documents only.
+
+**4. Testing**
+No tests run for a docs-only pass. The proof is the diff: only the three named documents change, each correction reads as specified, and `git diff --check` is clean.
+
+**5. Criteria and pass test**
+- The diff holds only the three named documents, and no other line changed in substance.
+- All five corrections stand as specified, and the S4-13 status reads **Open**.
+- **Pass test:** the commit is pushed on `docs/slice-4-doc-pass` and the remote tip is verified with `git ls-remote`. **Result:** Recorded Dec 13, 2026. Step 0 passed: origin was `https://github.com/cfornesa/augmentrart-app.git` and pinned `main` was `135752dc1576c47d1ac52976e07938603a6b0940`. The five corrections were made; the S4-12 order-table row sits between S4-10 and S4-11, the order in which the work was built and merged. `git diff --check` was clean. The commit cannot name its own hash; the remote tip is verified after the push.
+
+### Prompt S4-13.2: merge of `docs/slice-4-doc-pass`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-4-doc-pass`
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-4-doc-pass` into `main`, after owner sign-off. **Second commit:** flip S4-13 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds documents that match the built slice 4. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Step 0: origin and tips as named; the diff holds only `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/ISSUES.md`; remote tip checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and the S4-13 status reads Closed.
 
 ---
 
