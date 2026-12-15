@@ -6058,7 +6058,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-06 reads Closed. **Result:** Open.
+**Close-out (Dec 15, 2026).** Merge commit `c23a1795a7c286a60d769546ade8b1a05636f966` merged `feat/ai-example-pieces` into `main`. On the merged tree, `npm test` passed 109/109 and `npm run check` passed, using the fresh disposable database `augmentrart_s5_06_merge`. The merge diff contains exactly `docs/ARCHITECTURE.md`, `docs/ISSUES.md`, `src/core/aiInstructions.ts`, and `src/web/styles.css` (+55/-9). Merge push verified by `git ls-remote` at `c23a1795a7c286a60d769546ade8b1a05636f966`. **Result:** Closed.
 
 ---
 
