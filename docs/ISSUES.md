@@ -5384,7 +5384,8 @@ The rulings on the plan's assumptions, given later the same day, are in Prompt S
 | S5-04 | Specific edit: server | S5-02 | Codex, GPT Luna 6.1 | no |
 | S5-05 | Specific edit: screen | S5-03, S5-04 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
 | S5-06 | Example pieces and visual check | S5-05 | Claude Code, Claude Sonnet 5.5 | the AI key and spend limit |
-| S5-07 | e2e for slice 5 | S5-05, S5-06 | Codex, GPT Luna 6.1 | the existing test user |
+| S5-13 | Edit matching fix | S5-06 | Codex, GPT Luna 6.1 | the AI key and spend limit |
+| S5-07 | e2e for slice 5 | S5-05, S5-06, S5-13 | Codex, GPT Luna 6.1 | the existing test user |
 | S5-11 | Piece download | S5-07 | Codex, GPT Luna 6.1 | test user keys for the walk |
 | S5-12 | Piece embed | S5-07 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
 | S5-08 | Slice 5 review and platform check | S5-06, S5-07 | OpenCode Go, Claude Haiku 5.5 | no |
@@ -5558,6 +5559,29 @@ Documents only: `git diff --check` is clean, the diff holds `docs/ISSUES.md` onl
 
 **5. Criteria and pass test**
 S5-11.1 and S5-12.1 each carry the five parts, a routing header, named files and a stop line, and the two "Later slices" lines state the corrected ruling. **Pass test:** committed and pushed on `docs/slice-5-download-embed-entries`, the remote tip verified with `git ls-remote`. **Result:** Closed Dec 14, 2026 by merge commit `ba44fe035605a2b4966cdc3be81069098e937966`; the merge diff contained only `docs/ISSUES.md` (+177/−2), and `git diff --check` was clean. The order rows, issue entries, and Later slices corrections were read back on merged `main`; the media ruling stands recorded in S5-11. The owner's starter text named Public, Community and Private visibility levels. They are not built; the owner corrected the scope on Dec 14, 2026 to today's public rule, and S5-12 is worded on that rule.
+
+### Prompt S5-00.6: edit fix entry
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `docs/ai-edit-fix-plan`
+
+**1. Deliverables**
+This entry, the S5-13 issue with Prompts S5-13.1 and S5-13.2, its row in the slice 5 order table, and the S5-07 dependency on it. `docs/ISSUES.md` only. The owner's ruling (Dec 15, 2026) after S5-06 measured weak edits (1 of 7 real edit runs saved, recorded on `feat/ai-example-pieces`): plan an edit fix. CONFIRMED (owner ruling, Dec 15, 2026).
+
+**2. Functionalities**
+Planning only, no code. The ruling is not an implementation go.
+
+**3. Data structures and algorithms**
+None built. S5-13 states the rule in words.
+
+**4. Testing**
+The proposed rule was replayed outside the repository on the replies captured in S5-06 runs 5 to 8, against the saved code of that piece: runs 5, 6 and 7 applied and the JavaScript parsed; run 8 was refused. No new real run. Documents only: `git diff --check` is clean; `npm test` is not run, because no code, test or config file changes.
+
+**5. Criteria and pass test**
+S5-13.1 carries the five parts, a routing header, named files and a stop line. **Pass test:** committed and pushed on `docs/ai-edit-fix-plan`, the remote tip verified with `git ls-remote`. **Result:** Open.
 
 ---
 
@@ -6025,7 +6049,7 @@ Both commits are on the verified remote `main` tip and S5-06 reads Closed. **Res
 
 ## S5-07: e2e for slice 5
 
-- **Depends on:** S5-05, and S5-06's edit result: if the real edit walk shows weak edits, a new ruling comes first (owner ruling, Dec 14, 2026)
+- **Depends on:** S5-05, and S5-06's edit result: if the real edit walk shows weak edits, a new ruling comes first (owner ruling, Dec 14, 2026). It did, and the owner ruled a fix (Dec 15, 2026): S5-13 builds first. That S5-07 waits for it is an ASSUMPTION from that ruling.
 - **Creates:** `tests/e2e/ai.spec.ts`
 - **Changes:** `playwright.config.ts`, `tests/e2e/public.spec.ts`, `docs/ISSUES.md`
 - **GitHub number:** 63
@@ -6478,13 +6502,86 @@ Both commits are on the verified remote `main` tip and S5-12 reads Closed. **Res
 
 ---
 
+## S5-13: Edit matching fix
+
+- **Depends on:** S5-06 merged. Built before S5-07.
+- **Creates:** no files
+- **Changes:** `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` (the edit rule and the `ai_no_change` row)
+- **GitHub number:** none yet
+- **Status:** Open
+- **Serves:** Tinkerer, Aspiring Creator
+- **What changes for existing users and pieces:** Some edits that were refused now save. No piece changes on its own.
+- **Must not break:** an edit saves whole or not at all; a `find` that could mean more than one place is refused; the target field rule; the limits.
+- **Platform goal (desktop and mobile):** no change; a plain core function.
+- **Why:** in S5-06, 6 of 7 real edit runs saved nothing and each still used a daily run. Rewording the instructions did not fix it. The captured replies showed the same change sent twice for a repeated line, wrong indentation, and an unneeded second edit.
+- **Acceptance criteria and pass test:** in Prompt S5-13.1, part 5.
+
+### Prompt S5-13.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/ai-edit-matching`
+
+**1. Deliverables**
+- The two matching rules in part 3, in `src/core/aiEdit.ts`, with tests.
+- **Files:** `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`.
+- **Stop line:** stop and report if the work needs a change to the answer schema, the instructions, the server route, a screen, a limit or the model. Stop after 5 real runs.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` where it states the edit rule. The issue status stays **Open**.
+
+**2. Functionalities**
+An artist asks for a change to something that appears in more than one place, or the model copies a line with the wrong indentation, and the change saves instead of being refused.
+
+**3. Data structures and algorithms**
+No structure added. `applyAiEdit` keeps its signature and its all-or-nothing result.
+- **Repeated change.** Edits with the same `field`, `find` and `replace` are one group. The group applies only when `find` matches exactly as many places as the group has edits, and then every one of those places is replaced. Any other count is refused. So one edit for a line that occurs twice stays refused.
+- **Indentation.** Only when `find` has no exact match: compare whole lines, ignoring leading and trailing whitespace. The same count rule applies. The matched lines are replaced by `replace` as sent. A part of a line never matches this way.
+- Named risk, accepted unless the owner rules otherwise: `replace` as sent can change indentation, which matters only where whitespace is content, such as `<pre>` text or a multi-line template string. ASSUMPTION.
+
+**4. Testing**
+`tests/aiEdit.test.ts` gains, using small code samples shaped like the captured replies: two identical edits for two places (both change); two identical edits for three places, and one edit for two places (refused); a multi-line `find` with wrong indentation (applies); the same when two places match and one edit is sent (refused); one good edit beside an ambiguous one (nothing changes). The existing tests pass unchanged. `npm test` and `npm run check`, on a fresh disposable database. Then at most 5 real edit runs through the screen on the local app with the owner's key, the spend limit still in place, on parts that repeat and parts that do not; record each request, result, token count and what changed outside the named part.
+
+**5. Criteria and pass test**
+- The captured shapes of S5-06 runs 5 to 7 apply. The shape of run 8 stays refused.
+- No edit saves in part, and no ambiguous `find` picks a place.
+- The real-run record says plainly how many saved. The owner judges whether that is enough; this issue sets no pass rate and changes no model or limit.
+- Platform check: no screen changes; one saved edit is looked at at 375 and 1280.
+
+**Pass test:** the tests and `npm run check` pass and the real-run record stands in this entry. **Result:** Open.
+
+### Prompt S5-13.2: merge of `fix/ai-edit-matching`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/ai-edit-matching`
+
+**1. Deliverables**
+First commit: the verified merge of `fix/ai-edit-matching` into `main`, after owner sign-off. **Second commit:** flip S5-13 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-13 reads Closed. **Result:** Open.
+
+---
+
 # Later slices (scope lines only)
 
 Planning for slices 4 to 6 starts after slice 3 is reviewed. Nothing here is an issue yet. CONFIRMED (owner allocation map, Dec 6, 2026; graph rulings, Dec 11, 2026).
 
 - **Slice 3: workspace, publishing, admin panel and library starter templates.** Planned above as Issues 23 to 40, with the opt-in artist directory, the opt-in profile photo, and fixed-list profile styling ruled in on Dec 11, 2026.
 - **Slice 4: uploads and the file-serving route.** Planned above as S4-00 to S4-12 (Dec 13, 2026), and since built and deployed (Dec 13, 2026). The profile photo stays read from Clerk; slice 4 does not change it.
-- **Slice 5: simple AI creation.** Planned above as S5-00 to S5-12 (Dec 14, 2026); building, with S5-01 to S5-03 and S5-10 built and merged (Dec 14, 2026).
+- **Slice 5: simple AI creation.** Planned above as S5-00 to S5-12 (Dec 14, 2026), with S5-13 added (Dec 15, 2026); building, with S5-01 to S5-03 and S5-10 built and merged (Dec 14, 2026).
 - **Slice 6: blogging, feed and reactions.** Piece download and piece embed moved to slice 5 (S5-11 and S5-12) under the owner's Dec 14, 2026 correction. Camera input for pieces is parked as a named later item, after this slice. The event log is ideal from here; the derived edges table is added when forks need fast reads or reactions arrive. A fork feature, with its honest "source deleted" state, is planned with it or before it as the owner rules.
 - **augmentrart.com (record):** connected, and the canonical live address since Dec 12, 2026. CONFIRMED (deploy record).
 - **Proposed slice 7: platform shells proof.** One mobile wrapper proof and one desktop wrapper proof, the same web app, walked on a real phone and a real PC. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
