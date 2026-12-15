@@ -5996,7 +5996,46 @@ Walk at 375 and 1280: create, look, edit one named part, look, undo, publish, vi
 - Actual Mistral model performance is judged; if edits are weak, the prompt reports it for a new ruling before S5-07 runs.
 - Platform check at 375 and 1280: the made pieces need no hover or keyboard to show.
 
-**Pass test:** the walk and screenshots pass, and `npm test` and `npm run check`. **Result:** Open.
+**Pass test:** the walk and screenshots pass, and `npm test` and `npm run check`. **Result:** Built on `feat/ai-example-pieces`, not merged. **The edit result is weak and needs an owner ruling before S5-07 runs.**
+
+**Build record (Dec 15, 2026).**
+
+*Built.* Real creation and edit runs on the local app with the owner's key, model `mistral-small-latest`, through the built screens. Two pieces were made with the tuned instructions and published locally: "Night Ocean Rings" and "Floating Paper Lanterns". One real edit of the lantern piece succeeded and was undone. The owner confirmed the spend limit before the first run.
+
+*Changed.* `src/core/aiInstructions.ts`, `src/web/styles.css` (one rule), `docs/ARCHITECTURE.md`, `docs/ISSUES.md`. No seed data, limit or time setting changed.
+
+*Commands.* `npm ci`; `createdb augmentrart_s5_06`; `npm run db:setup`; `npm test` (109 passed, 0 failed, on the pinned main; 109 passed on the branch using a second fresh database, `augmentrart_s5_06_gate`, because the walk's two published pieces make the seed-count test fail on the walk database); `npm run check` (passed); `npm run build`; `npm start` on port 3917. PostgreSQL 17 was already running.
+
+*Measured runs.* Times and token counts are from the `ai_runs` ledger. Cost is those counts at Mistral's list price of $0.15 per million input tokens and $0.60 per million output tokens (owner price check, Dec 14, 2026, as recorded in `docs/ARCHITECTURE.md`; not re-checked here).
+
+| Run | Kind | Request | Seconds | Input | Output | Cost (USD) | Result |
+|---|---|---|---|---|---|---|---|
+| 1 | create | night ocean | 11.6 | 66 | 2,270 | 0.001372 | saved, but the piece could not run |
+| 2 | create | night ocean | 4.2 | 146 | 727 | 0.000458 | works |
+| 3 | edit | rings to gold | 1.3 | 680 | 146 | 0.000190 | refused, `ai_no_change` |
+| 4 | edit | rings to gold | 2.3 | 726 | 366 | 0.000329 | refused, `ai_no_change` |
+| 5 | edit | rings to gold | 1.2 | 726 | 145 | 0.000196 | refused, `ai_no_change` |
+| 6 | edit | rings to gold | 1.1 | 770 | 145 | 0.000203 | refused, `ai_no_change` |
+| 7 | edit | thicker ring lines | 1.5 | 710 | 205 | 0.000230 | refused, `ai_no_change` |
+| 8 | edit | thicker ring lines | 1.1 | 720 | 116 | 0.000178 | refused, `ai_no_change` |
+| 9 | create | paper lanterns | 4.7 | 172 | 899 | 0.000565 | works |
+| 10 | edit | sky to deep purple | 1.0 | 892 | 70 | 0.000176 | saved, one line changed |
+
+Total: 10 real runs, 5,608 input tokens, 5,089 output tokens, $0.003895. An eleventh request was refused by the app's limit of 10 runs per artist per 24 hours before it reached Mistral. The limit was not changed, so the walk stopped making runs there.
+
+*Faults seen and what was tuned.*
+- Run 1 put a whole HTML document into both the HTML and the JavaScript fields (script error), and drew its tap ripple at zero size. The creation instructions now say what each field holds and that a tap effect must be visible.
+- Run 2 worked but was a near-black frame until touched. The creation instructions now ask for an imaginative, visibly moving scene before any touch. Run 9 is the one creation made with this wording.
+- The edit instructions were reworded between runs 3 and 10. The final wording asks for few edits and short, unique `find` text. Only run 10 used the final wording.
+- On the signed-out piece page at 375, the fixed "Artists" link covered "Back to the universe". The phone-width top padding of the piece page was raised from 20px to 56px and the page was viewed again.
+
+*Creation quality.* Fair. With tuned instructions both creations ran, filled the frame at 375 and 1280 and matched the request. Both are simple. The ocean piece (made before the last wording) is black until tapped; a tap draws rings at both widths. The lanterns start below the frame, so only a few edges show at first and the scene fills over several seconds; a tap on a lantern lights it at both widths. Neither needs hover or a keyboard.
+
+*Edit accuracy.* **Weak.** 1 of 7 edit runs saved. The one that saved changed exactly the named part: one CSS line, nothing outside it. The six others saved nothing, but each used one of the artist's 10 daily runs. Captured replies (runs 5 to 8) show why: the same `find` text sent twice for a line that occurs twice (runs 5 and 6, identical despite a wording change), indentation copied wrongly (run 7), and an unneeded second edit on a repeated line beside a correct one (run 8). Replies for runs 3 and 4 were not captured. One success with the final wording is not evidence that edits are now reliable. No limit was raised and no model switched.
+
+*Walk, and what it did not cover.* Creation, look, publish and signed-out view were done at 375 and 1280 across the two pieces. The successful edit and its Undo were clicked at 375 only, and the undone result was viewed at 1280; no edit succeeded from the 1280 screen. Undo restored version 1. Screenshots were looked at and are not committed. Sign-in used the `@clerk/testing` path, so hosted sign-in is not proven.
+
+*Framing corrections.* The walk was driven by a throwaway Playwright script outside the repository that signs in the same way as `tests/e2e/auth.setup.ts`. From run 5 the local server also recorded Mistral reply bodies (no request headers, no key) to a file outside the repository.
 
 ### Prompt S5-06.2: merge of `feat/ai-example-pieces`
 
