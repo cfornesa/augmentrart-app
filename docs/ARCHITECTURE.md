@@ -959,12 +959,13 @@ piece frame                                  unchanged, sandboxed
 - **No second model.** A refusal from the model answers 422 `ai_refused` and saves nothing. No fallback model runs in slice 5, silently or otherwise. A fallback later needs its own ruling and a named model. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5].
 - **The key.** `MISTRAL_API_KEY`: `.env` locally, a Replit secret when deployed, a name only in `.env.example`, never in a document, commit or log. The server passes it explicitly to the Mistral SDK client. It never reaches the browser. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5.3].
 - **No key.** The server starts and the whole gallery works. AI routes answer 503 `{ "error": "ai_not_configured" }` and the screens say so. The same answer as missing Clerk keys in shape. ASSUMPTION.
-- **Call settings.** The answer is JSON Schema structured output: `{ title, htmlCode, cssCode, generatedCode }` for creation, `{ edits: [{ field, find, replace }] }` for an edit. The server streams and waits for the end. Output limit is 16,000 tokens, with no automatic retry and a 180-second timeout. No effort setting is used; medium/low effort was specific to the superseded Anthropic plan. The SDK call shape is CONFIRMED against the exact installed Mistral SDK by S5-01. The real run values remain ASSUMPTION until S5-06 measures them.
+- **Call settings.** The answer is JSON Schema structured output: `{ title, htmlCode, cssCode, generatedCode }` for creation, `{ edits: [{ field, find, replace }] }` for an edit. The server streams and waits for the end. Output limit is 16,000 tokens, with no automatic retry and a 180-second timeout. No effort setting is used; medium/low effort was specific to the superseded Anthropic plan. The SDK call shape is CONFIRMED against the exact installed Mistral SDK by S5-01. S5-06 measured ten real runs (Dec 15, 2026): 1.0 to 11.6 seconds and 70 to 2,270 output tokens each, so neither setting was reached. CONFIRMED [S5-06] for those runs; the record is in `docs/ISSUES.md`.
 
 ## Cost
 
 - Mistral list price checked Dec 14, 2026: $0.15 per million input tokens and $0.60 per million output tokens. LIKELY [owner price check, Dec 14, 2026].
-- At 16,000 output tokens, one run costs about $0.01 and 50 runs cost about $0.55 a day, including estimated input use. ASSUMPTION until S5-06 measures a real run. S5-06 records actual tokens, time and cost; the API returns token counts stored in `ai_runs`.
+- Measured by S5-06 (ten real runs, Dec 15, 2026, token counts from `ai_runs`, priced at the list price above): creation $0.00046 to $0.00137 a run, edit $0.00018 to $0.00033 a run, $0.0039 for all ten. CONFIRMED [S5-06] for the token counts; the dollar figures are LIKELY, as the price is. At the dearest measured run, 50 runs cost about $0.07 a day. LIKELY.
+- Upper bound: a run that used all 16,000 output tokens would cost about $0.01, so 50 such runs about $0.50 a day plus input. LIKELY (computed, not observed).
 - **Owner step, set in S5-06 and checked in S5-09:** create the Mistral key and set the spend limit in the Mistral console, in the same sitting, before the first real run. At deploy time S5-09 checks that the limit is still in place and records the check. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5.3].
 
 ## Run limits
@@ -978,11 +979,11 @@ The limits protect spend and the memory of one small server. The model call is a
 | Runs in flight, whole app | 3 | ASSUMPTION, approved |
 | Runs per artist in any 24 hours | 10 | CONFIRMED (owner ruling, Dec 14, 2026) |
 | Runs for the whole app in any 24 hours | 50 | CONFIRMED (owner ruling, Dec 14, 2026) |
-| Time per run | 180 seconds | ASSUMPTION, approved |
-| Output per run | 16,000 tokens | ASSUMPTION, approved |
+| Time per run | 180 seconds | CONFIRMED [S5-06] as enough: ten runs took 1.0 to 11.6 seconds |
+| Output per run | 16,000 tokens | CONFIRMED [S5-06] as enough: ten runs used 70 to 2,270 |
 | Code an edit will accept | 40,000 characters across the three fields | ASSUMPTION, approved |
 
-"ASSUMPTION, approved" means approved by the owner, Dec 14, 2026; ASSUMPTION until S5-06 measures a real run. The numbers are core constants in `src/core/aiRules.ts`; a later, normal issue can change them. They are counted in Postgres, not in memory, because an autoscale deployment restarts and may run more than one instance. LIKELY.
+"ASSUMPTION, approved" means approved by the owner, Dec 14, 2026, and not yet measured; S5-06 measured only run time and output size. The numbers are core constants in `src/core/aiRules.ts`; a later, normal issue can change them. They are counted in Postgres, not in memory, because an autoscale deployment restarts and may run more than one instance. LIKELY.
 
 **Migration `0010_ai_runs.sql`**, after `0009_files.sql` (the last on `main`, CONFIRMED [main5]), safe to run twice:
 
