@@ -6589,6 +6589,26 @@ No structure added. `applyAiEdit` keeps its signature and its all-or-nothing res
 
 **Pass test:** the tests and `npm run check` pass and the real-run record stands in this entry. **Result:** Open. The build groups identical field/find/replace pairs and applies them only when their count matches exact occurrences; when exact matching finds none, it matches whole lines after trimming surrounding whitespace with the same count rule. Tests cover equal and unequal repeat counts, loose indentation matching, ambiguity, atomic failure and unchanged output. `npm test` passed 111/111 on freshly prepared `augmentrart_s5_13`; `npm run check` passed; `npm run build` passed. The indentation test initially expected surrounding indentation to disappear; the test expectation was corrected because replacement text is inserted as sent while bytes outside the matched whole-line span remain unchanged. Replay was not available in this build because the captured replies do not stand in the S5-06 clone; proof rests on the unit tests and the real runs. The S5-06.2 close-out recorded the merge but did not flip the S5-06 header status; this commit completes it. Real runs were not run in this lane because the automated auth setup's browser failed to launch in the Codex process environment (MachPortRendezvousServer permission denied), and the proof moves to a Claude Code prompt on this branch before the merge. The auth retry used a throwaway config with `--no-sandbox` and `--disable-dev-shm-usage`; both setup projects still failed at browser launch with `MachPortRendezvousServer.11977: Permission denied (1100)` followed by `SIGTRAP`. No real provider runs occurred.
 
+**Proof part (Dec 15, 2026): real-run record.** Claude Code, Claude Sonnet 5.5, Regular mode, Medium, on a fresh clone at `2314642`. No code changed. The `.env` names `AI_PROVIDER` and `AI_MODEL` are absent; the run stopped, and the owner ruled to use the code defaults, `mistral` and `mistral-small-latest` (the model in every ledger row).
+
+*Commands.* `npm ci`; `createdb augmentrart_s5_13_proof` and `augmentrart_s5_13_proof_gates`; `npm run db:setup`; `npm run build`; `npm start` on port 3917 (3000 was in use). Sign-in ran `tests/e2e/auth.setup.ts` through a throwaway Playwright config, not committed, which also drove the edit screen. Gates on the gates database: `npm test` 111 passed, 0 failed; `npm run check` passed.
+
+*Target.* A Blank template copy, with code typed into the editor and saved (no real run): a canvas with four ripple rings and a moon. `ctx.strokeStyle = 'white';` and `ctx.lineWidth = 2;` each occur twice, inside multi-line function blocks.
+
+| Run | Target | Request | Input | Output | Cost (USD) | Result | Changed |
+|---|---|---|---|---|---|---|---|
+| 1 | js | all ring lines gold, not white (repeated line) | 540 | 38 | 0.000104 | refused, 422 `ai_no_change` | nothing |
+| 2 | js | all ring lines thicker (repeated line) | 537 | 38 | 0.000103 | refused, 422 `ai_no_change` | nothing |
+| 3 | js | moon drawing only: bigger, with a soft glow (block) | 547 | 86 | 0.000134 | saved, 201 | moon radius 40 to 60; no glow added; nothing outside the moon |
+| 4 | js | ripples loop: each ripple fades as it grows (block) | 545 | 64 | 0.000120 | refused, 422 `ai_no_change` | nothing |
+| 5 | css | moon label: bigger text, wider spacing (block) | 545 | 49 | 0.000111 | saved, 201 | font 18px to 24px and `letter-spacing: 2px` on one line; nothing else |
+
+Total: 5 real runs, 2 saved, 2,714 input and 275 output tokens, $0.000572 at the list price recorded in `docs/ARCHITECTURE.md` (not re-checked).
+
+*What the record shows.* Neither repeated-line change saved. The model's replies were not captured, so why runs 1, 2 and 4 were refused is not known. That runs 1 and 2 each sent one edit for the two-place line, which the rule refuses, is LIKELY from their 38 output tokens; ASSUMPTION beyond that. So these runs do not show the repeat rule or the indentation rule applying to a real reply. Run 3 saved only part of what was asked. No pass rate is set; the owner judges.
+
+*Platform check.* The editor after the saved edits was looked at at 1280 and 375; the preview ran and showed the changes. Screenshots are not committed. Sign-in used the `@clerk/testing` path, so hosted sign-in is not proven.
+
 ### Prompt S5-13.2: merge of `fix/ai-edit-matching`
 
 - **Kind:** merge
