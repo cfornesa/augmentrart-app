@@ -15,6 +15,22 @@ test('refuses a missing or repeated find', () => {
   assert.deepEqual(applyAiEdit({ ...code, htmlCode: 'x x' }, 'html', [{ field: 'htmlCode', find: 'x', replace: 'y' }]), { ok: false });
 });
 
+test('repeated identical pairs replace every occurrence only when counts agree', () => {
+  const repeated = { ...code, htmlCode: '<p>x</p>\n<p>x</p>' };
+  const pair = { field: 'htmlCode' as const, find: '<p>x</p>', replace: '<p>y</p>' };
+  assert.deepEqual(applyAiEdit(repeated, 'html', [pair, pair]), { ok: true, code: { ...repeated, htmlCode: '<p>y</p>\n<p>y</p>' } });
+  assert.deepEqual(applyAiEdit({ ...repeated, htmlCode: `${repeated.htmlCode}\n<p>x</p>` }, 'html', [pair, pair]), { ok: false });
+  assert.deepEqual(applyAiEdit(repeated, 'html', [pair]), { ok: false });
+});
+
+test('falls back to whole-line whitespace matching only when exact text is absent', () => {
+  const indented = { ...code, htmlCode: '  <p>hello</p>  ' };
+  assert.deepEqual(applyAiEdit(indented, 'html', [{ field: 'htmlCode', find: '<p>hello</p>', replace: '<p>world</p>' }]), {
+    ok: true, code: { ...indented, htmlCode: '  <p>world</p>  ' },
+  });
+  assert.deepEqual(applyAiEdit({ ...indented, htmlCode: `${indented.htmlCode}\n <p>hello</p>` }, 'html', [{ field: 'htmlCode', find: '<p>hello</p>', replace: '<p>world</p>' }]), { ok: false });
+});
+
 test('an empty find appends the replacement to its field', () => {
   assert.deepEqual(applyAiEdit(code, 'html', [{ field: 'htmlCode', find: '', replace: '!' }]), {
     ok: true, code: { ...code, htmlCode: '<main>hello</main>!' },

@@ -5982,7 +5982,7 @@ Both commits are on the verified remote `main` tip and S5-05 reads Closed. **Res
 - **Creates:** no files
 - **Changes:** `src/core/aiInstructions.ts`, `src/web/styles.css` if the walk shows a fault, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` (cost and setting grades)
 - **GitHub number:** 62
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** Tinkerer, Aspiring Creator
 - **What changes for existing users and pieces:** Better instructions to the model. No seed data changes.
 - **Must not break:** the seed set and its tests; the limits.
@@ -6587,7 +6587,7 @@ No structure added. `applyAiEdit` keeps its signature and its all-or-nothing res
 - The real-run record says plainly how many saved. The owner judges whether that is enough; this issue sets no pass rate and changes no model or limit.
 - Platform check: no screen changes; one saved edit is looked at at 375 and 1280.
 
-**Pass test:** the tests and `npm run check` pass and the real-run record stands in this entry. **Result:** Open.
+**Pass test:** the tests and `npm run check` pass and the real-run record stands in this entry. **Result:** Open. The build groups identical field/find/replace pairs and applies them only when their count matches exact occurrences; when exact matching finds none, it matches whole lines after trimming surrounding whitespace with the same count rule. Tests cover equal and unequal repeat counts, loose indentation matching, ambiguity, atomic failure and unchanged output. `npm test` passed 111/111 on freshly prepared `augmentrart_s5_13`; `npm run check` passed; `npm run build` passed. The indentation test initially expected surrounding indentation to disappear; the test expectation was corrected because replacement text is inserted as sent while bytes outside the matched whole-line span remain unchanged. Replay was not available in this build because the captured replies do not stand in the S5-06 clone; proof rests on the unit tests and the real runs. The S5-06.2 close-out recorded the merge but did not flip the S5-06 header status; this commit completes it. Real runs were not run in this lane because the automated auth setup's browser failed to launch in the Codex process environment (MachPortRendezvousServer permission denied), and the proof moves to a Claude Code prompt on this branch before the merge. The auth retry used a throwaway config with `--no-sandbox` and `--disable-dev-shm-usage`; both setup projects still failed at browser launch with `MachPortRendezvousServer.11977: Permission denied (1100)` followed by `SIGTRAP`. No real provider runs occurred.
 
 ### Prompt S5-13.2: merge of `fix/ai-edit-matching`
 
