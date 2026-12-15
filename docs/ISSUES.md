@@ -6546,7 +6546,7 @@ Both commits are on the verified remote `main` tip and S5-12 reads Closed. **Res
 - **Depends on:** S5-06 merged. Built before S5-07.
 - **Creates:** no files
 - **Changes:** `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` (the edit rule and the `ai_no_change` row)
-- **GitHub number:** none yet
+- **GitHub number:** 69
 - **Status:** Open
 - **Serves:** Tinkerer, Aspiring Creator
 - **What changes for existing users and pieces:** Some edits that were refused now save. No piece changes on its own.
@@ -6610,7 +6610,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass; the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-13 reads Closed. **Result:** Open.
+The plan merge commit `3727190a8ab0f5f2b3059aae19680ad09512d154` is on the verified remote `main` tip. The merged tree passed `npm test` (109/109) and `npm run check`; no conflict occurred. **Result:** Closed by merge `3727190a8ab0f5f2b3059aae19680ad09512d154`; `npm test` passed 109/109, `npm run check` passed, no conflict occurred, and the first pushed main tip was verified as that merge hash.
 
 ---
 
