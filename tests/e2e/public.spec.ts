@@ -1,13 +1,21 @@
 import { expect, test } from '@playwright/test';
+import { seedPieces } from '../../src/server/db/seedData';
 
-const publicPlanets = [
-  'Tidal Orbit',
-  'Soft Signal',
-  'Glass Garden',
-  'Moss & Metric',
-  'Daybreak Machine',
-  'Blue Hour Choir',
-];
+const publicPlanets = seedPieces.filter((piece) => piece.status === 'active').map((piece) => piece.title);
+
+// Published pieces beyond the seeds may push a seed piece onto a later page.
+async function findPiece(page: import('@playwright/test').Page, title: string) {
+  const link = page.getByRole('link', { name: new RegExp(title) }).first();
+  const loaded = page.locator('section[aria-label="Public art pieces"][aria-busy="false"]');
+  const more = page.getByRole('button', { name: 'More worlds' });
+  await expect(loaded).toBeVisible();
+  while (await link.count() === 0 && await more.count() > 0) {
+    await more.click();
+    await expect(loaded).toBeVisible();
+  }
+  await expect(link).toBeVisible();
+  return link;
+}
 
 async function expectNoSidewaysScroll(page: import('@playwright/test').Page) {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -17,16 +25,16 @@ test('a signed-out visitor can explore the universe, piece, and artist', async (
   await page.goto('/');
   await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists']);
   await expect(page.getByRole('heading', { name: 'AugmentrART' })).toBeVisible();
-  for (const title of publicPlanets) await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible();
+  for (const title of publicPlanets) await findPiece(page, title);
   await expect(page.getByRole('navigation', { name: 'Gallery view' }).getByRole('link', { name: 'Universe' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Gallery view' }).getByRole('link', { name: 'Grid' })).toBeVisible();
   await expectNoSidewaysScroll(page);
 
   await page.getByRole('navigation', { name: 'Gallery view' }).getByRole('link', { name: 'Grid' }).click();
-  await expect(page.locator('.piece-card')).toHaveCount(6);
+  for (const title of publicPlanets) await findPiece(page, title);
   await expectNoSidewaysScroll(page);
 
-  await page.getByRole('link', { name: /Tidal Orbit/ }).click();
+  await (await findPiece(page, 'Tidal Orbit')).click();
   await expect(page.locator('iframe[title="Tidal Orbit"]')).toBeVisible();
   await expectNoSidewaysScroll(page);
 
