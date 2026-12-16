@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { useAuth } from '@clerk/react';
 import type { ComponentType, MouseEvent } from 'react';
 import { insertModel, insertPicture } from '../../../core/pieceInsert';
+import { CLICK_HELPER_SCRIPT } from '../../../core/clickHelper';
+import { hasClickHelper, readSetting, writeSetting, type ClickPlacement } from '../../../core/pieceRegistry';
 type EditorState = { htmlCode: string; cssCode: string; generatedCode: string };
 type EditorVersion = EditorState & { id: number; versionNumber: number; parentVersionId: number | null; createdAt: string };
 type EditorView = { piece: { slug: string; title: string; status: 'draft' | 'active' | 'archived' }; version: EditorState & { id: number; versionNumber: number }; versions: EditorVersion[] };
@@ -16,6 +18,8 @@ type Api = {
   undo(token: string, slug: string): Promise<EditorView>;
   restore(token: string, slug: string, versionId: number): Promise<EditorView>;
   remove(token: string, slug: string, versionId: number): Promise<void>;
+  aiStatus(token: string): Promise<{ configured: boolean }>;
+  repairClicks(token: string, slug: string, baseVersionId: number): Promise<EditorView>;
 };
 type PreviewProps = { title: string; srcDoc: string; hasEarlier: boolean; onUndo: () => void; onLeave: (event: MouseEvent<HTMLAnchorElement>) => void };
 type PickerProps = { role: EditorFile['role']; files: EditorFile[] | null; failed: boolean; disabled: boolean; onAdd: (file: EditorFile) => void; onRetry: () => void; onClose: () => void; onLeave: (event: MouseEvent<HTMLAnchorElement>) => void };
@@ -49,7 +53,12 @@ const editSentences: Record<string, string> = {
   too_large: 'This piece is too large for AI changes. You can still edit the code.',
   stale: 'This piece changed in another window.',
   connection: 'We lost the connection. Check your workspace before trying again.',
+  needs_click_repair: 'Use Make clicks land where I click first.',
 };
+// Words only. Which values exist, and how they are read and written, is core's to say.
+const clickPlaces: [ClickPlacement, string][] = [['exact', 'Exactly where I click'], ['top', 'In the top part'], ['middle', 'In the middle'], ['bottom', 'In the bottom part']];
+// The settings element as the editor's HTML holds it now, for reading only.
+const settingsLine = (html: string) => new DOMParser().parseFromString(html, 'text/html').getElementById('augmentrart-settings')?.outerHTML.replace(' hidden=""', ' hidden');
 // A token starts with its expiry time. Fetch a new one this long before it ends.
 const TOKEN_MARGIN = 5 * 60 * 1000;
 const expiresAt = (access: string) => Number(access.split('.')[0]);
@@ -82,6 +91,9 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
   const [filesFailed, setFilesFailed] = useState(false);
   const [filesChecked, setFilesChecked] = useState(0);
   const [picking, setPicking] = useState<EditorFile['role'] | null>(null);
+  const [aiOff, setAiOff] = useState(false);
+  const [fixing, setFixing] = useState(false);
+  const [clickError, setClickError] = useState('');
   const dirty = !same(state, saved);
   const access = useMemo(() => Object.fromEntries((files ?? []).map((file) => [file.id, file.access])), [files]);
 
@@ -98,11 +110,13 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
   }, [api, getToken]);
 
   const load = useCallback(async () => {
-    setLoading(true); setError(''); setEditError('');
+    setLoading(true); setError(''); setEditError(''); setClickError('');
     try {
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
       const [result] = await Promise.all([api.read(token, slug), loadFiles()]);
+      // A failed status read leaves the button on; the repair call itself still answers.
+      void api.aiStatus(token).then((status) => setAiOff(!status.configured)).catch(() => {});
       setView(result); setState(result.version); setSaved(result.version); setTitle(result.piece.title);
     } catch (cause) {
       if (isApiError(cause) && cause.status === 401) navigate('/sign-in');
@@ -130,7 +144,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
   }, [files, filesChecked, loadFiles]);
 
   async function withToken(action: (token: string) => Promise<void>) {
-    setBusy(true); setError(''); setEditError(''); setMessage('');
+    setBusy(true); setError(''); setEditError(''); setClickError(''); setMessage('');
     try { const token = await getToken(); if (!token) { navigate('/sign-in'); return; } await action(token); }
     catch (cause) {
       if (isApiError(cause) && cause.status === 409 && cause.code === 'stale') setError('stale');
@@ -147,7 +161,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
   }
   async function changeIt() {
     if (!view || dirty || busy || !prompt.trim()) return;
-    setBusy(true); setEditError(''); setMessage('');
+    setBusy(true); setEditError(''); setClickError(''); setMessage('');
     try {
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
@@ -158,6 +172,19 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
       const code = isApiError(cause) ? cause.code : 'connection';
       setEditError(code);
     } finally { setBusy(false); }
+  }
+  async function fixClicks() {
+    if (!view || dirty || busy || aiOff) return;
+    setBusy(true); setFixing(true); setEditError(''); setClickError(''); setMessage('');
+    try {
+      const token = await getToken();
+      if (!token) { navigate('/sign-in'); return; }
+      const next = await api.repairClicks(token, slug, view.version.id);
+      setView(next); setState(next.version); setSaved(next.version);
+      setMessage(`Fixed. Saved as version ${next.version.versionNumber}. Undo takes it back.`);
+    } catch (cause) {
+      setClickError(isApiError(cause) ? cause.code : 'connection');
+    } finally { setBusy(false); setFixing(false); }
   }
   async function add(file: EditorFile) {
     if (!view || dirty) return;
@@ -198,13 +225,15 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
   if (!isSignedIn) return null;
   if (error === 'not_found') return <main className="editor page-shell"><p>We could not find that.</p><Link to="/workspace">Back to your workspace</Link></main>;
   if (!view) return <main className="editor page-shell"><p role="alert">We could not load this piece.</p><button className="button--secondary" onClick={() => void load()}>Try again</button></main>;
+  const fixed = message.startsWith('Fixed.');
+  const settings = settingsLine(state.htmlCode);
 
   return <main className="editor page-shell">
     <header className="editor__header"><Link to="/workspace" onClick={leave}>Back to your workspace</Link><div><input aria-label="Piece title" value={title} onChange={(event) => setTitle(event.target.value)} onBlur={() => void rename()} /><span>{view.piece.status === 'active' ? 'Published' : view.piece.status === 'archived' ? 'Archived' : 'Draft'}</span></div></header>
     {error === 'stale' && <aside className="editor__notice" role="alert"><span>This piece changed in another window.</span><button className="button--secondary" onClick={() => void load()}>Load the latest</button></aside>}
     {error === 'too_large' && <p role="alert">This piece is too large to save.</p>}
     {error === 'failure' && <p role="alert">We could not save this. Try again.</p>}
-    {message && <p className="editor__success" role="status">{message}</p>}
+    {message && !fixed && <p className="editor__success" role="status">{message}</p>}
     <div className="editor__columns">
       <div className="editor__left">
         <Preview title={title} srcDoc={previewSrcDoc} hasEarlier={hasEarlier} onUndo={() => void undo()} onLeave={leave} />
@@ -218,11 +247,36 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
           }}>
             {targets.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select></div>
-          <button className="button" disabled={busy || dirty || !prompt.trim()} onClick={() => void changeIt()}>{busy ? 'Changing…' : message.startsWith('Changed.') ? 'Changed' : 'Change it'}</button></div>
+          <button className="button" disabled={busy || dirty || !prompt.trim()} onClick={() => void changeIt()}>{busy && !fixing ? 'Changing…' : message.startsWith('Changed.') ? 'Changed' : 'Change it'}</button></div>
           {dirty && <p>Save your changes first.</p>}
           {view.piece.status === 'active' && <p>This piece is published. A change shows to visitors at once.</p>}
-          {busy && <p role="status">Changing your piece. This can take a few minutes.</p>}
+          {busy && !fixing && <p role="status">Changing your piece. This can take a few minutes.</p>}
           {editError && <p className="editor__edit-error" role="alert">{editSentences[editError] ?? 'We could not do that. Try again.'}{editError === 'stale' && <> <button className="button--secondary" onClick={() => void load()}>Load the latest</button></>}</p>}
+        </section>
+        <section className="editor__clicks" aria-labelledby="editor-clicks-heading">
+          <h2 id="editor-clicks-heading">Clicks</h2>
+          {hasClickHelper(state.generatedCode) ? <>
+            <label htmlFor="editor-click-place">Where new things appear when you click</label>
+            <select id="editor-click-place" value={readSetting(state.htmlCode)} disabled={busy} onChange={(event) => {
+              const value = event.target.value as ClickPlacement; setState((current) => ({ ...current, htmlCode: writeSetting(current.htmlCode, value) })); setMessage('');
+            }}>
+              {clickPlaces.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </> : <>
+            <button className="button" disabled={busy || dirty || aiOff} onClick={() => void fixClicks()}>Make clicks land where I click</button>
+            <p>Uses one AI run and saves a new version.</p>
+            {dirty && <p>Save your changes first.</p>}
+            {aiOff && <p>{editSentences.ai_not_configured}</p>}
+          </>}
+          {fixing && <p role="status">Fixing where clicks land. This can take a few minutes.</p>}
+          {fixed && <p className="editor__success" role="status">{message}</p>}
+          {clickError && <p className="editor__edit-error" role="alert">{clickError === 'ai_no_change' ? 'The AI could not fix the clicks. Nothing changed. Try again.' : editSentences[clickError] ?? 'We could not do that. Try again.'}{clickError === 'stale' && <> <button className="button--secondary" onClick={() => void load()}>Load the latest</button></>}</p>}
+          <details className="editor__platform">
+            <summary>Platform code</summary>
+            <p>Added by the platform when the piece runs. Not stored in your piece.</p>
+            <pre aria-label="Click helper script" tabIndex={0}>{CLICK_HELPER_SCRIPT}</pre>
+            {settings ? <pre aria-label="Settings element" tabIndex={0}>{settings}</pre> : <p>No settings element yet. The platform reads the value as: Exactly where I click.</p>}
+          </details>
         </section>
       </div>
       <div className="editor__right">

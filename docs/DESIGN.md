@@ -486,6 +486,9 @@ A small group under the prompt box, headed **Clicks**.
 - If the piece's script uses the click helper: a labelled list **Where new things appear when you click**, with **Exactly where I click** (default), **In the top part**, **In the middle**, **In the bottom part**. A change shows in the frame and is kept with **Save**, undone with **Undo**.
 - If it does not: the button **Make clicks land where I click** (label CONFIRMED, owner ruling, Dec 15, 2026) with "Uses one AI run and saves a new version." While it runs: "Fixing where clicks land. This can take a few minutes." Done: "Fixed. Saved as version 5. Undo takes it back." Disabled with unsaved changes and while AI is off; the published-piece warning applies.
 - The named areas are the top, middle and bottom thirds. CONFIRMED (owner ruling).
+- Inside the group, one collapsed panel, **Platform code**, read-only, with the line "Added by the platform when the piece runs. Not stored in your piece." It shows the helper script the platform adds (the text core holds) and the piece's settings element as the editor's HTML holds it now, or "No settings element yet. The platform reads the value as: Exactly where I click." It stores nothing and changes no format. CONFIRMED (owner decision recorded in the S6-03 build starter).
+- With unsaved changes the group says "Save your changes first."; while AI is off, "Making with AI is not available right now." The published-piece warning is the one already directly above the group, not a second copy.
+- A repair that changes nothing says "The AI could not fix the clicks. Nothing changed. Try again."; other failures use the AI edit's sentences.
 - The AI box sets this value only with **Settings** chosen. CONFIRMED (owner ruling). It changes the same value. If the piece needs the repair first: "Use Make clicks land where I click first."
 
 | Phone | Desktop |

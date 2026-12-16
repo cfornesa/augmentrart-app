@@ -49,13 +49,13 @@ export default defineConfig({
     {
       name: 'phone',
       use: { ...devices['iPhone 13'], browserName: 'chromium', viewport: { width: 375, height: 812 } },
-      testMatch: /(?:public|auth|workspace|editor|publishing|admin|directory|templates|accent|uploads|ai|embed)\.spec\.ts/,
+      testMatch: /(?:public|auth|workspace|editor|publishing|admin|directory|templates|accent|uploads|ai|embed|clickControl)\.spec\.ts/,
       ...(authSetupEnabled ? { dependencies: ['auth-setup-phone'] } : {}),
     },
     {
       name: 'desktop',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
-      testMatch: /(?:public|auth|workspace|editor|publishing|admin|directory|templates|accent|uploads|ai|embed)\.spec\.ts/,
+      testMatch: /(?:public|auth|workspace|editor|publishing|admin|directory|templates|accent|uploads|ai|embed|clickControl)\.spec\.ts/,
       ...(authSetupEnabled ? { dependencies: ['auth-setup-desktop'] } : {}),
     },
   ],

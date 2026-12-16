@@ -7212,7 +7212,19 @@ The spec (stub, local database, same skip rules as slice 5): repair, then choose
 - Both doors end in one new version with the same undo and publish.
 - Code that compiles is not a pass; the screenshots are read.
 
-**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/click-control-screen` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/click-control-screen` and verified with `git ls-remote`. **Result:** Passed on the branch, Dec 16, 2026; merge (S6-03.2) and owner sign-off outstanding.
+
+**Built** (Claude Code, Claude Sonnet 5.5, from `main` `e0546216`): the **Clicks** group in `EditorPage.tsx` (list, or repair button with its states and words), the `needs_click_repair` sentence, `aiStatus` and `repairClicks` in `editorApi.ts`, styles, the read-only **Platform code** panel, `tests/e2e/clickControl.spec.ts`, and `clickControl` added to the two `playwright.config.ts` project patterns. No table, migration, format, core or server change.
+
+**Commands and counts** (disposable database `augmentrart_s6_03`, `DATABASE_URL` set inline):
+- `npm test`: 132 tests, 132 pass, 0 fail, 0 skipped.
+- `npm run check`: passed.
+- `npx playwright test clickControl.spec.ts auth.setup.ts` (AI stub): 4 passed (the spec at 375 and 1280, plus the two sign-in setups).
+- `npx playwright test editor.spec.ts ai.spec.ts publishing.spec.ts auth.setup.ts` (regression): 22 passed.
+
+**Walk** (local, stub server, screenshots read at 375 and 1280): the helper-less piece shows the button and its one-run line; the helper piece shows the list at **Exactly where I click**; the open panel shows the helper script (scrolling inside its own box) and the settings line with `middle`, matching the chosen value. No sideways scroll at either width. The preview area is blank in these captures (the walk piece was white text), so the frame's value is proven by the spec, not the screenshots.
+
+**Framing corrections:** the platform code panel was added to this build by the owner's decision in the build starter, and is now in `docs/DESIGN.md`. The published-piece warning is the existing line directly above the group. The settings line is found with `DOMParser` in the screen, for display only. The walk and spec are local proofs; no deployed walk was run.
 
 ### Prompt S6-03.2: merge of `feat/click-control-screen`
 
