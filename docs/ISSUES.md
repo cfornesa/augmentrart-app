@@ -7674,7 +7674,7 @@ Both commits are on the verified remote `main` tip and S6-08 reads Closed. **Res
 - **Creates:** `src/core/feedRules.ts`, `src/server/db/feedStore.ts`, `src/server/features/feed/routes.ts`, `tests/feedRules.test.ts`, `tests/feedStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, the documents as needed
 - **GitHub number:** 80
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** Curious Visitor, all artists
 - **What changes for existing users and pieces:** A new public read.
 - **Must not break:** the universe, grid and artist pages
@@ -7736,7 +7736,9 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S6-09 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S6-09 reads Closed.
+
+**Result:** Merge commit `223a262d2549937f2a6b231ebe46ffc2fef6bc9c`. On the merged result, `npm test` passed 151, failed 0, skipped 0 using the fresh local `augmentrart_s6_09_merge` database. `npm run check` passed with 0 TypeScript errors. CONFIRMED by the gates.
 
 ---
 
