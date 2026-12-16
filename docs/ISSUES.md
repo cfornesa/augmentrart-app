@@ -7913,6 +7913,18 @@ Skips, with the printed reason:
 
 No product fault is established by this run. Each finding is to be fixed under its own ruling.
 
+**Fix result, Dec 16, 2026 (Codex, GPT Luna 6.1, Medium).** The owner ruled all three findings in scope for S6-11.1. Status remains **Open**.
+
+**1. Deliverables** — F1 now waits for navigation away from `/workspace/posts/new` before reading the saved slug, so the signed-out read and cleanup use the created post. F2 sets `FILE_STORE_DIR` in the Playwright process and shares it with the web server. F3 adds ledger cleanup to `clicks.spec.ts` using the same before/after ID pattern as the other AI specs. No product files changed.
+
+**2. Functionalities** — The upload spec can read the server's file directory, and the click repair's run no longer carries into the next viewport's AI count. These are the intended fixes pending the executed browser proof.
+
+**3. Data structures and algorithms** — F3 removes the run rows created after the spec's initial ledger ID, following `ai.spec.ts` and `clickControl.spec.ts`. This keeps the existing absolute count assertions and removes the source of the extra run. No schema changes.
+
+**4. Testing** — CONFIRMED: `npm install` succeeded. `DATABASE_URL=postgresql://localhost/augmentrart_s6_11_fix_unit_20261216 npm test` against a fresh disposable database passed 151, failed 0, skipped 0. `npm run check` passed with 0 TypeScript errors. No browser run was attempted in this Codex lane.
+
+**5. Criteria and pass test** — The Claude Code lane must execute the browser rerun and record its counts and skips. The issue stays Open pending that proof and owner sign-off.
+
 ### Prompt S6-11.2: merge of `test/e2e-slice6`
 
 - **Kind:** merge

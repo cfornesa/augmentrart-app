@@ -33,6 +33,7 @@ test.describe('posts, signed in locally', () => {
       await page.getByLabel('Title', { exact: true }).fill(title);
       await page.getByLabel('Your words').fill('Words from the post browser test.');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
+      await expect(page).not.toHaveURL(/\/workspace\/posts\/new$/);
       await expect(page).toHaveURL(/\/workspace\/posts\/[^/]+$/);
       slug = new URL(page.url()).pathname.split('/').at(-1)!;
       await expect(page.getByRole('status')).toHaveText('Saved.');
