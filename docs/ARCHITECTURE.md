@@ -11,7 +11,7 @@
 
 ## Scope
 
-Slice 2 (identity and accounts) is described in "Slice 2 amendments", slice 3 (workspace, publishing, admin panel, library starter templates, directory and photo consent, profile styling) in "Slice 3 amendments", slice 4 (uploads; built and deployed, Dec 13, 2026) in "Slice 4 amendments", and slice 5 (simple AI creation; planned Dec 14, 2026, not built) in "Slice 5 amendments", all at the end. Slice 1 text above those sections is unchanged except where it points there.
+Slice 2 (identity and accounts) is described in "Slice 2 amendments", slice 3 (workspace, publishing, admin panel, library starter templates, directory and photo consent, profile styling) in "Slice 3 amendments", slice 4 (uploads; built and deployed, Dec 13, 2026) in "Slice 4 amendments", and slice 5 (simple AI creation; deployed and walked on Dec 16, 2026, with S5-09 still Open pending S5-09.2) in "Slice 5 amendments", all at the end. Slice 1 text above those sections is unchanged except where it points there.
 
 Slice 1 covers the gallery and its universe view: gallery home (universe and grid), piece page, artist page, and seed pieces. No sign-in, no AI, no upload. CONFIRMED [brief].
 
@@ -208,6 +208,8 @@ For S4-11, Replit's workspace was synced to `main` at `a954708f5f4890f0096414ed2
 
 The production app is Live at `https://augmentrart.com`. The App Storage bucket was selected in the Replit workspace; `FILE_STORE_DIR` remained unset there. Replit wrote a workspace bucket binding, but the fresh record branch's `.replit` had no such change, so the workspace-only binding is not part of the record commit. CONFIRMED [S4-11 deploy record, Dec 14, 2026].
 
+For S5-09.1 on Dec 16, 2026, the workspace was synced to `main` at `e70ea91a1e9b28a019e300e7767bb5f8157d5e95`; `npm run db:setup` completed, and the production ledger now records `0001` through `0010`. The approved publish applied only the additive `ai_runs` table, its primary key, artist foreign key, `kind` and `status` checks, and indexes `ai_runs_artist_started_idx` and `ai_runs_status_started_idx`; no data was dropped. Replit showed the deployment Live and “published 2 minutes ago” at verification; an exact publish timestamp was not displayed. CONFIRMED [S5-09.1 deploy record, Dec 16, 2026]. The deploy window also produced Replit commits `673f44b` (“Published your App”), which added the `.replit` object-storage bucket block, and `d200b0e` (“Update replit configuration”), authored by Replit Agent. The latter's direct parent is `673f44b`; its one-line diff changes `modules = ["nodejs-22", "web"]` to `modules = ["nodejs-22", "web", "postgresql-16"]`. Thus `d200b0e` is two commits after `e70ea91a`, with `673f44b` between them. CONFIRMED [`git` history and `.replit`, S5-09.1 record].
+
 - Replit's publish flow proposed an additive migration of 10 statements: the slice 3 columns from migrations `0003` to `0008`. Muse reviewed the statements and the owner approved them. None dropped data. CONFIRMED [deploy record, Dec 12, 2026].
 - The first publish failed at Promote. Replit had applied the columns directly, while production `schema_migrations` still ended at `0002`. Deployment start (`npm run db:setup`) therefore reran `0003` and failed on the existing `pieces.deleted_at` column. CONFIRMED [deploy record, Dec 12, 2026].
 - The owner approved the ledger repair on Dec 12, 2026. Before writing, production schema was checked read-only: all nine slice 3 columns and the `piece_versions` parent key were present; counts were 4 artists, 7 pieces and 7 versions. Six rows with the exact file names `0003_soft_delete.sql`, `0004_version_graph.sql`, `0005_directory_consent.sql`, `0006_artist_photo.sql`, `0007_piece_library.sql` and `0008_artist_accent.sql` were inserted into production `schema_migrations`. Counts were unchanged after the write. The ledger and schema now agree. CONFIRMED [deploy record, Dec 12, 2026].
@@ -224,6 +226,8 @@ The production app is Live at `https://augmentrart.com`. The App Storage bucket 
 - Cleanup check: before the corrected model run, the test account had 0 live uploads and 1 existing piece. The model test piece and file each returned 204 on deletion. Afterward, the account still had 0 live uploads and the same 1 piece; the walk piece was absent. The earlier failed-run handlers attempted cleanup; the empty uploads list and unchanged piece count confirm no walk artifacts remained live. CONFIRMED [S4-11 cleanup check].
 
 Secrets stay in `.env` locally or in Replit secrets, never in code or a commit. CONFIRMED [rules]. `.env.example` lists names only.
+
+S5-09.1 owner-confirmed that `MISTRAL_API_KEY` is set as a Replit secret, the Mistral spend limit still stands, and `AI_STUB` is unset; no value or spend-limit amount is recorded. The live public HTML and its three referenced JavaScript/CSS assets were checked against the configured key without printing it: neither the `MISTRAL_API_KEY` name nor its value was present. CONFIRMED [owner confirmation and served-file scan, Dec 16, 2026].
 
 ## File tree
 
@@ -925,7 +929,7 @@ The boundary test covers the new folders without change. LIKELY.
 
 # Slice 5 amendments (simple AI creation)
 
-Planned Dec 14, 2026. This section records the slice 5 plan and the built state. S5-01 (the provider-neutral AI call path and run ledger) and S5-02 (the creation server) are built and merged; S5-03 (the creation screen) is built on its feature branch; later work remains planned. Each issue's record is in `docs/ISSUES.md` under slice 5 (keys S5-00 to S5-09).
+Planned Dec 14, 2026. This section records the slice 5 plan and built state. S5-01 (the provider-neutral AI call path and run ledger) and S5-02 (the creation server) are built and merged; S5-03 (the creation screen) is built. The S5-09.1 deployment and live walk ran Dec 16, 2026; its record and remaining findings are in `docs/ISSUES.md`. S5-09 stays Open until its S5-09.2 merge close-out. CONFIRMED [S5-09.1 record].
 
 Sources added for these sections:
 
@@ -960,6 +964,7 @@ piece frame                                  unchanged, sandboxed
 - **The key.** `MISTRAL_API_KEY`: `.env` locally, a Replit secret when deployed, a name only in `.env.example`, never in a document, commit or log. The server passes it explicitly to the Mistral SDK client. It never reaches the browser. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5.3].
 - **No key.** The server starts and the whole gallery works. AI routes answer 503 `{ "error": "ai_not_configured" }` and the screens say so. The same answer as missing Clerk keys in shape. ASSUMPTION.
 - **Call settings.** The answer is JSON Schema structured output: `{ title, htmlCode, cssCode, generatedCode }` for creation, `{ edits: [{ field, find, replace }] }` for an edit. The server streams and waits for the end. Output limit is 16,000 tokens, with no automatic retry and a 180-second timeout. No effort setting is used; medium/low effort was specific to the superseded Anthropic plan. The SDK call shape is CONFIRMED against the exact installed Mistral SDK by S5-01. S5-06 measured ten real runs (Dec 15, 2026): 1.0 to 11.6 seconds and 70 to 2,270 output tokens each, so neither setting was reached. CONFIRMED [S5-06] for those runs; the record is in `docs/ISSUES.md`.
+- **S5-09.1 live calls.** A real creation and edit both completed on `augmentrart.com`. The UI exposed no duration or token counts; the read-only `ai_runs` query returned no rows. The shell command used `psql "$DATABASE_URL"`; whether that connection targeted the workspace development database or production is unknown. The two runs' duration and token counts therefore remain unrecorded. CONFIRMED [S5-09.1 walk record]. This successful short walk does not measure the proxy's long-request limit.
 
 ## Cost
 
@@ -1098,11 +1103,12 @@ src/web/features/editor/                the live prompt box and picker
 - `/embed/:slug` is an interface address, not a server route: the same web build, with no corner links. It reads the public `GET /api/pieces/:slug`, so only a Published piece of a living artist shows, and plays it in `PieceFrame` with `sandbox="allow-scripts"` only.
 - The owner of a published piece gets the `<iframe>` code on its piece page, behind the same owner check as Download. No server, schema or format change.
 - Feature folder: `src/web/features/embed/`.
-- A page on another origin frames it and the piece plays: CONFIRMED in local Chromium [S5-12.1]. That the live host sends no header forbidding frames is ASSUMPTION until S5-09.
+- A page on another origin frames it and the piece plays: CONFIRMED in local Chromium [S5-12.1]. The live external-origin test was not run in S5-09.1 because the browser blocked the test page URL; the local-origin proof from S5-12.1 still stands. The live `/embed/:slug` page rendered its frame and minimal footer while published, then returned its empty/not-found state after unpublish. Whether the live host sends no header forbidding frames remains ASSUMPTION.
 
 ## Named risks, slice 5
 
-- **A long request may be cut.** A run can take minutes, and this plan assumes Replit's front proxy keeps the request open for 180 seconds. ASSUMPTION; it stays one until the deployed walk in S5-09 records the duration, the only proof (owner ruling, Dec 14, 2026). If the connection drops, the server still finishes and saves, and the piece shows in the workspace. The named fallback, if the walk shows cuts, is a follow-up issue that changes the call to start-then-poll on the run row.
+- **A long request may be cut.** A run can take minutes, and this plan assumes Replit's front proxy keeps the request open for 180 seconds. ASSUMPTION; S5-09.1 completed create and edit requests but their durations were unavailable, so it did not verify the 180-second limit. If a future walk sees a connection cut, record it and name a follow-up issue that changes the call to start-then-poll on the run row. No cut occurred in S5-09.1.
+- **Mobile gallery overflow.** At 375 px in the S5-09.1 signed-out walk, the gallery loaded but showed a horizontal scrollbar. CONFIRMED [S5-09.1 walk record]; recorded as a finding, not fixed in the deploy record.
 - **Open sign-up on the owner's key.** The app-wide cap bounds spend; a few accounts can use it up for everyone for a day.
 - **Unreviewed AI output can be published.** The admin's delete removes it.
 - **Kept rows.** `ai_runs` rows of a deleted account are kept; they hold no words of the artist.
