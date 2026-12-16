@@ -1,3 +1,4 @@
+import { createPostgresFeedStore } from './db/feedStore.js';
 import { createPostgresReactionStore } from './db/reactionStore.js';
 import { createPostgresPostStore } from './db/postStore.js';
 import { createApp } from './app';
@@ -66,6 +67,6 @@ createApp(createPostgresStore(), {
   configured: aiConfigured,
   stub: aiStub,
 }, { store: createPostgresPostStore(), lookup: ownerLookup },
-{ store: createPostgresReactionStore(), lookup: ownerLookup }).listen(port, () => {
+{ store: createPostgresReactionStore(), lookup: ownerLookup }, createPostgresFeedStore()).listen(port, () => {
   console.log(`AugmentrART listening on port ${port}`);
 });

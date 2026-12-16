@@ -1,4 +1,6 @@
 import express from 'express';
+import { createFeedRoutes } from './features/feed/routes.js';
+import type { FeedStore } from './db/feedStore.js';
 import { createReactionRoutes } from './features/reactions/routes.js';
 import type { ReactionStore } from './db/reactionStore.js';
 import { createPostRoutes } from './features/posts/routes.js';
@@ -42,6 +44,7 @@ export function createApp(
   ai?: Omit<AiRouteDependencies, 'readers'>,
   posts?: { store: PostStore; lookup: OwnerLookup },
   reactions?: { store: ReactionStore; lookup: OwnerLookup },
+  feed?: FeedStore,
 ) {
   const app = express();
   // The 3D element's classic build: pieces load it from this app, never from a CDN.
@@ -76,6 +79,7 @@ export function createApp(
   }));
   app.use('/api', createRoutes(store));
   if (directory) app.use('/api', createDirectoryRoutes(directory));
+  if (feed) app.use('/api', createFeedRoutes(feed));
   if (identity) {
     const configured = Boolean(identity.configured && identity.publishableKey);
     const identityRoutes = createIdentityRoutes(identity.store, identity.readers, configured);
