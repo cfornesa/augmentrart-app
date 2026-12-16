@@ -7536,7 +7536,7 @@ S6-06 reads Closed. **Result:** Merge and close-out gates passed; remote `main` 
 - **Creates:** `src/core/reactionRules.ts`, `src/server/db/reactionStore.ts`, `src/server/db/migrations/0012_reactions.sql`, `src/server/features/reactions/routes.ts`, `tests/reactionStore.test.ts`, `tests/reactionRoutes.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `tests/migrate.test.ts`, the documents as needed
 - **GitHub number:** 78
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** Aspiring Creator, Independent Interactive Artist, Curious Visitor
 - **What changes for existing users and pieces:** One new table.
 - **Must not break:** pieces, posts, public reads without sign-in
@@ -7588,10 +7588,10 @@ First commit: the verified merge of `feat/reactions-server` into `main`, after o
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+Step 0 confirmed the origin, both pinned tips, the 14-file diff and issue 78 with status Open. On merge `38e856abd736c95bce304bb7e9bbf9608bc0c8ce`, `npm test` passed 144 with 0 failed and 0 skipped on disposable `augmentrart_s6_07_merge`. `npm run check` passed. CONFIRMED (local gates). The remote tip is checked with `git ls-remote` after push.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S6-07 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S6-07 reads Closed. **Result:** Closed in the close-out; remote verification follows the push.
 
 ---
 
