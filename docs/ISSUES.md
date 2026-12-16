@@ -7395,7 +7395,7 @@ Both commits are on the verified remote `main` tip and S6-04 reads Closed. **Res
 - **Creates:** `src/core/postRules.ts`, `src/server/db/postStore.ts`, `src/server/db/migrations/0011_posts.sql`, `src/server/features/posts/routes.ts`, `tests/postRules.test.ts`, `tests/postStore.test.ts`, `tests/postRoutes.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `src/server/db/adminStore.ts`, `src/server/features/admin/routes.ts`, `tests/adminRoutes.test.ts`, `tests/migrate.test.ts`, the documents as needed
 - **GitHub number:** 76
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** Independent Interactive Artist, Aspiring Creator, Curious Visitor
 - **What changes for existing users and pieces:** Two new tables. No existing row changes.
 - **Must not break:** pieces, accounts, admin lists, public routes
@@ -7450,7 +7450,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S6-05 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S6-05 reads Closed. **Result:** Merged as `347206f2f1847b8c3d9f6393968d82c45962255c`. CONFIRMED on the merged result with a fresh disposable local database: `npm test` passed 139, failed 0, skipped 0. `npm run check` passed with 0 TypeScript errors.
 
 ---
 
