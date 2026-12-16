@@ -338,3 +338,60 @@ test('settings rejects changes outside the reserved element and pieces needing r
     assert.equal(data.editSaves.length, 0);
   });
 });
+
+const setting = (value: string) => `<div id="augmentrart-settings" data-click-placement="${value}" hidden></div>`;
+
+function setHtml(data: ReturnType<typeof fixture>, htmlCode: string) {
+  data.editorStore.read = async () => ({
+    piece: { slug: 'my-world', title: 'My World', status: 'draft' },
+    version: { id: 7, versionNumber: 1, htmlCode, cssCode: '', generatedCode: '' }, versions: [],
+  });
+}
+
+test('non Settings targets cannot change placement', async () => {
+  for (const target of ['html', 'visual-object']) {
+    await withServer(async (url, data) => {
+      setHtml(data, setting('top'));
+      const response = await postEdit(url, 'my-world', { baseVersionId: 7, target, prompt: 'Move to bottom' });
+      assert.equal(response.status, 422);
+      assert.deepEqual(await response.json(), { error: 'ai_no_change' });
+      assert.equal(data.editSaves.length, 0);
+      assert.equal(data.finished[0]?.error, 'ai_no_change');
+    }, { editResult: { ok: true, value: { edits: [{ field: 'htmlCode', find: 'top', replace: 'bottom' }] }, inputTokens: 1, outputTokens: 1 } });
+  }
+});
+
+test('ordinary edits preserve placement and save', async () => {
+  await withServer(async (url, data) => {
+    setHtml(data, '<main>Hi</main>' + setting('top'));
+    assert.equal((await postEdit(url)).status, 201);
+    assert.equal(data.editSaves[0]?.code.htmlCode, '<main>Hello</main>' + setting('top'));
+  });
+});
+
+test('Settings target can change placement', async () => {
+  await withServer(async (url, data) => {
+    setHtml(data, setting('top'));
+    data.editorStore.read = async () => ({
+      piece: { slug: 'my-world', title: 'My World', status: 'draft' },
+      version: { id: 7, versionNumber: 1, htmlCode: setting('top'), cssCode: '', generatedCode: 'augmentrartPoint()' }, versions: [],
+    });
+    const response = await postEdit(url, 'my-world', { baseVersionId: 7, target: 'settings', prompt: 'Place at bottom' });
+    assert.equal(response.status, 201);
+    assert.equal(data.editSaves[0]?.code.htmlCode, setting('bottom'));
+  }, { editResult: { ok: true, value: { edits: [{ field: 'htmlCode', find: 'top', replace: 'bottom' }] }, inputTokens: 1, outputTokens: 1 } });
+});
+
+test('repair preserves valid placement and supplies the default when missing or invalid', async () => {
+  for (const [html, expected] of [[setting('top'), setting('top')], ['<main>Hi</main>', '<main>Hi</main>' + setting('exact')], [setting('unknown'), setting('exact')]]) {
+    await withServer(async (url, data) => {
+      setHtml(data, html!);
+      const response = await fetch(url + '/api/ai/pieces/my-world/repairs/click-placement', {
+        method: 'POST', headers: { authorization: 'Bearer user-1', 'content-type': 'application/json' },
+        body: JSON.stringify({ baseVersionId: 7 }),
+      });
+      assert.equal(response.status, 201);
+      assert.equal(data.editSaves[0]?.code.htmlCode, expected);
+    }, { editResult: { ok: true, value: { edits: [{ field: 'generatedCode', find: '', replace: 'augmentrartPoint()' }] }, inputTokens: 1, outputTokens: 1 } });
+  }
+});

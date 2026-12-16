@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { normalizePieceTitle } from '../../../core/pieceRules.js';
 import { codeIsWithinEditLimit, isAiTarget, validatePrompt } from '../../../core/aiRules.js';
 import { CLICK_REPAIR_PROMPT, CLICK_REPAIR_REQUEST } from '../../../core/aiInstructions.js';
-import { hasClickHelper, isSettingOnlyChange, readSetting, writeSetting } from '../../../core/pieceRegistry.js';
+import { hasClickHelper, hasValidSetting, isSettingOnlyChange, readSetting, sameSettingValues, writeSetting } from '../../../core/pieceRegistry.js';
 import { applyAiEdit } from '../../../core/aiEdit.js';
 import { invalidVersionField } from '../../../core/versionRules.js';
 import type { AiGenerator, AiResult } from '../../ai/generate.js';
@@ -161,7 +161,11 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
         await aiStore.finish(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
         return response.status(422).json({ error: 'ai_no_change' });
       }
-      if (repair) applied.code.htmlCode = writeSetting(applied.code.htmlCode, 'exact');
+      if (target !== 'settings' && !sameSettingValues(baseCode.htmlCode, applied.code.htmlCode)) {
+        await aiStore.finish(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
+        return response.status(422).json({ error: 'ai_no_change' });
+      }
+      if (repair && !hasValidSetting(applied.code.htmlCode)) applied.code.htmlCode = writeSetting(applied.code.htmlCode, 'exact');
       const field = invalidVersionField(applied.code);
       if (field) {
         await aiStore.finish(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);

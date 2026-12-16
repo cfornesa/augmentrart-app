@@ -8208,7 +8208,7 @@ New unit tests proving: (i) a non-settings edit that changes `data-click-placeme
 **5. Criteria and pass test**
 All named tests and both gates pass, and only the named files change.
 
-**Pass test:** pushed on `fix/settings-integrity` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** pushed on `fix/settings-integrity` and verified with `git ls-remote`. **Result:** Built. Non Settings edits that change stored settings values return 422 `ai_no_change` before save. Repair retains valid placement and defaults missing or invalid values to `exact`. Added four route tests. `DATABASE_URL=postgresql://localhost/augmentrart_s6_14 npm test`: 155 passed, 0 failed. `npm run check`: passed (0 TypeScript errors). Corrected the architecture description of model edits and repair placement. Issue remains Open pending owner sign-off and merge.
 
 ### Prompt S6-14.2: merge of `fix/settings-integrity`
 
