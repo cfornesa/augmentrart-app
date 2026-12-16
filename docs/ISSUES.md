@@ -7104,7 +7104,7 @@ Both commits are on the verified remote `main` tip and S6-01 reads Closed. **Res
 - **Creates:** `tests/clickRepair.test.ts`, `tests/fixtures/blueHourGarden.ts`
 - **Changes:** `src/core/aiInstructions.ts`, `src/core/pieceRegistry.ts`, `src/server/features/ai/routes.ts`, `src/server/ai/stub.ts`, `tests/aiRoutes.test.ts`, the documents as needed
 - **GitHub number:** 73
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **What changes for existing users and pieces:** A piece changes only when its artist asks; the change is a new version.
 - **Must not break:** run limits, ledger, refusal rule, the eight targets, existing edits, other artists' pieces
@@ -7166,10 +7166,10 @@ First commit: the verified merge of `feat/click-repair-server` into `main`, afte
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+CONFIRMED: origin and both pinned tips matched, and the diff contained the nine named files. On merge `c4da0d2887366c2f572ee63b741b64d52623c134`, `npm test` passed 132, failed 0, skipped 0 against fresh local database `augmentrart_s6_02_merge`. `npm run check` passed. The close-out passed `git diff --check`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S6-02 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S6-02 reads Closed. **Result:** Passed.
 
 ---
 
