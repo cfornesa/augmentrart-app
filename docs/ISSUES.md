@@ -7120,6 +7120,10 @@ Both commits are on the verified remote `main` tip and S6-01 reads Closed. **Res
 - **Branch:** `feat/click-repair-server`
 
 **1. Deliverables**
+- CONFIRMED: implemented the repair and settings routes, registry validation, stub and fixture tests.
+- The first real run replaced coordinate extraction only, passed a rect to the helper, and retained the click range and raw ripple coordinates. Strengthened the fixed instructions to require a complete handler and helper use.
+- The next attempt was rejected before reaching the provider because the fixed instructions exceeded 1,000 characters. The repair now sends its full internal instructions through the system message. Artist prompts retain the 1,000-character limit.
+- Three subsequent real runs exposed a unit mismatch. Run 1 passed percentages to a pixel function. Runs 2 and 3 converted through window dimensions. The final instructions require each placement to use its existing units and forbid conversions.
 - `POST /api/ai/pieces/:slug/repairs/click-placement` with fixed words from core, target `js`, one run.
 - The `settings` target sets registry values through the settings element only, as in "The two doors and the repair".
 - A fixture of the diagnosed Blue Hour Garden code, taken from the owner's downloaded file, and stub markers for a good repair and a setting change.
@@ -7133,13 +7137,16 @@ The server can repair a piece's click placement and can set the value from plain
 No new table. The repair reuses the edit path, stale check, limits and save; it adds the settings element with `exact`; a result with no helper call saves nothing.
 
 **4. Testing**
+- CONFIRMED: three final real runs on disposable augmentrart_s6_02_3 returned 201. Each saved code matched grep for `39: const point = window.augmentrartPoint(event, interactionArea);`, `43: firefly.style.left = \`${point.xPercent}%\`;`, `44: firefly.style.top = \`${point.yPercent}%\`;` and `50: createRipple(point.x, point.y);`. The only `* 40 + 10` match was the unchanged initial placement at line 9. Each had exact settings, unchanged initial placement and CSS, and HTML changed only by the settings element. No handler conversion or range mapping remained.
+- Placement units in all three runs were percent for firefly left and top, pixels for createRipple x and y.
+- `npm test` passed 132 of 132. `npm run check` passed with zero TypeScript errors. Both ran against augmentrart_s6_02_3. An initial check exposed Express parameter typing, corrected before the final gates.
 Route tests with the stub: repair saves one new version and counts one run; stale, not owner, over size, daily limit and no-change save nothing; a settings change that touches other code is refused; `needs_click_repair` for a piece with no helper call. Three real runs on the fixture with the owner's key, results recorded (no key value). Fresh disposable database.
 
 **5. Criteria and pass test**
 - One press, one run, one new version; Undo takes it back.
 - The first fireflies stay in the sky.
 
-**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/click-repair-server` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/click-repair-server` and verified with `git ls-remote`. **Result:** Passed on the build branch. Issue remains Open pending merge.
 
 ### Prompt S6-02.2: merge of `feat/click-repair-server`
 

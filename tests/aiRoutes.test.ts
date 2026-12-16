@@ -3,6 +3,9 @@ import { once } from 'node:events';
 import express from 'express';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
+import { createAiGenerator } from '../src/server/ai/generate.js';
+import { CLICK_REPAIR_PROMPT } from '../src/core/aiInstructions.js';
+import { blueHourGarden } from './fixtures/blueHourGarden.js';
 import { AI_LIMITS, type AiCreateAnswer, type AiEditAnswer, type AiPieceCode } from '../src/core/aiRules.js';
 import { createAiRoutes } from '../src/server/features/ai/routes.js';
 import type { AiGenerator, AiResult } from '../src/server/ai/generate.js';
@@ -250,5 +253,88 @@ test('model refusal answers 422 and a successful edit saves one version with pro
       provenance: { prompt: 'Say hello', vendor: 'mistral', model: 'mistral-small-latest' },
     });
     assert.deepEqual(data.finished, [{ id: 1, status: 'done', error: undefined }]);
+  });
+});
+
+
+test('artist create and edit reject 1001-character prompts', async () => {
+  await withServer(async (url, data) => {
+    for (const response of [await post(url, { prompt: 'x'.repeat(1001) }),
+      await postEdit(url, 'my-world', { baseVersionId: 7, target: 'js', prompt: 'x'.repeat(1001) })]) {
+      assert.equal(response.status, 400);
+      assert.deepEqual(await response.json(), { error: 'invalid', field: 'prompt' });
+    }
+    assert.equal(data.createCalls + data.editCalls, 0);
+  });
+});
+
+test('repair uses full internal instructions outside the artist prompt limit', async () => {
+  await withServer(async (url, data) => {
+    const generator = createAiGenerator({ stub: '1', apiKey: '' });
+    data.generator.edit = generator.edit;
+    data.editorStore.read = async () => ({
+      piece: { slug: 'my-world', title: 'My World', status: 'draft' },
+      version: { id: 7, versionNumber: 1, ...blueHourGarden }, versions: [],
+    });
+    assert.ok(CLICK_REPAIR_PROMPT.length > 1000);
+    const response = await fetch(url + '/api/ai/pieces/my-world/repairs/click-placement', {
+      method: 'POST', headers: { authorization: 'Bearer user-1', 'content-type': 'application/json' },
+      body: JSON.stringify({ baseVersionId: 7 }),
+    });
+    assert.equal(response.status, 201);
+    assert.equal(data.editSaves.length, 1);
+    assert.equal(data.editSaves[0]!.provenance?.prompt, CLICK_REPAIR_PROMPT);
+    assert.deepEqual(data.finished, [{ id: 1, status: 'done', error: undefined }]);
+  });
+});
+
+test('repair rejects stale, other-owner and oversized pieces before calling AI', async () => {
+  await withServer(async (url, data) => {
+    const repair = (slug: string, baseVersionId: number) => fetch(url + '/api/ai/pieces/' + slug + '/repairs/click-placement', {
+      method: 'POST', headers: { authorization: 'Bearer user-1', 'content-type': 'application/json' },
+      body: JSON.stringify({ baseVersionId }),
+    });
+    assert.equal((await repair('other', 7)).status, 404);
+    assert.equal((await repair('my-world', 6)).status, 409);
+    data.editorStore.read = async () => ({
+      piece: { slug: 'my-world', title: 'My World', status: 'draft' },
+      version: { id: 7, versionNumber: 1, htmlCode: 'x'.repeat(40001), cssCode: '', generatedCode: '' }, versions: [],
+    });
+    assert.equal((await repair('my-world', 7)).status, 413);
+    assert.equal(data.editCalls, 0);
+    assert.equal(data.editSaves.length, 0);
+  });
+});
+
+test('repair respects daily limits and refuses results without the helper', async () => {
+  for (const options of [
+    { reservation: { ok: false, reason: 'daily_limit' } as Reservation },
+    { editResult: { ok: true, value: { edits: [{ field: 'generatedCode', find: '', replace: 'void 0;' }] }, inputTokens: 1, outputTokens: 1 } as AiResult<AiEditAnswer> },
+  ]) await withServer(async (url, data) => {
+    const response = await fetch(url + '/api/ai/pieces/my-world/repairs/click-placement', {
+      method: 'POST', headers: { authorization: 'Bearer user-1', 'content-type': 'application/json' },
+      body: JSON.stringify({ baseVersionId: 7 }),
+    });
+    assert.equal(response.status, options.reservation ? 429 : 422);
+    assert.equal(data.editSaves.length, 0);
+  }, options);
+});
+
+test('settings rejects changes outside the reserved element and pieces needing repair', async () => {
+  await withServer(async (url, data) => {
+    const response = await postEdit(url, 'my-world', { baseVersionId: 7, target: 'settings', prompt: 'Place at the top' });
+    assert.equal(response.status, 422);
+    assert.deepEqual(await response.json(), { error: 'needs_click_repair' });
+    assert.equal(data.editSaves.length, 0);
+  });
+  await withServer(async (url, data) => {
+    data.editorStore.read = async () => ({
+      piece: { slug: 'my-world', title: 'My World', status: 'draft' },
+      version: { id: 7, versionNumber: 1, ...blueHourGarden, generatedCode: 'window.augmentrartPoint(e, area);' }, versions: [],
+    });
+    const response = await postEdit(url, 'my-world', { baseVersionId: 7, target: 'settings', prompt: 'Place at the top' });
+    assert.equal(response.status, 422);
+    assert.deepEqual(await response.json(), { error: 'ai_no_change' });
+    assert.equal(data.editSaves.length, 0);
   });
 });

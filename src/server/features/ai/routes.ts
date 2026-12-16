@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { normalizePieceTitle } from '../../../core/pieceRules.js';
 import { codeIsWithinEditLimit, isAiTarget, validatePrompt } from '../../../core/aiRules.js';
+import { CLICK_REPAIR_PROMPT, CLICK_REPAIR_REQUEST } from '../../../core/aiInstructions.js';
+import { hasClickHelper, isSettingOnlyChange, readSetting, writeSetting } from '../../../core/pieceRegistry.js';
 import { applyAiEdit } from '../../../core/aiEdit.js';
 import { invalidVersionField } from '../../../core/versionRules.js';
 import type { AiGenerator, AiResult } from '../../ai/generate.js';
@@ -99,15 +101,18 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
     }
   });
 
-  router.post('/ai/pieces/:slug/edits', async (request, response) => {
+  router.post(['/ai/pieces/:slug/edits', '/ai/pieces/:slug/repairs/click-placement'], async (request, response) => {
     let reservation: Extract<Reservation, { ok: true }> | undefined;
     try {
       const editorStore = dependencies.editorStore;
       const id = await artistId(request, response);
       if (id === null) return;
 
-      const prompt = request.body?.prompt;
-      const target = request.body?.target;
+      const slug = request.params.slug;
+      if (typeof slug !== 'string') return response.status(400).json({ error: 'invalid' });
+      const repair = request.path.endsWith('/repairs/click-placement');
+      const prompt = repair ? CLICK_REPAIR_REQUEST : request.body?.prompt;
+      const target = repair ? 'js' : request.body?.target;
       const baseVersionId = request.body?.baseVersionId;
       const promptError = validatePrompt(prompt);
       if (promptError) return response.status(400).json({ error: 'invalid', field: promptError });
@@ -115,7 +120,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       if (!Number.isInteger(baseVersionId) || baseVersionId < 1) return response.status(400).json({ error: 'invalid', field: 'baseVersionId' });
       if (!editorStore) return response.status(500).json({ error: 'server_error' });
 
-      const current = await editorStore.read(id, request.params.slug!);
+      const current = await editorStore.read(id, slug);
       if (!current) return response.status(404).json({ error: 'not_found' });
       if (current.version.id !== baseVersionId) return response.status(409).json({ error: 'stale' });
       if (!codeIsWithinEditLimit(current.version)) return response.status(413).json({ error: 'piece_too_large' });
@@ -130,6 +135,11 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
         cssCode: current.version.cssCode,
         generatedCode: current.version.generatedCode,
       };
+      if (target === 'settings' && !hasClickHelper(baseCode.generatedCode)) {
+        await aiStore.finish(reservation.id, 'not_sent', 'needs_click_repair');
+        return response.status(422).json({ error: 'needs_click_repair' });
+      }
+      if (target === 'settings') baseCode.htmlCode = writeSetting(baseCode.htmlCode, readSetting(baseCode.htmlCode));
       const generated = await generator.edit({ ...baseCode, title: current.piece.title }, target, prompt as string);
       if (!generated.ok) {
         await aiStore.finish(reservation.id, generated.reachedProvider ? 'failed' : 'not_sent', generated.error,
@@ -142,14 +152,24 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
         await aiStore.finish(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
         return response.status(422).json({ error: 'ai_no_change' });
       }
+      if (repair && !hasClickHelper(applied.code.generatedCode)) {
+        await aiStore.finish(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
+        return response.status(422).json({ error: 'ai_no_change' });
+      }
+      if (target === 'settings' && (applied.code.cssCode !== baseCode.cssCode ||
+          applied.code.generatedCode !== baseCode.generatedCode || !isSettingOnlyChange(baseCode.htmlCode, applied.code.htmlCode))) {
+        await aiStore.finish(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
+        return response.status(422).json({ error: 'ai_no_change' });
+      }
+      if (repair) applied.code.htmlCode = writeSetting(applied.code.htmlCode, 'exact');
       const field = invalidVersionField(applied.code);
       if (field) {
         await aiStore.finish(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
         return response.status(502).json({ error: 'ai_bad_output' });
       }
 
-      const saved = await editorStore.save(id, request.params.slug!, baseVersionId, applied.code,
-        { prompt, vendor: dependencies.provider, model: dependencies.model });
+      const saved = await editorStore.save(id, slug, baseVersionId, applied.code,
+        { prompt: repair ? CLICK_REPAIR_PROMPT : prompt, vendor: dependencies.provider, model: dependencies.model });
       if (saved === 'not_found') {
         await aiStore.finish(reservation.id, 'failed', 'not_found', generated.inputTokens, generated.outputTokens);
         return response.status(404).json({ error: 'not_found' });

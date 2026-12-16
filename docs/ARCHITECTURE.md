@@ -979,7 +979,7 @@ The limits protect spend and the memory of one small server. The model call is a
 
 | Limit | Value | Grade |
 |---|---|---|
-| Prompt length | 1 to 1,000 characters | ASSUMPTION, approved |
+| Artist prompt length | 1 to 1,000 characters | ASSUMPTION, approved |
 | Runs in flight per artist | 1 | ASSUMPTION, approved |
 | Runs in flight, whole app | 3 | ASSUMPTION, approved |
 | Runs per artist in any 24 hours | 10 | CONFIRMED (owner ruling, Dec 14, 2026) |
