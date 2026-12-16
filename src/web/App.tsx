@@ -34,6 +34,8 @@ import PostsPage from './features/posts/PostsPage';
 import PostWritePage from './features/posts/PostWritePage';
 import PostPage from './features/posts/PostPage';
 import { postsApi } from './features/posts/postsApi';
+import LoveButton from './features/reactions/LoveButton';
+import { loveApi } from './features/reactions/loveApi';
 
 function Download({ slug }: { slug: string }) {
   return <DownloadButton slug={slug} fetchFile={fetchPieceFile} />;
@@ -41,6 +43,14 @@ function Download({ slug }: { slug: string }) {
 
 function PieceOwnerActions({ slug }: { slug: string }) {
   return <OwnerDownload slug={slug} ownsPiece={ownsPiece}><Download slug={slug} /><EmbedCode key={slug} slug={slug} /></OwnerDownload>;
+}
+
+function PieceLove({ slug }: { slug: string }) {
+  return <LoveButton key={slug} api={loveApi} target="pieces" slug={slug} />;
+}
+
+function PostLove({ slug }: { slug: string }) {
+  return <LoveButton key={slug} api={loveApi} target="posts" slug={slug} />;
 }
 
 function NotFound() {
@@ -81,10 +91,10 @@ export default function App() {
           <Route path="/admin" element={<AdminPage api={adminApi} />} />
         </>}
         <Route path="/" element={<GalleryHome />} />
-        <Route path="/piece/:slug" element={<PiecePage OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} />} />
+        <Route path="/piece/:slug" element={<PiecePage OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
         <Route path="/embed/:slug" element={<EmbedPage />} />
         <Route path="/artist/:slug" element={<ArtistPage />} />
-        <Route path="/post/:slug" element={<PostPage api={postsApi} />} />
+        <Route path="/post/:slug" element={<PostPage api={postsApi} Love={clerkConfigured ? PostLove : undefined} />} />
         <Route path="/artists" element={<DirectoryPage fetchArtists={fetchDirectory} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

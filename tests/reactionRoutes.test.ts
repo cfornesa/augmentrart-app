@@ -83,3 +83,16 @@ test('signed-in actions and public reads agree without a read token', { skip: !u
   assert.equal(list.pieces[0]?.loveCount,1);
   assert.equal(artist.pieces[0]?.loveCount,1);
 });
+
+test('own state is read by the signed-in artist alone, on public targets', { skip: !url }, async () => {
+  for (const type of ['pieces','posts']) {
+    const path = '/' + type + '/public/love';
+    await request(path,'DELETE','liker');
+    assert.deepEqual(await (await request(path,'GET','liker')).json(),{ loved: false, loveCount: 0 });
+    await request(path,'POST','liker');
+    assert.deepEqual(await (await request(path,'GET','liker')).json(),{ loved: true, loveCount: 1 });
+    assert.equal((await request(path)).status,401);
+    for (const slug of ['draft','deleted','missing'])
+      assert.equal((await request('/' + type + '/' + slug + '/love','GET','liker')).status,404);
+  }
+});

@@ -60,6 +60,18 @@ test('post and piece counts exclude deleted artists and appear in public reads',
   assert.equal(await reactions.setLove(3,'post','post',false),1);
 });
 
+test('own state reads true or false and hides unknown targets', { skip: !url }, async () => {
+  await pool.query('DELETE FROM reactions');
+  for (const [target,slug] of [['piece','piece'],['post','post']] as const) {
+    await reactions.setLove(2,target,slug,true);
+    assert.deepEqual(await reactions.readLove(2,target,slug),{ loved: true, loveCount: 1 });
+    assert.deepEqual(await reactions.readLove(3,target,slug),{ loved: false, loveCount: 1 });
+    await reactions.setLove(2,target,slug,false);
+    assert.deepEqual(await reactions.readLove(2,target,slug),{ loved: false, loveCount: 0 });
+    assert.equal(await reactions.readLove(2,target,'missing'),null);
+  }
+});
+
 test('database enforces one target and the single reaction kind', { skip: !url }, async () => {
   await assert.rejects(pool.query("INSERT INTO reactions(artist_id,kind) VALUES (1,'love')"), { code:'23514' });
   await assert.rejects(pool.query("INSERT INTO reactions(artist_id,piece_id,post_id,kind) VALUES (1,1,1,'love')"), { code:'23514' });
