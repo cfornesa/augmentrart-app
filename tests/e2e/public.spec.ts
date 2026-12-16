@@ -62,8 +62,10 @@ test('the Artists directory is public, empty by default, and fits phone and desk
     await expect(page.getByText('Artists who chose to be listed.')).toBeVisible();
     await expect(page.getByText('No artists have chosen to be listed yet.')).toBeVisible();
     await expectNoSidewaysScroll(page);
-    const linkHeight = await page.getByRole('navigation', { name: 'Directory' }).getByRole('link').evaluate((element) => element.getBoundingClientRect().height);
-    expect(linkHeight).toBeGreaterThanOrEqual(44);
+    for (const name of ['Artists', 'Feed']) {
+      const linkHeight = await page.getByRole('navigation', { name: 'Directory' }).getByRole('link', { name }).evaluate((element) => element.getBoundingClientRect().height);
+      expect(linkHeight).toBeGreaterThanOrEqual(44);
+    }
   }
 
   let listed = true;

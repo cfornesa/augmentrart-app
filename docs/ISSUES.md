@@ -7792,6 +7792,7 @@ A live walk of each filter and sort, More, and the empty state. Screenshots at 3
 - Follow-up fix, owner ruling Dec 16, 2026: `tests/e2e/public.spec.ts` joins the named files for this fix only. Its two corner-link assertions (lines 26 and 57) now expect **Artists**, **Feed**. `npx playwright test tests/e2e/public.spec.ts`: passed 6, failed 2. `npx playwright test tests/e2e/auth.spec.ts`: passed 12, failed 0 (auth setup included). Both on `augmentrart_s6_10_2` with the AI stub on.
 - Still failing: `public.spec.ts`, "the Artists directory is public, empty by default, and fits phone and desktop widths", at both widths. Line 65 measures the height of "the link" in the corner, and the locator now resolves to two links (Playwright strict mode violation). It was hidden before by the line 57 failure. Not changed: the ruling covered the two corner-link assertions only. CONFIRMED (run output).
 - Gates after the fix: `npm test` passed 151, failed 0, skipped 0; `npm run check` passed with 0 TypeScript errors.
+- Second follow-up fix, owner ruling Dec 16, 2026: the height check in the Artists directory test of `tests/e2e/public.spec.ts` now measures **Artists** and **Feed** each, at least 44 pixels tall. This resolves the failure recorded above. `npx playwright test tests/e2e/public.spec.ts`: passed 8, failed 0 (auth setup included), on `augmentrart_s6_10_2` with the AI stub on. Gates after this fix: `npm test` passed 151, failed 0, skipped 0; `npm run check` passed with 0 TypeScript errors. CONFIRMED (run output).
 
 
 
