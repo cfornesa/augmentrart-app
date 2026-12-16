@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net';
 import { createPostRoutes } from '../src/server/features/posts/routes.js';
 import type { Post, PostStore } from '../src/server/db/postStore.js';
 test('writing routes hide other owners and validate saves', async () => {
-  const post: Post = {slug:'one',title:'T',body:'B',pieceSlug:null,status:'draft',versionId:1,artistSlug:'artist'};
+  const post: Post = {slug:'one',title:'T',body:'B',pieceSlug:null,status:'draft',versionId:1,artistSlug:'artist',updatedAt:new Date(0)};
   const store: PostStore = {
     async list() { return [post]; }, async read(id) { return id === 1 ? post : null; },
     async create() { return post; }, async change(_id,_slug,version) { return version === 1 ? post : 'stale'; },

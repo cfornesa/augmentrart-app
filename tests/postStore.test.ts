@@ -21,6 +21,7 @@ test('post versions, ownership, visibility and moderation', {skip: !url}, async 
     const p = await store.create(1,{title:'T',body:'B',pieceSlug:'own'});
     assert.notEqual(p,'invalid_piece'); if (typeof p === 'string') throw Error(p);
     assert.equal(p.pieceSlug,'own');
+    assert.ok(p.updatedAt instanceof Date);
     assert.equal(await store.read(null,p.slug),null);
     assert.equal(await store.read(2,p.slug),null);
     assert.equal(await store.change(2,p.slug,p.versionId,{title:'X',body:'Y'}),'not_found');

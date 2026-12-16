@@ -30,6 +30,10 @@ import OwnerDownload from './features/download/OwnerDownload';
 import { fetchPieceFile, ownsPiece } from './features/download/downloadApi';
 import EmbedPage from './features/embed/EmbedPage';
 import EmbedCode from './features/embed/EmbedCode';
+import PostsPage from './features/posts/PostsPage';
+import PostWritePage from './features/posts/PostWritePage';
+import PostPage from './features/posts/PostPage';
+import { postsApi } from './features/posts/postsApi';
 
 function Download({ slug }: { slug: string }) {
   return <DownloadButton slug={slug} fetchFile={fetchPieceFile} />;
@@ -71,12 +75,16 @@ export default function App() {
           <Route path="/workspace/uploads" element={<UploadsPage api={{ fetchUploads, uploadFile }} />} />
           <Route path="/workspace/piece/:slug" element={<EditorPage api={editorApi} Preview={EditorPreview} Picker={FilePicker} makePreviewDocument={previewDocument} />} />
           <Route path="/workspace/piece/:slug/publish" element={<PublishPage api={publishingApi} />} />
+          <Route path="/workspace/posts" element={<PostsPage api={postsApi} />} />
+          <Route path="/workspace/posts/new" element={<PostWritePage api={postsApi} fetchPieces={fetchWorkspacePieces} />} />
+          <Route path="/workspace/posts/:slug" element={<PostWritePage api={postsApi} fetchPieces={fetchWorkspacePieces} />} />
           <Route path="/admin" element={<AdminPage api={adminApi} />} />
         </>}
         <Route path="/" element={<GalleryHome />} />
         <Route path="/piece/:slug" element={<PiecePage OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} />} />
         <Route path="/embed/:slug" element={<EmbedPage />} />
         <Route path="/artist/:slug" element={<ArtistPage />} />
+        <Route path="/post/:slug" element={<PostPage api={postsApi} />} />
         <Route path="/artists" element={<DirectoryPage fetchArtists={fetchDirectory} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

@@ -1192,6 +1192,8 @@ A post is a title (1 to 80 characters) and plain text (1 to 5,000 characters, li
 
 Every change writes a new version and moves the pointer; a version is never edited. CONFIRMED (graph rulings, Dec 11, 2026) as the rule, and for posts: versions are kept, with no history screen; a post is draft or published, and a saved change to a published post is live at once. CONFIRMED (owner ruling, Dec 15, 2026) [rulings6]. Rules in `src/core/postRules.ts`, SQL in `src/server/db/postStore.ts`. A post is public when `published`, not deleted and its artist not deleted. The piece link shows only while that piece is public. Any signed-in artist can post, with no daily limit. CONFIRMED (owner ruling, Dec 15, 2026) [rulings6].
 
+A post response also carries `updatedAt`, the time of the last change (`posts.updated_at`, which a save, a status move and an admin delete or restore all set). The post page shows it as the post's date. The page reads the artist's name from `GET /api/artists/:slug` and the piece card's title from `GET /api/pieces/:slug`. CONFIRMED (S6-06 build).
+
 ## Reactions, and the edges-table point
 
 One kind, `love`, on a piece or a post. Signed-in artists only; a second press removes it; counts are public and names are not shown. CONFIRMED (owner ruling, Dec 15, 2026) [rulings6].
