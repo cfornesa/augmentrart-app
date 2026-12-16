@@ -7285,7 +7285,7 @@ Both commits are on the verified remote `main` tip and S6-03 reads Closed. **Res
 The slice can show that clicks land where clicked and that both doors agree.
 
 **3. Data structures and algorithms**
-New elements found by watching the frame's document; centre compared with click point, 8 pixels. Canvas-only pieces report not measured.
+New elements found by watching the frame's document; the anchor (the corner the placement sets) compared with the click point, 8 pixels (owner ruling, Dec 16, 2026; this replaces the earlier centre comparison). Canvas-only pieces report not measured.
 
 **4. Testing**
 Parity: set by hand, read back through the AI door, run the behaviour test; set by the AI door (stub), read what the manual control reads, run it again. Negative case: a value set by one door and read wrong by the other fails the test.
@@ -7294,7 +7294,51 @@ Parity: set by hand, read back through the AI door, run the behaviour test; set 
 - Before repair the fixture fails; after repair all three heights pass, ripples stay at the click and first fireflies do not move.
 - Download holds the same code as the live piece.
 
-**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `test/click-parity` and verified with `git ls-remote`. **Result:** Open.
+**Result:** LIKELY implementation complete, browser proof blocked. Added the click spec, parity tests and the standing Playwright pattern entry. CONFIRMED `npm test` passed 135 tests, 0 failed, 0 skipped, and `npm run check` passed. The unit commands unset the global AI stub and provider key to preserve injected test providers. The browser server enforced the stub with no provider key.
+
+CONFIRMED `npx playwright test clicks.spec.ts` stopped at auth setup with 2 failed and 2 did not run. Chromium reported `bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.85490: Permission denied (1100)`. No retry or workaround was attempted. Before and after distances at 25%, 50% and 75% remain unmeasured in both preview and download. The spec records distances for new fireflies and ripples, compares the initial fireflies, checks the downloaded document and exercises a canvas-only case. The crossed parity test asserts that mismatched reads throw. Browser behavior and the pass test remain unproven. S6-04 stays Open.
+
+Framing correction — the unit suite requires its injected providers, so the global stub is unset for that command. The Playwright server uses the stub. No product code changed.
+
+**Spec run (Claude Code, Claude Sonnet 5.5, 2026-12-16), at `5dbe64c`:** CONFIRMED `npx playwright test clicks.spec.ts` ran to completion with the AI stub and a fresh local database (`augmentrart_s6_04_2`). Both auth setups passed with no MachPort error. Result: 2 passed (the setups), 2 failed (the click spec at 375 and at 1280 pixels). The browser proof that was blocked above has now run.
+
+Distance in pixels from the click point to the centre of the new element (tolerance 8):
+
+| Width | Surface | Element | 25% | 50% | 75% |
+| --- | --- | --- | --- | --- | --- |
+| phone (375) | preview, before repair | firefly | 17.19 | 82.92 | 149.43 |
+| phone (375) | preview, after repair | firefly | 8.49 | 8.49 | 8.49 |
+| phone (375) | download, after repair | firefly | 8.49 | 8.49 | 8.49 |
+| desktop (1280) | preview, before repair | firefly | 18.60 | 89.81 | 161.11 |
+| desktop (1280) | preview, after repair | firefly | 8.49 | 8.49 | 8.49 |
+| desktop (1280) | download, after repair | firefly | 8.49 | 8.49 | 8.49 |
+
+CONFIRMED the ripple was 2.83 pixels from the click at every height, width and surface above, before and after repair. CONFIRMED the first five fireflies did not move on any click, the downloaded file matched the code of the repaired live piece, and the canvas-only case reported not measured. The fixture failed before repair, as required. The spec measured the download only after repair; there is no before-repair download measurement.
+
+**Named finding:** after repair, the new firefly misses the 8 pixel tolerance by 0.49 pixels (8.49) at all three heights, in both surfaces, at both widths, so the pass test in part 5 is not met. LIKELY cause: 8.49 pixels is a 6 by 6 offset, half of the 12 pixel firefly; the stub repair places the element's top-left corner at the click point and does not centre it. This run used the stub repair only, so it says nothing about what a real provider's repair would produce. The spec, the fixture and the product code were not changed. The finding goes to the owner with the merge decision.
+
+CONFIRMED gates re-run on the same commit: `npm test` 135 passed, 0 failed, 0 skipped; `npm run check` passed. S6-04 stays Open.
+
+**Owner ruling, Dec 16, 2026: fix the test.** The click test measures the anchor point, not the centre, and the 8 pixel tolerance stays. The code places an element by its corner, so a perfectly placed 12 pixel firefly has its centre 8.49 pixels from the click and could not pass the centre test. The growing misses before repair are the real parallax and must still fail. This settles the named finding above.
+
+**Spec change:** `tests/e2e/clicks.spec.ts` now measures from the click point to the box's top-left corner for a firefly and to its bottom-left corner for the ripple. Heights, surfaces, before and after runs, the first-firefly check, the canvas-only rule and the tolerance are unchanged. The fixture and product code are unchanged.
+
+**Re-run (Claude Code, Claude Sonnet 5.5, 2026-12-16):** CONFIRMED `npx playwright test clicks.spec.ts`, AI stub, database `augmentrart_s6_04_2`: 4 passed, 0 failed (two auth setups, and the click spec at 375 and at 1280 pixels).
+
+Distance in pixels from the click point to the anchor:
+
+| Width | Surface | Element | 25% | 50% | 75% |
+| --- | --- | --- | --- | --- | --- |
+| phone (375) | preview, before repair | firefly | 22.11 | 88.70 | 155.31 |
+| phone (375) | preview, after repair | firefly | 0 | 0 | 0 |
+| phone (375) | download, after repair | firefly | 0 | 0 | 0 |
+| desktop (1280) | preview, before repair | firefly | 23.61 | 95.61 | 167.00 |
+| desktop (1280) | preview, after repair | firefly | 0 | 0 | 0 |
+| desktop (1280) | download, after repair | firefly | 0 | 0 | 0 |
+
+CONFIRMED the ripple was 0 pixels from the click at every height, width and surface above, before and after repair. The first fireflies did not move, the download matched the repaired live piece, and canvas-only reported not measured. The repair was the stub's, so this does not show what a real provider's repair produces.
+
+CONFIRMED gates: `npm test` 135 passed, 0 failed, 0 skipped. CONFIRMED `npm run check` passed. S6-04 stays Open.
 
 ### Prompt S6-04.2: merge of `test/click-parity`
 

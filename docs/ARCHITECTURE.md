@@ -1179,7 +1179,7 @@ A function that only free code provides keeps code-level parity (the editor's on
 
 ## Click test
 
-A Playwright spec loads a piece document, clicks at 25, 50 and 75 percent of the height and compares each new element's centre with the click point. More than 8 pixels apart is a named finding. A piece that draws only on a canvas adds no element and is reported as not measured, never as passed. CONFIRMED for the three heights and the named finding [starter6]. "In the review step" means this spec, run at the slice review, not a screen in the app: CONFIRMED (owner ruling, Dec 15, 2026) [rulings6]. The tolerance is ASSUMPTION.
+A Playwright spec loads a piece document, clicks at 25, 50 and 75 percent of the height and compares the click point with the anchor of each new element: the corner its placement sets. For an element placed with `left` and `top` that is the box's top-left corner; for one placed with `left` and `bottom` (the ripple) it is the bottom-left corner. More than 8 pixels from the anchor is a named finding. CONFIRMED (owner ruling, Dec 16, 2026). An earlier form compared the element's centre, which failed a perfectly placed 12-pixel element at 8.49 pixels. A piece that draws only on a canvas adds no element and is reported as not measured, never as passed. CONFIRMED for the three heights and the named finding [starter6]. "In the review step" means this spec, run at the slice review, not a screen in the app: CONFIRMED (owner ruling, Dec 15, 2026) [rulings6]. The tolerance is ASSUMPTION.
 
 ## Posts
 
