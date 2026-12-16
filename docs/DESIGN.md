@@ -466,7 +466,7 @@ No chat thread, no multi-step plans, no layers, no per-layer runs, no personas, 
 
 # AugmentrART design, slice 6 (click parity, posts, reactions, feed)
 
-Grades as above. Sources: the owner's slice 6 planning starter and `docs/ARCHITECTURE.md`, "Slice 6 amendments". Nothing here is built. The shapes the owner ruled on Dec 15, 2026 are marked CONFIRMED (Prompt S6-00.1 in `docs/ISSUES.md`); other button names and words are ASSUMPTION unless marked.
+Grades as above. Sources: the owner's slice 6 planning starter and `docs/ARCHITECTURE.md`, "Slice 6 amendments". Built in S6-01 to S6-12 and S6-14, and live since Dec 16, 2026 (S6-13.1 deploy record). The shapes the owner ruled on Dec 15, 2026 are marked CONFIRMED (Prompt S6-00.1 in `docs/ISSUES.md`); other button names and words are ASSUMPTION unless marked.
 
 | Profile | What slice 6 gives them |
 |---|---|

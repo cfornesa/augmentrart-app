@@ -1131,7 +1131,7 @@ src/web/features/editor/                the live prompt box and picker
 
 # Slice 6 amendments (click placement and parity, posts, reactions, feed)
 
-Planned Dec 15, 2026. Nothing here is built. Issues are S6-01 to S6-13 in `docs/ISSUES.md`.
+Planned Dec 15, 2026. Built in S6-01 to S6-12 and S6-14, and live since Dec 16, 2026 (S6-13.1 deploy record). Issues are S6-01 to S6-13 in `docs/ISSUES.md`.
 
 Sources added for these sections:
 
