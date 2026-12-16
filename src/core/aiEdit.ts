@@ -26,7 +26,7 @@ export function applyAiEdit(code: AiPieceCode, target: AiTarget, edits: AiEditAn
     } else {
       const exact: number[] = [];
       for (let at = value.indexOf(edit.find); at !== -1; at = value.indexOf(edit.find, at + edit.find.length)) exact.push(at);
-      if (exact.length === group.length) {
+      if (exact.length > 0) {
         for (const at of exact.reverse()) value = value.slice(0, at) + edit.replace + value.slice(at + edit.find.length);
       } else if (exact.length === 0) {
         const lines = value.split('\n');
@@ -36,7 +36,7 @@ export function applyAiEdit(code: AiPieceCode, target: AiTarget, edits: AiEditAn
         for (let i = 0; i <= lines.length - findLines.length; i++) {
           if (findLines.every((line, j) => normalize(lines[i + j]!) === normalize(line))) loose.push(i);
         }
-        if (loose.length !== group.length) return { ok: false };
+        if (loose.length === 0) return { ok: false };
         for (const i of loose.reverse()) {
           lines.splice(i, findLines.length, edit.replace);
         }
