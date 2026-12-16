@@ -7861,6 +7861,18 @@ Same shape as slices 2 to 5: phone and desktop, Chromium, signed-in flows only l
 
 **Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `test/e2e-slice6` and verified with `git ls-remote`. **Result:** Open.
 
+**Build result, Dec 16, 2026.** CONFIRMED by the local gates and browser launch output below.
+
+**1. Deliverables** — Added post, reaction and feed specs and extended the click-control spec for editor-to-AI and AI-to-editor settings. Extended both Playwright project matchers to include the three new specs. No product code changed. Framing correction — the existing cross-artist test uses a seeded piece, and the setup names only one Clerk test user. The foreign-post test creates its own post with `E2E_CLERK_SECOND_USER_EMAIL` and prints a skip reason if that second user is unavailable. The stub reads an exact placement and returns top, which the editor reads after reload.
+
+**2. Functionalities** — The specs cover post creation and publication, public and draft access, foreign ownership, love and removal with reload, visitor refusal, feed choices and ordering, More, empty posts, and draft exclusion. The executed browser proof remains for the Claude Code lane.
+
+**3. Data structures and algorithms** — The specs use the phone and desktop Chromium projects, local-only signed-in flows, printed skip reasons and app routes or screens for seeding and cleanup. Feed order is checked against the core comparator and the displayed route results. CONFIRMED by inspection; browser execution is pending.
+
+**4. Testing** — `npm install` succeeded. Initial `npm test` reported 151 total, 126 passed, 0 failed, 25 skipped because DATABASE_URL was unset. On fresh disposable `augmentrart_s6_11_unit`, `DATABASE_URL=postgresql://localhost/augmentrart_s6_11_unit npm test` passed 151, failed 0, skipped 0. `npm run check` passed with 0 TypeScript errors after each run. `npx playwright test` was attempted once with the main checkout's environment sourced in the same invocation and fresh disposable `augmentrart_s6_11`. It discovered 94 tests, failed both auth setups and left 92 unrun. Chromium reported `FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.25956: Permission denied (1100)`. No retry. CONFIRMED by launch output. The Claude Code lane must execute the suite and record its counts and skips.
+
+**5. Criteria and pass test** — Unit and type gates passed. Browser execution is blocked in this lane as expected. No product fault was observed; no browser assertions executed. The issue stays Open for the executed proof and later owner sign-off.
+
 ### Prompt S6-11.2: merge of `test/e2e-slice6`
 
 - **Kind:** merge
