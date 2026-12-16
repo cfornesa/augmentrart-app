@@ -9,6 +9,22 @@ Anything a tap is meant to show must have a visible size on screen.
 For click positions, use window.augmentrartPoint(event, element). Set a named area in the augmentrart settings element only when the person asks for it in plain words.
 Be imaginative. Before anyone touches it, the piece must already show a clearly visible, moving scene.`;
 
+export const CLICK_REPAIR_REQUEST = 'Repair click placement.';
+
+export const CLICK_REPAIR_PROMPT = `Repair this piece so clicks land where the artist clicks.
+1. Find the piece's click or pointer handler on its main interaction area.
+2. Return ONE find and replace pair. The find text is the complete existing handler. The replace text is the complete corrected handler. Do not return a partial edit.
+3. In the corrected handler, get the point in this form: const point = window.augmentrartPoint(event, AREA); AREA is the interaction area element itself. Never pass the result of getBoundingClientRect(). The helper reads the element itself and already applies the piece's click placement value.
+4. The helper returns the point in two forms: point.x and point.y in pixels, and point.xPercent and point.yPercent in percents. Both forms hold the same point, with the click placement already applied.
+5. Give each created element the form its own code already uses. If the element is placed with percent values for left and top, use point.xPercent and point.yPercent. If a function the piece defines takes pixel numbers, pass point.x and point.y. Read the function or the style lines to learn which form each one takes before you write the call.
+6. Never convert between the forms. Do not multiply or divide the point by window.innerWidth, window.innerHeight, or any other size, and do not pass a percent where a pixel number is expected, or a pixel number where a percent is expected.
+7. Delete any code that maps the click into a smaller range, such as multiplying a fraction or a percent by 40, 50, or any other range number. Delete any second placement that uses raw click coordinates.
+8. Change nothing else. The code that places the first elements before any click stays exactly as it is.`;
+
 export function editSystemInstructions(target: AiTarget): string {
+  if (target === 'js') return `Make only the requested change to the js target. Return find-and-replace edits against the supplied code. Preserve unrelated code.
+When the requested edit is exactly "${CLICK_REPAIR_REQUEST}", use these internal repair instructions:
+${CLICK_REPAIR_PROMPT}`;
+  if (target === 'settings') return 'Change only the data-click-placement value in the augmentrart-settings element. Allowed values are exact, top, middle, bottom. Return find-and-replace edits against HTML. Preserve all other code and use the requested click placement.';
   return `Make only the requested change to the ${target} target. Return find-and-replace edits against the supplied code. Use as few edits as possible; one is usually enough. Keep each find as short as possible: copy exactly a part of one line, without its leading spaces. Use an empty find only to append. Do not change unrelated code.`;
 }

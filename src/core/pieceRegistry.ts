@@ -27,3 +27,17 @@ export function writeSetting(html: string, value: ClickPlacement): string {
     return '';
   });
 }
+
+export function hasClickHelper(js: string): boolean {
+  return /(?:window\.)?augmentrartPoint\s*\(/.test(js);
+}
+
+export function isSettingOnlyChange(before: string, after: string): boolean {
+  const value = after.match(settingElement)?.[0].match(/\bdata-click-placement\s*=\s*(["'])(.*?)\1/i)?.[2];
+  if (!known(value)) return false;
+  const original = before.match(settingElement)?.[0];
+  const next = after.match(settingElement)?.[0];
+  if (!original || !next) return false;
+  const replaceValue = (element: string) => element.replace(/(\bdata-click-placement\s*=\s*)(["'])(.*?)\2/i, '$1"VALUE"');
+  return replaceValue(original) === replaceValue(next) && before.replace(original, '') === after.replace(next, '');
+}
