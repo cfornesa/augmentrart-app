@@ -7294,7 +7294,11 @@ Parity: set by hand, read back through the AI door, run the behaviour test; set 
 - Before repair the fixture fails; after repair all three heights pass, ripples stay at the click and first fireflies do not move.
 - Download holds the same code as the live piece.
 
-**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `test/click-parity` and verified with `git ls-remote`. **Result:** Open.
+**Result:** LIKELY implementation complete, browser proof blocked. Added the click spec, parity tests and the standing Playwright pattern entry. CONFIRMED `npm test` passed 135 tests, 0 failed, 0 skipped, and `npm run check` passed. The unit commands unset the global AI stub and provider key to preserve injected test providers. The browser server enforced the stub with no provider key.
+
+CONFIRMED `npx playwright test clicks.spec.ts` stopped at auth setup with 2 failed and 2 did not run. Chromium reported `bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.85490: Permission denied (1100)`. No retry or workaround was attempted. Before and after distances at 25%, 50% and 75% remain unmeasured in both preview and download. The spec records distances for new fireflies and ripples, compares the initial fireflies, checks the downloaded document and exercises a canvas-only case. The crossed parity test asserts that mismatched reads throw. Browser behavior and the pass test remain unproven. S6-04 stays Open.
+
+Framing correction — the unit suite requires its injected providers, so the global stub is unset for that command. The Playwright server uses the stub. No product code changed.
 
 ### Prompt S6-04.2: merge of `test/click-parity`
 
