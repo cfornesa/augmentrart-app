@@ -36,6 +36,8 @@ import PostPage from './features/posts/PostPage';
 import { postsApi } from './features/posts/postsApi';
 import LoveButton from './features/reactions/LoveButton';
 import { loveApi } from './features/reactions/loveApi';
+import FeedPage from './features/feed/FeedPage';
+import { fetchFeed } from './features/feed/feedApi';
 
 function Download({ slug }: { slug: string }) {
   return <DownloadButton slug={slug} fetchFile={fetchPieceFile} />;
@@ -70,7 +72,7 @@ export default function App() {
       <Routes>
         <Route path="/embed/:slug" element={null} />
         <Route path="*" element={<>
-          <nav className="directory-corner" aria-label="Directory"><Link to="/artists">Artists</Link></nav>
+          <nav className="directory-corner" aria-label="Directory"><Link to="/artists">Artists</Link><Link to="/feed">Feed</Link></nav>
           {clerkConfigured && <AuthControls />}
         </>} />
       </Routes>
@@ -95,6 +97,7 @@ export default function App() {
         <Route path="/embed/:slug" element={<EmbedPage />} />
         <Route path="/artist/:slug" element={<ArtistPage />} />
         <Route path="/post/:slug" element={<PostPage api={postsApi} Love={clerkConfigured ? PostLove : undefined} />} />
+        <Route path="/feed" element={<FeedPage api={{ fetchFeed }} Love={clerkConfigured ? { piece: PieceLove, post: PostLove } : undefined} />} />
         <Route path="/artists" element={<DirectoryPage fetchArtists={fetchDirectory} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

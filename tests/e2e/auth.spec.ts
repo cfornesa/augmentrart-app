@@ -56,7 +56,7 @@ test.describe('signed out', () => {
 
   test('home shows the universe with one sign-in link', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists']);
+    await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists', 'Feed']);
     await expect(page.getByRole('heading', { name: 'AugmentrART' })).toBeVisible();
     for (const title of ['Tidal Orbit', 'Soft Signal', 'Glass Garden', 'Moss & Metric', 'Daybreak Machine', 'Blue Hour Choir']) {
       await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible();
@@ -159,7 +159,7 @@ test.describe('signed in', () => {
     }
 
     await page.goto('/');
-    await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists']);
+    await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists', 'Feed']);
     await expect(page.locator('.auth-controls a')).toHaveText(['Workspace', 'Account']);
     await captureAccountLinkLayout(page, 'signed-in', test.info().project.name);
     await clerk.signOut({ page });
