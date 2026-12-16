@@ -968,6 +968,16 @@ piece frame                                  unchanged, sandboxed
 - **Call settings.** The answer is JSON Schema structured output: `{ title, htmlCode, cssCode, generatedCode }` for creation, `{ edits: [{ field, find, replace }] }` for an edit. The server streams and waits for the end. Output limit is 16,000 tokens, with no automatic retry and a 180-second timeout. No effort setting is used; medium/low effort was specific to the superseded Anthropic plan. The SDK call shape is CONFIRMED against the exact installed Mistral SDK by S5-01. S5-06 measured ten real runs (Dec 15, 2026): 1.0 to 11.6 seconds and 70 to 2,270 output tokens each, so neither setting was reached. CONFIRMED [S5-06] for those runs; the record is in `docs/ISSUES.md`.
 - **S5-09.1 live calls.** A real creation and edit both completed on `augmentrart.com`. The UI exposed no duration or token counts; the read-only `ai_runs` query returned no rows. The shell command used `psql "$DATABASE_URL"`; whether that connection targeted the workspace development database or production is unknown. The two runs' duration and token counts therefore remain unrecorded. CONFIRMED [S5-09.1 walk record]. This successful short walk does not measure the proxy's long-request limit.
 
+### Amendment: artist keys after the allocation (ruled, not yet built)
+
+Ruled Dec 16, 2026. **This changes the slice 5 one-key rule.** The text above and "Run limits" below still describe what is built. Build home: slice 9. CONFIRMED (owner ruling, Dec 16, 2026).
+
+- **The app key stays the default** and pays for runs inside each artist's allocation: the standing limits of 10 runs per artist and 50 app-wide in any 24 hours, one run in flight per artist.
+- **BYOK opens only after an artist meets their allocation.** The artist may then run on their own saved AI profile and key.
+- **AI profiles follow the Creatrweb pattern:** per-user `user_ai_vendor_settings` and `user_ai_vendor_keys`; keys encrypted; a read-back returns `hasKey` only; per-task default slots for piece generation, text improve and alt text; a per-run override is honoured; stale defaults are cleared. The react-node TypeScript profile pattern is not used, because its profiles never select the provider. Source facts are from the Dec 16, 2026 reference study, not re-read here.
+- **Left to slice 9 planning:** the table shapes here, the BYOK run-counting rule, and the new server encryption secret, which is named by name only.
+- AI calls still go only through `src/server/ai/`.
+
 ## Cost
 
 - Mistral list price checked Dec 14, 2026: $0.15 per million input tokens and $0.60 per million output tokens. LIKELY [owner price check, Dec 14, 2026].
@@ -1125,7 +1135,7 @@ src/web/features/editor/                the live prompt box and picker
 
 **What slice 5 keeps.** The AI call and key stay on the server behind the API; creation rules are in core; the piece format is unchanged; calls are relative `/api` paths with a token header. A later shell that does not load the pages from our own server would need a server address setting. LIKELY. S5-08 checks the slice 5 code for anything that would block a web view.
 
-**Proposed, not ruled** (recorded only, not planned): slice 7, platform shells proof; slice 8, store and standalone release. See "Later slices" in `docs/ISSUES.md`. **PROPOSED, NOT RULED** [starter5].
+**Future slices** (ruled Dec 16, 2026; not built): the platform shells proof is slice 10 and the store and standalone release is slice 11. This replaces the earlier proposal that numbered them 7 and 8. See "Future slices" in `docs/ISSUES.md`. CONFIRMED (owner ruling, Dec 16, 2026).
 
 ---
 
@@ -1253,3 +1263,47 @@ Features do not import each other; the reaction button reaches the piece page, p
 ## Platform goal, slice 6
 
 No piece format change and no new file type. All rules are in core; screens show data and send actions; calls are relative `/api` paths with a token header. A desktop or mobile app would use the same API, and a shell that does not load pages from our server needs the server address setting already named in slice 5. LIKELY. S6-12 lists anything that would block a web view.
+
+---
+
+# Future work standing rules
+
+Ruled Dec 16, 2026. They bind slices 7 to 11 and all later work. Every rule here is CONFIRMED (owner rulings, Dec 16, 2026). The slice map is in `docs/ISSUES.md`, "Future slices".
+
+## Maintainability is the goal
+
+A change passes on maintainability when:
+
+- a new reader can find the rule,
+- a change can be made in one place,
+- the change can be tested alone, and
+- an old path can be retired clean.
+
+Code removal, code counts and vector-space size are checks and evidence only. They are never targets and never a pass line. Reviews report paths added, paths removed, fields and states added, and dependencies added, as evidence, with a plain reason for any net growth.
+
+## Smallest space test
+
+A check, under the rule above. A new feature first tries the path that exists. A new field, state, setting or dependency must prove that no current one can hold the case.
+
+## Safe removal
+
+- A **code map** stands in this document (below).
+- Removal needs **four-part use proof:** code search, route list, tests, and the live log window where relevant.
+- **Character tests** lock current behaviour before an inner change.
+- Removal is **one complete step:** the code, its tests (removed or moved), settings and config lines, document lines, and its package if nothing else uses it.
+- A replacement path gets its removal issue **in the same slice**. No dual path crosses a slice end without an owner ruling.
+- Nothing is deleted until all checks pass.
+- Data keeps soft delete only. Removed code is recovered through git history.
+
+## Layer guards
+
+- Core imports no web or server code.
+- Web calls core rules and server routes only.
+- Routes stay thin and call a store or a service.
+- AI calls go through the one provider door in `src/server/ai/` only.
+- Each algorithm has one home and a stated bound, with timing tests where slice 4 found the stall class: upload parsing, AI edit matching, feed reads.
+- The sandbox rule holds: `allow-scripts` only, never `allow-same-origin` for the regular piece view.
+
+## Code map (reserved for S7-01)
+
+Not yet built. Slice 7 issue S7-01 writes it here: one line per file, giving its one job, its layer and who calls it.
