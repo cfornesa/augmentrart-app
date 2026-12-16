@@ -1027,8 +1027,8 @@ All are signed in through `requireArtist`; `ai` joins the `clerkMiddleware` path
 An edit is not a rewritten piece. The model returns find-and-replace pairs, and a plain core function (`src/core/aiEdit.ts`) applies them:
 
 1. `field` is one of the three code fields. For the targets `html`, `css` and `js` it must be that field.
-2. A non-empty `find` must occur exactly once in the field. An empty `find` adds `replace` at the end.
-3. If any pair fails, none is applied.
+2. A non-empty `find` applies to every place its text appears. Identical `field`, `find` and `replace` pairs count as one pair. If there is no exact match, whole lines may match after trimming leading and trailing whitespace; the pair applies to every matching line. A pair that matches nowhere refuses the edit. Replacement text is inserted as sent. An empty `find` adds `replace` at the end.
+3. If any pair group fails, none is applied.
 4. A result that equals the base code is a failure, not a new version.
 
 So text outside the replaced spans is the same to the byte. An edit never touches the title, the description, the status, another piece or an earlier version. **Limit:** that the replaced span is really the part the user named is model behaviour; no code proves it, and only walks show it. ASSUMPTION for the design.
@@ -1047,7 +1047,7 @@ Nothing is saved on any failure. Every answer is `{ "error": <code> }`, with `fi
 | 409 | `stale` | the base version is no longer current (checked before the call and again at save) |
 | 413 | `piece_too_large` | the code is over the edit cap |
 | 422 | `ai_refused` | the model refused |
-| 422 | `ai_no_change` | a `find` is missing or appears more than once, or nothing changed |
+| 422 | `ai_no_change` | a pair matches nowhere, or nothing changed |
 | 429 | `daily_limit` / `app_limit` / `busy` | artist cap, app cap, too many in flight |
 | 502 | `ai_unavailable` | the provider failed or could not be reached |
 | 502 | `ai_bad_output` | the answer is not the expected shape, edits a field it may not, or a field is over the size limit |

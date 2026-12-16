@@ -5982,7 +5982,7 @@ Both commits are on the verified remote `main` tip and S5-05 reads Closed. **Res
 - **Creates:** no files
 - **Changes:** `src/core/aiInstructions.ts`, `src/web/styles.css` if the walk shows a fault, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` (cost and setting grades)
 - **GitHub number:** 62
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** Tinkerer, Aspiring Creator
 - **What changes for existing users and pieces:** Better instructions to the model. No seed data changes.
 - **Must not break:** the seed set and its tests; the limits.
@@ -6565,7 +6565,7 @@ Both commits are on the verified remote `main` tip and S5-12 reads Closed. **Res
 
 **1. Deliverables**
 - The two matching rules in part 3, in `src/core/aiEdit.ts`, with tests.
-- **Files:** `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`.
+- **Files:** `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`, `src/core/aiInstructions.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`.
 - **Stop line:** stop and report if the work needs a change to the answer schema, the instructions, the server route, a screen, a limit or the model. Stop after 5 real runs.
 - **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` where it states the edit rule. The issue status stays **Open**.
 
@@ -6574,12 +6574,12 @@ An artist asks for a change to something that appears in more than one place, or
 
 **3. Data structures and algorithms**
 No structure added. `applyAiEdit` keeps its signature and its all-or-nothing result.
-- **Repeated change.** Edits with the same `field`, `find` and `replace` are one group. The group applies only when `find` matches exactly as many places as the group has edits, and then every one of those places is replaced. Any other count is refused. So one edit for a line that occurs twice stays refused.
-- **Indentation.** Only when `find` has no exact match: compare whole lines, ignoring leading and trailing whitespace. The same count rule applies. The matched lines are replaced by `replace` as sent. A part of a line never matches this way.
+- **Repeated change.** Identical `field`, `find` and `replace` pairs count as one pair. A pair applies to every place its find text appears. A pair that matches nowhere refuses the edit.
+- **Indentation.** Only when `find` has no exact match: compare whole lines, ignoring leading and trailing whitespace. The pair applies to every matching line. The matched lines are replaced by `replace` as sent. A part of a line never matches this way.
 - Named risk, accepted unless the owner rules otherwise: `replace` as sent can change indentation, which matters only where whitespace is content, such as `<pre>` text or a multi-line template string. ASSUMPTION.
 
 **4. Testing**
-`tests/aiEdit.test.ts` gains, using small code samples shaped like the captured replies: two identical edits for two places (both change); two identical edits for three places, and one edit for two places (refused); a multi-line `find` with wrong indentation (applies); the same when two places match and one edit is sent (refused); one good edit beside an ambiguous one (nothing changes). The existing tests pass unchanged. `npm test` and `npm run check`, on a fresh disposable database. Then at most 5 real edit runs through the screen on the local app with the owner's key, the spend limit still in place, on parts that repeat and parts that do not; record each request, result, token count and what changed outside the named part.
+`tests/aiEdit.test.ts` covers repeated exact text changed at every place with both one pair and the pair sent once per place; repeated indentation-tolerant whole-line matches; nowhere-match refusal; atomic failure; unchanged output; and preservation of outside text. `npm test` and `npm run check`, on a fresh disposable database. Then at most 5 real edit runs through the screen on the local app with the owner's key, the spend limit still in place, on parts that repeat and parts that do not; record each request, result, token count and what changed outside the named part.
 
 **5. Criteria and pass test**
 - The captured shapes of S5-06 runs 5 to 7 apply. The shape of run 8 stays refused.
@@ -6587,7 +6587,93 @@ No structure added. `applyAiEdit` keeps its signature and its all-or-nothing res
 - The real-run record says plainly how many saved. The owner judges whether that is enough; this issue sets no pass rate and changes no model or limit.
 - Platform check: no screen changes; one saved edit is looked at at 375 and 1280.
 
-**Pass test:** the tests and `npm run check` pass and the real-run record stands in this entry. **Result:** Open.
+**Pass test:** the tests and `npm run check` pass and the real-run record stands in this entry. **Result:** Open. The Dec 15 owner ruling changes the matching rule: identical `field`, `find` and `replace` pairs count as one; each pair applies to every exact occurrence, or, if none is exact, to every indentation-tolerant whole-line match. A pair matching nowhere refuses the whole edit. The apply step, tests, instruction text and architecture rule implement that ruling. Tests cover one pair and repeated pairs against repeated exact text, repeated loose indentation matches, nowhere-match refusal, atomic failure and unchanged output. The old count-refusal expectation is removed. `npm test` and `npm run check` are run on fresh disposable database `augmentrart_s5_13_rule`; results are recorded below. The earlier build, indentation framing correction, proof records and real-run limitation remain as recorded above. The real-run proof of this rule follows in a Claude Code prompt before the merge.
+
+**Proof part (Dec 15, 2026): real-run record.** Claude Code, Claude Sonnet 5.5, Regular mode, Medium, on a fresh clone at `2314642`. No code changed. The `.env` names `AI_PROVIDER` and `AI_MODEL` are absent; the run stopped, and the owner ruled to use the code defaults, `mistral` and `mistral-small-latest` (the model in every ledger row).
+
+*Commands.* `npm ci`; `createdb augmentrart_s5_13_proof` and `augmentrart_s5_13_proof_gates`; `npm run db:setup`; `npm run build`; `npm start` on port 3917 (3000 was in use). Sign-in ran `tests/e2e/auth.setup.ts` through a throwaway Playwright config, not committed, which also drove the edit screen. Gates on the gates database: `npm test` 111 passed, 0 failed; `npm run check` passed.
+
+*Target.* A Blank template copy, with code typed into the editor and saved (no real run): a canvas with four ripple rings and a moon. `ctx.strokeStyle = 'white';` and `ctx.lineWidth = 2;` each occur twice, inside multi-line function blocks.
+
+| Run | Target | Request | Input | Output | Cost (USD) | Result | Changed |
+|---|---|---|---|---|---|---|---|
+| 1 | js | all ring lines gold, not white (repeated line) | 540 | 38 | 0.000104 | refused, 422 `ai_no_change` | nothing |
+| 2 | js | all ring lines thicker (repeated line) | 537 | 38 | 0.000103 | refused, 422 `ai_no_change` | nothing |
+| 3 | js | moon drawing only: bigger, with a soft glow (block) | 547 | 86 | 0.000134 | saved, 201 | moon radius 40 to 60; no glow added; nothing outside the moon |
+| 4 | js | ripples loop: each ripple fades as it grows (block) | 545 | 64 | 0.000120 | refused, 422 `ai_no_change` | nothing |
+| 5 | css | moon label: bigger text, wider spacing (block) | 545 | 49 | 0.000111 | saved, 201 | font 18px to 24px and `letter-spacing: 2px` on one line; nothing else |
+
+Total: 5 real runs, 2 saved, 2,714 input and 275 output tokens, $0.000572 at the list price recorded in `docs/ARCHITECTURE.md` (not re-checked).
+
+*What the record shows.* Neither repeated-line change saved. The model's replies were not captured, so why runs 1, 2 and 4 were refused is not known. That runs 1 and 2 each sent one edit for the two-place line, which the rule refuses, is LIKELY from their 38 output tokens; ASSUMPTION beyond that. So these runs do not show the repeat rule or the indentation rule applying to a real reply. Run 3 saved only part of what was asked. No pass rate is set; the owner judges.
+
+*Platform check.* The editor after the saved edits was looked at at 1280 and 375; the preview ran and showed the changes. Screenshots are not committed. Sign-in used the `@clerk/testing` path, so hosted sign-in is not proven.
+
+**Follow-up part (Dec 15, 2026): instruction for repeated lines, with captured replies.** Claude Code, Claude Sonnet 5.5, Regular mode, Medium, on a fresh clone at `3c406cee`. It carries its own routing and scope, which part 1's stop line on the instructions does not cover: the task changes the instructions. The clone is `augmentrart-s5-13-followup-2`, by owner ruling, because `augmentrart-s5-13-followup` already existed.
+
+**1. Deliverables**
+One sentence in `editSystemInstructions` (`src/core/aiInstructions.ts`) and this record. No code logic changed. No test pins the instruction text, so no test changed.
+
+**2. Functionalities**
+An artist's change to a line that appears more than once is meant to save, because the model is now told the rule the matching code applies.
+
+**3. Data structures and algorithms**
+None added. The sentence, placed after "Each find must occur only once in its field", reads: "But when a line or text the artist wants changed appears more than once in the piece, send the same find-and-replace pair once for each place it appears."
+
+**4. Testing**
+*Commands.* `npm ci`; `createdb augmentrart_s5_13_followup` and `augmentrart_s5_13_followup_gates`; `npm run db:setup`; `npm run build`; the server on port 3917 (3000 was in use). Sign-in ran `tests/e2e/auth.setup.ts` through a throwaway Playwright config, which also drove the edit screen; an uncommitted preload logged the reply text and blocked a sixth provider call. The first walk stalled at sign-in because the build had run without `.env`, so the bundle held no sign-in key; it was stopped before any provider call, then rebuilt and rerun. Provider settings were the code defaults, `mistral` and `mistral-small-latest`.
+
+*Target.* A Blank template copy, with code typed into the editor and saved (no real run): two ring functions sharing `ctx.strokeStyle = 'white';` and `ctx.lineWidth = 2;`, two CSS rules sharing `color: white;` and `font-size: 18px;`, and two identical star spans.
+
+| Run | Target | Request | Sent | Input | Output | Cost (USD) | Result | Changed |
+|---|---|---|---|---|---|---|---|---|
+| 1 | js | ring lines gold, not white | one pair | 629 | 42 | 0.000120 | refused, 422 `ai_no_change` | nothing |
+| 2 | js | ring lines thicker | one pair | 626 | 38 | 0.000117 | refused, 422 `ai_no_change` | nothing |
+| 3 | css | white text light blue | one pair | 626 | 37 | 0.000116 | refused, 422 `ai_no_change` | nothing |
+| 4 | html | both stars from `*` to `✦` | pair repeated, twice for two places | 631 | 47 | 0.000123 | saved, 201 | the two star spans only |
+| 5 | css | 18px text to 24px | one pair | 639 | 40 | 0.000120 | refused, 422 `ai_no_change` | nothing |
+
+Total: 5 real runs, 1 saved, 3,151 input and 204 output tokens, $0.000595 at the list price recorded in `docs/ARCHITECTURE.md` (not re-checked).
+
+**5. Criteria and pass test**
+*What the replies show.* CONFIRMED from the captured text: in runs 1, 2, 3 and 5 the model sent one pair for a line that appears twice, which the matching rule refuses. It repeated the pair only in run 4, where the `find` was a single character. So the added sentence did not get the model to repeat the pair for whole lines in these runs. This confirms the cause of one-pair refusals here; it does not prove what the uncaptured replies of the first proof held. No pass rate is set; the owner judges. Hosted sign-in is not proven.
+
+**Proof part 2 (Dec 15, 2026): real-run record of the rule change.** Claude Code, Claude Sonnet 5.5, Regular mode, Medium, on a fresh clone (`augmentrart-s5-13-proof2`) at `367fb71`. No code changed. Provider settings were the code defaults, `mistral` and `mistral-small-latest`.
+
+*Commands.* `npm ci`; `createdb augmentrart_s5_13_proof2` and `augmentrart_s5_13_proof2_gates`; `npm run db:setup`; `npm run build` with `.env` sourced; `npm start` on port 3917 (3000 was in use). Sign-in ran `tests/e2e/auth.setup.ts` through a throwaway Playwright config, not committed, which also drove the edit screen; an uncommitted preload logged the reply text to a scratch file and blocked a sixth provider call. Gates on the gates database: `npm test` 111 passed, 0 failed; `npm run check` passed.
+
+*Target.* The follow-up's target: its saved pre-run code, read from the local `augmentrart_s5_13_followup` database (no real run) and typed into a new Blank template copy, then saved. The typed code is identical to the follow-up's. The five requests follow the follow-up's in order and target; run 4's prompt is the follow-up's stored prompt, the other four are worded from its request column.
+
+| Run | Target | Prompt | Sent | Input | Output | Cost (USD) | Result | Changed |
+|---|---|---|---|---|---|---|---|---|
+| 1 | js | Make the ring lines gold instead of white. | one pair | 595 | 42 | 0.000114 | saved, 201 | `strokeStyle` `'white'` to `'#ffd76a'` in both ring functions; nothing else |
+| 2 | js | Make the ring lines thicker. | one pair | 600 | 38 | 0.000113 | saved, 201 | `lineWidth` 2 to 4 in both ring functions; nothing else |
+| 3 | css | Change the white text to light blue. | one pair | 602 | 37 | 0.000113 | saved, 201 | `color: white` to `#a0d0ff` in `.title` and `.caption`; nothing else |
+| 4 | html | Change both little stars from * to a ✦ symbol. | one pair | 616 | 42 | 0.000118 | saved, 201 | the two star spans only |
+| 5 | css | Change the 18px text to 24px. | one pair | 623 | 40 | 0.000117 | saved, 201 | `font-size` 18px to 24px in `.title` and `.caption`; nothing else |
+
+Total: 5 real runs, 5 saved, 3,036 input and 199 output tokens, $0.000575 at the list price recorded in `docs/ARCHITECTURE.md` (not re-checked).
+
+*What the record shows.* CONFIRMED from the captured replies: in all five runs the model sent one pair whose `find` is in the piece twice, and the rule applied it to both places. Comparing the saved versions, nothing outside the named part changed. The instruction text still says "Each find must occur only once in its field", which the rule no longer requires; no reply in these runs followed it. The requests here all meant every occurrence. A request that means only one of two repeated places was not run: with a `find` that matches both, the rule changes both. No indentation-tolerant match was exercised, since every `find` matched exactly. No pass rate is set; the owner judges.
+
+*Platform check.* The editor after the saved edits was looked at at 1280 and 375; the preview ran and showed the changes. At 375 the right ring is cut off by the test piece's own fixed 400px canvas. Screenshots are not committed. Sign-in used the `@clerk/testing` path, so hosted sign-in is not proven.
+
+### Prompt S5-13.1: cleanup of stale instruction
+
+**1. Deliverables**
+Remove the stale sentence “Each find must occur only once in its field” from `src/core/aiInstructions.ts` and record this cleanup here. The sentence contradicted the ruled matching rule; no run in proof part 2 obeyed it.
+
+**2. Functionalities**
+Edit instructions no longer tell the model that each find must occur only once.
+
+**3. Data structures and algorithms**
+None changed. The matching rule remains unchanged.
+
+**4. Testing**
+No test pins the instruction text. `npm test` and `npm run check` are run on a fresh disposable database before commit.
+
+**5. Criteria and pass test**
+The stale sentence is removed, the rule tests and type check pass, and this prompt record is committed with the code change. **Result:** Complete.
 
 ### Prompt S5-13.2: merge of `fix/ai-edit-matching`
 
