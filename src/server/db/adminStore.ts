@@ -6,7 +6,10 @@ export type AdminPiece = {
   slug: string; title: string; artist: { slug: string; name: string; deleted: boolean };
   status: PieceStatus; deleted: boolean;
 };
+export type AdminPost = { slug: string; title: string; artist: { slug: string; name: string; deleted: boolean }; status: string; deleted: boolean };
 export type AdminStore = {
+  listPosts?(): Promise<AdminPost[]>;
+  setPostDeleted?(slug: string, deleted: boolean): Promise<AdminPost | null>;
   listArtists(): Promise<AdminArtist[]>;
   listPieces(): Promise<AdminPiece[]>;
   setPieceDeleted(slug: string, deleted: boolean): Promise<AdminPiece | null>;
@@ -36,6 +39,25 @@ const PIECE_SELECT = `SELECT p.slug, p.title, a.slug AS artist_slug, a.name AS a
 
 export class PostgresAdminStore implements AdminStore {
   constructor(private readonly pool: Pool) {}
+
+  async listPosts(): Promise<AdminPost[]> {
+    const r = await this.pool.query(`SELECT p.slug,v.title,p.status,p.deleted_at IS NOT NULL AS deleted,
+      a.slug AS artist_slug,a.name AS artist_name,a.deleted_at IS NOT NULL AS artist_deleted
+      FROM posts p JOIN post_versions v ON v.id=p.current_version_id JOIN artists a ON a.id=p.artist_id
+      ORDER BY p.updated_at DESC,p.slug LIMIT 500`);
+    return r.rows.map(x => ({ slug:x.slug,title:x.title,status:x.status,deleted:x.deleted,
+      artist:{ slug:x.artist_slug,name:x.artist_name,deleted:x.artist_deleted } }));
+  }
+  async setPostDeleted(slug: string, deleted: boolean): Promise<AdminPost | null> {
+    const r = await this.pool.query(`UPDATE posts SET deleted_at=CASE WHEN $2 THEN COALESCE(deleted_at,NOW()) ELSE NULL END,
+      updated_at=NOW() WHERE slug=$1 RETURNING id`,[slug,deleted]);
+    if (!r.rowCount) return null;
+    const result = await this.pool.query(`SELECT p.slug,v.title,p.status,p.deleted_at IS NOT NULL AS deleted,
+      a.slug AS artist_slug,a.name AS artist_name,a.deleted_at IS NOT NULL AS artist_deleted
+      FROM posts p JOIN post_versions v ON v.id=p.current_version_id JOIN artists a ON a.id=p.artist_id WHERE p.slug=$1`,[slug]);
+    const x = result.rows[0];
+    return x ? { slug:x.slug,title:x.title,status:x.status,deleted:x.deleted,artist:{slug:x.artist_slug,name:x.artist_name,deleted:x.artist_deleted} } : null;
+  }
 
   async listArtists(): Promise<AdminArtist[]> {
     const result = await this.pool.query<ArtistRow>(

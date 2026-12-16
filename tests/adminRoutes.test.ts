@@ -8,7 +8,11 @@ import { createAdminRoutes } from '../src/server/features/admin/routes.js';
 
 const artists: AdminArtist[] = [{ slug: 'artist-one', name: 'Artist One', deleted: false, directoryListed: true, pieceCount: 1 }];
 const pieces: AdminPiece[] = [{ slug: 'piece-one', title: 'Piece One', artist: { slug: 'artist-one', name: 'Artist One', deleted: false }, status: 'draft', deleted: false }];
+let deletedPost = false;
+const adminPost = () => ({slug:'post-one',title:'Post',status:'published',deleted:deletedPost,artist:{slug:'artist-one',name:'Artist One',deleted:false}});
 const store: AdminStore = {
+  async listPosts() { return [adminPost()]; },
+  async setPostDeleted(slug,deleted) { if (slug !== 'post-one') return null; deletedPost=deleted; return adminPost(); },
   async listArtists() { return artists; }, async listPieces() { return pieces; },
   async setArtistDeleted(slug, deleted) { return slug === 'artist-one' ? { ...artists[0]!, deleted } : null; },
   async setPieceDeleted(slug, deleted) { return slug === 'piece-one' ? { ...pieces[0]!, deleted } : null; },
@@ -64,5 +68,18 @@ test('admin routes return only approved fields, allow soft delete writes, and ex
       ['/admin/artists/artist-one/bio', 'PATCH', { bio: 'bad' }],
       ['/admin/artists/artist-one/consent', 'PATCH', { directoryListed: true }],
     ] as const) assert.equal((await request(path, method, body)).status, 404);
+  });
+});
+
+test('admin posts require admin and can be hidden and restored', async () => {
+  await withServer('admin-user', async url => {
+    const path = url + '/api/admin/posts';
+    assert.equal((await fetch(path)).status,401);
+    assert.equal((await fetch(path,{headers:{authorization:'Bearer other'}})).status,403);
+    for (const deleted of [true,false]) {
+      const r = await fetch(path+'/post-one',{method:'PATCH',headers:{authorization:'Bearer admin','content-type':'application/json'},body:JSON.stringify({deleted})});
+      assert.equal(r.status,200);
+      assert.equal((await r.json() as {post:{deleted:boolean}}).post.deleted,deleted);
+    }
   });
 });

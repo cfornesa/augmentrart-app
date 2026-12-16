@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Pool } from 'pg';
+import { migrateDatabase } from '../src/server/db/migrate.js';
+import { PostgresPostStore } from '../src/server/db/postStore.js';
+import { PostgresAdminStore } from '../src/server/db/adminStore.js';
+const url = process.env.DATABASE_URL;
+test('post versions, ownership, visibility and moderation', {skip: !url}, async () => {
+  const root = new Pool({connectionString:url});
+  const schema = 'posts_test_' + process.pid + '_' + Date.now();
+  await root.query('CREATE SCHEMA ' + schema);
+  const scoped = new URL(url!); scoped.searchParams.set('options','-c search_path=' + schema);
+  const pool = new Pool({connectionString:scoped.toString()});
+  try {
+    await migrateDatabase(scoped.toString());
+    await pool.query("INSERT INTO artists(slug,name) VALUES ('one','One'),('two','Two')");
+    await pool.query("INSERT INTO pieces(slug,artist_id,title,status,deleted_at) VALUES ('own',1,'Own','active',NULL),('other',2,'Other','active',NULL),('draft',1,'Draft','draft',NULL),('gone',1,'Gone','active',NOW())");
+    const store = new PostgresPostStore(pool);
+    for (const pieceSlug of ['other','draft','gone'])
+      assert.equal(await store.create(1,{title:'T',body:'B',pieceSlug}),'invalid_piece');
+    const p = await store.create(1,{title:'T',body:'B',pieceSlug:'own'});
+    assert.notEqual(p,'invalid_piece'); if (typeof p === 'string') throw Error(p);
+    assert.equal(p.pieceSlug,'own');
+    assert.equal(await store.read(null,p.slug),null);
+    assert.equal(await store.read(2,p.slug),null);
+    assert.equal(await store.change(2,p.slug,p.versionId,{title:'X',body:'Y'}),'not_found');
+    const published = await store.change(1,p.slug,p.versionId,undefined,'published');
+    if (typeof published === 'string') throw Error(published);
+    assert.equal((await store.read(null,p.slug))?.title,'T');
+    assert.equal(await store.change(1,p.slug,p.versionId,{title:'X',body:'Y'}),'stale');
+    assert.equal((await pool.query('SELECT count(*)::int AS n FROM post_versions')).rows[0].n,2);
+    const edited = await store.change(1,p.slug,published.versionId,{title:'New',body:'Body'});
+    if (typeof edited === 'string') throw Error(edited);
+    assert.equal((await store.read(null,p.slug))?.title,'New');
+    const draft = await store.change(1,p.slug,edited.versionId,undefined,'draft');
+    if (typeof draft === 'string') throw Error(draft);
+    assert.equal(await store.read(null,p.slug),null);
+    const republished = await store.change(1,p.slug,draft.versionId,undefined,'published');
+    if (typeof republished === 'string') throw Error(republished);
+    const linked = await store.create(1,{title:'Linked',body:'Body',pieceSlug:'own'});
+    if (typeof linked === 'string') throw Error(linked);
+    await pool.query("UPDATE pieces SET deleted_at=NOW() WHERE slug='own'");
+    assert.equal((await store.read(1,linked.slug))?.pieceSlug,null);
+    const admin = new PostgresAdminStore(pool);
+    await admin.setPostDeleted(p.slug,true); assert.equal(await store.read(null,p.slug),null);
+    await admin.setPostDeleted(p.slug,false); assert.ok(await store.read(null,p.slug));
+    await pool.query('UPDATE artists SET deleted_at=NOW() WHERE id=1');
+    assert.equal(await store.read(null,p.slug),null);
+    await pool.query('UPDATE artists SET deleted_at=NULL WHERE id=1');
+    assert.equal(await store.remove(2,p.slug),false);
+    assert.equal(await store.remove(1,p.slug),true);
+    assert.equal(await store.read(null,p.slug),null);
+    assert.equal((await pool.query('SELECT count(*)::int AS n FROM post_versions')).rows[0].n,6);
+  } finally { await pool.end(); await root.query('DROP SCHEMA ' + schema + ' CASCADE'); await root.end(); }
+});
