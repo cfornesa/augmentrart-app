@@ -306,6 +306,21 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .editor__target-row > .button { min-height: 44px; min-width: 112px; }
 .editor__edit-error { color: #ffcf9e !important; }
 .editor__edit-error .button--secondary { min-height: 44px; margin-left: 6px; }
+.editor__clicks { display: grid; gap: 8px; min-width: 0; margin-top: 20px; }
+.editor__clicks h2 { margin: 0; font-size: 1.05rem; }
+.editor__clicks label { font-weight: 650; }
+.editor__clicks select { width: 100%; min-height: 44px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #12101a; color: inherit; font: inherit; }
+.editor__clicks > .button { justify-self: start; min-height: 44px; }
+.editor__clicks > .button:disabled { cursor: not-allowed; opacity: .5; }
+.editor__clicks p { margin: 0; color: var(--muted); font-size: .88rem; }
+.editor__clicks p.editor__success { color: #c7f2ce; }
+.editor__platform { min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; }
+.editor__platform summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
+.editor__platform summary::before { content: '▸'; }
+.editor__platform[open] summary::before { content: '▾'; }
+.editor__platform summary:focus-visible, .editor__platform pre:focus-visible { outline: 2px solid #cdbfff; outline-offset: 3px; }
+.editor__platform pre { max-height: 260px; overflow: auto; margin: 8px 0 12px; padding: 12px; border-radius: 8px; background: #12101a; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.editor__platform > p:last-child { margin-bottom: 12px; }
 .editor__code { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: rgba(23,20,32,.8); }
 .editor__tabs { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); }
 .editor__tabs button { min-width: 64px; min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
@@ -404,6 +419,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
   .editor__actions > .editor__add { flex-basis: 100%; }
   .editor__target-row { grid-template-columns: minmax(0, 1fr); }
   .editor__target-row > .button { width: 100%; }
+  .editor__clicks > .button { justify-self: stretch; }
   .editor__notice { align-items: stretch; flex-direction: column; }
   .workspace { padding-top: 76px; }
   .uploads { padding-top: 76px; }

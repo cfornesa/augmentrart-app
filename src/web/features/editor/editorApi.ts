@@ -32,8 +32,22 @@ async function files(token: string): Promise<EditorFile[]> {
   return payload.files;
 }
 
+// The AI routes live outside the editor's own path.
+async function ai<T>(token: string, path: string, body?: unknown): Promise<T> {
+  const response = await fetch(`/api/ai${path}`, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  const payload = await response.json().catch(() => ({})) as { error?: string };
+  if (!response.ok) throw new EditorApiError(response.status, payload.error ?? 'request_failed');
+  return payload as T;
+}
+
 export const editorApi = {
   files,
+  aiStatus: (token: string) => ai<{ configured: boolean }>(token, '/status'),
+  repairClicks: (token: string, slug: string, baseVersionId: number) => ai<EditorView>(token, `/pieces/${encodeURIComponent(slug)}/repairs/click-placement`, { baseVersionId }),
   read: (token: string, slug: string) => request<EditorView>(token, slug),
   rename: (token: string, slug: string, title: string) => request<{ piece: EditorView['piece'] }>(token, slug, '', 'PATCH', { title }),
   save: (token: string, slug: string, baseVersionId: number, state: EditorState) => request<EditorView>(token, slug, '/versions', 'POST', { baseVersionId, ...state }),
