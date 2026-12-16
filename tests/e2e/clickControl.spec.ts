@@ -57,6 +57,37 @@ test.describe('click control, signed in, with the stub', () => {
     if (lastRunId !== undefined) await database.query('DELETE FROM ai_runs WHERE id > $1', [lastRunId]);
   });
 
+  test('the editor and AI settings door read the same placement', async ({ page }) => {
+    await page.goto('/workspace');
+    await page.getByRole('button', { name: 'New piece' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /Blank/ }).click();
+    await expect(page).toHaveURL(/\/workspace\/piece\/[^/]+$/);
+    made = new URL(page.url()).pathname.split('/').at(-1)!;
+    await page.getByRole('tab', { name: 'JS', exact: true }).click();
+    await page.getByLabel('JS code').fill('window.augmentrartPoint(event, document.body);');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Saved as version' })).toBeVisible();
+    const list = page.getByLabel('Where new things appear when you click');
+    await list.selectOption('bottom');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Saved as version' })).toBeVisible();
+    await list.selectOption('exact');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Saved as version' })).toBeVisible();
+
+    await page.getByLabel('What should change').selectOption({ label: 'Settings' });
+    await page.getByLabel('Describe the change').fill('[stub:settings] Put new things at the top.');
+    const answer = page.waitForResponse(r => r.url().endsWith('/edits') && r.request().method() === 'POST');
+    await page.getByRole('button', { name: 'Change it' }).click();
+    const response = await answer;
+    expect(response.status()).toBe(201);
+    const result = await response.json() as { version: { htmlCode: string } };
+    expect(result.version.htmlCode).toContain('data-click-placement="top"');
+    await expect(list).toHaveValue('top');
+    await page.reload();
+    await expect(list).toHaveValue('top');
+  });
+
   test('repair, choose a value, save, reload, and undo', async ({ page }) => {
     await page.goto('/workspace');
     await page.getByRole('button', { name: 'New piece' }).click();

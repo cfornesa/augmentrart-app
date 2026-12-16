@@ -16,6 +16,7 @@ if (!process.env.TEST_WORKER_INDEX) {
 const port = process.env.E2E_PORT || '3000';
 const baseURL = process.env.E2E_BASE_URL || `http://localhost:${port}`;
 const useLocalServer = !process.env.E2E_BASE_URL;
+process.env.FILE_STORE_DIR ||= path.join(os.tmpdir(), 'augmentrart-app-e2e-files');
 const hasAuthConfig = Boolean(
   process.env.VITE_CLERK_PUBLISHABLE_KEY &&
   process.env.CLERK_SECRET_KEY &&
@@ -49,13 +50,13 @@ export default defineConfig({
     {
       name: 'phone',
       use: { ...devices['iPhone 13'], browserName: 'chromium', viewport: { width: 375, height: 812 } },
-      testMatch: /(?:public|auth|workspace|editor|publishing|admin|directory|templates|accent|uploads|ai|embed|clickControl|clicks)\.spec\.ts/,
+      testMatch: /(?:public|auth|workspace|editor|publishing|admin|directory|templates|accent|uploads|ai|embed|clickControl|clicks|posts|reactions|feed)\.spec\.ts/,
       ...(authSetupEnabled ? { dependencies: ['auth-setup-phone'] } : {}),
     },
     {
       name: 'desktop',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
-      testMatch: /(?:public|auth|workspace|editor|publishing|admin|directory|templates|accent|uploads|ai|embed|clickControl|clicks)\.spec\.ts/,
+      testMatch: /(?:public|auth|workspace|editor|publishing|admin|directory|templates|accent|uploads|ai|embed|clickControl|clicks|posts|reactions|feed)\.spec\.ts/,
       ...(authSetupEnabled ? { dependencies: ['auth-setup-desktop'] } : {}),
     },
   ],
@@ -64,7 +65,7 @@ export default defineConfig({
         webServer: {
           command: 'npm run build && npm run db:setup && npm start',
           env: {
-            FILE_STORE_DIR: process.env.FILE_STORE_DIR || path.join(os.tmpdir(), 'augmentrart-app-e2e-files'),
+            FILE_STORE_DIR: process.env.FILE_STORE_DIR,
             PORT: port,
             // The AI stub and no real key: the browser tests never reach a provider.
             AI_STUB: '1',

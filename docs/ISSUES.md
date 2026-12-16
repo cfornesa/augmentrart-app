@@ -7861,6 +7861,109 @@ Same shape as slices 2 to 5: phone and desktop, Chromium, signed-in flows only l
 
 **Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `test/e2e-slice6` and verified with `git ls-remote`. **Result:** Open.
 
+**Build result, Dec 16, 2026.** CONFIRMED by the local gates and browser launch output below.
+
+**1. Deliverables** — Added post, reaction and feed specs and extended the click-control spec for editor-to-AI and AI-to-editor settings. Extended both Playwright project matchers to include the three new specs. No product code changed. Framing correction — the existing cross-artist test uses a seeded piece, and the setup names only one Clerk test user. The foreign-post test creates its own post with `E2E_CLERK_SECOND_USER_EMAIL` and prints a skip reason if that second user is unavailable. The stub reads an exact placement and returns top, which the editor reads after reload.
+
+**2. Functionalities** — The specs cover post creation and publication, public and draft access, foreign ownership, love and removal with reload, visitor refusal, feed choices and ordering, More, empty posts, and draft exclusion. The executed browser proof remains for the Claude Code lane.
+
+**3. Data structures and algorithms** — The specs use the phone and desktop Chromium projects, local-only signed-in flows, printed skip reasons and app routes or screens for seeding and cleanup. Feed order is checked against the core comparator and the displayed route results. CONFIRMED by inspection; browser execution is pending.
+
+**4. Testing** — `npm install` succeeded. Initial `npm test` reported 151 total, 126 passed, 0 failed, 25 skipped because DATABASE_URL was unset. On fresh disposable `augmentrart_s6_11_unit`, `DATABASE_URL=postgresql://localhost/augmentrart_s6_11_unit npm test` passed 151, failed 0, skipped 0. `npm run check` passed with 0 TypeScript errors after each run. `npx playwright test` was attempted once with the main checkout's environment sourced in the same invocation and fresh disposable `augmentrart_s6_11`. It discovered 94 tests, failed both auth setups and left 92 unrun. Chromium reported `FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.25956: Permission denied (1100)`. No retry. CONFIRMED by launch output. The Claude Code lane must execute the suite and record its counts and skips.
+
+**5. Criteria and pass test** — Unit and type gates passed. Browser execution is blocked in this lane as expected. No product fault was observed; no browser assertions executed. The issue stays Open for the executed proof and later owner sign-off.
+
+**Executed run, Dec 16, 2026 (Claude Code lane).** The pass test is **not met**: 6 tests failed. CONFIRMED by the run log: `npx playwright test`, run once on a fresh clone at `fec3082` with the fresh disposable database `augmentrart_s6_11_e2e`, the main checkout's environment sourced in the same invocation and the AI stub on. 94 tests in 5.0 minutes: **83 passed, 6 failed, 5 skipped**. No retry. No spec or product code changed.
+
+Counts are both viewport projects together.
+
+| Spec file | Passed | Failed | Skipped |
+|---|---|---|---|
+| `accent.spec.ts` | 2 | 0 | 0 |
+| `admin.spec.ts` | 6 | 0 | 0 |
+| `ai.spec.ts` | 14 | 2 | 0 |
+| `auth.setup.ts` | 2 | 0 | 0 |
+| `auth.spec.ts` | 10 | 0 | 0 |
+| `clickControl.spec.ts` | 4 | 0 | 0 |
+| `clicks.spec.ts` | 2 | 0 | 0 |
+| `directory.spec.ts` | 2 | 0 | 2 |
+| `editor.spec.ts` | 2 | 0 | 0 |
+| `embed.spec.ts` | 10 | 0 | 0 |
+| `feed.spec.ts` | 5 | 0 | 1 |
+| `posts.spec.ts` | 0 | 2 | 2 |
+| `public.spec.ts` | 6 | 0 | 0 |
+| `publishing.spec.ts` | 2 | 0 | 0 |
+| `reactions.spec.ts` | 4 | 0 | 0 |
+| `templates.spec.ts` | 10 | 0 | 0 |
+| `uploads.spec.ts` | 0 | 2 | 0 |
+| `workspace.spec.ts` | 2 | 0 | 0 |
+| **Total** | **83** | **6** | **5** |
+
+Skips, with the printed reason:
+
+- `posts.spec.ts`, "another artist's post cannot be edited", phone and desktop: "E2E_CLERK_SECOND_USER_EMAIL is missing; a second test artist is needed to create a real foreign post." Designed. The foreign-post negative is therefore not proven.
+- `directory.spec.ts`, "profile photo consent controls public visibility when the test user has an image", phone and desktop: "Photo visibility assertions skipped: the test user has no Clerk profile image; hasImage is false."
+- `feed.spec.ts`, "empty posts view on a fresh database", desktop only (phone passed): "The posts feed already contains published posts; empty state needs a fresh disposable database." A consequence of finding S6-11-F1: the phone posts test left its published post behind.
+
+**Finding S6-11-F1: the post create and publish test fails (phone and desktop).** `posts.spec.ts:25`, assertion at line 50: `expect((await page.request.delete('/api/writing/posts/' + slug, { headers })).ok()).toBeTruthy()`, received `false`. CONFIRMED: after the run, both posts this test made (ids 27 and 55) were `published` with `deleted_at` null, and the page snapshot read "Published." LIKELY cause, a spec fault: the URL wait `/\/workspace\/posts\/[^/]+$/` also matches `/workspace/posts/new`, so `slug` is read as `new` before the screen moves to the saved post; an earlier assertion on `/post/new` then fails, and the cleanup failure in `finally` replaces its message. The signed-out read of the published post is not proven.
+
+**Finding S6-11-F2: the uploads test fails (phone and desktop).** `uploads.spec.ts:103`, `TypeError: The "paths[0]" argument must be of type string. Received undefined`, at `path.resolve(process.env.FILE_STORE_DIR!, otherObjectName)`. CONFIRMED by inspection, a spec or config fault: `playwright.config.ts` sets `FILE_STORE_DIR` for the web server only, not for the test process, and it was not set in this run's environment. The spec is from slice 4; this branch did not change it. The assertions after line 103 did not run.
+
+**Finding S6-11-F3: two AI tests fail on desktop only.** `ai.spec.ts:89` (line 93) expected "You have 10 runs left today.", the page showed "You have 9 runs left today." `ai.spec.ts:152` (line 167) expected "You have 7 runs left today.", the page showed "You have 6 runs left today." CONFIRMED: after the run `ai_runs` still held two `edit` rows (ids 23 and 44), one from each viewport pass; the phone row counts against the desktop tests' daily limit. LIKELY source, a spec fault: `clicks.spec.ts` runs the stub repair and, unlike `ai.spec.ts` and `clickControl.spec.ts`, never removes its ledger row. This branch did not change `clicks.spec.ts`.
+
+No product fault is established by this run. Each finding is to be fixed under its own ruling.
+
+**Fix result, Dec 16, 2026 (Codex, GPT Luna 6.1, Medium).** The owner ruled all three findings in scope for S6-11.1. Status remains **Open**.
+
+**1. Deliverables** — F1 now waits for navigation away from `/workspace/posts/new` before reading the saved slug, so the signed-out read and cleanup use the created post. F2 sets `FILE_STORE_DIR` in the Playwright process and shares it with the web server. F3 adds ledger cleanup to `clicks.spec.ts` using the same before/after ID pattern as the other AI specs. No product files changed.
+
+**2. Functionalities** — The upload spec can read the server's file directory, and the click repair's run no longer carries into the next viewport's AI count. These are the intended fixes pending the executed browser proof.
+
+**3. Data structures and algorithms** — F3 removes the run rows created after the spec's initial ledger ID, following `ai.spec.ts` and `clickControl.spec.ts`. This keeps the existing absolute count assertions and removes the source of the extra run. No schema changes.
+
+**4. Testing** — CONFIRMED: `npm install` succeeded. `DATABASE_URL=postgresql://localhost/augmentrart_s6_11_fix_unit_20261216 npm test` against a fresh disposable database passed 151, failed 0, skipped 0. `npm run check` passed with 0 TypeScript errors. No browser run was attempted in this Codex lane.
+
+**5. Criteria and pass test** — The Claude Code lane must execute the browser rerun and record its counts and skips. The issue stays Open pending that proof and owner sign-off.
+
+**Executed re-run, Dec 16, 2026 (Claude Code lane, Claude Sonnet 5.5, Medium).** The browser suite passed with no failures. CONFIRMED by the run log: `npx playwright test`, run once on a fresh clone at `af0573ac` with the fresh disposable database `augmentrart_s6_11_e2e_2`, the main checkout's environment sourced in the same invocation and the AI stub on. 94 tests in 4.7 minutes: **90 passed, 0 failed, 4 skipped**. No retry. No spec or product code changed. `npm test` and `npm run check` were not repeated in this run; their passes at this fix are the Codex lane's, recorded above.
+
+Counts are both viewport projects together; `auth.setup.ts` is the two sign-in setup tests.
+
+| Spec file | Passed | Failed | Skipped |
+|---|---|---|---|
+| `accent.spec.ts` | 2 | 0 | 0 |
+| `admin.spec.ts` | 6 | 0 | 0 |
+| `ai.spec.ts` | 16 | 0 | 0 |
+| `auth.setup.ts` | 2 | 0 | 0 |
+| `auth.spec.ts` | 10 | 0 | 0 |
+| `clickControl.spec.ts` | 4 | 0 | 0 |
+| `clicks.spec.ts` | 2 | 0 | 0 |
+| `directory.spec.ts` | 2 | 0 | 2 |
+| `editor.spec.ts` | 2 | 0 | 0 |
+| `embed.spec.ts` | 10 | 0 | 0 |
+| `feed.spec.ts` | 6 | 0 | 0 |
+| `posts.spec.ts` | 2 | 0 | 2 |
+| `public.spec.ts` | 6 | 0 | 0 |
+| `publishing.spec.ts` | 2 | 0 | 0 |
+| `reactions.spec.ts` | 4 | 0 | 0 |
+| `templates.spec.ts` | 10 | 0 | 0 |
+| `uploads.spec.ts` | 2 | 0 | 0 |
+| `workspace.spec.ts` | 2 | 0 | 0 |
+| **Total** | **90** | **0** | **4** |
+
+Skips, with the printed reason (both designed):
+
+- `posts.spec.ts`, "another artist's post cannot be edited", phone and desktop: "E2E_CLERK_SECOND_USER_EMAIL is missing; a second test artist is needed to create a real foreign post." The foreign-post negative is therefore still not proven in a browser.
+- `directory.spec.ts`, "profile photo consent controls public visibility when the test user has an image", phone and desktop: "Photo visibility assertions skipped: the test user has no Clerk profile image; hasImage is false."
+
+The first run's third skip, the desktop empty-feed view, did not recur; that test passed on both viewports.
+
+- **F1 held.** CONFIRMED: the post create and publish test passed on phone and desktop, including the signed-out read, and after the run no `posts` row was left with `deleted_at` null.
+- **F2 held.** CONFIRMED: the uploads test passed on phone and desktop.
+- **F3 held.** CONFIRMED: `ai.spec.ts` passed 16 of 16, and `ai_runs` held no rows after the run.
+
+No new finding. As printed by `admin.spec.ts`: the configured test user is an admin, so the browser's non-admin view uses a simulated 403. The issue status stays **Open** pending owner sign-off.
+
 ### Prompt S6-11.2: merge of `test/e2e-slice6`
 
 - **Kind:** merge

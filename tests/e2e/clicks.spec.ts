@@ -2,6 +2,7 @@ import { expect, test, type Frame } from '@playwright/test';
 import { clerk } from '@clerk/testing/playwright';
 import { pathToFileURL } from 'node:url';
 import { writeFile } from 'node:fs/promises';
+import pg from 'pg';
 import { buildPieceDocument } from '../../src/core/pieceDocument.js';
 import { blueHourGarden } from '../fixtures/blueHourGarden.js';
 
@@ -56,6 +57,13 @@ async function measure(frame: Frame) {
   return results;
 }
 
+let database: pg.Pool | undefined;
+let lastRunId: number | undefined;
+test.afterEach(async () => {
+  if (database && lastRunId !== undefined) await database.query('DELETE FROM ai_runs WHERE id > $1', [lastRunId]);
+});
+test.afterAll(async () => { await database?.end(); });
+
 test('Blue Hour Garden clicks before and after repair in preview and download', async ({ page }, info) => {
   const missing = ['VITE_CLERK_PUBLISHABLE_KEY', 'CLERK_SECRET_KEY', 'E2E_CLERK_USER_EMAIL', 'DATABASE_URL'].filter(k => !process.env[k]);
   const reason = missing.length ? 'Missing ' + missing.join(', ')
@@ -69,6 +77,8 @@ test('Blue Hour Garden clicks before and after repair in preview and download', 
   const headers = { Authorization: (await pending).headers().authorization! };
   const status = await (await page.request.get('/api/ai/status', { headers })).json() as { stub?: boolean };
   test.skip(status.stub !== true, 'Requires AI stub.');
+  database = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  lastRunId = (await database.query<{ id: number }>('SELECT COALESCE(max(id), 0)::int AS id FROM ai_runs')).rows[0]!.id;
   const created = await page.request.post('/api/workspace/pieces', { headers, data: { title: 'Click parity test' } });
   expect(created.ok()).toBeTruthy();
   const { piece } = await created.json() as { piece: { slug: string } };
