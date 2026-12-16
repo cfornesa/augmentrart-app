@@ -11,7 +11,7 @@
 
 ## Scope
 
-Slice 2 (identity and accounts) is described in "Slice 2 amendments", slice 3 (workspace, publishing, admin panel, library starter templates, directory and photo consent, profile styling) in "Slice 3 amendments", slice 4 (uploads; built and deployed, Dec 13, 2026) in "Slice 4 amendments", and slice 5 (simple AI creation; deployed and walked on Dec 16, 2026, with S5-09 still Open pending S5-09.2) in "Slice 5 amendments", all at the end. Slice 1 text above those sections is unchanged except where it points there.
+Slice 2 (identity and accounts) is described in "Slice 2 amendments", slice 3 (workspace, publishing, admin panel, library starter templates, directory and photo consent, profile styling) in "Slice 3 amendments", slice 4 (uploads; built and deployed, Dec 13, 2026) in "Slice 4 amendments", and slice 5 (simple AI creation; deployed and walked on Dec 16, 2026; S5-09 closed Dec 15, 2026, Central time) in "Slice 5 amendments", all at the end. Slice 1 text above those sections is unchanged except where it points there.
 
 Slice 1 covers the gallery and its universe view: gallery home (universe and grid), piece page, artist page, and seed pieces. No sign-in, no AI, no upload. CONFIRMED [brief].
 
@@ -931,7 +931,7 @@ The boundary test covers the new folders without change. LIKELY.
 
 # Slice 5 amendments (simple AI creation)
 
-Planned Dec 14, 2026. This section records the slice 5 plan and built state. S5-01 (the provider-neutral AI call path and run ledger) and S5-02 (the creation server) are built and merged; S5-03 (the creation screen) is built. The S5-09.1 deployment and live walk ran Dec 16, 2026; its record and remaining findings are in `docs/ISSUES.md`. S5-09 stays Open until its S5-09.2 merge close-out. CONFIRMED [S5-09.1 record].
+Planned Dec 14, 2026. This section records the slice 5 plan and built state. S5-01 (the provider-neutral AI call path and run ledger) and S5-02 (the creation server) are built and merged; S5-03 (the creation screen) is built. The S5-09.1 deployment and live walk ran Dec 16, 2026; its record and remaining findings are in `docs/ISSUES.md`. S5-09 closed on Dec 15, 2026, Central time, with its S5-09.2 merge close-out. CONFIRMED [S5-09.1 record, S5-09.2 result].
 
 Sources added for these sections:
 
