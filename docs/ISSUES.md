@@ -8107,7 +8107,7 @@ Both commits are on the verified remote `main` tip and S6-12 reads Closed. **Res
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** 84
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Slice 6 reaches the live site.
 - **Must not break:** every live piece, account and address; production data
@@ -8205,7 +8205,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S6-13 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S6-13 reads Closed. **Result:** Passed. Merge `70d779ed6009cae25943557aa314fc0f47970b21` joins the deploy record to main. The second publish went live after the owner approved the ledger repair; no data was dropped. Signed-out smoke, Blue Hour Garden repair and publication, live and downloaded click checks, post publication, feed filtering and sorting, love and un-love, and the 375-pixel walk all passed (see S6-13.1).
 
 ---
 
