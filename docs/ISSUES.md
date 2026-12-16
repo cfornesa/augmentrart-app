@@ -7260,7 +7260,7 @@ Both commits are on the verified remote `main` tip and S6-03 reads Closed. **Res
 - **Creates:** `tests/e2e/clicks.spec.ts`, `tests/clickParity.test.ts`
 - **Changes:** `playwright.config.ts`, the documents as needed
 - **GitHub number:** 75
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Nothing.
 - **Must not break:** no product code changes
@@ -7364,6 +7364,30 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 Both commits are on the verified remote `main` tip and S6-04 reads Closed. **Result:** Open.
 
 ---
+
+### Prompt S6-04.2: merge of `test/click-parity`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+
+**1. Deliverables**
+- CONFIRMED merge commit `2ee6075096aaa662c91d5e7c16b8c6d59dcf46e6`. S6-04 closed in this record.
+
+**2. Functionalities**
+- Main includes the click and parity tests and their documentation. No product code changed.
+
+**3. Data structures and algorithms**
+- None added by the merge.
+
+**4. Testing**
+- CONFIRMED on the merged result, `npm test` passed 135, failed 0, skipped 0 using a fresh disposable database. `npm run check` passed.
+- The branch's Claude Code click-spec run remains the browser proof, 4 passed and 0 failed. The spec was not rerun in this merge lane.
+
+**5. Criteria and pass test**
+- CONFIRMED the merged gates passed with the expected count. The branch records the anchor ruling and the measured click results.
+
 
 ## S6-05: Posts: store and routes
 
