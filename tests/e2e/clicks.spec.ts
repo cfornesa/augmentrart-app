@@ -34,8 +34,10 @@ async function measure(frame: Frame) {
         for (const record of records) for (const node of record.addedNodes) {
           if (!(node instanceof HTMLElement) || !node.matches('.firefly, .ripple')) continue;
           const r = node.getBoundingClientRect();
-          w.clickFindings.push({ kind: node.classList.contains('ripple') ? 'ripple' : 'firefly',
-            distance: Math.hypot(r.x + r.width / 2 - click.x, r.y + r.height / 2 - click.y) });
+          // Compare the corner the placement sets: left/bottom for ripples, left/top for fireflies.
+          const ripple = node.classList.contains('ripple');
+          w.clickFindings.push({ kind: ripple ? 'ripple' : 'firefly',
+            distance: Math.hypot(r.left - click.x, (ripple ? r.bottom : r.top) - click.y) });
         }
       });
       w.observer.observe(document, { childList: true, subtree: true });
