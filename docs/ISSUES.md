@@ -8143,7 +8143,46 @@ Each walk step recorded with its result; this is the deployed-walk proof for hos
 **5. Criteria and pass test**
 Every walk step passes; no key value in any record.
 
-**Pass test:** publish succeeds with no dropped data and every step passes. **Result:** Open.
+**Pass test:** publish succeeds with no dropped data and every step passes. **Result:** Passed on Dec 16, 2026, on the second publish, after an owner-approved ledger repair. The issue stays **Open** until S6-13.2.
+
+#### Deploy record (Dec 16, 2026)
+
+Claude Code, Claude Sonnet 5.5, in the owner's Chrome, with the exceptions named under "Framing corrections". No key value was read or recorded. No code changed.
+
+**Sync.** The workspace stood at `6fa9a26`, a local "Published your App" commit with no file changes, on `d200b0e`, 55 commits behind `main`. The Git pane's Pull brought it to `72df145`: that commit replayed on `8d493591`, with no file differences from `8d493591`. The Pull also pushed `72df145` to GitHub `main` (10:36 UTC). The push was not intended and was left in place.
+
+**Setup.** `npm run db:setup` in the workspace exited 0. `posts`, `post_versions` and `reactions` then existed in the workspace database.
+
+**First publish: failed at Promote** (`b9cd4a82`). The reviewed and approved migration was additive only: tables `post_versions`, `posts`, `reactions`, their checks and unique keys, indexes `reactions_piece_artist_kind_idx` and `reactions_post_artist_kind_idx`, and their foreign keys. No drop. Start-up then failed: `error: relation "posts" already exists` (42P07, from `migrateDatabase`), crash looping. Cause: Replit created the tables in production, and the ledger did not list `0011` or `0012`, so start-up ran `0011_posts.sql` again. The previous deployment stayed live.
+
+**Ledger repair (owner approved, Dec 16, 2026).** Read first: the three new tables existed with 0 rows, and `schema_migrations` held 10 rows. Production editing was turned on for one statement and off again:
+
+```sql
+INSERT INTO schema_migrations (version) VALUES ('0011_posts.sql'), ('0012_reactions.sql');
+```
+
+Read back: `0011_posts.sql` (14 characters) and `0012_reactions.sql` (18), both exact matches.
+
+**Second publish: succeeded**, with no migration review. Replit showed the app Live.
+
+| Step | Result |
+|---|---|
+| Signed-out smoke: home and gallery load, corner shows Feed | Pass |
+| Repair Blue Hour Garden (one AI run, "Make clicks land where I click") | Pass: "Fixed. Saved as version 3"; setting reads "Exactly where I click" |
+| Publish Blue Hour Garden (without a description) | Pass |
+| Click test, live piece, 25/50/75% height | Pass: each firefly's top-left corner within about 1.5 px of the click, read from zoomed screenshots |
+| Click test, fresh download, 25/50/75% height | Pass: 0 px at all three, read from the page at 1280×800 |
+| Write and publish a post, "Slice 6 is live" (`/post/7e8575a5-30f0-4baa-b060-ade52d755957`) | Pass |
+| Feed: Pieces with Oldest first, then Everything with Oldest first | Pass: order matched `/api/feed`; the piece and the post both appeared |
+| Love and un-love, Blue Hour Garden and the post | Pass: counts 0 to 1 to 0 on screen and in `/api/feed` |
+| Signed out at 375: feed, post page, piece page | Pass: page width 375, no sideways scroll |
+
+**Framing corrections.**
+1. The publish-time diff was not empty after `db:setup`: the workspace and production databases are separate, so production showed its own first-time additive migration.
+2. `main` for this branch is `72df145`, not `8d493591` (see Sync).
+3. Signed-out checks and the downloaded-file test ran in the desktop app's built-in browser, a separate signed-out context; the download was served from `127.0.0.1`.
+4. `0011_posts.sql` and `0012_reactions.sql` are not safe to run twice, against the rule in `docs/ARCHITECTURE.md`. Not fixed here; a later change should fix them.
+5. Seen at 375: the moon in Blue Hour Garden is cut off at the frame's right edge. It is the piece's own layout; the page does not scroll sideways.
 
 ### Prompt S6-13.2: merge of `feat/replit-deploy-slice6`
 
