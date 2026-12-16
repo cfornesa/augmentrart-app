@@ -6886,6 +6886,1031 @@ Both commits are on the verified remote `main` tip and S5-14 reads Closed. **Res
 
 ---
 
+# AugmentrART issues, slice 6 (click parity, blogging, feed, reactions)
+
+**Numbering rule** (owner ruling, Dec 15, 2026). Slice 6 takes GitHub numbers from 71. The keys S6-01 to S6-13 are local to this slice, in dependency order; this plan assigns no GitHub number. Muse assigns the numbers from 71 when he creates the GitHub issues, after the owner approves this plan. CONFIRMED.
+
+**Walk-feedback order** (same ruling). The nine-point walk-feedback set takes its GitHub numbers after slice 6. This replaces the earlier order lines in the slice 4 and slice 5 sections, which stay as history. CONFIRMED.
+
+Build in the order shown. Read `AGENTS.md`, `docs/ARCHITECTURE.md` ("Slice 6 amendments") and `docs/DESIGN.md` (the slice 6 section) first. This list is a plan. It is not a go to start any issue; a planning or registry answer is a ruling to record, never an implementation go.
+
+The slice 5 rules for every issue apply, with these additions:
+
+- **Routing is per prompt** (owner Option B ruling, Dec 13, 2026). Server build and all merges: Codex, GPT Luna 6.1, Medium. Visual build: Claude Code, Claude Sonnet 5.5, regular mode, Medium. Review: OpenCode Go, Claude Haiku 5.5. Deploy and deployed walk: Claude Code driving the owner's Chrome (owner ruling, Dec 15, 2026). No prompt changes model mid-prompt. No Antigravity prompt.
+- **Documentation is part of every prompt**, and every merge carries the close-out commit that flips the status to Closed with the merge hash and proof.
+- **Platform goal:** every issue states its check at 375 and 1280 and what changes for a desktop or mobile app.
+- **Test databases** are fresh and disposable; if the chosen name exists, use the `_2` name and never drop or reuse it. `DATABASE_URL` is set inline on each gate command and stands in no `.env`. Local Homebrew `postgresql@17` may be started; its LaunchAgent is not re-enabled.
+- **No key in the repo.** `AI_PROVIDER` and `AI_MODEL` have defaults (`mistral`, `mistral-small-latest`) and are not required names.
+- No real test users exist: testing is simulated, and no public claim rests on a simulation.
+
+Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
+
+**Rulings this plan records** (CONFIRMED, owner, Dec 15, 2026): slice 6 opens with click placement and AI and manual parity; clicks land exactly where the artist clicks by default, a named area only when asked; the repair is labelled **Make clicks land where I click**; the registry starts with one entry, click placement.
+
+**Profile sync:** deferred, no issue; reasons in `docs/ARCHITECTURE.md`, "Profile sync".
+
+## Owner rulings on the open questions
+
+All sixteen ruled Dec 15, 2026: the proposed choices stand, with one change to 15. CONFIRMED. Rulings to record, not a go to implement.
+
+1. **Settings part:** one reserved, hidden element in the HTML field.
+2. **Named click areas:** top, middle and bottom thirds.
+3. **"Click test in the review step":** a Playwright spec run at the slice review, not an app screen.
+4. **AI door:** registry values are set only with the Settings target chosen.
+5. **Post shape:** title and plain text to 5,000 characters; optional link to one own Published piece.
+6. **Who posts:** any signed-in artist; no daily post limit.
+7. **Post flow:** draft and published; a saved change to a published post is live; versions kept, no history screen.
+8. **Feed:** pieces and posts, readable signed out.
+9. **Filter and sort:** Everything, Pieces, Posts; Newest first, Oldest first, Most loved; "newest" means last changed.
+10. **Reactions:** one kind, Love, on pieces and posts.
+11. **Who reacts:** signed-in only; it can be removed.
+12. **Counts:** public number, no names.
+13. **Moderation:** admin deletes and restores posts; no report button, no reaction screen.
+14. **Edges table:** not added; this replaces the Dec 11 expectation.
+15. **Event log and fork feature (changed):** neither is built in slice 6. Both stay on the record as named later items, parked like camera input for pieces. Neither is dropped and neither has an issue in this plan.
+16. **Delete-account words** gain "and every post".
+
+## Order
+
+| Key | Issue | Depends on | Build tool and model | Needs the owner |
+|---|---|---|---|---|
+| S6-01 | Click helper and parity registry | slices 1 to 5 | Codex, GPT Luna 6.1 | no |
+| S6-02 | AI click repair and the AI door | S6-01 | Codex, GPT Luna 6.1 | downloaded Blue Hour Garden file; AI key |
+| S6-03 | Editor: click control and repair button | S6-02 | Claude Code, Claude Sonnet 5.5 | test user keys |
+| S6-04 | Click test and parity test | S6-03 | Codex, GPT Luna 6.1 | no |
+| S6-05 | Posts: store and routes | S6-04 | Codex, GPT Luna 6.1 | no |
+| S6-06 | Posts: screens | S6-05 | Claude Code, Claude Sonnet 5.5 | test user keys |
+| S6-07 | Reactions: store and routes | S6-05 | Codex, GPT Luna 6.1 | no |
+| S6-08 | Reactions: love button | S6-06, S6-07 | Claude Code, Claude Sonnet 5.5 | test user keys |
+| S6-09 | Feed: rules, store and route | S6-07 | Codex, GPT Luna 6.1 | no |
+| S6-10 | Feed screen | S6-08, S6-09 | Claude Code, Claude Sonnet 5.5 | test user keys |
+| S6-11 | End-to-end tests for slice 6 | S6-04, S6-10 | Codex, GPT Luna 6.1 | the existing test user |
+| S6-12 | Slice 6 review and platform check | S6-11 | OpenCode Go, Claude Haiku 5.5 (review) | no |
+| S6-13 | Replit deploy and deployed walk | S6-12 | Claude Code in Chrome, Claude Sonnet 5.5 | yes |
+
+The order click work then posts is a **staging choice, not a dependency**, as is S6-03 waiting for S6-02 for its manual control. Reactions come before the feed by dependency.
+
+---
+
+## Planning set (slice 6)
+
+### Prompt S6-00: planning prompt (slice 6)
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, Medium
+- **Branch:** `docs/slice-6-planning`
+- **Status:** Open
+
+**1. Deliverables**
+The three amended documents: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/ISSUES.md`.
+
+**2. Functionalities**
+Planning only, no code.
+
+**3. Data structures and algorithms**
+None built. The post, feed, reaction and registry designs are recorded.
+
+**4. Testing**
+The acceptance criteria of the planning starter: click parity is S6-01 to S6-04; blogging S6-05 and S6-06; reactions S6-07 and S6-08; feed S6-09 and S6-10; profile sync answered with no issue; e2e S6-11; review and deploy S6-12 and S6-13; only the three documents changed.
+
+**5. Criteria and pass test**
+**Pass test:** committed and pushed on `docs/slice-6-planning`, the remote tip verified with `git ls-remote`, and `git status` shows nothing else changed. **Result:** Recorded Dec 15, 2026, planned against `main` `209b157f1096e36cc8966d06e5860ec54bd9430f`; not merged. No tests were run; documents only.
+
+### Prompt S6-00.1: slice 6 plan rulings
+
+- **Kind:** continuation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Medium
+- **Branch:** `docs/slice-6-planning`
+- **Status:** Open
+
+**1. Deliverables**
+The owner's sixteen rulings of Dec 15, 2026, recorded in the list above and in `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and the "Later slices" lines; the merge entry renumbered to S6-00.2.
+
+**2. Functionalities**
+Planning record only. Later prompts build from ruled shapes.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+The diff holds only the three documents; `git diff --check` is clean; every reference to the merge entry reads S6-00.2.
+
+**5. Criteria and pass test**
+All sixteen rulings are recorded; the event log and a fork feature are named later items. **Pass test:** committed and pushed on `docs/slice-6-planning`, the remote tip verified with `git ls-remote`. **Result:** Recorded Dec 15, 2026; not merged. No tests were run; documents only.
+
+### Prompt S6-00.2: merge of `docs/slice-6-planning`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-6-planning`
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-6-planning` into `main`, after owner sign-off. **Second commit:** flip S6-00, S6-00.1 and S6-00.2 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-00, S6-00.1 and S6-00.2 read Closed. **Result:** Open.
+
+---
+
+## S6-01: Click helper and parity registry
+
+- **Depends on:** slices 1 to 5 on `main`
+- **Creates:** `src/core/pieceRegistry.ts`, `src/core/clickHelper.ts`, `tests/pieceRegistry.test.ts`, `tests/clickHelper.test.ts`
+- **Changes:** `src/core/pieceDocument.ts`, `src/core/aiInstructions.ts`, `tests/pieceDocument.test.ts`, the documents as needed
+- **GitHub number:** not assigned
+- **Status:** Open
+- **Serves:** Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **What changes for existing users and pieces:** Existing pieces gain an unused platform function and behave as before. New AI pieces use it for click positions.
+- **Must not break:** every existing piece; download, embed and render; the eight targets, limits and provider shape
+- **Platform goal (desktop and mobile):** Checked at 375 and 1280 pixels: the helper gives the click point in a frame of either width. No change for a future desktop or mobile app: the API and the piece format are the same.
+- **Acceptance criteria and pass test:** in Prompt S6-01.1, part 5.
+
+### Prompt S6-01.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/click-helper-registry`
+
+**1. Deliverables**
+- The registry with one entry, click placement (plain name, part, allowed values, default), `readSetting` and `writeSetting`.
+- The click helper script, added by `buildPieceDocument` before the piece's script.
+- A creation instruction: use `window.augmentrartPoint(event, element)` for click positions; set a named area in the settings element only when the person asks for it in plain words.
+**Stop line:** stop and report if the work needs a new column, a new file type, a sandbox change or a provider change.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the built result differs from what they state. The issue status stays **Open**.
+
+**2. Functionalities**
+New pieces no longer invent the click math.
+
+**3. Data structures and algorithms**
+The settings element and registry of `docs/ARCHITECTURE.md`, "The settings part and the registry". Helper: point minus the area's box; `top`, `middle`, `bottom` map the height into that third; `exact` leaves it.
+
+**4. Testing**
+Unit tests: default when absent or unknown; write then read for each value; writing twice keeps one element; the helper answers right for each value at three heights (run with a fake document); the document holds the helper before the piece script, and apart from it is unchanged for a piece without settings.
+
+**5. Criteria and pass test**
+- Exact is the default and matches Rule A.
+- Stored code of no piece changes.
+
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/click-helper-registry` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S6-01.2: merge of `feat/click-helper-registry`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/click-helper-registry`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/click-helper-registry` into `main`, after owner sign-off. **Second commit:** flip S6-01 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-01 reads Closed. **Result:** Open.
+
+---
+
+## S6-02: AI click repair and the AI door
+
+- **Depends on:** S6-01
+- **Creates:** `tests/clickRepair.test.ts`, `tests/fixtures/blueHourGarden.ts`
+- **Changes:** `src/core/aiInstructions.ts`, `src/core/pieceRegistry.ts`, `src/server/features/ai/routes.ts`, `src/server/ai/stub.ts`, `tests/aiRoutes.test.ts`, the documents as needed
+- **GitHub number:** not assigned
+- **Status:** Open
+- **Serves:** Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **What changes for existing users and pieces:** A piece changes only when its artist asks; the change is a new version.
+- **Must not break:** run limits, ledger, refusal rule, the eight targets, existing edits, other artists' pieces
+- **Platform goal (desktop and mobile):** Checked at 375 and 1280 pixels: no screen changes; the route is width-independent. No change for a future desktop or mobile app: the API and the piece format are the same.
+- **Acceptance criteria and pass test:** in Prompt S6-02.1, part 5.
+
+### Prompt S6-02.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/click-repair-server`
+
+**1. Deliverables**
+- `POST /api/ai/pieces/:slug/repairs/click-placement` with fixed words from core, target `js`, one run.
+- The `settings` target sets registry values through the settings element only, as in "The two doors and the repair".
+- A fixture of the diagnosed Blue Hour Garden code, taken from the owner's downloaded file, and stub markers for a good repair and a setting change.
+**Stop line:** stop and report if the owner's downloaded file is not supplied, if three real runs do not all land the fireflies and ripples at the click point, or if the work needs a new run kind or provider shape.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the built result differs from what they state. The issue status stays **Open**.
+
+**2. Functionalities**
+The server can repair a piece's click placement and can set the value from plain words.
+
+**3. Data structures and algorithms**
+No new table. The repair reuses the edit path, stale check, limits and save; it adds the settings element with `exact`; a result with no helper call saves nothing.
+
+**4. Testing**
+Route tests with the stub: repair saves one new version and counts one run; stale, not owner, over size, daily limit and no-change save nothing; a settings change that touches other code is refused; `needs_click_repair` for a piece with no helper call. Three real runs on the fixture with the owner's key, results recorded (no key value). Fresh disposable database.
+
+**5. Criteria and pass test**
+- One press, one run, one new version; Undo takes it back.
+- The first fireflies stay in the sky.
+
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/click-repair-server` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S6-02.2: merge of `feat/click-repair-server`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/click-repair-server`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/click-repair-server` into `main`, after owner sign-off. **Second commit:** flip S6-02 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-02 reads Closed. **Result:** Open.
+
+---
+
+## S6-03: Editor: click control and repair button
+
+- **Depends on:** S6-02 (the manual control alone needs only S6-01; together is a **staging choice**)
+- **Creates:** `tests/e2e/clickControl.spec.ts`
+- **Changes:** `src/web/features/editor/EditorPage.tsx`, `editorApi.ts`, `src/web/styles.css`, `playwright.config.ts`, the documents as needed
+- **GitHub number:** not assigned
+- **Status:** Open
+- **Serves:** Aspiring Creator, Independent Interactive Artist, Tinkerer
+- **What changes for existing users and pieces:** The editor gains a Clicks group.
+- **Must not break:** save, undo, publish, AI edit and unsaved-change warnings
+- **Platform goal (desktop and mobile):** Checked at 375 and 1280 pixels: the control and button work by tap and keyboard with no sideways scroll. No change for a future desktop or mobile app: the API and the piece format are the same.
+- **Acceptance criteria and pass test:** in Prompt S6-03.1, part 5.
+
+### Prompt S6-03.1: build
+
+- **Kind:** build
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/click-control-screen`
+
+**1. Deliverables**
+- The **Clicks** group of `docs/DESIGN.md`: the list when the script uses the helper, otherwise **Make clicks land where I click**, with its states and words.
+**Stop line:** stop and report if the screen would need its own rule about values; rules stay in core.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the built result differs from what they state. The issue status stays **Open**.
+
+**2. Functionalities**
+An artist chooses where clicks land, or repairs a piece, without code.
+
+**3. Data structures and algorithms**
+The list reads and writes the editor's one state through `readSetting` and `writeSetting`.
+
+**4. Testing**
+The spec (stub, local database, same skip rules as slice 5): repair, then choose a value, save, reload, read it back, undo. A live walk with screenshots at 375 and 1280.
+
+**5. Criteria and pass test**
+- Both doors end in one new version with the same undo and publish.
+- Code that compiles is not a pass; the screenshots are read.
+
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/click-control-screen` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S6-03.2: merge of `feat/click-control-screen`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/click-control-screen`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/click-control-screen` into `main`, after owner sign-off. **Second commit:** flip S6-03 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-03 reads Closed. **Result:** Open.
+
+---
+
+## S6-04: Click test and parity test
+
+- **Depends on:** S6-03
+- **Creates:** `tests/e2e/clicks.spec.ts`, `tests/clickParity.test.ts`
+- **Changes:** `playwright.config.ts`, the documents as needed
+- **GitHub number:** not assigned
+- **Status:** Open
+- **Serves:** all four profiles
+- **What changes for existing users and pieces:** Nothing.
+- **Must not break:** no product code changes
+- **Platform goal (desktop and mobile):** Checked at 375 and 1280 pixels: the click test runs at both widths. No change for a future desktop or mobile app: the API and the piece format are the same.
+- **Acceptance criteria and pass test:** in Prompt S6-04.1, part 5.
+
+### Prompt S6-04.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `test/click-parity`
+
+**1. Deliverables**
+- The click test (25, 50, 75 percent height) on the fixture before and after repair, in the preview document and in the downloaded file.
+- The parity test in both directions, with the behaviour test after each.
+**Stop line:** stop and report a gap as a named finding; do not change product code in this issue.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the built result differs from what they state. The issue status stays **Open**.
+
+**2. Functionalities**
+The slice can show that clicks land where clicked and that both doors agree.
+
+**3. Data structures and algorithms**
+New elements found by watching the frame's document; centre compared with click point, 8 pixels. Canvas-only pieces report not measured.
+
+**4. Testing**
+Parity: set by hand, read back through the AI door, run the behaviour test; set by the AI door (stub), read what the manual control reads, run it again. Negative case: a value set by one door and read wrong by the other fails the test.
+
+**5. Criteria and pass test**
+- Before repair the fixture fails; after repair all three heights pass, ripples stay at the click and first fireflies do not move.
+- Download holds the same code as the live piece.
+
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `test/click-parity` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S6-04.2: merge of `test/click-parity`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `test/click-parity`
+
+**1. Deliverables**
+First commit: the verified merge of `test/click-parity` into `main`, after owner sign-off. **Second commit:** flip S6-04 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-04 reads Closed. **Result:** Open.
+
+---
+
+## S6-05: Posts: store and routes
+
+- **Depends on:** S6-04 (**staging choice**: click work goes first; posts need only slices 1 to 3)
+- **Creates:** `src/core/postRules.ts`, `src/server/db/postStore.ts`, `src/server/db/migrations/0011_posts.sql`, `src/server/features/posts/routes.ts`, `tests/postRules.test.ts`, `tests/postStore.test.ts`, `tests/postRoutes.test.ts`
+- **Changes:** `src/server/app.ts`, `src/server/index.ts`, `src/server/db/adminStore.ts`, `src/server/features/admin/routes.ts`, `tests/adminRoutes.test.ts`, `tests/migrate.test.ts`, the documents as needed
+- **GitHub number:** not assigned
+- **Status:** Open
+- **Serves:** Independent Interactive Artist, Aspiring Creator, Curious Visitor
+- **What changes for existing users and pieces:** Two new tables. No existing row changes.
+- **Must not break:** pieces, accounts, admin lists, public routes
+- **Platform goal (desktop and mobile):** Checked at 375 and 1280 pixels: no screen changes. No change for a future desktop or mobile app: the API and the piece format are the same.
+- **Acceptance criteria and pass test:** in Prompt S6-05.1, part 5.
+
+### Prompt S6-05.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/posts-server`
+
+**1. Deliverables**
+- Migration, rules, store, owner routes, the public post read, and admin list, delete and restore for posts.
+**Stop line:** stop and report if the migration would rewrite or drop existing data.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the built result differs from what they state. The issue status stays **Open**.
+
+**2. Functionalities**
+An artist can create, change, publish, unpublish and delete a post; visitors can read a published one; the admin can hide it.
+
+**3. Data structures and algorithms**
+`posts` and `post_versions` as in `docs/ARCHITECTURE.md`, "Posts". Every change is a new version under a row lock with a stale check; delete is `deleted_at`.
+
+**4. Testing**
+Rule, store and route tests: limits; own Published piece only as a link; stale save; draft, deleted and deleted-artist posts 404 in public; **another artist's post cannot be read for editing or changed** (404); admin 401, 403 and restore. Migration run twice. Fresh disposable database.
+
+**5. Criteria and pass test**
+- Versions are never edited in place; nothing is hard-deleted.
+
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/posts-server` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S6-05.2: merge of `feat/posts-server`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/posts-server`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/posts-server` into `main`, after owner sign-off. **Second commit:** flip S6-05 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-05 reads Closed. **Result:** Open.
+
+---
+
+## S6-06: Posts: screens
+
+- **Depends on:** S6-05
+- **Creates:** `src/web/features/posts/` (list, writing, post page, api)
+- **Changes:** `src/web/App.tsx`, `src/web/features/workspace/WorkspacePage.tsx`, `src/web/features/admin/AdminPage.tsx`, `adminApi.ts`, `src/web/features/identity/AccountPage.tsx` (delete words), `src/web/styles.css`, the documents as needed
+- **GitHub number:** not assigned
+- **Status:** Open
+- **Serves:** all four profiles
+- **What changes for existing users and pieces:** New screens, a workspace link, an admin list and new delete-account words.
+- **Must not break:** workspace, admin, account and public pages
+- **Platform goal (desktop and mobile):** Checked at 375 and 1280 pixels: writing and reading work by tap and keyboard. No change for a future desktop or mobile app: the API and the piece format are the same.
+- **Acceptance criteria and pass test:** in Prompt S6-06.1, part 5.
+
+### Prompt S6-06.1: build
+
+- **Kind:** build
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/posts-screens`
+
+**1. Deliverables**
+- **Your posts**, the writing screen, `/post/:slug`, the admin **Posts** list and the delete-account words, as in `docs/DESIGN.md`.
+**Stop line:** stop and report if a screen needs a rule that is not in core or a route that S6-05 did not build.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the built result differs from what they state. The issue status stays **Open**.
+
+**2. Functionalities**
+An artist writes and publishes a post; anyone reads it.
+
+**3. Data structures and algorithms**
+Post text is shown as text, never as HTML.
+
+**4. Testing**
+A live walk: create, save, publish, read signed out, unpublish, delete; a body holding `<script>` shows as words. Screenshots at 375 and 1280. Automated browser cover is S6-11.
+
+**5. Criteria and pass test**
+- No browser-only step.
+- A visitor never sees a draft.
+
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/posts-screens` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S6-06.2: merge of `feat/posts-screens`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/posts-screens`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/posts-screens` into `main`, after owner sign-off. **Second commit:** flip S6-06 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-06 reads Closed. **Result:** Open.
+
+---
+
+## S6-07: Reactions: store and routes
+
+- **Depends on:** S6-05
+- **Creates:** `src/core/reactionRules.ts`, `src/server/db/reactionStore.ts`, `src/server/db/migrations/0012_reactions.sql`, `src/server/features/reactions/routes.ts`, `tests/reactionStore.test.ts`, `tests/reactionRoutes.test.ts`
+- **Changes:** `src/server/app.ts`, `src/server/index.ts`, `tests/migrate.test.ts`, the documents as needed
+- **GitHub number:** not assigned
+- **Status:** Open
+- **Serves:** Aspiring Creator, Independent Interactive Artist, Curious Visitor
+- **What changes for existing users and pieces:** One new table.
+- **Must not break:** pieces, posts, public reads without sign-in
+- **Platform goal (desktop and mobile):** Checked at 375 and 1280 pixels: no screen changes. No change for a future desktop or mobile app: the API and the piece format are the same.
+- **Acceptance criteria and pass test:** in Prompt S6-07.1, part 5.
+
+### Prompt S6-07.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/reactions-server`
+
+**1. Deliverables**
+- Migration, rules, store, react and un-react routes, public counts.
+**Stop line:** stop and report if the work needs an edges table or a second reaction kind.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the built result differs from what they state. The issue status stays **Open**.
+
+**2. Functionalities**
+A signed-in artist can love a public piece or post and take it back; anyone can read the count.
+
+**3. Data structures and algorithms**
+`reactions` as in `docs/ARCHITECTURE.md`; un-react sets `deleted_at`, re-react clears it. No edges table.
+
+**4. Testing**
+Store and route tests: twice counts once; remove and add again; **visitor react refused** (401); non-public target 404; deleted artists left out of counts; counts need no token. Fresh disposable database.
+
+**5. Criteria and pass test**
+- One per artist per target; counts are right after every action.
+
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/reactions-server` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S6-07.2: merge of `feat/reactions-server`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/reactions-server`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/reactions-server` into `main`, after owner sign-off. **Second commit:** flip S6-07 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-07 reads Closed. **Result:** Open.
+
+---
+
+## S6-08: Reactions: love button on piece and post pages
+
+- **Depends on:** S6-06, S6-07
+- **Creates:** `src/web/features/reactions/` (button, api)
+- **Changes:** `src/web/App.tsx`, `src/web/screens/PiecePage.tsx`, `src/web/features/posts/` post page, `src/web/styles.css`, the documents as needed
+- **GitHub number:** not assigned
+- **Status:** Open
+- **Serves:** all four profiles
+- **What changes for existing users and pieces:** Piece and post pages show a love button and count.
+- **Must not break:** piece page, frame, embed (no button), pages with sign-in not configured
+- **Platform goal (desktop and mobile):** Checked at 375 and 1280 pixels: the button is at least 44 pixels and works by tap and keyboard. No change for a future desktop or mobile app: the API and the piece format are the same.
+- **Acceptance criteria and pass test:** in Prompt S6-08.1, part 5.
+
+### Prompt S6-08.1: build
+
+- **Kind:** build
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/reactions-screen`
+
+**1. Deliverables**
+- The button and count of `docs/DESIGN.md`, "Loves", passed into the pages from `App.tsx`.
+**Stop line:** stop and report if a feature would need to import another feature.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the built result differs from what they state. The issue status stays **Open**.
+
+**2. Functionalities**
+People love a piece or a post and see the count.
+
+**3. Data structures and algorithms**
+One component; counts from the public route, own state from the signed-in route.
+
+**4. Testing**
+A live walk signed in and signed out: add, reload, remove. Screenshots at 375 and 1280.
+
+**5. Criteria and pass test**
+- Signed out shows the count and no way to add one.
+
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/reactions-screen` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S6-08.2: merge of `feat/reactions-screen`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/reactions-screen`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/reactions-screen` into `main`, after owner sign-off. **Second commit:** flip S6-08 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-08 reads Closed. **Result:** Open.
+
+---
+
+## S6-09: Feed: rules, store and route
+
+- **Depends on:** S6-07 (moved ahead of the feed because **Most loved** and card counts need reactions)
+- **Creates:** `src/core/feedRules.ts`, `src/server/db/feedStore.ts`, `src/server/features/feed/routes.ts`, `tests/feedRules.test.ts`, `tests/feedStore.test.ts`
+- **Changes:** `src/server/app.ts`, `src/server/index.ts`, the documents as needed
+- **GitHub number:** not assigned
+- **Status:** Open
+- **Serves:** Curious Visitor, all artists
+- **What changes for existing users and pieces:** A new public read.
+- **Must not break:** the universe, grid and artist pages
+- **Platform goal (desktop and mobile):** Checked at 375 and 1280 pixels: no screen changes. No change for a future desktop or mobile app: the API and the piece format are the same.
+- **Acceptance criteria and pass test:** in Prompt S6-09.1, part 5.
+
+### Prompt S6-09.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/feed-server`
+
+**1. Deliverables**
+- The choices and order in core, the query, and `GET /api/feed`.
+**Stop line:** stop and report if the feed needs a column that changes an existing table.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the built result differs from what they state. The issue status stays **Open**.
+
+**2. Functionalities**
+Pieces and posts are listed together, filtered and sorted.
+
+**3. Data structures and algorithms**
+Union of public pieces and published posts with love counts; order as in `docs/ARCHITECTURE.md`, "Feed rules"; 24 a page.
+
+**4. Testing**
+Each filter and sort, ties, paging, unknown values fall back to the default, drafts and deleted items never appear, SQL order equals the core order. Fresh disposable database.
+
+**5. Criteria and pass test**
+- Signed-out reads work; no code, Clerk id or email in the answer.
+
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/feed-server` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S6-09.2: merge of `feat/feed-server`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/feed-server`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/feed-server` into `main`, after owner sign-off. **Second commit:** flip S6-09 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-09 reads Closed. **Result:** Open.
+
+---
+
+## S6-10: Feed screen
+
+- **Depends on:** S6-08, S6-09
+- **Creates:** `src/web/features/feed/`
+- **Changes:** `src/web/App.tsx` (route and corner link), `src/web/styles.css`, `tests/e2e/auth.spec.ts` (corner links), the documents as needed
+- **GitHub number:** not assigned
+- **Status:** Open
+- **Serves:** all four profiles
+- **What changes for existing users and pieces:** The corner gains **Feed**.
+- **Must not break:** corner links, home, sign-in
+- **Platform goal (desktop and mobile):** Checked at 375 and 1280 pixels: the lists and cards fit with no sideways scroll. No change for a future desktop or mobile app: the API and the piece format are the same.
+- **Acceptance criteria and pass test:** in Prompt S6-10.1, part 5.
+
+### Prompt S6-10.1: build
+
+- **Kind:** build
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/feed-screen`
+
+**1. Deliverables**
+- `/feed` as in `docs/DESIGN.md`, the love button passed in from `App.tsx`.
+**Stop line:** stop and report if the screen would need to filter or sort by itself.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the built result differs from what they state. The issue status stays **Open**.
+
+**2. Functionalities**
+Anyone browses new pieces and posts.
+
+**3. Data structures and algorithms**
+The choice is in the address; the server orders.
+
+**4. Testing**
+A live walk of each filter and sort, More, and the empty state. Screenshots at 375 and 1280.
+
+**5. Criteria and pass test**
+- Signed out works; reload keeps the choice.
+
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/feed-screen` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S6-10.2: merge of `feat/feed-screen`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/feed-screen`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/feed-screen` into `main`, after owner sign-off. **Second commit:** flip S6-10 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-10 reads Closed. **Result:** Open.
+
+---
+
+## S6-11: End-to-end tests for slice 6
+
+- **Depends on:** S6-04, S6-10
+- **Creates:** `tests/e2e/posts.spec.ts`, `reactions.spec.ts`, `feed.spec.ts`
+- **Changes:** `playwright.config.ts`, `tests/e2e/clickControl.spec.ts` as needed, the documents as needed
+- **GitHub number:** not assigned
+- **Status:** Open
+- **Serves:** all four profiles
+- **What changes for existing users and pieces:** Nothing.
+- **Must not break:** the existing specs and skip rules
+- **Platform goal (desktop and mobile):** Checked at 375 and 1280 pixels: both Playwright projects run. No change for a future desktop or mobile app: the API and the piece format are the same.
+- **Acceptance criteria and pass test:** in Prompt S6-11.1, part 5.
+
+### Prompt S6-11.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `test/e2e-slice6`
+
+**1. Deliverables**
+- Post create and publish, feed filter and sort, react and un-react, signed-out views, and the negatives: another artist's post not editable, a visitor reaction refused, a registry value set by one door read back by the other.
+**Stop line:** stop and report a product fault as a finding; fix it under its own issue.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the built result differs from what they state. The issue status stays **Open**.
+
+**2. Functionalities**
+The slice is covered in a real browser.
+
+**3. Data structures and algorithms**
+Same shape as slices 2 to 5: phone and desktop, Chromium, signed-in flows only locally, a printed reason when skipped; specs remove what they make.
+
+**4. Testing**
+`npx playwright test` with counts recorded; fresh disposable database.
+
+**5. Criteria and pass test**
+- All pass, with each skip named.
+
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `test/e2e-slice6` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S6-11.2: merge of `test/e2e-slice6`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `test/e2e-slice6`
+
+**1. Deliverables**
+First commit: the verified merge of `test/e2e-slice6` into `main`, after owner sign-off. **Second commit:** flip S6-11 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-11 reads Closed. **Result:** Open.
+
+---
+
+## S6-12: Slice 6 review and platform check
+
+- **Depends on:** S6-11
+- **Creates:** no files
+- **Changes:** `docs/ISSUES.md`
+- **GitHub number:** not assigned
+- **Status:** Open
+- **Serves:** all four profiles
+- **What changes for existing users and pieces:** Nothing.
+- **Must not break:** nothing is edited but the record
+- **Platform goal (desktop and mobile):** Checked at 375 and 1280 pixels: this issue is the platform check for the slice; a blocked place is a finding with a named fix issue.
+- **Acceptance criteria and pass test:** in Prompt S6-12.1, part 5.
+
+### Prompt S6-12.1: review run
+
+- **Kind:** review
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read and report mode, no edits
+- **Branch:** none (reads `main`)
+
+**1. Deliverables**
+A findings report: each finding with file and line, a plain failure case, blocking or not.
+**Stop line:** report only; no file is edited.
+
+**2. Functionalities**
+A second reading of slice 6 before deploy.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+Owner checks on posts and reactions; post text never shown as HTML; counts; feed leaks; repair saves nothing on failure; registry parity; the click test run and its findings; no edges table; documents match code. **Platform check:** read the slice 6 code and list each place that would block a web view wrapper.
+
+**5. Criteria and pass test**
+Every check has an answer, at 375 and 1280. A clean platform list is the pass.
+
+**Pass test:** the report is returned and `git status` is clean. **Result:** Open.
+
+### Prompt S6-12.2: review record
+
+- **Kind:** documentation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `docs/slice-6-review`
+
+**1. Deliverables**
+The findings and platform list recorded here, and a named fix issue (next free S6 key) for each blocking finding or blocked place.
+- **Documentation, in the same commit:** this entry and S6-12.1's result. Status stays **Open**.
+
+**2. Functionalities**
+The owner sees what stands between slice 6 and deploy.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Each finding checked against the code; `git diff --check` clean.
+
+**5. Criteria and pass test**
+Only `docs/ISSUES.md` changes.
+
+**Pass test:** pushed on `docs/slice-6-review` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S6-12.3: merge of `docs/slice-6-review`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-6-review`
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-6-review` into `main`, after owner sign-off. **Second commit:** flip S6-12 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-12 reads Closed. **Result:** Open.
+
+---
+
+## S6-13: Replit deploy and deployed walk
+
+- **Depends on:** S6-12, with blocking findings settled
+- **Creates:** none
+- **Changes:** `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** not assigned
+- **Status:** Open
+- **Serves:** all four profiles
+- **What changes for existing users and pieces:** Slice 6 reaches the live site.
+- **Must not break:** every live piece, account and address; production data
+- **Platform goal (desktop and mobile):** Checked at 375 and 1280 pixels: the walk is done at both widths with taps or clicks and typing only. No change for a future desktop or mobile app: the API and the piece format are the same.
+- **Acceptance criteria and pass test:** in Prompt S6-13.1, part 5.
+
+### Prompt S6-13.1: deploy and deployed walk
+
+- **Kind:** deploy
+- **Tool:** Claude Code, driving the owner's Chrome (Claude in Chrome)
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/replit-deploy-slice6`
+
+**1. Deliverables**
+The deploy record.
+1. Sync the workspace and run `npm run db:setup` so the publish-time migration diff is empty. **Never approve a publish-time migration that drops data.** Expected: additive `posts`, `post_versions`, `reactions` only.
+2. Publish; signed-out smoke.
+3. On `augmentrart.com`: repair Blue Hour Garden (one AI run), publish it (it answered not found on Dec 15, 2026), click test at 25, 50 and 75 percent on the live piece and on a fresh download; write and publish a post; browse the feed with a filter and a sort; love and un-love; view signed out at phone width.
+4. The owner signs in by hand only where the flow needs it.
+**Stop line:** stop on a failed publish, a migration that drops data, or a failed walk step; report and do not repair by guesswork.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the built result differs from what they state. The issue status stays **Open**.
+
+**2. Functionalities**
+Slice 6 works on the live site.
+
+**3. Data structures and algorithms**
+Production gains three tables.
+
+**4. Testing**
+Each walk step recorded with its result; this is the deployed-walk proof for hosted sign-in.
+
+**5. Criteria and pass test**
+Every walk step passes; no key value in any record.
+
+**Pass test:** publish succeeds with no dropped data and every step passes. **Result:** Open.
+
+### Prompt S6-13.2: merge of `feat/replit-deploy-slice6`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/replit-deploy-slice6`
+
+**1. Deliverables**
+First commit: the verified merge of `feat/replit-deploy-slice6` into `main`, after owner sign-off. **Second commit:** flip S6-13 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-13 reads Closed. **Result:** Open.
+
+---
+
 # Later slices (scope lines only)
 
 Planning for slices 4 to 6 starts after slice 3 is reviewed. Nothing here is an issue yet. CONFIRMED (owner allocation map, Dec 6, 2026; graph rulings, Dec 11, 2026).
@@ -6893,7 +7918,8 @@ Planning for slices 4 to 6 starts after slice 3 is reviewed. Nothing here is an 
 - **Slice 3: workspace, publishing, admin panel and library starter templates.** Planned above as Issues 23 to 40, with the opt-in artist directory, the opt-in profile photo, and fixed-list profile styling ruled in on Dec 11, 2026.
 - **Slice 4: uploads and the file-serving route.** Planned above as S4-00 to S4-12 (Dec 13, 2026), and since built and deployed (Dec 13, 2026). The profile photo stays read from Clerk; slice 4 does not change it.
 - **Slice 5: simple AI creation.** Planned above as S5-00 to S5-12 (Dec 14, 2026), with S5-13 and S5-14 added (Dec 15, 2026); building, with S5-01 to S5-03 and S5-10 built and merged (Dec 14, 2026).
-- **Slice 6: blogging, feed and reactions.** Piece download and piece embed moved to slice 5 (S5-11 and S5-12) under the owner's Dec 14, 2026 correction. Camera input for pieces is parked as a named later item, after this slice. The event log is ideal from here; the derived edges table is added when forks need fast reads or reactions arrive. A fork feature, with its honest "source deleted" state, is planned with it or before it as the owner rules.
+- **Slice 6: blogging, feed and reactions, opening with click placement and AI and manual parity** (owner ruling, Dec 15, 2026). Planned above as S6-00 to S6-13; not built. It takes GitHub numbers from 71, and the walk-feedback set takes its numbers after slice 6. No edges table. The event log and a fork feature are not built in this slice; both are named later items (below).
+- **Named later items, parked, after slice 6:** camera input for pieces; the event log; a fork feature (with its honest "source deleted" state). None is dropped and none has an issue yet. CONFIRMED (owner ruling, Dec 15, 2026).
 - **augmentrart.com (record):** connected, and the canonical live address since Dec 12, 2026. CONFIRMED (deploy record).
 - **Proposed slice 7: platform shells proof.** One mobile wrapper proof and one desktop wrapper proof, the same web app, walked on a real phone and a real PC. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
 - **Proposed slice 8: store and standalone release.** Listings, signing, privacy text, moderation and reporting flow, update path, standalone PC installer; starts only after slice 7 passes. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
