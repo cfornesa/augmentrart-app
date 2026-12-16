@@ -6961,7 +6961,7 @@ The order click work then posts is a **staging choice, not a dependency**, as is
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, Medium
 - **Branch:** `docs/slice-6-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The three amended documents: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/ISSUES.md`.
@@ -6976,7 +6976,7 @@ None built. The post, feed, reaction and registry designs are recorded.
 The acceptance criteria of the planning starter: click parity is S6-01 to S6-04; blogging S6-05 and S6-06; reactions S6-07 and S6-08; feed S6-09 and S6-10; profile sync answered with no issue; e2e S6-11; review and deploy S6-12 and S6-13; only the three documents changed.
 
 **5. Criteria and pass test**
-**Pass test:** committed and pushed on `docs/slice-6-planning`, the remote tip verified with `git ls-remote`, and `git status` shows nothing else changed. **Result:** Recorded Dec 15, 2026, planned against `main` `209b157f1096e36cc8966d06e5860ec54bd9430f`; not merged. No tests were run; documents only.
+**Pass test:** committed and pushed on `docs/slice-6-planning`, the remote tip verified with `git ls-remote`, and `git status` shows nothing else changed. **Result:** Closed Dec 15, 2026. Merge commit `fd6361b00fbc736fe7568c7c3149b3294b5fb810`; owner sign-off was recorded Dec 15, 2026. Step 0 passed: origin `https://github.com/cfornesa/augmentrart-app.git`; `origin/main` `209b157f1096e36cc8966d06e5860ec54bd9430f`; `origin/docs/slice-6-planning` `b773ace4e0e56fcaf239aebb9d58c82870fedac9`. The merge diff contains exactly `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, and `docs/ISSUES.md` (+1218/−2, matching plan +1183/−2 and rulings +63/−28). Merged slice 6 section matches the branch version except these close-out edits. `git diff --check` passed. No `npm test` or `npm run check` run; documents only. Push and remote verification recorded below.
 
 ### Prompt S6-00.1: slice 6 plan rulings
 
@@ -6985,7 +6985,7 @@ The acceptance criteria of the planning starter: click parity is S6-01 to S6-04;
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Medium
 - **Branch:** `docs/slice-6-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The owner's sixteen rulings of Dec 15, 2026, recorded in the list above and in `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and the "Later slices" lines; the merge entry renumbered to S6-00.2.
@@ -7000,7 +7000,7 @@ None built.
 The diff holds only the three documents; `git diff --check` is clean; every reference to the merge entry reads S6-00.2.
 
 **5. Criteria and pass test**
-All sixteen rulings are recorded; the event log and a fork feature are named later items. **Pass test:** committed and pushed on `docs/slice-6-planning`, the remote tip verified with `git ls-remote`. **Result:** Recorded Dec 15, 2026; not merged. No tests were run; documents only.
+All sixteen rulings are recorded; the event log and a fork feature are named later items. **Pass test:** committed and pushed on `docs/slice-6-planning`, the remote tip verified with `git ls-remote`. **Result:** Closed Dec 15, 2026 with merge commit `fd6361b00fbc736fe7568c7c3149b3294b5fb810`; all sixteen owner rulings are recorded, including the changed ruling 15. No tests were run; documents only.
 
 ### Prompt S6-00.2: merge of `docs/slice-6-planning`
 
@@ -7009,6 +7009,7 @@ All sixteen rulings are recorded; the event log and a fork feature are named lat
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-6-planning`
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `docs/slice-6-planning` into `main`, after owner sign-off. **Second commit:** flip S6-00, S6-00.1 and S6-00.2 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
@@ -7023,7 +7024,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S6-00, S6-00.1 and S6-00.2 read Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S6-00, S6-00.1 and S6-00.2 read Closed. **Result:** Closed Dec 15, 2026. Merge commit `fd6361b00fbc736fe7568c7c3149b3294b5fb810`; the close-out commit was pushed and verified on remote `main` with `git ls-remote`. `git diff --check` passed on the merge result and close-out commit. Exact merge diff: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/ISSUES.md`; exact close-out diff: `docs/ISSUES.md`. No tests were run; documents only.
 
 ---
 
