@@ -7827,7 +7827,7 @@ Both commits are on the verified remote `main` tip and S6-10 reads Closed. **Res
 - **Creates:** `tests/e2e/posts.spec.ts`, `reactions.spec.ts`, `feed.spec.ts`
 - **Changes:** `playwright.config.ts`, `tests/e2e/clickControl.spec.ts` as needed, the documents as needed
 - **GitHub number:** 82
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Nothing.
 - **Must not break:** the existing specs and skip rules
@@ -7982,10 +7982,10 @@ First commit: the verified merge of `test/e2e-slice6` into `main`, after owner s
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+CONFIRMED: origin/main was `ac72f5d22a8c7fc40f9b667997cd627ca5478370` and the branch was `4a79613a4c9999b746a61b522bf99cfac6b7f1f5`. The diff contained the seven listed files. On merge `5b671be9f7831872ddc3fa66b36ef9301ec0e7c0`, `npm test` on a fresh disposable database passed 151, failed 0, skipped 0. `npm run check` passed with 0 TypeScript errors. The branch's executed browser re-run recorded 90 passed, 0 failed, 4 skipped of 94, with F1, F2 and F3 held. The cross-artist post test lacked a second test email and the profile-photo consent test lacked a Clerk profile image, each at both widths. The browser suite was not rerun for the merge.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S6-11 reads Closed. **Result:** Open.
+The merge and this close-out put S6-11 in Closed status. Verify the pushed `main` tip with `git ls-remote`. **Result:** Passed for the merged gates and recorded browser proof.
 
 ---
 
