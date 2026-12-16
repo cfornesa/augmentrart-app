@@ -516,7 +516,7 @@ One reaction, Love, on pieces and posts. Only signed-in artists react, and they 
 
 A button with a heart, the word **Love** and the count, on the piece page, the post page and each feed card. Pressed reads **Loved** and is marked for screen readers as pressed; a second press takes it back. Signed out: the count shows and the button reads "Sign in to love". Signed in with no artist page: "Set up your artist page first." A failure restores the old count and says "We could not do that. Try again." The embed page and the universe show no loves.
 
-As built on the piece and post pages: signed out, "Sign in to love" is a link to the sign-in page and adds nothing. "Set up your artist page first." appears when a signed-in person with no artist page presses the button. A site with sign-in not configured shows no button and no count. Feed cards are not built yet. CONFIRMED (S6-08 build).
+As built on the piece and post pages: signed out, "Sign in to love" is a link to the sign-in page and adds nothing. "Set up your artist page first." appears when a signed-in person with no artist page presses the button. A site with sign-in not configured shows no button and no count. Feed cards carry the same button. CONFIRMED (S6-08 and S6-10 builds).
 
 ## Feed (`/feed`)
 
@@ -524,7 +524,7 @@ Pieces and posts together, readable signed out, with the choices below; "Newest"
 
 - **Feed** joins the corner beside **Artists**, for everyone.
 - Two labelled lists: **Show** (Everything, Pieces, Posts) and **Sort** (Newest first, Oldest first, Most loved). The choice stays in the page address, so back and reload keep it.
-- Cards: the word **Piece** or **Post**, title, artist, date, two lines of text, the love button. No running frames.
+- Cards: the word **Piece** or **Post**, title, artist, date, two lines of text, the love button. No running frames. As built, only post cards have the two lines: the feed sends no text for pieces. CONFIRMED (S6-10 build).
 - **More** loads the next 24. Empty: "Nothing here yet."
 
 | Phone | Desktop |

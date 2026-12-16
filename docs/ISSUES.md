@@ -7780,7 +7780,21 @@ A live walk of each filter and sort, More, and the empty state. Screenshots at 3
 **5. Criteria and pass test**
 - Signed out works; reload keeps the choice.
 
-**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/feed-screen` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/feed-screen` and verified with `git ls-remote`.
+
+**Result:** Built `/feed` (`src/web/features/feed/FeedPage.tsx`, `feedApi.ts`): **Show** and **Sort** lists held in the address, cards, **More**, the empty line, the love button passed in from `App.tsx`, and **Feed** in the corner beside **Artists**. The screen sends the choice to `GET /api/feed` and renders the answer in the order received. The issue status stays **Open**. CONFIRMED by the gates and the walk below.
+
+- `npm test`, second run: passed 151, failed 0, skipped 0. The first run had a failure in `tests/identityRoutes.test.ts` (404 where 200 was expected) that did not recur; its cause is not known.
+- `npm run check`: 0 TypeScript errors.
+- `npx playwright test auth.spec.ts public.spec.ts`: passed 14, failed 4. `auth.spec.ts` passed. All 4 failures are the two assertions in `tests/e2e/public.spec.ts` (lines 26 and 57, at both widths) that expect the corner to hold only **Artists**. That file is outside this prompt's named files and is not changed. CONFIRMED (run output).
+- Live walk on the built app, AI stub on, Clerk test sign-in, fresh local database `augmentrart_s6_10_2`: opened from the corner signed out; empty **Posts** reads "Nothing here yet."; 22 published posts, 1 draft post and 1 unpublished piece made through the app's routes; all nine **Show** and **Sort** pairs matched the route's order with no draft; **More** went from 24 to 28; reload and browser back kept the choice; a card's love button pressed, survived reload, was taken back, and restored the count on a failed request; no sideways scroll at 375 and 1280. The signed-in person with no artist page was not walked.
+- Framing correction: the route sends text for posts only (S6-09), so post cards show two lines of text and piece cards show none. CONFIRMED (`src/server/db/feedStore.ts`).
+- Follow-up fix, owner ruling Dec 16, 2026: `tests/e2e/public.spec.ts` joins the named files for this fix only. Its two corner-link assertions (lines 26 and 57) now expect **Artists**, **Feed**. `npx playwright test tests/e2e/public.spec.ts`: passed 6, failed 2. `npx playwright test tests/e2e/auth.spec.ts`: passed 12, failed 0 (auth setup included). Both on `augmentrart_s6_10_2` with the AI stub on.
+- Still failing: `public.spec.ts`, "the Artists directory is public, empty by default, and fits phone and desktop widths", at both widths. Line 65 measures the height of "the link" in the corner, and the locator now resolves to two links (Playwright strict mode violation). It was hidden before by the line 57 failure. Not changed: the ruling covered the two corner-link assertions only. CONFIRMED (run output).
+- Gates after the fix: `npm test` passed 151, failed 0, skipped 0; `npm run check` passed with 0 TypeScript errors.
+- Second follow-up fix, owner ruling Dec 16, 2026: the height check in the Artists directory test of `tests/e2e/public.spec.ts` now measures **Artists** and **Feed** each, at least 44 pixels tall. This resolves the failure recorded above. `npx playwright test tests/e2e/public.spec.ts`: passed 8, failed 0 (auth setup included), on `augmentrart_s6_10_2` with the AI stub on. Gates after this fix: `npm test` passed 151, failed 0, skipped 0; `npm run check` passed with 0 TypeScript errors. CONFIRMED (run output).
+
+
 
 ### Prompt S6-10.2: merge of `feat/feed-screen`
 

@@ -23,7 +23,7 @@ async function expectNoSidewaysScroll(page: import('@playwright/test').Page) {
 
 test('a signed-out visitor can explore the universe, piece, and artist', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists']);
+  await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists', 'Feed']);
   await expect(page.getByRole('heading', { name: 'AugmentrART' })).toBeVisible();
   for (const title of publicPlanets) await findPiece(page, title);
   await expect(page.getByRole('navigation', { name: 'Gallery view' }).getByRole('link', { name: 'Universe' })).toBeVisible();
@@ -54,7 +54,7 @@ test('a signed-out visitor can explore the universe, piece, and artist', async (
 
 test('the Artists directory is public, empty by default, and fits phone and desktop widths', async ({ page }) => {
   await page.goto('/artists');
-  await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists']);
+  await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists', 'Feed']);
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/artists');
@@ -62,8 +62,10 @@ test('the Artists directory is public, empty by default, and fits phone and desk
     await expect(page.getByText('Artists who chose to be listed.')).toBeVisible();
     await expect(page.getByText('No artists have chosen to be listed yet.')).toBeVisible();
     await expectNoSidewaysScroll(page);
-    const linkHeight = await page.getByRole('navigation', { name: 'Directory' }).getByRole('link').evaluate((element) => element.getBoundingClientRect().height);
-    expect(linkHeight).toBeGreaterThanOrEqual(44);
+    for (const name of ['Artists', 'Feed']) {
+      const linkHeight = await page.getByRole('navigation', { name: 'Directory' }).getByRole('link', { name }).evaluate((element) => element.getBoundingClientRect().height);
+      expect(linkHeight).toBeGreaterThanOrEqual(44);
+    }
   }
 
   let listed = true;
