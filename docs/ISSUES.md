@@ -8274,6 +8274,720 @@ Both commits are on the verified remote `main` tip and S6-14 reads Closed. **Res
 
 ---
 
+# AugmentrART issues, slice 7 (hardening and maintainability)
+
+**Purpose:** make what is built safe, exact, fast enough and easy to change. Scope and order follow "Future slices", "Slice 7". The standing rules in `docs/ARCHITECTURE.md`, "Future work standing rules", bind every issue here: maintainability is the goal, the smallest space test, safe removal, layer guards. Code removal, code counts and vector-space size are evidence only, never a target or a pass line.
+
+This list is a plan. It is not a go to start any issue; a planning or registry answer is a ruling to record, never an implementation go.
+
+**GitHub issues:** Muse creates the slice 7 GitHub issues from `main` after this plan merges, before any build starts. They take numbers from 86; if a number shifts at creation, the created number governs and Muse records the mapping.
+
+Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**. "Read at `8b759738`" means read in the code for this plan; no code was run.
+
+## Rules for every slice 7 issue
+
+The slice 5 and slice 6 rules for every issue apply, with these additions:
+
+- **Routing is per prompt** (owner Option B ruling, Dec 13, 2026). Documents and audit: Claude Code, Claude Sonnet 5.5. Server build and all merges: Codex, GPT Luna 6.1, Medium. Review: OpenCode Go, Claude Haiku 5.5. Deploy and deployed walk: Claude Code driving the owner's Chrome.
+- **Record rule:** each implementation prompt updates its entry here in the same commit, and each merge carries a close-out commit that flips the status to **Closed**.
+- **Documents:** `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass when the work changes what they state.
+- **Safe removal:** four-part use proof (code search, route list, tests, live log window where relevant); character tests before an inner change; removal in one complete step; no dual path across the end of slice 7 without an owner ruling; nothing deleted until all checks pass; data is soft delete only.
+- **Layer guards:** core imports no web or server code; web calls core rules and server routes only; routes stay thin; AI calls go through `src/server/ai/` only; each algorithm has one home and a stated bound, with timing tests for upload parsing, AI edit matching and feed reads. The sandbox stays `allow-scripts` only.
+- **Screens:** an issue that touches a screen checks it at 375 and 1280 pixels.
+- **No new table is planned.** An entry that needs one, or any new field, state, setting or dependency, states why nothing current can hold the case, or stops and reports.
+
+## Order
+
+| Key | Issue | Depends on | Build tool and model | Needs the owner |
+|---|---|---|---|---|
+| S7-01 | Baseline and code map | this plan merged; GitHub issues created | Claude Code, Claude Sonnet 5.5 | production read for `ai_runs`; live log window |
+| S7-02 | Migration safety | S7-01 | Codex, GPT Luna 6.1 | no |
+| S7-03 | Atomicity and exact counting | S7-02 | Codex, GPT Luna 6.1 | no |
+| S7-04 | Security hardening | S7-03 | Codex, GPT Luna 6.1 | Clerk key identity step |
+| S7-05 | Efficiency | S7-04 | Codex, GPT Luna 6.1 | no |
+| S7-06 | Removal and consolidation lane | S7-05 | Codex, GPT Luna 6.1 | no |
+| S7-07 | Slice 7 review | S7-06 | OpenCode Go, Claude Haiku 5.5 (review) | no |
+| S7-08 | Replit deploy and deployed walk | S7-07, with blocking findings settled | Claude Code in Chrome, Claude Sonnet 5.5 | yes |
+
+The hard dependencies are: S7-01 before S7-06 (its evidence feeds the lane), and S7-01 before the `ai_runs` part of S7-03. The rest of the straight line is a **staging choice**, kept so that no two issues edit the same files at once.
+
+---
+
+## Planning set (slice 7)
+
+### Prompt S7-00: planning prompt (slice 7)
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only
+- **Branch:** `docs/slice-7-planning`
+- **Status:** Open
+
+**1. Deliverables**
+This slice 7 section (S7-00 to S7-08) in `docs/ISSUES.md`, one commit, and two record corrections: the GitHub numbering record in "Future slices" now gives the numbers from 86 to slice 7, and the walk-feedback set stays unnumbered inside slice 9; the slice 7 roadmap entry points here. Muse creates the GitHub issues for slice 7 from `main` after this plan merges, before any build starts.
+
+**2. Functionalities**
+A reader can tell what slice 7 builds, in what order, what each issue proves, and which lines every issue carries. No code.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+Documents only; no gates run. `git diff --check` is clean. The diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+The section and both corrections are on the pushed branch with no claim against the roadmap or the Dec 16, 2026 rulings. **Pass test:** pushed on `docs/slice-7-planning` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S7-00.1: merge of `docs/slice-7-planning`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-7-planning`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-00 to **Closed** in this file and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; `git diff --check` is clean; on a documents-only diff `npm test` and `npm run check` are not run; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S7-00 reads Closed. **Result:** Open.
+
+---
+
+## S7-01: Baseline and code map
+
+- **Depends on:** this plan merged; the slice 7 GitHub issues created
+- **Creates:** no code files
+- **Changes:** `docs/ARCHITECTURE.md` (the reserved "Code map" section and the inventories), `docs/ISSUES.md`
+- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four), indirectly: later changes get safer
+- **Platform effect:** None on the app. The code map is what a later desktop or mobile shell reads first. No screen is touched, so no width check.
+- **What changes for existing users and pieces:** Nothing.
+- **What must not break:** no code, data or configuration is changed by this issue; the live site and production data are only read
+- **Maintainability criteria:** a new reader finds each file's one job, layer and callers in one place; every later removal can cite this evidence
+- **Smallest space:** no new field, state, setting or dependency; the inventories live in `docs/ARCHITECTURE.md`, with no new document
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S7-01.1, part 5.
+
+### Prompt S7-01.1: documentation: baseline audit
+
+- **Kind:** documentation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, documents and read-only checks
+- **Branch:** `docs/slice-7-baseline`
+- **Status:** Open
+
+**1. Deliverables**
+- **Code map:** one line per file in `src/` and `tests/`, giving its one job, its layer and who calls it.
+- **Field audit** of the seven tables `artists`, `pieces`, `piece_versions`, `files`, `ai_runs`, `posts` and `reactions`: for each column, who writes it and who reads it; `post_versions` is recorded with `posts`. For `ai_runs`, whether rows from real runs hold `input_tokens`, `output_tokens`, `started_at` and `finished_at`.
+- **Settings inventory:** every setting, with its default, owner and required or optional.
+- **Package audit:** one job per package, with where it is used.
+- **Error table inventory:** every error code, its status, where it is raised and what the screen says.
+- **Candidate list for S7-06**, each with the part of the use proof already in hand.
+**Stop line:** documents and read-only checks only. A fault found is recorded and assigned to a later issue, not fixed.
+
+**2. Functionalities**
+The owner and later prompts see what is built, what is used and what is unproven, before anything changes.
+
+**3. Data structures and algorithms**
+No data change.
+What is known about `ai_runs` going in: the four columns exist [`0010_ai_runs.sql`, CONFIRMED]. S5-06 read times and token counts from `ai_runs` on ten real runs in its build (its record in this file). The S5-09.1 walk read found no rows, so **the live site's runs are unproven**: that gap is missing evidence, not missing schema. The audit reads production read-only and records counts and null or zero counts only, never a prompt, a name or a key. If production holds no real run, the entry says unproven; it does not spend a run to find out without the owner's word.
+
+**4. Testing**
+Read-only checks: code search, route list, a live log window where relevant, and one read-only production query for `ai_runs` (owner present; production editing stays off). `git diff --check` is clean. No unit gates and no browser walk run, because no code changes; the pass evidence for the merge is the diff file list and the recorded query result.
+
+**5. Criteria and pass test**
+- Every file in `src/` and `tests/` has a code map line; all seven tables, every setting, every package and every error code are listed.
+- The `ai_runs` question has a graded answer: recorded, not recorded, or unproven with the reason.
+**Pass test:** pushed on `docs/slice-7-baseline` and verified with `git ls-remote`; only the two documents changed. **Result:** Open.
+
+### Prompt S7-01.2: merge of `docs/slice-7-baseline`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-7-baseline`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-01 to **Closed** in this file and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE.md` and `docs/ISSUES.md`; `git diff --check` is clean; on a documents-only diff `npm test` and `npm run check` are not run; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S7-01 reads Closed. **Result:** Open.
+
+---
+
+## S7-02: Migration safety
+
+- **Depends on:** S7-01
+- **Creates:** none expected
+- **Changes:** files in `src/server/db/migrations/`, `src/server/db/migrate.ts` only if a test proves a gap, `tests/migrate.test.ts`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four): a publish that cannot crash on start keeps the site up
+- **Platform effect:** Server only. No screen, no width check, no change for a desktop or mobile app.
+- **What changes for existing users and pieces:** Nothing visible. The schema on every database stays as it is.
+- **What must not break:** the live schema and data; the ledger rows already recorded; the order of the files; `npm run db:setup` on an existing database
+- **Maintainability criteria:** one stated rule, "every migration is safe to run twice", held by one test that covers every file, so a new migration cannot skip it
+- **Smallest space:** no new table, field, setting or dependency; the existing runner and ledger hold the case
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S7-02.1, part 5.
+
+### Prompt S7-02.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/migration-safety`
+- **Status:** Open
+
+**1. Deliverables**
+- Every migration is safe to run twice, by guards in the file.
+- A test that runs each file's SQL a second time without the ledger's skip, and runs `db:setup` twice.
+- A test that a failed run leaves the ledger true: earlier files recorded, the failed one absent, its SQL rolled back, and a second run finishes.
+**Stop line:** stop and report if a guard would change the schema a fresh database gets, or needs a new migration that alters data.
+
+**2. Functionalities**
+A start-up that reruns a migration, as after a Replit publish that created the tables first, succeeds instead of crash looping.
+
+**3. Data structures and algorithms**
+Read at `8b759738`: `0001`, `0009` and `0010` use `IF NOT EXISTS` or a guard. The known case is `0011_posts.sql` and `0012_reactions.sql` (S6-13.1). **`0002` to `0008` are bare `ALTER TABLE ... ADD COLUMN` and are not safe to run twice either**; they are in scope. The unnamed foreign key added in `0011` needs a guard that does not depend on the constraint name production got. The runner already applies one transaction per file and records the file inside it [`migrate.ts`, CONFIRMED], so that part is proven by test, not rebuilt. Editing an applied file changes nothing on a database whose ledger lists it. Data change: none. The only changes are to migration files and their test.
+
+**4. Testing**
+**Gates:** `npm test` against a fresh disposable database (`DATABASE_URL` set inline; if the name exists use `_2`, never drop or reuse) and `npm run check`, run as separate commands. **Sign-in walk:** `tests/e2e/auth.setup.ts` with the automated Clerk test sign-in, `E2E_BASE_URL` unset. Cases: each file run twice on a fresh schema; `db:setup` twice with seed counts unchanged; an old schema with rows keeps its shape and counts; a broken second file leaves the first recorded. No screen is touched, so no width check. Merge evidence: test counts, and the column, index and constraint lists of a fresh database matching those from `main` before the change.
+
+**5. Criteria and pass test**
+- Every file passes the run-twice test; fresh-database shape is unchanged.
+**Pass test:** named tests and both gates pass, pushed on `fix/migration-safety` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S7-02.2: merge of `fix/migration-safety`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/migration-safety`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-02 to **Closed** in this file and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S7-02 reads Closed. **Result:** Open.
+
+---
+
+## S7-03: Atomicity and exact counting
+
+- **Depends on:** S7-02; the S7-01 `ai_runs` audit
+- **Creates:** none expected (tests may add a file)
+- **Changes:** the publishing route and its store, `src/server/db/editorStore.ts` only to share the version write, `src/server/features/ai/routes.ts`, `src/server/db/aiStore.ts` and the provider adapter only as the audit and tests require, their tests, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **Status:** Open
+- **Target user profiles:** Aspiring Creator, Independent Interactive Artist, Tinkerer
+- **Platform effect:** Server only. The new operation is a plain `/api` call a desktop or mobile app can use. No screen changes, so no width check beyond the sign-in walk.
+- **What changes for existing users and pieces:** No visible change. A run is counted and recorded as before, and no longer answers 500 after its change was saved.
+- **What must not break:** the separate save and publish routes and their screens; the publish rules; the 10 and 50 run limits; only runs that reach the provider are counted
+- **Maintainability criteria:** the save rule and the publish rule each keep one home and are composed, not copied; the composed operation is testable without a screen
+- **Smallest space:** no new table or state. **No new `ai_runs` field is planned:** tokens and duration fit `input_tokens`, `output_tokens`, `started_at` and `finished_at`. A field enters only if the audit proves a needed value has no column, and then this line must be rewritten with that proof
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S7-03.1, part 5.
+
+### Prompt S7-03.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/atomic-save-and-counting`
+- **Status:** Open
+
+**1. Deliverables**
+- **Save and publish as one server operation**, all or nothing: a draft is saved and published; an already published piece is saved (which is already live); an archived piece is refused and nothing is saved.
+- **Version creation all-or-nothing**, proven by test for create, save, restore and post save.
+- **Reaction add and remove safe to repeat**, proven by test, including two requests at once.
+- **`ai_runs` recording proven or repaired**, as the S7-01 audit decides. An AI change that saved is answered as a success even if closing the run row fails (slice 5 finding A), and a failure after the provider answered keeps its token counts.
+**Stop line:** the editor button where publish implies save is slice 9 walk-feedback work. It is cross-named here and **not built**. Stop and report if a new column or a change to the run limits seems needed.
+
+**2. Functionalities**
+The server can save and publish in one step that cannot half happen. It has no screen caller until slice 9; until then it is proven by tests. This is not a second path for an old one: save and publish stay in use on their own.
+
+**3. Data structures and algorithms**
+Data change: none planned. The `ai_runs` writer changes only if the S7-01 audit proves values are not recorded. The reading below already shows one such path, a `catch` after the provider answered; the audit confirms it or drops it. The finding A fix is in the route's answer, not in what is recorded.
+Read at `8b759738` (CONFIRMED by reading): create, save, restore and post save already run in one transaction each; `setLove` already uses an upsert and a conditional update, so tests are expected to pass without a change. In `aiStore.finish` the token arguments default to null, and both route `catch` blocks call it without them, so a failure after the provider answered records no tokens. The Mistral adapter writes 0 when the provider sends no usage, so 0 can mean "not reported". Counting stays `status <> 'not_sent'`.
+
+**4. Testing**
+**Gates:** `npm test` against a fresh disposable database (`DATABASE_URL` set inline; if the name exists use `_2`, never drop or reuse) and `npm run check`, run as separate commands. **Sign-in walk:** `tests/e2e/auth.setup.ts` with the automated Clerk test sign-in, `E2E_BASE_URL` unset. Cases: a failure injected between save and publish leaves neither; a stale base version changes nothing; another artist's piece answers not found; repeated and concurrent love and un-love give one row and a true count; a `finish` that throws after a saved edit or create still answers success and does not count twice; a run that never reached the provider is `not_sent`; a run that did records its tokens. No screen is touched. Merge evidence: test counts and the diff file list.
+
+**5. Criteria and pass test**
+- All cases pass; the limits and the public routes are unchanged.
+**Pass test:** named tests and both gates pass, pushed on `fix/atomic-save-and-counting` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S7-03.2: merge of `fix/atomic-save-and-counting`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/atomic-save-and-counting`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-03 to **Closed** in this file and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S7-03 reads Closed. **Result:** Open.
+
+---
+
+## S7-04: Security hardening
+
+- **Depends on:** S7-03
+- **Creates:** none expected (tests may add files)
+- **Changes:** `src/core/fileAccess.ts`, response headers in `src/server/app.ts` or the routes, post handling only if a gap is proven, their tests, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four)
+- **Platform effect:** Server and core. Headers are served by our server, so a shell that loads pages from it gets them. The editor preview is checked at 375 and 1280.
+- **What changes for existing users and pieces:** A hand-written foreign `/files/<id>` address in the editor preview no longer gets a token. Nothing else visible.
+- **What must not break:** pieces that load libraries from a CDN (the p5, c2, A-Frame and three.js templates); inline piece scripts; `/embed` framing by other sites; download; own files in the editor preview; sign-in on the live site
+- **Maintainability criteria:** one rule, "what counts as an app file address", has one home used by both the download and the preview
+- **Smallest space:** no new table, field or setting. No sanitiser package unless the injection check proves a gap that plain text rendering cannot close
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S7-04.1, part 5.
+
+### Prompt S7-04.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/security-hardening`
+- **Status:** Open
+
+**1. Deliverables**
+- **Post content injection check** across the post page, the feed excerpt, the writing screens and the admin list; sanitising only where the check proves a gap.
+- **Download inlining recheck:** a foreign file never inlines, by another artist's id, another host, or a protocol-relative address.
+- **File token gap (S4-05; tied to S4-10 finding F12, grade LIKELY), ruled:**
+  - **Fix:** the preview adds a token only to an app-relative `/files/<id>` address, never to another host's.
+  - **Accept:** the piece's own script can read the preview's tokens. Reason: each token opens one file of the signed-in owner for one hour, and closing it would need a different preview design. ASSUMPTION; the owner can overrule it by saying so before the merge.
+- **Response header and CSP review** against the sandbox rule, with each header added or left out and why.
+- **Clerk key identity for the live site, an owner step:** the owner confirms in the Clerk and Replit dashboards that augmentrart.com runs on the intended Clerk instance with its matching pair of keys. The record holds yes or no and the instance kind, never a key value.
+**Stop line:** stop and report if a header would break a piece, an embed or sign-in, or if closing a gap needs a sandbox change.
+
+**2. Functionalities**
+The known gaps are closed or accepted with a reason.
+
+**3. Data structures and algorithms**
+Data change: none.
+Read at `8b759738` (CONFIRMED by reading): no `dangerouslySetInnerHTML` in `src/`, and post words render as React text, so the injection check is expected to prove no gap. The download's address pattern refuses a host before `/files/` and inlines only the owner's live files (`pieceDownload.ts`); `addFileAccess` has no such guard (`fileAccess.ts`). The render and file routes set a CSP; the app pages set none. **A CSP on the app pages is inherited by the `srcdoc` piece frames** (LIKELY, browser behaviour, not tested here), so any policy is checked against a CDN template before it is kept.
+
+**4. Testing**
+**Gates:** `npm test` against a fresh disposable database (`DATABASE_URL` set inline; if the name exists use `_2`, never drop or reuse) and `npm run check`, run as separate commands. **Sign-in walk:** `tests/e2e/auth.setup.ts` with the automated Clerk test sign-in, `E2E_BASE_URL` unset. Cases: a post holding markup shows as text in all four places; foreign addresses are neither inlined nor tokened; an own file still shows in the preview; the header assertions; a CDN template piece still runs on the piece page, in the editor and embedded, at 375 and 1280. **Deployed-walk proof for sign-in:** S7-08. Merge evidence: test counts, the header list, and the owner's Clerk answer.
+
+**5. Criteria and pass test**
+- Each of the five items has a recorded result; F12 is ruled as above.
+**Pass test:** named tests, both gates and the sign-in walk pass, pushed on `fix/security-hardening` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S7-04.2: merge of `fix/security-hardening`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/security-hardening`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-04 to **Closed** in this file and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S7-04 reads Closed. **Result:** Open.
+
+---
+
+## S7-05: Efficiency
+
+- **Depends on:** S7-04
+- **Creates:** timing tests; a numbered index migration only behind a measured query
+- **Changes:** stores and routes for paging, the file routes' cache headers, the artist page only if it is paged, their tests, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor first; all four
+- **Platform effect:** Lighter reads help a phone and any later shell. Any touched screen is checked at 375 and 1280.
+- **What changes for existing users and pieces:** Lists stay the same in content and order. A long artist page may show a "More" button.
+- **What must not break:** sort and filter order; love counts; the unpublish rule (a file that stops being public must not be served from a cache); embeds; download
+- **Maintainability criteria:** each list read states its bound in one place; each stall-class path has a timing test that can run alone
+- **Smallest space:** no new table, field, setting or dependency; paging reuses the gallery's `limit` and `offset` shape; an index needs a measured query
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S7-05.1, part 5.
+
+### Prompt S7-05.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/efficiency`
+- **Status:** Open
+
+**1. Deliverables**
+- **Feed and gallery paging** proven; the artist page's piece list paged the same way; every other list given a stated bound.
+- **Reaction count and feed sort query check** on a seeded disposable database, with the plan and time recorded; an index only where that measurement proves need.
+- **File serving cache headers** checked and set.
+- **model-viewer lazy load check:** a piece without a model never fetches the script.
+- **Timing tests** for upload parsing, AI edit matching and feed reads, each with a stated bound.
+**Stop line:** no cache for a file that can be unpublished without revalidation; no index without a measurement; stop if a new dependency seems needed.
+
+**2. Functionalities**
+Pages stay quick as the gallery grows.
+
+**3. Data structures and algorithms**
+Data change: none, or an index only, in a new migration that is safe to run twice.
+Read at `8b759738` (CONFIRMED by reading): the gallery API already pages (default 24, at most 100) and the feed already pages by offset. An artist page reads all of that artist's public pieces with no limit: it gets the gallery's paging shape (ASSUMPTION). The directory and admin lists have fixed caps (200 and 500); the owner's workspace and post lists are unpaged, and their bound is recorded from the S7-01 evidence. Feed cards each call the love route although the feed item already carries the count: measure it, and change it only if the measurement shows harm. The model script is added to a piece only when a model is inserted (`pieceInsert.ts`).
+
+**4. Testing**
+**Gates:** `npm test` against a fresh disposable database (`DATABASE_URL` set inline; if the name exists use `_2`, never drop or reuse) and `npm run check`, run as separate commands. **Sign-in walk:** `tests/e2e/auth.setup.ts` with the automated Clerk test sign-in, `E2E_BASE_URL` unset. Cases: page edges with no repeat and no gap on an unchanged list; the three feed sorts; cache headers for public, private and vendor files, and 404 after unpublish; a piece with and without a model; the three timing tests, with bounds loose enough not to fail on a slow machine and tight enough to catch a quadratic path. Touched screens at 375 and 1280. Merge evidence: test counts and the query measurements.
+
+**5. Criteria and pass test**
+- Every public list has a stated bound; every index has its before and after measurement; the three timing tests pass.
+**Pass test:** named tests and both gates pass, pushed on `fix/efficiency` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S7-05.2: merge of `fix/efficiency`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/efficiency`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-05 to **Closed** in this file and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S7-05 reads Closed. **Result:** Open.
+
+---
+
+## S7-06: Removal and consolidation lane
+
+- **Depends on:** S7-01 to S7-05
+- **Creates:** none expected (character tests may add files)
+- **Changes:** the files each named removal or merge lists, their tests, `package.json` and the lock file for a removed package, `docs/ARCHITECTURE.md`, `docs/DESIGN.md` where its words change, `docs/ISSUES.md`
+- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **Status:** Open
+- **Target user profiles:** all four, indirectly; Tinkerer and Aspiring Creator for F2
+- **Platform effect:** No new browser-only feature. Any touched screen is checked at 375 and 1280.
+- **What changes for existing users and pieces:** Better upload messages (F2); otherwise behaviour is unchanged.
+- **What must not break:** every route, screen and public address; the piece format; production data
+- **Maintainability criteria:** each named change leaves one home for one rule, with its test, and no old path beside it
+- **Smallest space:** net-zero or smaller by intent; any added field, state, setting or dependency is reported with its reason
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S7-06.1, part 5.
+
+### Prompt S7-06.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `chore/removal-consolidation`
+- **Status:** Open
+
+**1. Deliverables**
+- **Named removals and merges** from the S7-01 evidence, listed in this entry before the first removal, each with its four-part use proof and character tests written first, each removed in one complete step.
+- **Candidates seen while planning** (LIKELY until S7-01 proves them): the `three` package, which no source or test file imports (templates load three.js from a CDN); one database pool per store; the reader wiring repeated for each route group in `app.ts`.
+- **Earlier findings, ruled.** Proposed by this plan; the owner can overrule before the merge. Each was checked by reading at `8b759738` unless marked.
+
+| Finding | What it is | Ruling |
+|---|---|---|
+| S4 F2 | wrong words for a role mismatch | **Fix** |
+| S4 F3 | name cut can split a character | **Fix** |
+| S4 F4 | delete warning has no test | **Fix:** add the test |
+| S4 F5 | access-rule proofs missing | **Fix:** add the missing tests (LIKELY partly covered since) |
+| S4 F6 | migration never run twice in a test | **Fixed by S7-02** |
+| S4 F7 | design text against slice 3 code | **Closed** already by the slice 4 doc pass |
+| S4 F8 | upload sends the browser's file type | **Fix:** send what the design says |
+| S4 F9 | "10 MB" typed three times | **Fix:** one home |
+| S4 F10 | uploads spec writes to any database | **Fix:** guard it as the other specs are guarded |
+| S4 F11 | file stream left open on client abort | **Fix** |
+| S4 F12 | preview token gaps | **Ruled in S7-04** |
+| S5 A | edit saved, answer 500 | **Fixed by S7-03** |
+| S5 C | missing model script answers 500 | **Fix:** answer 503 `storage_unavailable` |
+| S5 D | provider fault reads as a refusal | **Fix:** answer `ai_unavailable`; check the SDK's finish values |
+
+(S5 B was fixed by S5-14.)
+
+- **Brittle test repairs:** tests count by rule, not by fixed totals (LIKELY cases: the migration file list and count in `tests/migrate.test.ts`; the fixed "runs left today" numbers in `tests/e2e/ai.spec.ts`).
+**Stop line:** no removal without its four-part proof; a candidate that fails the proof stays and is recorded. Slice 1 files are not moved.
+
+**2. Functionalities**
+The same app, easier to change, with the small known faults closed.
+
+**3. Data structures and algorithms**
+Data change: none. Nothing is dropped from any database; data stays soft delete only. Each merge of repeated code gives one algorithm one home.
+
+**4. Testing**
+**Gates:** `npm test` against a fresh disposable database (`DATABASE_URL` set inline; if the name exists use `_2`, never drop or reuse) and `npm run check`, run as separate commands. **Sign-in walk:** `tests/e2e/auth.setup.ts` with the automated Clerk test sign-in, `E2E_BASE_URL` unset. Character tests pass before and after each change. Each removal records its code search, route list, test and, where relevant, live log evidence. Touched screens at 375 and 1280. Merge evidence: test counts, the proofs, and the paths, fields and dependencies added and removed with reasons.
+
+**5. Criteria and pass test**
+- Every finding in the table ends as fixed, removed or accepted with its reason; every removal has its four parts; no dual path remains.
+- The pass line is maintainability, never an amount removed.
+**Pass test:** both gates and the sign-in walk pass, pushed on `chore/removal-consolidation` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S7-06.2: merge of `chore/removal-consolidation`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `chore/removal-consolidation`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-06 to **Closed** in this file and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S7-06 reads Closed. **Result:** Open.
+
+---
+
+## S7-07: Slice 7 review
+
+- **Depends on:** S7-06
+- **Creates:** no files
+- **Changes:** `docs/ISSUES.md`
+- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four)
+- **Platform effect:** This is the platform check for the slice: list any new place that would block a web view, at 375 and 1280.
+- **What changes for existing users and pieces:** Nothing.
+- **What must not break:** nothing is edited but the record
+- **Maintainability criteria:** the report shows, for each change, where the rule is found, that it changes in one place, can be tested alone, and left no old path
+- **Smallest space:** the report lists every field, state, setting and dependency added, with why no current one could hold it
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S7-07.1, part 5.
+
+### Prompt S7-07.1: review
+
+- **Kind:** review
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read and report, no edits
+- **Branch:** none (reads `main`)
+- **Status:** Open
+
+**1. Deliverables**
+A findings report: each finding with file and line, a plain failure case, blocking or not. It includes the **maintainability evidence report**: paths, fields and states, and dependencies added and removed, with a reason for any net growth.
+**Stop line:** report only; no file is edited.
+
+**2. Functionalities**
+A second reading of slice 7 before deploy.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+Checks: the standing rules and layer guards; each removal's four-part proof; no dual path; migrations safe to run twice; save and publish all-or-nothing; headers, sandbox and token rule; bounds and timing tests; documents match code; touched screens at 375 and 1280. Read-only, so it says plainly which gates and walks it did not run.
+
+**5. Criteria and pass test**
+Every check has an answer.
+**Pass test:** the report is returned and `git status` is clean. **Result:** Open.
+
+### Prompt S7-07.2: documentation: review record
+
+- **Kind:** documentation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `docs/slice-7-review`
+- **Status:** Open
+
+**1. Deliverables**
+The findings and evidence report recorded here, and a named fix issue for each blocking finding.
+
+**2. Functionalities**
+The owner sees what stands between slice 7 and deploy.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Each finding is checked against the code; `git diff --check` clean.
+
+**5. Criteria and pass test**
+Only `docs/ISSUES.md` changes.
+**Pass test:** pushed on `docs/slice-7-review` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S7-07.3: merge of `docs/slice-7-review`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-7-review`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-07 to **Closed** in this file and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; `git diff --check` is clean; on a documents-only diff `npm test` and `npm run check` are not run; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S7-07 reads Closed. **Result:** Open.
+
+---
+
+## S7-08: Replit deploy and deployed walk
+
+- **Depends on:** S7-07, with blocking findings settled
+- **Creates:** none
+- **Changes:** `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four)
+- **Platform effect:** The walk is done at 375 and 1280 with taps or clicks and typing only.
+- **What changes for existing users and pieces:** Slice 7 reaches the live site.
+- **What must not break:** every live piece, account and address; production data
+- **Maintainability criteria:** the deploy record states what was published and how the ledger and schema were checked, so the next publish follows it
+- **Smallest space:** no new setting or dependency at deploy time
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S7-08.1, part 5.
+
+### Prompt S7-08.1: deploy and deployed walk
+
+- **Kind:** deploy and deployed walk
+- **Tool:** Claude Code, driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/replit-deploy-slice7`
+- **Status:** Open
+
+**1. Deliverables**
+The deploy record.
+1. Sync the workspace and run `npm run db:setup`.
+2. **Migration rule:** additive only, and the production ledger and schema agree before publish. Read and classify the whole publish diff; never approve one that drops or rewrites data. If ledger and schema disagree, check read-only and report before any write.
+3. Publish; signed-out smoke.
+4. **Full walk of the preserved core** on augmentrart.com: gallery, universe, piece create, edit and publish, download, embed, post, feed, reactions, click placement.
+5. The owner signs in by hand only where the flow needs it.
+**Stop line:** stop on a failed publish, a diff that is not additive, or a failed walk step; report and do not repair by guesswork.
+
+**2. Functionalities**
+Slice 7 works on the live site.
+
+**3. Data structures and algorithms**
+Data change: none expected. S7-02 edits migration files without changing the schema; an index from S7-05, if any, is the only additive item.
+
+**4. Testing**
+Each walk step recorded with its result at 375 and 1280. This is the deployed-walk proof for hosted sign-in; the local Clerk test walk does not replace it. Also recorded: whether the walk's AI run, if one is made with the owner's word, left token and time values in `ai_runs` on production.
+
+**5. Criteria and pass test**
+Every walk step passes; no key value is in any record.
+**Pass test:** publish succeeds with no dropped data and every step passes. **Result:** Open.
+
+### Prompt S7-08.2: merge of `feat/replit-deploy-slice7`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/replit-deploy-slice7`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-08 to **Closed** in this file and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE.md` and `docs/ISSUES.md`; `git diff --check` is clean; on a documents-only diff `npm test` and `npm run check` are not run; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S7-08 reads Closed. **Result:** Open.
+
+---
+
 # Future slices
 
 Roadmap for slices 7 to 11: scope lines, entry conditions and exit shapes. It holds no issue entries. Each slice's full entries are written by that slice's own planning pass, from the then-current `main`, after the prior slice closes.
@@ -8286,7 +9000,7 @@ The standing rules that bind all five slices (maintainability as the goal, the s
 
 Slices 1 to 6 are built, deployed, closed and live at augmentrart.com (slice 4, Dec 13, 2026; slice 5, Dec 15, 2026; slice 6, Dec 16, 2026). augmentrart.com has been the canonical live address since Dec 12, 2026. `main` stood at `86b3a578` when this was written, with 155 unit tests, and the browser suite at 90 passed, 0 failed, 4 designed skips [roadmap16; the tests were not run for this pass].
 
-**GitHub numbers (record, from the earlier rulings):** slice 6 took 71 to 85, and the walk-feedback set was to take its numbers after slice 6, from 86. This roadmap assigns no GitHub numbers.
+**GitHub numbers (record):** slice 6 took 71 to 85. Slice 7 issues are created next and take the numbers from 86. The walk-feedback set stands unnumbered, inside slice 9 scope, and takes its numbers when the slice 9 issues are created (owner ruling, Dec 16, 2026). This roadmap assigns no GitHub numbers.
 
 ## Planning inputs: the reference study
 
@@ -8320,6 +9034,8 @@ The study's "neither source has built" list binds planning. All of these are **n
 **Done looks like:** the items above are settled, the read-only review is done, and the deploy and full core walk have passed. The pass line is maintainability, as the standing rules define it, never an amount of code removed.
 
 **Planning point:** prompt S7-00 writes the full entries.
+
+**Full entries:** "AugmentrART issues, slice 7 (hardening and maintainability)", above in this file (S7-00 to S7-08).
 
 **Ports:** none named. This is work on AugmentrART's own code.
 
