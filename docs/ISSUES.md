@@ -6219,7 +6219,23 @@ Checks: the key cannot reach the web bundle; no fallback or second model; nothin
 - Every check above has an answer. A clean platform list is the pass; a blocked place is a finding with a named fix issue.
 - Platform check at 375 and 1280 is part of the list.
 
-**Pass test:** the report is returned and `git status` is clean. **Result:** Open.
+**Pass test:** the report is returned and `git status` is clean. **Result:** Report returned (recorded Dec 15, 2026). OpenCode Go, Claude Haiku 5.5, read a `git archive` export of `main` `43f014b95e0b3775b8323d5e5cab0ef7b6997571`. Verdict: no blocking findings; all nine checks answered; four non-blocking findings. The report's `git status` was not given to the record run. CONFIRMED that this is what was reported (owner's task for S5-08.2).
+
+*Passed, as reported; not re-checked by the record run.*
+- Check 1: the key is server-only.
+- Check 2: one model, SDK retry off, 180-second timeout, no client retry. Finding D is a label fault under this check.
+- Check 4: limits are under the advisory lock; `not_sent` does not count and unsure cases count.
+- Check 5: owner scoping across create, edit, download and workspace.
+- Check 6: AI output appears only in the sandboxed frame.
+- Check 9, platform: no blocked place; the 13 browser-dependent places each carry a named native alternative; no web storage and no client-side provider call. The record run's own search of `src/web` and `src/core` also found no web storage or provider name. **Gaps:** the list of the 13 places was not given to the record run, so it is not reproduced here, and no separate 375 or 1280 result was given.
+
+*Findings, each checked against the code at `43f014b9`. Line numbers are the clone's.*
+- **A (check 3, non-blocking): an edit can save and still answer 500.** `src/server/features/ai/routes.ts`: the save is at line 151, the `done` finish at line 161; if that call throws, the catch (lines 163 to 170) tries to mark the run `failed` and answers 500 although the piece changed. CONFIRMED by reading. **Correction to the failure case:** an immediate retry from the same screen does not make a second version. The screen keeps the old version id after an error (`src/web/features/editor/EditorPage.tsx`, lines 154 to 159), so the retry answers 409 `stale` (route line 120). A second version needs a reload and the same request again. The create path has the same shape (lines 81 to 98): there the piece is saved, the answer is 500, and a retry makes a second piece; this is the record run's reading, not a review finding. Fix shape from the review: mark the run done before the response, and make the catch not report failure once the save has succeeded.
+- **B (check 7, non-blocking): a repeated append is refused.** `src/core/aiEdit.ts`, lines 14 to 24: identical pairs are grouped, and an empty-`find` group of more than one returns a refusal, so the whole edit fails (422 `ai_no_change`) and the run is spent. `docs/ARCHITECTURE.md`, "The smallest-change rule", item 2, and S5-13 say identical pairs count as one. CONFIRMED by reading; no test sends an append twice. Fix shape: identical empty-`find` pairs append once.
+- **C (check 8, non-blocking): a missing model script answers 500.** `src/server/features/download/routes.ts`, line 42: the `readFile` of the model-viewer script falls to the outer catch (line 48), while an unreadable media file answers 503 `storage_unavailable` (lines 33 and 39). CONFIRMED by reading. Fix shape: wrap that read and answer 503.
+- **D (check 2, non-blocking, label only): a provider fault reads as a refusal.** `src/server/ai/providers/mistral.ts`, line 34, maps finish `error` to `refusal`, which `src/server/ai/generate.ts`, line 42, answers as `ai_refused`, so the artist is told the request was refused. CONFIRMED by reading. Line 33 maps only `length` to the length answer, not `model_length`; that the provider sends `model_length` is LIKELY, because the SDK values were not verified.
+
+*Limits of the review.* It read an export without `node_modules`, so the Mistral SDK's error names and finish-reason values are unverified. The timeout answer depends on the SDK error name matching `/timeout/i` (`src/server/ai/generate.ts`, line 17); a name that does not match answers `ai_unavailable`, and nothing is saved either way.
 
 ### Prompt S5-08.2: continuation: review record
 
@@ -6245,7 +6261,7 @@ Each finding is checked against the code before it is recorded. `git diff --chec
 **5. Criteria and pass test**
 - Only `docs/ISSUES.md` changes.
 
-**Pass test:** pushed on `docs/slice-5-review` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** pushed on `docs/slice-5-review` and verified with `git ls-remote`. **Result:** Recorded Dec 15, 2026, Claude Code, Claude Sonnet 5.5, in a fresh clone at `43f014b9`; not merged. The four findings were checked against the code and are in S5-08.1's result, with one correction to finding A. No fix issue is created: there is no blocking finding and no blocked place. Whether finding B is fixed before the deploy is an owner ruling outside this record; if ruled, it takes its own issue. `git diff --check` clean; only `docs/ISSUES.md` changes. No tests were run (documents only). S5-08 stays **Open** until S5-08.3.
 
 ### Prompt S5-08.3: merge of `docs/slice-5-review`
 
