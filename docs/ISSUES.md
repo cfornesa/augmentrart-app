@@ -6947,7 +6947,7 @@ All sixteen ruled Dec 15, 2026: the proposed choices stand, with one change to 1
 | S6-11 | End-to-end tests for slice 6 (GitHub 82) | S6-04, S6-10 | Codex, GPT Luna 6.1 | the existing test user |
 | S6-12 | Slice 6 review and platform check (GitHub 83) | S6-11 | OpenCode Go, Claude Haiku 5.5 (review) | no |
 | S6-14 | Settings integrity in the AI door (GitHub 85) | S6-12 | Codex, GPT Luna 6.1 | no |
-| S6-13 | Replit deploy and deployed walk (GitHub 84) | S6-12 | Claude Code in Chrome, Claude Sonnet 5.5 | yes |
+| S6-13 | Replit deploy and deployed walk (GitHub 84) | S6-12, S6-14 | Claude Code in Chrome, Claude Sonnet 5.5 | yes |
 
 The order click work then posts is a **staging choice, not a dependency**, as is S6-03 waiting for S6-02 for its manual control. Reactions come before the feed by dependency.
 
@@ -8074,7 +8074,7 @@ Only `docs/ISSUES.md` changes.
 
 **Pass test:** pushed on `docs/slice-6-review` and verified with `git ls-remote`. **Result:** Recorded on `docs/slice-6-review`, pending merge (S6-12.3). The findings and platform list stand in S6-12.1's result, each checked against the code on `main` at `587c4dda`; no code was changed. S6-14 (Settings integrity in the AI door, GitHub 85) is added after S6-13, carrying M2 and M3 and the M1 correction. **Owner ruling, Dec 16, 2026:** M3 is fixed before the slice 6 deploy, and M2 rides in the same issue. No blocked place needs a fix issue. S6-12 stays **Open**.
 
-**Added, Dec 16, 2026 (owner ruling: both edits before the merge):** the slice 6 Order table gains the S6-14 row, and S6-13's Depends on line now names S6-14.
+**Added, Dec 16, 2026 (owner ruling: both edits before the merge):** the slice 6 Order table gains the S6-14 row, and S6-13's Depends on line now names S6-14. A third edit, by a further owner ruling the same day to make the table match: the S6-13 row's Depends on cell now reads `S6-12, S6-14`.
 
 ### Prompt S6-12.3: merge of `docs/slice-6-review`
 
