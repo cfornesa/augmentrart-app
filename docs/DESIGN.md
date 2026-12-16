@@ -502,7 +502,7 @@ Any signed-in artist can post, with no daily limit. A post is a title and plain 
 - **Your posts** (`/workspace/posts`), linked from the workspace: **New post**, then each post with title, **Draft** or **Published**, **Open** and **Delete** (asks once).
 - **New post** opens `/workspace/posts/new`; the post is created by the first **Save** or **Publish**, because it needs a title and words. CONFIRMED (S6-06 build).
 - **Writing** (`/workspace/posts/:slug`): **Title**; **Your words** (a large plain text box, up to 5,000 characters); **About one of your pieces** (a list of your Published pieces, "None" first). **Save**, **Publish** or **Unpublish**. A published post says "A saved change shows to readers at once." Unsaved changes ask before leaving (links, reload and close; not the browser's Back button). A published post links to its public page, "Read it as visitors do". CONFIRMED (S6-06 build).
-- **Post page** (`/post/:slug`): title, "by" the artist's name with a link, the date, the words with line breaks kept, a card linking to the piece if one is chosen and public, and the love button. The date is the last change. The love button arrives with S6-08 and is not on the page yet. CONFIRMED (S6-06 build).
+- **Post page** (`/post/:slug`): title, "by" the artist's name with a link, the date, the words with line breaks kept, a card linking to the piece if one is chosen and public, and the love button. The date is the last change. The love button sits below the words and the piece card. CONFIRMED (S6-08 build).
 - The delete-account words become "This hides your artist page, every piece and every post you published." CONFIRMED (owner ruling) that posts are named. The next sentence, "The admin can bring it back.", stays; files are no longer named. CONFIRMED (S6-06 build).
 - **Admin panel:** a third list, **Posts**, with **Delete** or **Restore**.
 
@@ -515,6 +515,8 @@ Any signed-in artist can post, with no daily limit. A post is a title and plain 
 One reaction, Love, on pieces and posts. Only signed-in artists react, and they can remove it; the count is public and no names are shown. CONFIRMED (owner ruling).
 
 A button with a heart, the word **Love** and the count, on the piece page, the post page and each feed card. Pressed reads **Loved** and is marked for screen readers as pressed; a second press takes it back. Signed out: the count shows and the button reads "Sign in to love". Signed in with no artist page: "Set up your artist page first." A failure restores the old count and says "We could not do that. Try again." The embed page and the universe show no loves.
+
+As built on the piece and post pages: signed out, "Sign in to love" is a link to the sign-in page and adds nothing. "Set up your artist page first." appears when a signed-in person with no artist page presses the button. A site with sign-in not configured shows no button and no count. Feed cards are not built yet. CONFIRMED (S6-08 build).
 
 ## Feed (`/feed`)
 

@@ -7633,7 +7633,15 @@ A live walk signed in and signed out: add, reload, remove. Screenshots at 375 an
 **5. Criteria and pass test**
 - Signed out shows the count and no way to add one.
 
-**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/reactions-screen` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/reactions-screen` and verified with `git ls-remote`. **Result:** Built on `feat/reactions-screen`, Dec 16, 2026; not merged. CONFIRMED (this build).
+
+**Built:** `src/web/features/reactions/` (`LoveButton.tsx`, `loveApi.ts`), passed with its API from `App.tsx` into `PiecePage.tsx` and `PostPage.tsx`; styles in `styles.css`; `GET /api/pieces/:slug/love` and `GET /api/posts/:slug/love` with `readLove` in `reactionStore.ts` and one new test in each of the two reaction test files.
+
+**Framing correction:** part 3 names "own state from the signed-in route", but S6-07 built only POST and DELETE, so a reload could not know whether this viewer had loved the target. This build adds the two signed-in GET routes. The API is passed in from `App.tsx` because the boundary test also bars a feature file from importing its own sibling.
+
+**Commands and counts:** `npm test` 146 passed, 0 failed, 0 skipped; `npm run check` passed; `npm run build`, `npm run db:setup`, `npm start` on the disposable database `augmentrart_s6_08` with the AI stub on.
+
+**Walk (local, `@clerk/testing` sign-in, so it proves the test path only):** no artist page shows the message and keeps the count; on a piece and on a post: love, reload keeps **Loved**, keyboard Enter takes it back, removal survives reload, a forced failed press restores the count; signed out shows the count and a sign-in link only; embed and universe show no button; a build with sign-in not configured renders both pages. Buttons measured 44 pixels high at 375 and 1280 with no sideways scroll; screenshots read.
 
 ### Prompt S6-08.2: merge of `feat/reactions-screen`
 

@@ -3,6 +3,7 @@ import { REACTION_KIND, type ReactionTarget } from '../../core/reactionRules.js'
 
 export type ReactionStore = {
   setLove(artistId: number, target: ReactionTarget, slug: string, loved: boolean): Promise<number | null>;
+  readLove(artistId: number, target: ReactionTarget, slug: string): Promise<{ loved: boolean; loveCount: number } | null>;
 };
 
 // The public-read queries use p for the target row.
@@ -15,17 +16,34 @@ export function loveCountSql(target: ReactionTarget): string {
 export class PostgresReactionStore implements ReactionStore {
   constructor(private readonly pool: Pool) {}
 
-  async setLove(artistId: number, target: ReactionTarget, slug: string, loved: boolean): Promise<number | null> {
+  private async publicId(target: ReactionTarget, slug: string): Promise<number | null> {
     const table = target === 'piece' ? 'pieces' : 'posts';
-    const column = target === 'piece' ? 'piece_id' : 'post_id';
     const status = target === 'piece' ? 'active' : 'published';
     const found = await this.pool.query<{ id: number }>(
       `SELECT p.id FROM ${table} p JOIN artists a ON a.id=p.artist_id
        WHERE p.slug=$1 AND p.status=$2 AND p.deleted_at IS NULL AND a.deleted_at IS NULL
          AND p.current_version_id IS NOT NULL`, [slug, status],
     );
-    const id = found.rows[0]?.id;
-    if (id === undefined) return null;
+    return found.rows[0]?.id ?? null;
+  }
+
+  async readLove(artistId: number, target: ReactionTarget, slug: string): Promise<{ loved: boolean; loveCount: number } | null> {
+    const table = target === 'piece' ? 'pieces' : 'posts';
+    const column = target === 'piece' ? 'piece_id' : 'post_id';
+    const id = await this.publicId(target, slug);
+    if (id === null) return null;
+    const read = await this.pool.query<{ loved: boolean; loveCount: number }>(
+      `SELECT EXISTS (SELECT 1 FROM reactions WHERE artist_id=$2 AND ${column}=p.id AND kind=$3 AND deleted_at IS NULL) AS loved,
+         ${loveCountSql(target)} AS "loveCount" FROM ${table} p WHERE p.id=$1`, [id, artistId, REACTION_KIND],
+    );
+    return read.rows[0]!;
+  }
+
+  async setLove(artistId: number, target: ReactionTarget, slug: string, loved: boolean): Promise<number | null> {
+    const table = target === 'piece' ? 'pieces' : 'posts';
+    const column = target === 'piece' ? 'piece_id' : 'post_id';
+    const id = await this.publicId(target, slug);
+    if (id === null) return null;
     if (loved) {
       await this.pool.query(`INSERT INTO reactions (artist_id, ${column}, kind) VALUES ($1,$2,$3)
         ON CONFLICT (${column}, artist_id, kind) WHERE ${column} IS NOT NULL

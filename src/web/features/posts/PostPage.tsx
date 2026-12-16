@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import { Link, useParams } from 'react-router';
 import { fetchArtist, fetchPiece } from '../../api';
 
@@ -7,7 +7,7 @@ type Api = { readPublic(slug: string): Promise<Post | null> };
 
 type Shown = { post: Post; artistName: string; pieceTitle: string | null };
 
-export default function PostPage({ api }: { api: Api }) {
+export default function PostPage({ api, Love }: { api: Api; Love?: ComponentType<{ slug: string }> }) {
   const { slug = '' } = useParams();
   const [shown, setShown] = useState<Shown | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'not_found' | 'failure'>('loading');
@@ -47,6 +47,7 @@ export default function PostPage({ api }: { api: Api }) {
       <p className="posts__byline">by <Link to={`/artist/${encodeURIComponent(post.artistSlug)}`}>{artistName}</Link> · <time dateTime={post.updatedAt}>{new Date(post.updatedAt).toLocaleDateString()}</time></p>
       <p className="posts__words">{post.body}</p>
       {post.pieceSlug && pieceTitle !== null && <Link className="posts__card" to={`/piece/${encodeURIComponent(post.pieceSlug)}`}><span>About this piece</span><strong>{pieceTitle}</strong></Link>}
+      {Love && <Love slug={slug} />}
     </article>
   </main>;
 }

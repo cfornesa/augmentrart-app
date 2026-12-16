@@ -204,6 +204,15 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .piece-details__artist a { text-underline-offset: 3px; }
 .piece-details__description { max-width: 65ch; margin: 16px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.65; }
 
+/* Love button */
+.love { margin-top: 18px; }
+.love__button { min-height: 44px; min-width: 44px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(229,219,255,.22); border-radius: 999px; background: transparent; color: #eee8ff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.love__button:hover { background: rgba(255,255,255,.08); }
+.love__button--loved, .love__button--loved:hover { background: #ece5ff; color: #211837; }
+.love__count { font-variant-numeric: tabular-nums; }
+.love__message { margin: 8px 0 0; color: var(--muted); }
+.love__message:empty { margin: 0; }
+
 /* Identity feature */
 .auth-controls { position: fixed; z-index: 20; top: 8px; right: max(16px, calc((100vw - 1200px) / 2)); min-height: 44px; display: flex; align-items: center; gap: 14px; }
 .auth-controls > a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; font-size: .88rem; text-decoration-color: transparent; text-underline-offset: 4px; }

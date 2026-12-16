@@ -16,6 +16,16 @@ export function createReactionRoutes(store: ReactionStore, readers: ArtistReader
         return res.status(500).json({ error: 'server_error' });
       }
     };
+    router.get(`/${path}/:slug/love`, async (req, res) => {
+      try {
+        const artist = await requireArtist(req, readers);
+        if (!('artistId' in artist)) return res.status(artist.status).json({ error: artist.error });
+        const love = await store.readLove(artist.artistId, target as ReactionTarget, String(req.params.slug));
+        return love === null ? res.status(404).json({ error: 'not_found' }) : res.json(love);
+      } catch {
+        return res.status(500).json({ error: 'server_error' });
+      }
+    });
     router.post(`/${path}/:slug/love`, handle(true));
     router.delete(`/${path}/:slug/love`, handle(false));
   }
