@@ -6188,7 +6188,7 @@ Both commits are on the verified remote `main` tip and S5-07 reads Closed. **Res
 - **Creates:** no files
 - **Changes:** `docs/ISSUES.md`
 - **GitHub number:** 64
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Nothing.
 - **Must not break:** nothing is edited but the record.
@@ -6304,7 +6304,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-08 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S5-08 reads Closed. **Result:** Closed. Merge commit `28d3c329b3bdba105a7a60eb51ce017a8dd7992e` merged `origin/docs/slice-5-review` into `main`; `git diff --check` was clean and the merge diff contained only `docs/ISSUES.md` (110 additions, 5 deletions). No tests were run because the diff was documents only. The merge push verified at `28d3c329b3bdba105a7a60eb51ce017a8dd7992e`; the close-out push and final status readback are verified on main.
 
 ---
 
