@@ -6425,7 +6425,7 @@ Both commits are on the verified remote `main` tip and S5-10 reads Closed. **Res
 - **Creates** (inferred): `src/server/features/download/routes.ts`, `src/web/features/download/`, `tests/downloadRoutes.test.ts`
 - **Changes** (inferred): `src/server/app.ts`, `src/server/index.ts`, a read in `src/server/db/`, `src/web/App.tsx`, `src/web/features/workspace/WorkspacePage.tsx`, `src/web/screens/PiecePage.tsx`, `src/web/styles.css`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 67
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** Aspiring Creator and Independent Interactive Artist (the export step of the core loop)
 - **What changes for existing users and pieces:** An owner can download their own piece as one HTML file. No piece changes.
 - **Must not break:** piece serving, the files route and visibility. A download is the owner's own action on their own piece; no new public surface.
@@ -6511,7 +6511,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass; the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-11 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S5-11 reads Closed. **Result:** Closed. Merge commit `92661148c71a290e6982a9904b52fefaa516c62a`; `npm test` passed (114/114, 0 failed) and `npm run check` passed on the merged tree. First push remote main tip: `92661148c71a290e6982a9904b52fefaa516c62a`; after this close-out push, the verified tip is recorded below.
 
 ---
 
