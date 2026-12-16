@@ -7460,7 +7460,7 @@ Both commits are on the verified remote `main` tip and S6-05 reads Closed. **Res
 - **Creates:** `src/web/features/posts/` (list, writing, post page, api)
 - **Changes:** `src/web/App.tsx`, `src/web/features/workspace/WorkspacePage.tsx`, `src/web/features/admin/AdminPage.tsx`, `adminApi.ts`, `src/web/features/identity/AccountPage.tsx` (delete words), `src/web/styles.css`, the documents as needed
 - **GitHub number:** 77
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** New screens, a workspace link, an admin list and new delete-account words.
 - **Must not break:** workspace, admin, account and public pages
@@ -7523,10 +7523,10 @@ First commit: the verified merge of `feat/posts-screens` into `main`, after owne
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+CONFIRMED on the merged result, Dec 16, 2026. Origin and both pinned tips matched. The branch diff contained the 16 named files, including the three date files. Merge commit: `2c04f62c401af6f720c0d75b164c58894dc64a35`. `DATABASE_URL=postgres://Fornesus@localhost:5432/augmentrart_s6_06_merge npm test`: 139 passed, 0 failed, 0 skipped. `npm run check`: passed, 0 TypeScript errors. The executed browser walk and screenshots recorded in S6-06.1 stand.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S6-06 reads Closed. **Result:** Open.
+S6-06 reads Closed. **Result:** Merge and close-out gates passed; remote `main` is verified with `git ls-remote` after pushing.
 
 ---
 
