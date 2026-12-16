@@ -6809,7 +6809,7 @@ The plan merge commit `3727190a8ab0f5f2b3059aae19680ad09512d154` is on the verif
 - **Creates:** no files
 - **Changes:** `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` (the edit rule)
 - **GitHub number:** 70
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** Tinkerer, Aspiring Creator
 - **What changes for existing users and pieces:** An edit that sends the same append twice now saves. No piece changes on its own.
 - **Must not break:** an edit saves whole or not at all; an unchanged result is refused; the target field rule; the limits.
@@ -6868,7 +6868,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass; the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-14 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S5-14 reads Closed. **Result:** Merge `08292652b0ba23048eafe2fca6a7864ff64c6609` pushed and verified at remote main tip `08292652b0ba23048eafe2fca6a7864ff64c6609`; `npm test` passed 119/119 and `npm run check` passed on the merged tree; diff files exactly `docs/ARCHITECTURE.md`, `docs/ISSUES.md`, `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`. Closed by documentation commit, pending push verification.
 
 ---
 
