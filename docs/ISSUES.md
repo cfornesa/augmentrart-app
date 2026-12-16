@@ -6658,6 +6658,23 @@ Total: 5 real runs, 5 saved, 3,036 input and 199 output tokens, $0.000575 at the
 
 *Platform check.* The editor after the saved edits was looked at at 1280 and 375; the preview ran and showed the changes. At 375 the right ring is cut off by the test piece's own fixed 400px canvas. Screenshots are not committed. Sign-in used the `@clerk/testing` path, so hosted sign-in is not proven.
 
+### Prompt S5-13.1: cleanup of stale instruction
+
+**1. Deliverables**
+Remove the stale sentence “Each find must occur only once in its field” from `src/core/aiInstructions.ts` and record this cleanup here. The sentence contradicted the ruled matching rule; no run in proof part 2 obeyed it.
+
+**2. Functionalities**
+Edit instructions no longer tell the model that each find must occur only once.
+
+**3. Data structures and algorithms**
+None changed. The matching rule remains unchanged.
+
+**4. Testing**
+No test pins the instruction text. `npm test` and `npm run check` are run on a fresh disposable database before commit.
+
+**5. Criteria and pass test**
+The stale sentence is removed, the rule tests and type check pass, and this prompt record is committed with the code change. **Result:** Complete.
+
 ### Prompt S5-13.2: merge of `fix/ai-edit-matching`
 
 - **Kind:** merge

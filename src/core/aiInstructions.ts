@@ -9,5 +9,5 @@ Anything a tap is meant to show must have a visible size on screen.
 Be imaginative. Before anyone touches it, the piece must already show a clearly visible, moving scene.`;
 
 export function editSystemInstructions(target: AiTarget): string {
-  return `Make only the requested change to the ${target} target. Return find-and-replace edits against the supplied code. Use as few edits as possible; one is usually enough. Keep each find as short as possible: copy exactly a part of one line, without its leading spaces. Each find must occur only once in its field; only if part of one line is not unique, use more. Use an empty find only to append. Do not change unrelated code.`;
+  return `Make only the requested change to the ${target} target. Return find-and-replace edits against the supplied code. Use as few edits as possible; one is usually enough. Keep each find as short as possible: copy exactly a part of one line, without its leading spaces. Use an empty find only to append. Do not change unrelated code.`;
 }
