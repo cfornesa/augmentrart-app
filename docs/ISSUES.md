@@ -7300,6 +7300,25 @@ CONFIRMED `npx playwright test clicks.spec.ts` stopped at auth setup with 2 fail
 
 Framing correction — the unit suite requires its injected providers, so the global stub is unset for that command. The Playwright server uses the stub. No product code changed.
 
+**Spec run (Claude Code, Claude Sonnet 5.5, 2026-12-16), at `5dbe64c`:** CONFIRMED `npx playwright test clicks.spec.ts` ran to completion with the AI stub and a fresh local database (`augmentrart_s6_04_2`). Both auth setups passed with no MachPort error. Result: 2 passed (the setups), 2 failed (the click spec at 375 and at 1280 pixels). The browser proof that was blocked above has now run.
+
+Distance in pixels from the click point to the centre of the new element (tolerance 8):
+
+| Width | Surface | Element | 25% | 50% | 75% |
+| --- | --- | --- | --- | --- | --- |
+| phone (375) | preview, before repair | firefly | 17.19 | 82.92 | 149.43 |
+| phone (375) | preview, after repair | firefly | 8.49 | 8.49 | 8.49 |
+| phone (375) | download, after repair | firefly | 8.49 | 8.49 | 8.49 |
+| desktop (1280) | preview, before repair | firefly | 18.60 | 89.81 | 161.11 |
+| desktop (1280) | preview, after repair | firefly | 8.49 | 8.49 | 8.49 |
+| desktop (1280) | download, after repair | firefly | 8.49 | 8.49 | 8.49 |
+
+CONFIRMED the ripple was 2.83 pixels from the click at every height, width and surface above, before and after repair. CONFIRMED the first five fireflies did not move on any click, the downloaded file matched the code of the repaired live piece, and the canvas-only case reported not measured. The fixture failed before repair, as required. The spec measured the download only after repair; there is no before-repair download measurement.
+
+**Named finding:** after repair, the new firefly misses the 8 pixel tolerance by 0.49 pixels (8.49) at all three heights, in both surfaces, at both widths, so the pass test in part 5 is not met. LIKELY cause: 8.49 pixels is a 6 by 6 offset, half of the 12 pixel firefly; the stub repair places the element's top-left corner at the click point and does not centre it. This run used the stub repair only, so it says nothing about what a real provider's repair would produce. The spec, the fixture and the product code were not changed. The finding goes to the owner with the merge decision.
+
+CONFIRMED gates re-run on the same commit: `npm test` 135 passed, 0 failed, 0 skipped; `npm run check` passed. S6-04 stays Open.
+
 ### Prompt S6-04.2: merge of `test/click-parity`
 
 - **Kind:** merge
