@@ -534,3 +534,33 @@ Pieces and posts together, readable signed out, with the choices below; "Newest"
 ## What slice 6 does not do
 
 No comments, follows, notifications, search, tags, images in posts, rich text, more reaction kinds, list of who loved, report button or reaction screen. A fork feature and the event log are not built in slice 6; both are named later items, like camera input. CONFIRMED (owner ruling). No store, desktop or mobile app.
+
+---
+
+# Future slices design scope
+
+Scope level only, from the owner's rulings of Dec 16, 2026. **Nothing in this section is built.** Screens, words and pass lines are set by each slice's own planning pass. CONFIRMED (owner rulings, Dec 16, 2026) unless marked. Source facts are from the Dec 16, 2026 reference study (repositories and tips in `docs/ISSUES.md`, "Future slices"), not re-read here.
+
+## Slice 8: piece experience parity (not yet built)
+
+| Area | Scope | Source |
+|---|---|---|
+| Link spacing | "Back to the universe" and "Open on its own" gain clear space from the nav. | None named. |
+| Thumbnails | Each save captures the current version in the editor; a plain neutral tile when there is none; existing published pieces are backfilled. | PHP client capture pattern. No source renders on the server. |
+| Universe planet | The planet wears the thumbnail as its texture. | New, original AugmentrART work. |
+| Cards | Grid cards and artist page cards show the same capture. | None named. |
+| Control bar, regular view | Open on its own, Download, Fullscreen, Love, plus controls the piece declares. | PHP piece-stage control set, as reference. |
+| Standalone view | The same control bar. VR entry is a link to this view. | No source has a real WebXR session; parity means the link. |
+| Download | The same controls; contents stated in plain words; the sound and tracking engine only when the piece declares a binding and the user opts in, with added size stated first. Shared runtime assets are served once online, never copied per piece. | None named. |
+| Instruments and camera | Tone.js piano and theremin, shared by the platform, playable while the camera is open; hand tracking as a runtime signal; tracking on the device; the engine loads only when a piece declares a binding; Tone.js self-hosted, no CDN fallback. | PHP runtime pattern. The react-node copies are unreachable in its UI. |
+| Control settings | Per piece, in the current settings registry; the manual and AI doors set the same value (slice 6 parity rule). | PHP per-piece flags and per-view immersive variants, as reference shape. |
+
+## Slice 9: personal spaces and design (not yet built)
+
+- **Site layer,** set by the owner: home, gallery, feed, posts, site chrome, default theme.
+- **Artist layer,** set by each artist at the Creatrweb profile-customisation level: their profile page, gallery page, individual piece pages and blog (post) pages.
+- **Site chrome** (nav, footer) keeps the site theme on artist pages, per the Creatrweb `UserThemeScope` pattern. Reaching gallery, piece and post pages is new work.
+- **Tokens first:** colour, theme, palette, logo, page copy. Free custom CSS is a later, separate door and new work. Token storage is a slice 9 planning decision.
+- **Saves and AI help:** design saves are versioned like pieces. AI design help follows the react-node generate, draft, snapshot, accept flow; artist scope is new work.
+- **Accessibility floor:** contrast is checked on save; the platform focus order is unchanged; a design cannot hide safety or admin controls.
+- **Walk-feedback design items:** artist-first home; visibility levels Public, Community and Private; real toggles; admin link; link styling; brand header; an editor button where publish implies save.

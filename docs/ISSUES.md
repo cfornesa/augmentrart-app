@@ -8274,17 +8274,129 @@ Both commits are on the verified remote `main` tip and S6-14 reads Closed. **Res
 
 ---
 
-# Later slices (scope lines only)
+# Future slices
 
-Slices 4, 5 and 6 are built, deployed and closed (slice 4, Dec 13, 2026; slice 5, Dec 15, 2026; slice 6, Dec 16, 2026). This section now holds only the proposed future slices and the parked named items. CONFIRMED (owner allocation map, Dec 6, 2026; graph rulings, Dec 11, 2026).
+Roadmap for slices 7 to 11: scope lines, entry conditions and exit shapes. It holds no issue entries. Each slice's full entries are written by that slice's own planning pass, from the then-current `main`, after the prior slice closes.
 
-- **Slice 3: workspace, publishing, admin panel and library starter templates.** Planned above as Issues 23 to 40, with the opt-in artist directory, the opt-in profile photo, and fixed-list profile styling ruled in on Dec 11, 2026.
-- **Slice 4: uploads and the file-serving route.** Planned above as S4-00 to S4-12 (Dec 13, 2026), and since built and deployed (Dec 13, 2026). The profile photo stays read from Clerk; slice 4 does not change it.
-- **Slice 5: simple AI creation.** Complete. Planned above as S5-00 to S5-14 (S5-00 to S5-12 on Dec 14, 2026, with S5-13 and S5-14 added Dec 15, 2026), built and deployed, live since Dec 15, 2026; all issues closed (GitHub 56 to 70).
-- **Slice 6: blogging, feed and reactions, opening with click placement and AI and manual parity** (owner ruling, Dec 15, 2026). Complete. Planned above as S6-00 to S6-14, built and deployed, live since Dec 16, 2026; all issues closed (GitHub 71 to 85). It takes GitHub numbers from 71, and the walk-feedback set takes its numbers after slice 6 (from 86). No edges table. The event log and a fork feature are not built in this slice; both are named later items (below).
-- **Named later items, parked, after slice 6:** camera input for pieces; the event log; a fork feature (with its honest "source deleted" state). None is dropped and none has an issue yet. CONFIRMED (owner ruling, Dec 15, 2026). **Migration idempotency:** migrations must be safe to run twice, as `docs/ARCHITECTURE.md` requires; `0011_posts.sql` and `0012_reactions.sql` are not, which failed the first slice 6 publish (production ledger repair, S6-13 record). The fix folds into slice 7 planning items, not a standalone issue. CONFIRMED (owner ruling, Dec 16, 2026).
-- **augmentrart.com (record):** connected, and the canonical live address since Dec 12, 2026. CONFIRMED (deploy record).
-- **Proposed slice 7: platform shells proof.** One mobile wrapper proof and one desktop wrapper proof, the same web app, walked on a real phone and a real PC. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
-- **Proposed slice 8: store and standalone release.** Listings, signing, privacy text, moderation and reporting flow, update path, standalone PC installer; starts only after slice 7 passes. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
+Grades as in `docs/ARCHITECTURE.md`. Unless marked otherwise, every line here is CONFIRMED (owner rulings, Dec 16, 2026, planning conversation "Plan future slices for AugmentrART"), cited below as [roadmap16]. **Nothing in slices 7 to 11 is built.**
 
-Reconciled Dec 16, 2026, after slice 6 closed: slices 5 and 6 marked complete and live, S6-14 named, the migration idempotency item added. Owner ruling, Dec 16, 2026. The sweep also corrected two stale S5-09 status lines in docs/ARCHITECTURE.md (lines 14 and 934 areas).
+The standing rules that bind all five slices (maintainability as the goal, the smallest space test, safe removal, layer guards) are in `docs/ARCHITECTURE.md`, "Future work standing rules". Design scope for slices 8 and 9 is in `docs/DESIGN.md`, "Future slices design scope".
+
+## Where this starts
+
+Slices 1 to 6 are built, deployed, closed and live at augmentrart.com (slice 4, Dec 13, 2026; slice 5, Dec 15, 2026; slice 6, Dec 16, 2026). augmentrart.com has been the canonical live address since Dec 12, 2026. `main` stood at `86b3a578` when this was written, with 155 unit tests, and the browser suite at 90 passed, 0 failed, 4 designed skips [roadmap16; the tests were not run for this pass].
+
+**GitHub numbers (record, from the earlier rulings):** slice 6 took 71 to 85, and the walk-feedback set was to take its numbers after slice 6, from 86. This roadmap assigns no GitHub numbers.
+
+## Planning inputs: the reference study
+
+The graded study of Dec 16, 2026 stands as a planning input. It read three repositories, which were not re-read for this roadmap:
+
+| Source, as cited below | Repository | Tip studied |
+|---|---|---|
+| react-node | `cfornesa/augment-humankind-react-node` | `ceb639f5` |
+| Creatrweb | `cfornesa/creatrweb-platform` | `c4d8fd30` |
+| PHP | `cfornesa/augment-humankind` | `f94dca48` |
+
+The study's "neither source has built" list binds planning. All of these are **new work, never assumed ports**: artist-scoped design on gallery and piece pages; artist-scoped custom CSS or HTML; a CSS sanitiser; font, spacing and placement tokens; a gallery shape picker; a sphere texture; server-side thumbnail rendering; a real WebXR session; per-artist AI for members who are not the owner; and artist-scoped design AI.
+
+## Slice 7: hardening and maintainability
+
+**Purpose:** make what is built safe, exact, fast enough and easy to change.
+
+**Scope, in order:**
+
+1. **Baseline and code map** (issue S7-01 builds the map).
+2. **Migration safety:** every migration safe to run twice; one transaction per file; the ledger true after a failed run. Known case: `0011_posts.sql` and `0012_reactions.sql` are not safe to run twice, which failed the first slice 6 publish (production ledger repair, S6-13 record).
+3. **Atomicity and exact counting:** save-and-publish as one server operation; version creation all-or-nothing; reactions safe to repeat; `ai_runs` gains duration and token counts; only runs that reach the provider are counted. `ai_runs` already has `input_tokens`, `output_tokens`, `started_at` and `finished_at`, so what is missing is a slice 7 planning decision.
+4. **Security hardening:** post injection check; download inlining recheck; Clerk key identity, as an owner step; header and CSP review; the slice 4 file token gap ruled fix or accept (LIKELY the preview-token gap recorded as finding F12 of the S4-10 review).
+5. **Efficiency:** feed and gallery paging; measured indexes only; file cache headers; lazy model-viewer; timing tests.
+6. **Removal and consolidation lane,** fed by the baseline.
+7. **Read-only review.**
+8. **Deploy and full core walk.**
+
+**Waits on:** slice 6 closed (met) and this roadmap merged.
+
+**Done looks like:** the items above are settled, the read-only review is done, and the deploy and full core walk have passed. The pass line is maintainability, as the standing rules define it, never an amount of code removed.
+
+**Planning point:** prompt S7-00 writes the full entries.
+
+**Ports:** none named. This is work on AugmentrART's own code.
+
+## Slice 8: piece experience parity
+
+**Purpose:** give each piece the pictures, controls, download and instruments that make it feel complete.
+
+**Scope:**
+
+1. **Link spacing fix:** "Back to the universe" and "Open on its own" gain clear space from the nav.
+2. **Automated thumbnails:** each save captures a thumbnail of the current version in the editor, stored as a file under the current file rules, with a plain neutral tile fallback and a backfill for published pieces that already exist. Client capture is the PHP pattern; no source has server rendering or a background job.
+3. **Thumbnail presentation:** the universe planet wears the thumbnail as its texture (original AugmentrART work; no source has a sphere texture); grid cards and artist page cards show the same capture.
+4. **Piece control bar** on the regular view: Open on its own, Download, Fullscreen, Love, plus controls the piece declares. The PHP piece-stage control set is the reference.
+5. **Standalone view parity:** the same control bar in the open-on-its-own view; VR entry is a link to the standalone view. No source has a real WebXR session; parity means the link.
+6. **Downloaded piece parity:** the download carries the same controls and states its contents in plain words; shared runtime assets are served once online and never copied per piece; the sound and tracking engine enters a download only when the piece declares a binding and the user opts in, with the added size stated first.
+7. **Instruments and camera:** Tone.js piano and theremin as shared platform instruments; a viewer can play them while the camera is open; hand tracking is a runtime signal; the engine loads only when a piece declares a binding; all tracking runs on the device; Tone.js is self-hosted with no CDN fallback. The PHP runtime is the source pattern; the react-node copies are unreachable in its UI.
+8. **Per-piece control config** in the current settings registry, with the manual and AI doors setting the same value under the slice 6 parity rule. The PHP per-piece flags `camera_overlay`, `camera_placement` and `sonic_params`, and its per-view immersive variants, are the reference shape.
+
+**Waits on:** slice 7 closed.
+
+**Done looks like:** the eight items work on augmentrart.com at phone and desktop width, shown by review and a deployed walk. ASSUMPTION; the slice 8 planning pass fixes the pass lines.
+
+**Planning point:** the slice 8 planning pass writes the full entries, from the then-current `main`, after slice 7 closes.
+
+## Slice 9: personal spaces and design
+
+**Purpose:** let the owner design the site and each artist design their own pages.
+
+**Scope:**
+
+1. **Two design layers.** A site layer set by the owner (home, gallery, feed, posts, site chrome, default theme). An artist layer set by each artist, at the Creatrweb profile-customisation level, applied to that artist's profile page, gallery page, individual piece pages and blog (post) pages.
+2. **Site chrome** (nav, footer) keeps the site theme on artist pages, per the Creatrweb `UserThemeScope` pattern (`artifacts/microblog/src/components/layout/UserThemeScope.tsx`). Extending it from the profile page to gallery, piece and post pages is new work.
+3. **Tokens first** (colour, theme, palette, logo, page copy). Free custom CSS is a later, separate door and new work: no source has an artist-scoped CSS path or any CSS sanitiser. How tokens are stored is a slice 9 planning decision.
+4. **Versions and AI help:** design saves are versioned like pieces; AI design help follows the react-node generate, draft, snapshot, accept flow, with artist scope added (new work).
+5. **Accessibility floor:** contrast is checked on save; the platform focus order is unchanged; safety and admin controls cannot be hidden by a design.
+6. **Walk-feedback design items** not placed elsewhere, named here as slice 9 items: artist-first home; visibility levels Public, Community and Private; real toggles; admin link; link styling; brand header; an editor button where publish implies save.
+7. **BYOK and AI profiles** (`docs/ARCHITECTURE.md`, "AI call path and key"). One app key stays the default; an artist may run on their own saved AI profile and key only after meeting their allocation. Profiles follow the Creatrweb pattern; the react-node profile pattern is not used. Slice 9 planning must state the BYOK run-counting rule and name the new server encryption secret, by name only.
+
+**Waits on:** slice 8 closed.
+
+**Done looks like:** both design layers and the listed items work on augmentrart.com, the accessibility floor holds, and BYOK follows the stated counting rule, shown by review and a deployed walk. ASSUMPTION; the slice 9 planning pass fixes the pass lines.
+
+**Planning point:** the slice 9 planning pass writes the full entries, from the then-current `main`, after slice 8 closes.
+
+## Slice 10: platform shells proof
+
+**Purpose:** prove the same web app works inside one mobile wrapper and one desktop wrapper.
+
+**Scope:** one mobile wrapper and one desktop wrapper around the same web app. Walk sign-in, piece view, upload and AI creation on a real phone and a real PC. No wrapper tool is chosen. No ports named.
+
+**Waits on:** slice 9 closed.
+
+**Done looks like:** the four flows are walked on a real phone and a real PC, and pass.
+
+**Planning point:** the slice 10 planning pass writes the full entries, from the then-current `main`, after slice 9 closes.
+
+## Slice 11: store and standalone release
+
+**Purpose:** release the app through stores and as a standalone PC program.
+
+**Scope:** listings, signing, privacy text, moderation and report flow, update path, standalone PC installer. No ports named.
+
+**Waits on:** slice 10 passed. Slice 11 starts only after that.
+
+**Done looks like:** each scope item is in place for the released app. ASSUMPTION; the slice 11 planning pass fixes the pass lines.
+
+**Planning point:** the slice 11 planning pass writes the full entries, from the then-current `main`, after slice 10 passes.
+
+## Parked, no home slice yet
+
+None of these is dropped, and none has an issue. A parked item gets a home only when an owner ruling places it in a slice.
+
+| Item | Why it is parked | What would give it a home |
+|---|---|---|
+| Event log | Not built in slice 6 (owner ruling, Dec 15, 2026), and placed in no slice on Dec 16. No further reason is recorded. | An owner ruling. The single named store functions are LIKELY its hook point. |
+| Fork feature, with its honest "source deleted" state | The same. | An owner ruling. Its shape is reserved in `docs/ARCHITECTURE.md`, and an edges table is reconsidered with it. |
+| Profile sync | Deferred in slice 6: only the opt-in photo comes from Clerk, and a stale photo is the whole cost. | An account removed in Clerk having to hide its content without the admin, or a live walk showing stale photos matter; then an owner ruling. |
+| Camera input beyond slice 8 item 7 | Only the part in slice 8 item 7 is placed. | An owner ruling naming the further camera use. |
+
+**Record:** this roadmap was written Dec 16, 2026, from the owner's rulings in the planning conversation, before any slice 7-11 issue prompt.
