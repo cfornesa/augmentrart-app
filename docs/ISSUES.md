@@ -6808,7 +6808,7 @@ The plan merge commit `3727190a8ab0f5f2b3059aae19680ad09512d154` is on the verif
 - **Depends on:** S5-08 merged (S5-08.3). Built before S5-09.
 - **Creates:** no files
 - **Changes:** `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` (the edit rule)
-- **GitHub number:** none yet
+- **GitHub number:** 70
 - **Status:** Open
 - **Serves:** Tinkerer, Aspiring Creator
 - **What changes for existing users and pieces:** An edit that sends the same append twice now saves. No piece changes on its own.
