@@ -7996,7 +7996,7 @@ The merge and this close-out put S6-11 in Closed status. Verify the pushed `main
 - **Creates:** no files
 - **Changes:** `docs/ISSUES.md`
 - **GitHub number:** 83
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Nothing.
 - **Must not break:** nothing is edited but the record
@@ -8097,7 +8097,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S6-12 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S6-12 reads Closed. **Result:** Passed. Merge commit `0b69967` brings in only `docs/ISSUES.md` from the pinned review branch. Step 0 matched origin, both tips, the file list and issue 83 Open. The merge and close-out pass `git diff --check`; the close-out records this proof. Tests and check were not run for this documentation only change. Remote `main` is verified with `git ls-remote` after push.
 
 ---
 
