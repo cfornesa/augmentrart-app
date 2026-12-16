@@ -5389,7 +5389,8 @@ The rulings on the plan's assumptions, given later the same day, are in Prompt S
 | S5-11 | Piece download | S5-07 | Codex, GPT Luna 6.1 | test user keys for the walk |
 | S5-12 | Piece embed | S5-07 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
 | S5-08 | Slice 5 review and platform check | S5-06, S5-07 | OpenCode Go, Claude Haiku 5.5 | no |
-| S5-09 | Replit deploy and deployed walk | S5-08, blocking findings settled | Codex, GPT Luna 6.1 | yes |
+| S5-14 | Repeated append fix | S5-08 | Codex, GPT Luna 6.1 | no |
+| S5-09 | Replit deploy and deployed walk | S5-08, S5-14, blocking findings settled | Codex, GPT Luna 6.1 | yes |
 
 One ordering is a **staging choice, not a dependency**: S5-04 sits after S5-03 although it needs only S5-02. S5-07 follows S5-06 by ruling: S5-06's real edit walk is checked before S5-07 runs. No issue needs a later one in order to be built.
 
@@ -6261,7 +6262,7 @@ Each finding is checked against the code before it is recorded. `git diff --chec
 **5. Criteria and pass test**
 - Only `docs/ISSUES.md` changes.
 
-**Pass test:** pushed on `docs/slice-5-review` and verified with `git ls-remote`. **Result:** Recorded Dec 15, 2026, Claude Code, Claude Sonnet 5.5, in a fresh clone at `43f014b9`; not merged. The four findings were checked against the code and are in S5-08.1's result, with one correction to finding A. No fix issue is created: there is no blocking finding and no blocked place. Whether finding B is fixed before the deploy is an owner ruling outside this record; if ruled, it takes its own issue. `git diff --check` clean; only `docs/ISSUES.md` changes. No tests were run (documents only). S5-08 stays **Open** until S5-08.3.
+**Pass test:** pushed on `docs/slice-5-review` and verified with `git ls-remote`. **Result:** Recorded Dec 15, 2026, Claude Code, Claude Sonnet 5.5, in a fresh clone at `43f014b9`; not merged. The four findings were checked against the code and are in S5-08.1's result, with one correction to finding A. No fix issue is created: there is no blocking finding and no blocked place. Whether finding B is fixed before the deploy was an owner ruling outside this record; the owner then ruled it is (Dec 15, 2026), and it is S5-14. `git diff --check` clean; only `docs/ISSUES.md` changes. No tests were run (documents only). S5-08 stays **Open** until S5-08.3.
 
 ### Prompt S5-08.3: merge of `docs/slice-5-review`
 
@@ -6290,7 +6291,7 @@ Both commits are on the verified remote `main` tip and S5-08 reads Closed. **Res
 
 ## S5-09: Replit deploy and deployed walk
 
-- **Depends on:** S5-08, with blocking findings settled
+- **Depends on:** S5-08, with blocking findings settled; S5-14 merged (owner ruling, Dec 15, 2026)
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md` (run, deploy, keys and slice 5 grades), `docs/ISSUES.md`
 - **GitHub number:** 65
@@ -6783,13 +6784,82 @@ The plan merge commit `3727190a8ab0f5f2b3059aae19680ad09512d154` is on the verif
 
 ---
 
+## S5-14: Repeated append fix
+
+- **Depends on:** S5-08 merged (S5-08.3). Built before S5-09.
+- **Creates:** no files
+- **Changes:** `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` (the edit rule)
+- **GitHub number:** none yet
+- **Status:** Open
+- **Serves:** Tinkerer, Aspiring Creator
+- **What changes for existing users and pieces:** An edit that sends the same append twice now saves. No piece changes on its own.
+- **Must not break:** an edit saves whole or not at all; an unchanged result is refused; the target field rule; the limits.
+- **Platform goal (desktop and mobile):** no change; a plain core function.
+- **Why:** S5-08 review finding B. Identical empty-`find` pairs refuse the whole edit and spend the run, although identical pairs are ruled to count as one. The owner ruled on Dec 15, 2026 that this is fixed before the deploy. CONFIRMED (owner ruling).
+- **Acceptance criteria and pass test:** in Prompt S5-14.1, part 5.
+
+### Prompt S5-14.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/ai-edit-repeated-append`, from `main`
+
+**1. Deliverables**
+- Identical empty-`find` pairs append once, in `src/core/aiEdit.ts`, with tests.
+- **Files:** `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`.
+- **Stop line:** stop and report if the work needs a change to the answer schema, the instructions, the server route, a screen, a limit or the model. No real AI run.
+- **Documentation, in the same commit:** this entry gains what was built, the commands run, their counts and any framing correction; `docs/ARCHITECTURE.md`, "The smallest-change rule", says that identical append pairs append once. The issue status stays **Open**.
+
+**2. Functionalities**
+An artist asks for something to be added, the model sends the same addition twice, and it is added once and saved.
+
+**3. Data structures and algorithms**
+No structure added. `applyAiEdit` keeps its signature and its all-or-nothing result. A group of identical pairs with an empty `find` appends its `replace` once; the refusal for a group larger than one is removed. Pairs that differ in `field` or `replace` are separate groups and each appends, in the order first sent.
+
+**4. Testing**
+`tests/aiEdit.test.ts` covers: the same append sent twice appends once; two different appends both apply in order; a repeated append with an empty `replace` is still refused as unchanged; a repeated append beside a pair that matches nowhere saves nothing; a repeated append to a field outside the target is refused. `npm test` and `npm run check`, on a fresh disposable database.
+
+**5. Criteria and pass test**
+- The finding B case saves, with the addition present once.
+- No edit saves in part.
+- Platform check: none; no screen changes.
+
+**Pass test:** the new tests, `npm test` and `npm run check` pass, pushed on `fix/ai-edit-repeated-append` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S5-14.2: merge of `fix/ai-edit-repeated-append`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/ai-edit-repeated-append`
+
+**1. Deliverables**
+First commit: the verified merge of `fix/ai-edit-repeated-append` into `main`, after owner sign-off. **Second commit:** flip S5-14 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-14 reads Closed. **Result:** Open.
+
+---
+
 # Later slices (scope lines only)
 
 Planning for slices 4 to 6 starts after slice 3 is reviewed. Nothing here is an issue yet. CONFIRMED (owner allocation map, Dec 6, 2026; graph rulings, Dec 11, 2026).
 
 - **Slice 3: workspace, publishing, admin panel and library starter templates.** Planned above as Issues 23 to 40, with the opt-in artist directory, the opt-in profile photo, and fixed-list profile styling ruled in on Dec 11, 2026.
 - **Slice 4: uploads and the file-serving route.** Planned above as S4-00 to S4-12 (Dec 13, 2026), and since built and deployed (Dec 13, 2026). The profile photo stays read from Clerk; slice 4 does not change it.
-- **Slice 5: simple AI creation.** Planned above as S5-00 to S5-12 (Dec 14, 2026), with S5-13 added (Dec 15, 2026); building, with S5-01 to S5-03 and S5-10 built and merged (Dec 14, 2026).
+- **Slice 5: simple AI creation.** Planned above as S5-00 to S5-12 (Dec 14, 2026), with S5-13 and S5-14 added (Dec 15, 2026); building, with S5-01 to S5-03 and S5-10 built and merged (Dec 14, 2026).
 - **Slice 6: blogging, feed and reactions.** Piece download and piece embed moved to slice 5 (S5-11 and S5-12) under the owner's Dec 14, 2026 correction. Camera input for pieces is parked as a named later item, after this slice. The event log is ideal from here; the derived edges table is added when forks need fast reads or reactions arrive. A fork feature, with its honest "source deleted" state, is planned with it or before it as the owner rules.
 - **augmentrart.com (record):** connected, and the canonical live address since Dec 12, 2026. CONFIRMED (deploy record).
 - **Proposed slice 7: platform shells proof.** One mobile wrapper proof and one desktop wrapper proof, the same web app, walked on a real phone and a real PC. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
