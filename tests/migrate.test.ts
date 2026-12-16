@@ -59,9 +59,10 @@ test('fresh database records the schema once and a second run does nothing', { s
       { version: '0009_files.sql' },
       { version: '0010_ai_runs.sql' },
       { version: '0011_posts.sql' },
+      { version: '0012_reactions.sql' },
     ]);
     const firstShape = await shape(pool);
-    assert.deepEqual(firstShape.tables, ['ai_runs', 'artists', 'files', 'piece_versions', 'pieces', 'post_versions', 'posts', 'schema_migrations']);
+    assert.deepEqual(firstShape.tables, ['ai_runs', 'artists', 'files', 'piece_versions', 'pieces', 'post_versions', 'posts', 'reactions', 'schema_migrations']);
     assert.ok(firstShape.columns.includes('ai_runs.artist_id:integer'));
     assert.ok(firstShape.columns.includes('ai_runs.status:text'));
     assert.ok(firstShape.columns.includes('files.id:text'));
@@ -73,7 +74,7 @@ test('fresh database records the schema once and a second run does nothing', { s
     assert.ok(firstShape.columns.includes('piece_versions.deleted_at:timestamp with time zone'));
     await migrateDatabase(url);
     assert.deepEqual(await shape(pool), firstShape);
-    assert.equal((await pool.query('SELECT count(*)::int AS count FROM schema_migrations')).rows[0].count, 11);
+    assert.equal((await pool.query('SELECT count(*)::int AS count FROM schema_migrations')).rows[0].count, 12);
   });
 });
 
@@ -89,7 +90,7 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
     await pool.query("INSERT INTO schema_migrations (version) VALUES ('0001_slice1_schema.sql')");
     await migrateDatabase(url);
     const after = await shape(pool);
-    assert.deepEqual(after.tables, [...before.tables, 'files', 'ai_runs', 'posts', 'post_versions'].sort());
+    assert.deepEqual(after.tables, [...before.tables, 'files', 'ai_runs', 'posts', 'post_versions', 'reactions'].sort());
     assert.deepEqual([...after.columns].sort(), [...before.columns,
       'artists.clerk_user_id:text',
       'artists.deleted_at:timestamp with time zone',
@@ -113,6 +114,9 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
       'post_versions.id:integer', 'post_versions.post_id:integer', 'post_versions.version_number:integer',
       'post_versions.title:text', 'post_versions.body:text', 'post_versions.piece_id:integer',
       'post_versions.created_at:timestamp with time zone',
+      'reactions.id:integer', 'reactions.artist_id:integer', 'reactions.piece_id:integer',
+      'reactions.post_id:integer', 'reactions.kind:text', 'reactions.created_at:timestamp with time zone',
+      'reactions.deleted_at:timestamp with time zone',
     ].sort());
     assert.deepEqual((await pool.query<{ data_type: string; is_nullable: string; column_default: string }>(
       `SELECT data_type, is_nullable, column_default FROM information_schema.columns
@@ -137,10 +141,11 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
     assert.equal(after.counts.artists, before.counts.artists);
     assert.equal(after.counts.pieces, before.counts.pieces);
     assert.equal(after.counts.piece_versions, before.counts.piece_versions);
-    assert.equal(after.counts.schema_migrations, '11');
+    assert.equal(after.counts.schema_migrations, '12');
     assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, [
       { version: '0001_slice1_schema.sql' }, { version: '0002_identity_clerk_link.sql' }, { version: '0003_soft_delete.sql' }, { version: '0004_version_graph.sql' }, { version: '0005_directory_consent.sql' }, { version: '0006_artist_photo.sql' }, { version: '0007_piece_library.sql' }, { version: '0008_artist_accent.sql' }, { version: '0009_files.sql' }, { version: '0010_ai_runs.sql' },
       { version: '0011_posts.sql' },
+      { version: '0012_reactions.sql' },
     ]);
     assert.deepEqual((await pool.query('SELECT clerk_user_id FROM artists')).rows, [{ clerk_user_id: null }]);
   });

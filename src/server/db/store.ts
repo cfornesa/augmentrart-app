@@ -1,4 +1,5 @@
 import { Pool } from 'pg';
+import { loveCountSql } from './reactionStore.js';
 import type { Artist, Piece, PieceVersion } from '../../core/piece.js';
 
 export interface PieceListItem {
@@ -7,6 +8,7 @@ export interface PieceListItem {
   description: string;
   artist: Pick<Artist, 'slug' | 'name'>;
   updatedAt: string;
+  loveCount?: number;
 }
 
 export interface PiecePage {
@@ -15,6 +17,7 @@ export interface PiecePage {
   description: string;
   artist: Pick<Artist, 'slug' | 'name'>;
   version: PieceVersion;
+  loveCount?: number;
 }
 
 export interface ArtistPage {
@@ -35,11 +38,11 @@ export interface Store {
 
 type PieceRow = {
   slug: string; title: string; description: string; artist_slug: string; artist_name: string;
-  updated_at: Date; version_number: number; html_code: string; css_code: string; generated_code: string;
+  love_count: number; updated_at: Date; version_number: number; html_code: string; css_code: string; generated_code: string;
 };
 
 const PUBLIC_PIECE = `
-  SELECT p.slug, p.title, p.description, p.updated_at,
+  SELECT p.slug, p.title, p.description, p.updated_at, ${loveCountSql('piece')} AS love_count,
          a.slug AS artist_slug, a.name AS artist_name,
          v.version_number, v.html_code, v.css_code, v.generated_code
   FROM pieces p
@@ -54,6 +57,7 @@ function toListItem(row: PieceRow): PieceListItem {
     description: row.description,
     artist: { slug: row.artist_slug, name: row.artist_name },
     updatedAt: row.updated_at.toISOString(),
+    loveCount: row.love_count,
   };
 }
 

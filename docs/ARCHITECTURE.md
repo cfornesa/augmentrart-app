@@ -1221,12 +1221,12 @@ The feed holds Published pieces and published posts together, readable signed ou
 | `GET, POST /api/writing/posts`; `GET, DELETE /api/writing/posts/:slug` | signed in, owner |
 | `POST /api/writing/posts/:slug/versions`, `.../status` | signed in, owner |
 | `GET /api/posts/:slug` | public |
-| `GET, PUT, DELETE /api/reactions/{pieces,posts}/:slug` | signed in |
-| `GET /api/reaction-counts/{pieces,posts}/:slug` | public |
+| `POST, DELETE /api/pieces/:slug/love` | signed in |
+| `POST, DELETE /api/posts/:slug/love` | signed in |
 | `GET /api/feed?show=&sort=&offset=` | public |
 | `GET /api/admin/posts`, `PATCH /api/admin/posts/:slug` `{ deleted }` | admin |
 
-`writing` and `reactions` join the `clerkMiddleware` path pattern; public routes stay outside it. New routers mount before the admin router, which answers 404 to anything that reaches it. CONFIRMED [main6: `src/server/app.ts`, `features/admin/routes.ts`]. A post that is not the caller's answers 404. A visitor's reaction answers 401. ASSUMPTION for the shapes.
+The writing and piece/post love routes use `clerkMiddleware`; public reads stay outside it. Counts accompany public piece and post reads, including the piece list and artist page. POST and DELETE are idempotent. CONFIRMED (S6-07 build). New routers mount before the admin router, which answers 404 to anything that reaches it. CONFIRMED [main6: `src/server/app.ts`, `features/admin/routes.ts`]. A post that is not the caller's answers 404. A visitor's reaction answers 401. ASSUMPTION for the shapes.
 
 **Moderation.** The admin lists, soft-deletes and restores posts. Deleting an artist hides their posts and drops their reactions from counts by the join. Reactions have no screen of their own. No report button. CONFIRMED (owner ruling, Dec 15, 2026) [rulings6].
 
