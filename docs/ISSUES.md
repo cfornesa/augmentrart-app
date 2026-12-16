@@ -6521,7 +6521,7 @@ Both commits are on the verified remote `main` tip and S5-11 reads Closed. **Res
 - **Creates** (inferred): `src/web/features/embed/`, `tests/e2e/embed.spec.ts`
 - **Changes** (inferred): `src/web/App.tsx`, `src/web/screens/PiecePage.tsx`, `src/web/styles.css`, `playwright.config.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 68
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** Curious Visitor (the audience the embed reaches) and Aspiring Creator (the artist who shares)
 - **What changes for existing users and pieces:** A published piece gains a bare embed page, and its owner gains a code block to copy on the public piece page. No piece changes.
 - **Must not break:** the piece sandbox rules, today's public rule, and the public piece page.
@@ -6601,7 +6601,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass; the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-12 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S5-12 reads Closed. **Result:** Closed Dec 15, 2026. Merge commit `291490f71455e38318e6844b433058c18a4008ff`; `npm test` passed (114/114, 0 skipped), `npm run check` passed. Merge diff: the nine files listed in the Step 0 record, +260/−8. First push remote tip: `291490f71455e38318e6844b433058c18a4008ff`; close-out push remote tip recorded after commit below.
 
 ---
 
