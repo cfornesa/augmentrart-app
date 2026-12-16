@@ -6228,7 +6228,26 @@ Checks: the key cannot reach the web bundle; no fallback or second model; nothin
 - Check 4: limits are under the advisory lock; `not_sent` does not count and unsure cases count.
 - Check 5: owner scoping across create, edit, download and workspace.
 - Check 6: AI output appears only in the sandboxed frame.
-- Check 9, platform: no blocked place; the 13 browser-dependent places each carry a named native alternative; no web storage and no client-side provider call. The record run's own search of `src/web` and `src/core` also found no web storage or provider name. **Gaps:** the list of the 13 places was not given to the record run, so it is not reproduced here, and no separate 375 or 1280 result was given.
+- Check 9, platform: no blocked place; the 13 browser-dependent places each carry a named native alternative; no web storage and no client-side provider call. The record run's own search of `src/web` and `src/core` also found no web storage or provider name. The list is below. **Gap:** no separate 375 or 1280 result was given.
+
+*Platform list (check 9), from the review report. Each file and line was checked against the clone at `43f014b9`.*
+1. `src/web/components/PieceFrame.tsx`, lines 41 and 42: iframe with `srcDoc` and `sandbox`. Native shell: a webview with scripts only, no shared origin, no app bridge (WKWebView, Android WebView, desktop webview).
+2. `src/web/components/PieceFrame.tsx`, lines 18, 25 and 26: window message listener with an `event.source` check. Native shell: the webview message handler in place of `postMessage`.
+3. `src/core/pieceDocument.ts`, lines 24 and 27: `window.parent.postMessage` inside the piece document the app emits. Native shell: the same webview message channel; the piece format stays HTML and JS.
+4. `src/web/features/editor/EditorPreview.tsx`, lines 14 to 17 and 22: the same listener and iframe sandbox as places 1 and 2. Native shell: the same answer.
+5. `src/web/features/editor/EditorPage.tsx`, lines 117, 118, 184 and 192: `window.confirm` and the `beforeunload` guard (the editor screen; not authored by slice 5, named by the review). Native shell: a native dialog and an app lifecycle hook.
+6. `src/web/features/download/DownloadButton.tsx`, lines 15, 20 and 23: `URL.createObjectURL`, an anchor click and a timed revoke. Native shell: a native save or share sheet fed with the fetched bytes.
+7. `src/web/features/embed/EmbedCode.tsx`, line 7: `window.location.origin`. Native shell: a configured public origin.
+8. `src/web/features/embed/EmbedCode.tsx`, lines 12 and 15: `navigator.clipboard`, with a select fallback. Native shell: the platform clipboard.
+9. `src/web/features/embed/EmbedCode.tsx`, line 8: the snippet itself is browser iframe HTML for third-party sites. Browser-only by purpose; a native shell copies it as text.
+10. Clerk browser SDK (`useAuth`, `getToken`): `src/web/features/create/CreatePage.tsx` (lines 31, 57 and 80), `src/web/features/download/DownloadButton.tsx` (lines 5 and 13) and `src/web/features/download/OwnerDownload.tsx` (lines 6 and 13). Native shell: the Clerk native SDK, or any shell that sends the same bearer token; the server reads the `Authorization` header.
+11. Relative `/api` addresses: `src/web/features/create/createApi.ts` (line 13), `src/web/features/editor/editorApi.ts` (lines 16, 29 and 40), `src/web/features/download/downloadApi.ts` (lines 2 and 9) and `src/web/api.ts` (lines 31, 37 and 45). Native shell: a configurable API base address.
+12. `src/server/routes.ts`, line 34: the `Content-Security-Policy` sandbox header on the render route. Native shell: the webview enforces the sandbox itself; the header is not used there.
+13. `src/web/features/embed/EmbedPage.tsx`, line 41: a `target="_blank"` link. Native shell: the system browser.
+
+The review's two negative results: no `localStorage`, `sessionStorage`, IndexedDB or cookie use in slice 5 code, and no client-side provider call (all AI calls go through the server).
+
+*Ruled:* the owner ruled on Dec 15, 2026 that finding B is fixed before the deploy, as S5-14, GitHub issue 70.
 
 *Findings, each checked against the code at `43f014b9`. Line numbers are the clone's.*
 - **A (check 3, non-blocking): an edit can save and still answer 500.** `src/server/features/ai/routes.ts`: the save is at line 151, the `done` finish at line 161; if that call throws, the catch (lines 163 to 170) tries to mark the run `failed` and answers 500 although the piece changed. CONFIRMED by reading. **Correction to the failure case:** an immediate retry from the same screen does not make a second version. The screen keeps the old version id after an error (`src/web/features/editor/EditorPage.tsx`, lines 154 to 159), so the retry answers 409 `stale` (route line 120). A second version needs a reload and the same request again. The create path has the same shape (lines 81 to 98): there the piece is saved, the answer is 500, and a retry makes a second piece; this is the record run's reading, not a review finding. Fix shape from the review: mark the run done before the response, and make the catch not report failure once the save has succeeded.
