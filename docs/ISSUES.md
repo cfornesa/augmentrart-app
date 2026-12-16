@@ -6314,7 +6314,7 @@ Both commits are on the verified remote `main` tip and S5-08 reads Closed. **Res
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md` (run, deploy, keys and slice 5 grades), `docs/ISSUES.md`
 - **GitHub number:** 65
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Slice 5 reaches the live site.
 - **Must not break:** every live piece, account and address; production data.
@@ -6392,7 +6392,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE.md` and `docs/ISSUES.md`; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-09 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S5-09 reads Closed. **Result:** Closed. Merge commit `5a475e6423a6dd0768ca4930901e163abba8f10d`; merge diff files exactly `docs/ARCHITECTURE.md` and `docs/ISSUES.md` (+24/−4); `git diff --check` passed. No tests were run, as recorded for this documents-only diff. First push verified by `git ls-remote`: `main` at `5a475e6423a6dd0768ca4930901e163abba8f10d`. Close-out commit and its push verification recorded below.
 
 ---
 
