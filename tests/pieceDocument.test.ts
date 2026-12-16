@@ -25,6 +25,31 @@ test('places the error reporter before the piece script', () => {
   assert.match(page, /window\.parent\.postMessage\(\{ type: 'augmentrart:piece-error' \}, '\*'\)/);
 });
 
+test('adds the platform helper before the piece script and otherwise preserves the document', () => {
+  const page = buildPieceDocument({ title: 'A piece', version });
+  const helperIndex = page.indexOf('window.augmentrartPoint');
+  const pieceIndex = page.indexOf('window.pieceLoaded');
+  assert.ok(helperIndex >= 0 && helperIndex < pieceIndex);
+  const errorReporterStart = page.indexOf("<script>\n  window.addEventListener('error'");
+  const errorReporterEnd = page.indexOf('</script>', errorReporterStart) + '</script>'.length;
+  const withoutHelper = page.replace(/<script>\(function\(\)\{[\s\S]*?window\.augmentrartPoint[\s\S]*?<\/script>/, '');
+  assert.equal(withoutHelper, `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A piece</title>
+  <style>html,body{margin:0;min-height:100%;}*{box-sizing:border-box;}main { color: rebeccapurple; }</style>
+</head>
+<body>
+<main>piece html</main>
+
+${page.slice(errorReporterStart, errorReporterEnd)}
+<script>window.pieceLoaded = true;</script>
+</body>
+</html>`);
+});
+
 test('closing script or style tags in piece code do not cut off the page', () => {
   const page = buildPieceDocument({
     title: 'A piece',

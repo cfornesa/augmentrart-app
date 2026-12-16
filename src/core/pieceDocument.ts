@@ -1,4 +1,5 @@
 import type { PieceVersion } from './piece.js';
+import { CLICK_HELPER_SCRIPT } from './clickHelper.js';
 
 export interface PieceDocumentInput {
   title: string;
@@ -42,7 +43,7 @@ export function buildPieceDocument({ title, version }: PieceDocumentInput): stri
 </head>
 <body>
 ${version.htmlCode}
-${errorReporter}
+${errorReporter}<script>${CLICK_HELPER_SCRIPT}</script>
 <script>${generatedCode}</script>
 </body>
 </html>`;

@@ -6,6 +6,7 @@ htmlCode: only the elements that go inside the page body.
 cssCode: only CSS rules.
 generatedCode: only JavaScript, which runs after the HTML is on the page. Never repeat HTML or CSS here.
 Anything a tap is meant to show must have a visible size on screen.
+For click positions, use window.augmentrartPoint(event, element). Set a named area in the augmentrart settings element only when the person asks for it in plain words.
 Be imaginative. Before anyone touches it, the piece must already show a clearly visible, moving scene.`;
 
 export function editSystemInstructions(target: AiTarget): string {
