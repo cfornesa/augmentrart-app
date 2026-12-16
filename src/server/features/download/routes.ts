@@ -1,0 +1,51 @@
+import { Router } from 'express';
+import { readFile } from 'node:fs/promises';
+import type { Readable } from 'node:stream';
+import { buildPieceDocument } from '../../../core/pieceDocument.js';
+import { inlinePieceMedia, referencedFileIds, usesModelScript, type InlineFile } from '../../../core/pieceDownload.js';
+import type { EditorStore } from '../../db/editorStore.js';
+import type { FileStore } from '../../db/fileStore.js';
+import type { OwnerLookup } from '../../db/ownerLookup.js';
+import type { FileStorage } from '../../storage/fileStorage.js';
+import { requireArtist } from '../../requireArtist.js';
+
+export type DownloadReaders = { readUserId(request: unknown): Promise<string | null> | string | null; lookup: OwnerLookup; configured: boolean };
+export type DownloadDependencies = { pieces: EditorStore; files?: FileStore; storage?: FileStorage; modelScriptPath: string };
+
+async function toBase64(stream: Readable): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks).toString('base64');
+}
+
+export function createDownloadRoutes({ pieces, files, storage, modelScriptPath }: DownloadDependencies, readers: DownloadReaders): Router {
+  const router = Router();
+  router.get('/download/pieces/:slug', async (request, response) => {
+    try {
+      const owner = await requireArtist(request, readers);
+      if (!('artistId' in owner)) return response.status(owner.status).json({ error: owner.error });
+      const view = await pieces.read(owner.artistId, request.params.slug!);
+      if (!view) return response.status(404).json({ error: 'not_found' });
+
+      const wanted = referencedFileIds(view.version);
+      const media = new Map<string, InlineFile>();
+      if (wanted.size) {
+        if (!files || !storage) return response.status(503).json({ error: 'storage_unavailable' });
+        // The list holds this artist's live files only, so no other file can be put inside.
+        for (const file of await files.listLiveForArtist(owner.artistId)) {
+          if (!wanted.has(file.id)) continue;
+          try {
+            media.set(file.id, { contentType: file.contentType, base64: await toBase64(await storage.read(file.objectName)) });
+          } catch { return response.status(503).json({ error: 'storage_unavailable' }); }
+        }
+      }
+      const modelScript = usesModelScript(view.version) ? await readFile(modelScriptPath, 'utf8') : undefined;
+      const document = buildPieceDocument({ title: view.piece.title, version: inlinePieceMedia(view.version, media, modelScript) });
+
+      response.attachment(`${view.piece.slug}.html`);
+      response.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
+      return response.send(document);
+    } catch { return response.status(500).json({ error: 'server_error' }); }
+  });
+  return router;
+}

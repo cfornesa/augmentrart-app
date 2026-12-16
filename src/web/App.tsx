@@ -25,6 +25,17 @@ import UploadsPage from './features/uploads/UploadsPage';
 import { fetchUploads, uploadFile } from './features/uploads/uploadsApi';
 import CreatePage from './features/create/CreatePage';
 import { createAiPiece, fetchAiStatus } from './features/create/createApi';
+import DownloadButton from './features/download/DownloadButton';
+import OwnerDownload from './features/download/OwnerDownload';
+import { fetchPieceFile, ownsPiece } from './features/download/downloadApi';
+
+function Download({ slug }: { slug: string }) {
+  return <DownloadButton slug={slug} fetchFile={fetchPieceFile} />;
+}
+
+function PieceDownload({ slug }: { slug: string }) {
+  return <OwnerDownload slug={slug} ownsPiece={ownsPiece}><Download slug={slug} /></OwnerDownload>;
+}
 
 function NotFound() {
   return (
@@ -47,7 +58,7 @@ export default function App() {
           <Route path="/sign-up/*" element={<SignUpPage />} />
           <Route path="/account" element={<AccountPage fetchProfile={fetchMyProfile} saveProfile={saveMyProfile} />} />
           <Route path="/account/security/*" element={<SecurityPage />} />
-          <Route path="/workspace" element={<WorkspacePage api={{ createWorkspacePiece, deleteWorkspacePiece, fetchWorkspacePieces }} />} />
+          <Route path="/workspace" element={<WorkspacePage api={{ createWorkspacePiece, deleteWorkspacePiece, fetchWorkspacePieces }} Download={Download} />} />
           <Route path="/workspace/create" element={<CreatePage api={{ createAiPiece, fetchAiStatus }} />} />
           <Route path="/workspace/uploads" element={<UploadsPage api={{ fetchUploads, uploadFile }} />} />
           <Route path="/workspace/piece/:slug" element={<EditorPage api={editorApi} Preview={EditorPreview} Picker={FilePicker} makePreviewDocument={previewDocument} />} />
@@ -55,7 +66,7 @@ export default function App() {
           <Route path="/admin" element={<AdminPage api={adminApi} />} />
         </>}
         <Route path="/" element={<GalleryHome />} />
-        <Route path="/piece/:slug" element={<PiecePage />} />
+        <Route path="/piece/:slug" element={<PiecePage OwnerAction={clerkConfigured ? PieceDownload : undefined} />} />
         <Route path="/artist/:slug" element={<ArtistPage />} />
         <Route path="/artists" element={<DirectoryPage fetchArtists={fetchDirectory} />} />
         <Route path="*" element={<NotFound />} />

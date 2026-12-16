@@ -20,6 +20,7 @@ import { createFileRoutes, createUploadRoutes } from './features/uploads/routes.
 import type { FileStore } from './db/fileStore.js';
 import type { FileStorage } from './storage/fileStorage.js';
 import { createAiRoutes, type AiRouteDependencies } from './features/ai/routes.js';
+import { createDownloadRoutes } from './features/download/routes.js';
 
 const webDirectory = fileURLToPath(new URL('../../dist/web/', import.meta.url));
 const indexFile = fileURLToPath(new URL('../../dist/web/index.html', import.meta.url));
@@ -45,7 +46,7 @@ export function createApp(
   if (identity?.configured && identity.publishableKey) {
     const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
     app.use((request, response, next) => {
-      if (/^\/api\/(?:me|workspace|editor|publishing|admin|uploads|ai)(?:\/|$)/.test(request.path)) {
+      if (/^\/api\/(?:me|workspace|editor|publishing|admin|uploads|ai|download)(?:\/|$)/.test(request.path)) {
         return authenticate(request, response, next);
       }
       next();
@@ -85,6 +86,16 @@ export function createApp(
   }
   if (editor) {
     app.use('/api', createEditorRoutes(editor.store, {
+      readUserId: identity?.readers.readUserId ?? (() => null),
+      lookup: editor.lookup,
+      configured: Boolean(identity?.configured && identity.publishableKey),
+    }));
+  }
+  if (editor) {
+    app.use('/api', createDownloadRoutes({
+      pieces: editor.store, files: uploads?.store, storage: uploads?.storage,
+      modelScriptPath: `${vendorDirectory}model-viewer-umd.min.js`,
+    }, {
       readUserId: identity?.readers.readUserId ?? (() => null),
       lookup: editor.lookup,
       configured: Boolean(identity?.configured && identity.publishableKey),
