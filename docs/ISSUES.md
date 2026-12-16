@@ -6946,7 +6946,8 @@ All sixteen ruled Dec 15, 2026: the proposed choices stand, with one change to 1
 | S6-10 | Feed screen (GitHub 81) | S6-08, S6-09 | Claude Code, Claude Sonnet 5.5 | test user keys |
 | S6-11 | End-to-end tests for slice 6 (GitHub 82) | S6-04, S6-10 | Codex, GPT Luna 6.1 | the existing test user |
 | S6-12 | Slice 6 review and platform check (GitHub 83) | S6-11 | OpenCode Go, Claude Haiku 5.5 (review) | no |
-| S6-13 | Replit deploy and deployed walk (GitHub 84) | S6-12 | Claude Code in Chrome, Claude Sonnet 5.5 | yes |
+| S6-14 | Settings integrity in the AI door (GitHub 85) | S6-12 | Codex, GPT Luna 6.1 | no |
+| S6-13 | Replit deploy and deployed walk (GitHub 84) | S6-12, S6-14 | Claude Code in Chrome, Claude Sonnet 5.5 | yes |
 
 The order click work then posts is a **staging choice, not a dependency**, as is S6-03 waiting for S6-02 for its manual control. Reactions come before the feed by dependency.
 
@@ -8026,7 +8027,26 @@ Owner checks on posts and reactions; post text never shown as HTML; counts; feed
 **5. Criteria and pass test**
 Every check has an answer, at 375 and 1280. A clean platform list is the pass.
 
-**Pass test:** the report is returned and `git status` is clean. **Result:** Open.
+**Pass test:** the report is returned and `git status` is clean. **Result:** Passed. The review ran read-only in OpenCode Go and read `main` at `587c4dda766ff384a448538bf8bcb3519e2f5a80`. All ten checks passed and no finding blocks the slice 6 deploy. Tests were not run (read-only review).
+
+**Review findings**
+
+- **Note (check 5, non-blocking):** after the version save commits, `aiStore.finish(..., 'done')` at `src/server/features/ai/routes.ts:181` can throw. The catch then marks the run failed and returns 500 while a new version is saved, so the artist sees an error and a saved version. Recorded; no fix issue at this time.
+- **Note (check 6, non-blocking):** the manual door does not check the registry value server-side. Unknown values read as `exact` in both `readSetting` and the helper, so behaviour is the same through both doors. Recorded; no fix issue at this time.
+- **Note (check 7, non-blocking):** `tests/clickParity.test.ts:13` feeds the result of `readSetting` to the helper as the DOM attribute, so it does not test the attribute name the helper reads from the page; the end-to-end spec covers that path. Also, the click spec's 0 pixel re-run used the stub repair only; the real-provider repair at the anchor standard stands as recorded in S6-04 (the real-provider proof was S6-02's; the review marks the `docs/ARCHITECTURE.md` wording at line 1178 ASSUMPTION).
+- **M1 (documents, non-blocking):** the wording at `docs/ARCHITECTURE.md:1178` ("runs one fixed edit ... with words held in core") does not match the code: the model returns find-and-replace edits under fixed instructions (`src/server/features/ai/routes.ts:143`, `src/core/aiInstructions.ts:25-27`). The correction is assigned to the documentation step of S6-14.
+- **M2 (code, fixed by S6-14):** `docs/ARCHITECTURE.md:1178` says the repair adds the settings element with `exact`; the code overwrites any existing value (`src/server/features/ai/routes.ts:164`). Failure case: a piece holding `top` whose helper call was removed by a later JS edit is reset to `exact` by the repair.
+- **M3 (code, fixed by S6-14; the review's owner decision item):** `docs/ARCHITECTURE.md` (line 1177) and `docs/DESIGN.md` (line 492) state, as a CONFIRMED ruling, that the AI door sets registry values only with the Settings target chosen. This is not enforced: `src/server/features/ai/routes.ts:155-170` guards only target `settings`, and `src/core/aiEdit.ts:5-9` restricts only `html`, `css` and `js`, so `html`, `background`, `visual-object`, `audio` and `overlay` edits can change `data-click-placement`. Failure case: target `html`, prompt "set the click placement to top"; the edit saves and the placement changes. It is visible and can be undone. **Owner ruling, Dec 16, 2026:** fix before the slice 6 deploy, as S6-14.
+
+**Platform list (check 10).** The list is not empty; no item blocks a web view wrapper.
+
+1. `src/web/features/posts/PostWritePage.tsx:74-79`: the unsaved-changes guard uses `beforeunload`, a capture-phase click listener and `window.confirm`; a native shell needs its own guard.
+2. `src/core/clickHelper.ts:3-15`, used at `src/core/pieceDocument.ts:46`, reads DOM geometry. A web view runs it; a renderer with no DOM cannot. Browser code in a core string is not caught by `tests/boundaries.test.ts`, which checks imports only (the same pattern as `src/core/templates/`).
+3. `postsApi.ts:10`, `loveApi.ts:9` and `feedApi.ts:5` use relative `/api` paths with no base-address setting; a shell not served from our origin cannot call them. This is named in `docs/ARCHITECTURE.md` (lines 1124 and 1253) as a future need, not built.
+4. `PostWritePage.tsx:32`, `PostsPage.tsx:17` and `LoveButton.tsx:14` take tokens from Clerk's web SDK. The server accepts a bearer token (`src/server/index.ts:22`), so a shell needs its own Clerk token source.
+5. `src/web/features/feed/FeedPage.tsx:62-64,72,77` keeps the Show and Sort choices in the page address (`useSearchParams`); a shell without an address bar must reproduce that state.
+
+Server routes are plain JSON over HTTP with a bearer token and can be called from a shell; the render route sends `Content-Security-Policy: sandbox allow-scripts` (`src/server/routes.ts:34`).
 
 ### Prompt S6-12.2: review record
 
@@ -8052,7 +8072,9 @@ Each finding checked against the code; `git diff --check` clean.
 **5. Criteria and pass test**
 Only `docs/ISSUES.md` changes.
 
-**Pass test:** pushed on `docs/slice-6-review` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** pushed on `docs/slice-6-review` and verified with `git ls-remote`. **Result:** Recorded on `docs/slice-6-review`, pending merge (S6-12.3). The findings and platform list stand in S6-12.1's result, each checked against the code on `main` at `587c4dda`; no code was changed. S6-14 (Settings integrity in the AI door, GitHub 85) is added after S6-13, carrying M2 and M3 and the M1 correction. **Owner ruling, Dec 16, 2026:** M3 is fixed before the slice 6 deploy, and M2 rides in the same issue. No blocked place needs a fix issue. S6-12 stays **Open**.
+
+**Added, Dec 16, 2026 (owner ruling: both edits before the merge):** the slice 6 Order table gains the S6-14 row, and S6-13's Depends on line now names S6-14. A third edit, by a further owner ruling the same day to make the table match: the S6-13 row's Depends on cell now reads `S6-12, S6-14`.
 
 ### Prompt S6-12.3: merge of `docs/slice-6-review`
 
@@ -8081,7 +8103,7 @@ Both commits are on the verified remote `main` tip and S6-12 reads Closed. **Res
 
 ## S6-13: Replit deploy and deployed walk
 
-- **Depends on:** S6-12, with blocking findings settled
+- **Depends on:** S6-12, with blocking findings settled; and S6-14 closed
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** 84
@@ -8145,6 +8167,71 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 
 **5. Criteria and pass test**
 Both commits are on the verified remote `main` tip and S6-13 reads Closed. **Result:** Open.
+
+---
+
+## S6-14: Settings integrity in the AI door
+
+- **Depends on:** S6-12
+- **Creates:** none expected (tests may add a file)
+- **Changes:** the AI routes and repair path in `src/server/features/ai/`, `src/core/pieceRegistry.ts` only if the comparison needs it, their tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
+- **GitHub number:** 85
+- **Status:** Open
+- **Serves:** the Aspiring Creator and Independent Interactive Artist profiles, whose pieces carry the setting
+- **What changes for existing users and pieces:** An AI edit under a target other than Settings can no longer change the click placement, and the click repair keeps a placement the artist already chose. No stored piece changes.
+- **Must not break:** the Settings target door; the click repair for pieces with no settings element; all existing AI edit behaviour for the eight targets
+- **Platform goal (desktop and mobile):** Server-side only; no change for a future desktop or mobile app.
+- **Acceptance criteria and pass test:** in Prompt S6-14.1, part 5.
+
+### Prompt S6-14.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/settings-integrity`
+
+**1. Deliverables**
+- (a) An AI edit under any target other than Settings whose result would change the settings element's registry values is refused with the existing no-change answer shape and saves nothing. The Settings target keeps its current behaviour in full.
+- (b) The click repair keeps an existing valid registry value in the settings element; `exact` is written only when the element is absent or its value is not a registry value.
+- **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built and the counts, and correct the `docs/ARCHITECTURE.md` line 1178 area for M1 and M2 so the text matches the fixed code. The issue status stays **Open**.
+
+**2. Functionalities**
+Placement changes pass through one named door; a repair never loses an artist's chosen placement.
+
+**3. Data structures and algorithms**
+The comparison reads the base version's settings element and the result's settings element through the registry code (`readSetting`, `isSettingOnlyChange` and their neighbours in `src/core/pieceRegistry.ts`). No new table, no new field.
+
+**4. Testing**
+New unit tests proving: (i) a non-settings edit that changes `data-click-placement` is refused and saves nothing, for at least the `html` target and one visual target; (ii) a non-settings edit that leaves the settings element unchanged still saves; (iii) the Settings target still sets the value; (iv) the repair preserves `top` on a piece whose helper call is absent, and writes `exact` when no element exists. Gates: `npm test` and `npm run check`, run as separate commands; the test count is above 151 by the new tests, 0 failed.
+
+**5. Criteria and pass test**
+All named tests and both gates pass, and only the named files change.
+
+**Pass test:** pushed on `fix/settings-integrity` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S6-14.2: merge of `fix/settings-integrity`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/settings-integrity`
+
+**1. Deliverables**
+First commit: the verified merge of `fix/settings-integrity` into `main`, after owner sign-off. **Second commit:** flip S6-14 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S6-14 reads Closed. **Result:** Open.
 
 ---
 
