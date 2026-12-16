@@ -7601,7 +7601,7 @@ Both commits are on the verified remote `main` tip and S6-07 reads Closed. **Res
 - **Creates:** `src/web/features/reactions/` (button, api)
 - **Changes:** `src/web/App.tsx`, `src/web/screens/PiecePage.tsx`, `src/web/features/posts/` post page, `src/web/styles.css`, the documents as needed
 - **GitHub number:** 79
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Piece and post pages show a love button and count.
 - **Must not break:** piece page, frame, embed (no button), pages with sign-in not configured
@@ -7661,10 +7661,10 @@ First commit: the verified merge of `feat/reactions-screen` into `main`, after o
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`. **CONFIRMED:** merge `e82b2122618d834275fb85f7a31efb2d0b3bdd4e` passed `npm test` with 146 passed, 0 failed, 0 skipped against a fresh disposable local database, then `npm run check` passed. The branch’s executed browser walk and screenshots stand as proof; the walk was not repeated during merge.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S6-08 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S6-08 reads Closed. **Result:** Merged and gates passed. S6-08 closed.
 
 ---
 
