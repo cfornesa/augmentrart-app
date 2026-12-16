@@ -252,6 +252,7 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .workspace__actions > a, .workspace__actions > button, .workspace__dialog button { min-height: 44px; }
 .workspace__empty { padding: 36px 0; color: var(--muted); }
 .workspace__files-link { margin: 12px 0 0; }
+.workspace__files-link { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .workspace__files-link a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; text-underline-offset: 4px; }
 .workspace__error { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; }
 .workspace__dialog-backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(4,3,8,.72); }
@@ -405,7 +406,39 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .uploads__question { flex: 0 0 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .uploads__question p { flex: 0 0 100%; margin: 0; overflow-wrap: anywhere; line-height: 1.55; }
 button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offset: 3px; }
+/* Posts: one column, about 700 pixels, for the list, the writing screen and the post page. */
+.posts { max-width: 700px; padding-top: 80px; padding-bottom: 56px; }
+.posts__back { margin: 0 0 12px; }
+.posts__back a, .posts__byline a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; text-underline-offset: 4px; }
+.posts h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.12; overflow-wrap: anywhere; }
+.posts__header { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.posts__list { list-style: none; margin: 0; padding: 0; }
+.posts__row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.posts__row > div:first-child { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; overflow-wrap: anywhere; }
+.posts__row > div:first-child span, .posts__header > span { color: #cdbfff; font-size: .88rem; }
+.posts__empty, .posts__note { color: var(--muted); }
+.posts__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.posts__actions > * { min-height: 44px; }
+.posts__actions button.button--secondary { background: transparent; cursor: pointer; }
+.posts__form { display: grid; gap: 10px; margin-top: 20px; }
+.posts__form label { margin-top: 10px; font-weight: 600; }
+.posts__form input, .posts__form textarea, .posts__form select { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid rgba(235,226,255,.2); border-radius: 10px; background: #12101a; color: #f5f2ff; font: inherit; }
+.posts__form textarea { resize: vertical; line-height: 1.55; }
+.posts__form input:focus-visible, .posts__form textarea:focus-visible, .posts__form select:focus-visible { outline: 2px solid #cdbfff; outline-offset: 2px; }
+.posts__form p { margin: 0; }
+.posts__form p a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; }
+.posts__backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(4,3,8,.72); }
+.posts__dialog { width: min(100%, 440px); padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.posts__dialog h2 { margin: 0; font-size: 1.25rem; }
+.posts__byline { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; color: var(--muted); }
+.posts__words { line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.posts__card { display: grid; gap: 4px; margin-top: 28px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); text-decoration: none; overflow-wrap: anywhere; }
+.posts__card span { color: var(--muted); font-size: .85rem; }
 @media (max-width: 699px) {
+  .posts { padding-top: 76px; }
+  .posts__header, .posts__row { align-items: stretch; flex-direction: column; }
+  .posts__actions { align-items: stretch; flex-direction: column; }
+  .posts__actions > * { width: 100%; justify-content: center; }
   .editor { padding-top: 72px; }
   .editor__header { align-items: flex-start; flex-direction: column; }
   .editor__header > div { width: 100%; }

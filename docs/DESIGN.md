@@ -500,9 +500,10 @@ A small group under the prompt box, headed **Clicks**.
 Any signed-in artist can post, with no daily limit. A post is a title and plain text up to 5,000 characters, with an optional link to one of their own Published pieces. It is draft or published, a saved change to a published post is live, and there is no history screen. The admin can delete and restore a post; there is no report button. CONFIRMED (owner ruling).
 
 - **Your posts** (`/workspace/posts`), linked from the workspace: **New post**, then each post with title, **Draft** or **Published**, **Open** and **Delete** (asks once).
-- **Writing** (`/workspace/posts/:slug`): **Title**; **Your words** (a large plain text box, up to 5,000 characters); **About one of your pieces** (a list of your Published pieces, "None" first). **Save**, **Publish** or **Unpublish**. A published post says "A saved change shows to readers at once." Unsaved changes ask before leaving.
-- **Post page** (`/post/:slug`): title, "by" the artist's name with a link, the date, the words with line breaks kept, a card linking to the piece if one is chosen and public, and the love button.
-- The delete-account words become "This hides your artist page, every piece and every post you published." CONFIRMED (owner ruling) that posts are named.
+- **New post** opens `/workspace/posts/new`; the post is created by the first **Save** or **Publish**, because it needs a title and words. CONFIRMED (S6-06 build).
+- **Writing** (`/workspace/posts/:slug`): **Title**; **Your words** (a large plain text box, up to 5,000 characters); **About one of your pieces** (a list of your Published pieces, "None" first). **Save**, **Publish** or **Unpublish**. A published post says "A saved change shows to readers at once." Unsaved changes ask before leaving (links, reload and close; not the browser's Back button). A published post links to its public page, "Read it as visitors do". CONFIRMED (S6-06 build).
+- **Post page** (`/post/:slug`): title, "by" the artist's name with a link, the date, the words with line breaks kept, a card linking to the piece if one is chosen and public, and the love button. The date is the last change. The love button arrives with S6-08 and is not on the page yet. CONFIRMED (S6-06 build).
+- The delete-account words become "This hides your artist page, every piece and every post you published." CONFIRMED (owner ruling) that posts are named. The next sentence, "The admin can bring it back.", stays; files are no longer named. CONFIRMED (S6-06 build).
 - **Admin panel:** a third list, **Posts**, with **Delete** or **Restore**.
 
 | Phone | Desktop |

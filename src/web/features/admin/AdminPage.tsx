@@ -4,17 +4,19 @@ import { Link } from 'react-router';
 
 type AdminArtist = { slug: string; name: string; deleted: boolean; directoryListed: boolean; pieceCount: number };
 type AdminPiece = { slug: string; title: string; artist: { slug: string; name: string; deleted: boolean }; status: 'draft' | 'active' | 'archived'; deleted: boolean };
+type AdminPost = { slug: string; title: string; artist: { slug: string; name: string; deleted: boolean }; status: 'draft' | 'published'; deleted: boolean };
 function isAdminApiError(error: unknown): error is Error & { status: number } {
   return error instanceof Error && 'status' in error && typeof error.status === 'number';
 }
 
 type AdminApi = {
   check(token?: string): Promise<{ admin: true }>;
-  lists(token: string): Promise<{ artists: AdminArtist[]; pieces: AdminPiece[] }>;
+  lists(token: string): Promise<{ artists: AdminArtist[]; pieces: AdminPiece[]; posts: AdminPost[] }>;
+  setPostDeleted(token: string, slug: string, deleted: boolean): Promise<AdminPost>;
   setArtistDeleted(token: string, slug: string, deleted: boolean): Promise<AdminArtist>;
   setPieceDeleted(token: string, slug: string, deleted: boolean): Promise<AdminPiece>;
 };
-type Pending = { kind: 'artist'; row: AdminArtist } | { kind: 'piece'; row: AdminPiece };
+type Pending = { kind: 'artist'; row: AdminArtist } | { kind: 'piece'; row: AdminPiece } | { kind: 'post'; row: AdminPost };
 
 function NotFound() {
   return <main className="admin page-shell"><p>We could not find that.</p><Link className="button--secondary" to="/">Back to AugmentrART</Link></main>;
@@ -26,6 +28,8 @@ export default function AdminPage({ api }: { api: AdminApi }) {
   const [checked, setChecked] = useState(false);
   const [artists, setArtists] = useState<AdminArtist[]>([]);
   const [pieces, setPieces] = useState<AdminPiece[]>([]);
+  const [posts, setPosts] = useState<AdminPost[]>([]);
+  const [postFilter, setPostFilter] = useState('');
   const [artistFilter, setArtistFilter] = useState('');
   const [pieceFilter, setPieceFilter] = useState('');
   const [pending, setPending] = useState<Pending | null>(null);
@@ -41,7 +45,7 @@ export default function AdminPage({ api }: { api: AdminApi }) {
         await api.check(token ?? undefined);
         if (!token) throw Object.assign(new Error('unauthorized'), { status: 401 });
         const result = await api.lists(token);
-        if (live) { setArtists(result.artists); setPieces(result.pieces); setAuthorized(true); }
+        if (live) { setArtists(result.artists); setPieces(result.pieces); setPosts(result.posts); setAuthorized(true); }
       } catch (error) {
         if (live) {
           if (!isAdminApiError(error) || ![401, 403, 503].includes(error.status)) setFailed(true);
@@ -62,6 +66,9 @@ export default function AdminPage({ api }: { api: AdminApi }) {
       if (pending.kind === 'artist') {
         const updated = await api.setArtistDeleted(token, pending.row.slug, deleted);
         setArtists((rows) => rows.map((row) => row.slug === updated.slug ? updated : row));
+      } else if (pending.kind === 'post') {
+        const updated = await api.setPostDeleted(token, pending.row.slug, deleted);
+        setPosts((rows) => rows.map((row) => row.slug === updated.slug ? updated : row));
       } else {
         const updated = await api.setPieceDeleted(token, pending.row.slug, deleted);
         setPieces((rows) => rows.map((row) => row.slug === updated.slug ? updated : row));
@@ -79,6 +86,8 @@ export default function AdminPage({ api }: { api: AdminApi }) {
   const normalized = (value: string) => value.trim().toLocaleLowerCase();
   const artistRows = artists.filter((artist) => `${artist.name} ${artist.slug}`.toLocaleLowerCase().includes(normalized(artistFilter)));
   const pieceRows = pieces.filter((piece) => `${piece.title} ${piece.artist.name} ${piece.slug} ${piece.artist.slug}`.toLocaleLowerCase().includes(normalized(pieceFilter)));
+
+  const postRows = posts.filter((post) => `${post.title} ${post.artist.name} ${post.slug} ${post.artist.slug}`.toLocaleLowerCase().includes(normalized(postFilter)));
 
   return <main className="admin page-shell">
     <h1>Admin</h1>
@@ -100,6 +109,15 @@ export default function AdminPage({ api }: { api: AdminApi }) {
         <td><button className="button--secondary" onClick={() => setPending({ kind: 'piece', row: piece })}>{piece.deleted ? 'Restore' : 'Delete'}</button></td>
       </tr>)}</tbody></table>
       {pieceRows.length === 0 && <p>No pieces found.</p>}
+    </section>
+    <section className="admin__section" aria-labelledby="admin-posts-heading">
+      <h2 id="admin-posts-heading">Posts</h2>
+      <label className="admin__filter">Filter posts<input type="search" value={postFilter} onChange={(event) => setPostFilter(event.target.value)} placeholder="Name or address" /></label>
+      <table className="admin__table"><thead><tr><th scope="col">Title</th><th scope="col">Artist</th><th scope="col">Status</th><th scope="col">State</th><th scope="col">Action</th></tr></thead><tbody>{postRows.map((post) => <tr className="admin__row" key={post.slug}>
+        <td><strong>{post.title}</strong></td><td>{post.artist.name}</td><td>{post.status === 'published' ? 'Published' : 'Draft'}</td><td>{post.artist.deleted ? 'Hidden with its artist' : post.deleted ? 'Deleted' : 'Live'}</td>
+        <td><button className="button--secondary" onClick={() => setPending({ kind: 'post', row: post })}>{post.deleted ? 'Restore' : 'Delete'}</button></td>
+      </tr>)}</tbody></table>
+      {postRows.length === 0 && <p>No posts found.</p>}
     </section>
     {pending && <div className="admin__backdrop"><section className="admin__dialog" role="dialog" aria-modal="true" aria-labelledby="admin-question">
       <h2 id="admin-question">{pending.row.deleted ? 'Restore' : 'Delete'} {pending.kind === 'artist' ? pending.row.name : pending.row.title}?</h2>

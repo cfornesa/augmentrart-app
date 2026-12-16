@@ -7493,7 +7493,17 @@ A live walk: create, save, publish, read signed out, unpublish, delete; a body h
 - No browser-only step.
 - A visitor never sees a draft.
 
-**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/posts-screens` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/posts-screens` and verified with `git ls-remote`. **Result:** Built on `feat/posts-screens` from `83fb4094`, Dec 16, 2026. CONFIRMED locally; the issue stays Open pending owner sign-off and S6-06.2.
+
+- **Built:** `src/web/features/posts/` (`PostsPage.tsx`, `PostWritePage.tsx`, `PostPage.tsx`, `postsApi.ts`), the four routes in `App.tsx`, the **Your posts** link, the admin **Posts** list, the delete-account words and the styles.
+- **Commands run:** `DATABASE_URL=postgresql:///augmentrart_s6_06 npm test`: 139 passed, 0 failed, 0 skipped. `DATABASE_URL=postgresql:///augmentrart_s6_06 npm run check`: TypeScript, 0 errors. `npm run build`, `npm run db:setup` and `npm start` with the AI stub on.
+- **Walk:** a local script with the automated Clerk test sign-in, all steps passed: create and save; unsaved changes ask; save by keyboard; a draft is not public; publish; read signed out with `<script>alert(1)</script>` shown as words and not run; piece card by tap; unpublish; admin delete and restore; delete-account words (account kept); delete. Screenshots at 375 and 1280 read: no sideways scroll.
+- **Love button:** not built here. It is S6-08, on the routes of S6-07. This is the planned state.
+- **Framing correction, the date (owner decision in the build run):** the S6-05 post response carried no date. `src/server/db/postStore.ts` now returns `updatedAt` (the last change, from `posts.updated_at`), with a store test assertion and the route test fixture updated. These three files are beyond the list above. No migration.
+- **Framing correction, New post:** a post needs a title and words, so no empty draft can be made. **New post** opens `/workspace/posts/new`; the first **Save** or **Publish** creates it.
+- **Framing correction, feature files:** the boundary test forbids a feature file importing another, so each page declares its own types and takes the API as a prop.
+- **Added:** a published post's writing screen links to its public page ("Read it as visitors do").
+- **Known limits:** unsaved changes ask on links, reload and close, not on the browser's Back button. A linked piece that is no longer public reads as "None", and the next **Save** drops the link.
 
 ### Prompt S6-06.2: merge of `feat/posts-screens`
 

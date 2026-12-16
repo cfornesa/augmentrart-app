@@ -171,7 +171,7 @@ export default function AccountPage({ fetchProfile, saveProfile }: AccountPagePr
       <section className="account-delete">
         {askingToDelete ? (
           <div className="account-delete-question">
-            <p>This hides your artist page, every piece you published and your files. The admin can bring it back.</p>
+            <p>This hides your artist page, every piece and every post you published. The admin can bring it back.</p>
             <button className="button account-delete-confirm" type="button" onClick={() => void deleteAccount()} disabled={deleting}>{deleting ? 'Deleting' : 'Delete'}</button>
             <button className="account-delete-keep" type="button" onClick={() => setAskingToDelete(false)} disabled={deleting}>Keep my account</button>
           </div>
