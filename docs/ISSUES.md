@@ -6561,7 +6561,24 @@ The embed page reads the existing public `GET /api/pieces/:slug`, so today's pub
 - A live walk with screenshots at 375 and 1280 pixels.
 - The owner-only block touches sign-in, so the S5-09 deployed walk proves it and the embed page on the live site.
 
-**Pass test:** the spec, `npm test` and `npm run check` pass, and the framed page plays the piece from another origin. **Result:** Open.
+**Pass test:** the spec, `npm test` and `npm run check` pass, and the framed page plays the piece from another origin. **Result:** Built on `feat/piece-embed`, not merged. S5-12 stays Open.
+
+**Build record (Dec 15, 2026).** Claude Code, Claude Sonnet 5.5, Regular mode, Medium, on a fresh clone at `38856bac`, in `/private/tmp/augmentrart-s5-12-2`: the named folder `/private/tmp/augmentrart-s5-12` already held a clone, so the owner ruled the second folder.
+
+*Built.*
+- `src/web/features/embed/EmbedPage.tsx`: `/embed/:slug`, the piece in the existing `PieceFrame` over one caption bar with the title, the artist name and **View on AugmentrART** (opens the piece page in a new tab). Loading, not-found and load-failure words in the same bare page.
+- `src/web/features/embed/EmbedCode.tsx`: the code block (one `<iframe>`, full width, 480 high) with **Copy code**.
+- `src/web/App.tsx`: the route, no corner links on `/embed/:slug`, and the block beside **Download** for the owner. Styles in `src/web/styles.css`.
+- `tests/e2e/embed.spec.ts`, 5 tests in each of the phone and desktop projects, added to `playwright.config.ts`: signed-out published piece; draft and unknown; a failed piece; framed from a page on another origin; owner only, copy, and unpublish.
+
+*Commands.* `npm ci`; `createdb -h 127.0.0.1 augmentrart_s5_12`; with `DATABASE_URL` set inline: `npm test` (114 passed, 0 failed, 0 skipped; 114 before) and `npm run check` (passed); `npx playwright test` with `E2E_PORT=3112` and `FILE_STORE_DIR` set (72 passed, 0 failed, 2 skipped: the profile photo test, which needs a Clerk profile image). The first full run, without `FILE_STORE_DIR` in the shell, failed `uploads.spec.ts` at both widths for that reason alone.
+
+*Walk.* At 375 and 1280, real sign-in through the automated test user, screenshots read: the embed page has no header, navigation or footer and no sideways or downward overflow; the framed page plays from another origin (`127.0.0.1` framing `localhost`); the owner sees the block on their piece page, and a signed-out visitor and a signed-in non-owner do not. A real outside site over HTTPS and browsers other than Chromium are not checked. ASSUMPTION. The S5-09 deployed walk proves sign-in and the host's headers on the live site.
+
+*Framing corrections.*
+1. No second owner check: the block sits inside the S5-11 owner gate (`OwnerDownload`, the existing owner-only editor read), composed in `App.tsx`. One request serves **Download** and the block.
+2. `src/web/screens/PiecePage.tsx` did not change: its owner slot already took the block.
+3. A piece that fails inside the embed hides the frame's **Back to the universe** link, which would load the gallery inside the other site. **Try again** and the caption link remain. `PieceFrame` did not change.
 
 ### Prompt S5-12.2: merge of `feat/piece-embed`
 

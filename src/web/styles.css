@@ -182,6 +182,23 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .download-button { background-color: transparent; font: inherit; font-weight: 600; cursor: pointer; }
 .download-button:disabled { cursor: progress; opacity: .6; }
 .download-button__error { color: var(--muted); max-width: 22ch; }
+.embed-code { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.embed-code label { flex-basis: 100%; color: var(--muted); font-size: .9rem; }
+.embed-code textarea { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #12101a; color: inherit; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; overflow-wrap: anywhere; }
+.embed-code textarea:focus-visible { outline: 2px solid #cdbfff; outline-offset: 2px; }
+.embed-code button { min-height: 44px; }
+.embed { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+.embed .piece-frame-wrap { flex: 1; height: auto; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+/* In a frame, the caption link is the way back; the error link would load the gallery inside it. */
+.embed .piece-frame-error a { display: none; }
+.embed__caption { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 12px; border-top: 1px solid var(--line); }
+.embed__names { min-width: 0; }
+.embed__caption h1, .embed__caption p { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.embed__caption h1 { font-size: .95rem; line-height: 1.3; letter-spacing: normal; }
+.embed__caption p { color: #c2b5e3; font-size: .82rem; }
+.embed__caption a { flex: 0 0 auto; min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; font-size: .85rem; text-underline-offset: 4px; }
+.embed--message { align-items: center; justify-content: center; gap: 14px; padding: 24px; color: var(--muted); text-align: center; }
+.embed--message p { margin: 0; }
 .piece-details h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.12; letter-spacing: -.04em; }
 .piece-details__artist { margin: 11px 0 0; color: #c2b5e3; }
 .piece-details__artist a { text-underline-offset: 3px; }

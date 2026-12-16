@@ -1093,6 +1093,13 @@ src/web/features/editor/                the live prompt box and picker
 - Feature folders: `src/server/features/download/`, `src/web/features/download/`.
 - A downloaded file with a picture and a model runs from disk with no network: CONFIRMED in Chromium [S5-11.1]; other browsers ASSUMPTION. Template libraries still load from their outside address.
 
+## Piece embed (S5-12)
+
+- `/embed/:slug` is an interface address, not a server route: the same web build, with no corner links. It reads the public `GET /api/pieces/:slug`, so only a Published piece of a living artist shows, and plays it in `PieceFrame` with `sandbox="allow-scripts"` only.
+- The owner of a published piece gets the `<iframe>` code on its piece page, behind the same owner check as Download. No server, schema or format change.
+- Feature folder: `src/web/features/embed/`.
+- A page on another origin frames it and the piece plays: CONFIRMED in local Chromium [S5-12.1]. That the live host sends no header forbidding frames is ASSUMPTION until S5-09.
+
 ## Named risks, slice 5
 
 - **A long request may be cut.** A run can take minutes, and this plan assumes Replit's front proxy keeps the request open for 180 seconds. ASSUMPTION; it stays one until the deployed walk in S5-09 records the duration, the only proof (owner ruling, Dec 14, 2026). If the connection drops, the server still finishes and saves, and the piece shows in the workspace. The named fallback, if the walk shows cuts, is a follow-up issue that changes the call to start-then-poll on the run row.
