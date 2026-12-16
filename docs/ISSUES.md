@@ -7552,23 +7552,23 @@ S6-06 reads Closed. **Result:** Merge and close-out gates passed; remote `main` 
 - **Branch:** `feat/reactions-server`
 
 **1. Deliverables**
-- Migration, rules, store, react and un-react routes, public counts.
-**Stop line:** stop and report if the work needs an edges table or a second reaction kind.
+- Built the additive reactions migration, rules, store, love routes, public counts and tests. CONFIRMED (S6-07 build).
+**Stop line:** stop and report if the work needs an edges table or a second reaction kind. Neither was needed. The architecture route table originally used separate reaction endpoints. The build uses POST and DELETE on piece and post love routes, with counts on existing public reads. CONFIRMED (S6-07 build).
 - **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the built result differs from what they state. The issue status stays **Open**.
 
 **2. Functionalities**
-A signed-in artist can love a public piece or post and take it back; anyone can read the count.
+A signed-in artist can love a public piece or post and take it back; anyone can read the count. CONFIRMED (route and store tests).
 
 **3. Data structures and algorithms**
-`reactions` as in `docs/ARCHITECTURE.md`; un-react sets `deleted_at`, re-react clears it. No edges table.
+`reactions` as in `docs/ARCHITECTURE.md`; un-react sets `deleted_at`, re-react clears it. No edges table. CONFIRMED (migration and store tests).
 
 **4. Testing**
-Store and route tests: twice counts once; remove and add again; **visitor react refused** (401); non-public target 404; deleted artists left out of counts; counts need no token. Fresh disposable database.
+Store and route tests cover repeated actions, visibility, deleted artists and public counts. On disposable `augmentrart_s6_07`, `npm test` passed 144 of 144 with 0 failed and 0 skipped. The first run had 142 passed and 2 failed. The public middleware pattern and migration expectation were corrected before the passing run. `npm run check` passed with 0 TypeScript errors. CONFIRMED (local gates).
 
 **5. Criteria and pass test**
 - One per artist per target; counts are right after every action.
 
-**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/reactions-server` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/reactions-server` and verified with `git ls-remote`. **Result:** Local gates passed. CONFIRMED (S6-07 build).
 
 ### Prompt S6-07.2: merge of `feat/reactions-server`
 

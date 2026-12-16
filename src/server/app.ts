@@ -1,4 +1,6 @@
 import express from 'express';
+import { createReactionRoutes } from './features/reactions/routes.js';
+import type { ReactionStore } from './db/reactionStore.js';
 import { createPostRoutes } from './features/posts/routes.js';
 import type { PostStore } from './db/postStore.js';
 import { clerkMiddleware } from '@clerk/express';
@@ -39,6 +41,7 @@ export function createApp(
   uploads?: { store?: FileStore; storage?: FileStorage; lookup: OwnerLookup },
   ai?: Omit<AiRouteDependencies, 'readers'>,
   posts?: { store: PostStore; lookup: OwnerLookup },
+  reactions?: { store: ReactionStore; lookup: OwnerLookup },
 ) {
   const app = express();
   // The 3D element's classic build: pieces load it from this app, never from a CDN.
@@ -49,7 +52,8 @@ export function createApp(
   if (identity?.configured && identity.publishableKey) {
     const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
     app.use((request, response, next) => {
-      if (/^\/api\/(?:me|workspace|editor|publishing|writing|admin|uploads|ai|download)(?:\/|$)/.test(request.path)) {
+      if (/^\/api\/(?:me|workspace|editor|publishing|writing|admin|uploads|ai|download)(?:\/|$)/.test(request.path)
+          || /^\/api\/(?:pieces|posts)\/[^/]+\/love\/?$/.test(request.path)) {
         return authenticate(request, response, next);
       }
       next();
@@ -113,6 +117,10 @@ export function createApp(
   }
   if (posts) app.use('/api', createPostRoutes(posts.store, {
     readUserId: identity?.readers.readUserId ?? (() => null), lookup: posts.lookup,
+    configured: Boolean(identity?.configured && identity.publishableKey),
+  }));
+  if (reactions) app.use('/api', createReactionRoutes(reactions.store, {
+    readUserId: identity?.readers.readUserId ?? (() => null), lookup: reactions.lookup,
     configured: Boolean(identity?.configured && identity.publishableKey),
   }));
   if (admin) {

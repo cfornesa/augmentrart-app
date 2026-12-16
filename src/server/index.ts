@@ -1,3 +1,4 @@
+import { createPostgresReactionStore } from './db/reactionStore.js';
 import { createPostgresPostStore } from './db/postStore.js';
 import { createApp } from './app';
 import { clerkClient, getAuth } from '@clerk/express';
@@ -64,6 +65,7 @@ createApp(createPostgresStore(), {
   model: aiModel,
   configured: aiConfigured,
   stub: aiStub,
-}, { store: createPostgresPostStore(), lookup: ownerLookup }).listen(port, () => {
+}, { store: createPostgresPostStore(), lookup: ownerLookup },
+{ store: createPostgresReactionStore(), lookup: ownerLookup }).listen(port, () => {
   console.log(`AugmentrART listening on port ${port}`);
 });

@@ -43,8 +43,8 @@ export function createRoutes(store: Store): Router {
     try {
       const piece = await store.getPublicPieceBySlug(request.params.slug);
       if (!piece) return response.status(404).json({ error: 'not_found' });
-      const { slug, title, description, artist, version } = piece;
-      response.json({ piece: { slug, title, description, artist, version } });
+      const { slug, title, description, artist, version, loveCount } = piece;
+      response.json({ piece: { slug, title, description, artist, version, loveCount } });
     } catch (error) {
       console.error('GET /pieces/:slug failed', error);
       response.status(500).json({ error: 'server_error' });

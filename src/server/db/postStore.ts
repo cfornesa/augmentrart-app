@@ -1,8 +1,9 @@
 import { Pool, type PoolClient } from 'pg';
+import { loveCountSql } from './reactionStore.js';
 import { randomUUID } from 'node:crypto';
 import type { PostStatus, PostText } from '../../core/postRules.js';
 
-export type Post = { slug: string; title: string; body: string; pieceSlug: string | null; status: PostStatus; versionId: number; artistSlug: string; updatedAt: Date };
+export type Post = { slug: string; title: string; body: string; pieceSlug: string | null; status: PostStatus; versionId: number; artistSlug: string; updatedAt: Date; loveCount?: number };
 export type PostStore = {
   list(id: number): Promise<Post[]>;
   read(id: number | null, slug: string): Promise<Post | null>;
@@ -10,7 +11,7 @@ export type PostStore = {
   change(id: number, slug: string, expected: number, text?: PostText, status?: PostStatus, client?: PoolClient): Promise<Post | 'not_found' | 'stale' | 'invalid_piece'>;
   remove(id: number, slug: string): Promise<boolean>;
 };
-const select = `SELECT p.slug, v.title, v.body, p.status, v.id AS "versionId", a.slug AS "artistSlug", p.updated_at AS "updatedAt",
+const select = `SELECT p.slug, v.title, v.body, p.status, v.id AS "versionId", a.slug AS "artistSlug", p.updated_at AS "updatedAt", ${loveCountSql('post')} AS "loveCount",
   CASE WHEN q.status = 'active' AND q.deleted_at IS NULL AND a.deleted_at IS NULL THEN q.slug END AS "pieceSlug"
   FROM posts p JOIN post_versions v ON v.id = p.current_version_id
   JOIN artists a ON a.id = p.artist_id LEFT JOIN pieces q ON q.id = v.piece_id`;
