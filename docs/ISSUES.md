@@ -5389,7 +5389,8 @@ The rulings on the plan's assumptions, given later the same day, are in Prompt S
 | S5-11 | Piece download | S5-07 | Codex, GPT Luna 6.1 | test user keys for the walk |
 | S5-12 | Piece embed | S5-07 | Claude Code, Claude Sonnet 5.5 | test user keys for the walk |
 | S5-08 | Slice 5 review and platform check | S5-06, S5-07 | OpenCode Go, Claude Haiku 5.5 | no |
-| S5-09 | Replit deploy and deployed walk | S5-08, blocking findings settled | Codex, GPT Luna 6.1 | yes |
+| S5-14 | Repeated append fix | S5-08 | Codex, GPT Luna 6.1 | no |
+| S5-09 | Replit deploy and deployed walk | S5-08, S5-14, blocking findings settled | Codex, GPT Luna 6.1 | yes |
 
 One ordering is a **staging choice, not a dependency**: S5-04 sits after S5-03 although it needs only S5-02. S5-07 follows S5-06 by ruling: S5-06's real edit walk is checked before S5-07 runs. No issue needs a later one in order to be built.
 
@@ -6219,7 +6220,42 @@ Checks: the key cannot reach the web bundle; no fallback or second model; nothin
 - Every check above has an answer. A clean platform list is the pass; a blocked place is a finding with a named fix issue.
 - Platform check at 375 and 1280 is part of the list.
 
-**Pass test:** the report is returned and `git status` is clean. **Result:** Open.
+**Pass test:** the report is returned and `git status` is clean. **Result:** Report returned (recorded Dec 15, 2026). OpenCode Go, Claude Haiku 5.5, read a `git archive` export of `main` `43f014b95e0b3775b8323d5e5cab0ef7b6997571`. Verdict: no blocking findings; all nine checks answered; four non-blocking findings. The report's `git status` was not given to the record run. CONFIRMED that this is what was reported (owner's task for S5-08.2).
+
+*Passed, as reported; not re-checked by the record run.*
+- Check 1: the key is server-only.
+- Check 2: one model, SDK retry off, 180-second timeout, no client retry. Finding D is a label fault under this check.
+- Check 4: limits are under the advisory lock; `not_sent` does not count and unsure cases count.
+- Check 5: owner scoping across create, edit, download and workspace.
+- Check 6: AI output appears only in the sandboxed frame.
+- Check 9, platform: no blocked place; the 13 browser-dependent places each carry a named native alternative; no web storage and no client-side provider call. The record run's own search of `src/web` and `src/core` also found no web storage or provider name. The list is below. **Gap:** no separate 375 or 1280 result was given.
+
+*Platform list (check 9), from the review report. Each file and line was checked against the clone at `43f014b9`.*
+1. `src/web/components/PieceFrame.tsx`, lines 41 and 42: iframe with `srcDoc` and `sandbox`. Native shell: a webview with scripts only, no shared origin, no app bridge (WKWebView, Android WebView, desktop webview).
+2. `src/web/components/PieceFrame.tsx`, lines 18, 25 and 26: window message listener with an `event.source` check. Native shell: the webview message handler in place of `postMessage`.
+3. `src/core/pieceDocument.ts`, lines 24 and 27: `window.parent.postMessage` inside the piece document the app emits. Native shell: the same webview message channel; the piece format stays HTML and JS.
+4. `src/web/features/editor/EditorPreview.tsx`, lines 14 to 17 and 22: the same listener and iframe sandbox as places 1 and 2. Native shell: the same answer.
+5. `src/web/features/editor/EditorPage.tsx`, lines 117, 118, 184 and 192: `window.confirm` and the `beforeunload` guard (the editor screen; not authored by slice 5, named by the review). Native shell: a native dialog and an app lifecycle hook.
+6. `src/web/features/download/DownloadButton.tsx`, lines 15, 20 and 23: `URL.createObjectURL`, an anchor click and a timed revoke. Native shell: a native save or share sheet fed with the fetched bytes.
+7. `src/web/features/embed/EmbedCode.tsx`, line 7: `window.location.origin`. Native shell: a configured public origin.
+8. `src/web/features/embed/EmbedCode.tsx`, lines 12 and 15: `navigator.clipboard`, with a select fallback. Native shell: the platform clipboard.
+9. `src/web/features/embed/EmbedCode.tsx`, line 8: the snippet itself is browser iframe HTML for third-party sites. Browser-only by purpose; a native shell copies it as text.
+10. Clerk browser SDK (`useAuth`, `getToken`): `src/web/features/create/CreatePage.tsx` (lines 31, 57 and 80), `src/web/features/download/DownloadButton.tsx` (lines 5 and 13) and `src/web/features/download/OwnerDownload.tsx` (lines 6 and 13). Native shell: the Clerk native SDK, or any shell that sends the same bearer token; the server reads the `Authorization` header.
+11. Relative `/api` addresses: `src/web/features/create/createApi.ts` (line 13), `src/web/features/editor/editorApi.ts` (lines 16, 29 and 40), `src/web/features/download/downloadApi.ts` (lines 2 and 9) and `src/web/api.ts` (lines 31, 37 and 45). Native shell: a configurable API base address.
+12. `src/server/routes.ts`, line 34: the `Content-Security-Policy` sandbox header on the render route. Native shell: the webview enforces the sandbox itself; the header is not used there.
+13. `src/web/features/embed/EmbedPage.tsx`, line 41: a `target="_blank"` link. Native shell: the system browser.
+
+The review's two negative results: no `localStorage`, `sessionStorage`, IndexedDB or cookie use in slice 5 code, and no client-side provider call (all AI calls go through the server).
+
+*Ruled:* the owner ruled on Dec 15, 2026 that finding B is fixed before the deploy, as S5-14, GitHub issue 70.
+
+*Findings, each checked against the code at `43f014b9`. Line numbers are the clone's.*
+- **A (check 3, non-blocking): an edit can save and still answer 500.** `src/server/features/ai/routes.ts`: the save is at line 151, the `done` finish at line 161; if that call throws, the catch (lines 163 to 170) tries to mark the run `failed` and answers 500 although the piece changed. CONFIRMED by reading. **Correction to the failure case:** an immediate retry from the same screen does not make a second version. The screen keeps the old version id after an error (`src/web/features/editor/EditorPage.tsx`, lines 154 to 159), so the retry answers 409 `stale` (route line 120). A second version needs a reload and the same request again. The create path has the same shape (lines 81 to 98): there the piece is saved, the answer is 500, and a retry makes a second piece; this is the record run's reading, not a review finding. Fix shape from the review: mark the run done before the response, and make the catch not report failure once the save has succeeded.
+- **B (check 7, non-blocking): a repeated append is refused.** `src/core/aiEdit.ts`, lines 14 to 24: identical pairs are grouped, and an empty-`find` group of more than one returns a refusal, so the whole edit fails (422 `ai_no_change`) and the run is spent. `docs/ARCHITECTURE.md`, "The smallest-change rule", item 2, and S5-13 say identical pairs count as one. CONFIRMED by reading; no test sends an append twice. Fix shape: identical empty-`find` pairs append once.
+- **C (check 8, non-blocking): a missing model script answers 500.** `src/server/features/download/routes.ts`, line 42: the `readFile` of the model-viewer script falls to the outer catch (line 48), while an unreadable media file answers 503 `storage_unavailable` (lines 33 and 39). CONFIRMED by reading. Fix shape: wrap that read and answer 503.
+- **D (check 2, non-blocking, label only): a provider fault reads as a refusal.** `src/server/ai/providers/mistral.ts`, line 34, maps finish `error` to `refusal`, which `src/server/ai/generate.ts`, line 42, answers as `ai_refused`, so the artist is told the request was refused. CONFIRMED by reading. Line 33 maps only `length` to the length answer, not `model_length`; that the provider sends `model_length` is LIKELY, because the SDK values were not verified.
+
+*Limits of the review.* It read an export without `node_modules`, so the Mistral SDK's error names and finish-reason values are unverified. The timeout answer depends on the SDK error name matching `/timeout/i` (`src/server/ai/generate.ts`, line 17); a name that does not match answers `ai_unavailable`, and nothing is saved either way.
 
 ### Prompt S5-08.2: continuation: review record
 
@@ -6245,7 +6281,7 @@ Each finding is checked against the code before it is recorded. `git diff --chec
 **5. Criteria and pass test**
 - Only `docs/ISSUES.md` changes.
 
-**Pass test:** pushed on `docs/slice-5-review` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** pushed on `docs/slice-5-review` and verified with `git ls-remote`. **Result:** Recorded Dec 15, 2026, Claude Code, Claude Sonnet 5.5, in a fresh clone at `43f014b9`; not merged. The four findings were checked against the code and are in S5-08.1's result, with one correction to finding A. No fix issue is created: there is no blocking finding and no blocked place. Whether finding B is fixed before the deploy was an owner ruling outside this record; the owner then ruled it is (Dec 15, 2026), and it is S5-14. `git diff --check` clean; only `docs/ISSUES.md` changes. No tests were run (documents only). S5-08 stays **Open** until S5-08.3.
 
 ### Prompt S5-08.3: merge of `docs/slice-5-review`
 
@@ -6274,7 +6310,7 @@ Both commits are on the verified remote `main` tip and S5-08 reads Closed. **Res
 
 ## S5-09: Replit deploy and deployed walk
 
-- **Depends on:** S5-08, with blocking findings settled
+- **Depends on:** S5-08, with blocking findings settled; S5-14 merged (owner ruling, Dec 15, 2026)
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md` (run, deploy, keys and slice 5 grades), `docs/ISSUES.md`
 - **GitHub number:** 65
@@ -6767,13 +6803,82 @@ The plan merge commit `3727190a8ab0f5f2b3059aae19680ad09512d154` is on the verif
 
 ---
 
+## S5-14: Repeated append fix
+
+- **Depends on:** S5-08 merged (S5-08.3). Built before S5-09.
+- **Creates:** no files
+- **Changes:** `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` (the edit rule)
+- **GitHub number:** 70
+- **Status:** Open
+- **Serves:** Tinkerer, Aspiring Creator
+- **What changes for existing users and pieces:** An edit that sends the same append twice now saves. No piece changes on its own.
+- **Must not break:** an edit saves whole or not at all; an unchanged result is refused; the target field rule; the limits.
+- **Platform goal (desktop and mobile):** no change; a plain core function.
+- **Why:** S5-08 review finding B. Identical empty-`find` pairs refuse the whole edit and spend the run, although identical pairs are ruled to count as one. The owner ruled on Dec 15, 2026 that this is fixed before the deploy. CONFIRMED (owner ruling).
+- **Acceptance criteria and pass test:** in Prompt S5-14.1, part 5.
+
+### Prompt S5-14.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/ai-edit-repeated-append`, from `main`
+
+**1. Deliverables**
+- Identical empty-`find` pairs append once, in `src/core/aiEdit.ts`, with tests.
+- **Files:** `src/core/aiEdit.ts`, `tests/aiEdit.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`.
+- **Stop line:** stop and report if the work needs a change to the answer schema, the instructions, the server route, a screen, a limit or the model. No real AI run.
+- **Documentation, in the same commit:** this entry gains what was built, the commands run, their counts and any framing correction; `docs/ARCHITECTURE.md`, "The smallest-change rule", says that identical append pairs append once. The issue status stays **Open**.
+
+**2. Functionalities**
+An artist asks for something to be added, the model sends the same addition twice, and it is added once and saved.
+
+**3. Data structures and algorithms**
+No structure added. `applyAiEdit` keeps its signature and its all-or-nothing result. A group of identical pairs with an empty `find` appends its `replace` once; the refusal for a group larger than one is removed. Pairs that differ in `field` or `replace` are separate groups and each appends, in the order first sent.
+
+**4. Testing**
+`tests/aiEdit.test.ts` covers: the same append sent twice appends once; two different appends both apply in order; a repeated append with an empty `replace` is still refused as unchanged; a repeated append beside a pair that matches nowhere saves nothing; a repeated append to a field outside the target is refused. `npm test` and `npm run check`, on a fresh disposable database.
+
+**5. Criteria and pass test**
+- The finding B case saves, with the addition present once.
+- No edit saves in part.
+- Platform check: none; no screen changes.
+
+**Pass test:** the new tests, `npm test` and `npm run check` pass, pushed on `fix/ai-edit-repeated-append` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S5-14.2: merge of `fix/ai-edit-repeated-append`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/ai-edit-repeated-append`
+
+**1. Deliverables**
+First commit: the verified merge of `fix/ai-edit-repeated-append` into `main`, after owner sign-off. **Second commit:** flip S5-14 to **Closed** and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+Both commits are on the verified remote `main` tip and S5-14 reads Closed. **Result:** Open.
+
+---
+
 # Later slices (scope lines only)
 
 Planning for slices 4 to 6 starts after slice 3 is reviewed. Nothing here is an issue yet. CONFIRMED (owner allocation map, Dec 6, 2026; graph rulings, Dec 11, 2026).
 
 - **Slice 3: workspace, publishing, admin panel and library starter templates.** Planned above as Issues 23 to 40, with the opt-in artist directory, the opt-in profile photo, and fixed-list profile styling ruled in on Dec 11, 2026.
 - **Slice 4: uploads and the file-serving route.** Planned above as S4-00 to S4-12 (Dec 13, 2026), and since built and deployed (Dec 13, 2026). The profile photo stays read from Clerk; slice 4 does not change it.
-- **Slice 5: simple AI creation.** Planned above as S5-00 to S5-12 (Dec 14, 2026), with S5-13 added (Dec 15, 2026); building, with S5-01 to S5-03 and S5-10 built and merged (Dec 14, 2026).
+- **Slice 5: simple AI creation.** Planned above as S5-00 to S5-12 (Dec 14, 2026), with S5-13 and S5-14 added (Dec 15, 2026); building, with S5-01 to S5-03 and S5-10 built and merged (Dec 14, 2026).
 - **Slice 6: blogging, feed and reactions.** Piece download and piece embed moved to slice 5 (S5-11 and S5-12) under the owner's Dec 14, 2026 correction. Camera input for pieces is parked as a named later item, after this slice. The event log is ideal from here; the derived edges table is added when forks need fast reads or reactions arrive. A fork feature, with its honest "source deleted" state, is planned with it or before it as the owner rules.
 - **augmentrart.com (record):** connected, and the canonical live address since Dec 12, 2026. CONFIRMED (deploy record).
 - **Proposed slice 7: platform shells proof.** One mobile wrapper proof and one desktop wrapper proof, the same web app, walked on a real phone and a real PC. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
