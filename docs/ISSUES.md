@@ -7034,7 +7034,7 @@ Both commits are on the verified remote `main` tip and S6-00, S6-00.1 and S6-00.
 - **Creates:** `src/core/pieceRegistry.ts`, `src/core/clickHelper.ts`, `tests/pieceRegistry.test.ts`, `tests/clickHelper.test.ts`
 - **Changes:** `src/core/pieceDocument.ts`, `src/core/aiInstructions.ts`, `tests/pieceDocument.test.ts`, the documents as needed
 - **GitHub number:** 72
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **What changes for existing users and pieces:** Existing pieces gain an unused platform function and behave as before. New AI pieces use it for click positions.
 - **Must not break:** every existing piece; download, embed and render; the eight targets, limits and provider shape
@@ -7091,10 +7091,10 @@ First commit: the verified merge of `feat/click-helper-registry` into `main`, af
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
+Step 0 confirmed origin `https://github.com/cfornesa/augmentrart-app.git`, `origin/main` `95b4da7463123b1191339ae41588ae44cad7f2e9`, and `origin/feat/click-helper-registry` `61652182cf9546aff678a0c2ddfa29371d83011e`; the branch diff held only the eight named files. On the merged result, `npm test` passed 124 tests (0 failed, 0 skipped) using fresh disposable database `augmentrart_s6_01_merge`; `npm run check` passed. The remote main tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S6-01 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S6-01 reads Closed. **Result:** merged in `83e68f8f91f492586ff0e2a06c9e62fe7ab1b1b5`; `npm test` passed 124/124 (0 failed, 0 skipped), `npm run check` passed; close-out recorded in this commit. Remote verification follows the push.
 
 ---
 
