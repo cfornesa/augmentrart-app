@@ -6128,7 +6128,32 @@ Signed in: create, edit, save, undo, publish, then view signed out. Negative: no
 - No real key is read and no provider call is made.
 - Platform check at 375 and 1280: each flow is done with taps or clicks and typing only.
 
-**Pass test:** `npm run test:e2e`, `npm test` and `npm run check`. **Result:** Open.
+**Pass test:** `npm run test:e2e`, `npm test` and `npm run check`. **Result:** Built on `test/e2e-slice5`, not merged. The pass test passes; see the build record below. S5-07 stays Open.
+
+**Build record (Dec 15, 2026).** Claude Code, Claude Sonnet 5.5, Regular mode, Medium, on a fresh clone at `7ed4924`, by the owner's ruling for this run: the Codex process on this Mac cannot launch the browser the suite needs. The merge stays with Codex.
+
+*Built.*
+- `tests/e2e/ai.spec.ts`, 7 tests in each viewport project. Signed in: create with the stub, save, edit one part, undo, publish and view signed out; the creation screen's failed, empty, refused and timeout answers, with no piece made; the editor's wrong-field, refused, timeout and no-change answers, with the piece unchanged; the daily limit on both screens; AI not configured; another artist's piece (404). Signed out: `/workspace/create` goes to sign-in. Signed-in tests skip, with a printed reason, without the test keys, without a local `DATABASE_URL`, against a non-local address, or unless `GET /api/ai/status` says `stub`. Each test deletes the pieces and run-ledger rows it made.
+- `tests/e2e/public.spec.ts` takes its titles from the active seed pieces, has no fixed card count, and uses **More worlds** when a seed piece is not on the first page.
+- `playwright.config.ts`: the new spec in both projects; the local web server starts with `AI_STUB=1` and an empty `MISTRAL_API_KEY`; `E2E_PORT` moves it off port 3000.
+
+*Commands.* `npm ci`; `createdb augmentrart_s5_07`; then, with the main checkout `.env` sourced and `DATABASE_URL` set inline: `npm run db:setup`, `npm test` (111 passed, 0 failed), `npm run check` (passed), and `E2E_PORT=3931 npm run test:e2e` with `FILE_STORE_DIR` set to a temporary folder: 11 spec files and the sign-in setup, 62 tests, 60 passed, 0 failed, 2 skipped. Skipped, phone and desktop: "profile photo consent controls public visibility when the test user has an image", because the test user has no Clerk profile image. No real key was used and no provider was called. For the seed-piece fix, `public.spec.ts` also passed (8 of 8, with the sign-in setup) on a copy of the database with 30 extra published pieces, which puts the seed pieces past the first page.
+
+*Framing corrections.*
+1. In this first build the stub gave one fixed edit, an append to the HTML, so no browser test drove an edit whose `find` appears more than once. The continuation below adds it.
+2. No stub marker gives a timeout or a no-change answer. The spec gives the 504 `ai_timeout` and 422 `ai_no_change` answers in the browser; the server's side is covered by route tests.
+3. With the stub, an edit aimed at CSS or JS answers 502 `ai_bad_output`, because the fixed edit names the HTML. The spec checks that answer.
+4. The stub does not raise the run limits. The limit test writes 10 ledger rows for the test artist and reads the server's own `daily_limit` answer.
+5. The run used port 3931 because a server from another session's clone held 3000; a default run would have reused it.
+6. `uploads.spec.ts` needs `FILE_STORE_DIR` in the shell that runs the suite; without it that spec fails.
+
+**Continuation record (Dec 15, 2026): the repeated-text edit.** Same tool, model, mode and clone, after `82872c5`. By the owner's ruling this case gets browser coverage before the merge, and `src/server/ai/stub.ts` joins the files this issue changes.
+
+*Built.*
+- Marker `[stub:repeat]` in `src/server/ai/stub.ts`: on an edit, the stub answers one pair, `find` `o`, `replace` `0`, in `htmlCode`. The piece the stub creates reads `<main>Made from a thought</main>`, which holds `o` twice. The stub's other answers are unchanged; no production path uses the stub.
+- One more test in `tests/e2e/ai.spec.ts`, now 8 in each viewport project: create with the stub, run the marker edit on the edit screen, reload, and assert the saved HTML is `<main>Made fr0m a th0ught</main>`, the preview shows it, and the CSS and JS are unchanged.
+
+*Commands.* `createdb augmentrart_s5_07_repeat`; then, set up as above: `npm run db:setup`, `npm test` (111 passed, 0 failed), `npm run check` (passed), and `E2E_PORT=3931 npm run test:e2e`: 64 tests, 62 passed, 0 failed, 2 skipped (the same two profile photo tests, for the same reason). No real key was used and no provider was called.
 
 ### Prompt S5-07.2: merge of `test/e2e-slice5`
 
