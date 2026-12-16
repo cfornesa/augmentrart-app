@@ -1027,7 +1027,7 @@ All are signed in through `requireArtist`; `ai` joins the `clerkMiddleware` path
 An edit is not a rewritten piece. The model returns find-and-replace pairs, and a plain core function (`src/core/aiEdit.ts`) applies them:
 
 1. `field` is one of the three code fields. For the targets `html`, `css` and `js` it must be that field.
-2. A non-empty `find` applies to every place its text appears. Identical `field`, `find` and `replace` pairs count as one pair. If there is no exact match, whole lines may match after trimming leading and trailing whitespace; the pair applies to every matching line. A pair that matches nowhere refuses the edit. Replacement text is inserted as sent. An empty `find` adds `replace` at the end.
+2. A non-empty `find` applies to every place its text appears. Identical `field`, `find` and `replace` pairs count as one pair. If there is no exact match, whole lines may match after trimming leading and trailing whitespace; the pair applies to every matching line. A pair that matches nowhere refuses the edit. Replacement text is inserted as sent. An empty `find` adds `replace` at the end; identical append pairs count as one pair.
 3. If any pair group fails, none is applied.
 4. A result that equals the base code is a failure, not a new version.
 

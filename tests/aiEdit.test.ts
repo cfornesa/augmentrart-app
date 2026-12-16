@@ -37,6 +37,37 @@ test('an empty find appends the replacement to its field', () => {
   });
 });
 
+test('the same append sent twice appends once', () => {
+  const append = { field: 'htmlCode' as const, find: '', replace: '!' };
+  assert.deepEqual(applyAiEdit(code, 'html', [append, append]), {
+    ok: true, code: { ...code, htmlCode: '<main>hello</main>!' },
+  });
+});
+
+test('two different appends both apply in order', () => {
+  assert.deepEqual(applyAiEdit(code, 'html', [
+    { field: 'htmlCode', find: '', replace: ' first' },
+    { field: 'htmlCode', find: '', replace: ' second' },
+  ]), { ok: true, code: { ...code, htmlCode: '<main>hello</main> first second' } });
+});
+
+test('a repeated append with an empty replacement is refused as unchanged', () => {
+  const append = { field: 'htmlCode' as const, find: '', replace: '' };
+  assert.deepEqual(applyAiEdit(code, 'html', [append, append]), { ok: false });
+});
+
+test('a repeated append beside a pair that matches nowhere refuses the whole edit', () => {
+  const append = { field: 'htmlCode' as const, find: '', replace: '!' };
+  assert.deepEqual(applyAiEdit(code, 'html', [append, append,
+    { field: 'htmlCode', find: 'missing', replace: 'found' },
+  ]), { ok: false });
+});
+
+test('a repeated append to a field outside the target is refused', () => {
+  const append = { field: 'cssCode' as const, find: '', replace: '!' };
+  assert.deepEqual(applyAiEdit(code, 'html', [append, append]), { ok: false });
+});
+
 test('html, css and js targets cannot write another field', () => {
   assert.deepEqual(applyAiEdit(code, 'html', [{ field: 'cssCode', find: 'red', replace: 'blue' }]), { ok: false });
   assert.deepEqual(applyAiEdit(code, 'css', [{ field: 'htmlCode', find: 'hello', replace: 'world' }]), { ok: false });

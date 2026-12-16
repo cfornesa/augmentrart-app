@@ -21,7 +21,6 @@ export function applyAiEdit(code: AiPieceCode, target: AiTarget, edits: AiEditAn
     if (required && edit.field !== required) return { ok: false };
     let value = changed[edit.field];
     if (edit.find === '') {
-      if (group.length !== 1) return { ok: false };
       value += edit.replace;
     } else {
       const exact: number[] = [];

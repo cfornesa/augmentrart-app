@@ -6845,7 +6845,7 @@ No structure added. `applyAiEdit` keeps its signature and its all-or-nothing res
 - No edit saves in part.
 - Platform check: none; no screen changes.
 
-**Pass test:** the new tests, `npm test` and `npm run check` pass, pushed on `fix/ai-edit-repeated-append` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** the new tests, `npm test` and `npm run check` pass, pushed on `fix/ai-edit-repeated-append` and verified with `git ls-remote`. **Result:** Open. The identical empty-`find` group appends once; different append groups still apply in first-seen order. The five named regression cases pass. On the fresh disposable database `augmentrart_s5_14`, `npm test` passed 119/119 (108 existing plus 5 new, with the prior base of 114); `npm run check` passed. No framing correction or stop-line change was needed. Commit: recorded below after push verification.
 
 ### Prompt S5-14.2: merge of `fix/ai-edit-repeated-append`
 
