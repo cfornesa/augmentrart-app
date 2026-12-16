@@ -6638,6 +6638,26 @@ Total: 5 real runs, 1 saved, 3,151 input and 204 output tokens, $0.000595 at the
 **5. Criteria and pass test**
 *What the replies show.* CONFIRMED from the captured text: in runs 1, 2, 3 and 5 the model sent one pair for a line that appears twice, which the matching rule refuses. It repeated the pair only in run 4, where the `find` was a single character. So the added sentence did not get the model to repeat the pair for whole lines in these runs. This confirms the cause of one-pair refusals here; it does not prove what the uncaptured replies of the first proof held. No pass rate is set; the owner judges. Hosted sign-in is not proven.
 
+**Proof part 2 (Dec 15, 2026): real-run record of the rule change.** Claude Code, Claude Sonnet 5.5, Regular mode, Medium, on a fresh clone (`augmentrart-s5-13-proof2`) at `367fb71`. No code changed. Provider settings were the code defaults, `mistral` and `mistral-small-latest`.
+
+*Commands.* `npm ci`; `createdb augmentrart_s5_13_proof2` and `augmentrart_s5_13_proof2_gates`; `npm run db:setup`; `npm run build` with `.env` sourced; `npm start` on port 3917 (3000 was in use). Sign-in ran `tests/e2e/auth.setup.ts` through a throwaway Playwright config, not committed, which also drove the edit screen; an uncommitted preload logged the reply text to a scratch file and blocked a sixth provider call. Gates on the gates database: `npm test` 111 passed, 0 failed; `npm run check` passed.
+
+*Target.* The follow-up's target: its saved pre-run code, read from the local `augmentrart_s5_13_followup` database (no real run) and typed into a new Blank template copy, then saved. The typed code is identical to the follow-up's. The five requests follow the follow-up's in order and target; run 4's prompt is the follow-up's stored prompt, the other four are worded from its request column.
+
+| Run | Target | Prompt | Sent | Input | Output | Cost (USD) | Result | Changed |
+|---|---|---|---|---|---|---|---|---|
+| 1 | js | Make the ring lines gold instead of white. | one pair | 595 | 42 | 0.000114 | saved, 201 | `strokeStyle` `'white'` to `'#ffd76a'` in both ring functions; nothing else |
+| 2 | js | Make the ring lines thicker. | one pair | 600 | 38 | 0.000113 | saved, 201 | `lineWidth` 2 to 4 in both ring functions; nothing else |
+| 3 | css | Change the white text to light blue. | one pair | 602 | 37 | 0.000113 | saved, 201 | `color: white` to `#a0d0ff` in `.title` and `.caption`; nothing else |
+| 4 | html | Change both little stars from * to a ✦ symbol. | one pair | 616 | 42 | 0.000118 | saved, 201 | the two star spans only |
+| 5 | css | Change the 18px text to 24px. | one pair | 623 | 40 | 0.000117 | saved, 201 | `font-size` 18px to 24px in `.title` and `.caption`; nothing else |
+
+Total: 5 real runs, 5 saved, 3,036 input and 199 output tokens, $0.000575 at the list price recorded in `docs/ARCHITECTURE.md` (not re-checked).
+
+*What the record shows.* CONFIRMED from the captured replies: in all five runs the model sent one pair whose `find` is in the piece twice, and the rule applied it to both places. Comparing the saved versions, nothing outside the named part changed. The instruction text still says "Each find must occur only once in its field", which the rule no longer requires; no reply in these runs followed it. The requests here all meant every occurrence. A request that means only one of two repeated places was not run: with a `find` that matches both, the rule changes both. No indentation-tolerant match was exercised, since every `find` matched exactly. No pass rate is set; the owner judges.
+
+*Platform check.* The editor after the saved edits was looked at at 1280 and 375; the preview ran and showed the changes. At 375 the right ring is cut off by the test piece's own fixed 400px canvas. Screenshots are not committed. Sign-in used the `@clerk/testing` path, so hosted sign-in is not proven.
+
 ### Prompt S5-13.2: merge of `fix/ai-edit-matching`
 
 - **Kind:** merge
