@@ -6609,6 +6609,35 @@ Total: 5 real runs, 2 saved, 2,714 input and 275 output tokens, $0.000572 at the
 
 *Platform check.* The editor after the saved edits was looked at at 1280 and 375; the preview ran and showed the changes. Screenshots are not committed. Sign-in used the `@clerk/testing` path, so hosted sign-in is not proven.
 
+**Follow-up part (Dec 15, 2026): instruction for repeated lines, with captured replies.** Claude Code, Claude Sonnet 5.5, Regular mode, Medium, on a fresh clone at `3c406cee`. It carries its own routing and scope, which part 1's stop line on the instructions does not cover: the task changes the instructions. The clone is `augmentrart-s5-13-followup-2`, by owner ruling, because `augmentrart-s5-13-followup` already existed.
+
+**1. Deliverables**
+One sentence in `editSystemInstructions` (`src/core/aiInstructions.ts`) and this record. No code logic changed. No test pins the instruction text, so no test changed.
+
+**2. Functionalities**
+An artist's change to a line that appears more than once is meant to save, because the model is now told the rule the matching code applies.
+
+**3. Data structures and algorithms**
+None added. The sentence, placed after "Each find must occur only once in its field", reads: "But when a line or text the artist wants changed appears more than once in the piece, send the same find-and-replace pair once for each place it appears."
+
+**4. Testing**
+*Commands.* `npm ci`; `createdb augmentrart_s5_13_followup` and `augmentrart_s5_13_followup_gates`; `npm run db:setup`; `npm run build`; the server on port 3917 (3000 was in use). Sign-in ran `tests/e2e/auth.setup.ts` through a throwaway Playwright config, which also drove the edit screen; an uncommitted preload logged the reply text and blocked a sixth provider call. The first walk stalled at sign-in because the build had run without `.env`, so the bundle held no sign-in key; it was stopped before any provider call, then rebuilt and rerun. Provider settings were the code defaults, `mistral` and `mistral-small-latest`.
+
+*Target.* A Blank template copy, with code typed into the editor and saved (no real run): two ring functions sharing `ctx.strokeStyle = 'white';` and `ctx.lineWidth = 2;`, two CSS rules sharing `color: white;` and `font-size: 18px;`, and two identical star spans.
+
+| Run | Target | Request | Sent | Input | Output | Cost (USD) | Result | Changed |
+|---|---|---|---|---|---|---|---|---|
+| 1 | js | ring lines gold, not white | one pair | 629 | 42 | 0.000120 | refused, 422 `ai_no_change` | nothing |
+| 2 | js | ring lines thicker | one pair | 626 | 38 | 0.000117 | refused, 422 `ai_no_change` | nothing |
+| 3 | css | white text light blue | one pair | 626 | 37 | 0.000116 | refused, 422 `ai_no_change` | nothing |
+| 4 | html | both stars from `*` to `✦` | pair repeated, twice for two places | 631 | 47 | 0.000123 | saved, 201 | the two star spans only |
+| 5 | css | 18px text to 24px | one pair | 639 | 40 | 0.000120 | refused, 422 `ai_no_change` | nothing |
+
+Total: 5 real runs, 1 saved, 3,151 input and 204 output tokens, $0.000595 at the list price recorded in `docs/ARCHITECTURE.md` (not re-checked).
+
+**5. Criteria and pass test**
+*What the replies show.* CONFIRMED from the captured text: in runs 1, 2, 3 and 5 the model sent one pair for a line that appears twice, which the matching rule refuses. It repeated the pair only in run 4, where the `find` was a single character. So the added sentence did not get the model to repeat the pair for whole lines in these runs. This confirms the cause of one-pair refusals here; it does not prove what the uncaptured replies of the first proof held. No pass rate is set; the owner judges. Hosted sign-in is not proven.
+
 ### Prompt S5-13.2: merge of `fix/ai-edit-matching`
 
 - **Kind:** merge
