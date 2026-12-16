@@ -28,13 +28,15 @@ import { createAiPiece, fetchAiStatus } from './features/create/createApi';
 import DownloadButton from './features/download/DownloadButton';
 import OwnerDownload from './features/download/OwnerDownload';
 import { fetchPieceFile, ownsPiece } from './features/download/downloadApi';
+import EmbedPage from './features/embed/EmbedPage';
+import EmbedCode from './features/embed/EmbedCode';
 
 function Download({ slug }: { slug: string }) {
   return <DownloadButton slug={slug} fetchFile={fetchPieceFile} />;
 }
 
-function PieceDownload({ slug }: { slug: string }) {
-  return <OwnerDownload slug={slug} ownsPiece={ownsPiece}><Download slug={slug} /></OwnerDownload>;
+function PieceOwnerActions({ slug }: { slug: string }) {
+  return <OwnerDownload slug={slug} ownsPiece={ownsPiece}><Download slug={slug} /><EmbedCode key={slug} slug={slug} /></OwnerDownload>;
 }
 
 function NotFound() {
@@ -50,8 +52,14 @@ export default function App() {
   const clerkConfigured = Boolean((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_CLERK_PUBLISHABLE_KEY);
   return (
     <BrowserRouter>
-      <nav className="directory-corner" aria-label="Directory"><Link to="/artists">Artists</Link></nav>
-      {clerkConfigured && <AuthControls />}
+      {/* The embed page carries none of the site's corners. */}
+      <Routes>
+        <Route path="/embed/:slug" element={null} />
+        <Route path="*" element={<>
+          <nav className="directory-corner" aria-label="Directory"><Link to="/artists">Artists</Link></nav>
+          {clerkConfigured && <AuthControls />}
+        </>} />
+      </Routes>
       <Routes>
         {clerkConfigured && <>
           <Route path="/sign-in/*" element={<SignInPage />} />
@@ -66,7 +74,8 @@ export default function App() {
           <Route path="/admin" element={<AdminPage api={adminApi} />} />
         </>}
         <Route path="/" element={<GalleryHome />} />
-        <Route path="/piece/:slug" element={<PiecePage OwnerAction={clerkConfigured ? PieceDownload : undefined} />} />
+        <Route path="/piece/:slug" element={<PiecePage OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} />} />
+        <Route path="/embed/:slug" element={<EmbedPage />} />
         <Route path="/artist/:slug" element={<ArtistPage />} />
         <Route path="/artists" element={<DirectoryPage fetchArtists={fetchDirectory} />} />
         <Route path="*" element={<NotFound />} />

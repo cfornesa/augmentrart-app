@@ -65,6 +65,7 @@ The same pieces in the same order, one click from the universe on the switch, an
 - "Open on its own": shows only the piece, filling the window. ASSUMPTION.
 - No editing controls of any kind in slice 1.
 - Since slice 5 the signed-in owner, and no one else, also sees **Download** under the description: the piece as one HTML file (S5-11).
+- Since slice 5 the signed-in owner also sees **Embed this piece on your site**: the frame code in a read-only box with **Copy code** (S5-12).
 
 | Phone | Desktop |
 |---|---|
@@ -87,6 +88,10 @@ If the piece's script breaks, the frame is covered by a plain message: **"This p
 **Owner ruling:** slice 1 shows this plain error only. The way back to the last good version came with the editor (slice 3). Visitors cannot choose versions in slice 1.
 
 A piece that loops forever may freeze the page in some browsers or web views. This is a known risk, recorded in `docs/ARCHITECTURE.md`.
+
+## Embed page (`/embed/:slug`)
+
+For other sites to frame. The piece fills the frame; one bar under it holds the title, "by" the artist name, and **View on AugmentrART**, which opens the piece page in a new tab. No header, corner links or footer. A piece that is not Published shows only "We could not find that."
 
 ## Artist page
 
