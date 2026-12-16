@@ -1,4 +1,6 @@
 import express from 'express';
+import { createPostRoutes } from './features/posts/routes.js';
+import type { PostStore } from './db/postStore.js';
 import { clerkMiddleware } from '@clerk/express';
 import { fileURLToPath } from 'node:url';
 import { createRoutes } from './routes.js';
@@ -36,6 +38,7 @@ export function createApp(
   directory?: DirectoryStore,
   uploads?: { store?: FileStore; storage?: FileStorage; lookup: OwnerLookup },
   ai?: Omit<AiRouteDependencies, 'readers'>,
+  posts?: { store: PostStore; lookup: OwnerLookup },
 ) {
   const app = express();
   // The 3D element's classic build: pieces load it from this app, never from a CDN.
@@ -46,7 +49,7 @@ export function createApp(
   if (identity?.configured && identity.publishableKey) {
     const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
     app.use((request, response, next) => {
-      if (/^\/api\/(?:me|workspace|editor|publishing|admin|uploads|ai|download)(?:\/|$)/.test(request.path)) {
+      if (/^\/api\/(?:me|workspace|editor|publishing|writing|admin|uploads|ai|download)(?:\/|$)/.test(request.path)) {
         return authenticate(request, response, next);
       }
       next();
@@ -108,6 +111,10 @@ export function createApp(
       configured: Boolean(identity?.configured && identity.publishableKey),
     }));
   }
+  if (posts) app.use('/api', createPostRoutes(posts.store, {
+    readUserId: identity?.readers.readUserId ?? (() => null), lookup: posts.lookup,
+    configured: Boolean(identity?.configured && identity.publishableKey),
+  }));
   if (admin) {
     app.use('/api', createAdminRoutes(admin.store, {
       readUserId: identity?.readers.readUserId ?? (() => null),

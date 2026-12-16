@@ -7427,7 +7427,7 @@ Rule, store and route tests: limits; own Published piece only as a link; stale s
 **5. Criteria and pass test**
 - Versions are never edited in place; nothing is hard-deleted.
 
-**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/posts-server` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/posts-server` and verified with `git ls-remote`. **Result:** Built on `feat/posts-server`. CONFIRMED in the disposable local database: immutable versions, locked stale checks, owner and public visibility, and admin soft deletion and restoration. The API stores plain text verbatim for text rendering. No framing correction was needed. `DATABASE_URL=postgresql:///augmentrart_s6_05 npm test` passed 139 tests, 0 failed, 0 skipped. `DATABASE_URL=postgresql:///augmentrart_s6_05 npm run check` passed TypeScript with 0 errors. The issue remains Open pending owner sign-off.
 
 ### Prompt S6-05.2: merge of `feat/posts-server`
 

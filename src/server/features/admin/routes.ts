@@ -45,6 +45,18 @@ export function createAdminRoutes(store: AdminStore, readers: AdminReaders): Rou
       return result ? response.json({ piece: result }) : response.status(404).json({ error: 'not_found' });
     } catch { return serverError(response); }
   });
+  router.get('/admin/posts', async (request,response) => {
+    try { if (await authorize(request,response)) return response.json({ posts: await store.listPosts!() }); }
+    catch { return serverError(response); }
+  });
+  router.patch('/admin/posts/:slug', async (request,response) => {
+    try {
+      if (!await authorize(request,response)) return;
+      if (typeof request.body?.deleted !== 'boolean' || Object.keys(request.body).some(key => key !== 'deleted')) return response.status(400).json({ error:'invalid' });
+      const post = await store.setPostDeleted!(request.params.slug!,request.body.deleted);
+      return post ? response.json({ post }) : response.status(404).json({ error:'not_found' });
+    } catch { return serverError(response); }
+  });
   router.use((_request, response) => response.status(404).json({ error: 'not_found' }));
   return router;
 }
