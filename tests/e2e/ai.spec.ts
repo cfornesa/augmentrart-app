@@ -131,6 +131,24 @@ test.describe('signed in, with the stub', () => {
     } finally { await visitor.close(); }
   });
 
+  test('one edit for a repeated text changes every place and nothing else', async ({ page }) => {
+    await page.goto('/workspace/create');
+    await page.getByLabel('Describe the piece you want to see').fill('A small imagined world.');
+    await page.getByRole('button', { name: 'Make it' }).click();
+    await expect(page).toHaveURL(/\/workspace\/piece\/[^/]+$/);
+    made.push(slugInUrl(page));
+    const before = await code(page);
+    expect(before.HTML!.split('o')).toHaveLength(3);
+
+    await askForChange(page, 'Layout (HTML)', 'Change every o to a zero. [stub:repeat]');
+    await expect(page.getByRole('status').filter({ hasText: 'Changed. Saved as version 2.' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel('HTML code')).toHaveValue('<main>Made fr0m a th0ught</main>');
+    expect(await code(page)).toEqual({ ...before, HTML: '<main>Made fr0m a th0ught</main>' });
+    await expect(page.frameLocator('iframe').getByText('Made fr0m a th0ught')).toBeVisible();
+    await expectNoSidewaysScroll(page);
+  });
+
   test('the creation screen explains each run that makes no piece', async ({ page }) => {
     const before = await workspaceSlugs(page);
     await page.goto('/workspace/create');

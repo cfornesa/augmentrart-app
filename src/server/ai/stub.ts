@@ -11,7 +11,10 @@ export function createFixtureProvider(): AiProvider {
       if (request.prompt.includes('[stub:broken]')) return { text: '{broken', inputTokens: 2, outputTokens: 1, finish: 'stop' };
       const answer = request.kind === 'create'
         ? { title: 'A Small Imagined World', htmlCode: '<main>Made from a thought</main>', cssCode: 'body { color: #fff; background: #18213b; }', generatedCode: '' }
-        : { edits: [{ field: 'htmlCode', find: '', replace: '\n<!-- a small change -->' }] };
+        : request.prompt.includes('[stub:repeat]')
+          // One pair for a letter the created piece holds twice; the edit rule changes both places.
+          ? { edits: [{ field: 'htmlCode', find: 'o', replace: '0' }] }
+          : { edits: [{ field: 'htmlCode', find: '', replace: '\n<!-- a small change -->' }] };
       return { text: JSON.stringify(answer), inputTokens: 12, outputTokens: 24, finish: 'stop' };
     },
   };
