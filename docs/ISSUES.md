@@ -6934,19 +6934,19 @@ All sixteen ruled Dec 15, 2026: the proposed choices stand, with one change to 1
 
 | Key | Issue | Depends on | Build tool and model | Needs the owner |
 |---|---|---|---|---|
-| S6-01 | Click helper and parity registry | slices 1 to 5 | Codex, GPT Luna 6.1 | no |
-| S6-02 | AI click repair and the AI door | S6-01 | Codex, GPT Luna 6.1 | downloaded Blue Hour Garden file; AI key |
-| S6-03 | Editor: click control and repair button | S6-02 | Claude Code, Claude Sonnet 5.5 | test user keys |
-| S6-04 | Click test and parity test | S6-03 | Codex, GPT Luna 6.1 | no |
-| S6-05 | Posts: store and routes | S6-04 | Codex, GPT Luna 6.1 | no |
-| S6-06 | Posts: screens | S6-05 | Claude Code, Claude Sonnet 5.5 | test user keys |
-| S6-07 | Reactions: store and routes | S6-05 | Codex, GPT Luna 6.1 | no |
-| S6-08 | Reactions: love button | S6-06, S6-07 | Claude Code, Claude Sonnet 5.5 | test user keys |
-| S6-09 | Feed: rules, store and route | S6-07 | Codex, GPT Luna 6.1 | no |
-| S6-10 | Feed screen | S6-08, S6-09 | Claude Code, Claude Sonnet 5.5 | test user keys |
-| S6-11 | End-to-end tests for slice 6 | S6-04, S6-10 | Codex, GPT Luna 6.1 | the existing test user |
-| S6-12 | Slice 6 review and platform check | S6-11 | OpenCode Go, Claude Haiku 5.5 (review) | no |
-| S6-13 | Replit deploy and deployed walk | S6-12 | Claude Code in Chrome, Claude Sonnet 5.5 | yes |
+| S6-01 | Click helper and parity registry (GitHub 72) | slices 1 to 5 | Codex, GPT Luna 6.1 | no |
+| S6-02 | AI click repair and the AI door (GitHub 73) | S6-01 | Codex, GPT Luna 6.1 | downloaded Blue Hour Garden file; AI key |
+| S6-03 | Editor: click control and repair button (GitHub 74) | S6-02 | Claude Code, Claude Sonnet 5.5 | test user keys |
+| S6-04 | Click test and parity test (GitHub 75) | S6-03 | Codex, GPT Luna 6.1 | no |
+| S6-05 | Posts: store and routes (GitHub 76) | S6-04 | Codex, GPT Luna 6.1 | no |
+| S6-06 | Posts: screens (GitHub 77) | S6-05 | Claude Code, Claude Sonnet 5.5 | test user keys |
+| S6-07 | Reactions: store and routes (GitHub 78) | S6-05 | Codex, GPT Luna 6.1 | no |
+| S6-08 | Reactions: love button (GitHub 79) | S6-06, S6-07 | Claude Code, Claude Sonnet 5.5 | test user keys |
+| S6-09 | Feed: rules, store and route (GitHub 80) | S6-07 | Codex, GPT Luna 6.1 | no |
+| S6-10 | Feed screen (GitHub 81) | S6-08, S6-09 | Claude Code, Claude Sonnet 5.5 | test user keys |
+| S6-11 | End-to-end tests for slice 6 (GitHub 82) | S6-04, S6-10 | Codex, GPT Luna 6.1 | the existing test user |
+| S6-12 | Slice 6 review and platform check (GitHub 83) | S6-11 | OpenCode Go, Claude Haiku 5.5 (review) | no |
+| S6-13 | Replit deploy and deployed walk (GitHub 84) | S6-12 | Claude Code in Chrome, Claude Sonnet 5.5 | yes |
 
 The order click work then posts is a **staging choice, not a dependency**, as is S6-03 waiting for S6-02 for its manual control. Reactions come before the feed by dependency.
 
@@ -7033,7 +7033,7 @@ Both commits are on the verified remote `main` tip and S6-00, S6-00.1 and S6-00.
 - **Depends on:** slices 1 to 5 on `main`
 - **Creates:** `src/core/pieceRegistry.ts`, `src/core/clickHelper.ts`, `tests/pieceRegistry.test.ts`, `tests/clickHelper.test.ts`
 - **Changes:** `src/core/pieceDocument.ts`, `src/core/aiInstructions.ts`, `tests/pieceDocument.test.ts`, the documents as needed
-- **GitHub number:** not assigned
+- **GitHub number:** 72
 - **Status:** Open
 - **Serves:** Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **What changes for existing users and pieces:** Existing pieces gain an unused platform function and behave as before. New AI pieces use it for click positions.
@@ -7069,6 +7069,8 @@ Unit tests: default when absent or unknown; write then read for each value; writ
 - Exact is the default and matches Rule A.
 - Stored code of no piece changes.
 
+**Result:** implemented the registry, settings helpers, click position script, document integration and creation instruction. `npm install` completed. `npm test` passed 124/124 (0 failed, 0 skipped) against fresh disposable database `augmentrart_s6_01`; `npm run check` passed. An earlier document assertion failed because its expected string accidentally included the helper script; corrected the fixture to remove the helper and preserve the original error reporter and piece script. Final gates passed. Framing correction: none. Architecture and design remain accurate; no amendments needed.
+
 **Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/click-helper-registry` and verified with `git ls-remote`. **Result:** Open.
 
 ### Prompt S6-01.2: merge of `feat/click-helper-registry`
@@ -7101,7 +7103,7 @@ Both commits are on the verified remote `main` tip and S6-01 reads Closed. **Res
 - **Depends on:** S6-01
 - **Creates:** `tests/clickRepair.test.ts`, `tests/fixtures/blueHourGarden.ts`
 - **Changes:** `src/core/aiInstructions.ts`, `src/core/pieceRegistry.ts`, `src/server/features/ai/routes.ts`, `src/server/ai/stub.ts`, `tests/aiRoutes.test.ts`, the documents as needed
-- **GitHub number:** not assigned
+- **GitHub number:** 73
 - **Status:** Open
 - **Serves:** Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **What changes for existing users and pieces:** A piece changes only when its artist asks; the change is a new version.
@@ -7169,7 +7171,7 @@ Both commits are on the verified remote `main` tip and S6-02 reads Closed. **Res
 - **Depends on:** S6-02 (the manual control alone needs only S6-01; together is a **staging choice**)
 - **Creates:** `tests/e2e/clickControl.spec.ts`
 - **Changes:** `src/web/features/editor/EditorPage.tsx`, `editorApi.ts`, `src/web/styles.css`, `playwright.config.ts`, the documents as needed
-- **GitHub number:** not assigned
+- **GitHub number:** 74
 - **Status:** Open
 - **Serves:** Aspiring Creator, Independent Interactive Artist, Tinkerer
 - **What changes for existing users and pieces:** The editor gains a Clicks group.
@@ -7235,7 +7237,7 @@ Both commits are on the verified remote `main` tip and S6-03 reads Closed. **Res
 - **Depends on:** S6-03
 - **Creates:** `tests/e2e/clicks.spec.ts`, `tests/clickParity.test.ts`
 - **Changes:** `playwright.config.ts`, the documents as needed
-- **GitHub number:** not assigned
+- **GitHub number:** 75
 - **Status:** Open
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Nothing.
@@ -7302,7 +7304,7 @@ Both commits are on the verified remote `main` tip and S6-04 reads Closed. **Res
 - **Depends on:** S6-04 (**staging choice**: click work goes first; posts need only slices 1 to 3)
 - **Creates:** `src/core/postRules.ts`, `src/server/db/postStore.ts`, `src/server/db/migrations/0011_posts.sql`, `src/server/features/posts/routes.ts`, `tests/postRules.test.ts`, `tests/postStore.test.ts`, `tests/postRoutes.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `src/server/db/adminStore.ts`, `src/server/features/admin/routes.ts`, `tests/adminRoutes.test.ts`, `tests/migrate.test.ts`, the documents as needed
-- **GitHub number:** not assigned
+- **GitHub number:** 76
 - **Status:** Open
 - **Serves:** Independent Interactive Artist, Aspiring Creator, Curious Visitor
 - **What changes for existing users and pieces:** Two new tables. No existing row changes.
@@ -7367,7 +7369,7 @@ Both commits are on the verified remote `main` tip and S6-05 reads Closed. **Res
 - **Depends on:** S6-05
 - **Creates:** `src/web/features/posts/` (list, writing, post page, api)
 - **Changes:** `src/web/App.tsx`, `src/web/features/workspace/WorkspacePage.tsx`, `src/web/features/admin/AdminPage.tsx`, `adminApi.ts`, `src/web/features/identity/AccountPage.tsx` (delete words), `src/web/styles.css`, the documents as needed
-- **GitHub number:** not assigned
+- **GitHub number:** 77
 - **Status:** Open
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** New screens, a workspace link, an admin list and new delete-account words.
@@ -7433,7 +7435,7 @@ Both commits are on the verified remote `main` tip and S6-06 reads Closed. **Res
 - **Depends on:** S6-05
 - **Creates:** `src/core/reactionRules.ts`, `src/server/db/reactionStore.ts`, `src/server/db/migrations/0012_reactions.sql`, `src/server/features/reactions/routes.ts`, `tests/reactionStore.test.ts`, `tests/reactionRoutes.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, `tests/migrate.test.ts`, the documents as needed
-- **GitHub number:** not assigned
+- **GitHub number:** 78
 - **Status:** Open
 - **Serves:** Aspiring Creator, Independent Interactive Artist, Curious Visitor
 - **What changes for existing users and pieces:** One new table.
@@ -7498,7 +7500,7 @@ Both commits are on the verified remote `main` tip and S6-07 reads Closed. **Res
 - **Depends on:** S6-06, S6-07
 - **Creates:** `src/web/features/reactions/` (button, api)
 - **Changes:** `src/web/App.tsx`, `src/web/screens/PiecePage.tsx`, `src/web/features/posts/` post page, `src/web/styles.css`, the documents as needed
-- **GitHub number:** not assigned
+- **GitHub number:** 79
 - **Status:** Open
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Piece and post pages show a love button and count.
@@ -7563,7 +7565,7 @@ Both commits are on the verified remote `main` tip and S6-08 reads Closed. **Res
 - **Depends on:** S6-07 (moved ahead of the feed because **Most loved** and card counts need reactions)
 - **Creates:** `src/core/feedRules.ts`, `src/server/db/feedStore.ts`, `src/server/features/feed/routes.ts`, `tests/feedRules.test.ts`, `tests/feedStore.test.ts`
 - **Changes:** `src/server/app.ts`, `src/server/index.ts`, the documents as needed
-- **GitHub number:** not assigned
+- **GitHub number:** 80
 - **Status:** Open
 - **Serves:** Curious Visitor, all artists
 - **What changes for existing users and pieces:** A new public read.
@@ -7628,7 +7630,7 @@ Both commits are on the verified remote `main` tip and S6-09 reads Closed. **Res
 - **Depends on:** S6-08, S6-09
 - **Creates:** `src/web/features/feed/`
 - **Changes:** `src/web/App.tsx` (route and corner link), `src/web/styles.css`, `tests/e2e/auth.spec.ts` (corner links), the documents as needed
-- **GitHub number:** not assigned
+- **GitHub number:** 81
 - **Status:** Open
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** The corner gains **Feed**.
@@ -7693,7 +7695,7 @@ Both commits are on the verified remote `main` tip and S6-10 reads Closed. **Res
 - **Depends on:** S6-04, S6-10
 - **Creates:** `tests/e2e/posts.spec.ts`, `reactions.spec.ts`, `feed.spec.ts`
 - **Changes:** `playwright.config.ts`, `tests/e2e/clickControl.spec.ts` as needed, the documents as needed
-- **GitHub number:** not assigned
+- **GitHub number:** 82
 - **Status:** Open
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Nothing.
@@ -7758,7 +7760,7 @@ Both commits are on the verified remote `main` tip and S6-11 reads Closed. **Res
 - **Depends on:** S6-11
 - **Creates:** no files
 - **Changes:** `docs/ISSUES.md`
-- **GitHub number:** not assigned
+- **GitHub number:** 83
 - **Status:** Open
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Nothing.
@@ -7848,7 +7850,7 @@ Both commits are on the verified remote `main` tip and S6-12 reads Closed. **Res
 - **Depends on:** S6-12, with blocking findings settled
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** not assigned
+- **GitHub number:** 84
 - **Status:** Open
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Slice 6 reaches the live site.
