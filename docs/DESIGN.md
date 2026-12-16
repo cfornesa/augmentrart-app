@@ -461,3 +461,63 @@ The frame shows "This piece could not run." with **Try again**. When the piece h
 ## What slice 5 does not do
 
 No chat thread, no multi-step plans, no layers, no per-layer runs, no personas, no model or setting choice, no image or sound files made by AI, no whole-piece rewrite, no store, desktop or mobile app. CONFIRMED [starter5].
+
+---
+
+# AugmentrART design, slice 6 (click parity, posts, reactions, feed)
+
+Grades as above. Sources: the owner's slice 6 planning starter and `docs/ARCHITECTURE.md`, "Slice 6 amendments". Nothing here is built. Button names and words are ASSUMPTION unless marked.
+
+| Profile | What slice 6 gives them |
+|---|---|
+| **Curious Visitor** | A **Feed** of new pieces and posts, post pages, and love counts, with no account. |
+| **Tinkerer** | Fixes where clicks land with one button, and reads the helper call in the code. |
+| **Aspiring Creator** | Chooses where clicks land without code, writes a first post, and hears back through loves. |
+| **Independent Interactive Artist** | Writes about their work, linked to a piece, and keeps control to unpublish or delete. |
+
+## Rules for these screens
+
+All earlier rules carry: phone under 700 pixels and desktop from 700; 44-pixel touch targets; keyboard reachable; nothing hover-only; motion off under reduced motion; plain words; no machine syntax asked of anyone; "Loading", "We could not load this. Try again." and "We could not find that."
+
+## The click control (editor)
+
+A small group under the prompt box, headed **Clicks**.
+
+- If the piece's script uses the click helper: a labelled list **Where new things appear when you click**, with **Exactly where I click** (default), **In the top part**, **In the middle**, **In the bottom part**. A change shows in the frame and is kept with **Save**, undone with **Undo**.
+- If it does not: the button **Make clicks land where I click** (label CONFIRMED, owner ruling, Dec 15, 2026) with "Uses one AI run and saves a new version." While it runs: "Fixing where clicks land. This can take a few minutes." Done: "Fixed. Saved as version 5. Undo takes it back." Disabled with unsaved changes and while AI is off; the published-piece warning applies.
+- The AI box with **Settings** chosen changes the same value. If the piece needs the repair first: "Use Make clicks land where I click first."
+
+| Phone | Desktop |
+|---|---|
+| Full width, stacked under the prompt box. | Under the prompt box in the left column. |
+
+## Posts
+
+- **Your posts** (`/workspace/posts`), linked from the workspace: **New post**, then each post with title, **Draft** or **Published**, **Open** and **Delete** (asks once).
+- **Writing** (`/workspace/posts/:slug`): **Title**; **Your words** (a large plain text box, up to 5,000 characters); **About one of your pieces** (a list of your Published pieces, "None" first). **Save**, **Publish** or **Unpublish**. A published post says "A saved change shows to readers at once." Unsaved changes ask before leaving.
+- **Post page** (`/post/:slug`): title, "by" the artist's name with a link, the date, the words with line breaks kept, a card linking to the piece if one is chosen and public, and the love button.
+- The delete-account words become "This hides your artist page, every piece and every post you published."
+- **Admin panel:** a third list, **Posts**, with **Delete** or **Restore**.
+
+| Phone | Desktop |
+|---|---|
+| One column; buttons full width. | One column up to about 700 pixels, centred. |
+
+## Loves
+
+A button with a heart, the word **Love** and the count, on the piece page, the post page and each feed card. Pressed reads **Loved** and is marked for screen readers as pressed; a second press takes it back. Signed out: the count shows and the button reads "Sign in to love". Signed in with no artist page: "Set up your artist page first." A failure restores the old count and says "We could not do that. Try again." The embed page and the universe show no loves.
+
+## Feed (`/feed`)
+
+- **Feed** joins the corner beside **Artists**, for everyone.
+- Two labelled lists: **Show** (Everything, Pieces, Posts) and **Sort** (Newest first, Oldest first, Most loved). The choice stays in the page address, so back and reload keep it.
+- Cards: the word **Piece** or **Post**, title, artist, date, two lines of text, the love button. No running frames.
+- **More** loads the next 24. Empty: "Nothing here yet."
+
+| Phone | Desktop |
+|---|---|
+| Lists stacked full width; one card per row. | Lists side by side; one column of cards up to about 800 pixels. |
+
+## What slice 6 does not do
+
+No comments, follows, notifications, search, tags, images in posts, rich text, more reaction kinds, list of who loved, report button or fork. No store, desktop or mobile app.
