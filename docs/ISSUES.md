@@ -7925,6 +7925,45 @@ No product fault is established by this run. Each finding is to be fixed under i
 
 **5. Criteria and pass test** — The Claude Code lane must execute the browser rerun and record its counts and skips. The issue stays Open pending that proof and owner sign-off.
 
+**Executed re-run, Dec 16, 2026 (Claude Code lane, Claude Sonnet 5.5, Medium).** The browser suite passed with no failures. CONFIRMED by the run log: `npx playwright test`, run once on a fresh clone at `af0573ac` with the fresh disposable database `augmentrart_s6_11_e2e_2`, the main checkout's environment sourced in the same invocation and the AI stub on. 94 tests in 4.7 minutes: **90 passed, 0 failed, 4 skipped**. No retry. No spec or product code changed. `npm test` and `npm run check` were not repeated in this run; their passes at this fix are the Codex lane's, recorded above.
+
+Counts are both viewport projects together; `auth.setup.ts` is the two sign-in setup tests.
+
+| Spec file | Passed | Failed | Skipped |
+|---|---|---|---|
+| `accent.spec.ts` | 2 | 0 | 0 |
+| `admin.spec.ts` | 6 | 0 | 0 |
+| `ai.spec.ts` | 16 | 0 | 0 |
+| `auth.setup.ts` | 2 | 0 | 0 |
+| `auth.spec.ts` | 10 | 0 | 0 |
+| `clickControl.spec.ts` | 4 | 0 | 0 |
+| `clicks.spec.ts` | 2 | 0 | 0 |
+| `directory.spec.ts` | 2 | 0 | 2 |
+| `editor.spec.ts` | 2 | 0 | 0 |
+| `embed.spec.ts` | 10 | 0 | 0 |
+| `feed.spec.ts` | 6 | 0 | 0 |
+| `posts.spec.ts` | 2 | 0 | 2 |
+| `public.spec.ts` | 6 | 0 | 0 |
+| `publishing.spec.ts` | 2 | 0 | 0 |
+| `reactions.spec.ts` | 4 | 0 | 0 |
+| `templates.spec.ts` | 10 | 0 | 0 |
+| `uploads.spec.ts` | 2 | 0 | 0 |
+| `workspace.spec.ts` | 2 | 0 | 0 |
+| **Total** | **90** | **0** | **4** |
+
+Skips, with the printed reason (both designed):
+
+- `posts.spec.ts`, "another artist's post cannot be edited", phone and desktop: "E2E_CLERK_SECOND_USER_EMAIL is missing; a second test artist is needed to create a real foreign post." The foreign-post negative is therefore still not proven in a browser.
+- `directory.spec.ts`, "profile photo consent controls public visibility when the test user has an image", phone and desktop: "Photo visibility assertions skipped: the test user has no Clerk profile image; hasImage is false."
+
+The first run's third skip, the desktop empty-feed view, did not recur; that test passed on both viewports.
+
+- **F1 held.** CONFIRMED: the post create and publish test passed on phone and desktop, including the signed-out read, and after the run no `posts` row was left with `deleted_at` null.
+- **F2 held.** CONFIRMED: the uploads test passed on phone and desktop.
+- **F3 held.** CONFIRMED: `ai.spec.ts` passed 16 of 16, and `ai_runs` held no rows after the run.
+
+No new finding. As printed by `admin.spec.ts`: the configured test user is an admin, so the browser's non-admin view uses a simulated 403. The issue status stays **Open** pending owner sign-off.
+
 ### Prompt S6-11.2: merge of `test/e2e-slice6`
 
 - **Kind:** merge
