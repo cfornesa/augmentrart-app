@@ -8276,13 +8276,15 @@ Both commits are on the verified remote `main` tip and S6-14 reads Closed. **Res
 
 # Later slices (scope lines only)
 
-Planning for slices 4 to 6 starts after slice 3 is reviewed. Nothing here is an issue yet. CONFIRMED (owner allocation map, Dec 6, 2026; graph rulings, Dec 11, 2026).
+Slices 4, 5 and 6 are built, deployed and closed (slice 4, Dec 13, 2026; slice 5, Dec 15, 2026; slice 6, Dec 16, 2026). This section now holds only the proposed future slices and the parked named items. CONFIRMED (owner allocation map, Dec 6, 2026; graph rulings, Dec 11, 2026).
 
 - **Slice 3: workspace, publishing, admin panel and library starter templates.** Planned above as Issues 23 to 40, with the opt-in artist directory, the opt-in profile photo, and fixed-list profile styling ruled in on Dec 11, 2026.
 - **Slice 4: uploads and the file-serving route.** Planned above as S4-00 to S4-12 (Dec 13, 2026), and since built and deployed (Dec 13, 2026). The profile photo stays read from Clerk; slice 4 does not change it.
-- **Slice 5: simple AI creation.** Planned above as S5-00 to S5-12 (Dec 14, 2026), with S5-13 and S5-14 added (Dec 15, 2026); building, with S5-01 to S5-03 and S5-10 built and merged (Dec 14, 2026).
-- **Slice 6: blogging, feed and reactions, opening with click placement and AI and manual parity** (owner ruling, Dec 15, 2026). Planned above as S6-00 to S6-13; not built. It takes GitHub numbers from 71, and the walk-feedback set takes its numbers after slice 6. No edges table. The event log and a fork feature are not built in this slice; both are named later items (below).
-- **Named later items, parked, after slice 6:** camera input for pieces; the event log; a fork feature (with its honest "source deleted" state). None is dropped and none has an issue yet. CONFIRMED (owner ruling, Dec 15, 2026).
+- **Slice 5: simple AI creation.** Complete. Planned above as S5-00 to S5-14 (S5-00 to S5-12 on Dec 14, 2026, with S5-13 and S5-14 added Dec 15, 2026), built and deployed, live since Dec 15, 2026; all issues closed (GitHub 57 to 70).
+- **Slice 6: blogging, feed and reactions, opening with click placement and AI and manual parity** (owner ruling, Dec 15, 2026). Complete. Planned above as S6-00 to S6-14, built and deployed, live since Dec 16, 2026; all issues closed (GitHub 71 to 85). It takes GitHub numbers from 71, and the walk-feedback set takes its numbers after slice 6 (from 86). No edges table. The event log and a fork feature are not built in this slice; both are named later items (below).
+- **Named later items, parked, after slice 6:** camera input for pieces; the event log; a fork feature (with its honest "source deleted" state). None is dropped and none has an issue yet. CONFIRMED (owner ruling, Dec 15, 2026). **Migration idempotency:** migrations must be safe to run twice, as `docs/ARCHITECTURE.md` requires; `0011_posts.sql` and `0012_reactions.sql` are not, which failed the first slice 6 publish (production ledger repair, S6-13 record). The fix folds into slice 7 planning items, not a standalone issue. CONFIRMED (owner ruling, Dec 16, 2026).
 - **augmentrart.com (record):** connected, and the canonical live address since Dec 12, 2026. CONFIRMED (deploy record).
 - **Proposed slice 7: platform shells proof.** One mobile wrapper proof and one desktop wrapper proof, the same web app, walked on a real phone and a real PC. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
 - **Proposed slice 8: store and standalone release.** Listings, signing, privacy text, moderation and reporting flow, update path, standalone PC installer; starts only after slice 7 passes. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
+
+Reconciled Dec 16, 2026, after slice 6 closed: slices 5 and 6 marked complete and live, S6-14 named, the migration idempotency item added. Owner ruling, Dec 16, 2026.
