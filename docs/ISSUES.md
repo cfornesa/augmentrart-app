@@ -6909,13 +6909,13 @@ Grades: **CONFIRMED** (read in a named source), **LIKELY**, **ASSUMPTION**.
 
 **Profile sync:** deferred, no issue; reasons in `docs/ARCHITECTURE.md`, "Profile sync".
 
-## Open for the owner to rule
+## Owner rulings on the open questions
 
-Each is ASSUMPTION; the plan builds the stated choice unless ruled otherwise.
+All sixteen ruled Dec 15, 2026: the proposed choices stand, with one change to 15. CONFIRMED. Rulings to record, not a go to implement.
 
-1. **Settings part.** None is stored today. Plan: one hidden element in the HTML field.
-2. **Named click areas:** top, middle, bottom thirds.
-3. **"Click test in the review step":** read as a Playwright spec run at the slice review, not an app screen.
+1. **Settings part:** one reserved, hidden element in the HTML field.
+2. **Named click areas:** top, middle and bottom thirds.
+3. **"Click test in the review step":** a Playwright spec run at the slice review, not an app screen.
 4. **AI door:** registry values are set only with the Settings target chosen.
 5. **Post shape:** title and plain text to 5,000 characters; optional link to one own Published piece.
 6. **Who posts:** any signed-in artist; no daily post limit.
@@ -6926,8 +6926,8 @@ Each is ASSUMPTION; the plan builds the stated choice unless ruled otherwise.
 11. **Who reacts:** signed-in only; it can be removed.
 12. **Counts:** public number, no names.
 13. **Moderation:** admin deletes and restores posts; no report button, no reaction screen.
-14. **Edges table:** not added, which changes the Dec 11 expectation.
-15. **Event log and fork feature:** earlier records place them at or near slice 6; this plan has neither.
+14. **Edges table:** not added; this replaces the Dec 11 expectation.
+15. **Event log and fork feature (changed):** neither is built in slice 6. Both stay on the record as named later items, parked like camera input for pieces. Neither is dropped and neither has an issue in this plan.
 16. **Delete-account words** gain "and every post".
 
 ## Order
@@ -6978,7 +6978,31 @@ The acceptance criteria of the planning starter: click parity is S6-01 to S6-04;
 **5. Criteria and pass test**
 **Pass test:** committed and pushed on `docs/slice-6-planning`, the remote tip verified with `git ls-remote`, and `git status` shows nothing else changed. **Result:** Recorded Dec 15, 2026, planned against `main` `209b157f1096e36cc8966d06e5860ec54bd9430f`; not merged. No tests were run; documents only.
 
-### Prompt S6-00.1: merge of `docs/slice-6-planning`
+### Prompt S6-00.1: slice 6 plan rulings
+
+- **Kind:** continuation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Medium
+- **Branch:** `docs/slice-6-planning`
+- **Status:** Open
+
+**1. Deliverables**
+The owner's sixteen rulings of Dec 15, 2026, recorded in the list above and in `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and the "Later slices" lines; the merge entry renumbered to S6-00.2.
+
+**2. Functionalities**
+Planning record only. Later prompts build from ruled shapes.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+The diff holds only the three documents; `git diff --check` is clean; every reference to the merge entry reads S6-00.2.
+
+**5. Criteria and pass test**
+All sixteen rulings are recorded; the event log and a fork feature are named later items. **Pass test:** committed and pushed on `docs/slice-6-planning`, the remote tip verified with `git ls-remote`. **Result:** Recorded Dec 15, 2026; not merged. No tests were run; documents only.
+
+### Prompt S6-00.2: merge of `docs/slice-6-planning`
 
 - **Kind:** merge
 - **Tool:** Codex
@@ -6987,7 +7011,7 @@ The acceptance criteria of the planning starter: click parity is S6-01 to S6-04;
 - **Branch:** `docs/slice-6-planning`
 
 **1. Deliverables**
-First commit: the verified merge of `docs/slice-6-planning` into `main`, after owner sign-off. **Second commit:** flip S6-00 and S6-00.1 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
+First commit: the verified merge of `docs/slice-6-planning` into `main`, after owner sign-off. **Second commit:** flip S6-00, S6-00.1 and S6-00.2 to **Closed** in `docs/ISSUES.md` and record the merge hash and the proof.
 
 **2. Functionalities**
 `main` holds the branch's work and documents that match it. No behaviour of its own.
@@ -6999,7 +7023,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S6-00 and S6-00.1 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S6-00, S6-00.1 and S6-00.2 read Closed. **Result:** Open.
 
 ---
 
@@ -7426,7 +7450,7 @@ Both commits are on the verified remote `main` tip and S6-06 reads Closed. **Res
 
 **1. Deliverables**
 - Migration, rules, store, react and un-react routes, public counts.
-**Stop line:** stop and report if the owner has ruled for an edges table or a different reaction set.
+**Stop line:** stop and report if the work needs an edges table or a second reaction kind.
 - **Documentation, in the same commit:** update this prompt's entry in `docs/ISSUES.md` with what was built, the commands run, their counts and any framing correction, and amend `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where the built result differs from what they state. The issue status stays **Open**.
 
 **2. Functionalities**
@@ -7894,7 +7918,8 @@ Planning for slices 4 to 6 starts after slice 3 is reviewed. Nothing here is an 
 - **Slice 3: workspace, publishing, admin panel and library starter templates.** Planned above as Issues 23 to 40, with the opt-in artist directory, the opt-in profile photo, and fixed-list profile styling ruled in on Dec 11, 2026.
 - **Slice 4: uploads and the file-serving route.** Planned above as S4-00 to S4-12 (Dec 13, 2026), and since built and deployed (Dec 13, 2026). The profile photo stays read from Clerk; slice 4 does not change it.
 - **Slice 5: simple AI creation.** Planned above as S5-00 to S5-12 (Dec 14, 2026), with S5-13 and S5-14 added (Dec 15, 2026); building, with S5-01 to S5-03 and S5-10 built and merged (Dec 14, 2026).
-- **Slice 6: blogging, feed and reactions, opening with click placement and AI and manual parity** (owner ruling, Dec 15, 2026). Planned above as S6-00 to S6-13; not built. It takes GitHub numbers from 71, and the walk-feedback set takes its numbers after slice 6. Camera input for pieces stays parked as a named later item, after this slice. No edges table and no event log in this plan (open for the owner). A fork feature is not planned.
+- **Slice 6: blogging, feed and reactions, opening with click placement and AI and manual parity** (owner ruling, Dec 15, 2026). Planned above as S6-00 to S6-13; not built. It takes GitHub numbers from 71, and the walk-feedback set takes its numbers after slice 6. No edges table. The event log and a fork feature are not built in this slice; both are named later items (below).
+- **Named later items, parked, after slice 6:** camera input for pieces; the event log; a fork feature (with its honest "source deleted" state). None is dropped and none has an issue yet. CONFIRMED (owner ruling, Dec 15, 2026).
 - **augmentrart.com (record):** connected, and the canonical live address since Dec 12, 2026. CONFIRMED (deploy record).
 - **Proposed slice 7: platform shells proof.** One mobile wrapper proof and one desktop wrapper proof, the same web app, walked on a real phone and a real PC. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).
 - **Proposed slice 8: store and standalone release.** Listings, signing, privacy text, moderation and reporting flow, update path, standalone PC installer; starts only after slice 7 passes. **PROPOSED, NOT RULED** (owner's kick-off brief, Dec 13, 2026).

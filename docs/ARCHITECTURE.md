@@ -1134,21 +1134,24 @@ Planned Dec 15, 2026. Nothing here is built. Issues are S6-01 to S6-13 in `docs/
 Sources added for these sections:
 
 - [starter6]: the owner's slice 6 planning starter, with the click placement and parity rulings of Dec 15, 2026.
+- [rulings6]: the owner's rulings of Dec 15, 2026 on this plan's sixteen open questions, recorded in Prompt S6-00.1 in `docs/ISSUES.md`. Rulings to record, not a go to implement.
 - [main6]: `main` at `209b157f1096e36cc8966d06e5860ec54bd9430f`, read for this plan.
 
 ## Slice 6 scope
 
-Adds, in this order: a click helper and a parity registry with one entry; a built-in click repair and a manual control; posts; reactions; a feed. Adds no new piece format, file type, library, AI provider, model, edit target or run limit. No fork, event log, edges table, comments, follows, notifications, search, profile sync, store or shell work. CONFIRMED [starter6] for click parity, posts, feed and reactions as the slice; the rest is ASSUMPTION.
+Adds, in this order: a click helper and a parity registry with one entry; a built-in click repair and a manual control; posts; reactions; a feed. Adds no new piece format, file type, library, AI provider, model, edit target or run limit. No fork, event log, edges table, comments, follows, notifications, search, profile sync, store or shell work. CONFIRMED [starter6] for click parity, posts, feed and reactions as the slice; the rest is ASSUMPTION unless marked.
+
+**Named later items, parked:** the event log, a fork feature and camera input for pieces. None is built in slice 6, none is dropped, and none has an issue in this plan. This replaces the earlier lines in this document that place the event log in slice 6. CONFIRMED (owner ruling, Dec 15, 2026) [rulings6].
 
 ## The settings part and the registry
 
-**There is no stored "settings part" today.** A piece version holds `html_code`, `css_code` and `generated_code` only; `settings` is an AI edit target whose parts live inside those fields. CONFIRMED [main6: `src/core/aiRules.ts`, `src/core/aiEdit.ts`, migrations `0001` to `0010`]. The ruling says registry values are written "into the settings part" [starter6], so this plan defines that part as the smallest thing that changes no format: one reserved, hidden element in the HTML field.
+**There is no stored "settings part" today.** A piece version holds `html_code`, `css_code` and `generated_code` only; `settings` is an AI edit target whose parts live inside those fields. CONFIRMED [main6: `src/core/aiRules.ts`, `src/core/aiEdit.ts`, migrations `0001` to `0010`]. The ruling says registry values are written "into the settings part" [starter6], so the settings part is defined as the smallest thing that changes no format: one reserved, hidden element in the HTML field. CONFIRMED (owner ruling, Dec 15, 2026) [rulings6].
 
 ```
 <div id="augmentrart-settings" data-click-placement="exact" hidden></div>
 ```
 
-It is ordinary HTML, so download, embed, render, versions and undo carry it with no change. No column, table or migration. ASSUMPTION; proving step (S6-01): a unit test that writes a value, reads it back and finds it in `buildPieceDocument`.
+It is ordinary HTML, so download, embed, render, versions and undo carry it with no change. No column, table or migration. LIKELY; proving step (S6-01): a unit test that writes a value, reads it back and finds it in `buildPieceDocument`.
 
 The registry is plain data in `src/core/pieceRegistry.ts`, with `readSetting` and `writeSetting`. It has one entry:
 
@@ -1156,7 +1159,7 @@ The registry is plain data in `src/core/pieceRegistry.ts`, with `readSetting` an
 |---|---|---|---|
 | Where new things appear when you click | settings (`data-click-placement`) | `exact`, `top`, `middle`, `bottom` | `exact` |
 
-`exact` is Rule A: the new thing lands where the artist clicked. CONFIRMED (owner ruling, Dec 15, 2026). The three named areas (the click's height is mapped into that third; the sideways place is kept) are ASSUMPTION; a named area is set only when the artist asks. A missing element or an unknown value reads as `exact`. A piece gains a stored value only when its artist or the repair sets one.
+`exact` is Rule A: the new thing lands where the artist clicked. CONFIRMED (owner ruling, Dec 15, 2026). The named areas are the top, middle and bottom thirds, CONFIRMED (owner ruling, Dec 15, 2026) [rulings6]; that the click's height is mapped into the third and the sideways place is kept is ASSUMPTION. A named area is set only when the artist asks. A missing element or an unknown value reads as `exact`. A piece gains a stored value only when its artist or the repair sets one.
 
 A function that only free code provides keeps code-level parity (the editor's one state) until a repeating pattern earns a registry entry. CONFIRMED (owner ruling, Dec 15, 2026).
 
@@ -1171,35 +1174,35 @@ A function that only free code provides keeps code-level parity (the editor's on
 ## The two doors and the repair
 
 - **Manual door.** The editor's plain control reads and writes the value with the core functions, into the editor's one state. Save makes a new version.
-- **AI door.** For target `settings`, the server adds the settings element (at its default) to the code it sends if it is missing, and the instructions say to change only that element's value for click placement. A result that changes the value must change nothing else and must hold an allowed value, or it answers `422 ai_no_change`. A piece whose script does not call the helper answers `422 needs_click_repair`. The answer shape `{ edits }` is unchanged. ASSUMPTION; with other targets chosen the AI door does not set registry values.
+- **AI door.** For target `settings`, the server adds the settings element (at its default) to the code it sends if it is missing, and the instructions say to change only that element's value for click placement. A result that changes the value must change nothing else and must hold an allowed value, or it answers `422 ai_no_change`. A piece whose script does not call the helper answers `422 needs_click_repair`. The answer shape `{ edits }` is unchanged, ASSUMPTION for the checks and error codes. The AI door sets registry values only with the Settings target chosen. CONFIRMED (owner ruling, Dec 15, 2026) [rulings6].
 - **Repair.** `POST /api/ai/pieces/:slug/repairs/click-placement` `{ baseVersionId }` runs one fixed edit on the `js` part, with words held in core, then adds the settings element with `exact`. It is one AI run (`ai_runs.kind` = `edit`), saved as a normal new version with provenance. A result that does not call the helper saves nothing. CONFIRMED (owner ruling) for the label, the one run and the new version; the route shape is ASSUMPTION. That `mistral-small-latest` rewrites the diagnosed code correctly is ASSUMPTION; proving step: three real runs on the Blue Hour Garden fixture in S6-02.
 
 ## Click test
 
-A Playwright spec loads a piece document, clicks at 25, 50 and 75 percent of the height and compares each new element's centre with the click point. More than 8 pixels apart is a named finding. A piece that draws only on a canvas adds no element and is reported as not measured, never as passed. CONFIRMED for the three heights and the named finding [starter6]; the tolerance and the reading of "in the review step" as this spec run at the slice review are ASSUMPTION.
+A Playwright spec loads a piece document, clicks at 25, 50 and 75 percent of the height and compares each new element's centre with the click point. More than 8 pixels apart is a named finding. A piece that draws only on a canvas adds no element and is reported as not measured, never as passed. CONFIRMED for the three heights and the named finding [starter6]. "In the review step" means this spec, run at the slice review, not a screen in the app: CONFIRMED (owner ruling, Dec 15, 2026) [rulings6]. The tolerance is ASSUMPTION.
 
 ## Posts
 
-A post is a title (1 to 80 characters) and plain text (1 to 5,000 characters, line breaks kept, no HTML or markdown), with an optional link to one of the author's own Published pieces. ASSUMPTION for the whole shape.
+A post is a title (1 to 80 characters) and plain text (1 to 5,000 characters, line breaks kept, no HTML or markdown), with an optional link to one of the author's own Published pieces. The text shape, the 5,000 characters and the link are CONFIRMED (owner ruling, Dec 15, 2026) [rulings6]; the title limit is ASSUMPTION.
 
 **Migration `0011_posts.sql`** (the last on `main` is `0010_ai_runs.sql`, CONFIRMED [main6]):
 
 - `posts`: `id`, `slug` unique, `artist_id`, `status` (`draft`, `published`), `current_version_id`, `created_at`, `updated_at`, `deleted_at`.
 - `post_versions`: `id`, `post_id`, `version_number`, `title`, `body`, `piece_id` null, `created_at`; unique on post and number.
 
-Every change writes a new version and moves the pointer; a version is never edited. CONFIRMED (graph rulings, Dec 11, 2026) as the rule; applying it to posts is ASSUMPTION. There is no version history screen. Rules in `src/core/postRules.ts`, SQL in `src/server/db/postStore.ts`. A post is public when `published`, not deleted and its artist not deleted. The piece link shows only while that piece is public. Any signed-in person with an artist page can post, about their own page only. ASSUMPTION.
+Every change writes a new version and moves the pointer; a version is never edited. CONFIRMED (graph rulings, Dec 11, 2026) as the rule, and for posts: versions are kept, with no history screen; a post is draft or published, and a saved change to a published post is live at once. CONFIRMED (owner ruling, Dec 15, 2026) [rulings6]. Rules in `src/core/postRules.ts`, SQL in `src/server/db/postStore.ts`. A post is public when `published`, not deleted and its artist not deleted. The piece link shows only while that piece is public. Any signed-in artist can post, with no daily limit. CONFIRMED (owner ruling, Dec 15, 2026) [rulings6].
 
 ## Reactions, and the edges-table point
 
-One kind, `love`, on a piece or a post. Signed-in artists only; a second press removes it; counts are public and names are not shown. ASSUMPTION for every choice.
+One kind, `love`, on a piece or a post. Signed-in artists only; a second press removes it; counts are public and names are not shown. CONFIRMED (owner ruling, Dec 15, 2026) [rulings6].
 
 **Migration `0012_reactions.sql`:** `reactions`: `id`, `artist_id`, `piece_id` null, `post_id` null, `kind` (checked), `created_at`, `deleted_at`; exactly one of `piece_id` and `post_id` is set; one row per artist, target and kind (two partial unique indexes). Removing sets `deleted_at`; reacting again clears it, so nothing is hard-deleted. Counts leave out deleted rows and deleted artists. Rules in `src/core/reactionRules.ts`, SQL in `src/server/db/reactionStore.ts`.
 
-**No edges table.** The Dec 11 record says an edges table earns its place when reactions arrive [graph]. This plan keeps it out: a `reactions` row is itself the link stored as data, with foreign keys; a count is one indexed query; an edges table would be a second, derived copy to keep in step, with no read that needs it. It is reconsidered with a fork feature or a measured slow read. This changes the recorded expectation, so it needs the owner's word. ASSUMPTION until then.
+**No edges table.** The Dec 11 record says an edges table earns its place when reactions arrive [graph]. This plan keeps it out: a `reactions` row is itself the link stored as data, with foreign keys; a count is one indexed query; an edges table would be a second, derived copy to keep in step, with no read that needs it. It is reconsidered with a fork feature or a measured slow read. This replaces the Dec 11 expectation. CONFIRMED (owner ruling, Dec 15, 2026) [rulings6].
 
 ## Feed rules
 
-The feed holds Published pieces and published posts together, readable signed out. `src/core/feedRules.ts` holds the choices and the order:
+The feed holds Published pieces and published posts together, readable signed out. The contents, the filter and sort choices and the meaning of "newest" are CONFIRMED (owner ruling, Dec 15, 2026) [rulings6]; the tie order, page size and item fields are ASSUMPTION. `src/core/feedRules.ts` holds the choices and the order:
 
 - Show: **Everything** (default), **Pieces**, **Posts**.
 - Sort: **Newest first** (default), **Oldest first**, **Most loved**.
@@ -1223,7 +1226,7 @@ The feed holds Published pieces and published posts together, readable signed ou
 
 `writing` and `reactions` join the `clerkMiddleware` path pattern; public routes stay outside it. New routers mount before the admin router, which answers 404 to anything that reaches it. CONFIRMED [main6: `src/server/app.ts`, `features/admin/routes.ts`]. A post that is not the caller's answers 404. A visitor's reaction answers 401. ASSUMPTION for the shapes.
 
-**Moderation.** The admin lists, soft-deletes and restores posts. Deleting an artist hides their posts and drops their reactions from counts by the join. Reactions have no screen of their own. No report button. ASSUMPTION.
+**Moderation.** The admin lists, soft-deletes and restores posts. Deleting an artist hides their posts and drops their reactions from counts by the join. Reactions have no screen of their own. No report button. CONFIRMED (owner ruling, Dec 15, 2026) [rulings6].
 
 ## Profile sync
 

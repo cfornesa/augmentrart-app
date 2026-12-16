@@ -466,7 +466,7 @@ No chat thread, no multi-step plans, no layers, no per-layer runs, no personas, 
 
 # AugmentrART design, slice 6 (click parity, posts, reactions, feed)
 
-Grades as above. Sources: the owner's slice 6 planning starter and `docs/ARCHITECTURE.md`, "Slice 6 amendments". Nothing here is built. Button names and words are ASSUMPTION unless marked.
+Grades as above. Sources: the owner's slice 6 planning starter and `docs/ARCHITECTURE.md`, "Slice 6 amendments". Nothing here is built. The shapes the owner ruled on Dec 15, 2026 are marked CONFIRMED (Prompt S6-00.1 in `docs/ISSUES.md`); other button names and words are ASSUMPTION unless marked.
 
 | Profile | What slice 6 gives them |
 |---|---|
@@ -485,7 +485,8 @@ A small group under the prompt box, headed **Clicks**.
 
 - If the piece's script uses the click helper: a labelled list **Where new things appear when you click**, with **Exactly where I click** (default), **In the top part**, **In the middle**, **In the bottom part**. A change shows in the frame and is kept with **Save**, undone with **Undo**.
 - If it does not: the button **Make clicks land where I click** (label CONFIRMED, owner ruling, Dec 15, 2026) with "Uses one AI run and saves a new version." While it runs: "Fixing where clicks land. This can take a few minutes." Done: "Fixed. Saved as version 5. Undo takes it back." Disabled with unsaved changes and while AI is off; the published-piece warning applies.
-- The AI box with **Settings** chosen changes the same value. If the piece needs the repair first: "Use Make clicks land where I click first."
+- The named areas are the top, middle and bottom thirds. CONFIRMED (owner ruling).
+- The AI box sets this value only with **Settings** chosen. CONFIRMED (owner ruling). It changes the same value. If the piece needs the repair first: "Use Make clicks land where I click first."
 
 | Phone | Desktop |
 |---|---|
@@ -493,10 +494,12 @@ A small group under the prompt box, headed **Clicks**.
 
 ## Posts
 
+Any signed-in artist can post, with no daily limit. A post is a title and plain text up to 5,000 characters, with an optional link to one of their own Published pieces. It is draft or published, a saved change to a published post is live, and there is no history screen. The admin can delete and restore a post; there is no report button. CONFIRMED (owner ruling).
+
 - **Your posts** (`/workspace/posts`), linked from the workspace: **New post**, then each post with title, **Draft** or **Published**, **Open** and **Delete** (asks once).
 - **Writing** (`/workspace/posts/:slug`): **Title**; **Your words** (a large plain text box, up to 5,000 characters); **About one of your pieces** (a list of your Published pieces, "None" first). **Save**, **Publish** or **Unpublish**. A published post says "A saved change shows to readers at once." Unsaved changes ask before leaving.
 - **Post page** (`/post/:slug`): title, "by" the artist's name with a link, the date, the words with line breaks kept, a card linking to the piece if one is chosen and public, and the love button.
-- The delete-account words become "This hides your artist page, every piece and every post you published."
+- The delete-account words become "This hides your artist page, every piece and every post you published." CONFIRMED (owner ruling) that posts are named.
 - **Admin panel:** a third list, **Posts**, with **Delete** or **Restore**.
 
 | Phone | Desktop |
@@ -505,9 +508,13 @@ A small group under the prompt box, headed **Clicks**.
 
 ## Loves
 
+One reaction, Love, on pieces and posts. Only signed-in artists react, and they can remove it; the count is public and no names are shown. CONFIRMED (owner ruling).
+
 A button with a heart, the word **Love** and the count, on the piece page, the post page and each feed card. Pressed reads **Loved** and is marked for screen readers as pressed; a second press takes it back. Signed out: the count shows and the button reads "Sign in to love". Signed in with no artist page: "Set up your artist page first." A failure restores the old count and says "We could not do that. Try again." The embed page and the universe show no loves.
 
 ## Feed (`/feed`)
+
+Pieces and posts together, readable signed out, with the choices below; "Newest" means last changed. CONFIRMED (owner ruling).
 
 - **Feed** joins the corner beside **Artists**, for everyone.
 - Two labelled lists: **Show** (Everything, Pieces, Posts) and **Sort** (Newest first, Oldest first, Most loved). The choice stays in the page address, so back and reload keep it.
@@ -520,4 +527,4 @@ A button with a heart, the word **Love** and the count, on the piece page, the p
 
 ## What slice 6 does not do
 
-No comments, follows, notifications, search, tags, images in posts, rich text, more reaction kinds, list of who loved, report button or fork. No store, desktop or mobile app.
+No comments, follows, notifications, search, tags, images in posts, rich text, more reaction kinds, list of who loved, report button or reaction screen. A fork feature and the event log are not built in slice 6; both are named later items, like camera input. CONFIRMED (owner ruling). No store, desktop or mobile app.
