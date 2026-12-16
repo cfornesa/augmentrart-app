@@ -6092,7 +6092,7 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 - **Creates:** `tests/e2e/ai.spec.ts`
 - **Changes:** `playwright.config.ts`, `tests/e2e/public.spec.ts`, `docs/ISSUES.md`
 - **GitHub number:** 63
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** Nothing; tests only.
 - **Must not break:** the slice 2 to 4 specs and their skip rules.
@@ -6176,7 +6176,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S5-07 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S5-07 reads Closed. **Result:** Closed. Merge commit `af1266a6d4142b539d7b115b07216922cc9cd929`; on the merged tree, `npm test` passed 111/111 (0 failed, 0 skipped) and `npm run check` passed. The e2e evidence is the build lane's run (62 passed, 2 skipped) because the suite's browser does not launch in the Codex process. First push verified with `git ls-remote`: `main` at `af1266a6d4142b539d7b115b07216922cc9cd929`. Framing correction: none.
 
 ---
 
