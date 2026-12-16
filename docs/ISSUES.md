@@ -6424,7 +6424,7 @@ Both commits are on the verified remote `main` tip and S5-10 reads Closed. **Res
 - **Depends on:** S5-07. Built before S5-08, so the review and the deployed walk cover it.
 - **Creates** (inferred): `src/server/features/download/routes.ts`, `src/web/features/download/`, `tests/downloadRoutes.test.ts`
 - **Changes** (inferred): `src/server/app.ts`, `src/server/index.ts`, a read in `src/server/db/`, `src/web/App.tsx`, `src/web/features/workspace/WorkspacePage.tsx`, `src/web/screens/PiecePage.tsx`, `src/web/styles.css`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** none yet
+- **GitHub number:** 67
 - **Status:** Open
 - **Serves:** Aspiring Creator and Independent Interactive Artist (the export step of the core loop)
 - **What changes for existing users and pieces:** An owner can download their own piece as one HTML file. No piece changes.
@@ -6466,7 +6466,29 @@ The route takes the piece's current saved version and builds the page with `buil
 - A piece made from a library template still loads its library from an outside address, so its file needs the network. This is a stated limit; the media ruling does not cover libraries. CONFIRMED (read in `src/core/templates/`: the libraries load from `cdn.jsdelivr.net`).
 - **Owner ruling, media:** put the owner's own referenced files and the 3D element's script inside the file. The record did not settle this before the ruling: piece code holds uploads as app-relative `/files/<id>` addresses, and a model also loads `/vendor/model-viewer.min.js`, neither of which works in a file opened from disk. CONFIRMED (owner ruling, Dec 14, 2026).
 
-**Pass test:** `npm test` and `npm run check` pass with the cases above, and a downloaded file runs from disk. **Result:** Open.
+**Pass test:** `npm test` and `npm run check` pass with the cases above, and a downloaded file runs from disk. **Result:** Built on `feat/piece-download`, not merged. S5-11 stays Open.
+
+**Build record (Dec 15, 2026).** Claude Code, Claude Sonnet 5.5, Regular mode, Medium, on a fresh clone at `3158b10a`, by the owner's ruling for this run: the Codex session for this build could write to no clone location. The merge stays with Codex.
+
+*GitHub numbers.* This entry and S5-12 read "none yet" until this commit: GitHub issues 67 (S5-11) and 68 (S5-12) had been created by Muse on Dec 14, 2026 and re-read on Dec 15, but the numbers were never written here. CONFIRMED (owner's task for this run; GitHub itself was not read in it).
+
+*Built.*
+- `src/core/pieceDownload.ts`: the swap, a plain function. It fills only the files it is given, and only app-relative `/files/<id>` addresses, so `https://elsewhere/files/<id>` stays as written.
+- `src/server/features/download/routes.ts`: `GET /api/download/pieces/:slug`, mounted in `src/server/app.ts`, with `download` added to the sign-in path pattern. It answers `<slug>.html` as an attachment, `Cache-Control: private, no-store`.
+- `src/web/features/download/`: the button, its owner-only wrapper for the piece page, and the two requests; wired in `src/web/App.tsx` into the workspace row and `/piece/:slug`. Styles in `src/web/styles.css`.
+- `tests/downloadRoutes.test.ts`, 3 tests. The route test uses the real Postgres stores and disk storage: draft, published and archived; signed out 401; another artist, a deleted piece and an unknown slug 404; picture, model and script inside; another artist's file and a deleted file left as written, their bytes absent.
+
+*Commands.* `npm ci`; `createdb -h 127.0.0.1 augmentrart_s5_11_cc`; with `DATABASE_URL` set inline: `npm test` (114 passed, 0 failed, 0 skipped; 111 before) and `npm run check` (passed).
+
+*From disk.* Passed, in headless Chromium only. Files produced by the real route (test database, stand-in sign-in) were opened as `file://` with the network off, one with a GLB model and one with a glTF JSON model: the code ran, the picture showed, the model loaded and drew, with no outside request and no page error. So a model given as a `data:` address loads in a file opened from disk in Chromium. CONFIRMED for Chromium. Safari and Firefox are not checked (their Playwright builds are not installed). ASSUMPTION.
+
+*Screenshots.* At 375 and 1280, with the real `App.tsx` and pages but a stand-in for Clerk and made-up API answers: **Download** on all three workspace rows and, for the owner only, on the piece page; the press saves `<slug>.html`; the failure words show; no sideways overflow. **Not done: a walk with a real sign-in.** The run's permission check refused reading the test keys from the main checkout. The S5-09 deployed walk proves sign-in on the live site.
+
+*Framing corrections.*
+1. No new database read and no change to `src/server/index.ts`: the route uses the editor store's owner read and the file store's live-file list.
+2. As on every signed-in route, a deleted account answers 410, a signed-in person with no artist page 404 `no_artist`, and sign-in not configured 503.
+3. A file the piece uses that is live but cannot be read from storage answers 503 `storage_unavailable`, not a file with a gap.
+4. An address the piece's script builds at run time cannot be filled. A compressed model may still fetch its decoder from the network.
 
 ### Prompt S5-11.2: merge of `feat/piece-download`
 
@@ -6498,7 +6520,7 @@ Both commits are on the verified remote `main` tip and S5-11 reads Closed. **Res
 - **Depends on:** S5-07. Built before S5-08, so the review and the deployed walk cover it.
 - **Creates** (inferred): `src/web/features/embed/`, `tests/e2e/embed.spec.ts`
 - **Changes** (inferred): `src/web/App.tsx`, `src/web/screens/PiecePage.tsx`, `src/web/styles.css`, `playwright.config.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** none yet
+- **GitHub number:** 68
 - **Status:** Open
 - **Serves:** Curious Visitor (the audience the embed reaches) and Aspiring Creator (the artist who shares)
 - **What changes for existing users and pieces:** A published piece gains a bare embed page, and its owner gains a code block to copy on the public piece page. No piece changes.

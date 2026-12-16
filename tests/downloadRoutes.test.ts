@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import express from 'express';
+import test from 'node:test';
+import type { AddressInfo } from 'node:net';
+import { Pool } from 'pg';
+import { inlinePieceMedia, referencedFileIds } from '../src/core/pieceDownload.js';
+import { insertModel, insertPicture } from '../src/core/pieceInsert.js';
+import { migrateDatabase } from '../src/server/db/migrate.js';
+import { PostgresEditorStore } from '../src/server/db/editorStore.js';
+import { PostgresFileStore } from '../src/server/db/fileStore.js';
+import type { OwnerLookup } from '../src/server/db/ownerLookup.js';
+import { createDownloadRoutes } from '../src/server/features/download/routes.js';
+import { DiskFileStorage } from '../src/server/storage/diskStorage.js';
+import { cubeGlbBytes, pngBytes } from './fixtures/uploadBytes.js';
+
+const databaseUrl = process.env.DATABASE_URL;
+const modelScriptPath = new URL('../node_modules/@google/model-viewer/dist/model-viewer-umd.min.js', import.meta.url).pathname;
+
+test('media swap fills only listed files at app-relative addresses', () => {
+  const own = 'a'.repeat(32);
+  const foreign = 'b'.repeat(32);
+  const code = {
+    htmlCode: `<img src="/files/${own}"><img src='/files/${foreign}'><a href="https://elsewhere.test/files/${own}">x</a>`,
+    cssCode: `a{background:url(/files/${own}?v=1)}`,
+    generatedCode: `load('/files/${own}'); load('/files/${own}c')`,
+  };
+  const filled = inlinePieceMedia(code, new Map([[own, { contentType: 'image/png', base64: 'QUJD' }]]));
+  assert.equal(filled.htmlCode, `<img src="data:image/png;base64,QUJD"><img src='/files/${foreign}'><a href="https://elsewhere.test/files/${own}">x</a>`);
+  assert.equal(filled.cssCode, 'a{background:url(data:image/png;base64,QUJD)}');
+  assert.equal(filled.generatedCode, `load('data:image/png;base64,QUJD'); load('/files/${own}c')`);
+  assert.deepEqual([...referencedFileIds(code)].sort(), [own, foreign]);
+});
+
+test('media swap puts the model script inside without expanding replacement patterns', () => {
+  const code = { htmlCode: '<script src="/vendor/model-viewer.min.js"></script>\n<p></p>', cssCode: '', generatedCode: '' };
+  assert.equal(inlinePieceMedia(code, new Map(), 'a="$&</script>"').htmlCode, '<script>a="$&<\\/script>"</script>\n<p></p>');
+});
+
+test('the owner downloads any status with own live media inside; nobody else can', {
+  skip: !databaseUrl && 'DATABASE_URL is unset',
+}, async () => {
+  const schema = `download_test_${process.pid}_${Math.random().toString(36).slice(2)}`;
+  const admin = new Pool({ connectionString: databaseUrl! });
+  await admin.query(`CREATE SCHEMA ${schema}`);
+  const scoped = new URL(databaseUrl!); scoped.searchParams.set('options', `-c search_path=${schema}`);
+  const pool = new Pool({ connectionString: scoped.toString() });
+  const directory = await mkdtemp(join(tmpdir(), 'download-test-'));
+  let instance: import('node:http').Server | undefined;
+  try {
+    await migrateDatabase(scoped.toString());
+    const artists = await pool.query<{ id: number }>("INSERT INTO artists (slug, name) VALUES ('down-one', 'One'), ('down-two', 'Two') RETURNING id");
+    const [owner, other] = [artists.rows[0]!.id, artists.rows[1]!.id];
+    const fileStore = new PostgresFileStore(pool);
+    const storage = new DiskFileStorage(directory);
+    async function upload(id: string, artistId: number, role: 'image' | 'model', bytes: Buffer) {
+      const objectName = `uploads/${artistId}/${id}`;
+      await storage.put(objectName, bytes);
+      await fileStore.insert({ id, artistId, objectName, role, contentType: role === 'image' ? 'image/png' : 'model/gltf-binary', sizeBytes: bytes.length, originalName: 'file' });
+    }
+    const [picture, model, foreign, gone] = ['1', '2', '3', '4'].map((digit) => digit.repeat(32)) as [string, string, string, string];
+    const picturePixels = pngBytes(40);
+    const foreignPixels = Buffer.concat([pngBytes(), Buffer.from('foreign artist bytes')]);
+    const gonePixels = Buffer.concat([pngBytes(), Buffer.from('deleted file bytes')]);
+    await upload(picture, owner, 'image', picturePixels);
+    await upload(model, owner, 'model', cubeGlbBytes());
+    await upload(foreign, other, 'image', foreignPixels);
+    await upload(gone, owner, 'image', gonePixels);
+    await fileStore.softDelete(gone, owner);
+
+    let code = { htmlCode: '<h1>Mine</h1>', cssCode: 'h1{color:red}', generatedCode: 'window.ready = 1;' };
+    code = insertModel(insertPicture(code, { id: picture, name: 'p' }), { id: model, name: 'm' });
+    code.htmlCode += `\n<img src="/files/${foreign}"><img src="/files/${gone}">`;
+    async function addPiece(slug: string, status: string, deleted = false) {
+      const piece = await pool.query<{ id: number }>('INSERT INTO pieces (slug, artist_id, title, status, deleted_at) VALUES ($1,$2,$1,$3,$4) RETURNING id', [slug, owner, status, deleted ? new Date() : null]);
+      const version = await pool.query<{ id: number }>('INSERT INTO piece_versions (piece_id, version_number, html_code, css_code, generated_code) VALUES ($1,1,$2,$3,$4) RETURNING id', [piece.rows[0]!.id, code.htmlCode, code.cssCode, code.generatedCode]);
+      await pool.query('UPDATE pieces SET current_version_id = $1 WHERE id = $2', [version.rows[0]!.id, piece.rows[0]!.id]);
+    }
+    await addPiece('a-draft', 'draft');
+    await addPiece('a-published', 'active');
+    await addPiece('an-archived', 'archived');
+    await addPiece('a-deleted', 'active', true);
+
+    const lookup: OwnerLookup = { async findArtistByClerkUserId(id) { return id === 'owner' ? { id: owner, deleted: false } : id === 'other' ? { id: other, deleted: false } : null; } };
+    const app = express();
+    app.use('/api', createDownloadRoutes({ pieces: new PostgresEditorStore(pool), files: fileStore, storage, modelScriptPath }, {
+      lookup, configured: true,
+      readUserId: (request) => (request as express.Request).headers.authorization?.slice(7) || null,
+    }));
+    instance = app.listen(0); await once(instance, 'listening');
+    const url = `http://127.0.0.1:${(instance.address() as AddressInfo).port}/api/download/pieces`;
+    const get = (slug: string, user?: string) => fetch(`${url}/${slug}`, user ? { headers: { authorization: `Bearer ${user}` } } : {});
+
+    for (const slug of ['a-draft', 'a-published', 'an-archived']) {
+      const response = await get(slug, 'owner');
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('content-disposition'), `attachment; filename=${slug}.html`);
+      assert.match(response.headers.get('content-type')!, /^text\/html/);
+      assert.equal(response.headers.get('cache-control'), 'private, no-store');
+      const body = await response.text();
+      for (const part of ['<h1>Mine</h1>', 'h1{color:red}', 'window.ready = 1;']) assert.ok(body.includes(part));
+      assert.ok(body.includes(`data:image/png;base64,${picturePixels.toString('base64')}`));
+      assert.ok(body.includes(`data:model/gltf-binary;base64,${cubeGlbBytes().toString('base64')}`));
+      assert.equal(body.includes('/vendor/model-viewer.min.js'), false);
+      assert.ok(body.length > 1_000_000);
+      assert.ok(body.includes(`src="/files/${foreign}"`));
+      assert.ok(body.includes(`src="/files/${gone}"`));
+      assert.equal(body.includes(foreignPixels.toString('base64')), false);
+      assert.equal(body.includes(gonePixels.toString('base64')), false);
+    }
+    const signedOut = await get('a-published');
+    assert.equal(signedOut.status, 401); assert.deepEqual(await signedOut.json(), { error: 'unauthorized' });
+    for (const [slug, user] of [['a-published', 'other'], ['a-draft', 'other'], ['a-deleted', 'owner'], ['missing', 'owner']] as const) {
+      const response = await get(slug, user);
+      assert.equal(response.status, 404); assert.deepEqual(await response.json(), { error: 'not_found' });
+    }
+  } finally {
+    if (instance) { instance.close(); await once(instance, 'close'); }
+    await rm(directory, { recursive: true, force: true });
+    await pool.end();
+    await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+    await admin.end();
+  }
+});

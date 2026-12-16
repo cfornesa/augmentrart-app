@@ -1,5 +1,5 @@
 import { useAuth } from '@clerk/react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { templates } from '../../../core/templates/index.js';
 
@@ -28,7 +28,7 @@ const templateDescriptions: Record<string, string> = {
   c2: 'Draw motion on a canvas.',
 };
 
-export default function WorkspacePage({ api }: { api: WorkspaceApi }) {
+export default function WorkspacePage({ api, Download }: { api: WorkspaceApi; Download: ComponentType<{ slug: string }> }) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const navigate = useNavigate();
   const [pieces, setPieces] = useState<WorkspacePiece[]>([]);
@@ -107,7 +107,7 @@ export default function WorkspacePage({ api }: { api: WorkspaceApi }) {
           <h2 id={`workspace-${group.status}`}>{group.title}</h2>
           <ul>{rows.map((piece) => <li className="workspace__row" key={piece.slug}>
             <div className="workspace__piece"><Link className="workspace__title" to={`/workspace/piece/${encodeURIComponent(piece.slug)}`}>{piece.title}</Link><span className="workspace__state">{group.word}</span><span className="workspace__changed">Changed {new Date(piece.updatedAt).toLocaleDateString()}</span></div>
-            <div className="workspace__actions"><Link className="button--secondary" to={`/workspace/piece/${encodeURIComponent(piece.slug)}`}>Open</Link><Link className="button--secondary" to={`/workspace/piece/${encodeURIComponent(piece.slug)}/publish`}>{piece.status === 'active' ? 'Unpublish…' : 'Publish…'}</Link><button className="button--secondary" onClick={() => setPendingDelete(piece)}>Delete</button></div>
+            <div className="workspace__actions"><Link className="button--secondary" to={`/workspace/piece/${encodeURIComponent(piece.slug)}`}>Open</Link><Link className="button--secondary" to={`/workspace/piece/${encodeURIComponent(piece.slug)}/publish`}>{piece.status === 'active' ? 'Unpublish…' : 'Publish…'}</Link><Download slug={piece.slug} /><button className="button--secondary" onClick={() => setPendingDelete(piece)}>Delete</button></div>
           </li>)}</ul>
         </section>;
       })}

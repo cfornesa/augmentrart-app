@@ -178,6 +178,10 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .button--secondary { min-height: 48px; padding: 0 20px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(229,219,255,.22); border-radius: 999px; color: #eee8ff; text-decoration: none; font-weight: 600; }
 .button--secondary:hover { background: rgba(255,255,255,.08); }
 .piece-details { max-width: 850px; padding: 26px 0 0; }
+.piece-details__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+.download-button { background-color: transparent; font: inherit; font-weight: 600; cursor: pointer; }
+.download-button:disabled { cursor: progress; opacity: .6; }
+.download-button__error { color: var(--muted); max-width: 22ch; }
 .piece-details h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.12; letter-spacing: -.04em; }
 .piece-details__artist { margin: 11px 0 0; color: #c2b5e3; }
 .piece-details__artist a { text-underline-offset: 3px; }

@@ -64,6 +64,7 @@ The same pieces in the same order, one click from the universe on the switch, an
 - Title, artist name (a link to the artist page), description.
 - "Open on its own": shows only the piece, filling the window. ASSUMPTION.
 - No editing controls of any kind in slice 1.
+- Since slice 5 the signed-in owner, and no one else, also sees **Download** under the description: the piece as one HTML file (S5-11).
 
 | Phone | Desktop |
 |---|---|
@@ -201,7 +202,7 @@ Plain state words used everywhere a state is shown: **Draft** (only you), **Publ
 
 - Top: the page title "Your workspace" and a **New piece** button.
 - Three groups with plain headings: **Drafts**, **Published**, **Archived**. An empty group is left out; with no pieces at all: "You have no pieces yet. Start one with New piece."
-- Each piece is a row: title, the state word, "Changed" and a short date, then **Open** (the editor), **Publish…** or **Unpublish…** (the publishing page) and **Delete**. Delete asks once: "Delete this piece? You can ask the admin to bring it back." with "Delete" and "Keep it".
+- Each piece is a row: title, the state word, "Changed" and a short date, then **Open** (the editor), **Publish…** or **Unpublish…** (the publishing page), **Download** (since slice 5: the piece as one HTML file, in every state) and **Delete**. While downloading the button reads "Downloading…"; a failure says "We could not download this. Try again." Delete asks once: "Delete this piece? You can ask the admin to bring it back." with "Delete" and "Keep it".
 - **New piece** opens a small chooser, one choice per row with a short plain line: Blank, Three.js, A-Frame, SVG, p5.js, c2.js. Choosing one makes a draft and opens it in the editor.
 - A signed-in person with no artist page yet sees "Set up your artist page first." with a link to the account panel. After an account deletion: "Your account was deleted. Contact the admin to bring it back."
 - Signed out: the visitor is sent to the sign-in screen, as for the account panel.

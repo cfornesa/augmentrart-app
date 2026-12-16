@@ -1086,6 +1086,13 @@ src/web/features/create/                CreatePage.tsx, createApi.ts
 src/web/features/editor/                the live prompt box and picker
 ```
 
+## Piece download (S5-11)
+
+- `GET /api/download/pieces/:slug`, signed in, owner only: 200 with `<slug>.html` as an attachment, built by `buildPieceDocument` from the current saved version, any status. 401 with no session; 404 for a piece that is unknown, deleted or another artist's; 503 `storage_unavailable` when a file it needs cannot be read.
+- In the downloaded copy only, `src/core/pieceDownload.ts` turns each app-relative `/files/<id>` of the owner's own live files into a `data:` address and puts the model-viewer script inside. Any other address stays as written. The saved piece, the files route and visibility do not change.
+- Feature folders: `src/server/features/download/`, `src/web/features/download/`.
+- A downloaded file with a picture and a model runs from disk with no network: CONFIRMED in Chromium [S5-11.1]; other browsers ASSUMPTION. Template libraries still load from their outside address.
+
 ## Named risks, slice 5
 
 - **A long request may be cut.** A run can take minutes, and this plan assumes Replit's front proxy keeps the request open for 180 seconds. ASSUMPTION; it stays one until the deployed walk in S5-09 records the duration, the only proof (owner ruling, Dec 14, 2026). If the connection drops, the server still finishes and saves, and the piece shows in the workspace. The named fallback, if the walk shows cuts, is a follow-up issue that changes the call to start-then-poll on the run row.

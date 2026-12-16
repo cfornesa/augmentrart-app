@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { Link, useParams } from 'react-router';
 import { fetchPiece, type PieceDetail } from '../api';
 import PieceFrame from '../components/PieceFrame';
 
-export default function PiecePage() {
+export default function PiecePage({ OwnerAction }: { OwnerAction?: ComponentType<{ slug: string }> }) {
   const { slug = '' } = useParams();
   const [piece, setPiece] = useState<PieceDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -56,6 +56,7 @@ export default function PiecePage() {
         <h1>{piece.title}</h1>
         <p className="piece-details__artist">by <Link to={`/artist/${encodeURIComponent(piece.artist.slug)}`}>{piece.artist.name}</Link></p>
         {piece.description && <p className="piece-details__description">{piece.description}</p>}
+        {OwnerAction && <OwnerAction slug={piece.slug} />}
       </section>
     </main>
   );
