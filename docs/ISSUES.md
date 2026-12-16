@@ -8176,7 +8176,7 @@ Both commits are on the verified remote `main` tip and S6-13 reads Closed. **Res
 - **Creates:** none expected (tests may add a file)
 - **Changes:** the AI routes and repair path in `src/server/features/ai/`, `src/core/pieceRegistry.ts` only if the comparison needs it, their tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
 - **GitHub number:** 85
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** the Aspiring Creator and Independent Interactive Artist profiles, whose pieces carry the setting
 - **What changes for existing users and pieces:** An AI edit under a target other than Settings can no longer change the click placement, and the click repair keeps a placement the artist already chose. No stored piece changes.
 - **Must not break:** the Settings target door; the click repair for pieces with no settings element; all existing AI edit behaviour for the eight targets
@@ -8231,7 +8231,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass; the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S6-14 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S6-14 reads Closed. **Result:** Passed. Merge `c7455ec26edf17ba57a4790b08baa4a10cfcaf57`. On the merged result, `DATABASE_URL=postgresql:///augmentrart_s6_14_merge npm test`: 155 passed, 0 failed, 0 skipped. `npm run check`: passed. Remote tip verified after push.
 
 ---
 
