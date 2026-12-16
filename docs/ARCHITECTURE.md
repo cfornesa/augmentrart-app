@@ -1211,7 +1211,7 @@ The feed holds Published pieces and published posts together, readable signed ou
 - "Newest" means last changed (`updated_at`), as the universe orders pieces today. Ties go by time, then kind, then slug.
 - 24 items, then **More**.
 
-`src/server/db/feedStore.ts` follows the same order in SQL, and a test compares the two. An item carries kind, slug, title, artist, time, a short excerpt and the love count. No piece code is sent and no frame runs in the feed. ASSUMPTION.
+`src/server/db/feedStore.ts` follows the same order in SQL, and a test compares the two. An item carries kind, slug, title, artist name and slug, updated time and love count. Posts also carry the first 20 words. Most loved ties use newest time, then kind and slug. No piece code is sent and no frame runs in the feed. CONFIRMED (S6-09 build and ordering tests).
 
 ## Routes, slice 6
 

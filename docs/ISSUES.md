@@ -7706,7 +7706,14 @@ Each filter and sort, ties, paging, unknown values fall back to the default, dra
 **5. Criteria and pass test**
 - Signed-out reads work; no code, Clerk id or email in the answer.
 
-**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/feed-server` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** the named tests, `npm test` and `npm run check` pass, pushed on `feat/feed-server` and verified with `git ls-remote`.
+
+**Result:** Built the public feed route, core choices and order, and a single union query with existing visibility and love counts. CONFIRMED by the named tests and gates. `DATABASE_URL` was set inline to the fresh local `augmentrart_s6_09` database.
+
+- `npx tsx --test tests/feedRules.test.ts tests/feedStore.test.ts` passed 5, failed 0, skipped 0.
+- `npm test` passed 151, failed 0, skipped 0.
+- `npm run check` passed with 0 TypeScript errors.
+- Framing clarified from the architecture's short excerpt and tie rule. Only posts carry an excerpt, limited to 20 words. Equal love counts use newest time first, then kind and slug. CONFIRMED by SQL and core ordering tests.
 
 ### Prompt S6-09.2: merge of `feat/feed-server`
 
