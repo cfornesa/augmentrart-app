@@ -7748,7 +7748,7 @@ Both commits are on the verified remote `main` tip and S6-09 reads Closed.
 - **Creates:** `src/web/features/feed/`
 - **Changes:** `src/web/App.tsx` (route and corner link), `src/web/styles.css`, `tests/e2e/auth.spec.ts` (corner links), the documents as needed
 - **GitHub number:** 81
-- **Status:** Open
+- **Status:** Closed
 - **Serves:** all four profiles
 - **What changes for existing users and pieces:** The corner gains **Feed**.
 - **Must not break:** corner links, home, sign-in
@@ -7817,7 +7817,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; on the merged result `npm test` and `npm run check` pass (not run for a documents-only diff); the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-Both commits are on the verified remote `main` tip and S6-10 reads Closed. **Result:** Open.
+Both commits are on the verified remote `main` tip and S6-10 reads Closed. **Result:** Closed. Merge commit `e856ab89d6e43a64764c8577a18e17919674bd43`. CONFIRMED on the merged result with fresh local database `augmentrart_s6_10_merge`: `npm test` passed 151, failed 0, skipped 0, and `npm run check` passed with 0 TypeScript errors. Branch proof: `tests/e2e/public.spec.ts` passed 8, failed 0 at both widths on the branch tip. `tests/e2e/auth.spec.ts` passed 12, failed 0 on the previous commit, with nothing it covers changed since. The recorded walk passed filters, sorts, More from 24 to 28, reload and back retaining the choice, the empty state and no drafts. Screenshots fit at 375 and 1280 pixels.
 
 ---
 
