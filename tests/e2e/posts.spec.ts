@@ -29,9 +29,11 @@ test.describe('posts, signed in locally', () => {
     try {
       await page.goto('/workspace/posts');
       await page.getByRole('link', { name: 'New post' }).click();
-      const title = 'E2E post ' + Date.now();
+      const title = 'E2E post ' + Date.now() + ' <b>title</b>';
+      const words = '<img src=x onerror=alert(1)> Words from the post browser test.';
       await page.getByLabel('Title', { exact: true }).fill(title);
-      await page.getByLabel('Your words').fill('Words from the post browser test.');
+      await page.getByLabel('Your words').fill(words);
+      await expect(page.getByLabel('Your words')).toHaveValue(words);
       await page.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(page).not.toHaveURL(/\/workspace\/posts\/new$/);
       await expect(page).toHaveURL(/\/workspace\/posts\/[^/]+$/);
@@ -45,7 +47,12 @@ test.describe('posts, signed in locally', () => {
       await expect(page.getByRole('status')).toHaveText('Published.');
       await publicPage.goto('/post/' + slug);
       await expect(publicPage.getByRole('heading', { name: title })).toBeVisible();
-      await expect(publicPage.getByText('Words from the post browser test.')).toBeVisible();
+      await expect(publicPage.locator('.posts__words')).toHaveText(words);
+      await expect(publicPage.locator('.posts__words img')).toHaveCount(0);
+      await publicPage.goto('/feed');
+      const excerpt = publicPage.locator('.feed__excerpt').filter({ hasText: words });
+      await expect(excerpt).toBeVisible();
+      await expect(excerpt.locator('img')).toHaveCount(0);
     } finally {
       await visitor.close();
       if (slug) expect((await page.request.delete('/api/writing/posts/' + slug, { headers })).ok()).toBeTruthy();

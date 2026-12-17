@@ -38,11 +38,22 @@ for (const [id, label, library] of [
     try {
       await expect(page.getByLabel('HTML code')).not.toHaveValue('');
       await expect(page.locator('.editor-preview__error')).toHaveCount(0);
+      const globalName = { threejs: 'THREE', aframe: 'AFRAME', p5: 'p5', c2: 'c2', svg: '' }[id];
+      async function expectLibrary(frame: string) {
+        const root = page.frameLocator(frame).locator('html');
+        await expect(root).toBeAttached();
+        if (globalName) await expect.poll(() => root.evaluate((element, name) => Boolean((element.ownerDocument.defaultView as unknown as Record<string, unknown>)[name]), globalName), { timeout: 15000 }).toBe(true);
+      }
+      await expectLibrary('iframe[title$=" preview"]');
       await page.getByRole('link', { name: 'Publish…' }).click();
       await page.getByRole('button', { name: 'Publish without a description' }).click();
       await expect(page.getByRole('status')).toContainText('Published.');
       await page.getByRole('status').getByRole('link', { name: 'See it in the universe' }).click();
       await expect(page.locator('.piece-frame')).toBeVisible();
+      await expect(page.locator('.piece-frame-error')).toHaveCount(0);
+      await expectLibrary('.piece-frame');
+      await page.goto(`/embed/${encodeURIComponent(slug)}`);
+      await expectLibrary('.piece-frame');
       await expect(page.locator('.piece-frame-error')).toHaveCount(0);
       if (networkFailure) throw new Error(`Template requires network access to ${library}; external library request failed: ${networkFailure}`);
     } catch (error) {

@@ -1319,7 +1319,7 @@ Built by S7-01 at `91ce6fc2` (Dec 16, 2026). One line for each of the 193 tracke
 | `src/core/artistProfile.ts` | artist name, address and bio rules; slug from a name | core | identity routes, `identityStore.ts` (type); tests |
 | `src/core/clickHelper.ts` | the script every piece gets for click positions | core | `pieceDocument.ts`, `EditorPage`; tests |
 | `src/core/feedRules.ts` | feed choices, page size, item shapes, sort order | core | `feedStore.ts`, feed routes, `FeedPage`, `feedApi.ts`; tests |
-| `src/core/fileAccess.ts` | adds a file token to `/files/<id>` addresses in preview text | core | `previewDocument.ts`; tests |
+| `src/core/fileAccess.ts` | matches app-relative file addresses and adds preview tokens | core | `previewDocument.ts`, `pieceDownload.ts`; tests |
 | `src/core/piece.ts` | piece, version and artist types; `isPublicPiece` | core | stores and `pieceDocument.ts` (types); `isPublicPiece` only from a test |
 | `src/core/pieceDocument.ts` | builds the one HTML page for a piece | core | `routes.ts` (render), download routes, `PieceFrame`, `previewDocument.ts`; tests |
 | `src/core/pieceDownload.ts` | puts media and the 3D script inside a downloaded piece | core | download routes; tests |
@@ -1848,3 +1848,11 @@ after a provider response retain its token usage. Run finalization is attempted
 once per outcome. A finalization error is logged and does not turn a saved
 change into a failed response. A failed finalization can leave a running row
 until the existing stale-run cleanup handles it.
+
+## S7-04 response security review
+
+- **CONFIRMED** The app sends `X-Content-Type-Options: nosniff` on all responses. This prevents MIME sniffing. Express's `X-Powered-By` header is disabled to avoid unnecessary framework disclosure.
+- **CONFIRMED** The render route retains `Content-Security-Policy: sandbox allow-scripts` and the file route retains `default-src 'none'; sandbox`. The render policy permits piece scripts while isolating the document. The file policy restricts active content.
+- **ASSUMPTION** A page-wide CSP could be inherited by srcdoc frames. No app-wide CSP is added because a restrictive policy could block CDN libraries, inline scripts or Clerk. The existing sandbox is unchanged.
+- **CONFIRMED** No `X-Frame-Options` or `frame-ancestors` restriction is added because external sites must frame `/embed`. No blanket `Cross-Origin-Resource-Policy` restriction is added because pieces and embeds need resource access. No new `Referrer-Policy`, `Permissions-Policy` or HSTS header is added in this slice. Their effects on integrations and TLS hosting need separate validation.
+- **CONFIRMED** API JSON parse failures return status 400 with `{"error":"invalid_json"}`. File address matching is shared by preview token insertion and download inlining. Only the owner's live files are supplied to the download.

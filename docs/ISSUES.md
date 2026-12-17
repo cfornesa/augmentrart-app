@@ -8647,7 +8647,7 @@ CONFIRMED on the merged result. `npm test` passed 164, failed 0, skipped 0 again
 - **Creates:** none expected (tests may add files)
 - **Changes:** `src/core/fileAccess.ts`, response headers in `src/server/app.ts` or the routes, post handling only if a gap is proven, their tests, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** #90
-- **Status:** Open
+- **Status:** Build delivered, awaiting owner sign-off and merge
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four)
 - **Platform effect:** Server and core. Headers are served by our server, so a shell that loads pages from it gets them. The editor preview is checked at 375 and 1280.
 - **What changes for existing users and pieces:** A hand-written foreign `/files/<id>` address in the editor preview no longer gets a token. Nothing else visible.
@@ -8664,7 +8664,7 @@ CONFIRMED on the merged result. `npm test` passed 164, failed 0, skipped 0 again
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/security-hardening`
-- **Status:** Open
+- **Status:** Build delivered, awaiting owner sign-off and merge
 
 **1. Deliverables**
 - **Post content injection check** across the post page, the feed excerpt, the writing screens and the admin list; sanitising only where the check proves a gap.
@@ -8687,8 +8687,20 @@ Read at `8b759738` (CONFIRMED by reading): no `dangerouslySetInnerHTML` in `src/
 **Gates:** `npm test` against a fresh disposable database (`DATABASE_URL` set inline; if the name exists use `_2`, never drop or reuse) and `npm run check`, run as separate commands. **Sign-in walk:** `tests/e2e/auth.setup.ts` with the automated Clerk test sign-in, `E2E_BASE_URL` unset. Cases: a post holding markup shows as text in all four places; foreign addresses are neither inlined nor tokened; an own file still shows in the preview; the header assertions; a CDN template piece still runs on the piece page, in the editor and embedded, at 375 and 1280. **Deployed-walk proof for sign-in:** S7-08. Merge evidence: test counts, the header list, and the owner's Clerk answer.
 
 **5. Criteria and pass test**
-- Each of the five items has a recorded result; F12 is ruled as above.
+- Each of the six items has a recorded result; F12 is ruled as above.
 **Pass test:** named tests, both gates and the sign-in walk pass, pushed on `fix/security-hardening` and verified with `git ls-remote`. **Result:** Open.
+
+
+**Build results**
+
+1. **CONFIRMED** Post page, feed excerpt, writing screens and admin list render strings through React text or textarea values. Browser tests show markup as text on the post page, feed and writing screen at 375 and 1280. Admin list confirmed by source reading. No sanitiser was added.
+2. **CONFIRMED** Download tests cover another artist's file, another host and protocol-relative addresses. Only listed owner files inline. An own file still downloads.
+3. **CONFIRMED** Preview and download share the app-relative address matcher. Foreign addresses receive no token. The own-file preview passed at both widths. **ASSUMPTION** Accept the piece's own script reading its preview token, which opens one owner file for one hour. A different preview design would be needed to close this exposure. Owner may overrule before merge.
+4. **CONFIRMED** Global nosniff added and X-Powered-By disabled. Existing route CSPs retained. App-wide CSP and framing restrictions left out to preserve pieces and embeds. Header decisions and remaining policy choices are recorded in ARCHITECTURE.md.
+5. **Owner answer: yes, development.** Muse, Dec 16, 2026, confirmed the intended Clerk instance and matching Replit pair. No key value recorded.
+6. **CONFIRMED** Malformed API JSON returns 400 with the JSON error code `invalid_json` in every environment. Tests verify the content type and absence of stack traces. The S7-01 audit assigned this sixth item to S7-04.
+
+**Verification** 166 unit/integration tests passed and TypeScript check passed. Automated local Clerk sign-in passed at 375 and 1280. CDN templates passed in preview, piece page and embed at both widths. External framing, own-file preview, uploads and post markup walks passed. Chromium required an outside-sandbox run after Mach port permission denial. The second-user post test was skipped because its email was unavailable. Live sign-in proof remains assigned to S7-08.
 
 ### Prompt S7-04.2: merge of `fix/security-hardening`
 

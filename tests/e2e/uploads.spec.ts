@@ -77,7 +77,9 @@ test('uploads, attaches, publishes, protects, and soft-deletes pictures, models,
   try {
     const pictureName = `e2e-picture-${randomBytes(4).toString('hex')}.png`;
     const modelName = `e2e-model-${randomBytes(4).toString('hex')}.glb`;
-    const pictureId = await upload(page, 'image', pictureName, pngBytes());
+    const pictureId = await upload(page, 'image', pictureName, Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aXcAAAAASUVORK5CYII=', 'base64',
+    ));
     fileIds.push(pictureId);
     const modelId = await upload(page, 'model', modelName, cubeGlbBytes());
     fileIds.push(modelId);
@@ -114,6 +116,13 @@ test('uploads, attaches, publishes, protects, and soft-deletes pictures, models,
     const picturePiece = await makePiece(page);
     pieceSlugs.push(picturePiece);
     await addFile(page, 'image', pictureName);
+    const previewImage = page.frameLocator('iframe[title$=" preview"]').locator(`img[src*="/files/${pictureId}"]`);
+    await expect(previewImage).toBeVisible();
+    const imageUrl = await previewImage.evaluate((image: HTMLImageElement) => image.src);
+    const imageResponse = await request.get(imageUrl);
+    expect(imageResponse.status(), 'preview file response').toBe(200);
+    expect(imageResponse.headers()['content-type']).toContain('image/png');
+    await expect.poll(() => previewImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
     const privatePicture = await request.get(`/files/${pictureId}`);
     expect(privatePicture.status(), 'an unpublished piece file must remain private').toBe(404);
     await publish(page, picturePiece);

@@ -1,10 +1,9 @@
+import { FILE_ADDRESS } from './fileAccess.js';
+
 // Plain function that puts a piece's media inside its code, for the downloaded copy only.
 type PieceCode = { htmlCode: string; cssCode: string; generatedCode: string };
 export type InlineFile = { contentType: string; base64: string };
 
-// Only app-relative addresses: the look-behind leaves `https://elsewhere/files/<id>` as written.
-// A query string goes with the address, because it cannot follow a data address.
-const FILE_ADDRESS = /(?<![A-Za-z0-9._~:\/-])\/files\/([a-f0-9]{32})(?![0-9a-fA-F\/])(?:\?[^\s"'`()<>\\]*)?/g;
 const MODEL_SCRIPT_TAG = /<script\b[^>]*?\ssrc\s*=\s*(["'])\/vendor\/model-viewer\.min\.js\1[^>]*>\s*<\/script>/gi;
 
 export function referencedFileIds(code: PieceCode): Set<string> {

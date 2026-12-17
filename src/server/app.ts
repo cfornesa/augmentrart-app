@@ -47,6 +47,11 @@ export function createApp(
   feed?: FeedStore,
 ) {
   const app = express();
+  app.disable('x-powered-by');
+  app.use((_request, response, next) => {
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    next();
+  });
   // The 3D element's classic build: pieces load it from this app, never from a CDN.
   app.get('/vendor/model-viewer.min.js', (_request, response) => {
     response.sendFile('model-viewer-umd.min.js', { root: vendorDirectory });
@@ -133,7 +138,10 @@ export function createApp(
       adminUserId: admin.adminUserId,
     }));
   }
-  app.use((error: unknown, _request: express.Request, response: express.Response, next: express.NextFunction) => {
+  app.use((error: unknown, request: express.Request, response: express.Response, next: express.NextFunction) => {
+    if (/^\/api(?:\/|$)/.test(request.path) && error && typeof error === 'object' && 'type' in error && error.type === 'entity.parse.failed') {
+      return response.status(400).json({ error: 'invalid_json' });
+    }
     if (error && typeof error === 'object' && 'type' in error && error.type === 'entity.too.large') {
       return response.status(413).json({ error: 'too_large' });
     }
