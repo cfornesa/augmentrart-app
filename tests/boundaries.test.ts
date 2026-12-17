@@ -70,7 +70,7 @@ function findViolations(file: string, source: string): Violation[] {
       (featureRoot[1] !== targetFeatureRoot[1] || featureRoot[2] !== targetFeatureRoot[2])
     ) {
       rule = 'Features do not import each other';
-    } else if (targetFeatureRoot && !compositionRoots.has(file)) {
+    } else if (targetFeatureRoot && !featureRoot && !compositionRoots.has(file)) {
       rule = 'Features are imported only by the four composition roots';
     }
 
@@ -175,4 +175,10 @@ test('the scanner flags a bad sample for every boundary rule and accepts a good 
     findViolations('src/server/ai/providers/mistral.ts', "import { Mistral } from '@mistralai/mistralai';"),
     [],
   );
+});
+
+test('modules within one feature may import each other', () => {
+  assert.deepEqual(findViolations('src/web/features/rooms/one.ts', "import { two } from './two.js';"), []);
+  assert.equal(findViolations('src/web/features/rooms/one.ts', "import { two } from '../viewer/two.js';")[0]?.rule,
+    'Features do not import each other');
 });

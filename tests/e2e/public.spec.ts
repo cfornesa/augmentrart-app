@@ -414,3 +414,85 @@ test('portable downloads: regular, standalone, gallery, world, picture, model, l
   await expect(page.getByRole('button', { name: 'Download' })).toHaveCount(0);
 });
 });
+
+test('S9-02 room walks, overlays, camera and image view', async ({ page }, info) => {
+  const pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+  const pieces = Array.from({ length: 7 }, (_, i) => ({
+    slug: 'room-' + i, title: 'Room ' + i, description: '', artist: { slug: 'artist', name: 'Artist' }, thumbnailUrl: pixel
+  }));
+  await page.route(/\/api\/pieces\?/, route => route.fulfill({ json: { pieces, total: pieces.length, limit: 100, offset: 0 } }));
+  await page.route(/\/api\/pieces\/room-\d+$/, route => {
+    const slug = new URL(route.request().url()).pathname.split('/').pop()!;
+    const n = Number(slug.split('-')[1]);
+    const htmlCode = n === 5 ? '<script>throw new Error("broken")</script>' :
+      n === 2 ? '<svg></svg>' : (n === 4 ? '<div id="augmentrart-settings" data-click-placement="exact" data-instrument="synth"></div>' : '') + '<button onclick="this.textContent=\'Pressed\'">Press</button>';
+    return route.fulfill({ json: { piece: { ...pieces[n], version: { htmlCode, cssCode: '', generatedCode: '' } } } });
+  });
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const canvas = document.createElement('canvas'); canvas.width = 640; canvas.height = 480;
+      const context = canvas.getContext('2d')!; context.fillRect(0, 0, 640, 480);
+      return canvas.captureStream(10);
+    };
+  });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Collection room' }).click();
+  const wall = page.locator('.room-scene');
+  await expect(wall).toBeVisible();
+  const budget = info.project.name === 'phone' ? 1 : 3;
+  await expect(wall.locator('iframe')).toHaveCount(budget);
+  for (const frame of await wall.locator('iframe').all()) await expect(frame).toHaveAttribute('sandbox', 'allow-scripts');
+  const before = await wall.locator('iframe').first().getAttribute('title');
+  await wall.focus();
+  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight');
+  await expect.poll(() => wall.locator('iframe').first().getAttribute('title')).not.toBe(before);
+  expect(await wall.locator('iframe').count()).toBeLessThanOrEqual(budget);
+  const wallSound = page.getByRole('group', { name: 'Room sound' });
+  await expect(wallSound).toBeVisible();
+  await wallSound.getByRole('button', { name: 'Mute' }).click();
+  await wall.locator('.room-slot[data-live="true"] .room-slot__open').first().click();
+  const overlay = page.getByRole('dialog', { name: 'Artwork full view' });
+  await expect(overlay).toBeVisible();
+  await expect(overlay.getByRole('button', { name: 'Unmute' })).toBeVisible();
+  await overlay.getByRole('button', { name: 'Unmute' }).click();
+  await expect(overlay.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts');
+  await overlay.getByRole('button', { name: 'Next' }).click();
+  await overlay.getByRole('button', { name: 'Previous' }).click();
+  // Visit each piece, including the read-only SVG and the deliberately broken piece.
+  for (let i = 0; i < pieces.length; i++) {
+    const title = await overlay.locator('strong').textContent();
+    if (title === 'Room 5') {
+      await expect(overlay.getByText('This piece could not run.')).toBeVisible();
+    } else if (title === 'Room 2') {
+      await expect(overlay.locator('iframe')).toHaveCSS('pointer-events', 'none');
+    } else {
+      await overlay.frameLocator('iframe').getByRole('button', { name: 'Press' }).click();
+      await expect(overlay.frameLocator('iframe').getByRole('button', { name: 'Pressed' })).toBeVisible();
+    }
+    if (title === 'Room 4') {
+      await overlay.getByRole('button', { name: 'Mute' }).click();
+      await overlay.getByLabel('Volume').fill('0.25');
+      await overlay.getByRole('button', { name: 'Sound engine off' }).click();
+    }
+    await overlay.getByRole('button', { name: 'Next' }).click();
+  }
+  await overlay.getByRole('button', { name: 'Close' }).click();
+  await expect(wall.locator('iframe').first()).toBeAttached();
+  await wall.focus();
+  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight');
+  await expect(wall.getByText('This piece could not run.').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Start camera' }).click();
+  await expect(page.locator('.room-camera-wall video')).toBeAttached();
+  await page.getByLabel('Camera opacity').fill('35');
+  await expect(page.locator('.room-camera-wall video')).toHaveCSS('opacity', '0.35');
+  await page.getByRole('button', { name: 'Stop camera' }).click();
+  await page.getByRole('link', { name: 'View focused image' }).click();
+  await expect(page.locator('.image-room__art img')).toBeVisible();
+  await page.locator('.image-room__scene').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.image-room__walls')).toHaveAttribute('style', /rotateY\(5deg\)/);
+  await page.getByRole('button', { name: 'Embed code' }).click();
+  await expect(page.getByLabel('Embed this image view')).toHaveValue(/\/room\/image\/room-/);
+  await page.getByRole('button', { name: 'Fullscreen' }).click();
+  await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
+});

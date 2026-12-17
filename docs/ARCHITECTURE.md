@@ -2002,3 +2002,22 @@ the global camera hook.
 
 **ASSUMPTION** The 400 ms dwell and gesture thresholds need the owner's
 real-camera check. The automated test camera does not establish hand feel.
+
+
+### S9-02 collection room
+
+**CONFIRMED** `src/core/exhibitSlots.ts` selects the nearest live slots with
+wall-order ties and budgets of one below 768 px, two below 1200 px and three
+above. `src/web/features/rooms/` owns the collection room, overlay, image
+view, camera projection and room sound state. Resting slots show public
+thumbnails without frames. Live frames retain `sandbox="allow-scripts"`.
+
+**CONFIRMED** The room uses the existing public piece and artist routes and
+public thumbnail file addresses. The image view mounts a thumbnail. Camera
+tracks stay in the page and start on request. The silent controller imports
+only the hand grammar and room movement rule. The room owns sound state
+across the wall and overlay. No room server feature, table or setting was
+added.
+
+**ASSUMPTION** Real hand navigation, camera picture and audible sound await
+the owner's walk.

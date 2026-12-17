@@ -660,3 +660,49 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .gallery-room:has(.piece-frame-wrap > video) .gallery-art {
   inset: 0; width: 100%; height: 100%; transform: none; border: 0; box-shadow: none; color-scheme: normal;
 }
+
+/* Collection and image rooms */
+.room-page { min-height: 100dvh; display: flex; flex-direction: column; background: #171621; color: #f4efff; }
+.room-toolbar, .room-camera-controls, .room-sound, .room-notes { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.room-toolbar { padding: .65rem 1rem; justify-content: space-between; background: #252234; }
+.room-toolbar h1 { font-size: 1.2rem; margin: 0; }
+.room-page button { color: inherit; background: #302a43; border: 1px solid #817795; border-radius: 7px; padding: .45rem .7rem; cursor: pointer; }
+.room-page button:focus-visible, .room-scene:focus-visible, .image-room__scene:focus-visible { outline: 2px solid #cdbfff; }
+.room-scene, .image-room__scene { position: relative; flex: 1; min-height: 380px; overflow: hidden; perspective: 850px; background: #353044; touch-action: none; }
+.room-world, .image-room__walls { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.room-back-wall { position: absolute; width: max(100%, 1800px); height: 120%; left: 50%; top: -10%; transform: translateX(-50%) translateZ(-520px); background: radial-gradient(ellipse at center, #615b72, #302d3c); }
+.room-camera-wall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.room-camera-wall video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.room-camera-controls { position: relative; z-index: 5; padding: .5rem 1rem; background: #252234; }
+.room-camera-controls small, .room-camera-controls [role=status] { font-size: .75rem; }
+.room-floor, .room-ceiling { position: absolute; left: -100%; width: 300%; pointer-events: none; }
+.room-floor { top: 72%; height: 180%; transform-origin: top; transform: translateZ(-500px) rotateX(65deg); background: repeating-linear-gradient(90deg,#413746 0 2px,#564954 2px 90px); }
+.room-ceiling { bottom: 85%; height: 130%; transform-origin: bottom; transform: translateZ(-500px) rotateX(-65deg); background: #403a4d; }
+.room-slot { position: absolute; left: 50%; top: 45%; width: 360px; height: 235px; border: 9px ridge #a4815c; background: #191722; box-shadow: 0 8px 20px #191522; pointer-events: none; }
+.room-slot__surface { width: 100%; height: 100%; overflow: hidden; display: grid; place-items: center; }
+.room-slot__surface iframe, .room-overlay__frame iframe { border: 0; width: 100%; height: 100%; }
+.room-slot__surface iframe { pointer-events: none; }
+.room-slot__surface img { width: 100%; height: 100%; object-fit: cover; }
+.room-slot__open { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; pointer-events: auto; }
+.room-slot__open::before { content: ""; position: absolute; bottom: 100%; left: 50%; width: 360px; height: 235px; transform: translateX(-50%); }
+.room-directions { position: absolute; z-index: 4; bottom: 8px; left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, 42px); gap: 3px; touch-action: none; }
+.room-directions button { min-height: 40px; padding: 0; touch-action: none; }
+.room-directions button:first-child { grid-column: 2; }
+.room-overlay { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: #100f19; color: white; }
+.room-overlay__frame { flex: 1; min-height: 0; display: grid; }
+.room-piece-preview { pointer-events: none; }
+.room-piece-error, .room-piece-loading { padding: 1rem; color: white; }
+.room-overlay-close-focus { position: fixed; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.image-room__scene { display: grid; place-items: center; }
+.image-room__walls { background: radial-gradient(ellipse at center, #625b70, #302d3d 80%); }
+.image-room__art { position: absolute; left: 50%; top: 48%; width: min(72%, 900px); height: 65%; transform: translate(-50%,-50%) translateZ(-100px); border: 10px ridge #a4815c; background: #171621; }
+.image-room__art img { width: 100%; height: 100%; object-fit: contain; }
+.room-embed { padding: 1rem; display: grid; gap: .5rem; }
+.room-embed textarea { width: 100%; min-height: 5rem; }
+.image-room__scene:fullscreen { min-height: 100vh; }
+@media (max-width: 767px) {
+  .room-scene, .image-room__scene { min-height: 320px; }
+  .room-slot { width: 280px; height: 190px; }
+  .room-slot__open::before { width: 280px; height: 190px; }
+  .room-toolbar { gap: .4rem; }
+}

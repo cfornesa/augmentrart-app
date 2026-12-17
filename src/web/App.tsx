@@ -1,3 +1,5 @@
+import CollectionRoom from './features/rooms/CollectionRoom';
+import ImmersiveImage from './features/rooms/ImmersiveImage';
 import { thumbnailApi } from './features/thumbnails/thumbnailApi';
 import ThumbnailTile from './features/thumbnails/ThumbnailTile';
 import { BrowserRouter, Link, Route, Routes } from 'react-router';
@@ -81,6 +83,7 @@ export default function App() {
       {/* The embed page carries none of the site's corners. */}
       <Routes>
         <Route path="/embed/:slug" element={null} />
+        <Route path="/room/image/:slug" element={null} />
         <Route path="/view/:slug" element={null} />
         <Route path="*" element={<>
           <nav className="directory-corner" aria-label="Directory"><Link to="/artists">Artists</Link><Link to="/feed">Feed</Link></nav>
@@ -104,6 +107,8 @@ export default function App() {
           <Route path="/admin" element={<AdminPage api={adminApi} backfill={thumbnailApi.backfill} />} />
         </>}
         <Route path="/" element={<GalleryHome />} />
+        <Route path="/room" element={<CollectionRoom />} />
+        <Route path="/room/image/:slug" element={<ImmersiveImage />} />
         <Route path="/piece/:slug" element={<PiecePage Viewer={PieceViewer} Controls={ControlBar} Embed={clerkConfigured ? PieceOwnerEmbed : undefined} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
         <Route path="/view/:slug" element={<PiecePage standalone Viewer={PieceViewer} Controls={ControlBar} Embed={clerkConfigured ? PieceOwnerEmbed : undefined} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
         <Route path="/embed/:slug" element={<EmbedPage />} />

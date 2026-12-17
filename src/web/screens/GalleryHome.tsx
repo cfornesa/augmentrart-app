@@ -56,6 +56,7 @@ export default function GalleryHome() {
           <p className="tagline">Your assets. Your world.</p>
         </div>
         <nav className="view-switch" aria-label="Gallery view">
+          <Link to="/room">Collection room</Link>
           <Link className={!gridView ? 'view-switch__selected' : ''} to="/" aria-current={!gridView ? 'page' : undefined}>Universe</Link>
           <Link className={gridView ? 'view-switch__selected' : ''} to="/?view=grid" aria-current={gridView ? 'page' : undefined}>Grid</Link>
         </nav>

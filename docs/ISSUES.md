@@ -11432,6 +11432,28 @@ Unit: the budget at each width; focus by position; ties; resting slots hold no f
 
 **5. Criteria and pass test**
 The room, the live-slot rule, the overlay, the image view, the room camera, the room sound and the silent hand navigation all work at both widths, and the live count never exceeds the budget. **Pass test:** gates and walk pass, pushed on `feat/room-system`, verified with `git ls-remote`.
+**Build record (S9-02.1).** Tool Codex, requested model GPT Luna 6.1, mode Medium.
+
+**1. Deliverables**
+
+CONFIRMED: The public routes `GET /api/pieces`, `GET /api/pieces/:slug`, `GET /api/pieces/:slug/render` and `GET /api/artists/:slug` supply the published piece set and details. List responses supply nullable thumbnail addresses served by `GET /files/:id` under the public visibility rule. The image view uses those thumbnails. S8-07 supplies the CSS room, drag-to-look, movement and full-view patterns. The room adds a collection view, progressive slots, overlay, image view, camera projection, shared sound controls and silent hand controller. No server room folder was created.
+
+**2. Functionalities**
+
+CONFIRMED: The gallery links to the collection room and the artist page links to its filtered room. Slots open an overlay with previous and next. The image view supports orbit, fullscreen and embed code. Camera capture starts on request and stays in the page. Room sound controls share state across wall and overlay. Walking uses keys, buttons, drag and the separate silent hand grammar.
+
+**3. Data structures and algorithms**
+
+CONFIRMED: `exhibitSlots` ranks by distance and breaks ties by wall order. The build sets breakpoints at 768 and 1200 px for budgets of one, two and three. Resting slots have no iframe. The room owns `{muted, volume, engineOn}`. The controller imports only the grammar and room movement rule. No table or setting was added.
+
+**4. Testing**
+
+CONFIRMED: `npm test` passed 202 tests against the fresh disposable `augmentrart_s9_02_test_2`. `npm run check` and `git diff --check` passed. Clerk test sign-in passed at both widths. The local build walks passed at 375 and 1280 with one and three live slots, position changes, overlay controls and pointer behavior, an SVG preview, broken-piece isolation, test camera opacity, image orbit, fullscreen and embed code. The boundary scanner was corrected to allow imports within one feature while continuing to reject imports between features.
+
+**5. Criteria and pass test**
+
+CONFIRMED: The automated gates and local walks passed. Real hand navigation, the real camera picture and audible room sound remain for the owner's check at S9-02.2 or S9-08. No product AI call was made. The issue and prompt stay Open until merge close-out.
+
 ### Prompt S9-02.2: merge of `feat/room-system`
 
 - **Kind:** merge
