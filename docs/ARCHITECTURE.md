@@ -1913,3 +1913,16 @@ cross-origin image access determines whether a picture is available.
 ### S8-05 regular piece controls
 
 **CONFIRMED** `src/web/features/controls/ControlBar.tsx` renders the actions supplied by the app. The piece screen owns fullscreen state and accepts capture replies only from its frame with the matching request and PNG size limit. The frame retains `sandbox="allow-scripts"`. Captures download locally without writing thumbnails. Sound and volume await S8-09, and Reset view awaits camera movement in S8-07.
+
+### S8-06 standalone view
+
+**CONFIRMED** `/view/:slug` reads the public piece and uses the same
+`PieceViewer`, `PieceFrame` and `ControlBar` as the piece page. It fills the
+viewport without site corners and links back to the piece page. Open on its
+own opens this address in a new tab. The regular view's VR entry opens the
+same address for flat and spatial pieces. A WebXR session is outside this
+slice. The bare render endpoint and embed view remain available.
+
+**CONFIRMED** Local Chromium walks cover 375 and 1280 pixels with separate
+signed-out and Clerk test-user contexts. The frame sandbox is
+`allow-scripts`. See S8-06 for gate counts and evidence paths.

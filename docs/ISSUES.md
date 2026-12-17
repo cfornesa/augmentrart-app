@@ -9910,6 +9910,22 @@ Gates and sign-in walk as in the slice rules. Walk at 375 and 1280, **standalone
 Regular and standalone views offer the same controls, and the VR entry opens the standalone view.
 **Pass test:** gates and walk pass, pushed on `feat/standalone-view`, verified with `git ls-remote`.
 
+**Build result — CONFIRMED**
+
+- Origin matched the requested URL and main tip
+  `a53cf87aa34b301eccc75166c0f2171ee82c8040`.
+- `npm test` with a fresh disposable PostgreSQL database passed 182 tests,
+  with zero skips. `npm run check` passed.
+- Local Chromium walk passed 6 tests including two Clerk setup tests at
+  375 and 1280 pixels. Signed-out and owner contexts covered navigation,
+  fullscreen, visibility, capture failure, owner download and Love. The VR
+  link was checked with blank and Three.js pieces. The embed and bare render
+  endpoint also passed. Frame sandbox was `allow-scripts`.
+- Screenshots are in the local temporary directory
+  `augmentrart-s8-06-evidence/` with phone and desktop signed-out,
+  blank-owner and threejs-owner images. These are local evidence files.
+- Status remains Open pending owner sign-off and merge.
+
 ### Prompt S8-06.2: merge of `feat/standalone-view`
 
 - **Kind:** merge

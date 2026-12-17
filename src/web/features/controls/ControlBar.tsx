@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 
-export default function ControlBar({ renderUrl, fullscreen, toggleFullscreen, capture, capturing, captureFailed, love, download }: {
-  renderUrl: string;
+export default function ControlBar({ slug, standalone, fullscreen, toggleFullscreen, capture, capturing, captureFailed, love, download }: {
+  slug: string;
+  standalone: boolean;
   fullscreen: boolean;
   toggleFullscreen(): void;
   capture(): void;
@@ -11,7 +13,10 @@ export default function ControlBar({ renderUrl, fullscreen, toggleFullscreen, ca
   download?: ReactNode;
 }) {
   return <div className="control-bar" aria-label="Piece controls">
-    <a className="button--secondary" href={renderUrl} target="_blank" rel="noreferrer">Open on its own ↗</a>
+    {standalone
+      ? <Link className="button--secondary" to={`/piece/${encodeURIComponent(slug)}`}>Back to piece</Link>
+      : <><Link className="button--secondary" to={`/view/${encodeURIComponent(slug)}`} target="_blank" rel="noreferrer">Open on its own ↗</Link>
+        <Link className="button--secondary" to={`/view/${encodeURIComponent(slug)}`}>VR</Link></>}
     {download}
     <button className="button--secondary" type="button" onClick={toggleFullscreen}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>
     {love}
