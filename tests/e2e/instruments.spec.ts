@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { portableAssets } from '../../src/server/instrumentAssets.js';
 import { buildPieceDownload } from '../../src/core/pieceDownload.js';
@@ -11,6 +11,127 @@ function piece(kind: string, binding = true) {
       cssCode: '', generatedCode: "window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='augmentrart:hand')document.body.dataset.hand=String(e.data.present);if(e.source===parent&&e.data?.type==='augmentrart:note')document.body.dataset.note=String(e.data.midi)})"
     } };
 }
+
+async function installSolidCamera(page: Page) {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640; canvas.height = 480;
+      const context = canvas.getContext('2d')!;
+      const paint = () => { context.fillStyle = '#00ff00'; context.fillRect(0, 0, 640, 480); };
+      paint();
+      const stream = canvas.captureStream(15);
+      const state = window as unknown as { cameraStreams: MediaStream[] };
+      (state.cameraStreams ??= []).push(stream);
+      const timer = window.setInterval(() => {
+        if (stream.getTracks().every(track => track.readyState === 'ended')) window.clearInterval(timer);
+        else paint();
+      }, 60);
+      return stream;
+    };
+  });
+}
+
+async function nonCameraPixels(page: Page) {
+  const room = page.locator('.immersive-gallery');
+  await expect.poll(() => page.locator('video').evaluate(video => (video as HTMLVideoElement).readyState)).toBeGreaterThanOrEqual(2);
+  const controls = await room.locator('.direction-buttons').boundingBox();
+  const bounds = await room.boundingBox();
+  if (!controls || !bounds) throw new Error('Gallery or direction controls missing');
+  const screenshot = await room.screenshot({ scale: 'css' });
+  return page.evaluate(async ({ png, controls, bounds }) => {
+    const image = new Image(); image.src = 'data:image/png;base64,' + png; await image.decode();
+    const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
+    const context = canvas.getContext('2d')!; context.drawImage(image, 0, 0);
+    const points: [number, number][] = [];
+    for (const inset of [2, 8]) {
+      for (const fraction of [0, .25, .5, .75, 1]) {
+        const x = Math.round(inset + (image.width - 1 - 2 * inset) * fraction);
+        const y = Math.round(inset + (image.height - 1 - 2 * inset) * fraction);
+        points.push([x, inset], [x, image.height - 1 - inset], [inset, y], [image.width - 1 - inset, y]);
+      }
+    }
+    return points.filter(([x, y]) => {
+      const px = x + bounds.x, py = y + bounds.y;
+      return !(px >= controls.x && px <= controls.x + controls.width && py >= controls.y && py <= controls.y + controls.height);
+    }).map(([x, y]) => ({ x, y, rgb: [...context.getImageData(x, y, 1, 1).data].slice(0, 3) }))
+      .filter(({ rgb }) => rgb[0] > 8 || rgb[1] < 247 || rgb[2] > 8);
+  }, { png: screenshot.toString('base64'), controls, bounds });
+}
+
+for (const width of [375, 1280]) test(`gallery camera paints the room edges and corners at ${width}px`, async ({ page }) => {
+  await installSolidCamera(page);
+  const fixture = piece('2d');
+  fixture.version.htmlCode = fixture.version.htmlCode.replace('data-hand-motion="on"', 'data-hand-motion="off"');
+  await page.route('**/api/pieces/instrument-proof', route => route.fulfill({ json: { piece: fixture } }));
+  await page.setViewportSize({ width, height: width === 375 ? 812 : 800 });
+  await page.goto('/view/instrument-proof?form=immersive');
+  await page.getByRole('button', { name: 'Start camera' }).click();
+  await expect(page.getByRole('button', { name: 'Stop camera' })).toBeVisible();
+  await page.getByRole('slider', { name: 'Camera opacity' }).fill('100');
+  const pixels = await nonCameraPixels(page);
+  expect(pixels, `Non-camera pixels at ${width}px`).toEqual([]);
+  await page.getByRole('button', { name: 'Stop camera' }).click();
+});
+
+test('signed-in gallery camera walk', async ({ page }) => {
+  await installSolidCamera(page);
+  let fixture = piece('2d');
+  await page.route('**/api/pieces/instrument-proof', route => route.fulfill({ json: { piece: fixture } }));
+  const tracks = () => page.evaluate(() => (window as unknown as { cameraStreams: MediaStream[] })
+    .cameraStreams.at(-1)!.getTracks().map(track => track.readyState));
+  for (const placement of ['overlay', 'background'] as const) {
+    fixture = piece('2d');
+    fixture.version.htmlCode = fixture.version.htmlCode.replace('data-camera-overlay=',
+      `data-camera-placement="${placement}" data-camera-overlay=`).replace('data-hand-motion="on"', 'data-hand-motion="off"');
+    fixture.version.generatedCode += `;document.body.addEventListener('click', e => { const r = document.body.getBoundingClientRect(); document.body.dataset.clicked = Math.round(e.clientX - r.left) + ',' + Math.round(e.clientY - r.top); });`;
+    await page.goto('/view/instrument-proof?form=immersive');
+    const room = page.locator('.immersive-gallery');
+    const room3d = room.locator('.gallery-room');
+    const initial = await room3d.getAttribute('style');
+    await expect(page.frameLocator('.gallery-art iframe').locator('body')).toBeVisible();
+    const roomAppearance = () => room.evaluate(el => ['.gallery-room', '.gallery-wall', '.gallery-floor', '.gallery-ceiling', '.gallery-art'].map(selector => {
+      const style = getComputedStyle(el.querySelector(selector)!);
+      return [style.transform, style.transformStyle, style.backgroundImage, style.backgroundColor, style.border, style.boxShadow];
+    }));
+    const before = await roomAppearance();
+    await page.getByRole('button', { name: 'Start camera' }).click();
+    await expect(page.getByRole('button', { name: 'Stop camera' })).toBeVisible();
+    await expect.poll(tracks).toEqual(['live']);
+    const slider = page.getByRole('slider', { name: 'Camera opacity' });
+    await expect(slider).toHaveValue(placement === 'overlay' ? '35' : '100');
+    await slider.fill('100');
+    expect(await nonCameraPixels(page)).toEqual([]);
+    await slider.fill('72');
+    await expect(page.locator('video')).toHaveCSS('opacity', '0.72');
+    await page.getByRole('button', { name: 'Stop camera' }).click();
+    await expect.poll(tracks).toEqual(['ended']);
+    await expect(page.locator('video')).toHaveCount(0);
+    expect(await roomAppearance()).toEqual(before);
+    await page.getByRole('button', { name: 'Open artwork full view' }).click();
+    await page.getByRole('button', { name: 'Start camera' }).click();
+    await expect(page.getByRole('button', { name: 'Stop camera' })).toBeVisible();
+    await expect.poll(tracks).toEqual(['live']);
+    const overlayBody = page.frameLocator('.gallery-overlay iframe').locator('body');
+    await overlayBody.click({ position: { x: 12, y: 12 } });
+    await expect(overlayBody).toHaveAttribute('data-clicked', '12,12');
+    await page.getByRole('button', { name: 'Close artwork' }).click();
+    await expect.poll(tracks).toEqual(['ended']);
+    await expect(page.locator('video')).toHaveCount(0);
+    await room.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(room3d).not.toHaveAttribute('style', initial!);
+    await page.getByRole('button', { name: 'Reset view' }).click();
+    await expect(room3d).toHaveAttribute('style', initial!);
+    const bounds = await room.boundingBox();
+    if (!bounds) throw new Error('Gallery missing');
+    await page.mouse.move(bounds.x + 12, bounds.y + 30); await page.mouse.down();
+    await page.mouse.move(bounds.x + 42, bounds.y + 45); await page.mouse.up();
+    await expect(room3d).not.toHaveAttribute('style', initial!);
+    await page.getByRole('button', { name: 'Reset view' }).click();
+    await expect(room3d).toHaveAttribute('style', initial!);
+  }
+});
 
 test('camera covers every piece surface and opacity follows the viewer slider', async ({ page, context }) => {
   await context.grantPermissions(['camera']);

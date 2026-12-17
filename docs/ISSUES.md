@@ -10908,6 +10908,12 @@ None; page-side layout while the camera is on.
 No room element paints over the camera picture at either width, and nothing in "What must not break" changed.
 **Pass test:** the pixel test fails on the current `main` and passes on the branch, gates and walk pass, pushed on `fix/gallery-floor-camera`, verified with `git ls-remote`.
 
+**S8-17.1 build record (CONFIRMED, Dec 17, 2026):** Origin was `https://github.com/cfornesa/augmentrart-app.git`; main was `b6627dee0cf2c4b2a3573505d9a5e29f06541418`. A green canvas stream reproduced the bottom covering at 375 and 1280. Hiding `.gallery-floor` restored the bottom; hiding `.gallery-ceiling` restored the top strip at 1280. Hiding `.gallery-wall` had no effect. Direction buttons also cover their own area.
+
+The painted-pixel test failed on main with `Non-camera pixels at 375px` and `Non-camera pixels at 1280px`. Bottom samples included RGB `85,71,82` and top samples at 1280 included `64,61,80`. The camera-on room now uses a flat rendering context. The artwork uses the normal color scheme while the camera is on so the iframe canvas remains transparent in background placement. The room rules remain unchanged with the camera off.
+
+The branch pixel checks passed at both widths. `npm test` passed 195 tests on fresh `augmentrart_s8_17_test_2`; `npm run check` and `git diff --check` passed. The local production build and start, Clerk test sign-in, and walks at 375 and 1280 passed in both placements. The walk checked painted edges and corners, slider changes, stopped tracks on stop and overlay close, click placement, restored room styles, movement, drag and Reset view. The final browser run passed 8 tests including two sign-in setups. No merge was performed.
+
 ### Prompt S8-17.2: merge of `fix/gallery-floor-camera`
 
 - **Kind:** merge
