@@ -28,7 +28,7 @@ const privateSlugs = new Set(['draft-world', 'archived-world']);
 function listItem(piece: PiecePage): PieceListItem {
   return {
     slug: piece.slug, title: piece.title, description: piece.description,
-    artist: piece.artist, updatedAt: '2026-01-01T00:00:00.000Z',
+    artist: piece.artist, updatedAt: '2026-01-01T00:00:00.000Z', thumbnailUrl: null,
   };
 }
 

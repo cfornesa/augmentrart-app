@@ -1,6 +1,7 @@
 import { thumbnailApi } from './features/thumbnails/thumbnailApi';
 import ThumbnailTile from './features/thumbnails/ThumbnailTile';
 import { BrowserRouter, Link, Route, Routes } from 'react-router';
+import { ThumbnailContext } from './components/GridView';
 import GalleryHome from './screens/GalleryHome';
 import PiecePage from './screens/PiecePage';
 import ArtistPage from './screens/ArtistPage';
@@ -69,6 +70,7 @@ function NotFound() {
 export default function App() {
   const clerkConfigured = Boolean((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_CLERK_PUBLISHABLE_KEY);
   return (
+    <ThumbnailContext.Provider value={ThumbnailTile}>
     <BrowserRouter>
       {/* The embed page carries none of the site's corners. */}
       <Routes>
@@ -104,5 +106,6 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
+    </ThumbnailContext.Provider>
   );
 }

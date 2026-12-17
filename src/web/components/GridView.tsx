@@ -1,7 +1,15 @@
 import { Link } from 'react-router';
-import type { CSSProperties } from 'react';
+import { createContext, useContext, type ComponentType, type CSSProperties } from 'react';
 import type { GalleryPiece } from '../api';
 import { colourForSlug } from '../universeLayout';
+
+export const ThumbnailContext = createContext<ComponentType<{ url?: string | null; className?: string }> | null>(null);
+
+export function PieceThumbnail({ url }: { url: string | null }) {
+  const Tile = useContext(ThumbnailContext);
+  if (!Tile) throw new Error('Thumbnail component is required');
+  return <Tile url={url} />;
+}
 
 interface GridViewProps {
   pieces: GalleryPiece[];
@@ -17,7 +25,7 @@ export default function GridView({ pieces }: GridViewProps) {
           style={{ '--piece-colour': colourForSlug(piece.slug) } as CSSProperties}
         >
           <Link className="piece-card__title" to={`/piece/${encodeURIComponent(piece.slug)}`}>
-            <span className="piece-card__orb" aria-hidden="true" />
+            <span className="piece-card__picture" aria-hidden="true"><PieceThumbnail url={piece.thumbnailUrl} /></span>
             <span>{piece.title}</span>
           </Link>
           <Link className="piece-card__artist" to={`/artist/${encodeURIComponent(piece.artist.slug)}`}>
