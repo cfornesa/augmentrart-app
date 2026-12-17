@@ -10560,6 +10560,61 @@ None. `S8 walk piece` went draft to published and back to draft.
 - **Not covered:** camera-off on closing the gallery overlay (S8-14) on the live site.
 - **Observed, not graded:** in the workspace Published list the `S8 walk piece` title wrapped one letter per line beside the row's controls. The app logs no camera error, and one message ("Camera unavailable. Touch and keys still work.") covers both camera and hand-tracker failures.
 
+### Prompt S8-11.4: publish the S8-15 and S8-16 fixes and re-walk the gallery
+
+- **Kind:** deploy continuation and proof
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium (run under auto permission mode). The effort setting was not read.
+- **Branch:** `feat/replit-deploy-slice8` (this record only)
+- **Status:** Open
+
+**1. Deliverables**
+The fixes from S8-15 (GitHub #111) and S8-16 (GitHub #112) published, the gallery re-walked on the live site, and this record.
+
+**2. Functionalities**
+None of its own. No app code changed.
+
+**3. Data structures and algorithms**
+None. No migration and no schema change.
+
+**4. Testing**
+CONFIRMED unless marked. No merge, thumbnail backfill, AI call or content change. No key value was read into any record.
+
+**Sync.** Record clone `/private/tmp/augmentrart-s8-11-4-record`; origin correct; branch tip `ee5130e82d64b3af7824687a9f71899917b0884f`. The workspace held one unpushed empty "Published your App" commit from S8-11.1 (`79a0f3b`). Its shell could not authenticate to GitHub (two credential requests denied). The owner then approved "Confirm for this session", and the Git pane pulled `421750c2c4abd2b72372b656fca917dce415a97d`, leaving the empty commit replayed on top as `3283f0b`, with no file difference from `421750c2`. Push and Sync Changes were not clicked. `npm ci` and `npm run db:setup` exited 0; the workspace ledger has 13 rows ending `0013_thumbnails.sql`.
+
+**Publish gate: passed, code only.** From the published files (`c9ea5e9`) to `421750c2`: `src/core/pieceDownload.ts`, `InstrumentControls.tsx`, `PieceViewer.tsx` and `styles.css` (these source changes read whole), plus four test files, `docs/DESIGN.md` and `docs/ISSUES.md` (listed, not read line by line). No migration or server file. Before publishing, one read-only summary query gave the same result in the workspace and production databases (production editing off): 13 ledger rows ending `0013`, 78 columns, 23 indexes and 39 primary key, unique, foreign key and check constraints, with matching hashes (production hashes compared on their visible leading characters).
+
+**Publish: succeeded**, identifier `1e6b53b9`; provision, security checks, build, bundle and promote all passed; the new server started at 19:20 UTC on Dec 17, 2026, after one refused health check. Production table row counts were the same before and after.
+
+**Main tip.** GitHub `main` stayed at `421750c2c4abd2b72372b656fca917dce415a97d`: no empty publish commit reached it. The workspace is two empty commits ahead (`3283f0b`, `aa21342`), not pushed.
+
+**Signed-out smoke** (the built-in browser, never signed in): `/` and `/?view=grid` loaded with no console error. Each load warned that Clerk is running with development keys.
+
+**Gallery re-walk (S8-15 deployed proof).** `/view/blue-hour-garden?form=immersive`, signed in, in same-origin frames exactly 375 and 1280 pixels wide (the 1280 frame scaled to 0.9 on screen). Buttons, arrow keys, drag, Reset view and the overlay used real input; positions were read from the room's transform.
+
+| Re-walk step | 375 | 1280 |
+|---|---|---|
+| Up, Down, Left, Right buttons move; no turn or tilt | Pass | Pass |
+| Arrow keys move the same way | Pass | Pass |
+| Drag looks around | Pass | Pass |
+| Reset view restores position and angle | Pass | Pass |
+| Overlay opens and closes | Pass | Pass |
+| Control strip clear of the piece | Pass | Pass |
+| **Camera covers the whole room view** | **Fail** | **Fail** |
+| Camera opacity slider present and changes the picture | Pass | Pass |
+
+Not covered: holding a button or key down, and moving after the view has been turned.
+
+**Camera layout spot check: failed.** No published piece declares a camera, so the live instrument engine was mounted from a temporary in-page panel on the published gallery page (as in S8-11.3), then removed. A camera was available. The video box matched the room (375 by 536, and 1280 by 740), the slider moved the video's opacity from 0.35 to 1 and 0.1, and Stop camera ended the track and restored the label. **But the room's floor is drawn over the bottom of the picture:** about the lowest 92 pixels at 375 and 160 pixels at 1280. At 1280 a thin strip at the top, about 14 pixels, is also covered. Reproduced without a camera using a plain green stand-in video; hiding `.gallery-floor` in the page showed the whole picture. LIKELY cause: the floor's tilted 3D plane crosses the flattened artwork plane in the `preserve-3d` room. The S8-16 result needs this correction. Nothing was repaired.
+
+**Owner hand check: still owed.** The walk stopped at the failed step, so the owner was not asked and no walk piece was published. Hand response, the opacity slider in the owner's hands and camera stop on this layout are not proven. Camera-off on closing the gallery overlay (S8-14) is also still not proven live.
+
+**Observed, not graded:** one console error on the signed-in gallery page, "Could not establish connection. Receiving end does not exist." (LIKELY a browser extension).
+
+**5. Criteria and pass test**
+**Result: the publish and the gallery movement passed; the camera layout spot check failed.** The S8-11 walk does not yet pass, and S8-11 stays Open.
+
 ---
 
 ## S8-12: Immersive follow-up — direction buttons and gallery click overlay
