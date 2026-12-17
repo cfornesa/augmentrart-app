@@ -8322,7 +8322,7 @@ The hard dependencies are: S7-01 before S7-06 (its evidence feeds the lane), and
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/slice-7-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 This slice 7 section (S7-00 to S7-08) in `docs/ISSUES.md`, one commit, and two record corrections: the GitHub numbering record in "Future slices" now gives the numbers from 86 to slice 7, and the walk-feedback set stays unnumbered inside slice 9; the slice 7 roadmap entry points here. Muse creates the GitHub issues for slice 7 from `main` after this plan merges, before any build starts.
@@ -8337,7 +8337,7 @@ None built.
 Documents only; no gates run. `git diff --check` is clean. The diff holds only `docs/ISSUES.md`.
 
 **5. Criteria and pass test**
-The section and both corrections are on the pushed branch with no claim against the roadmap or the Dec 16, 2026 rulings. **Pass test:** pushed on `docs/slice-7-planning` and verified with `git ls-remote`. **Result:** Open.
+The section and both corrections are on the pushed branch with no claim against the roadmap or the Dec 16, 2026 rulings. **Pass test:** pushed on `docs/slice-7-planning` and verified with `git ls-remote`. **Result:** Closed. The plan was written on docs/slice-7-planning at 12d31286 and merged to main at ce7bc2eee673f937750b4be510a15c182064d865; GitHub issue #86 is closed with evidence comment 7792973173.
 
 ### Prompt S7-00.1: merge of `docs/slice-7-planning`
 
@@ -8346,7 +8346,7 @@ The section and both corrections are on the pushed branch with no claim against 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-7-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-00 to **Closed** in this file and record the merge hash and the proof.
@@ -8361,7 +8361,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; `git diff --check` is clean; on a documents-only diff `npm test` and `npm run check` are not run; the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the verified remote `main` tip and S7-00 reads Closed. **Result:** Open.
+**Pass test:** both commits are on the verified remote `main` tip and S7-00 reads Closed. **Result:** Closed. Both commits stand on main: the merge at ce7bc2eee673f937750b4be510a15c182064d865 and this record commit.
 
 ---
 
@@ -8370,7 +8370,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; 
 - **Depends on:** this plan merged; the slice 7 GitHub issues created
 - **Creates:** no code files
 - **Changes:** `docs/ARCHITECTURE.md` (the reserved "Code map" section and the inventories), `docs/ISSUES.md`
-- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **GitHub number:** #87
 - **Status:** Open
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four), indirectly: later changes get safer
 - **Platform effect:** None on the app. The code map is what a later desktop or mobile shell reads first. No screen is touched, so no width check.
@@ -8445,7 +8445,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE
 - **Depends on:** S7-01
 - **Creates:** none expected
 - **Changes:** files in `src/server/db/migrations/`, `src/server/db/migrate.ts` only if a test proves a gap, `tests/migrate.test.ts`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **GitHub number:** #88
 - **Status:** Open
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four): a publish that cannot crash on start keeps the site up
 - **Platform effect:** Server only. No screen, no width check, no change for a desktop or mobile app.
@@ -8515,7 +8515,7 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 - **Depends on:** S7-02; the S7-01 `ai_runs` audit
 - **Creates:** none expected (tests may add a file)
 - **Changes:** the publishing route and its store, `src/server/db/editorStore.ts` only to share the version write, `src/server/features/ai/routes.ts`, `src/server/db/aiStore.ts` and the provider adapter only as the audit and tests require, their tests, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **GitHub number:** #89
 - **Status:** Open
 - **Target user profiles:** Aspiring Creator, Independent Interactive Artist, Tinkerer
 - **Platform effect:** Server only. The new operation is a plain `/api` call a desktop or mobile app can use. No screen changes, so no width check beyond the sign-in walk.
@@ -8587,7 +8587,7 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 - **Depends on:** S7-03
 - **Creates:** none expected (tests may add files)
 - **Changes:** `src/core/fileAccess.ts`, response headers in `src/server/app.ts` or the routes, post handling only if a gap is proven, their tests, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **GitHub number:** #90
 - **Status:** Open
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four)
 - **Platform effect:** Server and core. Headers are served by our server, so a shell that loads pages from it gets them. The editor preview is checked at 375 and 1280.
@@ -8662,7 +8662,7 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 - **Depends on:** S7-04
 - **Creates:** timing tests; a numbered index migration only behind a measured query
 - **Changes:** stores and routes for paging, the file routes' cache headers, the artist page only if it is paged, their tests, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **GitHub number:** #91
 - **Status:** Open
 - **Target user profiles:** Curious Visitor first; all four
 - **Platform effect:** Lighter reads help a phone and any later shell. Any touched screen is checked at 375 and 1280.
@@ -8735,7 +8735,7 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 - **Depends on:** S7-01 to S7-05
 - **Creates:** none expected (character tests may add files)
 - **Changes:** the files each named removal or merge lists, their tests, `package.json` and the lock file for a removed package, `docs/ARCHITECTURE.md`, `docs/DESIGN.md` where its words change, `docs/ISSUES.md`
-- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **GitHub number:** #92
 - **Status:** Open
 - **Target user profiles:** all four, indirectly; Tinkerer and Aspiring Creator for F2
 - **Platform effect:** No new browser-only feature. Any touched screen is checked at 375 and 1280.
@@ -8827,7 +8827,7 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 - **Depends on:** S7-06
 - **Creates:** no files
 - **Changes:** `docs/ISSUES.md`
-- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **GitHub number:** #93
 - **Status:** Open
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four)
 - **Platform effect:** This is the platform check for the slice: list any new place that would block a web view, at 375 and 1280.
@@ -8920,7 +8920,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; 
 - **Depends on:** S7-07, with blocking findings settled
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** none yet (slice 7 takes numbers from 86)
+- **GitHub number:** #94
 - **Status:** Open
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four)
 - **Platform effect:** The walk is done at 375 and 1280 with taps or clicks and typing only.
