@@ -10188,6 +10188,15 @@ Gates and sign-in walk as in the slice rules. Unit: the load rule; message shape
 Piano and theremin play with the camera open in every view; tracking moves a declared piece; nothing loads without a binding.
 **Pass test:** gates and walk pass, pushed on `feat/instruments`, verified with `git ls-remote`.
 
+**Build result**
+
+- **CONFIRMED** Local Chromium at 375 and 1280 refused sandbox camera access with SecurityError. Page capture and audio ran. MediaPipe Tasks Vision 1.4.0 (33,359,357 npm unpacked bytes) loaded its local model and WASM at both widths. The test camera returned zero hands.
+- **CONFIRMED** The app bundle is 425,116 bytes. The model is 7,819,105 bytes, the standard WASM 14,754,812 bytes and its loader 336,883 bytes. The bundled script and base64 assets total 30,972,856 bytes before portable page markup. Tone.js 15.1.22 ships in the bundle.
+- **CONFIRMED** `npm test` passed 190 tests with a fresh disposable database. `npm run check` and `git diff --check` passed. Automated Clerk test sign-in passed at both widths.
+- **CONFIRMED** At 375 and 1280, regular, standalone, 2D gallery and 3D world opened the test camera and exercised piano, theremin, sound and volume controls. Refusal left touch and keys available. The piece received tracking and note messages. Offline downloaded files worked with and without the engine, including local camera tracking initialization.
+- **CONFIRMED** The no-binding network lists contain no `/vendor/instruments/` requests. Screenshots and lists are in `/private/tmp/augmentrart-s8-09-evidence`. Sample downloads are 9,365 bytes without the engine and 30,983,126 bytes with it. Walk output is in that folder.
+- **ASSUMPTION** Real hand detection and audible output on physical hardware still need the owner's hand and device check at merge time. The automated walk used Chromium viewport emulation and a test camera.
+
 ### Prompt S8-09.2: merge of `feat/instruments`
 
 - **Kind:** merge

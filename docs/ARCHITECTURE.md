@@ -1961,3 +1961,25 @@ frame pixels.
 steering script can open without responding to steering. The artist can
 choose Auto or 2D. Module-only Three.js cameras are also outside the
 proven steering path.
+
+### S8-09 instruments and camera
+
+**CONFIRMED** The viewer checks the S8-04 settings with
+`src/core/instrumentSignals.ts`. Immersive settings inherit regular settings
+when set to `same`. Instrument, camera or hand-motion bindings enable the
+engine. Unbound views request no engine assets.
+
+**CONFIRMED** `src/web/features/instruments/` contains the page-side engine.
+The app serves the bundled Tone.js and MediaPipe engine at
+`/vendor/instruments/engine.js`, the model at
+`/vendor/instruments/model.task`, and the allowlisted WASM files at
+`/vendor/instruments/wasm/:file`. Camera capture starts on a viewer action.
+Frames stay in the page and are processed locally. The sandbox remains
+`allow-scripts` and receives only `augmentrart:hand` with normalized
+`x`, `y`, `present`, and `augmentrart:note` with `midi`, `on` by
+postMessage. Stopping or leaving releases the media tracks and synths.
+
+**CONFIRMED** Owner downloads include the engine only with a binding and
+explicit opt-in. The size shown before download covers the bundled script
+and base64 assets. The portable page uses local blob URLs for the model and
+WASM. The contents statement names the engine when included.

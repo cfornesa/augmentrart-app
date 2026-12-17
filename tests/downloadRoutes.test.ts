@@ -127,6 +127,11 @@ test('only the owner downloads published permitted pieces with own live media in
       assert.equal(body.includes(foreignPixels.toString('base64')), false);
       assert.equal(body.includes(gonePixels.toString('base64')), false);
     }
+    const unbound = await fetch(url + '/a-published?instruments=on', { headers: { authorization: 'Bearer owner' } });
+    assert.equal(unbound.status, 400);
+    assert.deepEqual(await unbound.json(), { error: 'no_instrument_binding' });
+    const optInSignedOut = await fetch(url + '/a-published?instruments=on');
+    assert.equal(optInSignedOut.status, 401);
     const signedOut = await get('a-published');
     assert.equal(signedOut.status, 401); assert.deepEqual(await signedOut.json(), { error: 'unauthorized' });
     for (const [slug, user] of [['a-published', 'other'], ['a-draft', 'other'], ['a-deleted', 'owner'], ['missing', 'owner']] as const) {

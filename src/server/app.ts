@@ -1,3 +1,4 @@
+import { createInstrumentRoutes } from './features/instruments/routes.js';
 import { createThumbnailRoutes } from './features/thumbnails/routes.js';
 import type { PostgresThumbnailStore } from './db/thumbnailStore.js';
 import type { ArtistReaders } from './requireArtist.js';
@@ -61,6 +62,7 @@ export function createApp(
     }
     return readers;
   };
+  app.use(createInstrumentRoutes());
   app.disable('x-powered-by');
   app.use((_request, response, next) => {
     response.setHeader('X-Content-Type-Options', 'nosniff');
