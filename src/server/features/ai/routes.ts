@@ -34,6 +34,11 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
     return null;
   }
 
+  async function finishRun(...args: Parameters<AiStore['finish']>): Promise<void> {
+    try { await aiStore.finish(...args); }
+    catch (error) { console.error('Could not finish AI run', error); }
+  }
+
   router.get('/ai/status', async (request, response) => {
     try {
       const id = await artistId(request, response);
@@ -48,6 +53,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
 
   router.post('/ai/pieces', async (request, response) => {
     let reservation: Extract<Reservation, { ok: true }> | undefined;
+    let usage: { inputTokens?: number | null; outputTokens?: number | null } = {};
     try {
       const id = await artistId(request, response);
       if (id === null) return;
@@ -62,21 +68,22 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       reservation = reserved;
 
       const generated = await generator.create(prompt as string);
+      usage = generated;
       if (!generated.ok) {
-        await aiStore.finish(reservation.id, generated.reachedProvider ? 'failed' : 'not_sent', generated.error,
+        await finishRun(reservation.id, generated.reachedProvider ? 'failed' : 'not_sent', generated.error,
           generated.inputTokens ?? null, generated.outputTokens ?? null);
         return sendAiError(response, generated);
       }
 
       const field = invalidVersionField(generated.value);
       if (field) {
-        await aiStore.finish(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
+        await finishRun(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
         return response.status(502).json({ error: 'ai_bad_output' });
       }
 
       const title = normalizePieceTitle(generated.value.title.slice(0, 80));
       if (title === null) {
-        await aiStore.finish(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
+        await finishRun(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
         return response.status(502).json({ error: 'ai_bad_output' });
       }
 
@@ -88,12 +95,12 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
         },
         provenance: { prompt, vendor: dependencies.provider, model: dependencies.model },
       });
-      await aiStore.finish(reservation.id, 'done', undefined, generated.inputTokens, generated.outputTokens);
+      await finishRun(reservation.id, 'done', undefined, generated.inputTokens, generated.outputTokens);
       response.status(201).json({ piece });
     } catch (error) {
       console.error('POST /ai/pieces failed', error);
       if (reservation) {
-        try { await aiStore.finish(reservation.id, 'failed', 'ai_unavailable'); } catch (finishError) {
+        try { await finishRun(reservation.id, 'failed', 'ai_unavailable', usage.inputTokens ?? null, usage.outputTokens ?? null); } catch (finishError) {
           console.error('POST /ai/pieces could not finish run', finishError);
         }
       }
@@ -103,6 +110,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
 
   router.post(['/ai/pieces/:slug/edits', '/ai/pieces/:slug/repairs/click-placement'], async (request, response) => {
     let reservation: Extract<Reservation, { ok: true }> | undefined;
+    let usage: { inputTokens?: number | null; outputTokens?: number | null } = {};
     try {
       const editorStore = dependencies.editorStore;
       const id = await artistId(request, response);
@@ -136,58 +144,59 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
         generatedCode: current.version.generatedCode,
       };
       if (target === 'settings' && !hasClickHelper(baseCode.generatedCode)) {
-        await aiStore.finish(reservation.id, 'not_sent', 'needs_click_repair');
+        await finishRun(reservation.id, 'not_sent', 'needs_click_repair');
         return response.status(422).json({ error: 'needs_click_repair' });
       }
       if (target === 'settings') baseCode.htmlCode = writeSetting(baseCode.htmlCode, readSetting(baseCode.htmlCode));
       const generated = await generator.edit({ ...baseCode, title: current.piece.title }, target, prompt as string);
+      usage = generated;
       if (!generated.ok) {
-        await aiStore.finish(reservation.id, generated.reachedProvider ? 'failed' : 'not_sent', generated.error,
+        await finishRun(reservation.id, generated.reachedProvider ? 'failed' : 'not_sent', generated.error,
           generated.inputTokens ?? null, generated.outputTokens ?? null);
         return sendAiError(response, generated);
       }
 
       const applied = applyAiEdit(baseCode, target, generated.value.edits);
       if (!applied.ok) {
-        await aiStore.finish(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
+        await finishRun(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
         return response.status(422).json({ error: 'ai_no_change' });
       }
       if (repair && !hasClickHelper(applied.code.generatedCode)) {
-        await aiStore.finish(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
+        await finishRun(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
         return response.status(422).json({ error: 'ai_no_change' });
       }
       if (target === 'settings' && (applied.code.cssCode !== baseCode.cssCode ||
           applied.code.generatedCode !== baseCode.generatedCode || !isSettingOnlyChange(baseCode.htmlCode, applied.code.htmlCode))) {
-        await aiStore.finish(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
+        await finishRun(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
         return response.status(422).json({ error: 'ai_no_change' });
       }
       if (target !== 'settings' && !sameSettingValues(baseCode.htmlCode, applied.code.htmlCode)) {
-        await aiStore.finish(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
+        await finishRun(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
         return response.status(422).json({ error: 'ai_no_change' });
       }
       if (repair && !hasValidSetting(applied.code.htmlCode)) applied.code.htmlCode = writeSetting(applied.code.htmlCode, 'exact');
       const field = invalidVersionField(applied.code);
       if (field) {
-        await aiStore.finish(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
+        await finishRun(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
         return response.status(502).json({ error: 'ai_bad_output' });
       }
 
       const saved = await editorStore.save(id, slug, baseVersionId, applied.code,
         { prompt: repair ? CLICK_REPAIR_PROMPT : prompt, vendor: dependencies.provider, model: dependencies.model });
       if (saved === 'not_found') {
-        await aiStore.finish(reservation.id, 'failed', 'not_found', generated.inputTokens, generated.outputTokens);
+        await finishRun(reservation.id, 'failed', 'not_found', generated.inputTokens, generated.outputTokens);
         return response.status(404).json({ error: 'not_found' });
       }
       if (saved === 'stale') {
-        await aiStore.finish(reservation.id, 'failed', 'stale', generated.inputTokens, generated.outputTokens);
+        await finishRun(reservation.id, 'failed', 'stale', generated.inputTokens, generated.outputTokens);
         return response.status(409).json({ error: 'stale' });
       }
-      await aiStore.finish(reservation.id, 'done', undefined, generated.inputTokens, generated.outputTokens);
+      await finishRun(reservation.id, 'done', undefined, generated.inputTokens, generated.outputTokens);
       return response.status(201).json(saved);
     } catch (error) {
       console.error('POST /ai/pieces/:slug/edits failed', error);
       if (reservation) {
-        try { await aiStore.finish(reservation.id, 'failed', 'ai_unavailable'); } catch (finishError) {
+        try { await finishRun(reservation.id, 'failed', 'ai_unavailable', usage.inputTokens ?? null, usage.outputTokens ?? null); } catch (finishError) {
           console.error('POST /ai/pieces/:slug/edits could not finish run', finishError);
         }
       }

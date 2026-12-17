@@ -13,6 +13,10 @@ async function withServer(run: (url: string) => Promise<void>, configured = true
   const store: PublishingStore = {
     async read(id, slug) { return id === 1 && slug === 'mine' ? piece : null; },
     async changeStatus(id, slug, to, description) { return id === 1 && slug === 'mine' ? { slug, title: 'Mine', description: description ?? '', status: to } : 'not_found'; },
+    async saveAndPublish(id, slug, baseVersionId) {
+      if (id !== 1 || slug !== 'mine') return 'not_found';
+      return baseVersionId === 4 ? { slug, title: 'Mine', description: '', status: 'active' } : 'stale';
+    },
     async changeDescription(id, slug, description) { return id === 1 && slug === 'mine' ? { slug, title: 'Mine', description, status: 'draft' } : null; },
   };
   const app = express(); app.use(express.json());
@@ -34,4 +38,19 @@ test('publishing routes enforce auth, ownership, validation, transitions, and de
     response = await request('/api/publishing/pieces/missing'); assert.equal(response.status, 404);
   });
   await withServer(async (url) => { const response = await fetch(`${url}/api/publishing/pieces/mine`); assert.equal(response.status, 503); }, false);
+});
+
+test('save and publish validates code and base version and preserves ownership errors', async () => {
+  await withServer(async (url) => {
+    const send = (body: unknown, authorization = 'Bearer owner') => fetch(url + '/api/publishing/pieces/mine/save-and-publish', {
+      method: 'POST', headers: { authorization, 'content-type': 'application/json' }, body: JSON.stringify(body),
+    });
+    const code = { baseVersionId: 4, htmlCode: '<main/>', cssCode: '', generatedCode: '' };
+    assert.equal((await send({ ...code, baseVersionId: 0 })).status, 400);
+    assert.equal((await send({ ...code, htmlCode: null })).status, 400);
+    assert.equal((await send({ ...code, baseVersionId: 3 })).status, 409);
+    assert.equal((await send(code, 'Bearer other')).status, 404);
+    const response = await send(code); assert.equal(response.status, 200);
+    assert.equal((await response.json() as { piece: PublishingWrite }).piece.status, 'active');
+  });
 });

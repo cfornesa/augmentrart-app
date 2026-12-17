@@ -1,4 +1,7 @@
 import { Pool } from 'pg';
+import { writePieceVersion } from './editorStore.js';
+import { isAllowedStatusMove, canPublish } from '../../core/publishRules.js';
+import type { VersionCode } from '../../core/versionRules.js';
 import type { PieceStatus } from '../../core/piece.js';
 
 export type PublishingPiece = { slug: string; title: string; description: string; status: PieceStatus; currentVersionId: number | null };
@@ -6,6 +9,7 @@ export type PublishingWrite = Omit<PublishingPiece, 'currentVersionId'>;
 export type PublishingStore = {
   read(artistId: number, slug: string): Promise<PublishingPiece | null>;
   changeStatus(artistId: number, slug: string, to: PieceStatus, description?: string): Promise<PublishingWrite | 'not_found' | 'not_allowed' | 'missing_version'>;
+  saveAndPublish(artistId: number, slug: string, baseVersionId: number, code: VersionCode): Promise<PublishingWrite | 'not_found' | 'stale' | 'not_allowed'>;
   changeDescription(artistId: number, slug: string, description: string): Promise<PublishingWrite | null>;
 };
 
@@ -39,6 +43,36 @@ export class PostgresPublishingStore implements PublishingStore {
     if (!current) return 'not_found';
     if (to === 'active' && current.status === 'draft' && current.currentVersionId === null) return 'missing_version';
     return 'not_allowed';
+  }
+
+  async saveAndPublish(artistId: number, slug: string, baseVersionId: number, code: VersionCode): Promise<PublishingWrite | 'not_found' | 'stale' | 'not_allowed'> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const locked = await client.query<Row & { id: number }>(
+        `SELECT id, slug, title, description, status, current_version_id FROM pieces
+         WHERE artist_id = $1 AND slug = $2 AND deleted_at IS NULL FOR UPDATE`, [artistId, slug],
+      );
+      const current = locked.rows[0];
+      if (!current) { await client.query('ROLLBACK'); return 'not_found'; }
+      if (current.status !== 'active' && !isAllowedStatusMove(current.status, 'active')) {
+        await client.query('ROLLBACK'); return 'not_allowed';
+      }
+      if (current.status === 'draft' && !canPublish(current.current_version_id)) {
+        await client.query('ROLLBACK'); return 'not_allowed';
+      }
+      if (current.current_version_id !== baseVersionId) { await client.query('ROLLBACK'); return 'stale'; }
+      await writePieceVersion(client, current.id, baseVersionId, code);
+      const result = await client.query<Row>(
+        `UPDATE pieces SET status = 'active', updated_at = NOW() WHERE id = $1
+         RETURNING slug, title, description, status, current_version_id`, [current.id],
+      );
+      await client.query('COMMIT');
+      return written(result.rows[0]!);
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally { client.release(); }
   }
 
   async changeDescription(artistId: number, slug: string, description: string): Promise<PublishingWrite | null> {

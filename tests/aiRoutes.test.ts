@@ -395,3 +395,37 @@ test('repair preserves valid placement and supplies the default when missing or 
     }, { editResult: { ok: true, value: { edits: [{ field: 'generatedCode', find: '', replace: 'augmentrartPoint()' }] }, inputTokens: 1, outputTokens: 1 } });
   }
 });
+
+test('saved AI create and edit succeed when finishing throws without a second count', async () => {
+  await withServer(async (url, data) => {
+    const finishes: Array<{ id: number; status: string }> = [];
+    data.aiStore.finish = async (id, status) => { finishes.push({ id, status }); throw new Error('injected finish failure'); };
+    assert.equal((await post(url)).status, 201);
+    assert.equal((await postEdit(url)).status, 201);
+    assert.equal(data.saved.length, 1);
+    assert.equal(data.editSaves.length, 1);
+    assert.deepEqual(finishes, [{ id: 1, status: 'done' }, { id: 1, status: 'done' }]);
+  });
+});
+
+test('failures after the provider answered retain usage for create and edit', async () => {
+  await withServer(async (url, data) => {
+    const finishes: unknown[][] = [];
+    data.aiStore.finish = async (...args) => { finishes.push(args); };
+    data.workspaceStore.createDraft = async () => { throw new Error('injected create failure'); };
+    data.editorStore.save = async () => { throw new Error('injected save failure'); };
+    assert.equal((await post(url)).status, 500);
+    assert.equal((await postEdit(url)).status, 500);
+    assert.deepEqual(finishes, [
+      [1, 'failed', 'ai_unavailable', 12, 34],
+      [1, 'failed', 'ai_unavailable', 12, 34],
+    ]);
+  });
+});
+
+test('a run that never reaches the provider is not_sent', async () => {
+  await withServer(async (url, data) => {
+    assert.equal((await post(url)).status, 503);
+    assert.deepEqual(data.finished, [{ id: 1, status: 'not_sent', error: 'ai_not_configured' }]);
+  }, { result: { ok: false, error: 'ai_not_configured', reachedProvider: false } });
+});

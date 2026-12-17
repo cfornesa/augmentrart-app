@@ -47,6 +47,18 @@ async function readWith(client: Pool | PoolClient, artistId: number, slug: strin
   };
 }
 
+// The caller holds the piece row lock and owns the transaction.
+export async function writePieceVersion(client: PoolClient, pieceId: number, parentId: number, code: VersionCode, provenance?: EditorSaveProvenance): Promise<void> {
+  const next = await client.query<{ version_number: number }>('SELECT COALESCE(MAX(version_number), 0) + 1 AS version_number FROM piece_versions WHERE piece_id = $1', [pieceId]);
+  const inserted = await client.query<{ id: number }>(
+    `INSERT INTO piece_versions (piece_id, version_number, parent_version_id, html_code, css_code, generated_code, prompt, vendor, model)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+    [pieceId, next.rows[0]!.version_number, parentId, code.htmlCode, code.cssCode, code.generatedCode,
+      provenance?.prompt ?? null, provenance?.vendor ?? null, provenance?.model ?? null],
+  );
+  await client.query('UPDATE pieces SET current_version_id = $1, updated_at = NOW() WHERE id = $2', [inserted.rows[0]!.id, pieceId]);
+}
+
 export class PostgresEditorStore implements EditorStore {
   constructor(private readonly pool: Pool) {}
 
@@ -64,14 +76,7 @@ export class PostgresEditorStore implements EditorStore {
   async save(artistId: number, slug: string, baseVersionId: number, code: VersionCode, provenance?: EditorSaveProvenance): Promise<EditorWriteResult> {
     return this.withLockedPiece(artistId, slug, async (client, piece) => {
       if (piece.current_version_id !== baseVersionId) return 'stale';
-      const next = await client.query<{ version_number: number }>('SELECT COALESCE(MAX(version_number), 0) + 1 AS version_number FROM piece_versions WHERE piece_id = $1', [piece.id]);
-      const inserted = await client.query<{ id: number }>(
-        `INSERT INTO piece_versions (piece_id, version_number, parent_version_id, html_code, css_code, generated_code, prompt, vendor, model)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-        [piece.id, next.rows[0]!.version_number, baseVersionId, code.htmlCode, code.cssCode, code.generatedCode,
-          provenance?.prompt ?? null, provenance?.vendor ?? null, provenance?.model ?? null],
-      );
-      await client.query('UPDATE pieces SET current_version_id = $1, updated_at = NOW() WHERE id = $2', [inserted.rows[0]!.id, piece.id]);
+      await writePieceVersion(client, piece.id, baseVersionId, code, provenance);
       return (await readWith(client, artistId, slug))!;
     });
   }
@@ -94,13 +99,9 @@ export class PostgresEditorStore implements EditorStore {
          FROM piece_versions WHERE piece_id = $1 AND id = $2 AND deleted_at IS NULL`, [piece.id, versionId],
       );
       if (!old.rows[0] || piece.current_version_id === null) return 'not_found';
-      const latest = await client.query<{ version_number: number }>('SELECT MAX(version_number) + 1 AS version_number FROM piece_versions WHERE piece_id = $1', [piece.id]);
-      const inserted = await client.query<{ id: number }>(
-        `INSERT INTO piece_versions (piece_id, version_number, parent_version_id, html_code, css_code, generated_code)
-         VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-        [piece.id, latest.rows[0]!.version_number, piece.current_version_id, old.rows[0]!.html_code, old.rows[0]!.css_code, old.rows[0]!.generated_code],
-      );
-      await client.query('UPDATE pieces SET current_version_id = $1, updated_at = NOW() WHERE id = $2', [inserted.rows[0]!.id, piece.id]);
+      await writePieceVersion(client, piece.id, piece.current_version_id, {
+        htmlCode: old.rows[0]!.html_code, cssCode: old.rows[0]!.css_code, generatedCode: old.rows[0]!.generated_code,
+      });
       return (await readWith(client, artistId, slug))!;
     });
   }

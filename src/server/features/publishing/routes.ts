@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { invalidVersionField } from '../../../core/versionRules.js';
 import { canPublish, isAllowedStatusMove, isValidDescription } from '../../../core/publishRules.js';
 import type { PublishingStore } from '../../db/publishingStore.js';
 import type { OwnerLookup } from '../../db/ownerLookup.js';
@@ -36,6 +37,19 @@ export function createPublishingRoutes(store: PublishingStore, readers: Publishi
       const result = await store.changeStatus(id, request.params.slug!, request.body.to, request.body.description);
       if (result === 'not_found') return notFound(response);
       if (result === 'not_allowed' || result === 'missing_version') return response.status(409).json({ error: 'not_allowed' });
+      return response.json({ piece: result });
+    } catch { return serverError(response); }
+  });
+  router.post('/publishing/pieces/:slug/save-and-publish', async (request, response) => {
+    try {
+      const id = await artistId(request, response); if (id === null) return;
+      const baseVersionId = request.body?.baseVersionId;
+      if (!Number.isInteger(baseVersionId) || baseVersionId < 1) return response.status(400).json({ error: 'invalid', field: 'baseVersionId' });
+      const field = invalidVersionField(request.body);
+      if (field) return response.status(400).json({ error: 'invalid', field });
+      const result = await store.saveAndPublish(id, request.params.slug!, baseVersionId, request.body);
+      if (result === 'not_found') return notFound(response);
+      if (result === 'stale' || result === 'not_allowed') return response.status(409).json({ error: result });
       return response.json({ piece: result });
     } catch { return serverError(response); }
   });
