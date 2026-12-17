@@ -8647,7 +8647,7 @@ CONFIRMED on the merged result. `npm test` passed 164, failed 0, skipped 0 again
 - **Creates:** none expected (tests may add files)
 - **Changes:** `src/core/fileAccess.ts`, response headers in `src/server/app.ts` or the routes, post handling only if a gap is proven, their tests, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** #90
-- **Status:** Build delivered, awaiting owner sign-off and merge
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four)
 - **Platform effect:** Server and core. Headers are served by our server, so a shell that loads pages from it gets them. The editor preview is checked at 375 and 1280.
 - **What changes for existing users and pieces:** A hand-written foreign `/files/<id>` address in the editor preview no longer gets a token. Nothing else visible.
@@ -8664,7 +8664,7 @@ CONFIRMED on the merged result. `npm test` passed 164, failed 0, skipped 0 again
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/security-hardening`
-- **Status:** Build delivered, awaiting owner sign-off and merge
+- **Status:** Closed
 
 **1. Deliverables**
 - **Post content injection check** across the post page, the feed excerpt, the writing screens and the admin list; sanitising only where the check proves a gap.
@@ -8688,7 +8688,7 @@ Read at `8b759738` (CONFIRMED by reading): no `dangerouslySetInnerHTML` in `src/
 
 **5. Criteria and pass test**
 - Each of the six items has a recorded result; F12 is ruled as above.
-**Pass test:** named tests, both gates and the sign-in walk pass, pushed on `fix/security-hardening` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** named tests, both gates and the sign-in walk pass, pushed on `fix/security-hardening` and verified with `git ls-remote`. **Result:** Passed.
 
 
 **Build results**
@@ -8706,10 +8706,10 @@ Read at `8b759738` (CONFIRMED by reading): no `dangerouslySetInnerHTML` in `src/
 
 - **Kind:** merge
 - **Tool:** Codex
-- **Model:** GPT Luna 6.1
-- **Mode:** Medium
+- **Model:** Codex runtime, exact model label unavailable
+- **Mode:** Medium requested
 - **Branch:** `fix/security-hardening`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-04 to **Closed** in this file and record the merge hash and the proof.
@@ -8721,10 +8721,10 @@ First commit: the verified merge into `main`, after owner sign-off. **Second com
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+Origin was `https://github.com/cfornesa/augmentrart-app.git`. Main was `e1eb8f16ee160c1731521237d19f856842fcba72` and the branch was `dce3b2833c6cedd8888e3fbb4bb0b55c29aa745a`. The diff and merge changed only `docs/ARCHITECTURE.md`, `docs/ISSUES.md`, `src/core/fileAccess.ts`, `src/core/pieceDownload.ts`, `src/server/app.ts`, `tests/e2e/posts.spec.ts`, `tests/e2e/templates.spec.ts`, `tests/e2e/uploads.spec.ts`, and `tests/securityHardening.test.ts`. The diff and merge passed `git diff --check`. On the merged result, `npm test` passed 166 of 166 tests with a fresh disposable local database and `npm run check` passed. The browser walk evidence stands in S7-04.1.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the verified remote `main` tip and S7-04 reads Closed. **Result:** Open.
+**Pass test:** both commits are on the verified remote `main` tip and S7-04 reads Closed. **Result:** Passed. Merge `2d3ab0e3d8b8d7b292eb0a51a3f212882b06d562` was pushed and verified with `git ls-remote`. This close-out changes only `docs/ISSUES.md`; its diff check is clean. The owner accepted the recorded preview-token exposure by signing off on the merge.
 
 ---
 
