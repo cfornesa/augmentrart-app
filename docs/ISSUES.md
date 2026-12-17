@@ -11354,6 +11354,12 @@ Unit: each state transition; dwell; dead zone; clamp; palm zoom both ways; hand 
 
 **5. Criteria and pass test**
 The cause recorded in S9-01.1 is addressed or its limit is stated plainly; the grammar is one tested rule; hand loss and release stop at once; nothing under What must not break changes. **Pass test:** gates and walk pass, pushed on `feat/hand-steering-grammar`, verified with `git ls-remote`; the owner's hand check is recorded at merge or at the S9-08 walk.
+**Build result.** CONFIRMED in code: the world frame consumes the existing hand message, with wrist, pose, pinch and palm scale added by the existing on-device inference loop. The core grammar supplies look and locked steering, with a 400 ms dwell, dead zone, clamp and immediate release/loss stop. The dwell and gesture thresholds remain ASSUMPTION pending the owner's hand check.
+
+**Frame decision.** CONFIRMED: steering stays in the immersive 3D world frame. The ordinary piece frame and 2D gallery retain their existing interaction behavior. The viewer explains where hand steering works. Global-script Three.js, A-Frame and model-viewer use the existing camera discovery path. Module-only Three.js remains outside that path without changes to the piece code; the viewer states this limit.
+
+**Verification.** CONFIRMED: 197 unit tests passed, TypeScript check and whitespace check passed, and Clerk test sign-in passed at both widths. Local build walks at 375 and 1280 passed with the test camera, unbound engine check, camera refusal and direction buttons, global Three.js steering from simulated messages, loss stopping, and module-only limit copy. The test camera returns zero hands. Real hand detection and feel remain unproven until the owner's check at merge or S9-08.
+
 ### Prompt S9-01.3: merge of `feat/hand-steering-grammar`
 
 - **Kind:** merge

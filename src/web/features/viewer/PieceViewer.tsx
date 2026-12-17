@@ -89,6 +89,7 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
     {kind === '2d' ? <GalleryForm piece={piece} frame={frame} resetKey={resetKey} />
       : kind === '3d' ? <WorldForm piece={piece} frame={frame} resetKey={resetKey} />
       : <PieceFrame piece={piece} viewerFrame={frame} />}
+    {binding?.hand && <p className="hand-steering-help">Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
     <Controls {...{ instrumentControls: binding && <InstrumentControls viewer={viewer} binding={binding} /> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
       fullscreen={fullscreen} toggleFullscreen={() => void toggleFullscreen()} capture={capture}
       capturing={capturing} captureFailed={captureFailed}

@@ -14,14 +14,14 @@ export function instrumentBinding(html: string, immersive = false): InstrumentBi
 }
 
 export type InstrumentSignal =
-  | { type: 'augmentrart:hand'; x: number; y: number; present: boolean }
+  | { type: 'augmentrart:hand'; x: number; y: number; present: boolean; palmScale?: number; pinch?: boolean; pose?: 'open' | 'pinch'; wrist?: { x: number; y: number } }
   | { type: 'augmentrart:note'; midi: number; on: boolean };
 
 export function isInstrumentSignal(value: unknown): value is InstrumentSignal {
   if (!value || typeof value !== 'object' || !('type' in value)) return false;
   const v = value as Record<string, unknown>;
   const unit = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1;
-  return v.type === 'augmentrart:hand' ? unit(v.x) && unit(v.y) && typeof v.present === 'boolean'
+  return v.type === 'augmentrart:hand' ? unit(v.x) && unit(v.y) && typeof v.present === 'boolean' && (v.pinch === undefined || typeof v.pinch === 'boolean') && (v.palmScale === undefined || (typeof v.palmScale === 'number' && Number.isFinite(v.palmScale) && v.palmScale > 0)) && (v.pose === undefined || v.pose === 'open' || v.pose === 'pinch')
     : v.type === 'augmentrart:note' && Number.isInteger(v.midi) && Number(v.midi) >= 0 && Number(v.midi) <= 127 && typeof v.on === 'boolean';
 }
 
