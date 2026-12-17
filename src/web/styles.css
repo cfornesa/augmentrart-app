@@ -635,3 +635,22 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .gallery-room::before, .gallery-room::after { content: ""; position: absolute; top: 0; width: 40%; height: 100%; background: linear-gradient(90deg, #353240, #555064); pointer-events: none; }
 .gallery-room::before { left: 0; transform-origin: left center; transform: rotateY(90deg); }
 .gallery-room::after { right: 0; transform-origin: right center; transform: rotateY(-90deg); }
+
+.direction-buttons { position: absolute; z-index: 2; bottom: 8px; left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, 40px); gap: 3px; touch-action: none; }
+.direction-buttons button, .gallery-close { min-width: 40px; min-height: 40px; border: 1px solid #888399; border-radius: 8px; background: #211c30; color: white; font-size: 1.3rem; cursor: pointer; touch-action: none; }
+.direction-up { grid-column: 2; }
+.direction-left { grid-column: 1; }
+.gallery-open { position: absolute; inset: 0; width: 100%; border: 0; background: transparent; cursor: zoom-in; }
+.gallery-open:focus-visible { outline: 3px solid white; outline-offset: -4px; }
+.gallery-overlay { position: absolute; inset: 0; z-index: 4; background: #080710; touch-action: auto; }
+.gallery-overlay .piece-frame-wrap { height: 100%; min-height: 0; border: 0; border-radius: 0; }
+.gallery-close { position: absolute; top: 8px; right: 8px; z-index: 1; }
+.gallery-art { height: min(65%, calc(100% - 115px)); top: calc((100% - 85px) * .5); }
+
+.immersive-world > .piece-frame-wrap { height: calc(100.immersive-world > .piece-frame-wrap { height: calc(100% - 96px); min-height: 0; }
+.gallery-art { transform-style: flat; }
+.gallery-art iframe { pointer-events: none; }
+.gallery-open { z-index: 1; }
+.gallery-room { pointer-events: none; }
+.gallery-art { pointer-events: auto; }
+.gallery-open { inset: auto; }

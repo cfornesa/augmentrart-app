@@ -10070,6 +10070,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Changes:** `src/core/pieceDownload.ts`, `src/server/features/download/routes.ts`, `src/web/features/download/`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** 104
 - **Status:** Open
+- **Owner ruling, Dec 17, 2026 (CONFIRMED):** The S8-04 piece controls registry offers a per-piece download permission only for published pieces. Downloads require publication and permission on; drafts never download. The S8-08 build names and tests the default. S8-12 records this ruling only.
 - **Target user profiles:** Tinkerer, Independent Interactive Artist (owners, who alone can download)
 - **Platform effect:** One HTML file, opened in any current browser. Fullscreen has the same fallback as online. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** New downloads carry the controls. Files downloaded before do not change.
@@ -10368,6 +10369,73 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE
 
 ---
 
+## S8-12: Immersive follow-up — direction buttons and gallery click overlay
+
+- **Depends on:** S8-07
+- **Changes:** viewer forms, styles, steering bridge, tests, `docs/ISSUES.md`
+- **GitHub number:** 108
+- **Status:** Open
+- **Target user profiles:** Curious Visitor and Tinkerer first; all four use the forms.
+- **Platform effect:** Mouse and touch at 375 and 1280.
+- **What changes for existing users and pieces:** Both forms gain direction buttons; the gallery opens artwork in a full-view overlay.
+- **What must not break:** Keyboard steering, Reset view, control bar, regular and standalone views, click placement and reduced motion.
+- **Maintainability criteria:** Buttons use the keyboard steering state; the overlay uses the existing sandboxed frame.
+- **Smallest space:** No data changes or dependencies.
+- **Record rule:** Build records proof here; merge flips the status after owner sign-off.
+- **Acceptance criteria and pass test:** Prompt S8-12.1, part 5.
+
+### Prompt S8-12.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT-6
+- **Mode:** implementation
+- **Branch:** `feat/immersive-followup`
+- **Status:** Open
+
+**1. Deliverables**
+Direction buttons in both forms, gallery click overlay, tests and the three documentation records.
+
+**2. Functionalities**
+Mouse and touch steer both forms. Clicking gallery artwork opens an interactive full-size frame; X and Escape close it with the room preserved.
+
+**3. Data structures and algorithms**
+No data change. Buttons share keyboard steering state. The existing frame uses `sandbox="allow-scripts"`.
+
+**4. Testing**
+Run npm test with a fresh disposable database, npm run check, git diff --check and the signed-in local walk at 375 and 1280. Check steering, touch, overlay interaction and close, room state and regressions.
+
+**5. Criteria and pass test**
+Both forms steer at both widths, the overlay preserves room state, documents match, and the pushed branch tip is verified. Issue remains Open.
+
+**Build record (Dec 17, 2026, CONFIRMED):** npm test passed 185/185; npm run check and git diff --check passed. Local Chromium walk at 375 and 1280 passed 28 cases including Clerk test sign-in, gallery and world direction buttons, touch taps, interactive three.js overlay, X and Escape, preserved room, keyboard, Reset view, fullscreen and form selection. Overlay sandbox is `allow-scripts`. Evidence is in `/private/tmp/augmentrart-s8-12-evidence`. The world steering test uses an A-Frame-shaped camera fixture. The broader public and click-control regression run passed 50 and failed 4 existing link-spacing assertions: the baseline piece navigation has one link while the test expects two. Standalone owner and signed-out cases passed. No deployed walk was requested.
+
+### Prompt S8-12.2: merge of `feat/immersive-followup`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/immersive-followup`
+- **Status:** Open
+
+**1. Deliverables**
+After owner sign-off, merge and close out with the merge hash and proof.
+
+**2. Functionalities**
+Main holds the verified build.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Verify scope, gates and remote main tip.
+
+**5. Criteria and pass test**
+The verified merge and close-out are on main and S8-12 reads Closed.
+
+---
+
 # Future slices
 
 Roadmap for slices 7 to 11: scope lines, entry conditions and exit shapes. It holds no issue entries. Each slice's full entries are written by that slice's own planning pass, from the then-current `main`, after the prior slice closes.
@@ -10375,6 +10443,8 @@ Roadmap for slices 7 to 11: scope lines, entry conditions and exit shapes. It ho
 Grades as in `docs/ARCHITECTURE.md`. Unless marked otherwise, every line here is CONFIRMED (owner rulings, Dec 16, 2026, planning conversation "Plan future slices for AugmentrART"), cited below as [roadmap16]. **Nothing in slices 7 to 11 is built.**
 
 The standing rules that bind all five slices (maintainability as the goal, the smallest space test, safe removal, layer guards) are in `docs/ARCHITECTURE.md`, "Future work standing rules". Design scope for slices 8 and 9 is in `docs/DESIGN.md`, "Future slices design scope".
+
+**Owner total-set rulings, Dec 17, 2026 (CONFIRMED):** A parity slice follows slice 8 for the immersive room system and sonic depth, from the full PHP feature audit of Dec 17. The artist gallery wall is the gallery home, with all published pieces and a progressive live budget of 1/2/3 by viewport width. User-built named collections remain a later candidate. Platform/CMS and publishing clusters are not ported. Collection and gallery-wall ZIP downloads belong to the parity slice and include only public, download-approved pieces.
 
 ## Where this starts
 

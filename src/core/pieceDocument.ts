@@ -6,6 +6,7 @@ export interface PieceDocumentInput {
   title: string;
   thumbnailCapture?: boolean;
   worldSteering?: boolean;
+  escapeToParent?: boolean;
   version: Pick<PieceVersion, 'htmlCode' | 'cssCode' | 'generatedCode'>;
 }
 
@@ -32,13 +33,13 @@ const errorReporter = `
   });
 </script>`;
 
-export function buildPieceDocument({ title, version, thumbnailCapture, worldSteering }: PieceDocumentInput): string {
+export function buildPieceDocument({ title, version, thumbnailCapture, worldSteering, escapeToParent }: PieceDocumentInput): string {
   const cssCode = neutralizeClosingTag(version.cssCode, 'style');
   const generatedCode = neutralizeClosingTag(version.generatedCode, 'script');
 
   return `<!doctype html>
 <html lang="en">
-<head>${worldSteering ? `
+<head>${escapeToParent ? `<script>window.addEventListener('keydown',function(e){if(e.key==='Escape')parent.postMessage({type:'augmentrart:overlay-escape'},'*')});</script>` : ''}${worldSteering ? `
   <style>html,body{touch-action:none;overscroll-behavior:none;}</style>
   <script>${WORLD_STEERING_SCRIPT}</script>` : ''}${thumbnailCapture ? `
   <script>${THUMBNAIL_CAPTURE_SCRIPT}</script>` : ''}
@@ -58,7 +59,7 @@ ${errorReporter}<script>${CLICK_HELPER_SCRIPT}</script>
 // Installed before piece scripts in the world form only.
 const WORLD_STEERING_SCRIPT = `(function(){
   var yaw=0,pitch=0,forward=0,side=0,drag=null,initial=null,target=null;
-  var keys=new Set();
+  var keys=new Set(), buttonKey=null, taps=new Set();
   var ThreeCamera=null;
   function watchThree(lib){
     if(!lib || !lib.Camera || lib.__augmentrartSteering) return;
@@ -105,7 +106,7 @@ const WORLD_STEERING_SCRIPT = `(function(){
     return target;
   }
   function reset(){
-    yaw=pitch=forward=side=0; keys.clear();
+    yaw=pitch=forward=side=0; keys.clear(); buttonKey=null; taps.clear();
     if(!target || !initial) return;
     var o=target.item;
     if(target.kind==='model') o.cameraOrbit=initial.theta+'rad '+initial.phi+'rad '+initial.radius+'m';
@@ -141,13 +142,24 @@ const WORLD_STEERING_SCRIPT = `(function(){
     }
   });
   window.addEventListener('keyup',function(e){keys.delete(e.key.toLowerCase())});
-  window.addEventListener('blur',function(){keys.clear();end()});
-  window.addEventListener('message',function(e){if(e.source===parent && e.data && e.data.type==='augmentrart:reset-view') reset()});
+  window.addEventListener('blur',function(){keys.clear();buttonKey=null;taps.clear();end()});
+  window.addEventListener('message',function(e){
+    if(e.source!==parent || !e.data) return;
+    if(e.data.type==='augmentrart:reset-view') reset();
+    if(e.data.type==='augmentrart:steer'){
+      var key=e.data.key;
+      if(key===null) buttonKey=null;
+      else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)){
+        buttonKey=key.toLowerCase(); taps.add(buttonKey);
+      }
+    }
+  });
   function tick(){
     watchThree(window.THREE);
-    if(keys.size && find()){
-      var f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
-      var s=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
+    if((keys.size || buttonKey || taps.size) && find()){
+      var held=function(key){return keys.has(key)||buttonKey===key||taps.has(key)};
+      var f=(keys.has('w')||held('arrowup')?1:0)-(keys.has('s')||held('arrowdown')?1:0);
+      var s=(keys.has('d')||held('arrowright')?1:0)-(keys.has('a')||held('arrowleft')?1:0);
       if(target.kind==='model') move(s*3,-f*3);
       else {
         var o=target.item, angle=target.kind==='aframe' && target.controls && target.controls.yawObject ? target.controls.yawObject.rotation.y : o.rotation.y;
@@ -155,6 +167,7 @@ const WORLD_STEERING_SCRIPT = `(function(){
         o.position.z+=(-Math.cos(angle)*f-Math.sin(angle)*s)*.045;
       }
     }
+    taps.clear();
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
