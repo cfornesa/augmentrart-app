@@ -10147,7 +10147,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Creates:** `src/web/features/instruments/`, engine asset routes
 - **Changes:** the bar, the viewer, core message rules, download builder and route, `package.json`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** 105
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor (plays), Aspiring Creator and Independent Interactive Artist (declare)
 - **Platform effect:** Needs camera and audio permission; a later app shell must grant them. No frame carries `allow-same-origin`. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** Only pieces that declare a binding change. Every other piece loads no engine.
@@ -10164,7 +10164,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/instruments`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 - Tone.js piano and theremin as shared platform instruments (the PHP runtime is the source pattern; the react-node copies are unreachable in its UI), playable while the camera is open.
@@ -10197,6 +10197,13 @@ Piano and theremin play with the camera open in every view; tracking moves a dec
 - **CONFIRMED** The no-binding network lists contain no `/vendor/instruments/` requests. Screenshots and lists are in `/private/tmp/augmentrart-s8-09-evidence`. Sample downloads are 9,365 bytes without the engine and 30,983,126 bytes with it. Walk output is in that folder.
 - **ASSUMPTION** Real hand detection and audible output on physical hardware still need the owner's hand and device check at merge time. The automated walk used Chromium viewport emulation and a test camera.
 
+**Merge result**
+
+- **CONFIRMED** Merge `e5a569342371e5e0d8888ef767c560673813c012` on main. Origin and both pinned tips matched; the diff contained the expected 21 files, +550/−20, with the binary model excluded from line counts. The merge push was verified with `git ls-remote`.
+- **CONFIRMED** On the merged result, `npm test` passed 190/190 with a fresh disposable database, `npm run check` passed, and `git diff --check` passed. The first test run failed one AI route test; after a clean install using a writable npm cache, the full suite passed.
+- **CONFIRMED** Build proof records local MediaPipe and Tone.js assets, browser walks at 375 and 1280 across all views, camera refusal and fallback controls, offline downloads, and zero engine requests without a binding. The build test camera returned zero hands.
+- **CONFIRMED** The owner ruled on Dec 17, 2026 that real-hand detection moves to the S8-11 deployed walk. Physical-device audio remains an owner check.
+
 ### Prompt S8-09.2: merge of `feat/instruments`
 
 - **Kind:** merge
@@ -10204,7 +10211,7 @@ Piano and theremin play with the camera open in every view; tracking moves a dec
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/instruments`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-09 to **Closed** in this file and records the merge hash and the proof.
