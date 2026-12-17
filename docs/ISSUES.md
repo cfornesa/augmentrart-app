@@ -10546,7 +10546,7 @@ The verified merge and close-out are on main and S8-12 reads Closed.
 - **Depends on:** S8-10 review (B1)
 - **Changes:** `src/web/styles.css`, the gate or test that runs the CSS parse check, `docs/ISSUES.md`
 - **GitHub number:** 109
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor and Tinkerer (immersive forms).
 - **Platform effect:** The walk is done at 375 and 1280.
 - **What changes for existing users and pieces:** The immersive forms lay out as S8-12 designed them.
@@ -10563,7 +10563,7 @@ The verified merge and close-out are on main and S8-12 reads Closed.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/immersive-css`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Line 650 of `src/web/styles.css` repaired to the single rule `.immersive-world > .piece-frame-wrap { height: calc(100% - 96px); min-height: 0; }`; lines 651 to 656 confirmed standing as their own rules; a CSS parse check wired into the gates (the repo's own check or test path, smallest form), so a malformed stylesheet fails the run; the S8-13.1 build record in the same commit.
@@ -10597,7 +10597,7 @@ The stylesheet parses clean; the walk passes; no other CSS rule changes.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/immersive-css`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-13 to **Closed** in this file and records the merge hash and the proof.
@@ -10613,6 +10613,13 @@ Step 0: origin and both tips as reported; the diff holds only the S8-13.1 build 
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and S8-13 reads Closed.
+
+**Merge result — Codex, GPT Luna 6.1, Medium**
+
+- CONFIRMED: merge commit `ee03431688b5f52b12588d58efd07a28076aa7f3` pushed to main and verified with `git ls-remote`.
+- CONFIRMED: merged-result `npm test` passed 191 tests, zero failures or skips, against a fresh disposable local database. `npm run check` and `git diff --check` passed.
+- CONFIRMED: the build record reports a failing parse of the broken stylesheet at 650:52 and a passing repaired parse, with the web build and Chromium walks at 375 and 1280 passing. The walks verified 5 px clearance, camera steering, gallery drag and overlay open and close. Six walk tests passed including two sign-in setups.
+
 
 ---
 
