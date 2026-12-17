@@ -10236,7 +10236,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Creates:** no files
 - **Changes:** `docs/ISSUES.md`
 - **GitHub number:** 106
-- **Status:** Open
+- **Status:** Closed
+- **Merge proof:** `0baaca3973815762acb822bacdae892241a031ed` merged the review record; origin/main was verified at that hash after push. Diff: docs/ISSUES.md only, +211/−3. `git diff --check` passed.
 - **Target user profiles:** all four
 - **Platform effect:** The platform check for the slice: list any new place that would block a web view, at 375 and 1280.
 - **What changes for existing users and pieces:** Nothing.
@@ -10354,7 +10355,7 @@ S8-10.2 checked the findings by reading the code at the same commit. It ran no t
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `docs/slice-8-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The findings and evidence report recorded here, and a named fix issue for each blocking finding.
@@ -10379,7 +10380,7 @@ Only `docs/ISSUES.md` changes.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-8-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-10 to **Closed** in this file and records the merge hash and the proof.
