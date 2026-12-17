@@ -8503,6 +8503,15 @@ Read at `8b759738`: `0001`, `0009` and `0010` use `IF NOT EXISTS` or a guard. Th
 - Every file passes the run-twice test; fresh-database shape is unchanged.
 **Pass test:** named tests and both gates pass, pushed on `fix/migration-safety` and verified with `git ls-remote`. **Result:** Open.
 
+**Build result (Codex, Dec 17, 2026):** Guarded columns in 0002–0008 and tables and indexes in 0011–0012. The 0011 foreign key is checked by source and referenced columns, independent of its name. 0001, 0009 and 0010 passed replay unchanged. The runner was unchanged because the failed-second-file test confirmed rollback, accurate ledger entries and successful retry. CONFIRMED by local PostgreSQL tests.
+
+The file replay test also renamed the 0011 key before replay. The setup test ran `db:setup` twice with unchanged counts, and the existing old-schema test preserved seeded rows. `npm test` passed 157/157 with zero skipped. `npm run check` passed with zero TypeScript errors. CONFIRMED.
+
+Fresh databases built from main and the guarded files produced identical ordered lists of 77 columns, 23 indexes and 38 constraints, including defaults, nullability and definitions. CONFIRMED by a zero-difference comparison. No data migration was added.
+
+The Clerk sign-in walk remains unproven in this run. The three required test credential variables were absent, so Playwright did not discover the auth setup project with `E2E_BASE_URL` unset. No production access or provider calls were made. S7-02 remains Open for owner sign-off and merge.
+
+
 ### Prompt S7-02.2: merge of `fix/migration-safety`
 
 - **Kind:** merge
