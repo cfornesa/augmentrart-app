@@ -974,12 +974,12 @@ piece frame                                  unchanged, sandboxed
 
 ### Amendment: artist keys after the allocation (ruled, not yet built)
 
-Ruled Dec 16, 2026. **This changes the slice 5 one-key rule.** The text above and "Run limits" below still describe what is built. Build home: slice 9. CONFIRMED (owner ruling, Dec 16, 2026).
+Ruled Dec 16, 2026. **This changes the slice 5 one-key rule.** The text above and "Run limits" below still describe what is built. Build home: slice 10 (was slice 9 before the Dec 17, 2026 reconciliation). CONFIRMED (owner ruling, Dec 16, 2026).
 
 - **The app key stays the default** and pays for runs inside each artist's allocation: the standing limits of 10 runs per artist and 50 app-wide in any 24 hours, one run in flight per artist.
 - **BYOK opens only after an artist meets their allocation.** The artist may then run on their own saved AI profile and key.
 - **AI profiles follow the Creatrweb pattern:** per-user `user_ai_vendor_settings` and `user_ai_vendor_keys`; keys encrypted; a read-back returns `hasKey` only; per-task default slots for piece generation, text improve and alt text; a per-run override is honoured; stale defaults are cleared. The react-node TypeScript profile pattern is not used, because its profiles never select the provider. Source facts are from the Dec 16, 2026 reference study, not re-read here.
-- **Left to slice 9 planning:** the table shapes here, the BYOK run-counting rule, and the new server encryption secret, which is named by name only.
+- **Left to slice 10 planning:** the table shapes here, the BYOK run-counting rule, and the new server encryption secret, which is named by name only.
 - AI calls still go only through `src/server/ai/`.
 
 ## Cost
@@ -1114,6 +1114,8 @@ src/web/features/editor/                the live prompt box and picker
 - Feature folders: `src/server/features/download/`, `src/web/features/download/`.
 - A downloaded file with a picture and a model runs from disk with no network: CONFIRMED in Chromium [S5-11.1]; other browsers ASSUMPTION. Template libraries still load from their outside address.
 
+**Ruled, not yet built (Dec 17, 2026):** slice 9 is the home of the download bundle engine: collection and wall ZIP download under the published-only floor, and the per-feature bundle choice (instruments, camera, hand movements). The menu design is slice 10 work. CONFIRMED (owner ruling, Dec 17, 2026).
+
 **CONFIRMED [S8-08 implementation]** The portable page holds the piece in a
 `sandbox="allow-scripts"` frame. The bar and download read the same control
 list. The file supports fullscreen, screenshots, back navigation and reset
@@ -1151,7 +1153,7 @@ and returns 403 when either condition fails.
 
 **What slice 5 keeps.** The AI call and key stay on the server behind the API; creation rules are in core; the piece format is unchanged; calls are relative `/api` paths with a token header. A later shell that does not load the pages from our own server would need a server address setting. LIKELY. S5-08 checks the slice 5 code for anything that would block a web view.
 
-**Future slices** (ruled Dec 16, 2026; not built): the platform shells proof is slice 10 and the store and standalone release is slice 11. This replaces the earlier proposal that numbered them 7 and 8. See "Future slices" in `docs/ISSUES.md`. CONFIRMED (owner ruling, Dec 16, 2026).
+**Future slices** (ruled Dec 16, 2026; not built): the parity slice (room system, sonic depth, gallery wall) is slice 9, personal spaces and design is slice 10, the platform shells proof is slice 11, and the store and standalone release is slice 12. The Dec 17, 2026 reconciliation moved the old slices 9, 10, 11 to 10, 11, 12; an earlier proposal had numbered the last two 7 and 8. See "Future slices" in `docs/ISSUES.md`. CONFIRMED (owner ruling, Dec 16, 2026).
 
 ---
 
@@ -1195,6 +1197,8 @@ The registry is plain data in `src/core/pieceRegistry.ts`, with `readSetting` an
 `exact` is Rule A: the new thing lands where the artist clicked. CONFIRMED (owner ruling, Dec 15, 2026). The named areas are the top, middle and bottom thirds, CONFIRMED (owner ruling, Dec 15, 2026) [rulings6]; that the click's height is mapped into the third and the sideways place is kept is ASSUMPTION. A named area is set only when the artist asks. A missing element or an unknown value reads as `exact`. A piece gains a stored value only when its artist or the repair sets one.
 
 S8-04 adds camera overlay (off/on), camera placement (overlay/background), instrument (none or a synth family), hand motion (off/on), and piece kind (auto/2d/3d). Their defaults are off, overlay, none, off and auto. Each control except piece kind has an immersive attribute, with absence or `same` inheriting the regular value. CONFIRMED [S8-04] for the shared registry and editor controls. PHP placement and instrument spellings were read from the reference helpers. The mapping to these attributes is ASSUMPTION [S8-04]. Both editor and AI use the registry functions. The AI checks every registered attribute and permits only valid settings changes on the Settings target.
+
+**Ruled, not yet built (Dec 17, 2026):** slice 9 is the home of the sonic depth set: effects nodes, microphone voice, customizable instruments with scale and genre presets, per-visitor voice overrides, ambient and step modes, and movement sonification. CONFIRMED (owner ruling, Dec 17, 2026).
 
 A function that only free code provides keeps code-level parity (the editor's one state) until a repeating pattern earns a registry entry. CONFIRMED (owner ruling, Dec 15, 2026).
 
@@ -1291,7 +1295,7 @@ No piece format change and no new file type. All rules are in core; screens show
 
 # Future work standing rules
 
-Ruled Dec 16, 2026. They bind slices 7 to 11 and all later work. Every rule here is CONFIRMED (owner rulings, Dec 16, 2026). The slice map is in `docs/ISSUES.md`, "Future slices".
+Ruled Dec 16, 2026. They bind slices 7 to 12 and all later work. Every rule here is CONFIRMED (owner rulings, Dec 16, 2026). The slice map is in `docs/ISSUES.md`, "Future slices".
 
 ## Maintainability is the goal
 
@@ -1863,7 +1867,7 @@ The publishing store locks the owned piece, checks its state and base version,
 and uses the editor's shared version write in the same transaction as activation.
 Drafts become active, active pieces remain live, and archived pieces are refused.
 The separate save and status routes remain available. The editor's combined
-button is slice 9 work and has no caller for this endpoint yet.
+button is slice 10 work and has no caller for this endpoint yet.
 
 CONFIRMED by route and store tests. AI reservations count statuses other than
 `not_sent` within 24 hours, against 10 per artist and 50 app-wide. Failures
