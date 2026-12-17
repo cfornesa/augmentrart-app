@@ -8549,7 +8549,7 @@ The diff contained only `docs/ARCHITECTURE.md`, `docs/ISSUES.md`, `tests/migrate
 - **Creates:** none expected (tests may add a file)
 - **Changes:** the publishing route and its store, `src/server/db/editorStore.ts` only to share the version write, `src/server/features/ai/routes.ts`, `src/server/db/aiStore.ts` and the provider adapter only as the audit and tests require, their tests, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** #89
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Aspiring Creator, Independent Interactive Artist, Tinkerer
 - **Platform effect:** Server only. The new operation is a plain `/api` call a desktop or mobile app can use. No screen changes, so no width check beyond the sign-in walk.
 - **What changes for existing users and pieces:** No visible change. A run is counted and recorded as before, and no longer answers 500 after its change was saved.
@@ -8605,10 +8605,10 @@ verified. The branch is ready for the separate merge prompt.
 
 - **Kind:** merge
 - **Tool:** Codex
-- **Model:** GPT Luna 6.1
+- **Model:** GPT Luna 6.1 (planned); runtime model label unverified
 - **Mode:** Medium
 - **Branch:** `fix/atomic-save-and-counting`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-03 to **Closed** in this file and record the merge hash and the proof.
@@ -8623,7 +8623,21 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the verified remote `main` tip and S7-03 reads Closed. **Result:** Open.
+**Pass test:** both commits are on the verified remote `main` tip and S7-03 reads Closed. **Result:** Passed. CONFIRMED by local gates and remote verification. Merge commit `041cda9918b8734683acdb4e11099a942ace947b` was pushed and verified with `git ls-remote`.
+
+CONFIRMED Step 0. Origin was `https://github.com/cfornesa/augmentrart-app.git`. Main was `4afaf84c4fa39face6d8cc6c49234ffb8bdc96d7` and the branch was `8a1de66835231d18e410f5507947f10cb548240f`. The diff contained only the following files, and `git diff --check` passed.
+
+- `docs/ARCHITECTURE.md`
+- `docs/ISSUES.md`
+- `src/server/db/editorStore.ts`
+- `src/server/db/publishingStore.ts`
+- `src/server/features/ai/routes.ts`
+- `src/server/features/publishing/routes.ts`
+- `tests/aiRoutes.test.ts`
+- `tests/atomicity.test.ts`
+- `tests/publishingRoutes.test.ts`
+
+CONFIRMED on the merged result. `npm test` passed 164, failed 0, skipped 0 against a fresh local disposable database. `npm run check` passed. Both commands used inline `DATABASE_URL`. The Playwright sign-in walk was outside this merge gate and was not run.
 
 ---
 
