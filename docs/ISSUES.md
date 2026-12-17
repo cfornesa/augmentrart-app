@@ -10071,7 +10071,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Creates:** a download page builder in core
 - **Changes:** `src/core/pieceDownload.ts`, `src/server/features/download/routes.ts`, `src/web/features/download/`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** 104
-- **Status:** Open
+- **Status:** Closed
 - **Owner ruling, Dec 17, 2026 (CONFIRMED):** The S8-04 piece controls registry offers a per-piece download permission only for published pieces. Downloads require publication and permission on; drafts never download. The S8-08 build names and tests the default. S8-12 records this ruling only.
 - **Target user profiles:** Tinkerer, Independent Interactive Artist (owners, who alone can download)
 - **Platform effect:** One HTML file, opened in any current browser. Fullscreen has the same fallback as online. Checked at 375 and 1280.
@@ -10089,7 +10089,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/download-parity`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The downloaded file carries the same controls as the view it came from, and states its contents in plain words: what is inside it, and what still loads from the internet (for example a starter's library). **Named exception to parity** (owner ruling, Dec 17, 2026): the file has no Love, Download or Open on its own, because each needs the site, an account or the site page itself; the immersive gallery and world rooms stay on the site in this slice. The file keeps a link to the piece's page on AugmentrART. The contents statement names these limits in plain words, so a user reads them and does not find them by absence: no Love, no immersive rooms inside the file, and the link back to the piece page where they are. Shared runtime assets are never copied per piece. The sound and tracking engine is S8-09's part.
@@ -10120,7 +10120,7 @@ The exception list is Love, Download, Open on its own and the immersive rooms. T
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/download-parity`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-08 to **Closed** in this file and records the merge hash and the proof.
@@ -10136,6 +10136,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and S8-08 reads Closed.
+
+**Merge result, Dec 17, 2026:** CONFIRMED. Merge `1ef83dd723d06e2459698911b763d33102fd2d4c` pushed to main and verified with `git ls-remote`. On the merged result, `npm test` passed 187/187 using a fresh disposable database, `npm run check` passed, and `git diff --check` was clean. The build run also passed 4/4 browser tests and the offline walk at 375 and 1280 for regular and standalone pictures, 2D gallery and 3D world files. Regular picture size was 1,823 to 9,466 bytes and 3D world size was 1,075,677 to 1,163,250 bytes.
 
 ---
 
