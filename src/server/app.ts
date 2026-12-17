@@ -1,3 +1,5 @@
+import { createThumbnailRoutes } from './features/thumbnails/routes.js';
+import type { PostgresThumbnailStore } from './db/thumbnailStore.js';
 import type { ArtistReaders } from './requireArtist.js';
 import express from 'express';
 import { createFeedRoutes } from './features/feed/routes.js';
@@ -46,6 +48,7 @@ export function createApp(
   posts?: { store: PostStore; lookup: OwnerLookup },
   reactions?: { store: ReactionStore; lookup: OwnerLookup },
   feed?: FeedStore,
+  thumbnails?: PostgresThumbnailStore,
 ) {
   const app = express();
   const readerCache = new Map<OwnerLookup, ArtistReaders>();
@@ -72,13 +75,14 @@ export function createApp(
   if (identity?.configured && identity.publishableKey) {
     const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
     app.use((request, response, next) => {
-      if (/^\/api\/(?:me|workspace|editor|publishing|writing|admin|uploads|ai|download)(?:\/|$)/.test(request.path)
+      if (/^\/api\/(?:me|workspace|editor|publishing|writing|admin|uploads|ai|download|thumbnails)(?:\/|$)/.test(request.path)
           || /^\/api\/(?:pieces|posts)\/[^/]+\/love\/?$/.test(request.path)) {
         return authenticate(request, response, next);
       }
       next();
     });
   }
+  if (thumbnails && uploads?.storage) app.use('/api', createThumbnailRoutes(thumbnails, uploads.storage, readersFor(uploads.lookup), admin?.adminUserId));
   if (uploads) app.use('/api', createUploadRoutes(uploads.store, uploads.storage, readersFor(uploads.lookup)));
   app.use(express.json({ limit: '1mb' }));
   if (ai) app.use('/api', createAiRoutes({

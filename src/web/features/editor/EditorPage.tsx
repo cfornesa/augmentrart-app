@@ -9,7 +9,7 @@ import { CLICK_HELPER_SCRIPT } from '../../../core/clickHelper';
 import { hasClickHelper, readSetting, writeSetting, type ClickPlacement } from '../../../core/pieceRegistry';
 type EditorState = { htmlCode: string; cssCode: string; generatedCode: string };
 type EditorVersion = EditorState & { id: number; versionNumber: number; parentVersionId: number | null; createdAt: string };
-type EditorView = { piece: { slug: string; title: string; status: 'draft' | 'active' | 'archived' }; version: EditorState & { id: number; versionNumber: number }; versions: EditorVersion[] };
+type EditorView = { piece: { slug: string; title: string; status: 'draft' | 'active' | 'archived' }; version: EditorState & { id: number; versionNumber: number; thumbnailFileId?: string | null }; versions: EditorVersion[] };
 type EditorFile = { id: string; name: string; role: 'image' | 'model'; access: string };
 type Api = {
   files(token: string): Promise<EditorFile[]>;
@@ -61,7 +61,9 @@ function mergeFiles(current: EditorFile[] | null, next: EditorFile[]): EditorFil
   });
 }
 
-export default function EditorPage({ api, Preview, Picker, makePreviewDocument }: { api: Api; Preview: ComponentType<PreviewProps>; Picker: ComponentType<PickerProps>; makePreviewDocument: (state: EditorState, title: string, access?: Record<string, string>) => string }) {
+export default function EditorPage({ api, Preview, Picker, makePreviewDocument, thumbnails, Tile }: { api: Api; Preview: ComponentType<PreviewProps>; Picker: ComponentType<PickerProps>; makePreviewDocument: (state: EditorState, title: string, access?: Record<string, string>) => string;
+  thumbnails: { capture(token: string, id: number, code: EditorState, title: string, access: Record<string, string>): Promise<string | null>; url(token: string, id: number): Promise<string | null> };
+  Tile: ComponentType<{ url?: string | null }> }) {
   const { slug = '' } = useParams();
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const navigate = useNavigate();
@@ -85,8 +87,28 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
   const [aiOff, setAiOff] = useState(false);
   const [fixing, setFixing] = useState(false);
   const [clickError, setClickError] = useState('');
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const dirty = !same(state, saved);
   const access = useMemo(() => Object.fromEntries((files ?? []).map((file) => [file.id, file.access])), [files]);
+
+  useEffect(() => {
+    let live = true;
+    setThumbnailUrl(null);
+    if (view?.version.thumbnailFileId) void (async () => {
+      const token = await getToken();
+      if (token) { const url = await thumbnails.url(token, view.version.id); if (live) setThumbnailUrl(url); }
+    })().catch(() => {});
+    return () => { live = false; };
+  }, [view?.version.id, view?.version.thumbnailFileId, getToken, thumbnails]);
+
+  // The save has already returned. Capture and upload never hold up editor actions.
+  function captureSaved(next: EditorView, token: string) {
+    if (next.version.thumbnailFileId) return;
+    void thumbnails.capture(token, next.version.id, next.version, next.piece.title, access).then(id => {
+      if (id) setView(current => current?.version.id === next.version.id
+        ? { ...current, version: { ...current.version, thumbnailFileId: id } } : current);
+    }).catch(() => {});
+  }
 
   // A failed read leaves the files already held; the editor works without them.
   const loadFiles = useCallback(async () => {
@@ -148,7 +170,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
     if ([state.htmlCode, state.cssCode, state.generatedCode].some(code => code.length > VERSION_CODE_LIMIT)) { setError('code_limit'); return; }
     await withToken(async (token) => {
       const next = await api.save(token, slug, view.version.id, state);
-      setView(next); setState(next.version); setSaved(next.version); setMessage(`Saved as version ${next.version.versionNumber}.`);
+      setView(next); setState(next.version); setSaved(next.version); captureSaved(next, token); setMessage(`Saved as version ${next.version.versionNumber}.`);
     });
   }
   async function changeIt() {
@@ -158,7 +180,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
       const next = await api.edit(token, slug, view.version.id, target, prompt);
-      setView(next); setState(next.version); setSaved(next.version);
+      setView(next); setState(next.version); setSaved(next.version); captureSaved(next, token);
       setPrompt(''); setMessage(`Changed. Saved as version ${next.version.versionNumber}. Undo takes it back.`);
     } catch (cause) {
       const code = isApiError(cause) ? cause.code : 'connection';
@@ -172,7 +194,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
       const next = await api.repairClicks(token, slug, view.version.id);
-      setView(next); setState(next.version); setSaved(next.version);
+      setView(next); setState(next.version); setSaved(next.version); captureSaved(next, token);
       setMessage(`Fixed. Saved as version ${next.version.versionNumber}. Undo takes it back.`);
     } catch (cause) {
       setClickError(isApiError(cause) ? cause.code : 'connection');
@@ -182,7 +204,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
     if (!view || dirty) return;
     await withToken(async (token) => {
       const next = await api.save(token, slug, view.version.id, (file.role === 'model' ? insertModel : insertPicture)(state, file));
-      setView(next); setState(next.version); setSaved(next.version); setPicking(null); setMessage(`Added. Saved as version ${next.version.versionNumber}.`);
+      setView(next); setState(next.version); setSaved(next.version); captureSaved(next, token); setPicking(null); setMessage(`Added. Saved as version ${next.version.versionNumber}.`);
     });
   }
   function togglePicker(role: EditorFile['role']) {
@@ -191,12 +213,12 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
   }
   async function undo() {
     await withToken(async (token) => {
-      const next = await api.undo(token, slug); setView(next); setState(next.version); setSaved(next.version); setMessage('');
+      const next = await api.undo(token, slug); setView(next); setState(next.version); setSaved(next.version); captureSaved(next, token); setMessage('');
     });
   }
   async function restore(versionId: number) {
     await withToken(async (token) => {
-      const next = await api.restore(token, slug, versionId); setView(next); setState(next.version); setSaved(next.version); setMessage(`Restored as version ${next.version.versionNumber}.`);
+      const next = await api.restore(token, slug, versionId); setView(next); setState(next.version); setSaved(next.version); captureSaved(next, token); setMessage(`Restored as version ${next.version.versionNumber}.`);
     });
   }
   async function remove(versionId: number) {
@@ -230,6 +252,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
     {message && !fixed && <p className="editor__success" role="status">{message}</p>}
     <div className="editor__columns">
       <div className="editor__left">
+        <Tile url={thumbnailUrl} />
         <Preview title={title} srcDoc={previewSrcDoc} hasEarlier={hasEarlier} onUndo={() => void undo()} onLeave={leave} />
         <section className="editor__prompt" aria-label="Change one part">
           <label htmlFor="editor-prompt">Describe the change</label>

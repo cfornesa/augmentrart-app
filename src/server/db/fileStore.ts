@@ -66,7 +66,8 @@ export class PostgresFileStore implements FileStore {
              OR v.css_code ~ ('/files/' || files.id || '([^0-9a-fA-F]|$)')
              OR v.generated_code ~ ('/files/' || files.id || '([^0-9a-fA-F]|$)'))
        ), '[]'::json) AS used_in
-       FROM files WHERE artist_id = $1 AND deleted_at IS NULL ORDER BY created_at, id LIMIT 500`, [artistId],
+       FROM files WHERE artist_id = $1 AND deleted_at IS NULL
+       AND NOT EXISTS (SELECT 1 FROM piece_versions v WHERE v.thumbnail_file_id = files.id) ORDER BY created_at, id LIMIT 500`, [artistId],
     );
     return result.rows.map((row) => ({ ...toFileRecord(row), usedIn: row.used_in ?? [] }));
   }
@@ -74,6 +75,7 @@ export class PostgresFileStore implements FileStore {
   async softDelete(id: string, artistId: number): Promise<boolean> {
     const result = await this.pool.query(
       `UPDATE files SET deleted_at = NOW() WHERE id = $1 AND artist_id = $2 AND deleted_at IS NULL
+       AND NOT EXISTS (SELECT 1 FROM piece_versions v WHERE v.thumbnail_file_id = files.id)
        AND EXISTS (SELECT 1 FROM artists WHERE id = $2 AND deleted_at IS NULL)`, [id, artistId],
     );
     return result.rowCount === 1;
@@ -90,9 +92,11 @@ export class PostgresFileStore implements FileStore {
   async findForServing(id: string): Promise<{ file: FileRecord; isPublic: boolean } | null> {
     const result = await this.pool.query<FileRow & { is_public: boolean }>(
       `SELECT ${joinedFileColumns}, EXISTS (
-         SELECT 1 FROM pieces p JOIN piece_versions v ON v.id = p.current_version_id
+         SELECT 1 FROM pieces p JOIN piece_versions v ON v.id = p.current_version_id JOIN artists a ON a.id = p.artist_id
          WHERE p.artist_id = f.artist_id AND ${publicPieceSql()}
-           AND (v.html_code ~ $2 OR v.css_code ~ $2 OR v.generated_code ~ $2)
+           AND (v.thumbnail_file_id = f.id OR (
+             NOT EXISTS (SELECT 1 FROM piece_versions tv WHERE tv.thumbnail_file_id = f.id)
+             AND (v.html_code ~ $2 OR v.css_code ~ $2 OR v.generated_code ~ $2)))
        ) AS is_public
        FROM files f JOIN artists a ON a.id = f.artist_id
        WHERE f.id = $1 AND f.deleted_at IS NULL AND a.deleted_at IS NULL LIMIT 1`,

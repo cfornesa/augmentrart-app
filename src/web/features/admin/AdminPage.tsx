@@ -22,7 +22,7 @@ function NotFound() {
   return <main className="admin page-shell"><p>We could not find that.</p><Link className="button--secondary" to="/">Back to AugmentrART</Link></main>;
 }
 
-export default function AdminPage({ api }: { api: AdminApi }) {
+export default function AdminPage({ api, backfill }: { api: AdminApi; backfill: (token: string) => Promise<{ saved: number; skipped: number }> }) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const [authorized, setAuthorized] = useState(false);
   const [checked, setChecked] = useState(false);
@@ -33,6 +33,7 @@ export default function AdminPage({ api }: { api: AdminApi }) {
   const [artistFilter, setArtistFilter] = useState('');
   const [pieceFilter, setPieceFilter] = useState('');
   const [pending, setPending] = useState<Pending | null>(null);
+  const [backfillResult, setBackfillResult] = useState('');
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -55,6 +56,17 @@ export default function AdminPage({ api }: { api: AdminApi }) {
     })();
     return () => { live = false; };
   }, [api, getToken, isLoaded, isSignedIn]);
+
+  async function fillThumbnails() {
+    setBusy(true); setFailed(false); setBackfillResult('');
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('unauthorized');
+      const result = await backfill(token);
+      setBackfillResult(`Thumbnails saved: ${result.saved}. Skipped: ${result.skipped}.`);
+    } catch { setFailed(true); }
+    finally { setBusy(false); }
+  }
 
   async function confirmChange() {
     if (!pending) return;
@@ -91,6 +103,10 @@ export default function AdminPage({ api }: { api: AdminApi }) {
 
   return <main className="admin page-shell">
     <h1>Admin</h1>
+    <section className="admin__section"><h2>Thumbnails</h2>
+      <button className="button--secondary" disabled={busy} onClick={() => void fillThumbnails()}>{busy ? 'Working…' : 'Fill missing thumbnails'}</button>
+      {backfillResult && <p role="status">{backfillResult}</p>}
+    </section>
     {failed && <p className="admin__error" role="alert">We could not load this. Try again.</p>}
     <section className="admin__section" aria-labelledby="admin-artists-heading">
       <h2 id="admin-artists-heading">Artists</h2>

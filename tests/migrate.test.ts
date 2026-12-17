@@ -91,6 +91,7 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
       'artists.accent:text',
       'artists.photo_public:boolean',
       'piece_versions.parent_version_id:integer',
+      'piece_versions.thumbnail_file_id:text',
       'piece_versions.deleted_at:timestamp with time zone',
       'pieces.deleted_at:timestamp with time zone',
       'pieces.library:text',

@@ -1,3 +1,4 @@
+import { PostgresThumbnailStore } from './db/thumbnailStore.js';
 import { createDatabasePool } from './db/pool.js';
 import { createPostgresFeedStore } from './db/feedStore.js';
 import { createPostgresReactionStore } from './db/reactionStore.js';
@@ -69,6 +70,6 @@ createApp(createPostgresStore(pool), {
   configured: aiConfigured,
   stub: aiStub,
 }, { store: createPostgresPostStore(pool), lookup: ownerLookup },
-{ store: createPostgresReactionStore(pool), lookup: ownerLookup }, createPostgresFeedStore(pool)).listen(port, () => {
+{ store: createPostgresReactionStore(pool), lookup: ownerLookup }, createPostgresFeedStore(pool), new PostgresThumbnailStore(pool)).listen(port, () => {
   console.log(`AugmentrART listening on port ${port}`);
 });

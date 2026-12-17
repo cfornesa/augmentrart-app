@@ -84,3 +84,77 @@ test('editor and publish explain a missing artist', async ({ page }) => {
     await expect(page.getByRole('link', { name: 'Go to your account' })).toHaveAttribute('href', '/account');
   }
 });
+
+test('saved canvas thumbnails follow undo and restore and broken pieces keep the tile', async ({ page }) => {
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
+  const authorization = await bearerHeader(page);
+  await page.goto('/workspace');
+  await page.getByRole('button', { name: 'New piece' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /Blank/ }).click();
+  await expect(page).toHaveURL(/\/workspace\/piece\/[^/]+$/);
+  const slug = new URL(page.url()).pathname.split('/').at(-1)!;
+  const headers = { Authorization: authorization };
+  const read = async () => (await (await page.request.get(`/api/editor/pieces/${slug}`, { headers })).json()).version;
+  try {
+    await page.getByLabel('HTML code').fill('<canvas width="320" height="240"></canvas>');
+    await page.getByRole('tab', { name: 'JS' }).click();
+    await page.getByLabel('JS code').fill("const c=document.querySelector('canvas').getContext('2d');c.fillStyle='red';c.fillRect(0,0,320,240)");
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('img', { name: 'Current version thumbnail' })).toBeVisible({ timeout: 20000 });
+    const first = await read();
+    expect(first.thumbnailFileId).toBeTruthy();
+    const image = await page.request.get(`/api/thumbnails/${first.id}`, { headers });
+    const file = await page.request.get((await image.json()).url);
+    expect(file.ok()).toBeTruthy();
+    console.log('Stored editor thumbnail bytes:', (await file.body()).length);
+    await page.getByLabel('What should change').selectOption({ label: 'Layout (HTML)' });
+    await page.getByLabel('Describe the change').fill('Add a small change.');
+    await page.getByRole('button', { name: 'Change it' }).click();
+    await expect.poll(async () => { const v = await read(); return v.id !== first.id && Boolean(v.thumbnailFileId); }, { timeout: 20000 }).toBe(true);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(async () => (await read()).id).toBe(first.id);
+    await page.getByRole('tab', { name: 'JS' }).click();
+    await page.getByLabel('JS code').fill("const c=document.querySelector('canvas').getContext('2d');c.fillStyle='blue';c.fillRect(0,0,320,240)");
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect.poll(async () => { const v = await read(); return v.id !== first.id && Boolean(v.thumbnailFileId); }, { timeout: 20000 }).toBe(true);
+    const second = await read();
+    expect(second.thumbnailFileId).not.toBe(first.thumbnailFileId);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(async () => (await read()).thumbnailFileId).toBe(first.thumbnailFileId);
+    await page.getByRole('listitem').filter({ hasText: `Version ${second.versionNumber}` }).getByRole('button', { name: 'Restore' }).click();
+    await expect.poll(async () => (await read()).thumbnailFileId).toBe(second.thumbnailFileId);
+    await page.getByLabel('JS code').fill('throw new Error("broken thumbnail")');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('This piece could not run.')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'No thumbnail' })).toBeVisible();
+    expect((await read()).thumbnailFileId).toBeNull();
+  } finally {
+    await page.request.delete(`/api/workspace/pieces/${slug}`, { headers });
+  }
+});
+
+test('an owner uploaded picture can be captured in the sandbox', async ({ page }) => {
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
+  const headers = { Authorization: await bearerHeader(page) };
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH0sAAAAASUVORK5CYII=', 'base64');
+  const upload = await page.request.post('/api/uploads?role=image&name=thumbnail-walk.png', {
+    headers: { ...headers, 'Content-Type': 'application/octet-stream' }, data: png,
+  });
+  expect(upload.status()).toBe(201);
+  const fileId = (await upload.json()).file.id as string;
+  await page.goto('/workspace');
+  await page.getByRole('button', { name: 'New piece' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /Blank/ }).click();
+  await expect(page).toHaveURL(/\/workspace\/piece\/[^/]+$/);
+  const slug = new URL(page.url()).pathname.split('/').at(-1)!;
+  try {
+    await page.getByLabel('HTML code').fill(`<img src="/files/${fileId}" width="320" height="240">`);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('img', { name: 'Current version thumbnail' })).toBeVisible({ timeout: 20000 });
+  } finally {
+    await page.request.delete(`/api/workspace/pieces/${slug}`, { headers });
+    await page.request.delete(`/api/uploads/${fileId}`, { headers });
+  }
+});
