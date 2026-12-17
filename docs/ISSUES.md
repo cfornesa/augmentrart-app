@@ -9801,7 +9801,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Creates:** `src/web/features/controls/`
 - **Changes:** `src/web/screens/PiecePage.tsx`, `App.tsx`, `styles.css`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** 101
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** all four
 - **Platform effect:** Fullscreen falls back to a fill-the-window mode where element fullscreen is missing. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** Open on its own, Download and Love move into one bar under the piece. Embed code stays where it is, for the owner.
@@ -9818,7 +9818,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/control-bar`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A control bar on the piece page: **Open on its own**, **Download**, **Fullscreen**, **Love**, **Take screenshot**. Declared engine controls are held for S8-09.
@@ -9847,7 +9847,7 @@ Every action that worked before works from the bar; fullscreen holds the bar; th
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/control-bar`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-05 to **Closed** in this file and records the merge hash and the proof.
@@ -9865,6 +9865,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 **Pass test:** both commits are on the verified remote `main` tip and S8-05 reads Closed.
 
 ---
+
+**Merge result.** CONFIRMED [S8-05.2] Merged as `bc57d06fae0ced87e1929b2751e1ef88201cd3ac`. On the merged result, `npm test` passed 182/182 against a fresh disposable local PostgreSQL database, `npm run check` passed, and `git diff --check` was clean. The build record reports Chromium 6/6 at both 375 and 1280 pixels, with intercepted piece responses for drawable and failure screenshot cases.
 
 ## S8-06: Standalone view parity and VR entry
 
