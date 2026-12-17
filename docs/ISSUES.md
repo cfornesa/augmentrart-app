@@ -10779,7 +10779,7 @@ Step 0: origin and both tips as reported; the diff holds only the S8-15.1 build 
 - **Depends on:** S8-09, S8-14
 - **Changes:** the instrument and viewer files the change needs, their tests, `docs/DESIGN.md` (the camera line), `docs/ISSUES.md`
 - **GitHub number:** 112
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Tinkerer and Aspiring Creator, who perform with the camera, and the Curious Visitor, who watches them.
 - **Platform effect:** Camera behaviour is walked at 375 and 1280.
 - **What changes for existing users and pieces:** A piece with the overlay placement shows the camera over the whole piece, and the viewer can change its opacity. The background placement gains the same opacity control.
@@ -10807,7 +10807,7 @@ Step 0: origin and both tips as reported; the diff holds only the S8-15.1 build 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/camera-overlay-cover`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **First step:** reproduce the small box with the browser's test camera in the regular, standalone, 2D gallery, gallery full view and 3D world views, and record where it appears and why. **Stop line:** if it cannot be reproduced, stop and report before changing anything. Then: the placement and opacity change, tests, the `docs/DESIGN.md` camera line, and this entry's build record.
@@ -10840,7 +10840,7 @@ In every view and both placements the camera covers the whole piece and the slid
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/camera-overlay-cover`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S8-16 status line to **Closed** in this file and records the merge hash and the proof.
@@ -10856,6 +10856,11 @@ Step 0: origin and both tips as reported; the diff holds only the S8-16.1 build 
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and S8-16 reads Closed.
+
+**S8-16.2 close-out record**
+
+- **CONFIRMED:** Merge commit `cea1ffb5dbb5ab8346ba6d274d0366207dd2f5f6`. Fresh disposable database `augmentrart_s8_16_merge_test`: `npm test` 195 passed, 0 failed, 0 skipped. `npm run check` and `git diff --check` passed.
+- **ASSUMPTION remaining:** Real hand detection and interaction across the new layout still need the owner’s hand and a real camera.
 
 ---
 
