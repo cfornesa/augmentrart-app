@@ -10695,6 +10695,154 @@ Step 0: origin and both tips as reported; the diff holds only the S8-14.1 build 
 
 ---
 
+## S8-15: Direction buttons move through the 2D gallery
+
+- **Depends on:** S8-12
+- **Changes:** `src/web/features/viewer/PieceViewer.tsx` (the gallery form), `src/web/styles.css` only as movement needs it, tests, `docs/ISSUES.md`
+- **GitHub number:** 111
+- **Status:** Open
+- **Target user profiles:** Curious Visitor and Tinkerer (gallery form).
+- **Platform effect:** Buttons, touch and keys at 375 and 1280.
+- **What changes for existing users and pieces:** In the 2D gallery form the four direction controls move the viewer through the room instead of turning and tilting it.
+- **What must not break:** the reserved control strip layout; the S8-13 CSS repair; click placement; the gallery overlay open and close; Reset view, which now also restores the starting position; 3D world steering.
+- **Maintainability criteria:** buttons and arrow keys use one movement rule.
+- **Smallest space:** no data change, setting or dependency.
+- **Failure repaired (CONFIRMED):** in the S8-11 deployed walk the 2D gallery direction buttons turned and tilted the room instead of moving the viewer. The code does this by design (`turn()` in `GalleryForm`), and the S8-12 text said only "steer". The owner expects movement, and the PHP original moved.
+- **PHP reference (CONFIRMED, source read of `cfornesa/augment-humankind` at `f94dca4`, `public/assets/js/immersive-gallery.js`):** the function for the mounted 2D gallery is `applyGalleryDirectionalMove` (no function is named `applyDirectionalMove`). It changes the camera position and the orbit target together by the same ground-plane shift, so the viewpoint translates and does not rotate. Forward and back run along the view direction with its vertical part removed; left and right run along its perpendicular. One step is `max(0.08, camera-to-target distance × 0.035)`. Position is bounded to x within ±8 and z of at least 0.5. The four on-screen buttons act on pointer down and repeat every 90 ms while held, for mouse and touch alike. Arrow keys use the same mapping (up forward, down back, left and right strafe) at 0.05 per 60 Hz frame. A one-finger or mouse drag looks around; two fingers pan and dolly; a tap on the floor walks there.
+- **Scope:** in the 2D gallery form, Up, Left, Down and Right translate the viewpoint forward, left, back and right. Arrow keys and the buttons by touch follow the same rule. Movement is bounded so the viewer stays in the room. The 3D world form keeps its current steering and is out of scope. Floor-tap walking and two-finger pan are out of scope.
+- **Ruling, drag (owner, Dec 17, 2026):** drag in the gallery still looks around, as in the PHP.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, and each merge carries a close-out commit that flips every S8-15 status line to **Closed** with the merge hash and proof.
+- **Deployed proof:** after the merge, a re-walk of the gallery form on the live site, recorded by amending the S8-11 record, shows the buttons moving the viewer at 375 and 1280. The local walk does not replace it.
+- **Acceptance criteria and pass test:** in Prompt S8-15.1, part 5.
+
+### Prompt S8-15.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/gallery-direction-move`
+- **Status:** Open
+
+**1. Deliverables**
+The movement change in the gallery form, unit tests on the movement behaviour, and this entry's build record, all in one commit.
+
+**2. Functionalities**
+A visitor presses or holds a direction button, or an arrow key, and moves forward, back, left or right in the room. Drag still looks around. Reset view returns to the starting position and angle.
+
+**3. Data structures and algorithms**
+No stored data. The gallery form holds a viewer position beside its view angle. A move shifts that position along the current view direction (forward and back) or its perpendicular (left and right), clamped to the room.
+
+**4. Testing**
+Unit: each of the four inputs changes the position in the expected direction, also after the view has turned; the angle does not change; the bounds hold. `npm test` with a fresh disposable database, `npm run check`, `git diff --check`. Local-build walk at 375 and 1280: the viewpoint translates on each button (mouse and touch) and each arrow key; drag looks; Reset view; click placement; overlay open and close; the control strip stays clear.
+
+**5. Criteria and pass test**
+Every direction input translates the viewpoint and none turns or tilts the room; nothing listed under "What must not break" changes.
+**Pass test:** gates and walk pass, pushed on `feat/gallery-direction-move`, verified with `git ls-remote`.
+
+### Prompt S8-15.2: merge of `feat/gallery-direction-move`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/gallery-direction-move`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S8-15 status line to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the S8-15.1 build files and `docs/ISSUES.md`; `npm test`, `npm run check` and `git diff --check` pass on the merged result; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-15 reads Closed.
+
+---
+
+## S8-16: Camera overlay covers the whole piece, with opacity control
+
+- **Depends on:** S8-09, S8-14
+- **Changes:** the instrument and viewer files the change needs, their tests, `docs/DESIGN.md` (the camera line), `docs/ISSUES.md`
+- **GitHub number:** 112
+- **Status:** Open
+- **Target user profiles:** Tinkerer and Aspiring Creator, who perform with the camera, and the Curious Visitor, who watches them.
+- **Platform effect:** Camera behaviour is walked at 375 and 1280.
+- **What changes for existing users and pieces:** A piece with the overlay placement shows the camera over the whole piece, and the viewer can change its opacity. The background placement gains the same opacity control.
+- **What must not break:** camera start and refusal in every view; hand tracking signals; the S8-14 stop on removal; background placement full cover; downloads with the engine.
+- **Maintainability criteria:** one placement rule and one opacity control for every view and both placements.
+- **Smallest space:** no stored field, setting or dependency.
+- **Gap repaired (owner finding, Dec 17, 2026; GitHub #112, comments 7816151554 and 7816218971):** the overlay placement shows a small picture-in-picture style box, like a streamer camera. In the PHP original the camera covers the entirety of the piece when on, its opacity can change, and hand interaction spans the full piece. The small box makes the function moot. No opacity control exists in either placement.
+- **Working reference (owner hand check, Dec 17, 2026, live):** the background placement already fills the whole piece area on the regular piece page.
+- **Open: the small box is not explained by the source (CONFIRMED reading, cause unknown):** at `c9ea5e9`, `src/web/features/instruments/InstrumentControls.tsx` line 96, and in the live `engine.js`, the video is sized `inset:0`, 100% by 100%, `object-fit:cover`, inside the piece frame's wrapper, with overlay opacity fixed at 0.35. `docs/DESIGN.md` still says the camera picture "shows in a corner". **ASSUMPTION (a lead, not a finding):** in the 2D gallery that wrapper is the small hung artwork, and a camera started there does not follow into the full view.
+- **PHP reference (CONFIRMED, source read of `cfornesa/augment-humankind` at `f94dca4`):**
+  - Regular piece page (`public/assets/js/piece-runtime.js`): a mirrored video is synced to the piece surface's own box with `object-fit:cover`. Overlay sits above the surface at opacity 0.35; background sits behind it at 1.
+  - Opacity control: a viewer slider labelled "Camera opacity", 0 to 100 in steps of 1, shown while the camera is on. There is no artist setting for it.
+  - Immersive views (`public/assets/js/immersive-gallery.js`): the camera sits **behind** the art, not over it, at default 100: a camera-attached quad filling the view in 3D, and the room's back wall in the mounted 2D gallery.
+- **Ruling 1, cover (owner, Dec 17, 2026):** the overlay placement covers the entirety of the piece when on.
+- **Ruling 2, opacity (owner, Dec 17, 2026):** a viewer slider only, 0 to 100% in steps of 1, default 35% for overlay and 100% for background, shown while the camera is on. Nothing is stored and there is no artist setting.
+- **Ruling 3, views (owner, Dec 17, 2026):** full cover plus opacity is required in the immersive forms **and** on the regular 2D piece page. The owner noted that in Augment Humankind 2D pieces did not necessarily carry this function and the immersive views did. This ruling is the owner's; it is not the PHP's immersive behaviour, which placed the camera behind the art.
+- **What does not change:** camera and tracking run in the app page; signals pass by message into the frame; the frame sandbox is `allow-scripts` only; the camera stops when its element leaves the page (S8-14), in the new layout too.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, and each merge carries a close-out commit that flips every S8-16 status line to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-16.1, part 5.
+
+### Prompt S8-16.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/camera-overlay-cover`
+- **Status:** Open
+
+**1. Deliverables**
+**First step:** reproduce the small box with the browser's test camera in the regular, standalone, 2D gallery, gallery full view and 3D world views, and record where it appears and why. **Stop line:** if it cannot be reproduced, stop and report before changing anything. Then: the placement and opacity change, tests, the `docs/DESIGN.md` camera line, and this entry's build record.
+
+**2. Functionalities**
+A viewer starts the camera and sees it over the whole piece, moves the opacity slider and sees it change, and interacts by hand across the full piece surface.
+
+**3. Data structures and algorithms**
+No data change. The opacity is page state applied to the page-side video element. Hand points stay normalized to the area the video covers.
+
+**4. Testing**
+`npm test` with a fresh disposable database, `npm run check`, `git diff --check`. Unit: the default per placement and the slider's effect on the video. Local-build walk at 375 and 1280 in both placements and in each view above: full cover; a visible opacity change; hand tracking still signalling across the full surface; the camera stopping when the overlay closes and when the view is left. A test camera does not prove real hand detection; that needs the owner's hand on a real camera.
+
+**5. Criteria and pass test**
+In every view and both placements the camera covers the whole piece and the slider changes its opacity; the signal path, sandbox and stop behaviour are unchanged.
+**Pass test:** gates and walk pass, pushed on `fix/camera-overlay-cover`, verified with `git ls-remote`.
+
+### Prompt S8-16.2: merge of `fix/camera-overlay-cover`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/camera-overlay-cover`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S8-16 status line to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the S8-16.1 build files and `docs/ISSUES.md`; `npm test`, `npm run check` and `git diff --check` pass on the merged result; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-16 reads Closed.
+
+---
+
 # Future slices
 
 Roadmap for slices 7 to 11: scope lines, entry conditions and exit shapes. It holds no issue entries. Each slice's full entries are written by that slice's own planning pass, from the then-current `main`, after the prior slice closes.
