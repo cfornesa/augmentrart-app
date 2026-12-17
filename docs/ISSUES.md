@@ -8566,7 +8566,7 @@ The diff contained only `docs/ARCHITECTURE.md`, `docs/ISSUES.md`, `tests/migrate
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/atomic-save-and-counting`
-- **Status:** Built, awaiting owner sign-off and merge
+- **Status:** Closed (merged and closed, merge `041cda9918b8734683acdb4e11099a942ace947b`)
 
 **1. Deliverables**
 - **Save and publish as one server operation**, all or nothing: a draft is saved and published; an already published piece is saved (which is already live); an archived piece is refused and nothing is saved.
@@ -8751,7 +8751,7 @@ Origin was `https://github.com/cfornesa/augmentrart-app.git`. Main was `e1eb8f16
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/efficiency`
-- **Status:** Build complete
+- **Status:** Closed (merged and closed, merge `a3bf134adac427857a6ab7b3804bf7e2bb124d31`)
 
 **1. Deliverables**
 - **Feed and gallery paging** proven; the artist page's piece list paged the same way; every other list given a stated bound.
@@ -8837,7 +8837,7 @@ On the merged result, `npm test` passed 171 of 171 with zero skipped and `npm ru
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `chore/removal-consolidation`
-- **Status:** Built, awaiting owner review
+- **Status:** Closed (merged and closed, merge `3a039fb72bc0fe775c4bf45084d3ed6b4a3ee4ea`)
 
 **1. Deliverables**
 - **Named removals and merges** from the S7-01 evidence, listed in this entry before the first removal, each with its four-part use proof and character tests written first, each removed in one complete step.
@@ -9021,7 +9021,7 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 - **Model:** Claude Haiku 5.5
 - **Mode:** read and report, no edits
 - **Branch:** none (reads `main`)
-- **Status:** Open
+- **Status:** Review complete
 
 **1. Deliverables**
 A findings report: each finding with file and line, a plain failure case, blocking or not. It includes the **maintainability evidence report**: paths, fields and states, and dependencies added and removed, with a reason for any net growth.
@@ -9038,7 +9038,59 @@ Checks: the standing rules and layer guards; each removal's four-part proof; no 
 
 **5. Criteria and pass test**
 Every check has an answer.
-**Pass test:** the report is returned and `git status` is clean. **Result:** Open.
+**Pass test:** the report is returned and `git status` is clean. **Result:** Passed. Report returned with one blocking and twelve non-blocking findings.
+
+**Review record (S7-07.1), recorded by S7-07.2**
+
+- **Run as reported:** OpenCode Go; model `claude-haiku-5-5` as stated by the runner's environment, unverified from tools; read and report, no edits.
+- **Commit read:** `92de48dccf9aab0c0013b91720634f6e856e5b30`.
+- **Reading copy:** fresh clone, detached; `git status` clean at the end; owner checkout untouched.
+- **Not run:** `npm test`, `npm run check`, every browser walk (375 and 1280), the Clerk sign-in walk, the deployed walk and all database tests. No server was started and no database was touched. The Mistral SDK was not read because the clone had no `node_modules`.
+- **Outcome:** one blocking finding (B1) and twelve non-blocking findings (N1 to N12).
+
+S7-07.2 checked each finding by reading the code at the same commit. For B1 it also ran the matcher expression from `src/core/fileAccess.ts` against sample strings in Node. No other test, server or browser was run. Grades below are for the claims as checked.
+
+**Findings**
+
+- **B1, BLOCKING.** `src/core/fileAccess.ts:2` (matcher) and `:4-8` (`addFileAccess`). The lookbehind `(?<![A-Za-z0-9._~:\/-])` does not exclude `=`, `?`, `#` or `&`. A piece containing `<img src="https://elsewhere.test/?x=/files/<id>">`, where `<id>` is one of the owner's private files, gets the preview token appended inside the foreign URL, so the foreign host receives the owner's one-hour token in its request query. The download also rewrites that id to a data URI inside the foreign URL (`src/core/pieceDownload.ts:20-23`). Not tested: `tests/securityHardening.test.ts:10-20` covers the `https://`, `//host` and `//files/` forms and another owner's id; `tests/fileAccess.test.ts` has no foreign URL case. Matching and appending: CONFIRMED (reading, and the expression run on the query, fragment and `&` forms; it also matches after `=` in a foreign path, such as `https://elsewhere.test/a=/files/<id>`). The outbound leak: LIKELY (no browser run). It breaks the S7-04 ruling that a token goes only to app-relative addresses, never to another host's; the accepted S7-04 exposure covers only the piece's own script reading tokens. **Fix path:** GitHub issue #95 and the S7-09 entry below. The owner may overrule. **S7-08 deploy waits for S7-09.**
+- **N1, not blocking.** `src/server/db/fileStore.ts:65-67` (`usedIn`) and `:90-103` (`findForServing`, pattern at `:99`). A second file-address rule, in SQL: `'/files/' || id || '([^0-9a-fA-F]|$)'`, with no lookbehind, so a trailing `/` is accepted. A public piece containing `https://elsewhere.test/files/<id>`, where `<id>` is the same artist's private file, makes that file servable with no token (`is_public` true, `Cache-Control: no-cache`) and lists the file as used in that piece. CONFIRMED by reading. Not blocking: the owner's own file and a random id. It breaks the "one home" claim, and `docs/ARCHITECTURE.md:1858` does not mention this rule.
+- **N2, not blocking.** `src/server/db/fileStore.ts:69` (`ORDER BY created_at, id LIMIT 500`), used by `src/server/features/download/routes.ts:35` and `src/server/features/uploads/routes.ts:56`. Over 500 live files, only the oldest 500 return: a piece using a newer file downloads at 200 with an unresolved `/files/<id>`, and the newest uploads are missing from the list and picker. CONFIRMED by reading. The bound is recorded; its consequence was not.
+- **N3, not blocking.** `src/server/ai/generate.ts:52`. A provider throw with no `reachedProvider` property defaults to `true`, so a failure before the request left is recorded as `failed` and counted toward the 10 and 50 daily limits, against "only runs that reach the provider count". The default: CONFIRMED. That the Mistral SDK throws such errors before sending: ASSUMPTION (SDK not read). It over-counts, the safe direction for cost.
+- **N4, not blocking.** `src/server/db/editorStore.ts:38-40`. The editor read returns metadata for every live version with no `LIMIT`; `tests/efficiency.test.ts:78-86` asserts `versions.length === 101`, which locks in the unbounded list. The S7-05 deliverable "every other list given a stated bound" is not met here. CONFIRMED by reading.
+- **N5, not blocking.** `src/server/features/ai/routes.ts:33-35` with `src/server/db/aiStore.ts:22-25`. If `finish` throws after a saved change, the run stays `running`; the stale sweep later marks it `failed` with `ai_timeout`, a wrong label for a saved change. It is still counted once. CONFIRMED by reading. Rare: it needs a database error.
+- **N6, not blocking.** `src/web/api.ts:32`, `:38`, `:46`. The public gallery, piece and artist reads call `fetch` directly, not through `src/web/request.ts`, and throw plain `Error`: a second request path, so C12 is partial. CONFIRMED by reading.
+- **N7, not blocking.** `src/server/db/fileStore.ts:27`, `:82`. `findLiveForLiveArtist` has no production caller; only `tests/fileStore.test.ts:36-51` and `tests/uploadRoutes.test.ts:37` name it. Dead code, on no candidate list. CONFIRMED by search.
+- **N8, not blocking.** `src/server/app.ts:123-126` (the `invalid_json` handler covers `/api` only) and `:83` (`express.json` is global). Malformed JSON on a non-`/api` path reaches Express's default handler. The scope: CONFIRMED. That a stack trace shows depends on `NODE_ENV`: ASSUMPTION. No non-`/api` route reads a body.
+- **N9, not blocking.** `src/server/ai/providers/mistral.ts:30-40`. A stream that throws midway loses the token counts read so far; usage returns only on success, so the failure path records null tokens. LIKELY by reading.
+- **N10, not blocking.** `docs/ARCHITECTURE.md:1820-1831`. The candidate table still reads "open" for C2 to C13; the text above it says it is a baseline and points to this file for outcomes. CONFIRMED. Drift.
+- **N11, not blocking.** `docs/ARCHITECTURE.md:762` says file routes answer 503 `storage_unavailable`, but the serving route `GET /files/:id` answers 404 when the store or storage is missing (`src/server/features/uploads/routes.ts:77`, `:89`). The upload routes do answer 503. CONFIRMED. Predates slice 7.
+- **N12, not blocking.** The status lines of Prompts S7-03.1, S7-05.1 and S7-06.1 still read as built and unmerged. CONFIRMED; corrected by S7-07.2 from the merge hashes recorded in S7-03.2, S7-05.2 and S7-06.2. **Correction to the report:** it says the parent entries had closed. S7-03 and S7-06 read Closed, but the S7-05 entry header still reads "Built on `fix/efficiency`, awaiting owner sign-off and merge", although S7-05.2 reads Closed with merge `a3bf134a`. That header is not changed here (outside this prompt's scope).
+
+**Maintainability evidence report** (scope `91ce6fc2..92de48dc`)
+
+- **Paths added (code):** `src/server/db/pool.ts`, `src/server/db/publicPiece.ts`, `src/web/request.ts`, `src/web/aiSentences.ts` (the four shared homes, matching the S7-06 record). **Test files added:** `tests/atomicity.test.ts`, `tests/efficiency.test.ts`, `tests/securityHardening.test.ts` (carried by the S7-03, S7-05 and S7-04 records, not the S7-06 record).
+- **Paths removed:** none. **Migrations:** no file added; `0002` to `0008`, `0011` and `0012` edited for guards only; no column or table added. **Database fields:** none added or removed; `ai_runs` columns unchanged.
+- **Response codes and states:** new `invalid_json` (400, `src/server/app.ts:125`); new `role_mismatch` (415, `src/server/features/uploads/routes.ts:33`); new route `POST /api/publishing/pieces/:slug/save-and-publish` (`src/server/features/publishing/routes.ts:38`), with no screen caller until slice 9.
+- **Headers:** global `nosniff` added (`src/server/app.ts:62-65`); `X-Powered-By` disabled (`:61`); file cache headers changed (`src/server/features/uploads/routes.ts:83`).
+- **Symbols removed (S7-06):** `PIECE_STATUSES`, `isPublicPiece`, the local `escapeAttribute`, the local `deleteWarning`, the pre-0005 `to_jsonb` reads.
+- **Settings:** none added; `AI_PROVIDER` and `AI_MODEL` fall back on empty values through `||` (`src/server/ai/generate.ts:28-29`, `src/server/index.ts:37-38`). **Dependencies:** none added or removed; `package.json` and the lock file unchanged in the slice; `three` kept (C1).
+- **Net growth:** `src` and `tests` 84 files, +950/-467; docs 2 files, +780/-39. Reasons: three new test files carrying the timing, atomicity and header proofs; the composed save-and-publish route; artist paging with a More button; migration guards. S7-06 alone: 62 files, +463/-391, net +72.
+- **Cross-check with the S7-06 record:** agrees on the four shared-home paths, on no database field, setting or dependency added or removed, and on no tracked path removed. Disagrees on "one home" for file addresses: B1 and N1 show two rules.
+
+**Check answers** (short form; the full report stands in the S7-07.1 runner's answer)
+
+1. Layer guards: CONFIRMED (boundaries tests; AI only under `src/server/ai`; piece format unchanged).
+2. Removals and merges: C1 kept, CONFIRMED. C2 CONFIRMED with a residual (store factories can still build their own pool from a connection string, `src/server/db/pool.ts:8-9`; no production caller). C3 CONFIRMED. C4 partial (uploads and download keep an inline guard; two response shapes remain; S7-07.2 also found reaction routes calling `requireArtist` directly). C5 to C10 CONFIRMED. C11 partial (post conditions and the SQL address rule remain elsewhere, N1). C12 partial (N6). C13 CONFIRMED. The four-part proofs stand as outcome lines; the test-first claim is ASSUMPTION (one commit, so history cannot show the order). Dual paths remain only in C12 (`api.ts`), N1, N7 and C4's inline guards. Findings: N1, N6, N7.
+3. Migrations safe to run twice: CONFIRMED (guards in `0002` to `0008`, the `0011` DO block and `0012`; `0001` already guarded; `migrate.ts` unchanged; the twice-run test stands, not run). No finding.
+4. Save and publish all-or-nothing: CONFIRMED with caveat N5 (one transaction in the publishing store; archived refused before any write; reaction writes are single statements; a finalization failure still answers success).
+5. Security: FAILS on the matcher point (B1). The rest CONFIRMED: post markup shows as text; foreign files never inline in a download, apart from the B1 case (the public file route serves any artist's public file inline by design, with limited content types and a sandbox CSP); `nosniff` and `X-Powered-By`; malformed JSON for `/api` (N8 noted for other paths); sandbox is `allow-scripts` only.
+6. Bounds and timing: CONFIRMED except the editor version list (N4). Cache headers match; the editor read carries no historical code.
+7. AI counting: CONFIRMED with gaps N3 and N9; empty provider and model values fall back, CONFIRMED.
+8. Documents match code: agree except the silence on the SQL address rule at `docs/ARCHITECTURE.md:1858` (N1), the candidate table (N10) and the file-route status line (N11).
+9. Platform: no new place found by reading that would block a web view at 375 or 1280; `styles.css` unchanged in the slice; no browser was run. No finding.
+10. The record agrees except four claims: the S7-04 token claim (B1), the S7-06 one-home claim for file addresses (N1), the S7-05 every-list-bound claim (N4) and the S7-06 C12 one-helper claim (N6). Test counts, browser walks, the `no_artist` sentence and the test-first claim were not verified.
+
+**Reading corrections.** N7 points to the interface at `src/server/db/fileStore.ts:22` and implementation at 82. The source and test diff has 84 changed paths, +950/−467; two additional documentation paths bring the total to 86. Runtime for S7-07.2 is Codex in this session. The exact model and effort could not be independently verified.
 
 ### Prompt S7-07.2: documentation: review record
 
@@ -9047,7 +9099,7 @@ Every check has an answer.
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `docs/slice-7-review`
-- **Status:** Open
+- **Status:** Built, awaiting owner sign-off and merge
 
 **1. Deliverables**
 The findings and evidence report recorded here, and a named fix issue for each blocking finding.
@@ -9088,6 +9140,78 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; 
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and S7-07 reads Closed. **Result:** Open.
+
+---
+
+## S7-09: File token matcher fix
+
+- **Depends on:** S7-07
+- **Creates:** none expected
+- **Changes:** `src/core/fileAccess.ts`, its callers in preview and download only where the fix requires, their tests, `docs/ISSUES.md`
+- **GitHub number:** #95
+- **Status:** Open
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four): the token protects every artist's private files
+- **Platform effect:** None. A core matcher change, read at 375 and 1280 in its walk.
+- **What changes for existing users and pieces:** Nothing visible.
+- **What must not break:** every legitimate app-relative file address keeps working in preview and download
+- **Maintainability criteria:** the matcher stays the one home for the address rule
+- **Smallest space:** no new table, field, setting or dependency
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S7-09.1, part 5.
+- **Source:** finding B1 of the S7-07.1 review, recorded in S7-07. S7-08 deploy waits for this entry.
+
+### Prompt S7-09.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/file-token-matcher`
+- **Status:** Open
+
+**1. Deliverables**
+- The matcher never matches an address inside a foreign URL, including its query and fragment.
+- A character test, written first in `tests/securityHardening.test.ts`, for the query-embedded and fragment cases: it fails before the fix and passes after.
+- This entry updated in the same commit as the build.
+
+**Scope:** `src/core/fileAccess.ts`, its callers in preview and download only where the fix requires, and tests (`tests/securityHardening.test.ts` first).
+
+**2. Functionalities**
+No token is appended and no data URI is inlined inside a foreign URL. Every legitimate app-relative form keeps working: quoted and unquoted attributes, CSS `url()`, script strings, and addresses with their own query.
+
+**3. Data structures and algorithms**
+Data change: none. One matching rule changes, in its one home. An unquoted attribute puts `=` directly before a legitimate address, so excluding `=` alone would break a required form.
+
+**4. Testing**
+**Gates:** `npm test` on a fresh disposable database (`DATABASE_URL` set inline, `augmentrart_s7_09_test`, `_2` as fallback; never drop or reuse; starting `postgresql@17` is allowed, start only) and `npm run check`. **Sign-in walk:** the automated Clerk test sign-in at 375 and 1280 with the proven recipe: the three test variables sourced from the main checkout `.env` inside the same single invocation; `E2E_PORT` if the port is held; rerun outside the sandbox if Chromium cannot launch. A walk that still cannot run is a stop.
+
+**5. Criteria and pass test**
+- Foreign addresses, with the id in the path, query or fragment, are neither tokened nor inlined; every legitimate form still is.
+**Pass test:** both gates and the walk pass, pushed on `fix/file-token-matcher` and verified with `git ls-remote`. **Result:** Open.
+
+### Prompt S7-09.2: merge of `fix/file-token-matcher`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/file-token-matcher`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-09 to **Closed** in this file and record the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds exactly the files in the S7-09.1 record; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S7-09 reads Closed. **Result:** Open.
 
 ---
 
