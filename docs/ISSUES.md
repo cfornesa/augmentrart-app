@@ -11398,7 +11398,7 @@ The owner's real-camera hand check stands open and is recorded at the S9-08 walk
 - **Creates:** `src/core/exhibitSlots.ts` (live-slot budget and focus rule); `src/server/features/rooms/` only if the first step proves the existing public routes cannot supply the piece set; `src/web/features/rooms/` (collection room, exhibit wall, overlay, camera projection, room sound state, silent room controller, immersive image view); tests
 - **Changes:** viewer forms, the instruments page-side code (read, sound state hand-off only), `src/web/styles.css` as the room needs, the link from the artist page and the public gallery, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
 - **GitHub number:** 116
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor and Tinkerer (walk and look); Aspiring Creator and Independent Interactive Artist (their work shown as a room)
 - **Platform effect:** Browser; pointer, touch and keys. Camera and audio permission as S8-09; a later app shell must grant them. Fullscreen as the S8-05 bar. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** New: a room view for a set of published pieces and an immersive image view. Existing pieces, immersive forms and views are unchanged; a room is reached only by its link.
@@ -11416,7 +11416,7 @@ The owner's real-camera hand check stands open and is recorded at the S9-08 walk
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-system`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 (1) **Collection room:** many published pieces on the walls of one gallery room, with room navigation (the PHP `mountExhibitWall` behaviour). (2) **Progressive live slots:** the focused slot runs live, far slots suspend as still surfaces; live budget one on phone, two on tablet, three on desktop; focus chosen by the viewer's position. (3) **Wall slideshow overlay:** a full-view overlay per piece with previous and next; three.js, A-Frame and interactive pieces stay pointer-interactive in the overlay; p5 and SVG pieces are read-only previews there. (4) **Immersive image view:** a single image mounted in the room, with orbit, fullscreen and embed code. (5) **Room camera:** the visitor's mirrored camera feed on the room's back wall, with the shared opacity control. (6) **Room sound ownership:** one sound state for the room, carried between the wall and the overlay, wall and overlay controls kept in step. (7) **Room hand navigation** on a dedicated silent controller using the S9-01 grammar, so a piece's audio settings can never block walking the room. **Proving step first:** confirm the existing public routes supply the piece set and the image set (ruling 3); read the S8-07 gallery form for what the room can reuse. **Stop line:** stop if it needs `allow-same-origin`, a CDN, a new table, or sending camera data anywhere.
@@ -11461,7 +11461,7 @@ CONFIRMED: The automated gates and local walks passed. Real hand navigation, the
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-system`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-02 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -11477,6 +11477,14 @@ Step 0: origin and both tips as reported; the diff holds only the S9-02 build fi
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+**Close-out record (S9-02.2).** Merge commit `e1a2621b3f9d2b9deeb8e8ba0e2f7427c2b2574a`.
+
+CONFIRMED: The merged tree passed `git diff --check`, `npm test` (202 tests against the fresh disposable `augmentrart_s9_02_test_3`), and `npm run check`. The merge diff contains the 20 files recorded in Step 0. The merge was pushed and its remote tip verified with `git ls-remote`.
+
+CONFIRMED: Existing public routes supply the published set. No server room folder was created. The slot breakpoints are 768 and 1200 px. The recorded assumption is that immersive images use published thumbnails. The boundary scanner allows imports within one feature and still rejects imports between features.
+
+The owner's real hand navigation, real camera picture and audible room sound checks stand open and are recorded at the S9-08 walk. These checks are not a gate on this merge and cannot be done before the build is live.
 
 ---
 
