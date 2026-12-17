@@ -9524,7 +9524,7 @@ Step 0: origin and both tips as reported; the diff holds only `src/web/styles.cs
 - **Creates:** one migration (`0013`), a thumbnail capture script in core, `src/server/features/thumbnails/`, `src/web/features/thumbnails/`
 - **Changes:** `src/core/pieceDocument.ts`, `src/server/db/` (editor, file, public read), editor and admin screens through `App.tsx`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** 98
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor (sees pictures); Aspiring Creator and Independent Interactive Artist (get them with no extra work)
 - **Platform effect:** Capture uses the canvas in the web view itself; no browser extension, no server renderer. Editor checked at 375 and 1280.
 - **What changes for existing users and pieces:** Published pieces gain a picture after the backfill. No piece code or version changes.
@@ -9590,7 +9590,7 @@ Every saved canvas or SVG piece gets a matching picture; every other case shows 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/thumbnails`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-02 to **Closed** in this file and records the merge hash and the proof.
@@ -9606,6 +9606,22 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and S8-02 reads Closed.
+
+**Result:** CONFIRMED merged at `7fdafdfd5a4b809a790fc094a275e1171ab4e3ee`. Origin and both pinned tips matched. The diff contained the 21 named files, with 622 additions and 30 deletions. On the merged result, `npm test` passed 179/179 with zero skips against the fresh disposable database `augmentrart_s8_02_merge_test`; `npm run check` passed and `git diff --check` was clean. The merge was pushed and its remote tip verified with `git ls-remote`.
+
+**Proving step** — CONFIRMED in the build record, using Chromium with `sandbox="allow-scripts"`.
+
+| Starter | Result |
+|---|---|
+| Blank | Tile |
+| three.js | PNG, rendered pixels |
+| A-Frame | PNG, rendered pixels |
+| SVG | PNG |
+| p5.js | PNG, rendered pixels |
+| c2.js | PNG, rendered pixels |
+| Owner picture | PNG; uploaded owner image passed the signed-in walk |
+
+**Stored files:** CONFIRMED in the build record. Editor canvas PNG: 2,551 bytes. Backfill canvas PNG: 2,552 bytes. The signed-in walk passed 8/8 at 375px and 1280px using the fixture AI provider.
 
 ---
 
