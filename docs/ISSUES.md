@@ -9149,7 +9149,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; 
 - **Creates:** none expected
 - **Changes:** `src/core/fileAccess.ts`, its callers in preview and download only where the fix requires, their tests, `docs/ISSUES.md`
 - **GitHub number:** #95
-- **Status:** Built on `fix/file-token-matcher`, awaiting owner sign-off and merge
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four): the token protects every artist's private files
 - **Platform effect:** None. A core matcher change, read at 375 and 1280 in its walk.
 - **What changes for existing users and pieces:** Nothing visible.
@@ -9195,10 +9195,10 @@ Data change: none. One matching rule changes, in its one home. An unquoted attri
 
 - **Kind:** merge
 - **Tool:** Codex
-- **Model:** GPT Luna 6.1
+- **Model:** Exact model and effort unverified in the Codex runtime
 - **Mode:** Medium
 - **Branch:** `fix/file-token-matcher`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-09 to **Closed** in this file and record the merge hash and the proof.
@@ -9213,7 +9213,9 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds exactly the files in the S7-09.1 record; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the verified remote `main` tip and S7-09 reads Closed. **Result:** Open.
+**Pass test:** both commits are on the verified remote `main` tip and S7-09 reads Closed.
+
+**Result:** CONFIRMED merge `0a521aa09d865b1271a9740432174fb9910d0779` pushed and verified with `git ls-remote`. Origin main was `8466a4093140261d3e7256d00407d8024f3b499c` and branch tip was `dfdd4a5876350f10ab28b7db11255602c2f7093b`. The four changed files were `src/core/fileAccess.ts`, `tests/securityHardening.test.ts`, `tests/e2e/uploads.spec.ts`, and `docs/ISSUES.md`. Branch and merge diff checks were clean. On a fresh local disposable database, `npm test` passed 177/177 and `npm run check` passed. Runtime was Codex, with exact model and effort unverified. The browser walk evidence remains in S7-09.1.
 
 ---
 
