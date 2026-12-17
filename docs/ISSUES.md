@@ -8566,7 +8566,7 @@ The diff contained only `docs/ARCHITECTURE.md`, `docs/ISSUES.md`, `tests/migrate
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/atomic-save-and-counting`
-- **Status:** Open
+- **Status:** Built, awaiting owner sign-off and merge
 
 **1. Deliverables**
 - **Save and publish as one server operation**, all or nothing: a draft is saved and published; an already published piece is saved (which is already live); an archived piece is refused and nothing is saved.
@@ -8587,7 +8587,19 @@ Read at `8b759738` (CONFIRMED by reading): create, save, restore and post save a
 
 **5. Criteria and pass test**
 - All cases pass; the limits and the public routes are unchanged.
-**Pass test:** named tests and both gates pass, pushed on `fix/atomic-save-and-counting` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** named tests and both gates pass, pushed on `fix/atomic-save-and-counting` and verified with `git ls-remote`. **Result:** Passed locally. CONFIRMED by tests against a fresh disposable
+local database. `npm test` passed 164 tests with no skips and `npm run check`
+passed. The composed endpoint and shared version write were added. AI routes
+retain usage on failure and preserve successful saves when finalization fails.
+Create, save, restore and post save rollback, plus repeated and concurrent
+reactions, passed without changes to their existing transaction or reaction
+implementations. The run limits and counting query remain unchanged.
+
+The Playwright sign-in walk was not run. This clone has no .env, the Codex
+process has a known Chromium launch fault for Playwright auth, and no screen
+changed. The walk is outside this build's gates. No width check was needed.
+The runtime was Codex in medium mode. The requested model label could not be
+verified. The branch is ready for the separate merge prompt.
 
 ### Prompt S7-03.2: merge of `fix/atomic-save-and-counting`
 

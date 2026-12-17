@@ -1831,3 +1831,20 @@ Each candidate with the use proof in hand. None is removed here. "Code" = code s
 | C13 | One home for the AI error sentences | `CreatePage` and `EditorPage` repeat them | AI routes | `e2e/ai.spec.ts` | not needed | open |
 
 Seen and kept, not candidates: `pieces.library` and the version `prompt`, `vendor`, `model` columns (written, not read: stored provenance; data is never dropped); `compareFeedItems` (test oracle for the SQL order); the status-move condition in `publishingStore` (it guards against a concurrent change).
+
+### S7-03 atomic saves and AI counting
+
+CONFIRMED by database tests. `POST /api/publishing/pieces/:slug/save-and-publish`
+accepts `baseVersionId`, `htmlCode`, `cssCode` and `generatedCode`.
+The publishing store locks the owned piece, checks its state and base version,
+and uses the editor's shared version write in the same transaction as activation.
+Drafts become active, active pieces remain live, and archived pieces are refused.
+The separate save and status routes remain available. The editor's combined
+button is slice 9 work and has no caller for this endpoint yet.
+
+CONFIRMED by route and store tests. AI reservations count statuses other than
+`not_sent` within 24 hours, against 10 per artist and 50 app-wide. Failures
+after a provider response retain its token usage. Run finalization is attempted
+once per outcome. A finalization error is logged and does not turn a saved
+change into a failed response. A failed finalization can leave a running row
+until the existing stale-run cleanup handles it.
