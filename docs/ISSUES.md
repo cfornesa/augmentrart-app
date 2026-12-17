@@ -10864,6 +10864,76 @@ Step 0: origin and both tips as reported; the diff holds only the S8-16.1 build 
 
 ---
 
+## S8-17: Gallery floor draws over the camera picture
+
+- **Depends on:** S8-16
+- **Changes:** the gallery styles and viewer files the fix needs, their tests, `docs/ISSUES.md`
+- **GitHub number:** 113
+- **Status:** Open
+- **Target user profiles:** Tinkerer and Aspiring Creator, who perform with the camera, and the Curious Visitor, who watches them.
+- **Platform effect:** The gallery camera view is walked at 375 and 1280.
+- **What changes for existing users and pieces:** In the 2D gallery the camera picture shows whole, with nothing of the room drawn over it.
+- **What must not break:** the gallery look with the camera off (floor, walls, ceiling, hung artwork); the S8-15 movement; drag, Reset view and the overlay; click placement; both camera placements and the opacity slider; the S8-14 camera stop; the other views.
+- **Maintainability criteria:** one rule for the camera-on gallery layout, beside the S8-16 one.
+- **Smallest space:** no stored field, setting or dependency.
+- **Gap repaired (CONFIRMED; S8-11.4 live re-walk, Dec 17, 2026, publish `1e6b53b9`; record on `feat/replit-deploy-slice8` at `1401c88`):** the video box matched the room, but the room floor was drawn over the lowest 92 pixels or so at 375 and 160 at 1280, and a strip of about 14 pixels at the top was covered at 1280. A plain green stand-in video showed the same, so the fault is not in the camera feed. Hiding `.gallery-floor` showed the whole picture at 1280.
+- **Lead (LIKELY, not proven):** `.gallery-room` keeps `transform-style: preserve-3d`, and the camera-on rule in `src/web/styles.css` flattens the room and artwork transforms only. The tilted floor, and probably the ceiling, then cross the artwork plane and draw in front of part of it. **ASSUMPTION:** the top strip is the ceiling; it was not isolated.
+- **Why S8-16 passed it:** its walk matched the video's box to the piece bounds. A box check cannot see another element painted over the box.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, and each merge carries a close-out commit that flips every S8-17 status line to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-17.1, part 5.
+- **Still owed on the live site after this fix publishes (not part of the build):** the owner's hand check on the new layout (hand response across the picture, opacity slider, camera stop); camera off when the gallery overlay closes (S8-14); holding a direction button or arrow key to move (S8-15). They are recorded under S8-11, which stays Open until the walk passes.
+
+### Prompt S8-17.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/gallery-floor-camera`
+- **Status:** Open
+
+**1. Deliverables**
+**First step:** reproduce the covering at 375 and 1280 with a solid-colour stand-in camera and name the elements that paint over the picture. **Stop line:** if it cannot be reproduced, stop and report before changing anything. Then: the layering fix, a test that fails before it and passes after, and this entry's build record.
+
+**2. Functionalities**
+A viewer starts the camera in the 2D gallery and sees the whole picture across the room view. Stopping the camera brings the room back as it was.
+
+**3. Data structures and algorithms**
+None; page-side layout while the camera is on.
+
+**4. Testing**
+`npm test` with a fresh disposable database, `npm run check`, `git diff --check`. Browser test: replace the camera with a solid-colour stream, set opacity to 100%, and read **painted pixels** near all four edges and corners of the room view; only the app's own controls may sit over the picture. A box-size check is not enough. Local-build walk at 375 and 1280 in both placements: full picture in the gallery; the slider still changes it; stop and overlay close end the tracks; the room looks as before with the camera off; movement, drag and Reset view still work.
+
+**5. Criteria and pass test**
+No room element paints over the camera picture at either width, and nothing in "What must not break" changed.
+**Pass test:** the pixel test fails on the current `main` and passes on the branch, gates and walk pass, pushed on `fix/gallery-floor-camera`, verified with `git ls-remote`.
+
+### Prompt S8-17.2: merge of `fix/gallery-floor-camera`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/gallery-floor-camera`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S8-17 status line to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the S8-17.1 build files and `docs/ISSUES.md`; `npm test`, `npm run check` and `git diff --check` pass on the merged result; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-17 reads Closed.
+
+---
+
 # Future slices
 
 Roadmap for slices 7 to 11: scope lines, entry conditions and exit shapes. It holds no issue entries. Each slice's full entries are written by that slice's own planning pass, from the then-current `main`, after the prior slice closes.
