@@ -9710,7 +9710,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Creates:** tests
 - **Changes:** `src/core/pieceRegistry.ts`, AI rules and instructions, AI route checks, `src/web/features/editor/`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** 100
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** Editor group checked at 375 and 1280.
 - **What changes for existing users and pieces:** Nothing visible: every piece reads the defaults, which declare no extra control.
@@ -9728,7 +9728,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/control-settings`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The registry gains the control settings a piece declares. The reference shape is the PHP flags `camera_overlay`, `camera_placement`, `sonic_params`, `regular_hand_motion` and the per-view immersive variants. Proposed keys, all ASSUMPTION until the PHP values are read at build start:
@@ -9760,7 +9760,7 @@ Gates and sign-in walk as in the slice rules. Unit: each key round-trips; writin
 Every key is set by both doors to the same value and survives save, undo, render and download.
 **Pass test:** gates and walk pass, pushed on `feat/control-settings`, verified with `git ls-remote`.
 
-**Build result.** CONFIRMED [S8-04.1] for the registry, Controls group and Settings checks. Status remains Open pending owner sign-off and merge.
+**Build result.** CONFIRMED [S8-04.1] for the registry, Controls group and Settings checks. Closed by merge d9f37f3fb4760990e39de359307c3ed9baa538d6.
 
 - PHP read, CONFIRMED [reference helpers] for stored values. `camera_overlay` and `regular_hand_motion` use 0/1 or NULL. `camera_placement` uses overlay/background or NULL. The immersive camera columns use the same values with regular fallback. `sonic_params` is a JSON object whose instrument is synth, amsynth, fmsynth, membranesynth, metalsynth, plucksynth or duosynth. The instrument attribute represents that field alone. The table's corner/behind and piano/theremin spellings were replaced by the PHP spellings. The PHP read is silent on an immersive instrument or hand-motion override and on piece kind. Their attribute mapping remains ASSUMPTION, with piece kind's override and default CONFIRMED by the owner. App defaults remain off for camera and hand motion, overlay for placement, none for instrument and auto for kind.
 - Gates, CONFIRMED [local run]. `npm test` passed 182/182 against a fresh disposable database. `npm run check` passed.
@@ -9774,7 +9774,7 @@ Every key is set by both doors to the same value and survives save, undo, render
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/control-settings`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-04 to **Closed** in this file and records the merge hash and the proof.
@@ -9792,6 +9792,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 **Pass test:** both commits are on the verified remote `main` tip and S8-04 reads Closed.
 
 ---
+
+**Merge result.** CONFIRMED d9f37f3fb4760990e39de359307c3ed9baa538d6. Merged gates passed: npm test 182/182, npm run check and git diff --check clean. Build record confirms manual/AI parity and signed-in walks at 375 and 1280, including save v2, reload, undo and the stub AI edit.
 
 ## S8-05: Piece control bar, regular view
 
