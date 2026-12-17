@@ -10615,6 +10615,54 @@ Not covered: holding a button or key down, and moving after the view has been tu
 **5. Criteria and pass test**
 **Result: the publish and the gallery movement passed; the camera layout spot check failed.** The S8-11 walk does not yet pass, and S8-11 stays Open.
 
+### Prompt S8-11.5: publish the S8-17 fix and clear the owed live checks
+
+- **Kind:** deploy continuation and proof
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium (run under auto permission mode). The effort setting was not read.
+- **Branch:** `feat/replit-deploy-slice8` (this record only)
+- **Status:** Done
+
+**1. Deliverables**
+The S8-17 fix (GitHub #113) published, the owed live checks run, and this record.
+
+**2. Functionalities**
+None of its own. No app code changed.
+
+**3. Data structures and algorithms**
+None. No migration and no schema change. `S8 walk piece` went draft to published and back to draft.
+
+**4. Testing**
+CONFIRMED unless marked. No merge, thumbnail backfill or AI call. No key value was read into any record.
+
+**Sync.** Record clone `/private/tmp/augmentrart-s8-11-5-record`; origin correct; branch tip `1401c88c25ade34d22537a6cc06944526a9d4e08`. In the Replit Git pane, Pull (with the owner's word on the "Pass GitHub Credentials" prompt) brought the workspace to `main` `b807b87915a2184f359038ac1935cd64ce1116c2`, with two empty "Published your App" commits replayed on top (`38dfc4c`, `9ebfbd0`; no file difference from `b807b879`). Push and Sync Changes were not clicked. `npm run db:setup` ran clean; the workspace migration set still ends at `0013_thumbnails.sql`. The first pull attempts did nothing visible until the page was reloaded.
+
+**Publish gate: passed, code only.** From the published files (`421750c2`) to `b807b879`: `src/web/styles.css` (two lines, the `.gallery-room:has(.piece-frame-wrap > video)` rule gains `transform-style: flat`, and `.gallery-art` gains `color-scheme: normal`; read whole), `tests/e2e/instruments.spec.ts` and `docs/ISSUES.md` (listed, not read line by line). No migration, schema, server or data-changing file.
+
+**Publish: succeeded**, identifier `fe7ca188`; all five stages passed, the new server answered after one refused health check, "Deployment successful" at 20:36:01 UTC on Dec 17, 2026. The live CSS bundle `index-uT4gaog3.css` holds the S8-17 rule.
+
+**Signed-out smoke** (the built-in browser, never signed in): `/` and `/?view=grid` loaded; no console messages.
+
+**Live checks**, signed in as the owner, in same-origin iframes exactly 375 and 1280 wide (the 1280 frame scaled to 0.8 on screen). The live piece page and its instrument controls were driven, with `/api/pieces/blue-hour-garden` answered in-frame with a camera-declaring copy and `getUserMedia` replaced by a plain green stand-in video (no published piece declares a camera; nothing was saved). Painted-pixel reading: the video at opacity 100 against the screen picture, zoomed over the whole room, edges and corners. Hold tests used dispatched pointer and key events, not physical input.
+
+| Check | 375 | 1280 |
+|---|---|---|
+| Camera picture whole, overlay placement (real Blue Hour Garden piece behind) | Pass: green to every edge and corner | Pass |
+| Camera picture whole, background placement (transparent piece) | Pass: only the piece's own text and the direction buttons over it | Pass |
+| Video box equals room box (375 by 402.5; 1280 by 688) | Pass | Pass |
+| Stop camera ends the track, label reads Start camera (both placements) | Pass | Pass |
+| S8-14: camera started in the overlay, overlay closed: track `ended`, video gone, label Start camera | Pass | Pass |
+| S8-15: held button moves while held (60, then 144 at the clamp), no rotation, stops on release (all four) | Pass | Pass |
+| S8-15: held ArrowUp and ArrowLeft move while held and stop on release | Pass | Pass |
+
+**Observed, not graded:** with the camera on and the opacity at 100 in overlay placement, the direction buttons are hidden under the picture; the checks above run them with the camera off. One browser tab's console showed no errors.
+
+**Owner hand check (the owner's word).** `S8 walk piece` (`three-js-piece-2`) was published on his yes, checked on its piece page, and unpublished again (draft; the public address answers 404). His reported result: hand response works, and the circle follows his finger. **Open finding, not graded:** hand movement does not rotate or turn the piece (the cube) as the Augment Humankind pieces do. LIKELY this is the known limit that module-only three.js is not steered (`pieceDocument.ts` watches `window.THREE` only, S8-10 review item 12); not confirmed, not diagnosed, nothing repaired. His answer to the layout list (hand response across the picture, the opacity slider, camera start and stop) was "all worked". Whether the missing rotation is expected for this piece, or needs its own issue, is the owner's call.
+
+**5. Criteria and pass test**
+**Result: every step 4 check passed at 375 and 1280; the S8-17 fix is live and the S8-11 walk stands complete for the camera layout, the S8-14 camera stop and the S8-15 hold to move.** The owner's hand check passed on the layout list; his hand-rotation observation is recorded above as an open finding. S8-11 stays Open until the S8-11.2 merge.
+
 ---
 
 ## S8-12: Immersive follow-up — direction buttons and gallery click overlay
