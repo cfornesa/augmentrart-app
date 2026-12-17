@@ -11283,7 +11283,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 - **Creates:** `src/core/handGrammar.ts` (the grammar as a plain rule); tests
 - **Changes:** the steering bridge and the page-side hand handling in `src/web/features/instruments/` and `src/web/features/viewer/`, `src/core/pieceDocument.ts` (steering install), tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
 - **GitHub number:** 115
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor and Tinkerer (steer a piece with a hand); Independent Interactive Artist (declares hand motion)
 - **Platform effect:** Browser: camera permission and on-device tracking, as S8-09. Needs a real camera for the owner's hand check; a later app shell must grant it. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** Pieces that declare hand motion steer by the grammar. Pieces that do not declare it are untouched. Keyboard, button and touch steering stay as they are.
@@ -11301,7 +11301,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 - **Model:** Claude Sonnet 5.5
 - **Mode:** read and record, documents only
 - **Branch:** ``docs/slice-9-steering-cause` (record only)`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The recorded answer to one question, written into this entry before any grammar work is scoped: is the S8-11.5 finding (hand movement followed the owner's finger but did not rotate `S8 walk piece`, `three-js-piece-2`) caused by that piece being module-only three.js, which the S8-07 steering hook does not support?
@@ -11338,7 +11338,7 @@ The answer is recorded here as CONFIRMED, LIKELY or ASSUMPTION with the lines re
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/hand-steering-grammar`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Per the S9-01.1 record (the module-only cause was not confirmed): a hand consumer in `WORLD_STEERING_SCRIPT` that reads `augmentrart:hand` and moves the camera it already finds (A-Frame, model-viewer, global-script three.js), with `augmentrart:hand` growing the fields the grammar needs (pose, pinch, palm scale; no new message kind); a decision, recorded in the build, on whether the piece page frame gets the steering script or hand steering stays in the world form; module-only three.js stays a stated limit unless a camera can be reached without rewriting piece code. And the gesture grammar as one core rule: open palm looks; a pinch held through a dwell locks a pose; wrist displacement from the locked pose orbits or travels; palm scale zooms; release or hand loss stops at once. **Stop line:** stop if steering needs `allow-same-origin`, a CDN, or sending camera data anywhere, or if covering module-only cameras needs a rewrite of piece code (then record the limit plainly and keep steering for pieces that expose a camera).
@@ -11367,7 +11367,7 @@ The cause recorded in S9-01.1 is addressed or its limit is stated plainly; the g
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/hand-steering-grammar`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-01 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -11385,6 +11385,12 @@ Step 0: origin and both tips as reported; the diff holds only the S9-01 build fi
 **Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
 
 ---
+
+**Close-out result.** CONFIRMED: merge commit `1807a7ca0b6f7f9d2c92cf96084cf1176aa7f8d4` merged the eight expected files without conflicts. On the merged tree, `git diff --check` passed, `npm test` passed all 197 tests against the fresh disposable database `augmentrart_s9_01_test_2`, and `npm run check` passed. The pushed merge was verified with `git ls-remote`.
+
+**Frame decision.** CONFIRMED: steering stays in the immersive 3D world frame. Global-script Three.js, A-Frame and model-viewer use the existing camera discovery path. Module-only Three.js remains outside that path without changes to piece code, and the viewer states this limit.
+
+The owner's real-camera hand check stands open and is recorded at the S9-08 walk. It is not a gate on this merge and cannot be done before the build is live.
 
 ## S9-02: The immersive room system
 
