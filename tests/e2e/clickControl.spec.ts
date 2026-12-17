@@ -1,3 +1,6 @@
+import os from 'node:os';
+import path from 'node:path';
+import fs from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { clerk } from '@clerk/testing/playwright';
 import pg from 'pg';
@@ -192,5 +195,61 @@ test.describe('click control, signed in, with the stub', () => {
     await expect(list).toHaveValue('exact');
     await expect(html).toHaveValue(`<main>Tap here</main>${element('exact')}`);
     await expectNoSidewaysScroll(page);
+  });
+});
+
+test.describe('immersive forms', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  const setting = (kind: string) => `<div id="augmentrart-settings" data-piece-kind="${kind}" hidden></div>`;
+  const positions = Buffer.from(new Float32Array([-1, 0, 0, 1, 0, 0, 0, 1, 0]).buffer).toString('base64');
+  const gltf = { asset: { version: '2.0' }, buffers: [{ uri: 'data:application/octet-stream;base64,' + positions, byteLength: 36 }],
+    bufferViews: [{ buffer: 0, byteLength: 36 }], accessors: [{ bufferView: 0, componentType: 5126, count: 3, type: 'VEC3', min: [-1,0,0], max: [1,1,0] }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }], nodes: [{ mesh: 0 }], scenes: [{ nodes: [0] }], scene: 0 };
+  const model = 'data:model/gltf+json;base64,' + Buffer.from(JSON.stringify(gltf)).toString('base64');
+  const cases = [
+    { name: '2D gallery form', htmlCode: '<main>Gallery art</main>', generatedCode: '', form: 'gallery' },
+    { name: '2D gallery form, fullscreen', htmlCode: '<main>Gallery art</main>', generatedCode: '', form: 'gallery', fullscreen: true },
+    { name: '3D world form A-Frame', htmlCode: '<a-scene embedded><a-box></a-box></a-scene>', generatedCode: '', form: 'world' },
+    { name: '3D world form three.js', htmlCode: '', generatedCode: 'const scene=new THREE.Scene()', form: 'world' },
+    { name: '3D world form model', htmlCode: `<model-viewer src="${model}" camera-controls></model-viewer>`, generatedCode: '', form: 'world' },
+    { name: '3D world form, fullscreen', htmlCode: '<a-scene></a-scene>', generatedCode: '', form: 'world', fullscreen: true },
+    { name: 'failed piece in gallery', htmlCode: '', generatedCode: "throw Error('test')", form: 'gallery', failed: true },
+    { name: 'failed piece in world', htmlCode: setting('3d'), generatedCode: "throw Error('test')", form: 'world', failed: true },
+    { name: '3D overridden to 2D', htmlCode: setting('2d') + '<a-scene></a-scene>', generatedCode: '', form: 'gallery' },
+    { name: '2D overridden to 3D', htmlCode: setting('3d') + '<main>Flat</main>', generatedCode: '', form: 'world' },
+  ];
+  for (const item of cases) test(item.name, async ({ page }, info) => {
+    await page.route('**/api/pieces/tidal-orbit', async route => {
+      const response = await route.fetch();
+      const data = await response.json();
+      Object.assign(data.piece.version, { htmlCode: item.htmlCode, generatedCode: item.generatedCode, cssCode: '' });
+      await route.fulfill({ json: data });
+    });
+    await page.goto('/piece/tidal-orbit');
+    await page.getByRole('link', { name: 'VR', exact: true }).click();
+    const form = page.locator('.immersive-' + item.form);
+    await expect(form).toBeVisible();
+    await expect(form.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts');
+    await expect(page.getByRole('button', { name: 'Reset view' })).toBeVisible();
+    if (item.fullscreen) {
+      await page.getByRole('button', { name: 'Fullscreen', exact: true }).click();
+      await expect(page.getByRole('button', { name: 'Exit fullscreen' })).toBeVisible();
+      await page.getByRole('button', { name: 'Exit fullscreen' }).click();
+    }
+    if (item.failed) await expect(page.getByText('This piece could not run.')).toBeVisible();
+    else {
+      if (item.form === 'gallery') {
+        await form.focus();
+        await page.keyboard.press('ArrowLeft');
+        await expect(form.locator('.gallery-room')).toHaveAttribute('style', /rotateY\(-5deg\)/);
+      }
+      await page.getByRole('button', { name: 'Reset view' }).click();
+      if (item.form === 'gallery') await expect(form.locator('.gallery-room')).toHaveAttribute('style', /rotateY\(0deg\)/);
+    }
+    const dir = path.join(os.tmpdir(), 'augmentrart-s8-07-evidence');
+    await fs.mkdir(dir, { recursive: true });
+    await page.screenshot({ path: path.join(dir, info.project.name + '-' + item.name.replace(/[^a-z0-9]+/gi, '-') + '.png') });
+    await page.getByRole('link', { name: 'Back to piece' }).click();
+    await expect(page.getByRole('link', { name: 'VR', exact: true })).toBeVisible();
   });
 });

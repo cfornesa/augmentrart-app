@@ -619,3 +619,19 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .piece-viewer--standalone { height: 100%; display: flex; flex-direction: column; }
 .piece-viewer--standalone .piece-frame-wrap { flex: 1; height: auto; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
 .piece-viewer--standalone .control-bar { flex: 0 0 auto; justify-content: center; padding: 8px 12px; }
+
+.immersive-gallery, .immersive-world { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.immersive-gallery { perspective: 850px; background: #282938; touch-action: none; }
+.gallery-room { position: absolute; inset: 0; transform-style: preserve-3d; }
+.gallery-wall, .gallery-floor, .gallery-ceiling { position: absolute; inset: 0; pointer-events: none; }
+.gallery-wall { background: radial-gradient(ellipse at 50% 20%, #686477, #302e3b 75%); transform: translateZ(-180px) scale(1.22); }
+.gallery-floor { top: 66%; background: repeating-linear-gradient(90deg, #403746 0 2px, #554752 2px 80px); transform-origin: top; transform: translateZ(-170px) rotateX(62deg) scale(2); }
+.gallery-ceiling { bottom: 82%; background: #403d50; transform-origin: bottom; transform: translateZ(-170px) rotateX(-55deg) scale(2); }
+.gallery-art { position: absolute; width: min(72%, 900px); height: 65%; left: 50%; top: 46%; transform: translate(-50%, -50%) translateZ(-135px); border: clamp(5px, 1vw, 14px) ridge #ad8960; box-shadow: 0 8px 24px #15111a; }
+.gallery-art .piece-frame-wrap, .immersive-world .piece-frame-wrap { height: 100%; border: 0; border-radius: 0; }
+.immersive-world { background: #080710; }
+.piece-viewer--fullscreen .immersive-gallery, .piece-viewer--fullscreen .immersive-world { flex: 1; min-height: 0; }
+@media (prefers-reduced-motion: reduce) { .gallery-room { transition: none; } }
+.gallery-room::before, .gallery-room::after { content: ""; position: absolute; top: 0; width: 40%; height: 100%; background: linear-gradient(90deg, #353240, #555064); pointer-events: none; }
+.gallery-room::before { left: 0; transform-origin: left center; transform: rotateY(90deg); }
+.gallery-room::after { right: 0; transform-origin: right center; transform: rotateY(-90deg); }

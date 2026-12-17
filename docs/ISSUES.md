@@ -9985,6 +9985,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Mode:** Medium
 - **Branch:** `feat/immersive-forms`
 - **Status:** Open
+- **Build result:** Implemented on `feat/immersive-forms`; issue remains Open pending owner merge.
 
 **1. Deliverables**
 - A **2D** piece opens in an immersive gallery view: the piece as a framed plane in a 3D gallery space. The PHP immersive gallery is the reference.
@@ -10006,6 +10007,32 @@ Gates and sign-in walk as in the slice rules. Unit: kind reading for every start
 **5. Criteria and pass test**
 Every published seed and starter opens in the right form on Auto, an override always wins, steering is on in the world form, and the bar holds.
 **Pass test:** gates and walk pass, pushed on `feat/immersive-forms`, verified with `git ls-remote`.
+
+**Build proof**
+
+- **CONFIRMED** Sandboxed Chromium steering proof used A-Frame 1.7.1, the
+  global Three.js starter pattern (0.160.1), and model-viewer. Drag changed
+  camera orientation and keys changed position or orbit for each. Reset
+  restored the starting camera in all three. No stored code or sandbox
+  permissions were changed.
+- **ASSUMPTION** A forced 3D piece with an unrecognised camera may open
+  without steering. The artist can return to Auto or 2D. Module-only
+  Three.js cameras are outside the proven steering path.
+- **CONFIRMED** Reset view landed in the immersive control bar for both
+  forms, returning the gallery angle and world camera to their start.
+  Regular and plain standalone views retain their existing controls.
+- **CONFIRMED** `npm test` passed 185 tests against the fresh disposable
+  database. `npm run check` and `git diff --check` passed.
+- **CONFIRMED** The local form walk passed 20 cases across 375 and 1280
+  widths. The walk used intercepted piece responses for form selection,
+  fullscreen, failure and override checks. Steering itself was proven
+  separately with running libraries. Both frames have `sandbox="allow-scripts"`.
+  Screenshots are in
+  `/var/folders/27/hv6xxv915g7bd2pg98vnwdx40000gq/T/augmentrart-s8-07-evidence`
+  and are not committed. Six additional standalone regression and authentication
+  checks passed across both widths.
+- **CONFIRMED** The gallery and world controls use the existing bar. The
+  standalone address without a form continues to use the regular frame.
 
 ### Prompt S8-07.2: merge of `feat/immersive-forms`
 

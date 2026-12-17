@@ -1,11 +1,16 @@
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { buildPieceDocument } from '../../../core/pieceDocument';
 import type { PieceDetail } from '../../api';
+import { pieceKind } from '../../../core/pieceKind';
 import PieceFrame from '../../components/PieceFrame';
 
-import type { ControlProps, ViewerProps } from '../../screens/PiecePage';
+import type { ViewerProps } from '../../screens/PiecePage';
 
 export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone }: ViewerProps) {
   const slug = piece.slug;
+  const immersive = standalone && new URLSearchParams(window.location.search).get('form') === 'immersive';
+  const kind = immersive ? pieceKind(piece.version) : null;
+  const [resetKey, setResetKey] = useState(0);
   const frame = useRef<HTMLIFrameElement>(null);
   const viewer = useRef<HTMLDivElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
@@ -78,11 +83,80 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
     frame.current.contentWindow.postMessage({ type: 'augmentrart:capture', request }, '*');
   }
 
-  return <div ref={viewer} className={fullscreen ? 'piece-viewer piece-viewer--fullscreen' : standalone ? 'piece-viewer piece-viewer--standalone' : 'piece-viewer'}>
-    <PieceFrame piece={piece} viewerFrame={frame} />
-    <Controls slug={piece.slug} standalone={standalone}
+  return <div ref={viewer} className={`piece-viewer${standalone ? ' piece-viewer--standalone' : ''}${fullscreen ? ' piece-viewer--fullscreen' : ''}`}>
+    {kind === '2d' ? <GalleryForm piece={piece} frame={frame} resetKey={resetKey} />
+      : kind === '3d' ? <WorldForm piece={piece} frame={frame} resetKey={resetKey} />
+      : <PieceFrame piece={piece} viewerFrame={frame} />}
+    <Controls {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
       fullscreen={fullscreen} toggleFullscreen={() => void toggleFullscreen()} capture={capture}
       capturing={capturing} captureFailed={captureFailed}
       love={Love && <Love slug={piece.slug} />} download={OwnerAction && <OwnerAction slug={piece.slug} />} />
   </div>;
+}
+
+type Props = {
+  piece: PieceDetail;
+  frame: RefObject<HTMLIFrameElement | null>;
+  resetKey: number;
+};
+
+function ImmersiveFrame({ piece, frame, world = false }: Omit<Props, 'resetKey'> & { world?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    function receive(event: MessageEvent) {
+      if (event.source === frame.current?.contentWindow && event.data?.type === 'augmentrart:piece-error') setFailed(true);
+    }
+    window.addEventListener('message', receive);
+    return () => window.removeEventListener('message', receive);
+  }, [frame]);
+  return <div className="piece-frame-wrap">
+    <iframe key={reload} ref={frame} className="piece-frame" title={piece.title}
+      sandbox="allow-scripts" srcDoc={buildPieceDocument({ title: piece.title, version: piece.version, thumbnailCapture: true, worldSteering: world })} />
+    {failed && <div className="piece-frame-error" role="alert">
+      <p>This piece could not run.</p>
+      <button className="button" type="button" onClick={() => { setFailed(false); setReload(n => n + 1); }}>Try again</button>
+      <a className="button button--secondary" href="/">Back to the universe</a>
+    </div>}
+  </div>;
+}
+
+function GalleryForm({ piece, frame, resetKey }: Props) {
+  const [angle, setAngle] = useState({ x: 0, y: 0 });
+  const drag = useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => { setAngle({ x: 0, y: 0 }); }, [resetKey]);
+  const turn = (x: number, y: number) => setAngle(a => ({
+    x: Math.max(-28, Math.min(28, a.x + x)),
+    y: Math.max(-45, Math.min(45, a.y + y)),
+  }));
+  return <div className="immersive-gallery" tabIndex={0} aria-label="Gallery. Drag the room or use arrow keys to look around."
+    onPointerDown={e => {
+      drag.current = { x: e.clientX, y: e.clientY };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }}
+    onPointerMove={e => {
+      if (!drag.current) return;
+      turn((e.clientY - drag.current.y) * .18, (e.clientX - drag.current.x) * .18);
+      drag.current = { x: e.clientX, y: e.clientY };
+    }}
+    onPointerUp={() => { drag.current = null; }}
+    onPointerCancel={() => { drag.current = null; }}
+    onKeyDown={e => {
+      const delta: Record<string, [number, number]> = { ArrowLeft: [0, -5], ArrowRight: [0, 5], ArrowUp: [-5, 0], ArrowDown: [5, 0] };
+      if (delta[e.key]) { e.preventDefault(); turn(...delta[e.key]); }
+    }}>
+    <div className="gallery-room" style={{ transform: `rotateX(${angle.x}deg) rotateY(${angle.y}deg)` }}>
+      <div className="gallery-wall" /><div className="gallery-floor" /><div className="gallery-ceiling" />
+      <div className="gallery-art" onPointerDown={e => e.stopPropagation()}>
+        <ImmersiveFrame piece={piece} frame={frame} />
+      </div>
+    </div>
+  </div>;
+}
+
+function WorldForm({ piece, frame, resetKey }: Props) {
+  useEffect(() => {
+    if (resetKey) frame.current?.contentWindow?.postMessage({ type: 'augmentrart:reset-view' }, '*');
+  }, [frame, resetKey]);
+  return <div className="immersive-world"><ImmersiveFrame piece={piece} frame={frame} world /></div>;
 }
