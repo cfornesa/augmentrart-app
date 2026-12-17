@@ -4,6 +4,7 @@ export interface GalleryPiece {
   description: string;
   artist: { slug: string; name: string };
   updatedAt: string;
+  thumbnailUrl: string | null;
 }
 
 export interface GalleryPage {
@@ -13,7 +14,7 @@ export interface GalleryPage {
   offset: number;
 }
 
-export interface PieceDetail extends Omit<GalleryPiece, 'updatedAt'> {
+export interface PieceDetail extends Omit<GalleryPiece, 'updatedAt' | 'thumbnailUrl'> {
   version: {
     htmlCode: string;
     cssCode: string;

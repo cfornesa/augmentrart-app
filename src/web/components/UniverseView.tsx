@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
+import { PieceThumbnail } from './GridView';
 import type { GalleryPiece } from '../api';
 import { colourForSlug, layoutPlanets } from '../universeLayout';
 
@@ -36,7 +37,7 @@ export default function UniverseView({ pieces }: UniverseViewProps) {
               '--planet-delay': `${(planet.size % 7) * -0.35}s`,
             } as CSSProperties}
           >
-            <span className="planet__orb" aria-hidden="true" />
+            <span className="planet__orb" aria-hidden="true"><PieceThumbnail url={piece.thumbnailUrl} /></span>
             <span className="planet__title">{piece.title}</span>
             <span className="planet__artist">by {piece.artist.name}</span>
           </Link>

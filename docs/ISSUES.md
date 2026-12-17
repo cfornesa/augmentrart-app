@@ -9666,6 +9666,16 @@ Gates and sign-in walk as in the slice rules. Walk at 375 and 1280: **universe**
 The three views show the same capture or the same tile for one piece.
 **Pass test:** gates and walk pass, pushed on `feat/thumbnail-views`, verified with `git ls-remote`.
 
+**Build result:** CONFIRMED the gallery and artist reads return the current version's public thumbnail address or null. The existing `ThumbnailTile` draws the picture and the fallback in all three views. CSS shades the round planet and reserves fixed image space in cards. No stored data changed. Status remains Open for merge close-out.
+
+**Scope ruling:** CONFIRMED the owner approved adding `src/web/App.tsx` solely to provide the existing thumbnail component to the shared views. The boundary test permits feature imports only from composition roots.
+
+**Gates:** CONFIRMED `npm test` passed 179/179 with no skips against `augmentrart_s8_03_test`; `npm run check` and `git diff --check` passed.
+
+**Walk:** CONFIRMED local Clerk test sign-in and account visibility at 375 and 1280. Four Playwright tests passed, including both auth setups. The universe, grid and artist page used controlled picture, missing-image and failed-image fixtures. Paging retained pictures, one tap opened the piece, and reduced motion disabled planet animation. Public thumbnail addresses and version changes also passed the Postgres test.
+
+**Screenshots:** CONFIRMED local files in `/private/tmp/augmentrart-s8-03-evidence/` named `phone-universe.png`, `phone-grid.png`, `phone-artist.png`, `desktop-universe.png`, `desktop-grid.png`, and `desktop-artist.png`. These local screenshots are outside the commit.
+
 ### Prompt S8-03.2: merge of `feat/thumbnail-views`
 
 - **Kind:** merge

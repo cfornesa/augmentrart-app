@@ -11,7 +11,7 @@ export interface PieceListItem {
   artist: Pick<Artist, 'slug' | 'name'>;
   updatedAt: string;
   loveCount?: number;
-  thumbnailFileId?: string | null;
+  thumbnailUrl: string | null;
 }
 
 export interface PiecePage {
@@ -62,7 +62,7 @@ function toListItem(row: PieceRow): PieceListItem {
     artist: { slug: row.artist_slug, name: row.artist_name },
     updatedAt: row.updated_at.toISOString(),
     loveCount: row.love_count,
-    thumbnailFileId: row.thumbnail_file_id ?? null,
+    thumbnailUrl: row.thumbnail_file_id ? `/files/${row.thumbnail_file_id}` : null,
   };
 }
 
