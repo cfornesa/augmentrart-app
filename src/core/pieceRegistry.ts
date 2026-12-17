@@ -9,6 +9,7 @@ export const PIECE_SETTINGS = [
   { key: 'immersive-instrument', name: 'Instrument', part: 'settings', attribute: 'data-immersive-instrument', values: ['same', 'none', 'synth', 'amsynth', 'fmsynth', 'membranesynth', 'metalsynth', 'plucksynth', 'duosynth'], default: 'same', immersive: true },
   { key: 'immersive-hand-motion', name: 'Move with your hand', part: 'settings', attribute: 'data-immersive-hand-motion', values: ['same', 'off', 'on'], default: 'same', immersive: true },
   { key: 'piece-kind', name: 'Piece kind', part: 'settings', attribute: 'data-piece-kind', values: ['auto', '2d', '3d'], default: 'auto' },
+  { key: 'download', name: 'Allow downloads', part: 'settings', attribute: 'data-download', values: ['on', 'off'], default: 'on', publishedOnly: true },
 ] as const;
 
 export type ClickPlacement = typeof PIECE_SETTINGS[0]['values'][number];

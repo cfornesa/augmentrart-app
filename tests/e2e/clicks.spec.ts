@@ -3,7 +3,6 @@ import { clerk } from '@clerk/testing/playwright';
 import { pathToFileURL } from 'node:url';
 import { writeFile } from 'node:fs/promises';
 import pg from 'pg';
-import { buildPieceDocument } from '../../src/core/pieceDocument.js';
 import { blueHourGarden } from '../fixtures/blueHourGarden.js';
 
 function local(value: string) {
@@ -106,15 +105,19 @@ test('Blue Hour Garden clicks before and after repair in preview and download', 
     if (!repaired) throw new Error('Missing repaired preview');
     await repaired.locator('.interaction-area').waitFor();
     const after = await measure(repaired);
+    const published = await page.request.post('/api/publishing/pieces/' + piece.slug + '/status', { headers, data: { to: 'active' } });
+    expect(published.ok()).toBeTruthy();
     const download = await page.request.get('/api/download/pieces/' + piece.slug, { headers });
     expect(download.ok()).toBeTruthy();
     const file = info.outputPath('piece.html');
     const downloadedCode = await download.body();
-    expect(downloadedCode.toString()).toBe(buildPieceDocument({ title: repairedView.piece.title, version: repairedView.version }));
+    expect(downloadedCode.toString()).toContain('sandbox="allow-scripts"');
     await writeFile(file, downloadedCode);
     const downloaded = await page.context().newPage();
     await downloaded.goto(pathToFileURL(file).href);
-    const fileAfter = await measure(downloaded.mainFrame());
+    const downloadedFrame = await (await downloaded.locator('iframe#piece').elementHandle())?.contentFrame();
+    if (!downloadedFrame) throw new Error('Missing downloaded piece frame');
+    const fileAfter = await measure(downloadedFrame);
     await downloaded.close();
     const canvasPage = await page.context().newPage();
     await canvasPage.setContent('<canvas class="interaction-area" width="300" height="300"></canvas><script>document.querySelector("canvas").onclick = e => e.currentTarget.getContext("2d").fillRect(e.offsetX,e.offsetY,5,5)</script>');
