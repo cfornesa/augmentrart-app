@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { instrumentBinding } from '../../../core/instrumentSignals.js';
+import { portableAssets } from '../../instrumentAssets.js';
 import { readFile } from 'node:fs/promises';
 import type { Readable } from 'node:stream';
 import { readSetting } from '../../../core/pieceRegistry.js';
@@ -36,6 +38,11 @@ export function createDownloadRoutes({ pieces, files, storage, modelScriptPath }
         return response.status(400).json({ error: 'invalid_view' });
       const form: PieceView = source === 'immersive' ? (pieceKind(view.version) === '3d' ? 'world' : 'gallery')
         : source === 'standalone' ? 'standalone' : 'regular';
+      const optIn = request.query.instruments;
+      if (optIn !== undefined && optIn !== 'on') return response.status(400).json({ error: 'invalid_instruments' });
+      const binding = instrumentBinding(view.version.htmlCode, form === 'gallery' || form === 'world');
+      if (optIn && !binding) return response.status(400).json({ error: 'no_instrument_binding' });
+      const instrumentAssets = optIn ? await portableAssets() : undefined;
       const wanted = referencedFileIds(view.version);
       const media = new Map<string, InlineFile>();
       if (wanted.size) {
@@ -56,7 +63,7 @@ export function createDownloadRoutes({ pieces, files, storage, modelScriptPath }
       const protocol = request.get('x-forwarded-proto') === 'https' ? 'https' : request.protocol;
       const pieceUrl = `${protocol}://${request.get('host')}/piece/${encodeURIComponent(view.piece.slug)}`;
       const document = buildPieceDownload({ title: view.piece.title, version: inlinePieceMedia(view.version, media, modelScript),
-        contentsCode: view.version, view: form, pieceUrl });
+        contentsCode: view.version, view: form, pieceUrl, instrumentAssets });
 
       response.attachment(`${view.piece.slug}.html`);
       response.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });

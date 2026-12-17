@@ -1,0 +1,46 @@
+import { readSetting, type SettingKey } from './pieceRegistry.js';
+
+export type InstrumentBinding = { instrument: string; camera: boolean; placement: 'overlay' | 'background'; hand: boolean };
+export function instrumentBinding(html: string, immersive = false): InstrumentBinding | null {
+  function setting(key: SettingKey, alternate: SettingKey): string {
+    const value = immersive ? readSetting(html, alternate) : 'same';
+    return value === 'same' ? readSetting(html, key) : value;
+  }
+  const instrument = setting('instrument', 'immersive-instrument');
+  const camera = setting('camera-overlay', 'immersive-camera-overlay') === 'on';
+  const hand = setting('hand-motion', 'immersive-hand-motion') === 'on';
+  if (instrument === 'none' && !camera && !hand) return null;
+  return { instrument, camera, hand, placement: setting('camera-placement', 'immersive-camera-placement') === 'background' ? 'background' : 'overlay' };
+}
+
+export type InstrumentSignal =
+  | { type: 'augmentrart:hand'; x: number; y: number; present: boolean }
+  | { type: 'augmentrart:note'; midi: number; on: boolean };
+
+export function isInstrumentSignal(value: unknown): value is InstrumentSignal {
+  if (!value || typeof value !== 'object' || !('type' in value)) return false;
+  const v = value as Record<string, unknown>;
+  const unit = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1;
+  return v.type === 'augmentrart:hand' ? unit(v.x) && unit(v.y) && typeof v.present === 'boolean'
+    : v.type === 'augmentrart:note' && Number.isInteger(v.midi) && Number(v.midi) >= 0 && Number(v.midi) <= 127 && typeof v.on === 'boolean';
+}
+
+export type InstrumentAssets = { wasm: string; model: string; loader?: string; binary?: string };
+
+export type PortableInstrumentAssets = { script: string; loader: string; binary: string; model: string };
+
+// The portable page owns its assets and camera. Blob URLs keep the engine offline.
+export function portableInstrumentScript(binding: InstrumentBinding, assets: PortableInstrumentAssets): string {
+  const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+  const script = assets.script.replace(/<\/script/gi, '<\\/script');
+  return `<script>${script}</script><script>
+(function(){
+var data=${json({ loader: assets.loader, binary: assets.binary, model: assets.model })};
+function blob(value,type){var raw=atob(value),bytes=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return URL.createObjectURL(new Blob([bytes],{type:type}))}
+var urls={loader:blob(data.loader,'text/javascript'),binary:blob(data.binary,'application/wasm'),model:blob(data.model,'application/octet-stream'),wasm:''};
+var host=document.createElement('div');document.querySelector('#viewer nav').append(host);
+var stop=AugmentrInstruments.mountInstrument(host,document.getElementById('viewer'),${json(binding)},urls);
+window.addEventListener('pagehide',function(){stop();URL.revokeObjectURL(urls.loader);URL.revokeObjectURL(urls.binary);URL.revokeObjectURL(urls.model)},{once:true});
+})();
+</script>`;
+}

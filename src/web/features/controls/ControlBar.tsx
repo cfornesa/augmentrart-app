@@ -2,7 +2,8 @@ import { pieceControls } from '../../../core/pieceDownload';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-export default function ControlBar({ slug, standalone, fullscreen, toggleFullscreen, capture, capturing, captureFailed, love, download, resetView }: {
+export default function ControlBar({ slug, standalone, fullscreen, toggleFullscreen, capture, capturing, captureFailed, love, download, resetView, instrumentControls }: {
+  instrumentControls?: ReactNode;
   resetView?(): void;
   slug: string;
   standalone: boolean;
@@ -20,6 +21,7 @@ export default function ControlBar({ slug, standalone, fullscreen, toggleFullscr
     {controls.includes('open') && <Link className="button--secondary" to={`/view/${encodeURIComponent(slug)}`} target="_blank" rel="noreferrer">Open on its own ↗</Link>}
     {controls.includes('vr') && <Link className="button--secondary" to={`/view/${encodeURIComponent(slug)}?form=immersive`}>VR</Link>}
     {controls.includes('reset') && resetView && <button className="button--secondary" type="button" onClick={resetView}>Reset view</button>}
+    {instrumentControls}
     {controls.includes('download') && download}
     {controls.includes('fullscreen') && <button className="button--secondary" type="button" onClick={toggleFullscreen}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>}
     {controls.includes('love') && love}

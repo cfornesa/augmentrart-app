@@ -1,0 +1,143 @@
+import * as Tone from 'tone';
+import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
+import type { InstrumentBinding, InstrumentSignal } from '../../../core/instrumentSignals.js';
+
+export type Assets = { wasm: string; model: string; loader?: string; binary?: string };
+export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding: InstrumentBinding, assets: Assets): () => void {
+  let disposed = false, enabled = true, volume = 0.7, mode: 'piano' | 'theremin' = 'piano';
+  let stream: MediaStream | null = null, video: HTMLVideoElement | null = null, tracker: HandLandmarker | null = null;
+  let restore: (() => void) | undefined;
+  let animation = 0, generation = 0, lastTime = -1, lastMidi = -1;
+  let piano: Tone.PolySynth | null = null, theremin: Tone.Synth | null = null;
+  const controls: HTMLElement[] = [];
+  const status = document.createElement('span'); status.setAttribute('role', 'status');
+  function button(label: string, action: () => void) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'button--secondary'; b.textContent = label;
+    b.onclick = action; host.append(b); controls.push(b); return b;
+  }
+  function send(signal: InstrumentSignal) {
+    viewer.querySelectorAll('iframe').forEach(frame => frame.contentWindow?.postMessage(signal, '*'));
+  }
+  function audio() {
+    if (disposed || !enabled) return false;
+    void Tone.start().catch(() => { status.textContent = 'Sound could not start.'; });
+    if (!piano) {
+      const families = { synth: Tone.Synth, amsynth: Tone.AMSynth, fmsynth: Tone.FMSynth, membranesynth: Tone.MembraneSynth,
+        metalsynth: Tone.MetalSynth, plucksynth: Tone.Synth, duosynth: Tone.DuoSynth };
+      const voice = families[binding.instrument as keyof typeof families] ?? Tone.Synth;
+      piano = new Tone.PolySynth(voice as typeof Tone.Synth).toDestination();
+      theremin = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.08, release: 0.15 } }).toDestination();
+      updateVolume();
+    }
+    return true;
+  }
+  function updateVolume() {
+    const db = enabled && volume > 0 ? Tone.gainToDb(volume) : -Infinity;
+    if (piano) piano.volume.value = db;
+    if (theremin) theremin.volume.value = db;
+  }
+  function note(midi: number, on: boolean) {
+    if (on && audio()) {
+      const frequency = Tone.Frequency(midi, 'midi').toNote();
+      if (mode === 'piano') piano?.triggerAttackRelease(frequency, '8n');
+      else theremin?.triggerAttack(frequency);
+      send({ type: 'augmentrart:note', midi, on: true });
+    } else if (!on) {
+      theremin?.triggerRelease(); send({ type: 'augmentrart:note', midi, on: false });
+    }
+  }
+  const sound = button('Sound on', () => { enabled = !enabled; updateVolume(); sound.textContent = enabled ? 'Sound on' : 'Sound off'; sound.setAttribute('aria-pressed', String(enabled)); });
+  sound.setAttribute('aria-pressed', 'true');
+  const slider = document.createElement('input'); slider.type = 'range'; slider.min = '0'; slider.max = '1'; slider.step = '0.01'; slider.value = String(volume);
+  slider.setAttribute('aria-label', 'Volume'); slider.oninput = () => { volume = Number(slider.value); updateVolume(); }; host.append(slider); controls.push(slider);
+  const keys = document.createElement('div'); keys.hidden = true; keys.setAttribute('aria-label', 'Instrument keys');
+  const pianoButton = button('Piano', () => { mode = 'piano'; keys.hidden = false; audio(); });
+  const thereminButton = button('Theremin', () => { mode = 'theremin'; keys.hidden = false; audio(); });
+  const notes = [60, 62, 64, 65, 67, 69, 71, 72];
+  const letters = 'asdfghjk';
+  notes.forEach((midi, i) => {
+    const key = document.createElement('button'); key.type = 'button'; key.textContent = ['C','D','E','F','G','A','B','C'][i]!;
+    key.onpointerdown = e => { key.setPointerCapture(e.pointerId); note(midi, true); };
+    key.onpointerup = key.onpointercancel = () => note(midi, false);
+    key.onclick = e => { if (e.detail === 0) { note(midi, true); note(midi, false); } };
+    keys.append(key);
+  });
+  const pressed = new Set<string>();
+  function keydown(e: KeyboardEvent) {
+    const k = e.key.toLowerCase(), i = letters.indexOf(k);
+    if (keys.hidden || i < 0 || e.repeat || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName ?? '')) return;
+    pressed.add(k); note(notes[i]!, true);
+  }
+  function keyup(e: KeyboardEvent) { const k = e.key.toLowerCase(); if (pressed.delete(k)) note(notes[letters.indexOf(k)]!, false); }
+  window.addEventListener('keydown', keydown); window.addEventListener('keyup', keyup);
+  function stopCamera() {
+    generation++; cancelAnimationFrame(animation);
+    stream?.getTracks().forEach(t => t.stop()); stream = null;
+    tracker?.close(); tracker = null;
+    restore?.(); restore = undefined;
+    if (video) { video.srcObject = null; video.remove(); video = null; }
+    if (lastMidi >= 0) { note(lastMidi, false); lastMidi = -1; }
+    lastTime = -1; send({ type: 'augmentrart:hand', x: 0, y: 0, present: false });
+    camera.textContent = 'Start camera';
+  }
+  const camera = button('Start camera', () => { if (stream) stopCamera(); else void startCamera(); });
+  async function startCamera() {
+    const current = ++generation;
+    camera.disabled = true; status.textContent = '';
+    try {
+      const acquired = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      if (disposed || current !== generation) { acquired.getTracks().forEach(t => t.stop()); return; }
+      stream = acquired;
+      video = document.createElement('video'); video.muted = true; video.playsInline = true; video.srcObject = stream;
+      const frames = viewer.querySelectorAll('iframe'); const wrap = frames[frames.length - 1]?.parentElement;
+      if (!wrap) throw new Error('No piece frame');
+      video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transform:scaleX(-1);z-index:' + (binding.placement === 'overlay' ? '3' : '0') + ';opacity:' + (binding.placement === 'overlay' ? '.35' : '1');
+      if (binding.placement === 'background') {
+        const frame = frames[frames.length - 1]!;
+        const oldWrap = wrap.style.background, oldFrame = frame.style.background, oldPosition = frame.style.position, oldZ = frame.style.zIndex;
+        wrap.style.background = 'transparent'; frame.style.background = 'transparent'; frame.style.position = 'relative'; frame.style.zIndex = '1';
+        restore = () => { wrap.style.background = oldWrap; frame.style.background = oldFrame; frame.style.position = oldPosition; frame.style.zIndex = oldZ; };
+      }
+      wrap.prepend(video);
+      await video.play();
+      camera.textContent = 'Stop camera';
+      if (binding.hand) {
+        const files = assets.loader && assets.binary ? { wasmLoaderPath: assets.loader, wasmBinaryPath: assets.binary } : await FilesetResolver.forVisionTasks(assets.wasm);
+        const hand = await HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: assets.model, delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 1 });
+        if (disposed || current !== generation) { hand.close(); return; }
+        tracker = hand;
+        const tick = () => {
+          if (!tracker || !video) return;
+          if (video.readyState >= 2 && video.currentTime !== lastTime) {
+            lastTime = video.currentTime;
+            const point = tracker.detectForVideo(video, performance.now()).landmarks[0]?.[8];
+            const x = point ? Math.max(0, Math.min(1, 1 - point.x)) : 0, y = point ? Math.max(0, Math.min(1, point.y)) : 0;
+            send({ type: 'augmentrart:hand', x, y, present: Boolean(point) });
+            if (point && mode === 'theremin' && enabled) {
+              const midi = handMidi(x);
+              if (midi !== lastMidi) { if (lastMidi >= 0) note(lastMidi, false); note(midi, true); lastMidi = midi; }
+            } else if (lastMidi >= 0) { note(lastMidi, false); lastMidi = -1; }
+          }
+          animation = requestAnimationFrame(tick);
+        };
+        animation = requestAnimationFrame(tick);
+      }
+    } catch { if (current === generation) { stopCamera(); status.textContent = 'Camera unavailable. Touch and keys still work.'; } }
+    finally { camera.disabled = false; }
+  }
+  function stopAudio() {
+    if (piano || theremin) {
+      piano?.dispose(); theremin?.dispose(); piano = null; theremin = null;
+      void (Tone.getContext().rawContext as AudioContext).suspend().catch(() => {});
+    }
+  }
+  const stop = button('Stop', () => { stopCamera(); keys.hidden = true; stopAudio(); });
+  host.append(keys, status);
+  function leave() { stopCamera(); stopAudio(); }
+  window.addEventListener('pagehide', leave);
+  return () => {
+    disposed = true; leave(); window.removeEventListener('pagehide', leave);
+    window.removeEventListener('keydown', keydown); window.removeEventListener('keyup', keyup);
+    controls.forEach(c => c.remove()); keys.remove(); status.remove();
+  };
+}
