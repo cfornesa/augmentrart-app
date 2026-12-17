@@ -706,3 +706,44 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
   .room-slot__open::before { width: 280px; height: 190px; }
   .room-toolbar { gap: .4rem; }
 }
+
+.artist-wall { min-height: 100vh; background: #191722; color: #f5f1ff; }
+.artist-wall__hint { padding: .5rem 1rem; }
+.artist-wall__track {
+  --wall-card: min(78%, 520px);
+  --wall-gap: 16px;
+  position: relative;
+  display: flex;
+  gap: var(--wall-gap);
+  overflow-x: auto;
+  padding: 1rem 0;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.artist-wall__track::before, .artist-wall__track::after {
+  content: "";
+  flex: 0 0 calc((100% - var(--wall-card)) / 2 - var(--wall-gap));
+}
+.artist-wall__slot { flex: 0 0 var(--wall-card); min-width: 0; scroll-snap-align: center; }
+.artist-wall__surface {
+  aspect-ratio: 1.55;
+  border: 7px ridge #a4815c;
+  background: #252234;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.artist-wall__surface iframe, .artist-wall__surface img { width: 100%; height: 100%; border: 0; object-fit: cover; }
+.artist-wall__surface iframe { pointer-events: none; }
+.artist-wall__slot[data-focused="true"] .artist-wall__surface { border-color: #d6b580; }
+.artist-wall__open { display: block; margin: .6rem auto; }
+@media (min-width: 768px) {
+  .artist-wall__track { --wall-card: calc((100% - 48px) / 2); }
+}
+@media (min-width: 1200px) {
+  .artist-wall__track { --wall-card: calc((100% - 64px) / 3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .artist-wall__track { scroll-behavior: auto; }
+}
+.artist-wall > .room-toolbar { padding-top: 4rem; }

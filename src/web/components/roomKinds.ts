@@ -1,5 +1,5 @@
-import { pieceKind } from '../../../core/pieceKind.js';
-import type { PieceDetail } from '../../api.js';
+import { pieceKind } from '../../core/pieceKind.js';
+import type { PieceDetail } from '../api.js';
 
 export function overlayKind(version: PieceDetail['version']): 'interactive' | 'preview' {
   if (pieceKind(version) === '3d') return 'interactive';

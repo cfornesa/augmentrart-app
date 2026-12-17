@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { buildPieceDocument } from '../../../core/pieceDocument.js';
-import { pieceKind } from '../../../core/pieceKind.js';
-import { instrumentBinding } from '../../../core/instrumentSignals.js';
-import { fetchPiece, type PieceDetail, type GalleryPiece } from '../../api.js';
+import { buildPieceDocument } from '../../core/pieceDocument.js';
+import { pieceKind } from '../../core/pieceKind.js';
+import { instrumentBinding } from '../../core/instrumentSignals.js';
+import { fetchPiece, type PieceDetail, type GalleryPiece } from '../api.js';
 import { overlayKind } from './roomKinds.js';
 
 // Piece HTML can run scripts before the standard document's error listener.
@@ -11,8 +11,8 @@ function roomDocument(piece: PieceDetail, steering: boolean, overlay: boolean) {
     .replace('<head>', '<head><script>window.addEventListener("error",function(){parent.postMessage({type:"augmentrart:piece-error"},"*")});window.addEventListener("unhandledrejection",function(){parent.postMessage({type:"augmentrart:piece-error"},"*")});</script>');
 }
 
-export function RoomPiece({ piece, overlay = false, register, onBinding, onEscape }: {
-  piece: GalleryPiece; overlay?: boolean;
+export function RoomPiece({ piece, overlay = false, passive = false, register, onBinding, onEscape }: {
+  piece: GalleryPiece; overlay?: boolean; passive?: boolean;
   register?(frame: HTMLIFrameElement | null): void;
   onEscape?(): void;
   onBinding?(binding: ReturnType<typeof instrumentBinding>): void;
@@ -48,6 +48,6 @@ export function RoomPiece({ piece, overlay = false, register, onBinding, onEscap
   const preview = overlay && overlayKind(detail.version) === 'preview';
   return <iframe key={attempt} ref={node => { frame.current = node; register?.(node); }}
     className={preview ? 'room-piece-preview' : ''} title={detail.title} sandbox="allow-scripts"
-    tabIndex={preview ? -1 : 0}
+    tabIndex={preview || passive ? -1 : 0}
     srcDoc={roomDocument(detail, overlay && pieceKind(detail.version) === '3d', overlay)} />;
 }

@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import type { GalleryPiece } from '../../api.js';
+import type { GalleryPiece } from '../api.js';
 import { RoomPiece } from './RoomPiece.js';
 import type { RoomSoundState } from './roomSound.js';
 
@@ -15,7 +15,7 @@ export function RoomSoundControls({ state, change }: { state: RoomSoundState; ch
 export default function WallOverlay({ pieces, index, select, close, sound, change, register, onBinding }: {
   pieces: GalleryPiece[]; index: number; select(index: number): void; close(): void;
   sound: RoomSoundState; change(state: RoomSoundState): void;
-  register(frame: HTMLIFrameElement | null): void; onBinding: (binding: import('../../../core/instrumentSignals.js').InstrumentBinding | null) => void;
+  register(frame: HTMLIFrameElement | null): void; onBinding: (binding: import('../../core/instrumentSignals.js').InstrumentBinding | null) => void;
 }) {
   const piece = pieces[index];
   if (!piece) return null;

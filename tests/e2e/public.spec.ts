@@ -496,3 +496,54 @@ test('S9-02 room walks, overlays, camera and image view', async ({ page }, info)
   await page.getByRole('button', { name: 'Fullscreen' }).click();
   await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
 });
+
+test('artist wall follows position, shares the overlay and isolates failed pieces', async ({ page }, info) => {
+  const artist = { slug: 'wall-test', name: 'Wall Artist', bio: '' };
+  const pieces = ['One', 'Two', 'Broken', 'Four'].map(title => ({
+    slug: title.toLowerCase(), title, description: '', artist, updatedAt: '', thumbnailUrl: null,
+  }));
+  await page.route('**/api/artists/wall-test?*', route => route.fulfill({ json: { artist, pieces, hasMore: false } }));
+  await page.route('**/api/pieces/*', route => {
+    const slug = new URL(route.request().url()).pathname.split('/').pop();
+    const piece = pieces.find(p => p.slug === slug);
+    if (!piece) return route.fulfill({ status: 404 });
+    return route.fulfill({ json: { piece: { ...piece, version: {
+      htmlCode: slug === 'broken' ? '<script>throw new Error("test failure")</script>' : '<p>Artwork</p>',
+      cssCode: '', generatedCode: '',
+    } } } });
+  });
+  await page.goto('/artist/wall-test');
+  await page.getByRole('link', { name: 'Artist gallery wall' }).click();
+  const track = page.getByRole('region', { name: 'Artist gallery wall' });
+  const budget = info.project.name === 'phone' ? 1 : 3;
+  await expect(page.getByText(budget + ' live slots')).toBeVisible();
+  await expect(track.locator('[data-live="true"]')).toHaveCount(budget);
+  await track.focus();
+  await page.keyboard.press('End');
+  await expect(track.locator('[data-focused="true"]')).toContainText('Four');
+  await expect(track.locator('iframe')).toHaveCount(budget === 1 ? 1 : 2);
+  await page.getByRole('button', { name: 'Open Four' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Artwork full view' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Previous' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('This piece could not run');
+  await dialog.getByRole('button', { name: 'Next' }).click();
+  await expect(dialog.getByText('Four')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Open Four' })).toBeFocused();
+  await page.getByRole('link', { name: 'Back to artist' }).click();
+  await page.getByRole('link', { name: 'Artist room' }).click();
+  await expect(page.getByLabel('Collection room. Drag to look or use arrow keys to walk.')).toBeVisible();
+});
+
+test('artist wall shows only the published artist set', async ({ page }, info) => {
+  await page.goto('/artist/mira-sol');
+  await page.getByRole('link', { name: 'Artist gallery wall' }).click();
+  const track = page.getByRole('region', { name: 'Artist gallery wall' });
+  await expect(track.getByRole('button', { name: /^Open / })).toHaveCount(3);
+  for (const title of ['Tidal Orbit', 'Soft Signal', 'Glass Garden']) {
+    await expect(track.getByRole('button', { name: 'Open ' + title })).toHaveCount(1);
+  }
+  await expect(track.getByRole('button', { name: /Paper Comet/ })).toHaveCount(0);
+  await expect(track.locator('[data-live="true"]')).toHaveCount(info.project.name === 'phone' ? 1 : 3);
+});

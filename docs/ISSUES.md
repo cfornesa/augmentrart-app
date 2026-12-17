@@ -11517,6 +11517,8 @@ The owner's real hand navigation, real camera picture and audible room sound che
 **1. Deliverables**
 The wall surface: all of one artist's published pieces at once; live budget one, two, three by screen width; the focused slot live and far slots resting as still surfaces; focus by position; the full-view overlay with previous and next (same behaviour as S9-02). **Where it mounts now:** a plain link from the artist page, to a route named at build. The wall's designed home on the artist gallery page is slice 10 work and is not built here. **Stop line:** stop if it needs a new route that exposes drafts, a new field, or a second copy of the slot rule.
 
+**Build record (S9-03.1).** CONFIRMED: built `/artist/:slug/wall`, linked from the artist page. The read route is `/api/artists/:slug`. Extracted the shared room piece and overlay components.
+
 **2. Functionalities**
 A visitor opens an artist's wall, scrolls or moves along it, the piece nearest the viewer runs live within the budget, the rest rest as thumbnails, and any piece opens in the overlay with previous and next.
 
@@ -11526,8 +11528,13 @@ Reuses `exhibitSlots` (S9-02) with a flat distance (scroll position) in place of
 **4. Testing**
 Unit: the wall feeds `exhibitSlots` the artist's published pieces only and a draft or archived piece never appears. Gates: `npm test` against a fresh disposable database (`augmentrart_s9_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280. Walk at 375 and 1280: live count by width, focus by position, overlay next and previous, a failed piece shows its plain error, the artist page link.
 
+**Walk results.** CONFIRMED: the local built-site walk passed at 375 and 1280 with one and three live slots respectively. Position, overlay previous and next, failed-piece isolation, artist link and room entry passed. Clerk test sign-in passed at both widths.
+
 **5. Criteria and pass test**
 The wall works at both widths and the live count never exceeds the budget; one slot rule serves room and wall. **Pass test:** gates and walk pass, pushed on `feat/artist-wall`, verified with `git ls-remote`.
+
+**Gate results.** CONFIRMED: `npm test` passed 204 of 204 against a fresh disposable database, `npm run check` passed and `git diff --check` passed. No product AI calls were made.
+
 ### Prompt S9-03.2: merge of `feat/artist-wall`
 
 - **Kind:** merge

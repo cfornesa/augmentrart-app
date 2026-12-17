@@ -2021,3 +2021,12 @@ added.
 
 **ASSUMPTION** Real hand navigation, camera picture and audible sound await
 the owner's walk.
+
+### S9-03 artist gallery wall
+
+**CONFIRMED** `/artist/:slug/wall` reads all pages of
+`/api/artists/:slug` in their public order. The wall maps horizontal position
+to the same `exhibitSlots` rule used by the room. Resting slots use public
+thumbnails. The room and wall share the sandboxed piece renderer, full-view
+overlay and sound state helpers in `src/web/components/`. No server route,
+stored field or setting was added.
