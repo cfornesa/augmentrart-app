@@ -787,7 +787,7 @@ Migration `0009_files.sql`, after `0008`; it was applied to the workspace during
 
 Plus one index on `artist_id`. ASSUMPTION for the columns beyond owner, object name, type and size, which are CONFIRMED [starter4].
 
-**The migration must be safe to run twice** (`CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`). The harm it stops: in the slice 3 deploy, Replit applied the schema change to production itself, the ledger did not record it, and start-up reran the file and failed (see "Run and deploy on Replit"). CONFIRMED for that event; LIKELY that Replit would do the same for a new table.
+**Every migration is safe to run twice** (`CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`). The harm it stops: in the slice 3 deploy, Replit applied the schema change to production itself, the ledger did not record it, and start-up reran the file and failed (see "Run and deploy on Replit"). CONFIRMED for that event; LIKELY that Replit would do the same for a new table.
 
 No edges table and no usage table. Which pieces use a file is read from the current versions' code when asked. A version's content is never edited in place; the editor's Remove soft-deletes a version row (slice 3); a file delete never touches version rows; graph reads never rewrite rows. CONFIRMED [starter4] for "the graph reads rows and never rewrites them".
 

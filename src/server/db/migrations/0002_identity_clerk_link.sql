@@ -1,2 +1,2 @@
 ALTER TABLE artists
-  ADD COLUMN clerk_user_id TEXT UNIQUE;
+  ADD COLUMN IF NOT EXISTS clerk_user_id TEXT UNIQUE;

@@ -1,4 +1,4 @@
-CREATE TABLE posts (
+CREATE TABLE IF NOT EXISTS posts (
   id SERIAL PRIMARY KEY,
   slug TEXT NOT NULL UNIQUE,
   artist_id INTEGER NOT NULL REFERENCES artists(id),
@@ -8,7 +8,7 @@ CREATE TABLE posts (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   deleted_at TIMESTAMPTZ
 );
-CREATE TABLE post_versions (
+CREATE TABLE IF NOT EXISTS post_versions (
   id SERIAL PRIMARY KEY,
   post_id INTEGER NOT NULL REFERENCES posts(id),
   version_number INTEGER NOT NULL,
@@ -18,4 +18,19 @@ CREATE TABLE post_versions (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE (post_id, version_number)
 );
-ALTER TABLE posts ADD FOREIGN KEY (current_version_id) REFERENCES post_versions(id);
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE contype = 'f'
+      AND conrelid = 'posts'::regclass
+      AND confrelid = 'post_versions'::regclass
+      AND conkey = ARRAY[(SELECT attnum FROM pg_attribute
+        WHERE attrelid = 'posts'::regclass AND attname = 'current_version_id')]::smallint[]
+      AND confkey = ARRAY[(SELECT attnum FROM pg_attribute
+        WHERE attrelid = 'post_versions'::regclass AND attname = 'id')]::smallint[]
+  ) THEN
+    ALTER TABLE posts ADD FOREIGN KEY (current_version_id) REFERENCES post_versions(id);
+  END IF;
+END
+$$;

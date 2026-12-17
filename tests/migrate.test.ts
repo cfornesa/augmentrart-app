@@ -1,11 +1,15 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { Pool } from 'pg';
 import { migrateDatabase } from '../src/server/db/migrate.js';
 
+const execute = promisify(execFile);
+const migrations = new URL('../src/server/db/migrations/', import.meta.url);
 const databaseUrl = process.env.DATABASE_URL;
 const schemaSql = new URL('../src/server/db/migrations/0001_slice1_schema.sql', import.meta.url);
 
@@ -151,14 +155,54 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
   });
 });
 
-test('a failing migration rolls back its SQL and is not recorded', { skip: !databaseUrl && 'DATABASE_URL is unset' }, async () => {
+test('every migration runs twice without the ledger', { skip: !databaseUrl && 'DATABASE_URL is unset' }, async () => {
+  await withSchema(async (_url, pool) => {
+    const files = (await readdir(migrations)).filter((name) => /^\d{4}_[a-z0-9_]+\.sql$/.test(name)).sort();
+    assert.ok(files.length > 0);
+    for (const file of files) {
+      const sql = await readFile(new URL(file, migrations), 'utf8');
+      await pool.query(sql);
+      if (file === '0011_posts.sql') {
+        await pool.query('ALTER TABLE posts RENAME CONSTRAINT posts_current_version_id_fkey TO alternate_posts_version_key');
+      }
+      await pool.query(sql);
+      if (file === '0011_posts.sql') {
+        const keys = await pool.query("SELECT count(*)::int AS count FROM pg_constraint WHERE conrelid = 'posts'::regclass AND confrelid = 'post_versions'::regclass AND contype = 'f'");
+        assert.equal(keys.rows[0].count, 1);
+      }
+    }
+  });
+});
+
+test('db:setup twice preserves seed counts', { skip: !databaseUrl && 'DATABASE_URL is unset' }, async () => {
+  await withSchema(async (url, pool) => {
+    const setup = () => execute('npm', ['run', 'db:setup'], { env: { ...process.env, DATABASE_URL: url } });
+    await setup();
+    const first = await shape(pool);
+    assert.ok(Number(first.counts.artists) > 0);
+    assert.ok(Number(first.counts.pieces) > 0);
+    await setup();
+    assert.deepEqual(await shape(pool), first);
+  });
+});
+
+test('a failed second migration rolls back and a rerun completes', { skip: !databaseUrl && 'DATABASE_URL is unset' }, async () => {
   const directory = await mkdtemp(join(tmpdir(), 'augmentrart-migrations-'));
   try {
-    await writeFile(join(directory, '0001_broken.sql'), 'CREATE TABLE should_rollback (id INTEGER); SELECT 1 / 0;');
+    await writeFile(join(directory, '0001_first.sql'), 'CREATE TABLE first_table (id INTEGER);');
+    const second = join(directory, '0002_second.sql');
+    await writeFile(second, 'CREATE TABLE second_table (id INTEGER); SELECT 1 / 0;');
     await withSchema(async (url, pool) => {
       await assert.rejects(migrateDatabase(url, directory));
-      assert.equal((await pool.query("SELECT to_regclass('should_rollback') AS table_name")).rows[0].table_name, null);
-      assert.equal((await pool.query('SELECT count(*)::int AS count FROM schema_migrations')).rows[0].count, 0);
+      assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, [{ version: '0001_first.sql' }]);
+      assert.equal((await pool.query("SELECT to_regclass('first_table')::text AS name")).rows[0].name, 'first_table');
+      assert.equal((await pool.query("SELECT to_regclass('second_table') AS name")).rows[0].name, null);
+      await writeFile(second, 'CREATE TABLE second_table (id INTEGER);');
+      await migrateDatabase(url, directory);
+      assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, [
+        { version: '0001_first.sql' }, { version: '0002_second.sql' },
+      ]);
+      assert.equal((await pool.query("SELECT to_regclass('second_table')::text AS name")).rows[0].name, 'second_table');
     });
   } finally {
     await rm(directory, { recursive: true, force: true });
