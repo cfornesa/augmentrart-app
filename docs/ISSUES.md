@@ -8371,7 +8371,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; 
 - **Creates:** no code files
 - **Changes:** `docs/ARCHITECTURE.md` (the reserved "Code map" section and the inventories), `docs/ISSUES.md`
 - **GitHub number:** #87
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four), indirectly: later changes get safer
 - **Platform effect:** None on the app. The code map is what a later desktop or mobile shell reads first. No screen is touched, so no width check.
 - **What changes for existing users and pieces:** Nothing.
@@ -8388,7 +8388,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; 
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, documents and read-only checks
 - **Branch:** `docs/slice-7-baseline`
-- **Status:** Delivered, awaiting merge (S7-01.2)
+- **Status:** Delivered and merged (S7-01.2)
 
 **1. Deliverables**
 - **Code map:** one line per file in `src/` and `tests/`, giving its one job, its layer and who calls it.
@@ -8440,7 +8440,7 @@ Read-only checks: code search, route list, a live log window where relevant, and
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-7-baseline`
-- **Status:** Open
+- **Status:** Passed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-01 to **Closed** in this file and record the merge hash and the proof.
@@ -8455,7 +8455,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE.md` and `docs/ISSUES.md`; `git diff --check` is clean; on a documents-only diff `npm test` and `npm run check` are not run; the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the verified remote `main` tip and S7-01 reads Closed. **Result:** Open.
+**Pass test:** both commits are on the verified remote `main` tip and S7-01 reads Closed. **Result:** Passed. Merge `d189271ffd47d1a44a3a8cfbcb624fd219b71405` pushed and verified with `git ls-remote`. Origin was `https://github.com/cfornesa/augmentrart-app.git`; main was `91ce6fc23954c07a73e4507badac168fe96337a1` and branch tip was `dff9cb3812dc542d6006355b71661befc82151e9`. The diff and merge changed only `docs/ARCHITECTURE.md` and `docs/ISSUES.md`; `git diff --check` passed. The close-out changes only `docs/ISSUES.md`. No app tests were run for this documents-only merge.
 
 ---
 
