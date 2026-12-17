@@ -47,3 +47,23 @@ test('crossed reads are rejected in both directions', async () => {
   assert.throws(() => assert.equal(readSetting(manual), 'top'));
   assert.throws(() => assert.equal(readSetting(ai), 'bottom'));
 });
+
+test('manual and AI controls produce identical HTML for every registered value', async () => {
+  const { PIECE_SETTINGS } = await import('../src/core/pieceRegistry.js');
+  const generator = createAiGenerator({ stub: '1', apiKey: '', provider: 'mistral' });
+  const base = writeSetting('<main></main>', 'exact');
+  for (const item of PIECE_SETTINGS) {
+    for (const value of item.values) {
+      const manual = writeSetting(base, value, item.key);
+      if (manual === base) continue;
+      const answer = await generator.edit({ ...code, htmlCode: base }, 'settings', `[stub:control ${item.key} ${value}]`);
+      assert.ok(answer.ok);
+      const result = applyAiEdit({ ...code, htmlCode: base }, 'settings', answer.value.edits);
+      assert.ok(result.ok);
+      assert.equal(result.code.htmlCode, manual);
+      assert.ok(isSettingOnlyChange(base, manual));
+      const { sameSettingValues } = await import('../src/core/pieceRegistry.js');
+      assert.equal(sameSettingValues(base, manual), false);
+    }
+  }
+});

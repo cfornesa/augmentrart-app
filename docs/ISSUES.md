@@ -9760,6 +9760,13 @@ Gates and sign-in walk as in the slice rules. Unit: each key round-trips; writin
 Every key is set by both doors to the same value and survives save, undo, render and download.
 **Pass test:** gates and walk pass, pushed on `feat/control-settings`, verified with `git ls-remote`.
 
+**Build result.** CONFIRMED [S8-04.1] for the registry, Controls group and Settings checks. Status remains Open pending owner sign-off and merge.
+
+- PHP read, CONFIRMED [reference helpers] for stored values. `camera_overlay` and `regular_hand_motion` use 0/1 or NULL. `camera_placement` uses overlay/background or NULL. The immersive camera columns use the same values with regular fallback. `sonic_params` is a JSON object whose instrument is synth, amsynth, fmsynth, membranesynth, metalsynth, plucksynth or duosynth. The instrument attribute represents that field alone. The table's corner/behind and piano/theremin spellings were replaced by the PHP spellings. The PHP read is silent on an immersive instrument or hand-motion override and on piece kind. Their attribute mapping remains ASSUMPTION, with piece kind's override and default CONFIRMED by the owner. App defaults remain off for camera and hand motion, overlay for placement, none for instrument and auto for kind.
+- Gates, CONFIRMED [local run]. `npm test` passed 182/182 against a fresh disposable database. `npm run check` passed.
+- Parity, CONFIRMED [local run]. Every changed registered value produced identical HTML through the manual writer and AI stub; non-Settings comparisons detected each change.
+- Walk, CONFIRMED [local run]. Signed-in Chromium at 375 and 1280 passed, including editor control changes, save as version 2, reload, undo and a stub Settings change. Four Playwright tests passed including both auth setups. No real provider calls.
+
 ### Prompt S8-04.2: merge of `feat/control-settings`
 
 - **Kind:** merge

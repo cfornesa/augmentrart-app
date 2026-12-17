@@ -1,59 +1,69 @@
-export const PIECE_SETTINGS = [{
-  key: 'click-placement',
-  name: 'Where new things appear when you click',
-  part: 'settings',
-  attribute: 'data-click-placement',
-  values: ['exact', 'top', 'middle', 'bottom'],
-  default: 'exact',
-}] as const;
+export const PIECE_SETTINGS = [
+  { key: 'click-placement', name: 'Where new things appear when you click', part: 'settings', attribute: 'data-click-placement', values: ['exact', 'top', 'middle', 'bottom'], default: 'exact' },
+  { key: 'camera-overlay', name: 'Camera', part: 'settings', attribute: 'data-camera-overlay', values: ['off', 'on'], default: 'off' },
+  { key: 'camera-placement', name: 'Where the camera shows', part: 'settings', attribute: 'data-camera-placement', values: ['overlay', 'background'], default: 'overlay' },
+  { key: 'instrument', name: 'Instrument', part: 'settings', attribute: 'data-instrument', values: ['none', 'synth', 'amsynth', 'fmsynth', 'membranesynth', 'metalsynth', 'plucksynth', 'duosynth'], default: 'none' },
+  { key: 'hand-motion', name: 'Move with your hand', part: 'settings', attribute: 'data-hand-motion', values: ['off', 'on'], default: 'off' },
+  { key: 'immersive-camera-overlay', name: 'Camera', part: 'settings', attribute: 'data-immersive-camera-overlay', values: ['same', 'off', 'on'], default: 'same', immersive: true },
+  { key: 'immersive-camera-placement', name: 'Where the camera shows', part: 'settings', attribute: 'data-immersive-camera-placement', values: ['same', 'overlay', 'background'], default: 'same', immersive: true },
+  { key: 'immersive-instrument', name: 'Instrument', part: 'settings', attribute: 'data-immersive-instrument', values: ['same', 'none', 'synth', 'amsynth', 'fmsynth', 'membranesynth', 'metalsynth', 'plucksynth', 'duosynth'], default: 'same', immersive: true },
+  { key: 'immersive-hand-motion', name: 'Move with your hand', part: 'settings', attribute: 'data-immersive-hand-motion', values: ['same', 'off', 'on'], default: 'same', immersive: true },
+  { key: 'piece-kind', name: 'Piece kind', part: 'settings', attribute: 'data-piece-kind', values: ['auto', '2d', '3d'], default: 'auto' },
+] as const;
 
 export type ClickPlacement = typeof PIECE_SETTINGS[0]['values'][number];
+export type SettingKey = typeof PIECE_SETTINGS[number]['key'];
 const settingElement = /<div\b(?=[^>]*\bid\s*=\s*(["'])augmentrart-settings\1)[^>]*>(?:[\s\S]*?)<\/div\s*>/i;
-const known = (value: string | null | undefined): value is ClickPlacement => PIECE_SETTINGS[0].values.includes(value as ClickPlacement);
-
-function settingValue(element: string): string | undefined {
-  return element.match(/\bdata-click-placement\s*=\s*(["'])(.*?)\1/i)?.[2];
+const elements = () => new RegExp(settingElement.source, 'gi');
+const definition = (key: SettingKey) => PIECE_SETTINGS.find(item => item.key === key)!;
+function rawValue(element: string, attribute: string): string | undefined {
+  return element.match(new RegExp('\\s' + attribute + '\\s*=\\s*(["\'])(.*?)\\1', 'i'))?.[2];
 }
-
+function valid(key: SettingKey, value: string | undefined): boolean {
+  return (definition(key).values as readonly string[]).includes(value ?? '');
+}
 export function hasValidSetting(html: string): boolean {
-  const element = html.match(settingElement)?.[0];
-  return !!element && known(settingValue(element));
+  return valid('click-placement', rawValue(html.match(settingElement)?.[0] ?? '', 'data-click-placement'));
 }
-
 export function sameSettingValues(before: string, after: string): boolean {
-  const values = (html: string) => Array.from(html.matchAll(new RegExp(settingElement.source, 'gi')), match => settingValue(match[0]));
-  const original = values(before);
-  const next = values(after);
-  return original.length === next.length && original.every((value, index) => value === next[index]);
+  const values = (html: string) => Array.from(html.matchAll(elements()), match =>
+    PIECE_SETTINGS.map(item => rawValue(match[0], item.attribute)));
+  return JSON.stringify(values(before)) === JSON.stringify(values(after));
 }
-
-export function readSetting(html: string): ClickPlacement {
-  const match = html.match(settingElement);
-  const value = match ? settingValue(match[0]) : undefined;
-  return known(value) ? value : 'exact';
+export function readSetting(html: string): ClickPlacement;
+export function readSetting(html: string, key: SettingKey): string;
+export function readSetting(html: string, key: SettingKey = 'click-placement'): string {
+  const item = definition(key);
+  const value = rawValue(html.match(settingElement)?.[0] ?? '', item.attribute);
+  return valid(key, value) ? value! : item.default;
 }
-
-export function writeSetting(html: string, value: ClickPlacement): string {
-  const safeValue = known(value) ? value : 'exact';
-  const element = `<div id="augmentrart-settings" data-click-placement="${safeValue}" hidden></div>`;
-  if (!settingElement.test(html)) return `${html}${element}`;
+export function writeSetting(html: string, value: string, key: SettingKey = 'click-placement'): string {
+  const element = html.match(settingElement)?.[0];
+  const item = definition(key);
+  const safe = valid(key, value) ? value : item.default;
+  const pattern = new RegExp('(\\s' + item.attribute + '\\s*=\\s*)(["\'])(.*?)\\2', 'i');
+  let updated = element ?? '<div id="augmentrart-settings"></div>';
+  if (pattern.test(updated)) updated = updated.replace(pattern, (_, prefix: string, quote: string) => prefix + quote + safe + quote);
+  else updated = updated.replace(/>/, ` ${item.attribute}="${safe}">`);
+  if (!element) return html + updated.replace('>', ' hidden>');
   let first = true;
-  return html.replace(new RegExp(settingElement.source, 'gi'), () => {
-    if (first) { first = false; return element; }
-    return '';
-  });
+  return html.replace(elements(), () => { if (first) { first = false; return updated; } return ''; });
 }
-
 export function hasClickHelper(js: string): boolean {
   return /(?:window\.)?augmentrartPoint\s*\(/.test(js);
 }
-
 export function isSettingOnlyChange(before: string, after: string): boolean {
-  const value = settingValue(after.match(settingElement)?.[0] ?? '');
-  if (!known(value)) return false;
   const original = before.match(settingElement)?.[0];
   const next = after.match(settingElement)?.[0];
-  if (!original || !next) return false;
-  const replaceValue = (element: string) => element.replace(/(\bdata-click-placement\s*=\s*)(["'])(.*?)\2/i, '$1"VALUE"');
-  return replaceValue(original) === replaceValue(next) && before.replace(original, '') === after.replace(next, '');
+  if (!original || !next || before.replace(original, '') !== after.replace(next, '')) return false;
+  for (const item of PIECE_SETTINGS) {
+    const oldValue = rawValue(original, item.attribute);
+    const newValue = rawValue(next, item.attribute);
+    if (oldValue !== newValue && !valid(item.key, newValue)) return false;
+  }
+  const strip = (element: string) => {
+    for (const item of PIECE_SETTINGS) element = element.replace(new RegExp('\\s' + item.attribute + '\\s*=\\s*(["\'])(.*?)\\1', 'gi'), '');
+    return element;
+  };
+  return strip(original) === strip(next) && !sameSettingValues(before, after);
 }
