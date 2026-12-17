@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isPublicPiece, type Piece } from '../src/core/piece.js';
 import { buildPieceDocument } from '../src/core/pieceDocument.js';
 
 const version = {
@@ -65,22 +64,4 @@ test('closing script or style tags in piece code do not cut off the page', () =>
   assert.ok(page.includes('<\\/style>'));
   assert.ok(page.includes('<\\/script>'));
   assert.match(page, /<\/html>\s*$/);
-});
-
-test('only active, versioned pieces with live piece and artist are public', () => {
-  const piece: Piece = {
-    slug: 'world',
-    title: 'World',
-    description: '',
-    artist: { slug: 'artist', name: 'Artist', bio: '' },
-    status: 'active',
-    currentVersion: version,
-  };
-
-  assert.equal(isPublicPiece(piece), true);
-  assert.equal(isPublicPiece({ ...piece, status: 'draft' }), false);
-  assert.equal(isPublicPiece({ ...piece, status: 'archived' }), false);
-  assert.equal(isPublicPiece({ ...piece, currentVersion: null }), false);
-  assert.equal(isPublicPiece({ ...piece, deletedAt: '2026-12-11T00:00:00.000Z' }), false);
-  assert.equal(isPublicPiece({ ...piece, artist: { ...piece.artist, deletedAt: '2026-12-11T00:00:00.000Z' } }), false);
 });

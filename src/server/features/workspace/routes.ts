@@ -1,18 +1,13 @@
 import { Router } from 'express';
 import { normalizePieceTitle } from '../../../core/pieceRules.js';
 import { findTemplate } from '../../../core/templates/index.js';
-import { requireArtist, type ArtistReaders } from '../../requireArtist.js';
+import { artistIdOrRespond, type ArtistReaders } from '../../requireArtist.js';
 import type { WorkspaceStore } from '../../db/workspaceStore.js';
 
 export function createWorkspaceRoutes(store: WorkspaceStore, readers: ArtistReaders): Router {
   const router = Router();
 
-  async function artistId(request: import('express').Request, response: import('express').Response): Promise<number | null> {
-    const result = await requireArtist(request, readers);
-    if ('artistId' in result) return result.artistId;
-    response.status(result.status).json({ error: result.error });
-    return null;
-  }
+  const artistId = (request: import('express').Request, response: import('express').Response) => artistIdOrRespond(request, response, readers);
 
   router.get('/workspace/pieces', async (request, response) => {
     try {

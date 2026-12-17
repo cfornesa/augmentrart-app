@@ -29,7 +29,7 @@ export function sameSettingValues(before: string, after: string): boolean {
 
 export function readSetting(html: string): ClickPlacement {
   const match = html.match(settingElement);
-  const value = match?.[0].match(/\bdata-click-placement\s*=\s*(["'])(.*?)\1/i)?.[2];
+  const value = match ? settingValue(match[0]) : undefined;
   return known(value) ? value : 'exact';
 }
 
@@ -49,7 +49,7 @@ export function hasClickHelper(js: string): boolean {
 }
 
 export function isSettingOnlyChange(before: string, after: string): boolean {
-  const value = after.match(settingElement)?.[0].match(/\bdata-click-placement\s*=\s*(["'])(.*?)\1/i)?.[2];
+  const value = settingValue(after.match(settingElement)?.[0] ?? '');
   if (!known(value)) return false;
   const original = before.match(settingElement)?.[0];
   const next = after.match(settingElement)?.[0];

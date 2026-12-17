@@ -1,3 +1,5 @@
+import { publicPieceSql } from './publicPiece.js';
+import { storePool } from './pool.js';
 import { Pool } from 'pg';
 import { REACTION_KIND, type ReactionTarget } from '../../core/reactionRules.js';
 
@@ -21,7 +23,7 @@ export class PostgresReactionStore implements ReactionStore {
     const status = target === 'piece' ? 'active' : 'published';
     const found = await this.pool.query<{ id: number }>(
       `SELECT p.id FROM ${table} p JOIN artists a ON a.id=p.artist_id
-       WHERE p.slug=$1 AND p.status=$2 AND p.deleted_at IS NULL AND a.deleted_at IS NULL
+       WHERE p.slug=$1 AND ${target === 'piece' ? publicPieceSql('p', 'a', '$2') : 'p.status = $2 AND p.deleted_at IS NULL AND a.deleted_at IS NULL'}
          AND p.current_version_id IS NOT NULL`, [slug, status],
     );
     return found.rows[0]?.id ?? null;
@@ -59,7 +61,7 @@ export class PostgresReactionStore implements ReactionStore {
   }
 }
 
-export function createPostgresReactionStore(databaseUrl = process.env.DATABASE_URL): ReactionStore {
+export function createPostgresReactionStore(databaseUrl: string | Pool | undefined = process.env.DATABASE_URL): ReactionStore {
   if (!databaseUrl) throw new Error('DATABASE_URL required');
-  return new PostgresReactionStore(new Pool({ connectionString: databaseUrl }));
+  return new PostgresReactionStore(storePool(databaseUrl));
 }

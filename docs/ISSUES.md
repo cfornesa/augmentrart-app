@@ -8837,7 +8837,7 @@ On the merged result, `npm test` passed 171 of 171 with zero skipped and `npm ru
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `chore/removal-consolidation`
-- **Status:** Open
+- **Status:** Built, awaiting owner review
 
 **1. Deliverables**
 - **Named removals and merges** from the S7-01 evidence, listed in this entry before the first removal, each with its four-part use proof and character tests written first, each removed in one complete step.
@@ -8866,6 +8866,47 @@ On the merged result, `npm test` passed 171 of 171 with zero skipped and `npm ru
 - **Brittle test repairs:** tests count by rule, not by fixed totals (LIKELY cases: the migration file list and count in `tests/migrate.test.ts`; the fixed "runs left today" numbers in `tests/e2e/ai.spec.ts`).
 **Stop line:** no removal without its four-part proof; a candidate that fails the proof stays and is recorded. Slice 1 files are not moved.
 
+
+**Working list (CONFIRMED from S7-01 baseline; recheck before changes)**
+
+| # | Candidate | Code | Routes | Tests | Log | Standing |
+|---|---|---|---|---|---|---|
+| C1 | Remove the `three` package | no import | not a route; `model-viewer` is served | `vendorRoute.test.ts` covers the served script | not read | **Fails: stays.** It is a required peer of `@google/model-viewer`, pinned on purpose |
+| C2 | One database pool for all stores | `index.ts` builds 13 pools | all routes | store tests build their own pool; the wiring has none | not read | open |
+| C3 | One reader object for route groups in `app.ts` | `readUserId` wired 9 times, `configured` 8 | all signed-in routes keep their paths | route tests cover each group | not needed | open |
+| C4 | One "artist id or refuse" helper | repeated in AI, editor, posts, publishing, workspace and upload routes | same | guard answers tested per group | not needed | open |
+| C5 | One home for the AI output limit and timeout | `AI_LIMITS.outputTokens` and `timeoutMs` unused; adapter types both numbers | AI routes | no test of the adapter's numbers | not needed | open |
+| C6 | Remove `isPublicPiece`, `PIECE_STATUSES` and unused parts of `core/piece.ts` | `isPublicPiece` only from a test; `PIECE_STATUSES` used only for the type beside it | none | one test in `pieceDocument.test.ts` moves or goes | not needed | open |
+| C7 | Drop the pre-0005 `to_jsonb` read in `adminStore` | two queries; the column always exists after `db:setup` | admin lists | `adminStore.test.ts`, `adminRoutes.test.ts` | not needed | open |
+| C8 | Make `listPosts` and `setPostDeleted` required on `AdminStore` | optional in the type, called with `!` | admin post routes | admin route and post store tests | not needed | open |
+| C9 | One HTML-escape function | the same body in `pieceDocument.ts` and `pieceInsert.ts` | none | both files tested | not needed | open |
+| C10 | One setting-value pattern in `pieceRegistry.ts` | written three times | AI edit | registry and parity tests | not needed | open |
+| C11 | One home for "a piece is public" in SQL | repeated in `store`, `feedStore`, `reactionStore`, `fileStore`, `postStore` with small differences | public reads | store tests for each | not needed | open; prove the differences first |
+| C12 | One web request helper | nine feature API files repeat fetch, headers and an error class | all | browser specs; few unit tests | not needed | open; shared home must not be a feature |
+| C13 | One home for the AI error sentences | `CreatePage` and `EditorPage` repeat them | AI routes | `e2e/ai.spec.ts` | not needed | open |
+
+
+| Finding | Code / route / test proof to check | Log |
+|---|---|---|
+| S4 F2 | uploads UI / upload routes / uploads.spec | Not needed unless route or address removed |
+| S4 F3 | upload name rules / upload routes / uploadRules tests | Not needed unless route or address removed |
+| S4 F4 | uploads UI / delete route / uploads.spec | Not needed unless route or address removed |
+| S4 F5 | file access rules / download routes / access tests | Not needed unless route or address removed |
+| S4 F6 | migration runner / no route / migrate.test | Not needed unless route or address removed |
+| S4 F7 | design docs / no route / slice 4 doc pass | Not needed unless route or address removed |
+| S4 F8 | uploads API / upload route / uploads.spec | Not needed unless route or address removed |
+| S4 F9 | upload rules and UI / upload route / upload tests | Not needed unless route or address removed |
+| S4 F10 | uploads spec / upload routes / database guards | Not needed unless route or address removed |
+| S4 F11 | download stream / download route / download tests | Not needed unless route or address removed |
+| S4 F12 | preview rules / preview route / S7-04 tests | Not needed unless route or address removed |
+| S5 A | AI routes / AI edit / aiRoutes.test | Not needed unless route or address removed |
+| S5 B | AI UI / AI routes / ai.spec | Not needed unless route or address removed |
+| S5 C | vendor route / model script / vendorRoute.test | Not needed unless route or address removed |
+| S5 D | Mistral adapter / AI routes / aiGenerate.test | Not needed unless route or address removed |
+| no_artist | editor and publish screens / editor and publish routes / screen specs | Not needed unless route or address removed |
+| code limit | editor save / editor routes / editorRoutes.test | Not needed unless route or address removed |
+| empty defaults | AI configuration / startup / AI tests | Not needed unless route or address removed |
+
 **2. Functionalities**
 The same app, easier to change, with the small known faults closed.
 
@@ -8878,7 +8919,56 @@ Data change: none. Nothing is dropped from any database; data stays soft delete 
 **5. Criteria and pass test**
 - Every finding in the table ends as fixed, removed or accepted with its reason; every removal has its four parts; no dual path remains.
 - The pass line is maintainability, never an amount removed.
-**Pass test:** both gates and the sign-in walk pass, pushed on `chore/removal-consolidation` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** both gates and the sign-in walk pass, pushed on `chore/removal-consolidation` and verified with `git ls-remote`.
+
+**Result:** Gates passed. CONFIRMED. `npm test` passed 175 tests with no skips against the disposable local database. `npm run check` passed. The local Clerk walk passed 26 cases at 375 and 1280, including AI creation and editing with the stub. The final upload rerun passed 4 cases including unpublish and private access. The first sandbox Chromium launch was denied by macOS and the outside-sandbox retry succeeded. Runtime was Codex, GPT-6, implementation mode. The requested GPT Luna 6.1 label could not be verified.
+
+**Candidate outcomes and use proof**
+
+CONFIRMED by source search, the unchanged route list above, and the named tests below. No route or public address was removed. Live logs were not needed. The baseline table above records the pre-change proof.
+
+| Item | Outcome and proof |
+|---|---|
+| C1 | Kept. The required model-viewer peer remains pinned as established by S7-01. Vendor route and its test remain. |
+| C2 | Merged. `index.ts` creates one pool via `db/pool.ts`; all store factories accept it. All store tests pass. |
+| C3 | Merged. `app.ts` caches readers by lookup; distinct test lookups remain supported. Route tests pass. |
+| C4 | Merged. `artistIdOrRespond` supplies the repeated response guard in AI, editor, publishing, workspace and posts. Existing `requireArtist` remains the upload and download guard. Route guard tests pass. |
+| C5 | Merged. Mistral reads `AI_LIMITS` for tokens and timeouts. AI tests pass. |
+| C6 | Removed unused status list and `isPublicPiece`. Piece types remain in use by stores and document generation. Public store tests cover visibility. |
+| C7 | Removed both pre-0005 reads in admin. Admin store and route tests pass after migrations. |
+| C8 | Required both admin post methods and removed non-null assertions. Admin route tests pass. |
+| C9 | Merged escaping in `pieceDocument.ts`; insertion imports the same function. Document and download tests pass. |
+| C10 | Merged setting-value extraction in `pieceRegistry.ts`. Registry and parity tests pass. |
+| C11 | Merged the piece status and soft-delete condition in `db/publicPiece.ts`. Store and feed join versions, reactions also handle posts, files constrain artist and referenced code, and posts have their own ownership checks. These differences remain at the call sites. All five store test groups pass. |
+| C12 | Merged request headers and JSON handling in `src/web/request.ts`. Feature response validation and binary upload and download handling remain local. Both browser widths pass. |
+| C13 | Merged shared creation and edit sentences in `src/web/aiSentences.ts`; editor-only sentences remain in the editor. AI browser tests pass. |
+
+**Finding outcomes**
+
+| Finding | Result |
+|---|---|
+| S4 F2 | Fixed. Byte-detected role mismatch answers `role_mismatch` and shows the design sentence. Upload route and browser tests pass. |
+| S4 F3 | Fixed. Name truncation retains complete Unicode code points. Upload rules test passes. |
+| S4 F4 | Fixed by tests of the delete warning for unused, draft and public pieces. |
+| S4 F5 | Fixed by a valid private-file token test and the browser unpublish-to-404 check. Existing ownership tests cover the remaining cases. |
+| S4 F6 | Already fixed by S7-02. Migration tests run each migration twice. |
+| S4 F7 | Already closed by the slice 4 documentation pass. No version data changes here. |
+| S4 F8 | Fixed. Uploads send `application/octet-stream`. |
+| S4 F9 | Fixed. Upload size wording derives from `MAX_UPLOAD_BYTES`. |
+| S4 F10 | Fixed. Upload browser tests skip non-local or missing database URLs. |
+| S4 F11 | Fixed. Response close destroys the stream; a client-disconnect test passes. |
+| S4 F12 | Accepted as ruled in S7-04. Preview token limitations remain recorded. |
+| S5 A | Already fixed by S7-03. Saved changes remain successful if run finalization fails. |
+| S5 B | Already fixed by S5-14. Browser ledger cleanup remains in place. |
+| S5 C | Fixed. Missing model script answers 503 `storage_unavailable`. Download route test passes. |
+| S5 D | Fixed. SDK 4.1.0 defines `error` as a finish value. The adapter maps it to `ai_unavailable`; generator test passes. |
+| no_artist | Fixed. Editor and publish show the artist setup sentence and account link. Browser tests pass. |
+| Code limit | Fixed. Editor names the per-field character limit before saving. |
+| Empty defaults | Fixed. Empty provider and model values use the ruled defaults. |
+
+**Test repairs.** Migration expectations derive from the sorted migration files. AI browser counts derive from `AI_LIMITS`. The migration and browser gates pass.
+
+**Paths, fields and dependencies.** Added `src/server/db/pool.ts` for pool ownership, `src/server/db/publicPiece.ts` for the SQL condition, `src/web/request.ts` for shared requests, and `src/web/aiSentences.ts` for shared wording. No tracked paths or database fields were removed. No database fields, settings or package dependencies were added or removed. The `role_mismatch` response code distinguishes valid files of the wrong kind. The shared request error retains status, code and optional field for existing callers. Removed duplicate helpers and obsolete reads as listed above. `docs/DESIGN.md` needed no wording changes because the upload and artist messages already match it.
 
 ### Prompt S7-06.2: merge of `chore/removal-consolidation`
 

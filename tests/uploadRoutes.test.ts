@@ -1,3 +1,5 @@
+import { Readable } from 'node:stream';
+import { issueFileToken } from '../src/server/fileToken.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import express from 'express';
@@ -6,7 +8,7 @@ import type { AddressInfo } from 'node:net';
 import { MAX_UPLOAD_BYTES } from '../src/core/uploadRules.js';
 import type { FileRecord, FileStore, NewFileRecord } from '../src/server/db/fileStore.js';
 import type { OwnerArtist, OwnerLookup } from '../src/server/db/ownerLookup.js';
-import { createUploadRoutes } from '../src/server/features/uploads/routes.js';
+import { createFileRoutes, createUploadRoutes } from '../src/server/features/uploads/routes.js';
 import type { FileStorage } from '../src/server/storage/fileStorage.js';
 import { glbBytes, gltfBytes, jpegBytes, pngBytes, textBytes } from './fixtures/uploadBytes.js';
 
@@ -80,7 +82,9 @@ test('uploads accepted types, records byte-derived types, and lists only the art
       assert.equal(body.file.name, name.trim());
     }
     assert.equal((await upload(textBytes(), 'image', 'text.png')).status, 415);
-    assert.equal((await upload(pngBytes(), 'model', 'wrong-role.png')).status, 415);
+    const mismatch = await upload(pngBytes(), 'model', 'wrong-role.png');
+    assert.equal(mismatch.status, 415);
+    assert.deepEqual(await mismatch.json(), { error: 'role_mismatch' });
     assert.equal(fixture.records.length, 4);
     assert.equal(fixture.objects.size, 4);
     assert.equal((await (await fetch(`${url}/api/uploads`, { headers: { authorization: 'Bearer other' } })).json() as { files: FileRecord[] }).files.length, 0);
@@ -161,5 +165,45 @@ test('file delete is owner-only, soft, and requires sign-in', async () => {
     assert.equal((await fetch(`${address}?access=${encodeURIComponent('1.invalid')}`)).status, 404);
     assert.equal((await fetch(`${url}/api/uploads/${file.id}`, { method: 'DELETE', headers: { authorization: 'Bearer owner' } })).status, 404);
     assert.equal(fixture.objects.size, 1);
+  });
+});
+
+
+test('a private file requires a valid file-specific token and closes its stream', async () => {
+  await withServer(async (url, fixture) => {
+    const record = { id: 'a'.repeat(32), artistId: 1, objectName: 'private', role: 'image' as const,
+      contentType: 'image/png' as const, sizeBytes: 3, originalName: 'private.png', createdAt: new Date(0).toISOString() };
+    fixture.store.findForServing = async id => id === record.id ? { file: record, isPublic: false } : null;
+    fixture.storage.read = async () => Readable.from([Buffer.from('abc')]);
+    fixture.app.use(createFileRoutes(fixture.store, fixture.storage, 'test-secret'));
+    const address = `${url}/files/${record.id}`;
+    assert.equal((await fetch(address)).status, 404);
+    assert.equal((await fetch(`${address}?access=${issueFileToken('b'.repeat(32), 'test-secret')}`)).status, 404);
+    const response = await fetch(`${address}?access=${issueFileToken(record.id, 'test-secret')}`);
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), 'abc');
+  });
+});
+
+test('a disconnected client destroys the file stream', async () => {
+  const { PassThrough } = await import('node:stream');
+  const { get } = await import('node:http');
+  await withServer(async (url, fixture) => {
+    const source = new PassThrough();
+    const record = { id: 'c'.repeat(32), artistId: 1, objectName: 'file', role: 'image' as const,
+      contentType: 'image/png' as const, sizeBytes: 100, originalName: 'file.png', createdAt: new Date(0).toISOString() };
+    fixture.store.findForServing = async () => ({ file: record, isPublic: true });
+    fixture.storage.read = async () => source;
+    fixture.app.use(createFileRoutes(fixture.store, fixture.storage));
+    const closed = once(source, 'close');
+    const received = new Promise<void>((resolve, reject) => {
+      get(`${url}/files/${record.id}`, response => {
+        response.once('data', () => { response.destroy(); resolve(); });
+      }).on('error', reject);
+    });
+    source.write(Buffer.from('abc'));
+    await received;
+    await closed;
+    assert.equal(source.destroyed, true);
   });
 });

@@ -1,3 +1,4 @@
+import { UPLOAD_SIZE_LABEL, uploadDeleteWarning } from '../../../core/uploadRules.js';
 import { useAuth } from '@clerk/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -24,7 +25,8 @@ function isApiError(error: unknown): error is UploadsApiError {
 }
 
 function messageFor(error: unknown): string {
-  if (isApiError(error) && error.status === 413) return 'That file is larger than 10 MB.';
+  if (isApiError(error) && error.status === 413) return `That file is larger than ${UPLOAD_SIZE_LABEL}.`;
+  if (isApiError(error) && error.code === 'role_mismatch') return 'That file does not match your choice. Pick the other kind, or another file.';
   if (isApiError(error) && error.code === 'model_not_single_file') return 'This model points to other files. Export it as a single .glb file and upload that.';
   if (isApiError(error) && error.code === 'storage_unavailable') return 'Uploads are not available right now.';
   if (isApiError(error) && (error.code === 'wrong_type' || error.code === 'invalid')) return 'That file is not a PNG, JPEG, GLB or glTF, so it was not uploaded.';
@@ -37,12 +39,6 @@ function formatSize(size: number): string {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function deleteWarning(usedIn: UploadedFile['usedIn']): string {
-  if (usedIn.length === 0) return 'Delete this file? Any piece that uses it will show a gap where it was. You cannot undo this yet.';
-  const titles = usedIn.map((piece) => piece.title).join(', ');
-  const visitors = usedIn.some((piece) => piece.status === 'active') ? ' Visitors will see the gap at once.' : '';
-  return `Delete this file? Pieces that use it will show a gap where it was. Used now in: ${titles}. You cannot undo this yet.${visitors}`;
-}
 
 export default function UploadsPage({ api }: { api: UploadsApi }) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
@@ -94,7 +90,7 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
     event.preventDefault();
     if (!selected || !role || uploading) return;
     setUploadMessage('');
-    if (selected.size > MAX_UPLOAD_BYTES) { setUploadMessage('That file is larger than 10 MB.'); return; }
+    if (selected.size > MAX_UPLOAD_BYTES) { setUploadMessage(`That file is larger than ${UPLOAD_SIZE_LABEL}.`); return; }
     const extension = selected.name.split('.').pop()?.toLowerCase();
     if ((role === 'image' && ['glb', 'gltf'].includes(extension ?? '')) || (role === 'model' && ['png', 'jpg', 'jpeg'].includes(extension ?? ''))) {
       setUploadMessage('That file does not match your choice. Pick the other kind, or another file.');
@@ -160,7 +156,7 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
       </fieldset>
       <label className="uploads__file-label" htmlFor="uploads-file">Choose a file</label>
       <input id="uploads-file" className="uploads__file" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg,.glb,.gltf,model/gltf-binary,model/gltf+json" onChange={(event) => setSelected(event.currentTarget.files?.[0] ?? null)} />
-      <p className="uploads__limit">Up to 10 MB per file.</p>
+      <p className="uploads__limit">Up to {UPLOAD_SIZE_LABEL} per file.</p>
       <button className="button" type="submit" disabled={!role || !selected || uploading}>{uploading ? 'Uploading…' : 'Upload'}</button>
       {uploadMessage && <p className={uploadMessage.startsWith('Uploaded.') ? 'uploads__success' : 'uploads__error'} role={uploadMessage.startsWith('Uploaded.') ? 'status' : 'alert'}>{uploadMessage}</p>}
     </form>
@@ -175,7 +171,7 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
             <div className="uploads__details"><strong>{file.name}</strong><span>{file.role === 'image' ? 'Picture' : '3D model'}</span><span>{formatSize(file.sizeBytes)}</span><time dateTime={file.createdAt}>{new Date(file.createdAt).toLocaleDateString()}</time><p className="uploads__used">{file.usedIn.length === 0 ? 'Not used in any piece.' : `Used in: ${file.usedIn.map((piece) => piece.title).join(', ')}`}</p></div>
             {askingId === file.id ? (
               <div className="uploads__question" role="group" aria-labelledby={`delete-question-${file.id}`}>
-                <p id={`delete-question-${file.id}`}>{deleteWarning(file.usedIn)}</p>
+                <p id={`delete-question-${file.id}`}>{uploadDeleteWarning(file.usedIn)}</p>
                 {deleteFailed && <p className="uploads__error" role="alert">We could not delete this. Try again.</p>}
                 <button className="button" type="button" aria-describedby={`delete-question-${file.id}`} disabled={deleting} onClick={() => void deleteFile(file.id)}>Delete</button>
                 <button className="button--secondary" type="button" aria-describedby={`delete-question-${file.id}`} disabled={deleting} ref={keepButton} onClick={keep}>Keep it</button>

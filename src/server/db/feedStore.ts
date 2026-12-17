@@ -1,3 +1,5 @@
+import { publicPieceSql } from './publicPiece.js';
+import { storePool } from './pool.js';
 import { Pool } from 'pg';
 import { FEED_PAGE_SIZE, type FeedItem, type FeedOptions, type FeedPage, type FeedSort } from '../../core/feedRules.js';
 import { loveCountSql } from './reactionStore.js';
@@ -25,7 +27,7 @@ export class PostgresFeedStore implements FeedStore {
           p.updated_at, ${loveCountSql('piece')} AS love_count, NULL::text AS excerpt
         FROM pieces p JOIN artists a ON a.id=p.artist_id
         JOIN piece_versions v ON v.id=p.current_version_id
-        WHERE p.status='active' AND p.deleted_at IS NULL AND a.deleted_at IS NULL
+        WHERE ${publicPieceSql()}
         UNION ALL
         SELECT 'post' AS kind, p.slug, v.title, a.slug AS artist_slug, a.name AS artist_name,
           p.updated_at, ${loveCountSql('post')} AS love_count,
@@ -53,7 +55,7 @@ export class PostgresFeedStore implements FeedStore {
   }
 }
 
-export function createPostgresFeedStore(url = process.env.DATABASE_URL): PostgresFeedStore {
+export function createPostgresFeedStore(url: string | Pool | undefined = process.env.DATABASE_URL): PostgresFeedStore {
   if (!url) throw new Error('DATABASE_URL required');
-  return new PostgresFeedStore(new Pool({ connectionString: url }));
+  return new PostgresFeedStore(storePool(url));
 }

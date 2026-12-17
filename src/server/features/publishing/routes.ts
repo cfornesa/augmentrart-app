@@ -3,18 +3,13 @@ import { invalidVersionField } from '../../../core/versionRules.js';
 import { canPublish, isAllowedStatusMove, isValidDescription } from '../../../core/publishRules.js';
 import type { PublishingStore } from '../../db/publishingStore.js';
 import type { OwnerLookup } from '../../db/ownerLookup.js';
-import { requireArtist } from '../../requireArtist.js';
+import { artistIdOrRespond } from '../../requireArtist.js';
 
 export type PublishingReaders = { readUserId(request: unknown): Promise<string | null> | string | null; lookup: OwnerLookup; configured: boolean };
 
 export function createPublishingRoutes(store: PublishingStore, readers: PublishingReaders): Router {
   const router = Router();
-  async function artistId(request: import('express').Request, response: import('express').Response): Promise<number | null> {
-    const result = await requireArtist(request, readers);
-    if ('artistId' in result) return result.artistId;
-    response.status(result.status).json({ error: result.error });
-    return null;
-  }
+  const artistId = (request: import('express').Request, response: import('express').Response) => artistIdOrRespond(request, response, readers);
   const notFound = (response: import('express').Response) => response.status(404).json({ error: 'not_found' });
   const serverError = (response: import('express').Response) => response.status(500).json({ error: 'server_error' });
 

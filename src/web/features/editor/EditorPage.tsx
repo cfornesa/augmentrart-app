@@ -1,3 +1,5 @@
+import { AI_SENTENCES } from '../../aiSentences.js';
+import { VERSION_CODE_LIMIT } from '../../../core/versionRules.js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useAuth } from '@clerk/react';
@@ -36,18 +38,7 @@ const targets = [
   { id: 'css', label: 'Style (CSS)' }, { id: 'js', label: 'Behaviour (JS)' },
 ];
 const editSentences: Record<string, string> = {
-  ai_not_configured: 'Making with AI is not available right now.',
-  daily_limit: 'You have used your runs for today. Try again tomorrow.',
-  app_limit: "AugmentrART has used all of today's AI runs. Try again tomorrow.",
-  busy: 'The AI is busy. Try again in a minute.',
-  run_in_progress: 'You already have a run going. Wait for it to finish.',
-  invalid: 'Keep your description under 1,000 characters.',
-  ai_refused: 'The AI would not make that. Try describing it another way.',
-  ai_unavailable: 'We could not reach the AI. Nothing was saved. Try again.',
-  ai_timeout: 'That took too long, so nothing was saved. Try something simpler.',
-  ai_bad_output: 'The AI did not send back a piece. Nothing was saved. Try again.',
-  ai_empty: 'The AI did not send back a piece. Nothing was saved. Try again.',
-  ai_too_long: 'That came out too big to finish. Ask for something smaller.',
+  ...AI_SENTENCES,
   ai_no_change: 'The AI could not make that change. Nothing changed. Try naming the part differently.',
   piece_too_large: 'This piece is too large for AI changes. You can still edit the code.',
   too_large: 'This piece is too large for AI changes. You can still edit the code.',
@@ -120,7 +111,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
       setView(result); setState(result.version); setSaved(result.version); setTitle(result.piece.title);
     } catch (cause) {
       if (isApiError(cause) && cause.status === 401) navigate('/sign-in');
-      else setError(isApiError(cause) && cause.status === 404 ? 'not_found' : 'failure');
+      else setError(isApiError(cause) && cause.code === 'no_artist' ? 'no_artist' : isApiError(cause) && cause.status === 404 ? 'not_found' : 'failure');
     } finally { setLoading(false); }
   }, [api, getToken, loadFiles, navigate, slug]);
 
@@ -154,6 +145,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
   }
   async function save() {
     if (!view || !dirty) return;
+    if ([state.htmlCode, state.cssCode, state.generatedCode].some(code => code.length > VERSION_CODE_LIMIT)) { setError('code_limit'); return; }
     await withToken(async (token) => {
       const next = await api.save(token, slug, view.version.id, state);
       setView(next); setState(next.version); setSaved(next.version); setMessage(`Saved as version ${next.version.versionNumber}.`);
@@ -223,6 +215,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
   const hasEarlier = Boolean(view?.versions.some((item) => item.id === view.version.id && item.parentVersionId !== null));
   if (!isLoaded || loading) return <main className="editor page-shell"><p role="status">Loading</p></main>;
   if (!isSignedIn) return null;
+  if (error === 'no_artist') return <main className="editor page-shell"><p>Set up your artist page first.</p><Link to="/account">Go to your account</Link></main>;
   if (error === 'not_found') return <main className="editor page-shell"><p>We could not find that.</p><Link to="/workspace">Back to your workspace</Link></main>;
   if (!view) return <main className="editor page-shell"><p role="alert">We could not load this piece.</p><button className="button--secondary" onClick={() => void load()}>Try again</button></main>;
   const fixed = message.startsWith('Fixed.');
@@ -231,6 +224,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument }
   return <main className="editor page-shell">
     <header className="editor__header"><Link to="/workspace" onClick={leave}>Back to your workspace</Link><div><input aria-label="Piece title" value={title} onChange={(event) => setTitle(event.target.value)} onBlur={() => void rename()} /><span>{view.piece.status === 'active' ? 'Published' : view.piece.status === 'archived' ? 'Archived' : 'Draft'}</span></div></header>
     {error === 'stale' && <aside className="editor__notice" role="alert"><span>This piece changed in another window.</span><button className="button--secondary" onClick={() => void load()}>Load the latest</button></aside>}
+    {error === 'code_limit' && <p role="alert">{`Each code field can hold at most ${VERSION_CODE_LIMIT.toLocaleString('en-US')} characters.`}</p>}
     {error === 'too_large' && <p role="alert">This piece is too large to save.</p>}
     {error === 'failure' && <p role="alert">We could not save this. Try again.</p>}
     {message && !fixed && <p className="editor__success" role="status">{message}</p>}

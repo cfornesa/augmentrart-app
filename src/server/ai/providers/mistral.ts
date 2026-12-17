@@ -1,3 +1,4 @@
+import { AI_LIMITS } from '../../../core/aiRules.js';
 import { Mistral } from '@mistralai/mistralai';
 import type { AiProvider, AiRequest, AiProviderResponse } from '../generate.js';
 
@@ -9,19 +10,19 @@ function contentText(content: unknown): string {
 
 export function createMistralProvider(apiKey?: string): AiProvider | undefined {
   if (!apiKey) return undefined;
-  const client = new Mistral({ apiKey, retryConfig: { strategy: 'none' }, timeoutMs: 180000 });
+  const client = new Mistral({ apiKey, retryConfig: { strategy: 'none' }, timeoutMs: AI_LIMITS.timeoutMs });
   return {
     async generate(request: AiRequest): Promise<AiProviderResponse> {
       const stream = await client.chat.stream({
         model: request.model,
-        maxTokens: 16000,
+        maxTokens: AI_LIMITS.outputTokens,
         stream: true,
         messages: [
           { role: 'system', content: request.system },
           { role: 'user', content: request.prompt },
         ],
         responseFormat: { type: 'json_schema', jsonSchema: { name: `${request.kind}_answer`, schemaDefinition: request.schema, strict: true } },
-      }, { timeoutMs: 180000 });
+      }, { timeoutMs: AI_LIMITS.timeoutMs });
       let text = '';
       let finish: AiProviderResponse['finish'] = 'stop';
       let inputTokens = 0;
@@ -31,7 +32,7 @@ export function createMistralProvider(apiKey?: string): AiProvider | undefined {
         const choice = chunk.choices[0];
         if (choice?.delta.content) text += contentText(choice.delta.content);
         if (choice?.finishReason === 'length') finish = 'length';
-        else if (choice?.finishReason === 'error') finish = 'refusal';
+        else if (choice?.finishReason === 'error') finish = 'error';
         if (chunk.usage) {
           inputTokens = chunk.usage.promptTokens ?? inputTokens;
           outputTokens = chunk.usage.completionTokens ?? outputTokens;

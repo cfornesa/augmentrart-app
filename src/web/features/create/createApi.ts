@@ -1,23 +1,13 @@
-export class CreateApiError extends Error {
-  constructor(readonly status: number, readonly code: string) {
-    super(code);
-  }
-}
+import { ApiError as CreateApiError, requestJson, apiFetch } from '../../request.js';
+export { CreateApiError };
 
 type Answer = { configured?: boolean; remainingToday?: number; piece?: { slug: string }; error?: string };
 
 // `connection` means no answer of ours arrived, so a run may still finish and save.
 async function request(token: string, path: string, prompt?: string): Promise<Answer> {
   let response: Response;
-  try {
-    response = await fetch(`/api/ai/${path}`, {
-      method: prompt === undefined ? 'GET' : 'POST',
-      headers: { Authorization: `Bearer ${token}`, ...(prompt === undefined ? {} : { 'Content-Type': 'application/json' }) },
-      ...(prompt === undefined ? {} : { body: JSON.stringify({ prompt }) }),
-    });
-  } catch {
-    throw new CreateApiError(0, 'connection');
-  }
+  try { response = await apiFetch(`/api/ai/${path}`, token, prompt === undefined ? 'GET' : 'POST', prompt === undefined ? undefined : { prompt }); }
+  catch { throw new CreateApiError(0, 'connection'); }
   const result = await response.json().catch(() => null) as Answer | null;
   if (!response.ok) throw new CreateApiError(response.status, result?.error ?? (response.status >= 502 ? 'connection' : 'request_failed'));
   if (!result) throw new CreateApiError(response.status, 'connection');

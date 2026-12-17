@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { performance } from 'node:perf_hooks';
-import { inspectUploadBytes, MAX_UPLOAD_BYTES, trimUploadName } from '../src/core/uploadRules.js';
+import { inspectUploadBytes, MAX_UPLOAD_BYTES, trimUploadName, uploadDeleteWarning } from '../src/core/uploadRules.js';
 import { glbBytes, gltfBytes, jpegBytes, pngBytes, textBytes } from './fixtures/uploadBytes.js';
 
 function inspectedFile(bytes: Buffer) {
@@ -40,4 +40,14 @@ test('rejects a near-cap space-then-character body within the time bound', () =>
   assert.deepEqual(inspectUploadBytes(bytes), { error: 'wrong_type' });
   const elapsedMs = performance.now() - started;
   assert.ok(elapsedMs < 1_500, `inspection took ${elapsedMs.toFixed(1)} ms (limit: 1500 ms)`);
+});
+
+test('upload names retain whole characters at the limit', () => {
+  assert.equal(trimUploadName('a'.repeat(119) + '🌍x'), 'a'.repeat(119) + '🌍');
+});
+
+test('delete warnings name affected pieces and public impact', () => {
+  assert.match(uploadDeleteWarning([]), /cannot undo/i);
+  assert.match(uploadDeleteWarning([{ title: 'Orbit', status: 'draft' }]), /Used now in: Orbit/);
+  assert.match(uploadDeleteWarning([{ title: 'Orbit', status: 'active' }]), /Visitors will see the gap at once/);
 });

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { validPostText } from '../../../core/postRules.js';
 import type { PostStore } from '../../db/postStore.js';
-import { requireArtist } from '../../requireArtist.js';
+import { artistIdOrRespond } from '../../requireArtist.js';
 import type { OwnerLookup } from '../../db/ownerLookup.js';
 
 export function createPostRoutes(store: PostStore, readers: {
@@ -11,12 +11,7 @@ export function createPostRoutes(store: PostStore, readers: {
   const missing = (r: import('express').Response) => r.status(404).json({ error: 'not_found' });
   const invalid = (r: import('express').Response) => r.status(400).json({ error: 'invalid' });
   const fail = (r: import('express').Response) => r.status(500).json({ error: 'server_error' });
-  async function owner(req: import('express').Request, res: import('express').Response) {
-    const result = await requireArtist(req, readers);
-    if ('artistId' in result) return result.artistId;
-    res.status(result.status).json({ error: result.error });
-    return null;
-  }
+  const owner = (request: import('express').Request, response: import('express').Response) => artistIdOrRespond(request, response, readers);
   router.get('/posts/:slug', async (req,res) => {
     try { const post = await store.read(null,String(req.params.slug)); return post ? res.json({ post }) : missing(res); } catch { return fail(res); }
   });

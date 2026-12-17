@@ -1,3 +1,4 @@
+import { storePool } from './pool.js';
 import { Pool } from 'pg';
 import { AI_LIMITS } from '../../core/aiRules.js';
 
@@ -70,7 +71,7 @@ export class PostgresAiStore implements AiStore {
   }
 }
 
-export function createPostgresAiStore(databaseUrl = process.env.DATABASE_URL): PostgresAiStore {
+export function createPostgresAiStore(databaseUrl: string | Pool | undefined = process.env.DATABASE_URL): PostgresAiStore {
   if (!databaseUrl) throw new Error('DATABASE_URL is required to create the AI store');
-  return new PostgresAiStore(new Pool({ connectionString: databaseUrl }));
+  return new PostgresAiStore(storePool(databaseUrl));
 }

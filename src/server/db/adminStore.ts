@@ -1,3 +1,4 @@
+import { storePool } from './pool.js';
 import { Pool } from 'pg';
 import type { PieceStatus } from '../../core/piece.js';
 
@@ -8,8 +9,8 @@ export type AdminPiece = {
 };
 export type AdminPost = { slug: string; title: string; artist: { slug: string; name: string; deleted: boolean }; status: string; deleted: boolean };
 export type AdminStore = {
-  listPosts?(): Promise<AdminPost[]>;
-  setPostDeleted?(slug: string, deleted: boolean): Promise<AdminPost | null>;
+  listPosts(): Promise<AdminPost[]>;
+  setPostDeleted(slug: string, deleted: boolean): Promise<AdminPost | null>;
   listArtists(): Promise<AdminArtist[]>;
   listPieces(): Promise<AdminPiece[]>;
   setPieceDeleted(slug: string, deleted: boolean): Promise<AdminPiece | null>;
@@ -62,7 +63,7 @@ export class PostgresAdminStore implements AdminStore {
   async listArtists(): Promise<AdminArtist[]> {
     const result = await this.pool.query<ArtistRow>(
       `SELECT a.slug, a.name, (a.deleted_at IS NOT NULL) AS deleted,
-        COALESCE((to_jsonb(a)->>'directory_listed')::boolean, false) AS directory_listed,
+        a.directory_listed AS directory_listed,
         COUNT(p.id)::int AS piece_count
        FROM artists a LEFT JOIN pieces p ON p.artist_id = a.id
        GROUP BY a.id
@@ -95,7 +96,7 @@ export class PostgresAdminStore implements AdminStore {
     if (!changed.rows[0]) return null;
     const result = await this.pool.query<ArtistRow>(
       `SELECT a.slug, a.name, (a.deleted_at IS NOT NULL) AS deleted,
-        COALESCE((to_jsonb(a)->>'directory_listed')::boolean, false) AS directory_listed,
+        a.directory_listed AS directory_listed,
         COUNT(p.id)::int AS piece_count
        FROM artists a LEFT JOIN pieces p ON p.artist_id = a.id
        WHERE a.id = $1 GROUP BY a.id`, [changed.rows[0].id],
@@ -104,7 +105,7 @@ export class PostgresAdminStore implements AdminStore {
   }
 }
 
-export function createPostgresAdminStore(databaseUrl = process.env.DATABASE_URL): PostgresAdminStore {
+export function createPostgresAdminStore(databaseUrl: string | Pool | undefined = process.env.DATABASE_URL): PostgresAdminStore {
   if (!databaseUrl) throw new Error('DATABASE_URL is required to create the admin store');
-  return new PostgresAdminStore(new Pool({ connectionString: databaseUrl }));
+  return new PostgresAdminStore(storePool(databaseUrl));
 }

@@ -1,4 +1,5 @@
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+export const UPLOAD_SIZE_LABEL = `${MAX_UPLOAD_BYTES / (1024 * 1024)} MB`;
 
 export type UploadRole = 'image' | 'model';
 export type UploadContentType = 'image/png' | 'image/jpeg' | 'model/gltf-binary' | 'model/gltf+json';
@@ -59,5 +60,13 @@ export function inspectUploadBytes(bytes: Buffer): UploadInspection {
 }
 
 export function trimUploadName(value: unknown): string {
-  return (typeof value === 'string' ? value : '').trim().slice(0, 120);
+  const name = (typeof value === 'string' ? value : '').trim();
+  return Array.from(name).slice(0, 120).join('');
+}
+
+export function uploadDeleteWarning(usedIn: readonly { title: string; status: string }[]): string {
+  if (usedIn.length === 0) return 'Delete this file? Any piece that uses it will show a gap where it was. You cannot undo this yet.';
+  const titles = usedIn.map(piece => piece.title).join(', ');
+  const visitors = usedIn.some(piece => piece.status === 'active') ? ' Visitors will see the gap at once.' : '';
+  return `Delete this file? Pieces that use it will show a gap where it was. Used now in: ${titles}. You cannot undo this yet.${visitors}`;
 }

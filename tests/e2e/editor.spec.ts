@@ -71,3 +71,16 @@ test('edit, save, undo, restore, and reject a stale save', async ({ page, contex
     await page.request.delete(`/api/workspace/pieces/${encodeURIComponent(slug)}`, { headers: { Authorization: authHeader } }).catch(() => {});
   }
 });
+
+
+test('editor and publish explain a missing artist', async ({ page }) => {
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
+  await page.route('**/api/editor/pieces/*', route => route.fulfill({ status: 404, json: { error: 'no_artist' } }));
+  await page.route('**/api/publishing/pieces/*', route => route.fulfill({ status: 404, json: { error: 'no_artist' } }));
+  for (const path of ['/workspace/piece/example', '/workspace/piece/example/publish']) {
+    await page.goto(path);
+    await expect(page.getByText('Set up your artist page first.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Go to your account' })).toHaveAttribute('href', '/account');
+  }
+});

@@ -1,3 +1,5 @@
+import { publicPieceSql } from './publicPiece.js';
+import { storePool } from './pool.js';
 import { Pool } from 'pg';
 import { loveCountSql } from './reactionStore.js';
 import type { Artist, Piece, PieceVersion } from '../../core/piece.js';
@@ -49,7 +51,7 @@ const PUBLIC_PIECE = `
   FROM pieces p
   JOIN artists a ON a.id = p.artist_id
   JOIN piece_versions v ON v.id = p.current_version_id
-  WHERE p.status = 'active' AND p.deleted_at IS NULL AND a.deleted_at IS NULL`;
+  WHERE ${publicPieceSql()}`;
 
 function toListItem(row: PieceRow): PieceListItem {
   return {
@@ -80,7 +82,7 @@ export class PostgresStore implements Store {
   async listPublicPieces(limit: number, offset: number): Promise<PieceList> {
     const [items, count] = await Promise.all([
       this.pool.query<PieceRow>(`${PUBLIC_PIECE} ORDER BY p.updated_at DESC, p.slug ASC LIMIT $1 OFFSET $2`, [limit, offset]),
-      this.pool.query<{ total: string }>(`SELECT COUNT(*) AS total FROM pieces p JOIN artists a ON a.id = p.artist_id WHERE p.status = 'active' AND p.current_version_id IS NOT NULL AND p.deleted_at IS NULL AND a.deleted_at IS NULL`),
+      this.pool.query<{ total: string }>(`SELECT COUNT(*) AS total FROM pieces p JOIN artists a ON a.id = p.artist_id WHERE ${publicPieceSql()} AND p.current_version_id IS NOT NULL`),
     ]);
     return { pieces: items.rows.map(toListItem), total: Number(count.rows[0]?.total ?? 0) };
   }
@@ -104,7 +106,7 @@ export class PostgresStore implements Store {
   }
 }
 
-export function createPostgresStore(databaseUrl = process.env.DATABASE_URL): PostgresStore {
+export function createPostgresStore(databaseUrl: string | Pool | undefined = process.env.DATABASE_URL): PostgresStore {
   if (!databaseUrl) throw new Error('DATABASE_URL is required to create the Postgres store');
-  return new PostgresStore(new Pool({ connectionString: databaseUrl }));
+  return new PostgresStore(storePool(databaseUrl));
 }

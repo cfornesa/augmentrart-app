@@ -90,9 +90,17 @@ test('the owner downloads any status with own live media inside; nobody else can
       lookup, configured: true,
       readUserId: (request) => (request as express.Request).headers.authorization?.slice(7) || null,
     }));
+    app.use('/broken', createDownloadRoutes({ pieces: new PostgresEditorStore(pool), files: fileStore, storage, modelScriptPath: join(directory, 'missing.js') }, {
+      lookup, configured: true,
+      readUserId: (request) => (request as express.Request).headers.authorization?.slice(7) || null,
+    }));
     instance = app.listen(0); await once(instance, 'listening');
     const url = `http://127.0.0.1:${(instance.address() as AddressInfo).port}/api/download/pieces`;
     const get = (slug: string, user?: string) => fetch(`${url}/${slug}`, user ? { headers: { authorization: `Bearer ${user}` } } : {});
+
+    const missingScript = await fetch(url.replace('/api/', '/broken/') + '/a-draft', { headers: { authorization: 'Bearer owner' } });
+    assert.equal(missingScript.status, 503);
+    assert.deepEqual(await missingScript.json(), { error: 'storage_unavailable' });
 
     for (const slug of ['a-draft', 'a-published', 'an-archived']) {
       const response = await get(slug, 'owner');

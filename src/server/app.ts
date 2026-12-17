@@ -1,3 +1,4 @@
+import type { ArtistReaders } from './requireArtist.js';
 import express from 'express';
 import { createFeedRoutes } from './features/feed/routes.js';
 import type { FeedStore } from './db/feedStore.js';
@@ -47,6 +48,16 @@ export function createApp(
   feed?: FeedStore,
 ) {
   const app = express();
+  const readerCache = new Map<OwnerLookup, ArtistReaders>();
+  const readersFor = (lookup: OwnerLookup): ArtistReaders => {
+    let readers = readerCache.get(lookup);
+    if (!readers) {
+      readers = { readUserId: identity?.readers.readUserId ?? (() => null), lookup,
+        configured: Boolean(identity?.configured && identity.publishableKey) };
+      readerCache.set(lookup, readers);
+    }
+    return readers;
+  };
   app.disable('x-powered-by');
   app.use((_request, response, next) => {
     response.setHeader('X-Content-Type-Options', 'nosniff');
@@ -68,20 +79,12 @@ export function createApp(
       next();
     });
   }
-  if (uploads) app.use('/api', createUploadRoutes(uploads.store, uploads.storage, {
-    readUserId: identity?.readers.readUserId ?? (() => null),
-    lookup: uploads.lookup,
-    configured: Boolean(identity?.configured && identity.publishableKey),
-  }));
+  if (uploads) app.use('/api', createUploadRoutes(uploads.store, uploads.storage, readersFor(uploads.lookup)));
   app.use(express.json({ limit: '1mb' }));
   if (ai) app.use('/api', createAiRoutes({
     ...ai,
     editorStore: editor?.store ?? ai.editorStore,
-    readers: {
-      readUserId: identity?.readers.readUserId ?? (() => null),
-      lookup: workspace?.lookup ?? { async findArtistByClerkUserId() { return null; } },
-      configured: Boolean(identity?.configured && identity.publishableKey),
-    },
+    readers: readersFor(workspace?.lookup ?? { async findArtistByClerkUserId() { return null; } }),
   }));
   app.use('/api', createRoutes(store));
   if (directory) app.use('/api', createDirectoryRoutes(directory));
@@ -95,44 +98,22 @@ export function createApp(
     app.patch('/api/me', (_request, response) => response.status(503).json({ error: 'auth_not_configured' }));
   }
   if (workspace) {
-    app.use('/api', createWorkspaceRoutes(workspace.store, {
-      readUserId: identity?.readers.readUserId ?? (() => null),
-      lookup: workspace.lookup,
-      configured: Boolean(identity?.configured && identity.publishableKey),
-    }));
+    app.use('/api', createWorkspaceRoutes(workspace.store, readersFor(workspace.lookup)));
   }
   if (editor) {
-    app.use('/api', createEditorRoutes(editor.store, {
-      readUserId: identity?.readers.readUserId ?? (() => null),
-      lookup: editor.lookup,
-      configured: Boolean(identity?.configured && identity.publishableKey),
-    }));
+    app.use('/api', createEditorRoutes(editor.store, readersFor(editor.lookup)));
   }
   if (editor) {
     app.use('/api', createDownloadRoutes({
       pieces: editor.store, files: uploads?.store, storage: uploads?.storage,
       modelScriptPath: `${vendorDirectory}model-viewer-umd.min.js`,
-    }, {
-      readUserId: identity?.readers.readUserId ?? (() => null),
-      lookup: editor.lookup,
-      configured: Boolean(identity?.configured && identity.publishableKey),
-    }));
+    }, readersFor(editor.lookup)));
   }
   if (publishing) {
-    app.use('/api', createPublishingRoutes(publishing.store, {
-      readUserId: identity?.readers.readUserId ?? (() => null),
-      lookup: publishing.lookup,
-      configured: Boolean(identity?.configured && identity.publishableKey),
-    }));
+    app.use('/api', createPublishingRoutes(publishing.store, readersFor(publishing.lookup)));
   }
-  if (posts) app.use('/api', createPostRoutes(posts.store, {
-    readUserId: identity?.readers.readUserId ?? (() => null), lookup: posts.lookup,
-    configured: Boolean(identity?.configured && identity.publishableKey),
-  }));
-  if (reactions) app.use('/api', createReactionRoutes(reactions.store, {
-    readUserId: identity?.readers.readUserId ?? (() => null), lookup: reactions.lookup,
-    configured: Boolean(identity?.configured && identity.publishableKey),
-  }));
+  if (posts) app.use('/api', createPostRoutes(posts.store, readersFor(posts.lookup)));
+  if (reactions) app.use('/api', createReactionRoutes(reactions.store, readersFor(reactions.lookup)));
   if (admin) {
     app.use('/api', createAdminRoutes(admin.store, {
       readUserId: identity?.readers.readUserId ?? (() => null),

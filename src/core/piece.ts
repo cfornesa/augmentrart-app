@@ -1,6 +1,4 @@
-export const PIECE_STATUSES = ['draft', 'active', 'archived'] as const;
-
-export type PieceStatus = (typeof PIECE_STATUSES)[number];
+export type PieceStatus = 'draft' | 'active' | 'archived';
 
 export interface Artist {
   slug: string;
@@ -24,9 +22,4 @@ export interface Piece {
   status: PieceStatus;
   currentVersion: PieceVersion | null;
   deletedAt?: string | null;
-}
-
-export function isPublicPiece(piece: Piece): boolean {
-  return piece.status === 'active' && piece.currentVersion !== null
-    && !piece.deletedAt && !piece.artist.deletedAt;
 }

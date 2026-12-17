@@ -1,3 +1,5 @@
+import { publicPieceSql } from './publicPiece.js';
+import { storePool } from './pool.js';
 import { Pool } from 'pg';
 
 export type StoredFileRole = 'image' | 'model';
@@ -89,7 +91,7 @@ export class PostgresFileStore implements FileStore {
     const result = await this.pool.query<FileRow & { is_public: boolean }>(
       `SELECT ${joinedFileColumns}, EXISTS (
          SELECT 1 FROM pieces p JOIN piece_versions v ON v.id = p.current_version_id
-         WHERE p.artist_id = f.artist_id AND p.status = 'active' AND p.deleted_at IS NULL
+         WHERE p.artist_id = f.artist_id AND ${publicPieceSql()}
            AND (v.html_code ~ $2 OR v.css_code ~ $2 OR v.generated_code ~ $2)
        ) AS is_public
        FROM files f JOIN artists a ON a.id = f.artist_id
@@ -101,7 +103,7 @@ export class PostgresFileStore implements FileStore {
   }
 }
 
-export function createPostgresFileStore(databaseUrl = process.env.DATABASE_URL): PostgresFileStore {
+export function createPostgresFileStore(databaseUrl: string | Pool | undefined = process.env.DATABASE_URL): PostgresFileStore {
   if (!databaseUrl) throw new Error('DATABASE_URL is required to create the file store');
-  return new PostgresFileStore(new Pool({ connectionString: databaseUrl }));
+  return new PostgresFileStore(storePool(databaseUrl));
 }

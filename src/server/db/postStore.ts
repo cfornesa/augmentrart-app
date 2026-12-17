@@ -1,3 +1,5 @@
+import { publicPieceSql } from './publicPiece.js';
+import { storePool } from './pool.js';
 import { Pool, type PoolClient } from 'pg';
 import { loveCountSql } from './reactionStore.js';
 import { randomUUID } from 'node:crypto';
@@ -12,7 +14,7 @@ export type PostStore = {
   remove(id: number, slug: string): Promise<boolean>;
 };
 const select = `SELECT p.slug, v.title, v.body, p.status, v.id AS "versionId", a.slug AS "artistSlug", p.updated_at AS "updatedAt", ${loveCountSql('post')} AS "loveCount",
-  CASE WHEN q.status = 'active' AND q.deleted_at IS NULL AND a.deleted_at IS NULL THEN q.slug END AS "pieceSlug"
+  CASE WHEN ${publicPieceSql('q', 'a')} THEN q.slug END AS "pieceSlug"
   FROM posts p JOIN post_versions v ON v.id = p.current_version_id
   JOIN artists a ON a.id = p.artist_id LEFT JOIN pieces q ON q.id = v.piece_id`;
 export class PostgresPostStore implements PostStore {
@@ -48,7 +50,7 @@ export class PostgresPostStore implements PostStore {
       if (text) {
         pieceId = null;
         if (text.pieceSlug) {
-          const q = await c.query("SELECT id FROM pieces WHERE slug=$1 AND artist_id=$2 AND status='active' AND deleted_at IS NULL FOR SHARE", [text.pieceSlug,id]);
+          const q = await c.query(`SELECT p.id FROM pieces p JOIN artists a ON a.id=p.artist_id WHERE p.slug=$1 AND p.artist_id=$2 AND ${publicPieceSql()} FOR SHARE OF p`, [text.pieceSlug,id]);
           if (!q.rows[0]) { if (!client) await c.query('ROLLBACK'); return 'invalid_piece'; }
           pieceId = q.rows[0].id;
         }
@@ -65,7 +67,7 @@ export class PostgresPostStore implements PostStore {
     return (await this.pool.query('UPDATE posts SET deleted_at=NOW(),updated_at=NOW() WHERE artist_id=$1 AND slug=$2 AND deleted_at IS NULL RETURNING id', [id,slug])).rowCount === 1;
   }
 }
-export function createPostgresPostStore(url = process.env.DATABASE_URL) {
+export function createPostgresPostStore(url: string | Pool | undefined = process.env.DATABASE_URL) {
   if (!url) throw new Error('DATABASE_URL required');
-  return new PostgresPostStore(new Pool({ connectionString: url }));
+  return new PostgresPostStore(storePool(url));
 }

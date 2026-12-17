@@ -1,3 +1,4 @@
+import { storePool } from './pool.js';
 import { Pool } from 'pg';
 import { writePieceVersion } from './editorStore.js';
 import { isAllowedStatusMove, canPublish } from '../../core/publishRules.js';
@@ -85,7 +86,7 @@ export class PostgresPublishingStore implements PublishingStore {
   }
 }
 
-export function createPostgresPublishingStore(databaseUrl = process.env.DATABASE_URL): PostgresPublishingStore {
+export function createPostgresPublishingStore(databaseUrl: string | Pool | undefined = process.env.DATABASE_URL): PostgresPublishingStore {
   if (!databaseUrl) throw new Error('DATABASE_URL is required to create the publishing store');
-  return new PostgresPublishingStore(new Pool({ connectionString: databaseUrl }));
+  return new PostgresPublishingStore(storePool(databaseUrl));
 }
