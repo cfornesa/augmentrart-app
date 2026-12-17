@@ -11137,6 +11137,724 @@ Step 0: origin and both tips as reported; the diff holds only the S8-17.1 build 
 
 ---
 
+# AugmentrART issues, slice 9 (parity: room system, sonic depth, gallery wall)
+
+**Purpose:** bring the remaining Augment Humankind piece-experience depth into the new app, from the Dec 17, 2026 PHP audit (120 features; the audit file is not in this repo). Scope follows "Future slices", "Slice 9". Parity of purpose, not of shape: design adapts to AugmentrART; function does not drop.
+
+This list is a plan. It is not a go to start any issue; a planning or registry answer is a ruling to record, never an implementation go.
+
+**GitHub issues:** Muse creates the slice 9 GitHub issues from `main` after this plan merges, before any build starts, each joining milestone 9 at creation. Slice 9 takes the GitHub numbers from 114, in entry order (S9-00 is 114); if a number shifts at creation, the created number governs and Muse records the mapping.
+
+Grades: **CONFIRMED** (read in a named source, or an owner ruling), **LIKELY**, **ASSUMPTION**. Audit facts below are CONFIRMED from the PHP source on Dec 17, 2026, as stated in the planning prompt; no PHP behaviour beyond them is assumed. Repo facts are CONFIRMED from the documents at `a24f4972`; no code was run and no code was read for this plan, so every statement about what a file does is LIKELY until the entry's first step reads it.
+
+## Rules for every slice 9 issue
+
+The slice 5 to 8 rules for every issue apply, with these:
+
+- **Routing is per prompt.** Documents: Claude Code, Claude Sonnet 5.5. Builds and all merges: Codex, GPT Luna 6.1, Medium. Review: OpenCode Go, Claude Haiku 5.5. Deploy and deployed walk: Claude Code driving the owner's Chrome. Every prompt states tool, exact model and mode at the top.
+- **Record rule (constant update):** `docs/ISSUES.md` is updated constantly. Every implementation prompt is associated with an ISSUES.md update in the same commit, five parts per prompt, prompts grouped by issue, issues by slice; every merge carries the close-out commit that flips the issue status to Closed. Every build entry carries a Documentation line naming its own entry and its update step.
+- **Sandbox:** `sandbox="allow-scripts"` only, in every view (regular, standalone, both immersive forms, the room, the wall, the overlay, embed, download), never `allow-same-origin`.
+- **Sound:** Tone.js self-hosted only, no CDN fallback; sound loads only on a declared binding. **Microphone and camera** are visitor-activated only, never auto-on; all input is processed on the device and no frame, sample or recording leaves it.
+- **Settings:** every per-piece setting lives in the existing per-piece settings registry (the S8-04 record, `sonic_params` included), with the manual door and the AI door setting the same value (slice 6 parity rule). **Smallest-space test:** a new field, state, setting or dependency must prove no current one can hold its case. Each entry names its new fields, with the proof, and an entry that adds none says so.
+- **Per-visitor overrides** live in the browser only, never on the server.
+- **Piece format unchanged:** HTML, CSS, JS plus metadata. No table is planned in slice 9. A migration enters only if an entry's first step proves the registry cannot hold its case, and then as a numbered migration.
+- **Feature modules:** new work is under `src/server/features/<name>/` and `src/web/features/<name>/`; features never import each other (`tests/boundaries.test.ts`). Shared rules go in core (plain TypeScript).
+- **Maintainability is the goal;** removal, counts and vector-space size are evidence only, never targets.
+- **Personas:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist. Each entry names the profile(s) it serves and what must not break for existing pieces and users.
+- **Gates:** `npm test` against a fresh disposable database (`augmentrart_s9_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280.
+- **Walk method notes:** width checks run in exact-size frames; a test camera or test microphone proves wiring only, and real hand detection and audible output need the owner's hand and device (owner ruling, S8-09).
+
+## Rulings and assumptions recorded by this plan
+
+1. **Splits and merges against the expected grouping (reasons):** none merged, none split. The nine expected items stand as S9-00 to S9-08 (planning, steering and grammar, room, wall, effects and microphone, instruments, downloads, review, deploy). The dependency order does not invert.
+2. **Room hand navigation is scoped in S9-02 (the room entry), not S9-01.** Reason: the dedicated silent controller is a room concern that needs the room to exist; S9-01 delivers the grammar as a reusable core rule, and S9-02 consumes it through a controller that never loads the sound engine's settings. CONFIRMED (this plan's choice; the audit fact it serves is the silent controller).
+3. **The "collection" in the collection room and the collection ZIP is a set of published pieces read through the existing public routes** (one artist's published pieces, or one page of the public gallery). It is not a user-built collection: no collection record, no items list, no order, no editor. User-built collections stay parked and appear in no entry. ASSUMPTION; the S9-02 first step confirms the existing read routes can supply the set, and stops if a new route or field is needed.
+4. **Where the room and the wall mount now:** each is reached by a plain link from the existing artist page (and the room also from the public gallery); their designed home on the artist gallery page is slice 10 work. The exact addresses are named at build. ASSUMPTION.
+5. **Where the sonic voice lives:** the roadmap and the brief call it the S8-04 `sonic_params` record; the architecture table read for this plan lists the instrument attribute (`data-instrument`) and does not show a `sonic_params` row. S9-04's first step reads the registry and records the real name; the new sonic fields extend that one record or element, never a second store. LIKELY.
+6. **Download shape:** parity of purpose, not of shape. The S8-08 exception (the file drops Love, Download, Open on its own and the immersive rooms, and names its limits inside the file) stands; slice 9 adds a bundle choice as data and the ZIP, nothing about PHP's file layout.
+
+## Scope coverage (each slice 9 roadmap item in exactly one entry)
+
+| Roadmap scope item | Entry |
+|---|---|
+| 1. Immersive room system (collection room, exhibit wall, navigation, room camera projection, room sound ownership, room hand navigation, immersive image view) | S9-02 |
+| 2a. Effects nodes (bitcrusher, flanger, ring modulator) | S9-04 |
+| 2b. Microphone voice with effects | S9-04 |
+| 2c. Customizable instruments: piano and theremin through the synth voice; scale; genre preset; per-visitor overrides; ambient and step modes; movement sonification | S9-05 |
+| 3. Hand steering gesture grammar, with the module-only cause question first | S9-01 |
+| 4. Artist gallery wall (live budget, focus by position, overlay) | S9-03 |
+| 5. Downloads, engine part (collection and wall ZIP; per-feature bundle choice) | S9-06 |
+| 6. Shared camera stream rule | S9-04 (rule, where it touches the theremin); consumed by S9-01 and S9-05 |
+| 7. Open line: downloaded piece, microphone and effects | S9-06 |
+| Parked boundary: user-built collections | no entry |
+
+## Order
+
+| Key | Issue | GitHub | Depends on | Build tool and model | Needs the owner |
+|---|---|---|---|---|---|
+| S9-00 | Slice 9 planning pass | 114 | slice 8 closed, reconciliation merged | Claude Code, Claude Sonnet 5.5 | rulings |
+| S9-01 | Steering coverage and the gesture grammar | 115 | S9-00 merged; GitHub issues created | Codex, GPT Luna 6.1 | hand check |
+| S9-02 | The immersive room system | 116 | S9-01 | Codex, GPT Luna 6.1 | camera, hand, sound check |
+| S9-03 | The artist gallery wall | 117 | S9-02 | Codex, GPT Luna 6.1 | no |
+| S9-04 | Sonic depth: effects, microphone, shared camera stream | 118 | S9-03 | Codex, GPT Luna 6.1 | microphone and sound check |
+| S9-05 | Sonic depth: instruments | 119 | S9-04 | Codex, GPT Luna 6.1 | hand and sound check |
+| S9-06 | Downloads: collection and wall ZIP, bundle choice | 120 | S9-05 | Codex, GPT Luna 6.1 | no |
+| S9-07 | Slice 9 review | 121 | S9-06 | OpenCode Go, Claude Haiku 5.5 (review) | no |
+| S9-08 | Replit deploy and deployed walk | 122 | S9-07, blocking findings settled | Claude Code in Chrome, Claude Sonnet 5.5 | yes |
+
+Hard dependencies: S9-01 before S9-02 (the room's silent controller uses the grammar); S9-02 before S9-03 (the wall reuses the room's slot, budget and overlay rule); S9-04 before S9-05 (instruments play through effects and the shared stream); S9-03, S9-05 before S9-06 (the ZIP covers the wall and the bundle names the instruments, camera and hand features as built). The rest of the straight line is a **staging choice** so that no two issues edit the same files at once.
+
+---
+
+## Planning set (slice 9)
+
+## S9-00: Slice 9 planning pass
+
+- **Depends on:** slice 8 closed; Option A reconciliation merged at `a24f4972`
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md`, `docs/DESIGN.md`
+- **GitHub number:** 114
+- **Status:** Open
+- **Target user profiles:** all four
+- **Platform effect:** none (documents only); each later entry states its own.
+- **What changes for existing users and pieces:** Nothing.
+- **What must not break:** nothing is edited but the two documents
+- **Maintainability criteria:** each slice 9 scope item sits in exactly one entry; the dependency order is stated once
+- **Smallest space:** no code, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this entry is the plan's own record; its merge carries the close-out commit that flips it to Closed.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S9-00, part 5.
+
+### Prompt S9-00: planning prompt (slice 9)
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only
+- **Branch:** `docs/slice-9-planning`
+- **Status:** Open
+
+**1. Deliverables**
+This slice 9 section (S9-00 to S9-08), one pointer line in "Future slices", "Slice 9", and the slice 9 design scope notes in `docs/DESIGN.md`, in one commit. Muse creates the slice 9 GitHub issues (numbers from 114, milestone 9) from `main` after this plan merges, before any build starts.
+
+**2. Functionalities**
+A reader can tell what slice 9 builds, in what order, what each issue proves, and which lines every issue carries. No code.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+Documents only; no gates run. `git diff --check` is clean. The diff holds only `docs/ISSUES.md` and `docs/DESIGN.md`. Every scope item in the slice 9 roadmap appears in exactly one entry (table above), and user-built collections appear in none.
+
+**5. Criteria and pass test**
+No claim contradicts the roadmap or the Dec 17, 2026 rulings. **Pass test:** pushed on `docs/slice-9-planning` and verified with `git ls-remote`. The merge is a separate later run, on the owner's word.
+
+### Prompt S9-00.1: merge of `docs/slice-9-planning`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-9-planning`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-00 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` and `docs/DESIGN.md` and `docs/ISSUES.md` (plus the architecture or design amendment the build names); `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+**Result of S9-00 itself:** pending the owner's word on the plan.
+
+---
+
+## S9-01: Steering coverage and the gesture grammar
+
+- **Depends on:** S9-00 merged; GitHub issues created
+- **Creates:** `src/core/handGrammar.ts` (the grammar as a plain rule); tests
+- **Changes:** the steering bridge and the page-side hand handling in `src/web/features/instruments/` and `src/web/features/viewer/`, `src/core/pieceDocument.ts` (steering install), tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
+- **GitHub number:** 115
+- **Status:** Open
+- **Target user profiles:** Curious Visitor and Tinkerer (steer a piece with a hand); Independent Interactive Artist (declares hand motion)
+- **Platform effect:** Browser: camera permission and on-device tracking, as S8-09. Needs a real camera for the owner's hand check; a later app shell must grant it. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** Pieces that declare hand motion steer by the grammar. Pieces that do not declare it are untouched. Keyboard, button and touch steering stay as they are.
+- **What must not break:** the sandbox; no engine request without a binding; no camera before the viewer asks; keyboard steering, the S8-15 direction buttons, Reset view, click placement; existing hand-motion pieces still respond to the hand; release or hand loss stops at once
+- **Maintainability criteria:** the grammar is one pure rule in core, tested alone; the page and the frame stay thin; one steering path for hand, keys and buttons
+- **Smallest space:** no new stored field: the existing hand-motion setting holds the case. No new dependency. A new message field is proved needed only if the existing `augmentrart:hand` signal cannot carry pose and pinch state (then `augmentrart:hand` grows fields, no new message kind).
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S9-01) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code; the close-out commit flips it to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S9-01.2, part 5.
+
+### Prompt S9-01.1: confirmation: the module-only cause
+
+- **Kind:** confirmation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** read and record, documents only
+- **Branch:** ``docs/slice-9-steering-cause` (record only)`
+- **Status:** Open
+
+**1. Deliverables**
+The recorded answer to one question, written into this entry before any grammar work is scoped: is the S8-11.5 finding (hand movement followed the owner's finger but did not rotate `S8 walk piece`, `three-js-piece-2`) caused by that piece being module-only three.js, which the S8-07 steering hook does not support?
+
+**2. Functionalities**
+None of its own. Read-only against the code, plus a read of the walk piece's source from the owner's account or a local copy of the same code.
+
+**3. Data structures and algorithms**
+None. No data change.
+
+**4. Testing**
+Read `src/core/pieceDocument.ts` (the steering install watches `window.THREE` only, per the S8-10 review item 12 as recorded), the steering bridge, and the walk piece's JS. State: how the piece imports three (global script or ES module); whether the hook ever sees its camera; whether the hand signal reaches the frame at all (the circle followed the finger, so LIKELY yes). If the cause stays unproven, say which one fact would settle it and who holds it. No code, no publish, no unpublishing of anything.
+
+**5. Criteria and pass test**
+The answer is recorded here as CONFIRMED, LIKELY or ASSUMPTION with the lines read. **Pass test:** the record is committed on `docs/slice-9-steering-cause`, pushed and verified with `git ls-remote`; S9-01.2 is scoped from it and not before. If the answer is a different cause, S9-01.2's Deliverables are corrected in the same commit.
+
+**Cause record:** pending. To be written by Prompt S9-01.1 before S9-01.2 starts.
+
+### Prompt S9-01.2: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/hand-steering-grammar`
+- **Status:** Open
+
+**1. Deliverables**
+Steering coverage for the cause S9-01.1 recorded (module-only three.js cameras included if the record confirms they sit outside the hook, by the smallest change that gives the page-side steering a camera to move), and the gesture grammar as one core rule: open palm looks; a pinch held through a dwell locks a pose; wrist displacement from the locked pose orbits or travels; palm scale zooms; release or hand loss stops at once. **Stop line:** stop if steering needs `allow-same-origin`, a CDN, or sending camera data anywhere, or if covering module-only cameras needs a rewrite of piece code (then record the limit plainly and keep steering for pieces that expose a camera).
+
+**2. Functionalities**
+A viewer with the camera on and hand motion declared holds an open palm to look around, pinches and holds to lock, moves the wrist to orbit or travel, opens or closes the palm to zoom, and releases to stop. Losing the hand stops motion at once, never drifts. Refusing the camera changes nothing: keys, buttons and touch still steer.
+
+**3. Data structures and algorithms**
+`src/core/handGrammar.ts`: a small state machine, states `idle`, `look`, `candidate`, `locked`, driven by samples `{present, x, y, palmScale, pinch}` and a clock. Pinch must hold for a dwell time (starting value 400 ms, ASSUMPTION, tuned at the owner's hand check) before `locked`; on lock the pose origin is stored; output while locked is a steering delta (orbit or travel per the piece kind, zoom from palm scale relative to the lock) with a dead zone and a clamp; `present` false or pinch released returns to `idle` and outputs a zero delta that frame. Output feeds the existing steering state that keys and buttons use (one rule). No stored data. The shared camera stream rule of S9-04 is respected: this reads the one inference loop and never starts a second.
+
+**4. Testing**
+Unit: each state transition; dwell; dead zone; clamp; palm zoom both ways; hand loss and release return zero delta on the same sample. Gates: `npm test` against a fresh disposable database (`augmentrart_s9_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280. Walk at 375 and 1280 with the test camera: wiring, no engine request without a binding, refusal leaves keys and buttons working, a module-only fixture piece and a global-script fixture piece both steer (or the module-only limit is stated in the UI copy and the record). **Real hand detection and the feel of the grammar need the owner's hand on a real camera**; the test camera returns zero hands and does not prove it.
+
+**5. Criteria and pass test**
+The cause recorded in S9-01.1 is addressed or its limit is stated plainly; the grammar is one tested rule; hand loss and release stop at once; nothing under What must not break changes. **Pass test:** gates and walk pass, pushed on `feat/hand-steering-grammar`, verified with `git ls-remote`; the owner's hand check is recorded at merge or at the S9-08 walk.
+### Prompt S9-01.3: merge of `feat/hand-steering-grammar`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/hand-steering-grammar`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-01 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the S9-01 build files and their tests and `docs/ISSUES.md` (plus the architecture or design amendment the build names); `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+---
+
+## S9-02: The immersive room system
+
+- **Depends on:** S9-01
+- **Creates:** `src/core/exhibitSlots.ts` (live-slot budget and focus rule); `src/server/features/rooms/` only if the first step proves the existing public routes cannot supply the piece set; `src/web/features/rooms/` (collection room, exhibit wall, overlay, camera projection, room sound state, silent room controller, immersive image view); tests
+- **Changes:** viewer forms, the instruments page-side code (read, sound state hand-off only), `src/web/styles.css` as the room needs, the link from the artist page and the public gallery, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
+- **GitHub number:** 116
+- **Status:** Open
+- **Target user profiles:** Curious Visitor and Tinkerer (walk and look); Aspiring Creator and Independent Interactive Artist (their work shown as a room)
+- **Platform effect:** Browser; pointer, touch and keys. Camera and audio permission as S8-09; a later app shell must grant them. Fullscreen as the S8-05 bar. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** New: a room view for a set of published pieces and an immersive image view. Existing pieces, immersive forms and views are unchanged; a room is reached only by its link.
+- **What must not break:** the sandbox in every slot and in the overlay; the existing immersive gallery and world forms; the control bar; Love and visibility rules (only published pieces of living artists show); no camera or microphone before the viewer asks; no engine request for pieces that declare none; a failed piece shows the plain error in its slot, never breaks the room
+- **Maintainability criteria:** the live-slot rule is one core function, tested alone; the room's controller never reads piece audio settings; one sound state object per room
+- **Smallest space:** no table, no setting, no dependency expected. The piece set comes from existing public read routes (ruling 3). The room reads each piece's existing settings and adds none; the camera projection reuses the shared opacity control (the existing camera settings and bar control).
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S9-02) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code; the close-out commit flips it to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S9-02.1, part 5.
+
+### Prompt S9-02.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-system`
+- **Status:** Open
+
+**1. Deliverables**
+(1) **Collection room:** many published pieces on the walls of one gallery room, with room navigation (the PHP `mountExhibitWall` behaviour). (2) **Progressive live slots:** the focused slot runs live, far slots suspend as still surfaces; live budget one on phone, two on tablet, three on desktop; focus chosen by the viewer's position. (3) **Wall slideshow overlay:** a full-view overlay per piece with previous and next; three.js, A-Frame and interactive pieces stay pointer-interactive in the overlay; p5 and SVG pieces are read-only previews there. (4) **Immersive image view:** a single image mounted in the room, with orbit, fullscreen and embed code. (5) **Room camera:** the visitor's mirrored camera feed on the room's back wall, with the shared opacity control. (6) **Room sound ownership:** one sound state for the room, carried between the wall and the overlay, wall and overlay controls kept in step. (7) **Room hand navigation** on a dedicated silent controller using the S9-01 grammar, so a piece's audio settings can never block walking the room. **Proving step first:** confirm the existing public routes supply the piece set and the image set (ruling 3); read the S8-07 gallery form for what the room can reuse. **Stop line:** stop if it needs `allow-same-origin`, a CDN, a new table, or sending camera data anywhere.
+
+**2. Functionalities**
+A visitor opens a room from a link, walks it by keys, buttons, touch or hand, sees the nearest pieces live within the budget, opens any piece in a full-view overlay and steps previous or next, starts the camera to see themselves on the back wall, and controls one room sound. A single image opens in the immersive image view.
+
+**3. Data structures and algorithms**
+`exhibitSlots(pieces, viewerPosition, width) -> {live: id[], resting: id[]}`: budget = 1 below 768 px, 2 from 768 to 1199 px, 3 from 1200 px (the PHP phone, tablet, desktop tiers; breakpoints ASSUMPTION, set at build against the existing breakpoints); live = the nearest `budget` slots by distance from the viewer; ties break by wall order. A resting slot shows its thumbnail (S8-02) as a still surface and holds no running frame. Overlay kind by piece kind: three.js, A-Frame, interactive keep pointer; p5 and SVG are non-interactive previews (kind read from the S8-07 piece-kind rule). Room sound state: one object `{muted, volume, engineOn}` owned by the room, passed to the one live piece with a binding; the overlay reads and writes the same object. The silent controller is a separate module that imports only the grammar and the room's movement rule, never the sound engine or settings. No stored data; the camera feed stays in the page.
+
+**4. Testing**
+Unit: the budget at each width; focus by position; ties; resting slots hold no frame; the sound state shared between wall and overlay; the silent controller imports nothing from the sound engine (a boundary test). Gates: `npm test` against a fresh disposable database (`augmentrart_s9_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280. Walk: room at 375 (one live) and 1280 (three live), overlay previous and next, overlay interactivity per piece kind, image view orbit, fullscreen and embed code, camera projection with the test camera and the opacity control, a piece with audio settings that cannot block navigation, a deliberately broken piece shows its plain error. Owner check: real hand navigation, real camera, audible room sound.
+
+**5. Criteria and pass test**
+The room, the live-slot rule, the overlay, the image view, the room camera, the room sound and the silent hand navigation all work at both widths, and the live count never exceeds the budget. **Pass test:** gates and walk pass, pushed on `feat/room-system`, verified with `git ls-remote`.
+### Prompt S9-02.2: merge of `feat/room-system`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-system`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-02 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the S9-02 build files and their tests and `docs/ISSUES.md` (plus the architecture or design amendment the build names); `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+---
+
+## S9-03: The artist gallery wall
+
+- **Depends on:** S9-02
+- **Creates:** `src/web/features/wall/` (the wall surface); tests
+- **Changes:** the artist page link, `src/web/styles.css` as the wall needs, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
+- **GitHub number:** 117
+- **Status:** Open
+- **Target user profiles:** Curious Visitor (browses an artist's whole work); Independent Interactive Artist (shows it); Tinkerer
+- **Platform effect:** Browser; pointer, touch, keys. Checked at 375 and 1280 (one live piece at 375, three at 1280).
+- **What changes for existing users and pieces:** New: a wall for an artist's published pieces, reached by a link from the artist page. Nothing existing changes.
+- **What must not break:** the artist page and its cards; the sandbox; published-only visibility; the room from S9-02; the piece pages
+- **Maintainability criteria:** the wall reuses `exhibitSlots` and the overlay from S9-02; it adds no second budget or overlay rule
+- **Smallest space:** no setting, table or dependency. The wall is the S9-02 slot and overlay rule on a flat surface, fed by the artist's published pieces from the existing read route.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S9-03) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code; the close-out commit flips it to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S9-03.1, part 5.
+
+### Prompt S9-03.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/artist-wall`
+- **Status:** Open
+
+**1. Deliverables**
+The wall surface: all of one artist's published pieces at once; live budget one, two, three by screen width; the focused slot live and far slots resting as still surfaces; focus by position; the full-view overlay with previous and next (same behaviour as S9-02). **Where it mounts now:** a plain link from the artist page, to a route named at build. The wall's designed home on the artist gallery page is slice 10 work and is not built here. **Stop line:** stop if it needs a new route that exposes drafts, a new field, or a second copy of the slot rule.
+
+**2. Functionalities**
+A visitor opens an artist's wall, scrolls or moves along it, the piece nearest the viewer runs live within the budget, the rest rest as thumbnails, and any piece opens in the overlay with previous and next.
+
+**3. Data structures and algorithms**
+Reuses `exhibitSlots` (S9-02) with a flat distance (scroll position) in place of room position. The pieces list is the artist's published pieces in the existing order. No stored data.
+
+**4. Testing**
+Unit: the wall feeds `exhibitSlots` the artist's published pieces only and a draft or archived piece never appears. Gates: `npm test` against a fresh disposable database (`augmentrart_s9_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280. Walk at 375 and 1280: live count by width, focus by position, overlay next and previous, a failed piece shows its plain error, the artist page link.
+
+**5. Criteria and pass test**
+The wall works at both widths and the live count never exceeds the budget; one slot rule serves room and wall. **Pass test:** gates and walk pass, pushed on `feat/artist-wall`, verified with `git ls-remote`.
+### Prompt S9-03.2: merge of `feat/artist-wall`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/artist-wall`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-03 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the S9-03 build files and their tests and `docs/ISSUES.md` (plus the architecture or design amendment the build names); `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+---
+
+## S9-04: Sonic depth: effects, microphone and the shared camera stream
+
+- **Depends on:** S9-03
+- **Creates:** `src/web/features/instruments/effects.ts` and `microphone.ts` (inside the existing instruments feature, one engine folder); `src/core/sonicSettings.ts` only if the registry needs a pure reader; tests
+- **Changes:** the settings registry, the editor and AI settings controls, the instruments engine, the bar (sound and microphone controls), `package.json` only if a needed node is not in Tone.js, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
+- **GitHub number:** 118
+- **Status:** Open
+- **Target user profiles:** Tinkerer and Curious Visitor (play with sound); Aspiring Creator and Independent Interactive Artist (declare effects and microphone)
+- **Platform effect:** Browser; audio and microphone permission, camera permission as before. A later app shell must grant them. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** Only pieces that declare an effect or the microphone change; every other piece loads no more than today.
+- **What must not break:** no engine request without a binding; the microphone never starts before the viewer presses it; no sample leaves the device; the sandbox; existing synth voices and the camera and hand paths; the room's silent controller stays silent
+- **Maintainability criteria:** effects are one chain module applied to any voice; the microphone is one more voice into the same chain; one shared stream and inference loop
+- **Smallest space:** effects and microphone settings go in the existing registry: expected fields `data-effects` (a list from `bitcrusher`, `flanger`, `ringmodulator`, default empty) and `data-mic` (off or on, default off) with the same immersive-variant rule as S8-04; the first step proves no current field holds them and records the real record name (ruling 5). Tone.js ships bitcrusher, a ring-modulator-capable chain and a flanger-capable chain (LIKELY; the first step confirms, and states the dependency need, if any, before adding it).
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S9-04) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code; the close-out commit flips it to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S9-04.1, part 5.
+
+### Prompt S9-04.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/sonic-effects-mic`
+- **Status:** Open
+
+**1. Deliverables**
+(1) **Effects chain:** bitcrusher, flanger and ring modulator, applied to any voice, set per piece in the registry (manual and AI doors). (2) **Microphone voice:** live microphone input as a sound voice (the PHP `enableMic`), started by the visitor, passed through the same effects chain. (3) **Shared camera stream rule:** one camera stream and one inference loop may serve camera view, theremin and hand motion together; a second consumer attaches to the running loop and never opens a second stream. **Proving step first:** the microphone and camera inside a sandboxed page on desktop Chrome and one phone browser, as the S8-09 proving step. **Stop line:** stop if it needs `allow-same-origin`, a CDN, or sending audio or frames anywhere.
+
+**2. Functionalities**
+A visitor presses the sound or microphone control, allows the microphone, and hears themselves through the chosen effects; or plays a synth voice through the effects. Camera view, theremin and hand motion run from one stream. Refusing the microphone leaves everything else working.
+
+**3. Data structures and algorithms**
+Effects chain: voice -> optional effect nodes in declared order -> master volume. Microphone: a source node into the same chain; started and stopped by the visitor; released on stop, on leaving the page and when the room or overlay closes. Shared stream: a single `acquire(consumer)` and `release(consumer)` count on one stream and loop; the stream ends when the last consumer releases. Registry: `data-effects` and `data-mic` with defaults above; an unknown value reads as the default. Feedback guard: microphone through speakers can howl, so the microphone starts muted at the output with a plain note, and the output is limited (ASSUMPTION; tuned at the owner's sound check).
+
+**4. Testing**
+Unit: the registry reads and writes both fields and the AI door sets the same value; unknown values read as default; the acquire and release count (stream ends at zero, never opens twice). Gates: `npm test` against a fresh disposable database (`augmentrart_s9_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280. Walk with the test microphone and test camera at 375 and 1280: effects on a voice, microphone started only on press and released on stop, refusal path, no engine request without a binding, camera plus theremin plus hand motion open one stream (checked on the media track list). **Audible output, real microphone behaviour and feedback need the owner's device check.**
+
+**5. Criteria and pass test**
+Effects apply to any voice, the microphone is visitor-activated and passes through the chain, one stream serves all camera consumers, and nothing leaks off the device. **Pass test:** gates and walk pass, pushed on `feat/sonic-effects-mic`, verified with `git ls-remote`.
+### Prompt S9-04.2: merge of `feat/sonic-effects-mic`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/sonic-effects-mic`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-04 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the S9-04 build files and their tests and `docs/ISSUES.md` (plus the architecture or design amendment the build names); `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+---
+
+## S9-05: Sonic depth: instruments
+
+- **Depends on:** S9-04
+- **Creates:** `src/core/sonicPresets.ts` (scale and genre data and the step rule); tests
+- **Changes:** the instruments engine (piano, theremin), the settings registry and its editor and AI controls, the bar, the browser-only override store inside the instruments feature, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
+- **GitHub number:** 119
+- **Status:** Open
+- **Target user profiles:** Curious Visitor (plays, overrides voice); Tinkerer; Aspiring Creator and Independent Interactive Artist (choose voice, scale, genre, mode)
+- **Platform effect:** Browser; touch, keys and camera. Audio permission. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** Pieces that declare nothing new sound as today. A piece that picks a voice, scale, genre or mode changes; visitors may override the voice for themselves.
+- **What must not break:** existing synth voices and the S8-09 piano and theremin; the sandbox; no engine request without a binding; per-piece settings remain the only server-held sound data; a visitor's override never reaches the server or other visitors
+- **Maintainability criteria:** genre is data (a bundle of voice, scale, effects) and not a code path; the step rule is one pure function; overrides use one small browser store
+- **Smallest space:** registry fields expected: `scale` (a name from a short list, default chromatic or the current behaviour), `genre` (a preset name or none), `sonic-mode` (manual, ambient, step; default manual). Each is proved needed against the current fields: a genre expands to existing voice, scale and effects values, so it stores one name, not copies. Per-visitor override: one key in the browser's own storage, never a server field. Movement sonification uses the existing hand-motion setting plus the mode; no new field if the mode can carry it (the first step decides and records).
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S9-05) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code; the close-out commit flips it to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S9-05.1, part 5.
+
+### Prompt S9-05.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/sonic-instruments`
+- **Status:** Open
+
+**1. Deliverables**
+(1) The piano and the theremin play through the piece's chosen synth voice (the theremin takes its character from the same voice choice). (2) **Scale** as a setting in the registry. (3) **Genre** as a preset bundle of voice, scale and effects (data). (4) **Per-visitor voice overrides** in the browser, applied over the piece's voice. (5) **Ambient and automatic step modes:** the system steps notes on its own cadence. (6) **Movement sonification:** hand and body movement drives sound parameters as one named system (tracking signal in, parameter changes out), using the one shared stream. **Stop line:** stop if it needs a server store for overrides, a CDN, or a second camera stream.
+
+**2. Functionalities**
+A visitor plays the piano or theremin and hears the piece's voice, in the piece's scale; picks a different voice for themselves and keeps it on their next visit on that device; a piece set to ambient or step plays itself until stopped; moving a hand changes pitch or timbre as the piece declares. Genre sets voice, scale and effects in one choice, and a piece's own explicit settings win over the genre.
+
+**3. Data structures and algorithms**
+`sonicPresets.ts`: `SCALES` (name to semitone list); `GENRES` (name to `{voice, scale, effects}`); `resolveSonic(pieceSettings) -> {voice, scale, effects, mode}` with order: explicit piece field, else genre value, else default; `stepNote(scale, root, state, rng)` pure and seedable. Visitor override: browser storage key `augmentrart:voice:<piece slug>` holding one voice name; `effectiveVoice = override ?? resolved.voice`; clearing is one control. Ambient: a timer started by the visitor or the declared mode on press (never auto-on before a gesture, since audio needs one), stopped on leaving. Movement sonification: a mapping table from hand `{x, y, palmScale}` to `{pitch, filter or effect amount}` chosen by the declared mode; values clamp; hand loss ramps to silence.
+
+**4. Testing**
+Unit: scale tables; genre expansion and precedence; `stepNote` determinism with a seed; override read, write, clear; hand loss silences. Gates: `npm test` against a fresh disposable database (`augmentrart_s9_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280. Walk at 375 and 1280: piano and theremin through two voices, scale change, genre change, override survives reload and affects only this browser, ambient and step start only on a gesture and stop on leave, no engine request without a binding. **Real hand movement and audible output need the owner's hand and device check.**
+
+**5. Criteria and pass test**
+Instruments use the chosen voice, scale and genre work as data, overrides stay in the browser, ambient and step modes and movement sonification run and stop cleanly. **Pass test:** gates and walk pass, pushed on `feat/sonic-instruments`, verified with `git ls-remote`.
+### Prompt S9-05.2: merge of `feat/sonic-instruments`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/sonic-instruments`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-05 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the S9-05 build files and their tests and `docs/ISSUES.md` (plus the architecture or design amendment the build names); `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+---
+
+## S9-06: Downloads: collection and wall ZIP, and the per-feature bundle choice
+
+- **Depends on:** S9-03, S9-05
+- **Creates:** `src/server/features/download/bundle.ts` and the ZIP route inside the existing download feature; `src/core/downloadBundle.ts` (the bundle rule); tests
+- **Changes:** the download route and builder, `src/core/pieceDownload.ts` (bundle choice), the engine opt-in size statement, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`; `package.json` only for a ZIP writer, after the first step proves none is present
+- **GitHub number:** 120
+- **Status:** Open
+- **Target user profiles:** Independent Interactive Artist (shares work offline); Aspiring Creator; Tinkerer
+- **Platform effect:** Browser download of one file or one ZIP; the downloaded files run from disk. The standalone-PC and shell targets later wrap the same route. Checked at 375 and 1280 (the download controls), files opened offline.
+- **What changes for existing users and pieces:** Existing single-piece download keeps its shape and its permission. New: a collection or wall ZIP and a bundle choice that decides which features a download includes.
+- **What must not break:** the S8-08 per-piece download permission and its 403s; the S8-08 portable file and its stated limits; the S8-09 engine-only-on-opt-in rule and stated size; the sandbox in the downloaded file; no draft or archived piece in any download; downloads for owners only as today unless S9-06.1's first step records otherwise
+- **Maintainability criteria:** one bundle rule in core decides the contents for single, wall and collection downloads; no second builder
+- **Smallest space:** no table or setting. The bundle choice is request data (a list of features), not stored. A ZIP writer dependency enters only if none is present, named with its size first. The menu that asks the choice is slice 10 work; this issue builds what the bundle includes and accepts the choice as input.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S9-06) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code; the close-out commit flips it to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S9-06.1, part 5.
+
+### Prompt S9-06.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/download-bundles`
+- **Status:** Open
+
+**1. Deliverables**
+(1) **Collection and wall ZIP:** one ZIP of an artist's wall or a room's collection, under the published-only floor: only published pieces download at all, and a ZIP takes only public pieces whose per-piece download permission is on; the others are left out and listed by name in a plain `README` in the ZIP, never silently. (2) **Per-feature bundle choice:** `instruments`, `camera`, `hand movements` decide what a download includes, following the PHP shapes (a non-camera bundle removes camera rendering, camera theremin, visual hand motion, camera UI and MediaPipe and keeps non-camera sound). Parity of purpose, not of shape. (3) **The open line:** a downloaded piece **never opens the microphone and carries no microphone control**; the microphone is visitor-activated on the site only, so a file that cannot be vetted offline does not ask for it (ruling, recorded for the owner to confirm at merge). **Effects** travel with the instruments feature: a bundle with instruments carries the effects chain and the piece's declared effects; a bundle without instruments carries neither. The file's contents statement names what is and is not included, and the added size is stated before download. **Stop line:** stop if a ZIP could include a draft, an archived piece, a piece with download off, or a private file.
+
+**2. Functionalities**
+An owner picks a download (full, or by feature, through whatever menu slice 10 builds; until then the route takes the list), and gets one HTML file or one ZIP. A ZIP never contains what the floor forbids, and says what it left out.
+
+**3. Data structures and algorithms**
+`downloadBundle(features, pieceSettings) -> {engine, camera, instruments, effects, hand}`: `instruments` off removes sound engine, piano, theremin, effects; `camera` off removes camera rendering, camera UI and MediaPipe (and so `hand movements` that need it); `hand movements` off removes visual hand motion and its tracking; microphone is always false in a download. ZIP route: pieces = the wall or collection set filtered by `status = active` and download permission on and artist living; each piece built by the one single-piece builder with the same bundle; shared runtime assets named once in the ZIP, not repeated per piece (ASSUMPTION; the first step reads the S8-08 size rules and records whether a per-piece copy is unavoidable for a file that runs alone, and states the size). No stored data.
+
+**4. Testing**
+Unit: the bundle rule for each feature combination; the floor filters (draft, archived, download off, deleted artist) and the README lists them; the microphone is absent from every bundle; effects follow instruments. Gates: `npm test` against a fresh disposable database (`augmentrart_s9_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280. Walk: a wall ZIP and a collection ZIP unzipped offline, each piece opens from disk, a non-camera bundle contains no MediaPipe, sizes stated before download match, a piece with download off is left out and listed.
+
+**5. Criteria and pass test**
+The floor holds in every ZIP, the bundle choice decides the contents through one rule, and the microphone and effects behave as ruled. **Pass test:** gates and walk pass, pushed on `feat/download-bundles`, verified with `git ls-remote`.
+### Prompt S9-06.2: merge of `feat/download-bundles`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/download-bundles`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-06 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the S9-06 build files and their tests and `docs/ISSUES.md` (plus the architecture or design amendment the build names); `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+---
+
+## S9-07: Slice 9 review
+
+- **Depends on:** S9-06
+- **Creates:** no files
+- **Changes:** `docs/ISSUES.md`
+- **GitHub number:** 121
+- **Status:** Open
+- **Target user profiles:** all four
+- **Platform effect:** The platform check for the slice: list any new place that would block a web view, at 375 and 1280, with the microphone and camera named.
+- **What changes for existing users and pieces:** Nothing.
+- **What must not break:** nothing is edited but the record
+- **Maintainability criteria:** the report shows, for each change, where its rule lives, that it changes in one place, can be tested alone, and left no old path
+- **Smallest space:** the report lists every path, field, setting and dependency added and removed, with reasons, and checks each new field against the smallest-space test
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S9-07) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code; the close-out commit flips it to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S9-07.1, part 5.
+
+### Prompt S9-07.1: review
+
+- **Kind:** review
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read and report, no edits
+- **Branch:** `none (reads `main`)`
+- **Status:** Open
+
+**1. Deliverables**
+A findings report: each with file and line, a plain failure case, blocking or not. It includes the maintainability evidence report, the platform check, and a check of the standing rules: sandbox `allow-scripts` only in the room, wall, overlay and download; no engine request without a binding; microphone and camera never auto-on; overrides in the browser only; no draft in any ZIP; one slot rule, one bundle rule, one grammar, one stream.
+
+**2. Functionalities**
+Read and report. No edits.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Read slice 9's merged code and tests; run the project checks if allowed; list what was not run. Each finding names what must be settled before the deploy.
+
+**5. Criteria and pass test**
+The report is complete against the lists above and carries blocking and non-blocking findings. **Pass test:** the report is recorded in this entry by S9-07.2.
+### Prompt S9-07.2: documentation: review record
+
+- **Kind:** documentation
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-9-review`
+- **Status:** Open
+
+**1. Deliverables**
+The review report recorded in this entry, with the blocking findings listed for S9-08.
+
+**2. Functionalities**
+None of its own.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+`git diff --check` clean; the diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+The record is on the branch, pushed and verified with `git ls-remote`.
+### Prompt S9-07.3: merge of `docs/slice-9-review`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-9-review`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-07 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` and `docs/ISSUES.md` (plus the architecture or design amendment the build names); `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+---
+
+## S9-08: Replit deploy and deployed walk
+
+- **Depends on:** S9-07, with blocking findings settled
+- **Creates:** none
+- **Changes:** `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** 122
+- **Status:** Open
+- **Target user profiles:** all four
+- **Platform effect:** The walk runs at 375 and 1280 in exact-size frames; camera and microphone states are walked as the platform requires.
+- **What changes for existing users and pieces:** Slice 9 reaches the live site.
+- **What must not break:** every live piece, account and address; production data; published-only visibility
+- **Maintainability criteria:** the deploy record states what was published and how ledger and schema were checked
+- **Smallest space:** no new setting or dependency at deploy time
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S9-08) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code; the close-out commit flips it to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S9-08.1, part 5.
+
+### Prompt S9-08.1: deploy and deployed walk
+
+- **Kind:** deploy and deployed walk
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** ``feat/replit-deploy-slice9` (this record only)`
+- **Status:** Open
+
+**1. Deliverables**
+Slice 9 published on Replit from `main` after the publish gate (what changed since the published files, no migration expected; any migration is stated and checked), and the deployed walk recorded here.
+
+**2. Functionalities**
+None of its own.
+
+**3. Data structures and algorithms**
+None. No migration is planned; if the gate finds one, the walk stops and the owner decides.
+
+**4. Testing**
+In exact-size frames at 375 and 1280, signed in as the owner and signed out: **room** (budget one at 375 and three at 1280, focus by position, overlay previous and next, per-kind overlay interactivity, image view, room camera and opacity, room sound shared between wall and overlay); **wall** (live count by width, overlay); **the grammar, by the owner's hand check** on a real camera (palm look, dwell pinch lock, orbit and travel, palm zoom, release and hand-loss stop; a module-only piece included, per the S9-01.1 record); **sound and microphone states** (no sound or microphone before a press, effects audible, refusal paths, release on leave); **downloads** (single, wall ZIP, collection ZIP, bundle choice, floor: a draft and a download-off piece absent and listed; unzip and open offline). No metered AI call, no thumbnail backfill unless the owner says so; no key value read into any record.
+
+**5. Criteria and pass test**
+Every check passes at both widths, or each failure is recorded as a finding with its own issue. **Pass test:** the record is committed on the branch and verified with `git ls-remote`; the owner's hand and sound checks are recorded in his words.
+### Prompt S9-08.2: merge of `feat/replit-deploy-slice9`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/replit-deploy-slice9`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-08 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` and `docs/ARCHITECTURE.md` and `docs/ISSUES.md` (plus the architecture or design amendment the build names); `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+---
+
+
 # Future slices
 
 Roadmap for slices 7 to 12: scope lines, entry conditions and exit shapes. It holds no issue entries. Each slice's full entries are written by that slice's own planning pass, from the then-current `main`, after the prior slice closes.
@@ -11238,6 +11956,8 @@ The study's "neither source has built" list binds planning. All of these are **n
 **Exit shape:** the room system, the sonic depth set, the gesture grammar, the wall and the download engine parts stand built, reviewed and live, with a walk at 375 and 1280. ASSUMPTION; the slice 9 planning pass confirms.
 
 **Planning point:** the slice 9 planning pass writes the full entries (S9), from the then-current `main`, after this reconciliation merges. No slice 9 planning runs before then.
+
+**Full entries:** "AugmentrART issues, slice 9 (parity: room system, sonic depth, gallery wall)", above in this file (S9-00 to S9-08, GitHub #114 to #122). Written Dec 17, 2026; planned, not built.
 
 ## Slice 10: Personal spaces and design
 

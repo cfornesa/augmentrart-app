@@ -609,6 +609,13 @@ Scope level only; the slice 9 planning pass sets screens and words. Rooms, sonic
 
 - The wall's designed home on the artist gallery page is slice 10 work; slice 9 builds the wall itself.
 
+**Slice 9 design scope notes (ruled Dec 17, 2026; not yet built; scope level only, full entries in `docs/ISSUES.md`, S9-00 to S9-08):**
+
+- **Room surface (S9-02):** a gallery room reached by a plain link, with pieces on its walls, the piece nearest the viewer running and the rest resting as still thumbnails. Walking is by keys, buttons, touch or hand. Pieces open in a full-view overlay with previous and next. The visitor's camera shows on the back wall with the shared opacity control. A single image opens in an immersive image view with orbit, fullscreen and embed code. The room has one sound control, shared by wall and overlay. Ruled, not yet built.
+- **Wall surface (S9-03):** all of one artist's published pieces on one wall, the same slot and overlay behaviour as the room, one, two or three running pieces by screen width. It is reached by a plain link from the artist page for now; its designed home on the artist gallery page is slice 10. Ruled, not yet built.
+- **Sound and microphone controls in the bar (S9-04, S9-05):** the microphone is a visitor-pressed control beside the sound controls, never on by itself, with a plain note about speaker feedback. Voice, scale, genre and mode are chosen by the artist in the settings; a visitor may pick their own voice for themselves, kept in their browser, with one control to clear it. No effects panel for visitors. Ruled, not yet built.
+- **Download bundle choice (S9-06):** the choice of what a download includes (instruments, camera, hand movements) is built as data the download route accepts. The menu that asks it (a full download, or one checkbox per feature, shown only when download is permitted) is the slice 10 download menu. A downloaded file never carries the microphone; its contents statement names what is and is not included, and the added size is shown before download. Ruled, not yet built.
+
 ## Slice 10: personal spaces and design (not yet built)
 
 - **Site layer,** set by the owner: home, gallery, feed, posts, site chrome, default theme.
