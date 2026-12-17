@@ -10374,7 +10374,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE
 - **Depends on:** S8-07
 - **Changes:** viewer forms, styles, steering bridge, tests, `docs/ISSUES.md`
 - **GitHub number:** 108
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor and Tinkerer first; all four use the forms.
 - **Platform effect:** Mouse and touch at 375 and 1280.
 - **What changes for existing users and pieces:** Both forms gain direction buttons; the gallery opens artwork in a full-view overlay.
@@ -10391,7 +10391,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE
 - **Model:** GPT-6
 - **Mode:** implementation
 - **Branch:** `feat/immersive-followup`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Direction buttons in both forms, gallery click overlay, tests and the three documentation records.
@@ -10417,7 +10417,7 @@ Both forms steer at both widths, the overlay preserves room state, documents mat
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/immersive-followup`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 After owner sign-off, merge and close out with the merge hash and proof.
@@ -10433,6 +10433,8 @@ Verify scope, gates and remote main tip.
 
 **5. Criteria and pass test**
 The verified merge and close-out are on main and S8-12 reads Closed.
+
+**Merge close-out (Dec 17, 2026, CONFIRMED):** Merge `271d3aa0bbe765e9cd70f856c89a51aa48b2a0f3`. On the merged result, npm test passed 185/185 with a fresh disposable PostgreSQL database, npm run check passed, and git diff --check passed. Public and click-control Chromium regression passed 50 and failed exactly four known stale link-spacing cases (phone and desktop, signed in and out). The piece topline contains one link after S8-06; the test still expects two. A separate test-fix lane remains. The build record above reports 28 Chromium walk cases and the A-Frame-shaped camera fixture limitation.
 
 ---
 
