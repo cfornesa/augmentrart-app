@@ -149,8 +149,8 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .not-found p { margin: 0; color: #f5f2ff; font: 500 1.35rem 'Space Grotesk', sans-serif; }
 .not-found a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; }
 
-.piece-page { padding-top: 28px; padding-bottom: 48px; }
-.artist-page { padding-top: 28px; padding-bottom: 48px; }
+.piece-page, .artist-page { padding-bottom: 48px; }
+.page-shell:has(> :is(.piece-page__topline, .artist-page__topline)) { padding-top: 68px; }
 .artist-page__topline { min-height: 48px; display: flex; align-items: center; margin-bottom: 18px; }
 .artist-page__topline a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; text-decoration-color: transparent; text-underline-offset: 4px; }
 .artist-page__topline a:hover { text-decoration-color: currentColor; }
@@ -557,8 +557,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
   .directory-page { width: min(100% - 32px, 560px); padding-top: 18px; }
   .directory-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 18px; }
   .piece-card { min-height: 220px; padding: 21px; }
-  .piece-page { width: 100%; padding: 56px 0 36px; }
-  .artist-page { width: min(100% - 32px, 560px); padding: 20px 0 36px; }
+  .piece-page { width: 100%; padding-bottom: 36px; }
+  .artist-page { width: min(100% - 32px, 560px); padding-bottom: 36px; }
   .artist-page__topline { margin-bottom: 12px; }
   .artist-profile { padding: 14px 0 4px; }
   .piece-page__topline { padding: 0 16px; margin-bottom: 12px; }

@@ -9482,6 +9482,14 @@ Gates and sign-in walk as in the slice rules. Walk cases, each at 375 and 1280, 
 Every case shows the gap; nothing else moved sideways or overflows.
 **Pass test:** gates and walk pass, pushed on `fix/link-spacing`, verified with `git ls-remote`.
 
+**Build result:** CONFIRMED on the local walk, signed out and signed in with the Clerk test user at 375 and 1280 pixels. One shared top padding rule covers the piece and artist navigation, including the artist error view. The piece error view has no top links. No horizontal overflow was measured. The corner link positions, targets and 44px minimum height were checked. Status remains Open for merge close-out.
+
+**Measured gaps:** before at 375px, piece back 6px, standalone 8px, artist back 0px in both loaded and error states. Before at 1280px all four were 0px. After at both widths and in both sign-in states, piece back 18px and artist back 18px in both loaded and error states. Standalone measured 20px on phone and 18–20px on desktop across runs. The 16px threshold remains ASSUMPTION.
+
+**Gates:** CONFIRMED `npm test` passed 177 tests with no skips against `augmentrart_s8_01_test`; `npm run check` passed. The final public and embed browser run passed 28 tests, including both Clerk setup projects and the spacing walk.
+
+**Screenshots:** `/var/folders/27/hv6xxv915g7bd2pg98vnwdx40000gq/T/augmentrart-s8-01-evidence/`, named `{before,after}-{signed-in,signed-out}-{phone,desktop}-{piece,artist,artist-error,piece-error}.png`. Local evidence for merge review.
+
 ### Prompt S8-01.2: merge of `fix/link-spacing`
 
 - **Kind:** merge
