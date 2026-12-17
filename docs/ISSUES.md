@@ -9684,12 +9684,15 @@ The registry gains the control settings a piece declares. The reference shape is
 | Instrument | `data-instrument` | `none`, `piano`, `theremin` | `none` |
 | Move with your hand | `data-hand-motion` | `off`, `on` | `off` |
 | Each of the above, in immersive view | `data-immersive-…` | the same, or absent | absent: same as the regular view |
+| Piece kind | `data-piece-kind` | `auto`, `2d`, `3d` | `auto` |
+
+**Piece kind is the artist's override** of the form a piece opens in: Auto, 2D or 3D, with Auto the default; it has no immersive-view variant. CONFIRMED (owner ruling, Dec 17, 2026); the attribute name and stored spellings are ASSUMPTION. S8-07 reads it.
 
 The editor gains a plain **Controls** group (manual door), and the AI Settings target sets the same values (AI door).
 **Stop line:** stop and report if a PHP flag cannot be held as an attribute on the one element.
 
 **2. Functionalities**
-An artist says which controls a piece offers, with a list or in plain words. A control shows to viewers only when declared.
+An artist says which controls a piece offers, and whether it is 2D or 3D, with a list or in plain words. A control shows to viewers only when declared; piece kind is not a viewer control.
 
 **3. Data structures and algorithms**
 Data change: settings keys inside the current registry only. Read at `ad675a83`: `writeSetting` rebuilds the element with `data-click-placement` alone and removes extra elements; `sameSettingValues` and `isSettingOnlyChange` compare that one attribute. All three must cover every key, so that writing one never drops another. Unknown or missing values read as the default.
@@ -9874,7 +9877,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **What changes for existing users and pieces:** The VR entry opens a form that matches the piece. No piece code changes.
 - **What must not break:** `sandbox="allow-scripts"` only in both forms; the regular and standalone views; click placement; reduced motion
 - **Maintainability criteria:** piece kind is read in one core function; each form is testable alone
-- **Smallest space:** nothing stored: kind is derived from the piece's own code; no setting, column or dependency
+- **Smallest space:** kind is derived from the piece's own code; the only stored value is the artist's override on the existing settings element (S8-04); no new table, store, column or dependency
 - **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
 - **Acceptance criteria and pass test:** in Prompt S8-07.1, part 5.
 - **Amendment:** the split by piece kind is the owner's ruling of Dec 16, 2026. The three forms of the owner's Nov 7, 2026 record hold: regular, immersive VR, fullscreen VR.
@@ -9891,7 +9894,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 **1. Deliverables**
 - A **2D** piece opens in an immersive gallery view: the piece as a framed plane in a 3D gallery space. The PHP immersive gallery is the reference.
 - A **3D** piece opens in an immersive world view: the viewer enters the piece; steering is always on, as in PHP.
-- Piece kind decides which form the VR entry opens. It stays a link to the standalone view (S8-06), now opening it in that form.
+- Piece kind decides which form the VR entry opens: the artist's override first, then detection. It stays a link to the standalone view (S8-06), now opening it in that form.
 - Each form has a fullscreen variant, and the control bar holds in both forms.
 - **Proving step first:** steer one A-Frame piece, one three.js piece and one 3D model piece inside the sandboxed frame. Stop and report if a kind cannot be steered without weakening the sandbox or changing stored code.
 
@@ -9899,14 +9902,14 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 A viewer steps into a room with a 2D piece on the wall, or into a 3D piece and moves through it by drag, touch or keys.
 
 **3. Data structures and algorithms**
-No stored data change. **Piece kind is derived from the piece's own content, not declared:** a piece is 3D when its code uses A-Frame, three.js or the 3D model element; otherwise it is 2D. Why: existing pieces work with no change and no question to the artist. The gallery form works for any piece, so it is the safe answer when unsure. A wrong reading has no override; adding one needs an owner ruling.
+No data change in this issue. **The form choice reads the artist's override first** (S8-04): 2D or 3D wins. **On Auto, the kind is derived from the piece's own content:** a piece is 3D when its code uses A-Frame, three.js or the 3D model element; otherwise it is 2D. Why: existing pieces work with no change and no question to the artist, and the artist keeps control of their piece (owner ruling, Dec 17, 2026). The gallery form works for any piece, so it is the safe answer when unsure. A 3D override on a piece the steering script does not recognise opens the world form, where steering may have no effect (ASSUMPTION; the proving step records it); the artist can set it back.
 The gallery room is drawn around the live frame, so the app never reads its pixels. World steering is a platform script added to the piece document only for this form, and speaks to the app by message. LIKELY for A-Frame and the model element; ASSUMPTION for hand-written three.js.
 
 **4. Testing**
-Gates and sign-in walk as in the slice rules. Unit: kind reading for every starter and the seed pieces. Walk at 375 and 1280, by name: **2D gallery form** (enter, look around, bar, leave); **2D gallery form, fullscreen**; **3D world form** (enter, steer by touch or mouse and by keys, bar, leave), for A-Frame, three.js and a model; **3D world form, fullscreen**; a piece that fails to run in each form. Merge evidence: the proving-step results, the sandbox value in both forms, screenshots at both widths.
+Gates and sign-in walk as in the slice rules. Unit: kind reading for every starter and the seed pieces on Auto; a 2D override and a 3D override each win over detection. Walk at 375 and 1280, by name: **2D gallery form** (enter, look around, bar, leave); **2D gallery form, fullscreen**; **3D world form** (enter, steer by touch or mouse and by keys, bar, leave), for A-Frame, three.js and a model; **3D world form, fullscreen**; a piece that fails to run in each form; a 3D piece overridden to 2D and a 2D piece overridden to 3D. Merge evidence: the proving-step results, the sandbox value in both forms, screenshots at both widths.
 
 **5. Criteria and pass test**
-Every published seed and starter opens in the right form, steering is on in the world form, and the bar holds.
+Every published seed and starter opens in the right form on Auto, an override always wins, steering is on in the world form, and the bar holds.
 **Pass test:** gates and walk pass, pushed on `feat/immersive-forms`, verified with `git ls-remote`.
 
 ### Prompt S8-07.2: merge of `feat/immersive-forms`
@@ -9961,19 +9964,19 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Status:** Open
 
 **1. Deliverables**
-The downloaded file carries the same controls as the view it came from, and states its contents in plain words: what is inside it, and what still loads from the internet (for example a starter's library). **Cannot work in a file:** Love needs the site and an account, and Download and Open on its own have no meaning there; the file instead names and links the piece's page on AugmentrART (ASSUMPTION, for the owner to overrule). The immersive rooms are not put in the file; it carries their controls' settings only (ASSUMPTION). Shared runtime assets are never copied per piece. The sound and tracking engine is S8-09's part.
+The downloaded file carries the same controls as the view it came from, and states its contents in plain words: what is inside it, and what still loads from the internet (for example a starter's library). **Named exception to parity** (owner ruling, Dec 17, 2026): the file has no Love, Download or Open on its own, because each needs the site, an account or the site page itself; the immersive gallery and world rooms stay on the site in this slice. The file keeps a link to the piece's page on AugmentrART. The contents statement names these limits in plain words, so a user reads them and does not find them by absence: no Love, no immersive rooms inside the file, and the link back to the piece page where they are. Shared runtime assets are never copied per piece. The sound and tracking engine is S8-09's part.
 
 **2. Functionalities**
-The owner's file behaves like the view: fullscreen and the declared controls work.
+The owner's file behaves like the view, less the named exceptions: fullscreen and the declared controls work, and the file says what it leaves to the site.
 
 **3. Data structures and algorithms**
 No data change. The file is a small page with the bar, holding the piece in a `sandbox="allow-scripts"` frame.
 
 **4. Testing**
-Gates and sign-in walk as in the slice rules. Unit: inlining and token rules hold with the new page; the contents text matches what is inside. Walk at 375 and 1280, **downloaded file** opened from disk with the network off: taken from the regular view, the standalone view, the **2D gallery form** and the **3D world form**; a piece with a picture and a model; a starter that needs its library says so. Merge evidence: file sizes before and after, screenshots, test counts.
+Gates and sign-in walk as in the slice rules. Unit: inlining and token rules hold with the new page; the contents text matches what is inside and names the three limits (no Love, no immersive rooms, the link back). Walk at 375 and 1280, **downloaded file** opened from disk with the network off: taken from the regular view, the standalone view, the **2D gallery form** and the **3D world form**; a piece with a picture and a model; a starter that needs its library says so. Merge evidence: file sizes before and after, screenshots, test counts.
 
 **5. Criteria and pass test**
-Every control the view offered that can work in a file does; the words are true.
+The exception list is Love, Download, Open on its own and the immersive rooms. The test is not full control parity in the file: every other control the view offered works, and the file's contents text states no Love and no immersive rooms inside, with a working link to the piece page where they are. The words are true. The sound and tracking engine is not tested here; S8-09 closes it.
 **Pass test:** gates and walk pass, pushed on `feat/download-parity`, verified with `git ls-remote`.
 
 ### Prompt S8-08.2: merge of `feat/download-parity`

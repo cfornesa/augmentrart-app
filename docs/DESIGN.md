@@ -561,7 +561,7 @@ One row directly under the piece: **Open on its own**, **Download** (owner only)
 
 ## Editor: Controls group
 
-Under the **Clicks** group, headed **Controls**: the plain lists from S8-04, each with a choice for immersive view only when the artist opens "Different in immersive view". Changes are kept with **Save** and undone with **Undo**.
+Under the **Clicks** group, headed **Controls**: the plain lists from S8-04, each with a choice for immersive view only when the artist opens "Different in immersive view". Changes are kept with **Save** and undone with **Undo**. The group also holds **Piece kind**: **Auto** (default), **2D** or **3D**, with the line "Sets which immersive view opens. Auto decides from the piece." It has no immersive-view choice. CONFIRMED (owner ruling, Dec 17, 2026) for the three values; the words are ASSUMPTION.
 
 ## Standalone view
 
