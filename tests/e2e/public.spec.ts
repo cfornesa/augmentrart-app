@@ -29,8 +29,15 @@ async function walkLinkSpacing(page: import('@playwright/test').Page, state: 'si
       await expect(page.getByRole('link', { name: /Back to the universe|Open on its own/ })).toHaveCount(0);
     } else {
       const links = scenario === 'piece' ? page.locator('.piece-page__topline a') : page.locator('.artist-page__topline a');
-      await expect(links).toHaveCount(scenario === 'piece' ? 2 : 1);
-      for (const link of await links.all()) {
+      await expect(links).toHaveCount(1);
+      await expect(links).toHaveText(/Back to the universe/);
+      const measuredLinks = await links.all();
+      if (scenario === 'piece') {
+        const standalone = page.locator('.control-bar').getByRole('link', { name: /Open on its own/ });
+        await expect(standalone).toHaveCount(1);
+        measuredLinks.push(standalone);
+      }
+      for (const link of measuredLinks) {
         await expect(link).toBeVisible();
         const result = await link.evaluate(element => {
           const box = element.getBoundingClientRect();

@@ -9490,6 +9490,8 @@ Every case shows the gap; nothing else moved sideways or overflows.
 
 **Screenshots:** `/var/folders/27/hv6xxv915g7bd2pg98vnwdx40000gq/T/augmentrart-s8-01-evidence/`, named `{before,after}-{signed-in,signed-out}-{phone,desktop}-{piece,artist,artist-error,piece-error}.png`. Local evidence for merge review.
 
+**Dec 17, 2026 — test correction:** CONFIRMED the link-spacing test was updated to the S8-06 layout, with Open on its own in the control bar (this commit).
+
 ### Prompt S8-01.2: merge of `fix/link-spacing`
 
 - **Kind:** merge
