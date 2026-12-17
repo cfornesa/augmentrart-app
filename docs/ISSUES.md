@@ -10825,6 +10825,14 @@ No data change. The opacity is page state applied to the page-side video element
 In every view and both placements the camera covers the whole piece and the slider changes its opacity; the signal path, sandbox and stop behaviour are unchanged.
 **Pass test:** gates and walk pass, pushed on `fix/camera-overlay-cover`, verified with `git ls-remote`.
 
+**S8-16.1 build record**
+
+- **CONFIRMED, reproduction:** On the anchored main tip, the browser test camera filled the regular, standalone, gallery-full and world frame surfaces. In the closed 2D gallery it appeared as a small box relative to the room. The video was sized by `.piece-frame-wrap` inside `.gallery-art`, whose CSS limited the hung artwork to about 72% of room width and 65% of room height. The lead assumption was confirmed for the closed gallery.
+- **CONFIRMED, change:** While the camera is on, the gallery artwork fills the room surface. The shared page-side video and viewer slider serve both placements, with 35% and 100% defaults. Hand points are mirrored and mapped through the centered cover crop. Leaving the active frame stops the camera. The frame sandbox and message types remain unchanged. The portable page uses a piece-sized wrapper for its engine.
+- **CONFIRMED, gates:** Fresh disposable database `augmentrart_s8_16_test`, `npm test` 195 passed, 0 failed, 0 skipped. `npm run check` and `git diff --check` passed.
+- **CONFIRMED, local build walk:** Automated Clerk test sign-in passed at 375 and 1280. Both placements passed in regular, standalone, 2D gallery, gallery full view and 3D world. The video matched the piece bounds, the slider changed opacity, hand messages arrived, refusal remained usable, and stopping, closing the gallery overlay and leaving the view ended the tracks. The new walk passed 4 tests including 2 sign-in setups. The existing cleanup and offline engine download regression passed 6 tests including 2 sign-in setups.
+- **ASSUMPTION remaining:** The test camera proves message delivery and the unit tests cover coordinates across the surface. Real hand detection and interaction across the surface still need the owner's hand and a real camera.
+
 ### Prompt S8-16.2: merge of `fix/camera-overlay-cover`
 
 - **Kind:** merge
