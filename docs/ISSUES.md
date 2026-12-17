@@ -9446,7 +9446,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 - **Creates:** none
 - **Changes:** `src/web/styles.css`, a browser spec, `docs/ISSUES.md`
 - **GitHub number:** 97
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four)
 - **Platform effect:** Layout only. Checked at 375 and 1280; the same in a web view.
 - **What changes for existing users and pieces:** The two links sit lower, clear of the corner links.
@@ -9497,7 +9497,7 @@ Every case shows the gap; nothing else moved sideways or overflows.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/link-spacing`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-01 to **Closed** in this file and records the merge hash and the proof.
@@ -9513,6 +9513,8 @@ Step 0: origin and both tips as reported; the diff holds only `src/web/styles.cs
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and S8-01 reads Closed.
+
+**Result:** CONFIRMED merged at `b9249f4412b55f7030693b5bac2da8ce2fe3cdff`. Origin and both pinned tips matched; the diff contained the three named files, with 79 additions and 4 deletions. On the merge, `npm test` passed 177/177 with no skips against a fresh disposable database, `npm run check` passed, and `git diff --check` was clean. The build record measured 18px for piece and artist back links and 18–20px for the standalone link at 375px and 1280px, signed out and signed in, including loaded and failed artist states.
 
 ---
 
