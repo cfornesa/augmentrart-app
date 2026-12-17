@@ -9631,7 +9631,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Creates:** a browser spec
 - **Changes:** public gallery and artist reads, `src/web/components/GridView.tsx`, `UniverseView.tsx`, `src/web/styles.css`, `docs/ISSUES.md`
 - **GitHub number:** 99
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor first; all four
 - **Platform effect:** Plain images and CSS; no live piece runs on the home screen. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** Planets and cards show each piece's picture; pieces without one show the neutral tile.
@@ -9683,7 +9683,7 @@ The three views show the same capture or the same tile for one piece.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/thumbnail-views`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-03 to **Closed** in this file and records the merge hash and the proof.
@@ -9699,6 +9699,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and S8-03 reads Closed.
+
+**Merge result:** CONFIRMED merge `cc2d401dafb55af05f01f96adf22645af57d26df` was pushed and verified with `git ls-remote`. On the merged result, `npm test` passed 179/179 with no skips against fresh `augmentrart_s8_03_merge_test`; `npm run check` and `git diff --check` passed. The build walk passed four Playwright tests at 375 and 1280 with local Clerk test sign-in, picture, missing-image and failed-image fixtures, paging, one-tap opening and reduced motion. The walk was recorded in Prompt S8-03.1.
 
 ---
 
