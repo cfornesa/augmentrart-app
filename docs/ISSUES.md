@@ -9264,7 +9264,54 @@ Each walk step recorded with its result at 375 and 1280. This is the deployed-wa
 
 **5. Criteria and pass test**
 Every walk step passes; no key value is in any record.
-**Pass test:** publish succeeds with no dropped data and every step passes. **Result:** Open.
+**Pass test:** publish succeeds with no dropped data and every step passes. **Result:** Passed on Dec 16, 2026 (local; Dec 17 UTC), on the first publish, with the method limits named in the record below. The issue stays **Open** until S7-08.2.
+
+#### Deploy record (Dec 16, 2026)
+
+Claude Code (desktop app), Claude Sonnet 5.5, auto permission mode, in the owner's Chrome. The effort setting was not read. No key value was read or recorded. No code changed. CONFIRMED unless marked.
+
+**Sync.** Step 0: origin correct, `origin/main` at `b33620dff51b75867ea0a7f672c0611018cc0cb0`. The workspace stood at `80cc2e7`, a local "Published your App" commit with no file changes, on `72df145`. A shell fetch could not authenticate (the repo is private); the Replit prompt to pass GitHub credentials to the shell was denied, and the owner directed the Git pane instead. Refreshing the Git pane replayed the publish commit on `b33620df` as `29b693c5b8cb742d5bfe9dbd1f64a66e502481b0` **and pushed it to GitHub `main`**. Push and Sync were not clicked. The push was not intended and was left in place; `git diff b33620df 29b693c` is empty.
+
+**Setup.** `npm ci`, then `npm run db:setup` in the workspace, exit 0.
+
+**Ledger and schema, checked before publish, read-only.** Production `schema_migrations` listed `0001` to `0012` (12 rows); so did the workspace. One summary query ran in both databases (production editing off) and gave identical results: 77 columns (md5 `88ebe588dfd24e6ba575b1ea7eb1fa72` over table, name, type, nullability, default), 23 indexes (`f8941c3616b62f38830bf233c7a41362`), 38 primary key, unique, foreign key and check constraints (`d5b8d4edaa2cb35e19e920ff2175b09d`). No ledger repair.
+
+**Publish: succeeded** (published tip `29b693c`, the same files as `b33620df`). Replit showed no migration review, so the publish carried no schema change; no data was dropped. Provision, Security checks, Build, Bundle, Promote; Replit showed the app Live.
+
+**Signed-out smoke** (requests with no cookies): `/`, `/feed`, `/artists`, `/workspace`, `/piece/blue-hour-garden`, `/api/pieces` and `/api/feed` answered 200.
+
+**Walk method.** Chrome would not size its window to 375, so the site ran in a same-origin frame exactly 375 or 1280 pixels wide inside the signed-in tab. Clicks and typing drove the steps, with two exceptions: the test picture was handed to the file input by script (the native picker cannot be driven), and scripts scrolled the frame and read page state. The owner did not need to sign in by hand: the live session was already signed in, so no fresh sign-in flow was exercised.
+
+| Walk step | 375 | 1280 |
+|---|---|---|
+| Gallery: grid view | Pass | Pass |
+| Universe view; open a piece | Pass | Pass |
+| Upload an own picture | Pass | Not repeated (same file reused) |
+| Create a blank piece, set title, add the picture, edit, save | Pass | Pass |
+| Publish with a description / without | Pass (with) | Pass (without) |
+| Public piece page | Pass | Pass |
+| Download | Pass: own picture inlined, no token, foreign address unchanged | Pass: the same |
+| Embed page | Pass | Pass |
+| Write and publish a post with markup in title and body | Pass: shown as text in the writing screen, feed and post page; nothing ran | Pass: the same |
+| Feed with a filter and a sort | Pass (Pieces, Oldest first) | Pass (Posts, Oldest first) |
+| Love and un-love, a piece and a post | Pass | Pass |
+| Click placement, Blue Hour Garden, 25/50/75% height | Pass: within 1 px | Pass: within 1 px |
+| Foreign address form `https://elsewhere.test/?x=/files/<id>` with an own private file | Pass: no token in the preview, served render or download; the own file's app-relative address previewed with its token | Pass: the same |
+| Editor on a piece with several versions | Pass: 3 versions; history carried `id`, `versionNumber`, `parentVersionId`, `createdAt` only (808-byte response) | Pass: the same fields (Blue Hour Garden, 3 versions, 5,005 bytes) |
+
+**Paging bounds** (live, by request): `/api/pieces?limit=1000` answered with limit 100; gallery and artist page edges at `limit=2` showed no repeat and no gap over two pages. The feed page size is fixed at 24 (`src/core/feedRules.ts`) and the live feed held 13 items, so **a second feed page was not exercised live**. No live piece had more than 3 versions at the time of its editor check.
+
+**Also seen live:** a published own file answered 200 signed out with `Cache-Control: no-cache` and `nosniff`.
+
+**`ai_runs` line: not exercised.** No AI run was made.
+
+**Test content left published**, for the owner to keep or unpublish: pieces `S7 walk piece` (`/piece/blank-piece-5`) and `S7 walk piece wide` (`/piece/blank-piece-6`), posts `S7 walk post <i>375</i>` and `S7 walk post <i>1280</i>`, and the file `s7-walk.png`, which those pieces use.
+
+**Observed, not fixed (no step failed):**
+1. At both widths, the first click on "Add a picture" just after typing a new title did nothing; the second opened the list. Cause not investigated.
+2. When scrolled, the corner links (Artists, Feed, Workspace, Account) lie over page content with no background. No CSS file changed since the slice 6 deploy.
+
+
 
 ### Prompt S7-08.2: merge of `feat/replit-deploy-slice7`
 
