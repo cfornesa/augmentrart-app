@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { clerk } from '@clerk/testing/playwright';
 import pg from 'pg';
+import { build } from 'esbuild';
 import { CLICK_HELPER_SCRIPT } from '../../src/core/clickHelper.js';
 
 function isLocalUrl(value: string) {
@@ -251,5 +252,88 @@ test.describe('immersive forms', () => {
     await page.screenshot({ path: path.join(dir, info.project.name + '-' + item.name.replace(/[^a-z0-9]+/gi, '-') + '.png') });
     await page.getByRole('link', { name: 'Back to piece' }).click();
     await expect(page.getByRole('link', { name: 'VR', exact: true })).toBeVisible();
+  });
+});
+
+test.describe('immersive follow-up', () => {
+  for (const form of ['gallery', 'world'] as const) {
+    test(form + ' direction buttons move the view by mouse and touch', async ({ page }, info) => {
+      const worldCode = `window.testCamera={position:{x:0,y:0,z:0,set(x,y,z){Object.assign(this,{x,y,z})}},rotation:{x:0,y:0,z:0}};
+        document.querySelector('a-scene').camera={el:{object3D:window.testCamera,hasAttribute:()=>false}};`;
+      await page.route('**/api/pieces/tidal-orbit', async route => {
+        const response = await route.fetch();
+        const data = await response.json();
+        Object.assign(data.piece.version, { htmlCode: form === 'world'
+          ? '<div id="augmentrart-settings" data-piece-kind="3d" hidden></div><a-scene></a-scene>'
+          : '<main>Gallery art</main>', generatedCode: form === 'world' ? worldCode : '', cssCode: '' });
+        await route.fulfill({ json: data });
+      });
+      await page.goto('/piece/tidal-orbit');
+      await page.getByRole('link', { name: 'VR', exact: true }).click();
+      const region = page.locator('.immersive-' + form);
+      await expect(region).toBeVisible();
+      const up = page.getByRole('button', { name: 'Move Up' });
+      await expect(up).toBeVisible();
+      if (info.project.name === 'phone') await up.tap(); else await up.click();
+      if (form === 'gallery') {
+        await expect(region.locator('.gallery-room')).not.toHaveAttribute('style', /rotateX\(0deg\)/);
+      } else {
+        const camera = page.frameLocator('.immersive-world iframe');
+        await expect.poll(() => camera.locator('body').evaluate(() => (window as unknown as {testCamera:{position:{z:number}}}).testCamera.position.z)).toBeLessThan(0);
+      }
+      await page.getByRole('button', { name: 'Reset view' }).click();
+      if (form === 'gallery') await expect(region.locator('.gallery-room')).toHaveAttribute('style', /rotateX\(0deg\)/);
+      const dir = '/private/tmp/augmentrart-s8-12-evidence';
+      await fs.mkdir(dir, { recursive: true });
+      await page.screenshot({ path: path.join(dir, info.project.name + '-' + form + '.png') });
+    });
+  }
+
+  test('gallery overlay opens, interacts, closes with X and Escape, and preserves the room', async ({ page }, info) => {
+    const three = await build({ stdin: { contents: "export * from 'three'", resolveDir: process.cwd() },
+      bundle: true, format: 'iife', globalName: 'THREE', write: false });
+    await page.route('https://example.test/three.js', route => route.fulfill({
+      contentType: 'application/javascript', body: three.outputFiles[0].text,
+    }));
+    await page.route('**/api/pieces/tidal-orbit', async route => {
+      const response = await route.fetch();
+      const data = await response.json();
+      Object.assign(data.piece.version, {
+        htmlCode: '<div id="augmentrart-settings" data-piece-kind="2d" hidden></div><script src="https://example.test/three.js"></script>',
+        generatedCode: `const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);
+          camera.position.z=4;
+          const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight);
+          document.body.appendChild(renderer.domElement);
+          const cube=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.5,1.5),new THREE.MeshNormalMaterial()); scene.add(cube);
+          renderer.render(scene,camera);
+          renderer.domElement.addEventListener('click',()=>{cube.rotation.y+=1;renderer.render(scene,camera);document.body.dataset.touched='yes'});`,
+        cssCode: '',
+      });
+      await route.fulfill({ json: data });
+    });
+    await page.goto('/piece/tidal-orbit');
+    await page.getByRole('link', { name: 'VR', exact: true }).click();
+    const gallery = page.locator('.immersive-gallery');
+    await gallery.focus();
+    await page.keyboard.press('ArrowLeft');
+    const room = gallery.locator('.gallery-room');
+    const before = await room.getAttribute('style');
+    await page.getByRole('button', { name: 'Open artwork full view' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Artwork full view' });
+    await expect(dialog.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts');
+    const art = page.frameLocator('.gallery-overlay iframe');
+    await art.locator('canvas').click();
+    await expect(art.locator('body')).toHaveAttribute('data-touched', 'yes');
+    const dir = '/private/tmp/augmentrart-s8-12-evidence';
+    await fs.mkdir(dir, { recursive: true });
+    await page.screenshot({ path: path.join(dir, info.project.name + '-overlay.png') });
+    await page.getByRole('button', { name: 'Close artwork' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(room).toHaveAttribute('style', before!);
+    await page.getByRole('button', { name: 'Open artwork full view' }).click();
+    await art.locator('canvas').click();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(room).toHaveAttribute('style', before!);
   });
 });

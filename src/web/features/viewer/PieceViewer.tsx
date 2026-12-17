@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { buildPieceDocument } from '../../../core/pieceDocument';
 import type { PieceDetail } from '../../api';
 import { pieceKind } from '../../../core/pieceKind';
@@ -100,19 +100,21 @@ type Props = {
   resetKey: number;
 };
 
-function ImmersiveFrame({ piece, frame, world = false }: Omit<Props, 'resetKey'> & { world?: boolean }) {
+function ImmersiveFrame({ piece, frame, world = false, onEscape }: Omit<Props, 'resetKey'> & { world?: boolean; onEscape?: () => void }) {
   const [failed, setFailed] = useState(false);
   const [reload, setReload] = useState(0);
   useEffect(() => {
     function receive(event: MessageEvent) {
-      if (event.source === frame.current?.contentWindow && event.data?.type === 'augmentrart:piece-error') setFailed(true);
+      if (event.source !== frame.current?.contentWindow) return;
+      if (event.data?.type === 'augmentrart:piece-error') setFailed(true);
+      if (event.data?.type === 'augmentrart:overlay-escape') onEscape?.();
     }
     window.addEventListener('message', receive);
     return () => window.removeEventListener('message', receive);
-  }, [frame]);
+  }, [frame, onEscape]);
   return <div className="piece-frame-wrap">
     <iframe key={reload} ref={frame} className="piece-frame" title={piece.title}
-      sandbox="allow-scripts" srcDoc={buildPieceDocument({ title: piece.title, version: piece.version, thumbnailCapture: true, worldSteering: world })} />
+      sandbox="allow-scripts" srcDoc={buildPieceDocument({ title: piece.title, version: piece.version, thumbnailCapture: true, worldSteering: world, escapeToParent: Boolean(onEscape) })} />
     {failed && <div className="piece-frame-error" role="alert">
       <p>This piece could not run.</p>
       <button className="button" type="button" onClick={() => { setFailed(false); setReload(n => n + 1); }}>Try again</button>
@@ -121,15 +123,64 @@ function ImmersiveFrame({ piece, frame, world = false }: Omit<Props, 'resetKey'>
   </div>;
 }
 
+type Direction = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown';
+const gallerySteps: Record<Direction, [number, number]> = {
+  ArrowLeft: [0, -5], ArrowRight: [0, 5], ArrowUp: [-5, 0], ArrowDown: [5, 0],
+};
+
+function DirectionButtons({ start, stop }: { start: (key: Direction) => void; stop: () => void }) {
+  return <div className="direction-buttons" role="group" aria-label="Direction controls">
+    {([['ArrowUp', 'Up', '↑'], ['ArrowLeft', 'Left', '←'], ['ArrowDown', 'Down', '↓'], ['ArrowRight', 'Right', '→']] as const).map(([key, label, icon]) =>
+      <button key={key} type="button" aria-label={'Move ' + label} className={'direction-' + label.toLowerCase()}
+        onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); start(key); }}
+        onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}
+        onClick={e => { if (e.detail === 0) { start(key); stop(); } }}>
+        {icon}
+      </button>)}
+  </div>;
+}
+
 function GalleryForm({ piece, frame, resetKey }: Props) {
   const [angle, setAngle] = useState({ x: 0, y: 0 });
+  const [open, setOpen] = useState(false);
   const drag = useRef<{ x: number; y: number } | null>(null);
-  useEffect(() => { setAngle({ x: 0, y: 0 }); }, [resetKey]);
+  const repeat = useRef<number | null>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const art = useRef<HTMLDivElement>(null);
+  const roomView = useRef<HTMLDivElement>(null);
+  const [artBounds, setArtBounds] = useState<{ left: number; top: number; width: number; height: number }>();
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const overlayFrame = useRef<HTMLIFrameElement>(null);
   const turn = (x: number, y: number) => setAngle(a => ({
     x: Math.max(-28, Math.min(28, a.x + x)),
     y: Math.max(-45, Math.min(45, a.y + y)),
   }));
-  return <div className="immersive-gallery" tabIndex={0} aria-label="Gallery. Drag the room or use arrow keys to look around."
+  function stop() { if (repeat.current !== null) clearInterval(repeat.current); repeat.current = null; }
+  function start(key: Direction) {
+    stop();
+    const step = () => turn(...gallerySteps[key]);
+    step(); repeat.current = window.setInterval(step, 60);
+  }
+  useLayoutEffect(() => {
+    function measure() {
+      if (!art.current || !roomView.current) return;
+      const a = art.current.getBoundingClientRect(), r = roomView.current.getBoundingClientRect();
+      setArtBounds({ left: a.left - r.left, top: a.top - r.top, width: a.width, height: a.height });
+    }
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [angle]);
+  useEffect(() => { setAngle({ x: 0, y: 0 }); }, [resetKey]);
+  useEffect(() => () => { if (repeat.current !== null) clearInterval(repeat.current); }, []);
+  useEffect(() => {
+    if (!open) return;
+    closeButton.current?.focus();
+    function keydown(e: KeyboardEvent) { if (e.key === 'Escape') setOpen(false); }
+    window.addEventListener('keydown', keydown);
+    return () => { window.removeEventListener('keydown', keydown); opener.current?.focus(); };
+  }, [open]);
+  return <div ref={roomView} className="immersive-gallery" tabIndex={0} aria-label="Gallery. Drag the room or use arrow keys to look around."
     onPointerDown={e => {
       drag.current = { x: e.clientX, y: e.clientY };
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -142,15 +193,22 @@ function GalleryForm({ piece, frame, resetKey }: Props) {
     onPointerUp={() => { drag.current = null; }}
     onPointerCancel={() => { drag.current = null; }}
     onKeyDown={e => {
-      const delta: Record<string, [number, number]> = { ArrowLeft: [0, -5], ArrowRight: [0, 5], ArrowUp: [-5, 0], ArrowDown: [5, 0] };
-      if (delta[e.key]) { e.preventDefault(); turn(...delta[e.key]); }
+      if (e.target === e.currentTarget && Object.hasOwn(gallerySteps, e.key)) { e.preventDefault(); turn(...gallerySteps[e.key as Direction]); }
     }}>
     <div className="gallery-room" style={{ transform: `rotateX(${angle.x}deg) rotateY(${angle.y}deg)` }}>
       <div className="gallery-wall" /><div className="gallery-floor" /><div className="gallery-ceiling" />
-      <div className="gallery-art" onPointerDown={e => e.stopPropagation()}>
+      <div ref={art} className="gallery-art">
         <ImmersiveFrame piece={piece} frame={frame} />
       </div>
     </div>
+    <button ref={opener} className="gallery-open" type="button" aria-label="Open artwork full view" style={artBounds}
+      onPointerDown={e => e.stopPropagation()} onClick={() => { stop(); setOpen(true); }} />
+    <div onPointerDown={e => e.stopPropagation()}><DirectionButtons start={start} stop={stop} /></div>
+    {open && <div className="gallery-overlay" role="dialog" aria-modal="true" aria-label="Artwork full view"
+      onPointerDown={e => e.stopPropagation()}>
+      <ImmersiveFrame piece={piece} frame={overlayFrame} onEscape={() => setOpen(false)} />
+      <button ref={closeButton} className="gallery-close" type="button" aria-label="Close artwork" onClick={() => setOpen(false)}>×</button>
+    </div>}
   </div>;
 }
 
@@ -158,5 +216,11 @@ function WorldForm({ piece, frame, resetKey }: Props) {
   useEffect(() => {
     if (resetKey) frame.current?.contentWindow?.postMessage({ type: 'augmentrart:reset-view' }, '*');
   }, [frame, resetKey]);
-  return <div className="immersive-world"><ImmersiveFrame piece={piece} frame={frame} world /></div>;
+  function send(key: Direction | null) {
+    frame.current?.contentWindow?.postMessage({ type: 'augmentrart:steer', key }, '*');
+  }
+  useEffect(() => () => { frame.current?.contentWindow?.postMessage({ type: 'augmentrart:steer', key: null }, '*'); }, [frame]);
+  return <div className="immersive-world"><ImmersiveFrame piece={piece} frame={frame} world />
+    <DirectionButtons start={send} stop={() => send(null)} />
+  </div>;
 }
