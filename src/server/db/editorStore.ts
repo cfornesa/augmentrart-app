@@ -1,7 +1,7 @@
 import { Pool, type PoolClient } from 'pg';
 import { undoTarget, type VersionCode, type VersionNode } from '../../core/versionRules.js';
 
-export type EditorVersion = VersionCode & { id: number; versionNumber: number; parentVersionId: number | null; createdAt: string };
+export type EditorVersion = { id: number; versionNumber: number; parentVersionId: number | null; createdAt: string };
 export type EditorCurrentVersion = VersionCode & { id: number; versionNumber: number };
 export type EditorPiece = { slug: string; title: string; status: 'draft' | 'active' | 'archived' };
 export type EditorView = { piece: EditorPiece; version: EditorCurrentVersion; versions: EditorVersion[] };
@@ -20,7 +20,7 @@ type VersionRow = { id: number; version_number: number; parent_version_id: numbe
 type PieceRow = { id: number; slug: string; title: string; status: EditorPiece['status']; current_version_id: number | null };
 
 function versionFrom(row: VersionRow): EditorVersion {
-  return { id: row.id, versionNumber: row.version_number, parentVersionId: row.parent_version_id, createdAt: row.created_at.toISOString(), htmlCode: row.html_code, cssCode: row.css_code, generatedCode: row.generated_code };
+  return { id: row.id, versionNumber: row.version_number, parentVersionId: row.parent_version_id, createdAt: row.created_at.toISOString() };
 }
 
 async function readWith(client: Pool | PoolClient, artistId: number, slug: string): Promise<EditorView | null> {
@@ -30,12 +30,15 @@ async function readWith(client: Pool | PoolClient, artistId: number, slug: strin
   );
   const piece = pieceResult.rows[0];
   if (!piece || piece.current_version_id === null) return null;
-  const versionsResult = await client.query<VersionRow>(
-    `SELECT id, version_number, parent_version_id, deleted_at, created_at, html_code, css_code, generated_code
-     FROM piece_versions WHERE piece_id = $1 ORDER BY version_number DESC`, [piece.id],
-  );
-  const all = versionsResult.rows;
-  const current = all.find((row) => row.id === piece.current_version_id && row.deleted_at === null);
+  const [currentResult, versionsResult] = await Promise.all([
+    client.query<VersionRow>(
+      `SELECT id, version_number, parent_version_id, deleted_at, created_at, html_code, css_code, generated_code
+       FROM piece_versions WHERE piece_id = $1 AND id = $2 AND deleted_at IS NULL`, [piece.id, piece.current_version_id]),
+    client.query<VersionRow>(
+      `SELECT id, version_number, parent_version_id, deleted_at, created_at
+       FROM piece_versions WHERE piece_id = $1 AND deleted_at IS NULL ORDER BY version_number DESC`, [piece.id]),
+  ]);
+  const current = currentResult.rows[0];
   if (!current) return null;
   return {
     piece: { slug: piece.slug, title: piece.title, status: piece.status },
@@ -43,7 +46,7 @@ async function readWith(client: Pool | PoolClient, artistId: number, slug: strin
       id: current.id, versionNumber: current.version_number,
       htmlCode: current.html_code, cssCode: current.css_code, generatedCode: current.generated_code,
     },
-    versions: all.filter((row) => row.deleted_at === null).map(versionFrom),
+    versions: versionsResult.rows.map(versionFrom),
   };
 }
 

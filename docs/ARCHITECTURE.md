@@ -1856,3 +1856,11 @@ until the existing stale-run cleanup handles it.
 - **ASSUMPTION** A page-wide CSP could be inherited by srcdoc frames. No app-wide CSP is added because a restrictive policy could block CDN libraries, inline scripts or Clerk. The existing sandbox is unchanged.
 - **CONFIRMED** No `X-Frame-Options` or `frame-ancestors` restriction is added because external sites must frame `/embed`. No blanket `Cross-Origin-Resource-Policy` restriction is added because pieces and embeds need resource access. No new `Referrer-Policy`, `Permissions-Policy` or HSTS header is added in this slice. Their effects on integrations and TLS hosting need separate validation.
 - **CONFIRMED** API JSON parse failures return status 400 with `{"error":"invalid_json"}`. File address matching is shared by preview token insertion and download inlining. Only the owner's live files are supplied to the download.
+
+## S7-05 read bounds and cache behavior
+
+- **CONFIRMED** Gallery and artist pieces use limit/offset, default 24, maximum 100, ordered by update time descending then slug. Artist responses include `hasMore`.
+- **CONFIRMED** Feed uses offset and 24 items per page with one lookahead row, ordered by the selected sort with kind and slug tie breakers.
+- **CONFIRMED** Directory caps at 200. Admin artists, pieces and posts cap at 500. Workspace pieces, own posts and files each cap at 500 in their stores.
+- **CONFIRMED** Editor reads one current version's code and lists live version metadata in descending version order. Restore reads the selected version's code on the server.
+- **CONFIRMED** Public files require revalidation (`no-cache`), private files use `private, no-store`, and the vendor script uses `public, max-age=0, must-revalidate`. Access is checked before a conditional response.

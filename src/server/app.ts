@@ -54,6 +54,7 @@ export function createApp(
   });
   // The 3D element's classic build: pieces load it from this app, never from a CDN.
   app.get('/vendor/model-viewer.min.js', (_request, response) => {
+    response.set('Cache-Control', 'public, max-age=0, must-revalidate');
     response.sendFile('model-viewer-umd.min.js', { root: vendorDirectory });
   });
   if (uploads) app.use(createFileRoutes(uploads.store, uploads.storage));

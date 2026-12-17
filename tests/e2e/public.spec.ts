@@ -96,3 +96,56 @@ test('the Artists page and corner link are available at phone and desktop widths
     await expectNoSidewaysScroll(page);
   }
 });
+
+test('artist paging works at phone and desktop widths', async ({ page }) => {
+  const pieces = Array.from({ length: 25 }, (_, i) => ({
+    slug: 'walk-piece-' + i, title: 'Walk piece ' + i, description: '',
+    artist: { slug: 'walk-artist', name: 'Walk Artist' }, updatedAt: '2026-01-01T00:00:00Z',
+  }));
+  await page.route('**/api/artists/walk-artist?*', async route => {
+    const offset = Number(new URL(route.request().url()).searchParams.get('offset'));
+    await route.fulfill({ json: { artist: { slug: 'walk-artist', name: 'Walk Artist', bio: '' },
+      pieces: pieces.slice(offset, offset + 24), hasMore: offset + 24 < pieces.length } });
+  });
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/artist/walk-artist');
+    await expect(page.getByRole('heading', { name: 'Walk Artist' })).toBeVisible();
+    await page.getByRole('button', { name: 'More' }).click();
+    await expect(page.getByRole('link', { name: /Walk piece / })).toHaveCount(25);
+    await expect(page.getByRole('button', { name: 'More' })).toHaveCount(0);
+    await expectNoSidewaysScroll(page);
+  }
+});
+
+test('model script requests occur only when the piece includes a model', async ({ page }) => {
+  await page.goto('/');
+  let requests = 0;
+  page.on('request', request => { if (request.url().includes('/vendor/model-viewer.min.js')) requests++; });
+  await page.evaluate(() => {
+    const frame = document.createElement('iframe');
+    frame.srcdoc = '<p>Picture only</p>';
+    document.body.append(frame);
+  });
+  await expect(page.frameLocator('iframe').getByText('Picture only')).toBeVisible();
+  expect(requests).toBe(0);
+  const response = page.waitForResponse(r => r.url().includes('/vendor/model-viewer.min.js'));
+  await page.evaluate(() => {
+    const frame = document.createElement('iframe');
+    frame.srcdoc = '<script src="/vendor/model-viewer.min.js"></script><model-viewer></model-viewer>';
+    document.body.append(frame);
+  });
+  expect((await response).status()).toBe(200);
+  expect(requests).toBe(1);
+});
+
+test('measure feed love requests during a local walk', async ({ page }) => {
+  const calls: string[] = [];
+  page.on('request', request => { if (/\/api\/(pieces|posts)\/[^/?]+(?:\/love)?(?:\?|$)/.test(request.url())) calls.push(request.url()); });
+  const start = Date.now();
+  await page.goto('/feed');
+  await expect(page.locator('.feed__card').first()).toBeVisible();
+  await expect.poll(() => page.locator('.feed__card').count()).toBeGreaterThan(0);
+  await expect.poll(() => calls.length).toBe(await page.locator('.feed__card').count());
+  console.log('Feed walk love requests:', calls.length, 'elapsed ms:', Date.now() - start);
+});

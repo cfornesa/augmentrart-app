@@ -29,12 +29,18 @@ test('file route checks access before conditional requests and streams permitted
     const response = await fetch(url);
     assert.equal(response.status, 200); assert.equal(await response.text(), 'png');
     assert.equal(response.headers.get('content-type'), 'image/png');
+    assert.equal(response.headers.get('cache-control'), 'no-cache');
     assert.equal(response.headers.get('content-length'), '3');
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(response.headers.get('content-security-policy'), "default-src 'none'; sandbox");
     assert.equal(response.headers.get('access-control-allow-origin'), '*');
     const conditional = await fetch(url, { headers: { 'if-none-match': `"${id}"` } }); assert.equal(conditional.status, 304);
-    assert.equal((await fetch(`${url}?access=x`)).status, 200);
+    const privateAllowed = await fetch(`${url}?access=${encodeURIComponent(access)}`);
+    assert.equal(privateAllowed.status, 200);
+    isPublic = false;
+    assert.equal((await fetch(url, { headers: { 'if-none-match': `"${id}"` } })).status, 404);
+    const authorized = await fetch(`${url}?access=${encodeURIComponent(access)}`);
+    assert.equal(authorized.headers.get('cache-control'), 'private, no-store');
     assert.deepEqual(await (await fetch(`${url.slice(0, -32)}bad`)).json(), { error: 'not_found' });
   } finally { server.close(); await once(server, 'close'); }
 });

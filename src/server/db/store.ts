@@ -23,6 +23,7 @@ export interface PiecePage {
 export interface ArtistPage {
   artist: Artist & { photoUrl: string | null; accent: string | null };
   pieces: PieceListItem[];
+  hasMore?: boolean;
 }
 
 export interface PieceList {
@@ -33,7 +34,7 @@ export interface PieceList {
 export interface Store {
   listPublicPieces(limit: number, offset: number): Promise<PieceList>;
   getPublicPieceBySlug(slug: string): Promise<PiecePage | null>;
-  getArtistWithPublicPieces(slug: string): Promise<ArtistPage | null>;
+  getArtistWithPublicPieces(slug: string, limit?: number, offset?: number): Promise<ArtistPage | null>;
 }
 
 type PieceRow = {
@@ -89,7 +90,7 @@ export class PostgresStore implements Store {
     return result.rows[0] ? toPiecePage(result.rows[0]) : null;
   }
 
-  async getArtistWithPublicPieces(slug: string): Promise<ArtistPage | null> {
+  async getArtistWithPublicPieces(slug: string, limit = 24, offset = 0): Promise<ArtistPage | null> {
     const artistResult = await this.pool.query<Artist & { photoUrl: string | null; accent: string | null }>(
       'SELECT slug, name, bio, CASE WHEN photo_public THEN photo_url ELSE NULL END AS "photoUrl", accent FROM artists WHERE slug = $1 AND deleted_at IS NULL LIMIT 1', [slug],
     );
@@ -97,9 +98,9 @@ export class PostgresStore implements Store {
     if (!artist) return null;
 
     const pieces = await this.pool.query<PieceRow>(
-      `${PUBLIC_PIECE} AND p.current_version_id IS NOT NULL AND a.slug = $1 ORDER BY p.updated_at DESC, p.slug ASC`, [slug],
+      `${PUBLIC_PIECE} AND p.current_version_id IS NOT NULL AND a.slug = $1 ORDER BY p.updated_at DESC, p.slug ASC LIMIT $2 OFFSET $3`, [slug, limit + 1, offset],
     );
-    return { artist, pieces: pieces.rows.map(toListItem) };
+    return { artist, pieces: pieces.rows.slice(0, limit).map(toListItem), hasMore: pieces.rows.length > limit };
   }
 }
 

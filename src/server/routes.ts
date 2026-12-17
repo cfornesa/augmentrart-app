@@ -53,7 +53,9 @@ export function createRoutes(store: Store): Router {
 
   router.get('/artists/:slug', async (request, response) => {
     try {
-      const artist = await store.getArtistWithPublicPieces(request.params.slug);
+      const limit = Math.min(wholeNumber(request.query.limit, DEFAULT_LIMIT) || DEFAULT_LIMIT, MAX_LIMIT);
+      const offset = wholeNumber(request.query.offset, 0);
+      const artist = await store.getArtistWithPublicPieces(request.params.slug, limit, offset);
       if (!artist) return response.status(404).json({ error: 'not_found' });
       response.json(artist);
     } catch (error) {

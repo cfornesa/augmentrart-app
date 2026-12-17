@@ -8734,7 +8734,7 @@ Origin was `https://github.com/cfornesa/augmentrart-app.git`. Main was `e1eb8f16
 - **Creates:** timing tests; a numbered index migration only behind a measured query
 - **Changes:** stores and routes for paging, the file routes' cache headers, the artist page only if it is paged, their tests, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** #91
-- **Status:** Open
+- **Status:** Built on `fix/efficiency`, awaiting owner sign-off and merge
 - **Target user profiles:** Curious Visitor first; all four
 - **Platform effect:** Lighter reads help a phone and any later shell. Any touched screen is checked at 375 and 1280.
 - **What changes for existing users and pieces:** Lists stay the same in content and order. A long artist page may show a "More" button.
@@ -8751,7 +8751,7 @@ Origin was `https://github.com/cfornesa/augmentrart-app.git`. Main was `e1eb8f16
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/efficiency`
-- **Status:** Open
+- **Status:** Build complete
 
 **1. Deliverables**
 - **Feed and gallery paging** proven; the artist page's piece list paged the same way; every other list given a stated bound.
@@ -8773,7 +8773,18 @@ Read at `8b759738` (CONFIRMED by reading): the gallery API already pages (defaul
 
 **5. Criteria and pass test**
 - Every public list has a stated bound; every index has its before and after measurement; the three timing tests pass.
-**Pass test:** named tests and both gates pass, pushed on `fix/efficiency` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** named tests and both gates pass, pushed on `fix/efficiency` and verified with `git ls-remote`. **Result:** Local gates and walk passed; push verification reported with the build.
+
+**Build evidence**
+
+- **CONFIRMED** Gallery and feed page edges and all three feed sorts passed. Artist pieces now use 24/100 limit and offset with a More button. Directory 200, admin 500, workspace 500, own posts 500, files 500.
+- **CONFIRMED** Seeded measurement used 3,000 pieces, 1,000 posts, 100 artists and 27,272 reactions. EXPLAIN ANALYZE with buffers: reaction count used pieces_slug_key and reactions_piece_artist_kind_idx, with an artists sequential scan, 0.041 ms. Feed newest 46.192 ms, oldest 28.007 ms, loved 15.219 ms. Each plan used Limit → top-N heapsort → Append over 4,006 rows, with sequential scans of pieces, posts, versions and artists and indexed reaction lookups. The sort keys were UTC update time descending for newest, ascending for oldest, and count descending then time descending for loved, followed by kind and slug. Existing indexes suffice for this measurement; no migration added.
+- **CONFIRMED** Twenty-four sequential love reads took 38.16 ms and 48 SQL statements. Local signed-out walk observed six extra count requests at each width, with feed visible and counts checked in approximately 941 ms phone and 929 ms desktop including navigation and authentication initialization. No feed change made in this bounded build.
+- **CONFIRMED** Public file no-cache, private file private no-store, vendor public max-age=0 must-revalidate. Unpublish returns 404 for the public conditional request. Model-free frame requested no script; model frame requested the local script successfully.
+- **CONFIRMED** A 101-version editor read previously fetched 413,696 code bytes. The new response was 13,641 bytes including 4,096 current code bytes and metadata only for history.
+- **CONFIRMED** Timing bounds were 2,000 ms for 10,000 upload entries, 2,000 ms for 10,000 AI matching lines and 5,000 ms for three feed sorts over 1,000 pieces. Standalone test run reported 2.74, 3.26 and 170.30 ms respectively, including fixture setup for the feed.
+- **CONFIRMED** `npm test` passed 171 tests with zero skips and `npm run check` passed. Local Clerk setup and targeted Chromium walk passed eight tests at 375 and 1280 after retrying outside the sandbox. The additional gallery and feed walk passed 16 tests including setup. Artist UI paging used a controlled response; database paging was verified separately.
+- **CONFIRMED** Runtime was Codex with GPT-6 as identified by the session; the requested Luna variant and mode could not be independently verified.
 
 ### Prompt S7-05.2: merge of `fix/efficiency`
 

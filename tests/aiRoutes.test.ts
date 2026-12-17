@@ -27,7 +27,7 @@ function fixture(options: { configured?: boolean; result?: AiResult<AiCreateAnsw
   const view: EditorView = {
     piece: { slug: 'my-world', title: 'My World', status: 'active' },
     version: { id: 7, versionNumber: 2, htmlCode: '<main>Hi</main>', cssCode: 'main { color: red }', generatedCode: 'document.body.dataset.ready = "yes";' },
-    versions: [{ id: 7, versionNumber: 2, parentVersionId: 6, createdAt: '2026-01-01T00:00:00.000Z', htmlCode: '<main>Hi</main>', cssCode: 'main { color: red }', generatedCode: 'document.body.dataset.ready = "yes";' }],
+    versions: [{ id: 7, versionNumber: 2, parentVersionId: 6, createdAt: '2026-01-01T00:00:00.000Z' }],
   };
   const editorStore: EditorStore = {
     async read(artistId, slug) { return artistId === 1 && slug !== 'other' && slug !== 'deleted' ? view : null; },

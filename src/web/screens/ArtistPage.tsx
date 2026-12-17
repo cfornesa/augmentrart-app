@@ -9,18 +9,31 @@ export default function ArtistPage() {
   const [result, setResult] = useState<ArtistDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState(false);
 
   useEffect(() => {
     let current = true;
     setLoading(true);
     setError(false);
     setResult(null);
+    setMoreError(false);
     void fetchArtist(slug)
       .then((value) => { if (current) setResult(value); })
       .catch(() => { if (current) setError(true); })
       .finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
   }, [slug]);
+
+  async function more() {
+    if (!result) return;
+    setMoreError(false);
+    setLoadingMore(true);
+    try {
+      const next = await fetchArtist(slug, result.pieces.length);
+      if (next) setResult((previous) => previous && ({ ...next, pieces: [...previous.pieces, ...next.pieces] }));
+    } catch { setMoreError(true); } finally { setLoadingMore(false); }
+  }
 
   function retry() {
     setLoading(true);
@@ -59,6 +72,8 @@ export default function ArtistPage() {
         {result.artist.bio && <p className="artist-profile__bio">{result.artist.bio}</p>}
       </header>
       {result.pieces.length ? <GridView pieces={result.pieces} /> : <p className="state-message">No pieces yet.</p>}
+      {result.hasMore && <button className="button" disabled={loadingMore} onClick={() => void more()}>More</button>}
+      {moreError && <p role="alert">We could not load more. Try again.</p>}
     </main>
   );
 }

@@ -22,7 +22,7 @@ export class PostgresWorkspaceStore implements WorkspaceStore {
     }>(
       `SELECT slug, title, status, updated_at
        FROM pieces WHERE artist_id = $1 AND deleted_at IS NULL
-       ORDER BY CASE status WHEN 'draft' THEN 1 WHEN 'active' THEN 2 ELSE 3 END, updated_at DESC, slug`, [artistId],
+       ORDER BY CASE status WHEN 'draft' THEN 1 WHEN 'active' THEN 2 ELSE 3 END, updated_at DESC, slug LIMIT 500`, [artistId],
     );
     return result.rows.map((row) => ({
       slug: row.slug, title: row.title, status: row.status, updatedAt: row.updated_at.toISOString(),
