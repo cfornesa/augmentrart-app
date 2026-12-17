@@ -10869,7 +10869,7 @@ Step 0: origin and both tips as reported; the diff holds only the S8-16.1 build 
 - **Depends on:** S8-16
 - **Changes:** the gallery styles and viewer files the fix needs, their tests, `docs/ISSUES.md`
 - **GitHub number:** 113
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Tinkerer and Aspiring Creator, who perform with the camera, and the Curious Visitor, who watches them.
 - **Platform effect:** The gallery camera view is walked at 375 and 1280.
 - **What changes for existing users and pieces:** In the 2D gallery the camera picture shows whole, with nothing of the room drawn over it.
@@ -10890,7 +10890,7 @@ Step 0: origin and both tips as reported; the diff holds only the S8-16.1 build 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/gallery-floor-camera`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **First step:** reproduce the covering at 375 and 1280 with a solid-colour stand-in camera and name the elements that paint over the picture. **Stop line:** if it cannot be reproduced, stop and report before changing anything. Then: the layering fix, a test that fails before it and passes after, and this entry's build record.
@@ -10921,7 +10921,7 @@ The branch pixel checks passed at both widths. `npm test` passed 195 tests on fr
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/gallery-floor-camera`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S8-17 status line to **Closed** in this file and records the merge hash and the proof.
@@ -10937,6 +10937,8 @@ Step 0: origin and both tips as reported; the diff holds only the S8-17.1 build 
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and S8-17 reads Closed.
+
+**S8-17.2 merge record (CONFIRMED, Dec 17, 2026):** Merge commit `252d74861902c00fa49415a7cf951b924e869149`. On a fresh disposable `augmentrart_s8_17_merge_test`, `npm test` passed 195 of 195 tests with zero failures or skips. `npm run check` and `git diff --check` passed. The live checks under S8-11 stay owed until the fix publishes.
 
 ---
 
