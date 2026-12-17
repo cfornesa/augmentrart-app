@@ -1304,6 +1304,530 @@ A check, under the rule above. A new feature first tries the path that exists. A
 - Each algorithm has one home and a stated bound, with timing tests where slice 4 found the stall class: upload parsing, AI edit matching, feed reads.
 - The sandbox rule holds: `allow-scripts` only, never `allow-same-origin` for the regular piece view.
 
-## Code map (reserved for S7-01)
+## Code map (S7-01)
 
-Not yet built. Slice 7 issue S7-01 writes it here: one line per file, giving its one job, its layer and who calls it.
+Built by S7-01 at `91ce6fc2` (Dec 16, 2026). One line for each of the 193 tracked files in `src/` and `tests/`. CONFIRMED by reading the source; test files were read by test name and imports. "Called by" names direct callers; "tests" means a unit or browser test also imports it.
+
+### Core (`src/core/`): plain rules, no web or server code
+
+| File | One job | Layer | Called by |
+|---|---|---|---|
+| `src/core/aiEdit.ts` | applies the AI find-and-replace pairs to piece code | core | ai routes; tests |
+| `src/core/aiInstructions.ts` | the AI system instructions and the click-repair text | core | `ai/generate.ts`, ai routes; tests |
+| `src/core/aiRules.ts` | AI targets, limits, prompt and answer checks, AI error codes | core | `ai/generate.ts`, `ai/stub.ts` types, ai routes, `aiStore.ts`, `aiEdit.ts`, `workspaceStore.ts`; tests |
+| `src/core/artistAccent.ts` | the fixed accent list | core | identity routes, `AccountPage`, `ArtistPage`; tests |
+| `src/core/artistProfile.ts` | artist name, address and bio rules; slug from a name | core | identity routes, `identityStore.ts` (type); tests |
+| `src/core/clickHelper.ts` | the script every piece gets for click positions | core | `pieceDocument.ts`, `EditorPage`; tests |
+| `src/core/feedRules.ts` | feed choices, page size, item shapes, sort order | core | `feedStore.ts`, feed routes, `FeedPage`, `feedApi.ts`; tests |
+| `src/core/fileAccess.ts` | adds a file token to `/files/<id>` addresses in preview text | core | `previewDocument.ts`; tests |
+| `src/core/piece.ts` | piece, version and artist types; `isPublicPiece` | core | stores and `pieceDocument.ts` (types); `isPublicPiece` only from a test |
+| `src/core/pieceDocument.ts` | builds the one HTML page for a piece | core | `routes.ts` (render), download routes, `PieceFrame`, `previewDocument.ts`; tests |
+| `src/core/pieceDownload.ts` | puts media and the 3D script inside a downloaded piece | core | download routes; tests |
+| `src/core/pieceInsert.ts` | adds a picture or 3D model to piece code | core | `EditorPage`; tests |
+| `src/core/pieceRegistry.ts` | the piece settings registry (click placement) | core | ai routes, `EditorPage`; tests |
+| `src/core/pieceRules.ts` | piece title and slug rules | core | ai, editor and workspace routes, `workspaceStore.ts`; tests |
+| `src/core/postRules.ts` | post text rules | core | posts routes, `PostWritePage`, `postStore.ts` (types); tests |
+| `src/core/publishRules.ts` | allowed status moves and description length | core | publishing routes; tests |
+| `src/core/reactionRules.ts` | the one reaction kind and its targets | core | `reactionStore.ts`, reaction routes |
+| `src/core/uploadRules.ts` | reads upload bytes for type; size cap; name cut | core | uploads routes, `UploadsPage` (cap); tests |
+| `src/core/versionRules.ts` | version code size limit and undo target | core | editor and ai routes, `editorStore.ts`; tests |
+| `src/core/templates/index.ts` | the starter template list | core | workspace routes, `workspaceStore.ts`, `WorkspacePage`; tests |
+| `src/core/templates/aframe.ts` | A-Frame starter | core | `templates/index.ts` |
+| `src/core/templates/c2.ts` | c2.js starter | core | `templates/index.ts` |
+| `src/core/templates/p5.ts` | p5.js starter | core | `templates/index.ts` |
+| `src/core/templates/svg.ts` | SVG starter | core | `templates/index.ts` |
+| `src/core/templates/threejs.ts` | three.js starter (library from a CDN) | core | `templates/index.ts` |
+
+### Server: start, wiring, shared (`src/server/`)
+
+| File | One job | Layer | Called by |
+|---|---|---|---|
+| `src/server/index.ts` | reads the environment, builds every store, starts the server | server | `npm start`, `npm run dev:server` |
+| `src/server/app.ts` | wires Clerk, routes, the vendor script, static files and the 413 answer | server | `index.ts`; tests |
+| `src/server/routes.ts` | public piece, render and artist reads | server | `app.ts`; tests |
+| `src/server/requireArtist.ts` | turns a session into an artist id or a named refusal | server | ai, download, editor, posts, publishing, reaction, upload and workspace routes |
+| `src/server/fileToken.ts` | signs and checks the one-hour file token | server | uploads routes; tests |
+
+### Server: feature routes (`src/server/features/`), each wired by `app.ts`
+
+| File | One job | Layer | Called by |
+|---|---|---|---|
+| `src/server/features/admin/routes.ts` | admin lists and soft delete; also answers 404 for any unknown `/api` path (registered last) | server feature | `app.ts`; tests |
+| `src/server/features/ai/routes.ts` | AI status, create, edit and click repair; run accounting | server feature | `app.ts`; tests |
+| `src/server/features/directory/routes.ts` | public artist directory | server feature | `app.ts`; tests |
+| `src/server/features/download/routes.ts` | owner download of one piece | server feature | `app.ts`; tests |
+| `src/server/features/editor/routes.ts` | read, rename, save, undo, restore, remove version | server feature | `app.ts`; tests |
+| `src/server/features/feed/routes.ts` | public feed | server feature | `app.ts`; tests |
+| `src/server/features/identity/routes.ts` | own profile read, change and delete; artist creation on first call | server feature | `app.ts`; tests |
+| `src/server/features/posts/routes.ts` | public post read and owner post writing | server feature | `app.ts`; tests |
+| `src/server/features/publishing/routes.ts` | status moves and description | server feature | `app.ts`; tests |
+| `src/server/features/reactions/routes.ts` | love read, add and remove | server feature | `app.ts`; tests |
+| `src/server/features/uploads/routes.ts` | upload, list, delete and serve files | server feature | `app.ts`; tests |
+| `src/server/features/workspace/routes.ts` | own piece list, create and delete | server feature | `app.ts`; tests |
+
+### Server: AI and file storage
+
+| File | One job | Layer | Called by |
+|---|---|---|---|
+| `src/server/ai/generate.ts` | the one AI call path: provider choice, answer checks, error naming | data and AI | `index.ts`, ai routes (types); tests |
+| `src/server/ai/providers/mistral.ts` | the Mistral adapter | data and AI | `ai/generate.ts` |
+| `src/server/ai/stub.ts` | the fixture provider for tests | data and AI | `ai/generate.ts` |
+| `src/server/storage/fileStorage.ts` | storage interface, file ids and object names | data and AI | uploads and download routes, both adapters; tests |
+| `src/server/storage/appStorage.ts` | Replit App Storage adapter; chooses the adapter | data and AI | `index.ts`; tests |
+| `src/server/storage/diskStorage.ts` | folder adapter for local use | data and AI | `appStorage.ts`; tests |
+
+### Data (`src/server/db/`): the only place that imports `pg`
+
+| File | One job | Layer | Called by |
+|---|---|---|---|
+| `src/server/db/adminStore.ts` | admin lists and soft delete | data | `index.ts`, admin routes; tests |
+| `src/server/db/aiStore.ts` | `ai_runs`: reserve, finish, remaining | data | `index.ts`, ai routes; tests |
+| `src/server/db/directoryStore.ts` | listed artists | data | `index.ts`, directory routes; tests |
+| `src/server/db/editorStore.ts` | own piece read, save, undo, restore, version remove | data | `index.ts`, editor, ai and download routes; tests |
+| `src/server/db/feedStore.ts` | the feed query | data | `index.ts`, feed routes; tests |
+| `src/server/db/fileStore.ts` | `files` rows, "used in", public check | data | `index.ts`, upload and download routes; tests |
+| `src/server/db/identityStore.ts` | artist rows by sign-in id | data | `index.ts`, identity routes; tests |
+| `src/server/db/ownerLookup.ts` | sign-in id to artist id | data | `index.ts`, `requireArtist.ts`; tests (types) |
+| `src/server/db/postStore.ts` | posts and post versions | data | `index.ts`, posts routes; tests |
+| `src/server/db/publishingStore.ts` | status and description writes | data | `index.ts`, publishing routes; tests |
+| `src/server/db/reactionStore.ts` | reactions and the shared love-count SQL | data | `index.ts`, reaction routes, `store.ts`, `feedStore.ts`, `postStore.ts`; tests |
+| `src/server/db/store.ts` | public gallery, piece and artist reads | data | `index.ts`, `routes.ts`; tests |
+| `src/server/db/workspaceStore.ts` | own piece list, draft create, soft delete | data | `index.ts`, workspace and ai routes; tests |
+| `src/server/db/migrate.ts` | runs numbered migrations once each | data | `setup.ts`; tests |
+| `src/server/db/setup.ts` | migrate, then seed | data | `npm run db:setup` (`.replit` run and deploy); tests |
+| `src/server/db/seedData.ts` | seed artists and pieces | data | `setup.ts`; `tests/e2e/public.spec.ts` |
+
+### Data: migrations (all run by `migrate.ts`)
+
+| File | One job | Layer | Called by |
+|---|---|---|---|
+| `src/server/db/migrations/0001_slice1_schema.sql` | `artists`, `pieces`, `piece_versions` | data | `migrate.ts` |
+| `src/server/db/migrations/0002_identity_clerk_link.sql` | `artists.clerk_user_id` | data | `migrate.ts` |
+| `src/server/db/migrations/0003_soft_delete.sql` | `deleted_at` on pieces and artists | data | `migrate.ts` |
+| `src/server/db/migrations/0004_version_graph.sql` | version parent and soft delete | data | `migrate.ts` |
+| `src/server/db/migrations/0005_directory_consent.sql` | `artists.directory_listed` | data | `migrate.ts` |
+| `src/server/db/migrations/0006_artist_photo.sql` | artist photo and its consent | data | `migrate.ts` |
+| `src/server/db/migrations/0007_piece_library.sql` | `pieces.library` | data | `migrate.ts` |
+| `src/server/db/migrations/0008_artist_accent.sql` | `artists.accent` | data | `migrate.ts` |
+| `src/server/db/migrations/0009_files.sql` | `files` | data | `migrate.ts` |
+| `src/server/db/migrations/0010_ai_runs.sql` | `ai_runs` | data | `migrate.ts` |
+| `src/server/db/migrations/0011_posts.sql` | `posts`, `post_versions` | data | `migrate.ts` |
+| `src/server/db/migrations/0012_reactions.sql` | `reactions` | data | `migrate.ts` |
+
+### Interface: shell and shared (`src/web/`)
+
+| File | One job | Layer | Called by |
+|---|---|---|---|
+| `src/web/main.tsx` | mounts the app, with Clerk when a key is built in | interface | `index.html` |
+| `src/web/App.tsx` | all screen routes; hands each screen its API and buttons | interface | `main.tsx` |
+| `src/web/api.ts` | public gallery, piece and artist calls | interface | home, piece, artist, embed and post screens |
+| `src/web/styles.css` | all styles | interface | `main.tsx` |
+| `src/web/universeLayout.ts` | colour and planet placement from a slug | interface | `GridView`, `UniverseView`; tests |
+| `src/web/components/GridView.tsx` | piece cards | interface | `GalleryHome`, `ArtistPage` |
+| `src/web/components/UniverseView.tsx` | pieces as planets | interface | `GalleryHome` |
+| `src/web/components/PieceFrame.tsx` | sandboxed piece frame and its failure panel | interface | `PiecePage`, `EmbedPage` |
+| `src/web/screens/GalleryHome.tsx` | home: universe and grid | interface | route `/` |
+| `src/web/screens/PiecePage.tsx` | one public piece | interface | route `/piece/:slug` |
+| `src/web/screens/ArtistPage.tsx` | one public artist | interface | route `/artist/:slug` |
+
+### Interface: features (`src/web/features/`), imported only by `App.tsx` or their own folder
+
+| File | One job | Layer | Called by |
+|---|---|---|---|
+| `src/web/features/admin/AdminPage.tsx` | admin screen | interface feature | route `/admin` |
+| `src/web/features/admin/adminApi.ts` | admin calls | interface feature | `App.tsx` |
+| `src/web/features/create/CreatePage.tsx` | make a piece with a prompt | interface feature | route `/workspace/create` |
+| `src/web/features/create/createApi.ts` | AI status and create calls | interface feature | `App.tsx` |
+| `src/web/features/directory/DirectoryPage.tsx` | artist directory | interface feature | route `/artists` |
+| `src/web/features/directory/directoryApi.ts` | directory call | interface feature | `App.tsx` |
+| `src/web/features/download/DownloadButton.tsx` | download button | interface feature | `App.tsx` (workspace and piece page) |
+| `src/web/features/download/OwnerDownload.tsx` | shows owner-only actions | interface feature | `App.tsx` (piece page) |
+| `src/web/features/download/downloadApi.ts` | piece file and ownership calls | interface feature | `App.tsx` |
+| `src/web/features/editor/EditorPage.tsx` | piece editor | interface feature | route `/workspace/piece/:slug` |
+| `src/web/features/editor/EditorPreview.tsx` | editor preview frame | interface feature | `App.tsx` into `EditorPage` |
+| `src/web/features/editor/FilePicker.tsx` | pick a picture or model | interface feature | `App.tsx` into `EditorPage` |
+| `src/web/features/editor/editorApi.ts` | editor, file list and AI edit calls | interface feature | `App.tsx` |
+| `src/web/features/editor/previewDocument.ts` | preview page with file tokens | interface feature | `App.tsx`; tests |
+| `src/web/features/embed/EmbedCode.tsx` | embed code box | interface feature | `App.tsx` (piece page) |
+| `src/web/features/embed/EmbedPage.tsx` | one piece for another site | interface feature | route `/embed/:slug` |
+| `src/web/features/feed/FeedPage.tsx` | feed screen | interface feature | route `/feed` |
+| `src/web/features/feed/feedApi.ts` | feed call | interface feature | `App.tsx` |
+| `src/web/features/identity/AccountPage.tsx` | profile and account delete | interface feature | route `/account` |
+| `src/web/features/identity/AuthControls.tsx` | sign-in and account corner | interface feature | `App.tsx` |
+| `src/web/features/identity/SecurityPage.tsx` | Clerk security screen | interface feature | route `/account/security` |
+| `src/web/features/identity/SignInPage.tsx` | sign in | interface feature | route `/sign-in` |
+| `src/web/features/identity/SignUpPage.tsx` | sign up | interface feature | route `/sign-up` |
+| `src/web/features/identity/identityApi.ts` | `/api/me` calls | interface feature | `App.tsx` |
+| `src/web/features/posts/PostPage.tsx` | one public post | interface feature | route `/post/:slug` |
+| `src/web/features/posts/PostWritePage.tsx` | write a post | interface feature | routes `/workspace/posts/new` and `/:slug` |
+| `src/web/features/posts/PostsPage.tsx` | own posts list | interface feature | route `/workspace/posts` |
+| `src/web/features/posts/postsApi.ts` | post calls | interface feature | `App.tsx` |
+| `src/web/features/publishing/PublishPage.tsx` | publish screen | interface feature | route `/workspace/piece/:slug/publish` |
+| `src/web/features/publishing/publishingApi.ts` | publishing calls | interface feature | `App.tsx` |
+| `src/web/features/reactions/LoveButton.tsx` | love button | interface feature | `App.tsx` into piece, post and feed screens |
+| `src/web/features/reactions/loveApi.ts` | love calls | interface feature | `App.tsx` |
+| `src/web/features/uploads/UploadsPage.tsx` | own files | interface feature | route `/workspace/uploads` |
+| `src/web/features/uploads/uploadsApi.ts` | upload, list and delete calls | interface feature | `App.tsx` |
+| `src/web/features/workspace/WorkspacePage.tsx` | own pieces | interface feature | route `/workspace` |
+| `src/web/features/workspace/workspaceApi.ts` | workspace calls | interface feature | `App.tsx` |
+
+### Tests: unit and route (`tests/`)
+
+| File | One job | Layer | Called by |
+|---|---|---|---|
+| `tests/adminRoutes.test.ts` | admin guard, fields and soft delete routes | test | `npm test` |
+| `tests/adminStore.test.ts` | admin soft delete against public and workspace reads (database) | test | `npm test` |
+| `tests/aiEdit.test.ts` | find-and-replace rules | test | `npm test` |
+| `tests/aiGenerate.test.ts` | provider choice, outcomes and fail-closed cases | test | `npm test` |
+| `tests/aiRoutes.test.ts` | AI routes, limits, error shapes, run finishing | test | `npm test` |
+| `tests/aiRules.test.ts` | AI targets, limits and answer checks | test | `npm test` |
+| `tests/aiStore.test.ts` | run reservation limits (database) | test | `npm test` |
+| `tests/artistAccent.test.ts` | accent list and contrast | test | `npm test` |
+| `tests/artistProfile.test.ts` | profile rules and slug | test | `npm test` |
+| `tests/boundaries.test.ts` | layer and feature import rules | test | `npm test` |
+| `tests/clickHelper.test.ts` | click positions per placement | test | `npm test` |
+| `tests/clickParity.test.ts` | manual and AI settings read the same value | test | `npm test` |
+| `tests/clickRepair.test.ts` | repair instructions and registry changes | test | `npm test` |
+| `tests/directoryRoutes.test.ts` | directory route and consent | test | `npm test` |
+| `tests/directoryStore.test.ts` | listed live artists only (database) | test | `npm test` |
+| `tests/downloadRoutes.test.ts` | media swap and owner-only download | test | `npm test` |
+| `tests/editorParity.test.ts` | preview equals the piece document | test | `npm test` |
+| `tests/editorRoutes.test.ts` | editor guard, answers and the 1 MB limit | test | `npm test` |
+| `tests/editorStore.test.ts` | version graph and concurrent saves (database) | test | `npm test` |
+| `tests/feedRules.test.ts` | feed choices and order | test | `npm test` |
+| `tests/feedStore.test.ts` | feed query and route (database) | test | `npm test` |
+| `tests/fileAccess.test.ts` | token in preview text and token checks | test | `npm test` |
+| `tests/fileRoutes.test.ts` | file serving access rule | test | `npm test` |
+| `tests/fileStorage.test.ts` | folder adapter and object names | test | `npm test` |
+| `tests/fileStore.test.ts` | file isolation and "used in" (database) | test | `npm test` |
+| `tests/identityRoutes.test.ts` | profile routes, delete, consent | test | `npm test` |
+| `tests/identityStore.test.ts` | one artist per sign-in under concurrency (database) | test | `npm test` |
+| `tests/migrate.test.ts` | migration ledger, shape and rollback (database) | test | `npm test` |
+| `tests/pieceDocument.test.ts` | built page and public-piece rule | test | `npm test` |
+| `tests/pieceInsert.test.ts` | picture and model insert, escaping | test | `npm test` |
+| `tests/pieceRegistry.test.ts` | settings registry read and write | test | `npm test` |
+| `tests/pieceRules.test.ts` | title and slug rules | test | `npm test` |
+| `tests/postRoutes.test.ts` | post writing ownership and validation | test | `npm test` |
+| `tests/postRules.test.ts` | post text limits | test | `npm test` |
+| `tests/postStore.test.ts` | post versions, visibility, moderation (database) | test | `npm test` |
+| `tests/publishRules.test.ts` | status moves and description limit | test | `npm test` |
+| `tests/publishingRoutes.test.ts` | publishing route answers | test | `npm test` |
+| `tests/publishingStore.test.ts` | status changes against public reads (database) | test | `npm test` |
+| `tests/reactionRoutes.test.ts` | love routes and hidden targets (database) | test | `npm test` |
+| `tests/reactionStore.test.ts` | idempotent love and counts (database) | test | `npm test` |
+| `tests/routes.test.ts` | public piece and artist routes | test | `npm test` |
+| `tests/store.test.ts` | setup twice and public reads (database) | test | `npm test` |
+| `tests/templates.test.ts` | template versions and documents | test | `npm test` |
+| `tests/universeLayout.test.ts` | stable, non-overlapping planets | test | `npm test` |
+| `tests/uploadRoutes.test.ts` | upload, reject, clean up, delete | test | `npm test` |
+| `tests/uploadRules.test.ts` | byte inspection and its time bound | test | `npm test` |
+| `tests/vendorRoute.test.ts` | the 3D element script route | test | `npm test` |
+| `tests/versionRules.test.ts` | code size limit and undo target | test | `npm test` |
+| `tests/workspaceRoutes.test.ts` | workspace guard, list, create, delete | test | `npm test` |
+| `tests/workspaceStore.test.ts` | unique drafts and soft delete (database) | test | `npm test` |
+
+### Tests: fixtures
+
+| File | One job | Layer | Called by |
+|---|---|---|---|
+| `tests/fixtures/blueHourGarden.ts` | a piece with the old click fault | test fixture | `e2e/clicks.spec.ts` |
+| `tests/fixtures/uploadBytes.ts` | small PNG, JPEG, glTF and GLB bytes | test fixture | upload, store and e2e tests |
+
+### Tests: browser (`tests/e2e/`)
+
+| File | One job | Layer | Called by |
+|---|---|---|---|
+| `tests/e2e/accent.spec.ts` | choose and reset an accent | browser test | `npm run test:e2e` |
+| `tests/e2e/admin.spec.ts` | admin guard, delete and restore | browser test | `npm run test:e2e` |
+| `tests/e2e/ai.spec.ts` | stubbed create, edit, errors and limits | browser test | `npm run test:e2e` |
+| `tests/e2e/auth.setup.ts` | signs in the test user and saves the session | browser test | `npm run test:e2e` |
+| `tests/e2e/auth.spec.ts` | signed-out screens and the account flow | browser test | `npm run test:e2e` |
+| `tests/e2e/clickControl.spec.ts` | click control and repair in the editor | browser test | `npm run test:e2e` |
+| `tests/e2e/clicks.spec.ts` | clicks before and after repair, preview and download | browser test | `npm run test:e2e` |
+| `tests/e2e/directory.spec.ts` | directory and photo consent | browser test | `npm run test:e2e` |
+| `tests/e2e/editor.spec.ts` | save, undo, restore, stale save | browser test | `npm run test:e2e` |
+| `tests/e2e/embed.spec.ts` | embed page and owner embed code | browser test | `npm run test:e2e` |
+| `tests/e2e/feed.spec.ts` | feed browsing, sort and visibility | browser test | `npm run test:e2e` |
+| `tests/e2e/posts.spec.ts` | write, publish and read a post | browser test | `npm run test:e2e` |
+| `tests/e2e/public.spec.ts` | signed-out universe, piece, artist and directory | browser test | `npm run test:e2e` |
+| `tests/e2e/publishing.spec.ts` | publish, unpublish, archive | browser test | `npm run test:e2e` |
+| `tests/e2e/reactions.spec.ts` | love as visitor and member | browser test | `npm run test:e2e` |
+| `tests/e2e/templates.spec.ts` | each starter runs in editor and public page | browser test | `npm run test:e2e` |
+| `tests/e2e/uploads.spec.ts` | upload, attach, publish, protect, delete | browser test | `npm run test:e2e` |
+| `tests/e2e/workspace.spec.ts` | create, list and delete a piece | browser test | `npm run test:e2e` |
+
+## Route list (S7-01)
+
+Every server route and the screen code that calls it. CONFIRMED by code search; every route has a caller.
+
+| Route | Called by |
+|---|---|
+| `GET /api/pieces`, `GET /api/pieces/:slug`, `GET /api/artists/:slug` | `web/api.ts`; `loveApi.ts` for the public love count |
+| `GET /api/pieces/:slug/render` | the "Open on its own" link on `PiecePage` |
+| `GET`, `PATCH`, `DELETE /api/me` | `identityApi.ts` |
+| `GET`, `POST /api/workspace/pieces`; `DELETE .../:slug` | `workspaceApi.ts` |
+| `GET`, `PATCH /api/editor/pieces/:slug`; `POST .../versions`, `.../undo`, `.../restore`; `DELETE .../versions/:id` | `editorApi.ts`; `downloadApi.ts` (ownership check) |
+| `GET`, `POST .../status`, `PATCH /api/publishing/pieces/:slug` | `publishingApi.ts` |
+| `GET /api/ai/status`; `POST /api/ai/pieces`; `POST .../:slug/edits`; `POST .../:slug/repairs/click-placement` | `createApi.ts`, `editorApi.ts` |
+| `GET /api/download/pieces/:slug` | `downloadApi.ts` |
+| `GET`, `POST /api/uploads`; `DELETE /api/uploads/:id` | `uploadsApi.ts`; `editorApi.ts` (list) |
+| `GET /files/:id` | picker, uploads screen, piece code |
+| `GET /vendor/model-viewer.min.js` | piece code from `pieceInsert.ts`; `vite.config.ts` proxies it |
+| `GET /api/posts/:slug`; `GET`, `POST /api/writing/posts`; `GET`, `DELETE .../:slug`; `POST .../versions`, `.../status` | `postsApi.ts` |
+| `GET`, `POST`, `DELETE /api/pieces/:slug/love` and `/api/posts/:slug/love` | `loveApi.ts` |
+| `GET /api/feed` | `feedApi.ts` |
+| `GET /api/directory` | `directoryApi.ts` |
+| `GET /api/admin/me`, `/artists`, `/pieces`, `/posts`; `PATCH .../artists/:slug`, `/pieces/:slug`, `/posts/:slug` | `adminApi.ts` |
+
+## Field audit (S7-01)
+
+Writers and readers of each column, by file in `src/server/db/` unless named. CONFIRMED by reading the queries. "Never read" means no application code reads it; a person can still read it in the database pane. Seeding (`setup.ts`) is named as "seed".
+
+### `artists`
+
+| Column | Written by | Read by |
+|---|---|---|
+| `id` | database | joins in every store; `ownerLookup` |
+| `slug` | seed; `identityStore` create and update | `store`, `feedStore`, `directoryStore`, `adminStore`, `identityStore`, `postStore` |
+| `name` | seed; `identityStore` | the same readers |
+| `bio` | seed; `identityStore` | `store` (artist page), `directoryStore`, `identityStore` |
+| `created_at` | default | `adminStore` list order only |
+| `clerk_user_id` | `identityStore` create | `identityStore`, `ownerLookup` |
+| `deleted_at` | `identityStore` soft delete; `adminStore` | every public and owner read |
+| `directory_listed` | `identityStore` update | `identityStore`, `directoryStore`, `adminStore` |
+| `photo_url` | `identityStore` refresh from Clerk | `identityStore`; `store` and `directoryStore` only when `photo_public` |
+| `photo_public` | `identityStore` update | `identityStore`, `store`, `directoryStore` |
+| `accent` | `identityStore` update | `identityStore`, `store` (artist page) |
+
+### `pieces`
+
+| Column | Written by | Read by |
+|---|---|---|
+| `id` | database | joins; `editorStore`, `reactionStore`, `postStore` |
+| `slug` | seed; `workspaceStore` create | all piece reads |
+| `artist_id` | seed; `workspaceStore` | owner and public joins |
+| `title` | seed; `workspaceStore`; `editorStore` rename | public, owner, admin, file and feed reads |
+| `description` | seed; `publishingStore` | `store`, `publishingStore` |
+| `status` | seed; `workspaceStore` (`draft`); `publishingStore` | public filters, owner lists, `fileStore`, `postStore`, `reactionStore` |
+| `current_version_id` | seed; `workspaceStore`; `editorStore` save, undo, restore | public and owner reads |
+| `created_at` | default | **never read** |
+| `updated_at` | `editorStore`, `publishingStore`, `workspaceStore` delete, `adminStore` | `store` and `feedStore` order, workspace and admin lists |
+| `deleted_at` | `workspaceStore`, `adminStore` | every public and owner read |
+| `library` | `workspaceStore` create | **never read** |
+
+### `piece_versions`
+
+| Column | Written by | Read by |
+|---|---|---|
+| `id` | database | `pieces.current_version_id` joins; `editorStore` |
+| `piece_id` | seed; `workspaceStore`; `editorStore` | `editorStore` |
+| `version_number` | same | `editorStore`, `store` |
+| `html_code`, `css_code`, `generated_code` | same | `editorStore`, `store`, `fileStore` (file-use search) |
+| `prompt`, `vendor`, `model` | `workspaceStore` and `editorStore` for AI runs | **never read** by the app; `tests/editorStore.test.ts` reads them |
+| `created_at` | default | `editorStore` (version list) |
+| `parent_version_id` | `editorStore` save and restore; null on a first version | `editorStore` (version list, undo) |
+| `deleted_at` | `editorStore` version remove | `editorStore` |
+
+### `files`
+
+| Column | Written by | Read by |
+|---|---|---|
+| `id` | uploads route through `fileStore.insert` | `fileStore`; matched inside piece code |
+| `artist_id`, `object_name`, `role`, `content_type`, `size_bytes`, `original_name`, `created_at` | `fileStore.insert` (`created_at` by default) | `fileStore` records: list, serving, download (`artist_id` for ownership, `object_name` for storage) |
+| `deleted_at` | `fileStore.softDelete` | every `fileStore` read |
+
+### `ai_runs`
+
+| Column | Written by | Read by |
+|---|---|---|
+| `id` | database | `aiStore.finish` |
+| `artist_id` | `aiStore.reserve` | `reserve`, `remaining` (limits) |
+| `kind` | `reserve` | **never read** |
+| `status` | `reserve` (`running`), `finish`, the stale sweep | `reserve`, `remaining` |
+| `error` | `finish`, the stale sweep | **never read** by the app |
+| `model` | `reserve` | **never read** by the app |
+| `input_tokens`, `output_tokens` | `finish` | **never read** by the app |
+| `started_at` | default | `reserve` and `remaining` (24-hour window, stale sweep) |
+| `finished_at` | `finish`, the stale sweep | **never read** by the app |
+
+**Do real runs hold tokens and times? Recorded (CONFIRMED for successful runs).** Production read by the owner, read-only with editing off, Dec 16, 2026, grouped by status:
+
+| status | rows | input null | input zero | output null | output zero | started null | finished null |
+|---|---|---|---|---|---|---|---|
+| `done` | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Production holds no `failed`, `not_sent` or `running` row, so failure paths are not proven by data. Read from code (CONFIRMED):
+
+- A provider failure that returns an answer (refusal, cut-off, empty, bad output) keeps its token counts.
+- A thrown provider error or timeout records null tokens: the counts are not known.
+- The `catch` in both AI routes calls `finish` with no tokens, so a failure **after** the provider answered (for example the save throws) records null. Assigned to S7-03.
+- The stale sweep records `finished_at` and no tokens.
+- The Mistral adapter writes 0 when the provider sends no usage, so 0 can mean "not reported". No production row holds 0.
+
+### `posts` and `post_versions`
+
+| Column | Written by (`postStore` unless named) | Read by |
+|---|---|---|
+| `posts.id` | database | `postStore`, `reactionStore`, `feedStore`, `adminStore` |
+| `posts.slug`, `posts.artist_id` | create | all post reads |
+| `posts.status` | default `draft`; `change` | public filters, owner and admin lists |
+| `posts.current_version_id` | `change` | joins; the stale check |
+| `posts.created_at` | default | **never read** |
+| `posts.updated_at` | `change`, `remove`, `adminStore` | list and feed order, shown date |
+| `posts.deleted_at` | `remove`, `adminStore` | every post read |
+| `post_versions.id`, `post_id`, `version_number` | `change` | joins and the next number |
+| `post_versions.title`, `body` | `change` | post reads, feed excerpt, admin list (title) |
+| `post_versions.piece_id` | `change` | post reads (linked piece) |
+| `post_versions.created_at` | default | **never read** |
+
+### `reactions`
+
+| Column | Written by (`reactionStore`) | Read by |
+|---|---|---|
+| `id`, `created_at` | database | **never read** |
+| `artist_id`, `piece_id`, `post_id`, `kind` | `setLove` insert | love counts, own love, the unique indexes |
+| `deleted_at` | `setLove` (set on remove, cleared on add) | love counts, own love |
+
+## Settings inventory (S7-01)
+
+Environment names. CONFIRMED by searching every `process.env` and `import.meta.env` read. "Owner" is who sets the value. Locally, values are exported into the shell; the app itself loads no `.env` file.
+
+| Setting | Default | Owner | Required | Use |
+|---|---|---|---|---|
+| `DATABASE_URL` | none | Replit, or developer | required | every store; database tests skip without it |
+| `PORT` | 3000 | Replit | optional | server port |
+| `VITE_CLERK_PUBLISHABLE_KEY` | none | owner (Replit secrets) | required for sign-in; the app boots without it | web build and server |
+| `CLERK_SECRET_KEY` | none | owner | required for sign-in | server; also derives the file-token key |
+| `ADMIN_CLERK_USER_ID` | none | owner | optional; unset answers `admin_not_configured` | admin routes |
+| `FILE_STORE_DIR` | unset: Replit App Storage (Playwright defaults it to a temp folder) | developer | optional | folder storage |
+| `MISTRAL_API_KEY` | none | owner | required for AI | AI provider |
+| `AI_PROVIDER` | `mistral` | owner | optional; only `mistral` works | AI provider choice |
+| `AI_MODEL` | `mistral-small-latest` | owner | optional | model name |
+| `AI_STUB` | unset | tests | optional; refused beside a real key | fixture provider |
+| `E2E_BASE_URL` | unset (local server) | developer | optional | browser tests; not in the app |
+| `E2E_PORT` | 3000 | developer | optional, not listed in `.env.example` | browser tests |
+| `E2E_CLERK_USER_EMAIL` | none | owner | required for signed-in browser tests | browser tests |
+| `E2E_CLERK_SECOND_USER_EMAIL` | none | owner | optional, not listed in `.env.example` | `e2e/posts.spec.ts` |
+| `CI` | unset | test runner | optional, not listed in `.env.example` | Playwright server reuse |
+| `TEST_WORKER_INDEX` | set by Playwright | Playwright | not set by hand | cleanup guard |
+
+The defaults for `AI_PROVIDER` and `AI_MODEL` use `??`, so a set but empty value (as `.env.example` would export it) replaces the default with an empty string. LIKELY to matter only for local use.
+
+Settings a user owns (stored, not environment):
+
+| Setting | Default | Owner | Required |
+|---|---|---|---|
+| `click-placement` (piece, `pieceRegistry.ts`): `exact`, `top`, `middle`, `bottom` | `exact` | the piece's artist | optional |
+| `directory_listed` | off | artist | optional |
+| `photo_public` | off | artist | optional |
+| `accent` | none (violet shown) | artist | optional |
+
+Fixed limits in code (changed only by a code change):
+
+| Limit | Value | Home |
+|---|---|---|
+| AI prompt, edit code size | 1,000; 40,000 characters | `core/aiRules.ts` |
+| AI runs in flight (artist, app); daily (artist, app) | 1, 3; 10, 50 | `core/aiRules.ts` |
+| Stale run | 5 minutes | `core/aiRules.ts` |
+| AI output tokens, timeout | 16,000; 180 seconds | typed in `ai/providers/mistral.ts`; `core/aiRules.ts` holds unused copies |
+| Version code, per field | 100,000 characters | `core/versionRules.ts` |
+| Upload size | 10 MiB | `core/uploadRules.ts` ("10 MB" also typed in `UploadsPage`) |
+| JSON request body | 1 MB | `app.ts` |
+| Gallery page (default, max); feed page | 24, 100; 24 | `routes.ts`; `core/feedRules.ts` |
+| Directory list; admin lists | 200; 500 | `directoryStore.ts`; `adminStore.ts` |
+| File token life | 1 hour | `fileToken.ts` |
+
+Deploy and tool configuration: `.replit` (run, build, `autoscale`, the object storage bucket id), `vite.config.ts`, `tsconfig.json`, `playwright.config.ts`, `.env.example`.
+
+Unbounded reads, recorded for S7-05 (CONFIRMED by reading; production sizes not measured): an artist page's pieces, the owner's workspace list, post list and file list, and the editor read, which returns every live version of a piece with its full code on each open, save, undo and restore.
+
+## Package audit (S7-01)
+
+CONFIRMED by code search, `package.json` and the lock file.
+
+| Package | One job | Used in |
+|---|---|---|
+| `express` | HTTP server and routing | `server/app.ts`, `index.ts`, `routes.ts`, feature routes, route tests |
+| `pg` | Postgres client | `server/db/`, database tests |
+| `react` | interface | `web/` screens and features |
+| `react-dom` | mounts the interface | `web/main.tsx` |
+| `react-router` | screen routes and links | `web/App.tsx`, screens, features |
+| `@clerk/express` | session check and user read | `server/app.ts`, `index.ts` |
+| `@clerk/react` | sign-in screens and tokens | `web/main.tsx`, signed-in features |
+| `@mistralai/mistralai` | AI provider client | `server/ai/providers/mistral.ts` |
+| `@replit/object-storage` | file bytes on Replit | `server/storage/appStorage.ts` |
+| `@google/model-viewer` | the 3D element script | served from `node_modules` by `app.ts`; read by the download route and its test |
+| `three` | required peer of `@google/model-viewer` (`^0.183.0`), pinned | no import in `src/` or `tests/`; the three.js starter loads its own copy (0.160.1) from a CDN |
+| `@clerk/testing` (dev) | test sign-in | `tests/e2e/` |
+| `@playwright/test` (dev) | browser tests | `playwright.config.ts`, `tests/e2e/` |
+| `tsx` (dev) | runs TypeScript for server, setup and tests | `package.json` scripts, so `npm start` needs it |
+| `typescript` (dev) | type check | `npm run check` |
+| `vite` (dev) | web build and dev server | `vite.config.ts`, `npm run build` |
+| `@vitejs/plugin-react` (dev) | React support in the build | `vite.config.ts` |
+| `@types/express`, `@types/node`, `@types/pg`, `@types/react`, `@types/react-dom` (dev) | type declarations | the type check |
+
+`tsx` and `vite` are development dependencies that the deploy build and run commands need. CONFIRMED [`.replit`]; it works today because `npm ci` installs them.
+
+## Error table inventory (S7-01)
+
+Every code a server route answers. The answer body is `{ "error": code }`, plus `field` on some `invalid` answers. CONFIRMED by code search and reading each screen. "Generic" is the screen's own "We could not load / save this. Try again." line.
+
+| Code | Status | Raised in | What the screen says |
+|---|---|---|---|
+| `invalid` | 400 | publishing, posts, workspace, identity, editor, admin, upload and AI routes (`postStore` `invalid_piece` also answers it) | account: a sentence per field; create and editor AI: "Keep your description under 1,000 characters."; uploads: the `wrong_type` sentence; elsewhere generic |
+| `unauthorized` | 401 | `requireArtist`, identity, admin | goes to sign-in on load; admin: "We could not find that."; actions: generic |
+| `forbidden` | 403 | admin | "We could not find that." |
+| `not_found` | 404 | public, editor, publishing, post, reaction, upload, file, download, workspace, identity, admin and AI routes | "We could not find that."; delete actions: their own "could not delete" line |
+| `no_artist` | 404 | `requireArtist` | workspace, create, posts, love: "Set up your artist page first."; editor and publish screens: "We could not find that."; uploads: generic |
+| `not_allowed` | 409 | publishing (`publishingStore` `missing_version` also answers it) | "This piece cannot make that move right now." |
+| `stale` | 409 | editor, posts, AI | "This piece changed in another window."; post: "This post changed somewhere else. Reload the page to see it." |
+| `slug_taken` | 409 | identity | on save: "That address is taken."; on load: generic |
+| `nothing_to_undo` | 409 | editor | generic |
+| `current_version` | 409 | editor | generic |
+| `run_in_progress` | 409 | AI (`artist_in_flight`) | "You already have a run going. Wait for it to finish." |
+| `account_deleted` | 410 | `requireArtist`, identity | "Your account was deleted. Contact the admin to bring it back." on account, workspace, create and posts; elsewhere generic |
+| `too_large` | 413 | `app.ts` (JSON over 1 MB, upload over 10 MiB) | editor save: "This piece is too large to save."; AI edit: "This piece is too large for AI changes. You can still edit the code."; upload: "That file is larger than 10 MB." |
+| `piece_too_large` | 413 | AI edit | editor AI edit: "This piece is too large for AI changes. You can still edit the code." |
+| `wrong_type` | 415 | upload (`core/uploadRules.ts`, and role mismatch) | "That file is not a PNG, JPEG, GLB or glTF, so it was not uploaded." |
+| `model_not_single_file` | 415 | upload | "This model points to other files. Export it as a single .glb file and upload that." |
+| `ai_refused` | 422 | AI | "The AI would not make that. Try describing it another way." |
+| `ai_no_change` | 422 | AI edit and repair | "The AI could not make that change. Nothing changed. Try naming the part differently."; repair: "The AI could not fix the clicks. Nothing changed. Try again." |
+| `needs_click_repair` | 422 | AI edit (settings) | "Use Make clicks land where I click first." |
+| `busy` | 429 | AI (`app_busy`) | "The AI is busy. Try again in a minute." |
+| `daily_limit` | 429 | AI | "You have used your runs for today. Try again tomorrow." |
+| `app_limit` | 429 | AI | "AugmentrART has used all of today's AI runs. Try again tomorrow." |
+| `server_error` | 500 | every route's `catch` | generic; download: "We could not download this. Try again." |
+| `ai_unavailable` | 502 | AI | "We could not reach the AI. Nothing was saved. Try again." |
+| `ai_bad_output`, `ai_empty` | 502 | AI | "The AI did not send back a piece. Nothing was saved. Try again." |
+| `ai_too_long` | 502 | AI | "That came out too big to finish. Ask for something smaller." |
+| `auth_not_configured` | 503 | `requireArtist`, identity, `app.ts` | generic (signed-in screens are not routed without a publishable key) |
+| `admin_not_configured` | 503 | admin | "We could not find that." |
+| `ai_not_configured` | 503 | AI | "Making with AI is not available right now." |
+| `storage_unavailable` | 503 | upload, download | "Uploads are not available right now."; download: its generic line |
+| `ai_timeout` | 504 | AI; also stored by the stale sweep | "That took too long, so nothing was saved. Try something simpler." |
+
+Codes made in the browser, never sent by the server: `connection` ("We lost the connection. Check your workspace before trying again."), `request_failed`, `invalid_response`, `directory_request_failed`, `feed_request_failed` (all generic). The love button says "We could not do that. Try again."; the file picker says "We could not load this. Try again."
+
+One answer has no code: a malformed JSON body gets Express's default 400 page (assigned to S7-04).
+
+## Candidate list for S7-06 (S7-01)
+
+Each candidate with the use proof in hand. None is removed here. "Code" = code search, "Routes" = route list, "Tests" = test coverage, "Log" = live log window. No log window was read in this run: no candidate removes a route or an address. S7-06 takes a log window if a proof needs one, and writes character tests before each change.
+
+| # | Candidate | Code | Routes | Tests | Log | Standing |
+|---|---|---|---|---|---|---|
+| C1 | Remove the `three` package | no import | not a route; `model-viewer` is served | `vendorRoute.test.ts` covers the served script | not read | **Fails: stays.** It is a required peer of `@google/model-viewer`, pinned on purpose |
+| C2 | One database pool for all stores | `index.ts` builds 13 pools | all routes | store tests build their own pool; the wiring has none | not read | open |
+| C3 | One reader object for route groups in `app.ts` | `readUserId` wired 9 times, `configured` 8 | all signed-in routes keep their paths | route tests cover each group | not needed | open |
+| C4 | One "artist id or refuse" helper | repeated in AI, editor, posts, publishing, workspace and upload routes | same | guard answers tested per group | not needed | open |
+| C5 | One home for the AI output limit and timeout | `AI_LIMITS.outputTokens` and `timeoutMs` unused; adapter types both numbers | AI routes | no test of the adapter's numbers | not needed | open |
+| C6 | Remove `isPublicPiece`, `PIECE_STATUSES` and unused parts of `core/piece.ts` | `isPublicPiece` only from a test; `PIECE_STATUSES` used only for the type beside it | none | one test in `pieceDocument.test.ts` moves or goes | not needed | open |
+| C7 | Drop the pre-0005 `to_jsonb` read in `adminStore` | two queries; the column always exists after `db:setup` | admin lists | `adminStore.test.ts`, `adminRoutes.test.ts` | not needed | open |
+| C8 | Make `listPosts` and `setPostDeleted` required on `AdminStore` | optional in the type, called with `!` | admin post routes | admin route and post store tests | not needed | open |
+| C9 | One HTML-escape function | the same body in `pieceDocument.ts` and `pieceInsert.ts` | none | both files tested | not needed | open |
+| C10 | One setting-value pattern in `pieceRegistry.ts` | written three times | AI edit | registry and parity tests | not needed | open |
+| C11 | One home for "a piece is public" in SQL | repeated in `store`, `feedStore`, `reactionStore`, `fileStore`, `postStore` with small differences | public reads | store tests for each | not needed | open; prove the differences first |
+| C12 | One web request helper | nine feature API files repeat fetch, headers and an error class | all | browser specs; few unit tests | not needed | open; shared home must not be a feature |
+| C13 | One home for the AI error sentences | `CreatePage` and `EditorPage` repeat them | AI routes | `e2e/ai.spec.ts` | not needed | open |
+
+Seen and kept, not candidates: `pieces.library` and the version `prompt`, `vendor`, `model` columns (written, not read: stored provenance; data is never dropped); `compareFeedItems` (test oracle for the SQL order); the status-move condition in `publishingStore` (it guards against a concurrent change).

@@ -8388,7 +8388,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; 
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, documents and read-only checks
 - **Branch:** `docs/slice-7-baseline`
-- **Status:** Open
+- **Status:** Delivered, awaiting merge (S7-01.2)
 
 **1. Deliverables**
 - **Code map:** one line per file in `src/` and `tests/`, giving its one job, its layer and who calls it.
@@ -8412,7 +8412,26 @@ Read-only checks: code search, route list, a live log window where relevant, and
 **5. Criteria and pass test**
 - Every file in `src/` and `tests/` has a code map line; all seven tables, every setting, every package and every error code are listed.
 - The `ai_runs` question has a graded answer: recorded, not recorded, or unproven with the reason.
-**Pass test:** pushed on `docs/slice-7-baseline` and verified with `git ls-remote`; only the two documents changed. **Result:** Open.
+**Pass test:** pushed on `docs/slice-7-baseline` and verified with `git ls-remote`; only the two documents changed. **Result:** Audit delivered in this commit; the push and its remote tip are verified after the commit and reported in the run report.
+
+**Audit result (Dec 16, 2026, read at `91ce6fc2`)**
+- `docs/ARCHITECTURE.md` now holds the code map (193 files), the route list, the field audit, the settings, package and error inventories, and the S7-06 candidate list.
+- **`ai_runs`: recorded** (CONFIRMED for successful runs). The owner's read-only production query (editing off) returned one group: `done`, 3 rows, with 0 null and 0 zero `input_tokens` and `output_tokens`, and 0 null `started_at` and `finished_at`. No failed run exists in production. This replaces "the live site's runs are unproven" in part 3 above.
+- **S7-06 candidates:** 13 listed; 12 open and 1 (`three`) fails its use proof because it is a required peer of `@google/model-viewer`. This replaces the planning note that called it a removal candidate.
+- No live log window was read: no candidate removes a route. No tests or gates were run.
+
+**Faults recorded, none fixed here**
+
+| Fault | Grade | Assigned to |
+|---|---|---|
+| A failure after the provider answered records null tokens (`catch` in both AI routes) | CONFIRMED by reading | S7-03 |
+| A saved AI change can answer 500 if closing the run fails (finding A) | CONFIRMED by reading | S7-03, already listed |
+| A malformed JSON body gets Express's default 400 page, not an error code; it may show a stack trace when `NODE_ENV` is not `production` | code CONFIRMED; trace ASSUMPTION | S7-04 |
+| Unbounded reads: artist pieces, workspace, posts, files, and every version's full code on each editor read | CONFIRMED by reading | S7-05 |
+| A provider `error` finish reads as a refusal (finding D); a missing model script answers 500 (finding C) | CONFIRMED by reading | S7-06, already listed |
+| `no_artist` shows "We could not find that." on the editor and publish screens | CONFIRMED by reading | S7-06 |
+| A save over the per-field code limit says only "We could not save this. Try again." | CONFIRMED by reading | S7-06 |
+| An empty `AI_PROVIDER` or `AI_MODEL` replaces the default | CONFIRMED by reading | S7-06 |
 
 ### Prompt S7-01.2: merge of `docs/slice-7-baseline`
 
