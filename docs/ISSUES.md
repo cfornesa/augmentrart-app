@@ -10700,7 +10700,7 @@ Step 0: origin and both tips as reported; the diff holds only the S8-14.1 build 
 - **Depends on:** S8-12
 - **Changes:** `src/web/features/viewer/PieceViewer.tsx` (the gallery form), `src/web/styles.css` only as movement needs it, tests, `docs/ISSUES.md`
 - **GitHub number:** 111
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor and Tinkerer (gallery form).
 - **Platform effect:** Buttons, touch and keys at 375 and 1280.
 - **What changes for existing users and pieces:** In the 2D gallery form the four direction controls move the viewer through the room instead of turning and tilting it.
@@ -10722,7 +10722,7 @@ Step 0: origin and both tips as reported; the diff holds only the S8-14.1 build 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/gallery-direction-move`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The movement change in the gallery form, unit tests on the movement behaviour, and this entry's build record, all in one commit.
@@ -10753,7 +10753,7 @@ Every direction input translates the viewpoint and none turns or tilts the room;
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/gallery-direction-move`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S8-15 status line to **Closed** in this file and records the merge hash and the proof.
@@ -10771,6 +10771,8 @@ Step 0: origin and both tips as reported; the diff holds only the S8-15.1 build 
 **Pass test:** both commits are on the verified remote `main` tip and S8-15 reads Closed.
 
 ---
+
+**Merge result (CONFIRMED, local):** Merge commit `4d103ac84b032a89298c116adff9d097d473805f`. `npm test` passed 193/193 against a fresh disposable PostgreSQL database. `npm run check` and `git diff --check` passed.
 
 ## S8-16: Camera overlay covers the whole piece, with opacity control
 
