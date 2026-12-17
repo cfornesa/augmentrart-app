@@ -12,6 +12,89 @@ function piece(kind: string, binding = true) {
     } };
 }
 
+test('camera stops when its video disconnects in regular, gallery and world views', async ({ page, context }) => {
+  const folder = process.env.INSTRUMENT_EVIDENCE_DIR || '/private/tmp/augmentrart-s8-14-evidence';
+  await mkdir(folder, { recursive: true });
+  const width = page.viewportSize()!.width;
+  await context.grantPermissions(['camera']);
+  await page.addInitScript(() => {
+    const acquire = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    const state = window as unknown as { cameraStreams: MediaStream[]; refuseCamera: boolean };
+    state.cameraStreams = [];
+    navigator.mediaDevices.getUserMedia = async constraints => {
+      if (state.refuseCamera) throw new DOMException('Denied', 'NotAllowedError');
+      const stream = await acquire(constraints);
+      state.cameraStreams.push(stream);
+      return stream;
+    };
+  });
+  let fixture = piece('2d');
+  await page.route('**/api/pieces/instrument-proof', route => route.fulfill({ json: { piece: fixture } }));
+  const tracks = () => page.evaluate(() =>
+    (window as unknown as { cameraStreams: MediaStream[] }).cameraStreams.at(-1)!.getTracks().map(track => track.readyState));
+  const start = async () => {
+    await page.getByRole('button', { name: 'Start camera' }).click();
+    await expect(page.getByRole('button', { name: 'Stop camera' })).toBeVisible();
+    await expect.poll(tracks).toEqual(['live']);
+  };
+  const stopped = async () => {
+    await expect(page.getByRole('button', { name: 'Start camera' })).toBeVisible();
+    await expect.poll(tracks).toEqual(['ended']);
+  };
+  await page.goto('/piece/instrument-proof');
+  await start();
+  await page.getByRole('button', { name: 'Stop camera' }).click();
+  await stopped();
+  await page.evaluate(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      return new Promise<void>(resolve => {
+        (window as unknown as { finishPlay: () => void }).finishPlay = resolve;
+      });
+    };
+    (window as unknown as { restorePlay: () => void }).restorePlay = () => { HTMLMediaElement.prototype.play = play; };
+  });
+  await page.getByRole('button', { name: 'Start camera' }).click();
+  await expect.poll(tracks).toEqual(['live']);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await page.evaluate(() => {
+    const state = window as unknown as { finishPlay: () => void; restorePlay: () => void };
+    state.restorePlay(); state.finishPlay();
+  });
+  await stopped();
+  await page.goto('/view/instrument-proof?form=immersive');
+  await page.getByRole('button', { name: 'Open artwork full view' }).click();
+  await start();
+  await page.screenshot({ path: `${folder}/${width}-gallery-open.png` });
+  const before = await tracks();
+  await page.getByRole('button', { name: 'Close artwork' }).click();
+  await stopped();
+  const after = await tracks();
+  const label = await page.getByRole('button', { name: 'Start camera' }).textContent();
+  await writeFile(`${folder}/${width}-gallery-tracks.json`, JSON.stringify({ before, after, label }, null, 2));
+  await page.screenshot({ path: `${folder}/${width}-gallery-closed.png` });
+  fixture = piece('3d');
+  await page.goto('/view/instrument-proof?form=immersive');
+  await start();
+  await page.evaluate(() => {
+    const stream = (window as unknown as { cameraStreams: MediaStream[] }).cameraStreams.at(-1)!;
+    for (const track of stream.getTracks()) {
+      const stop = track.stop.bind(track);
+      track.stop = () => { stop(); sessionStorage.setItem('world-track-state', track.readyState); };
+    }
+  });
+  await page.goto('/');
+  expect(await page.evaluate(() => sessionStorage.getItem('world-track-state'))).toBe('ended');
+  fixture = piece('2d');
+  await page.goto('/piece/instrument-proof');
+  await page.evaluate(() => { (window as unknown as { refuseCamera: boolean }).refuseCamera = true; });
+  await page.getByRole('button', { name: 'Start camera' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Camera unavailable' })).toBeVisible();
+  await page.getByRole('button', { name: 'Piano', exact: true }).click();
+  await page.getByRole('button', { name: 'C', exact: true }).first().click();
+  await page.keyboard.press('s');
+});
+
 test('instrument views, refusal, load rule and offline downloads', async ({ page, context }, info) => {
   await mkdir(evidence, { recursive: true });
   const version = piece('2d').version;
