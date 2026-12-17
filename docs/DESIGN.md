@@ -537,6 +537,54 @@ No comments, follows, notifications, search, tags, images in posts, rich text, m
 
 ---
 
+# AugmentrART design, slice 8 (piece experience parity)
+
+Sources: the owner's slice 8 rulings of Dec 16, 2026, and `docs/ISSUES.md`, "AugmentrART issues, slice 8". **Nothing here is built.** CONFIRMED marks an owner ruling; words, sizes and layouts are ASSUMPTION unless marked. The slice 6 rules for screens carry: phone under 700 pixels and desktop from 700, 44-pixel targets, keyboard reachable, nothing hover-only, reduced motion, plain words.
+
+## Link spacing
+
+"Back to the universe" and "Open on its own" start at least 16 pixels below the corner links, on the piece page and the artist page.
+
+## Neutral tile and pictures
+
+The tile is one flat, quiet dark grey-violet shape with no words, letters or piece colour, the same everywhere. It shows when a piece has no picture or its picture fails to load. A picture is cropped to fill its box. On a planet it is clipped round with the planet's shading over it; the title and artist stay under it. Cards show it across the top. Each picture carries the piece title for screen readers where the title is not already beside it.
+
+## Control bar
+
+One row directly under the piece: **Open on its own**, **Download** (owner only), **Fullscreen**, **Love** and its count, then the controls the piece declares (**Camera**, **Instrument**, **Move with your hand**), then **Immersive view**. A control that the piece does not declare, or the viewer may not use, is not shown. Each button has a word, not an icon alone.
+
+| Phone | Desktop |
+|---|---|
+| Wraps to two columns under the piece. | One row, wrapping if needed. |
+
+**Fullscreen** fills the screen with the piece and keeps the bar at the bottom; **Leave fullscreen** and Escape return. Where the browser cannot go fullscreen, the piece and bar fill the window instead.
+
+## Editor: Controls group
+
+Under the **Clicks** group, headed **Controls**: the plain lists from S8-04, each with a choice for immersive view only when the artist opens "Different in immersive view". Changes are kept with **Save** and undone with **Undo**.
+
+## Standalone view
+
+The piece fills the window with the bar under it and no header or corner links. The "Open on its own" place reads **Piece page**.
+
+## Immersive gallery view (2D pieces)
+
+A dim room with a floor and walls; the running piece hangs framed on the facing wall, with its title and artist on a small plate below. Drag or arrow keys look around within a narrow range so the piece cannot be lost. **Back** returns. With reduced motion there is no entry movement. The bar stays at the bottom, and Fullscreen applies to the room.
+
+## Immersive world view (3D pieces)
+
+The piece fills the view and the viewer moves inside it. Steering is always on: drag or swipe to look, arrow keys or W A S D to move, and on touch screens a small move pad. A one-line hint shows the first time. The bar stays at the bottom, clear of the move pad, and Fullscreen applies to the view.
+
+## Camera and instruments
+
+The camera never opens until the viewer presses a button, and a line says "Your camera stays on this device." The camera picture shows in a corner, or behind the piece if the piece says so. The instrument is a small strip above the bar; it plays by touch, keys or hand. **Stop camera** is always visible while it is on. Refused or missing camera: "We could not use your camera. You can still play."
+
+## Downloaded file
+
+The piece with the same bar, less Download, Love and Open on its own, and a short **About this file** text: what is inside, what needs the internet, and a link to the piece's page. Before a download that can include sound and tracking: a choice, off by default, "Include sound and hand tracking (adds about N MB)".
+
+---
+
 # Future slices design scope
 
 Scope level only, from the owner's rulings of Dec 16, 2026. **Nothing in this section is built.** Screens, words and pass lines are set by each slice's own planning pass. CONFIRMED (owner rulings, Dec 16, 2026) unless marked. Source facts are from the Dec 16, 2026 reference study (repositories and tips in `docs/ISSUES.md`, "Future slices"), not re-read here.

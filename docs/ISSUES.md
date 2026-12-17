@@ -8388,7 +8388,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; 
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, documents and read-only checks
 - **Branch:** `docs/slice-7-baseline`
-- **Status:** Delivered and merged (S7-01.2)
+- **Status:** Closed
 
 **1. Deliverables**
 - **Code map:** one line per file in `src/` and `tests/`, giving its one job, its layer and who calls it.
@@ -8734,7 +8734,7 @@ Origin was `https://github.com/cfornesa/augmentrart-app.git`. Main was `e1eb8f16
 - **Creates:** timing tests; a numbered index migration only behind a measured query
 - **Changes:** stores and routes for paging, the file routes' cache headers, the artist page only if it is paged, their tests, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** #91
-- **Status:** Built on `fix/efficiency`, awaiting owner sign-off and merge
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor first; all four
 - **Platform effect:** Lighter reads help a phone and any later shell. Any touched screen is checked at 375 and 1280.
 - **What changes for existing users and pieces:** Lists stay the same in content and order. A long artist page may show a "More" button.
@@ -9099,7 +9099,7 @@ S7-07.2 checked each finding by reading the code at the same commit. For B1 it a
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `docs/slice-7-review`
-- **Status:** Built, awaiting owner sign-off and merge
+- **Status:** Closed
 
 **1. Deliverables**
 The findings and evidence report recorded here, and a named fix issue for each blocking finding.
@@ -9167,7 +9167,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/file-token-matcher`
-- **Status:** Built, awaiting owner sign-off and merge
+- **Status:** Closed
 
 **1. Deliverables**
 - The matcher never matches an address inside a foreign URL, including its query and fragment.
@@ -9242,7 +9242,7 @@ Step 0: origin and both tips as reported; the diff holds exactly the files in th
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `feat/replit-deploy-slice7`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The deploy record.
@@ -9341,6 +9341,905 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE
 
 ---
 
+# AugmentrART issues, slice 8 (piece experience parity)
+
+**Purpose:** give each piece the pictures, controls, download and instruments that make it feel complete. Scope follows "Future slices", "Slice 8", with one amendment. The PHP Augment Humankind piece stage is the reference for piece controls (graded reference study, Dec 16, 2026): parity means the same functions in the regular view, the standalone view, the immersive forms and the downloaded piece. Design adapts to AugmentrART; function does not drop.
+
+**Amendment (owner ruling, Dec 16, 2026, after the roadmap merged):** the immersive forms split by piece kind. A 2D piece opens in an immersive gallery view; a 3D piece opens in an immersive world view. It is built in S8-07.
+
+This list is a plan. It is not a go to start any issue; a planning or registry answer is a ruling to record, never an implementation go.
+
+**GitHub issues:** Muse creates the slice 8 GitHub issues from `main` after this plan merges, before any build starts. Slice 8 takes the GitHub numbers from 96; if a number shifts at creation, the created number governs and Muse records the mapping.
+
+Grades: **CONFIRMED** (read in a named source, or an owner ruling), **LIKELY**, **ASSUMPTION**. "Read at `ad675a83`" means read in the code for this plan; no code was run. The PHP source was not re-read; facts about it come from the Dec 16, 2026 study and rulings.
+
+## Rules for every slice 8 issue
+
+The slice 5, 6 and 7 rules for every issue apply, with these:
+
+- **Routing is per prompt** (owner Option B ruling, Dec 13, 2026). Documents: Claude Code, Claude Sonnet 5.5. Builds and all merges: Codex, GPT Luna 6.1, Medium. Review: OpenCode Go, Claude Haiku 5.5. Deploy and deployed walk: Claude Code driving the owner's Chrome.
+- **Record rule:** each implementation prompt updates its entry here in the same commit, and each merge carries a close-out commit that flips the status to **Closed**.
+- **Documents:** `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass when the work changes what they state. Design notes for slice 8 are in `docs/DESIGN.md`, "AugmentrART design, slice 8".
+- **Sandbox:** every piece frame in every view, the immersive forms included, is `sandbox="allow-scripts"` and nothing more. The sources' `allow-same-origin` is not copied. CONFIRMED (owner ruling).
+- **Instruments and tracking:** Tone.js is self-hosted, with no CDN fallback, ever. The sound and tracking engine loads only when a piece declares a binding. Hand tracking runs on the device only. Shared runtime assets are served once online and never copied per piece. CONFIRMED (owner ruling).
+- **Settings:** per-piece control settings live in the current settings registry (the one hidden settings element in the HTML field), and the manual door and the AI door set the same value (slice 6 parity rule). No new settings store. CONFIRMED (owner ruling).
+- **Layer guards, safe removal and the smallest space test** bind as in `docs/ARCHITECTURE.md`, "Future work standing rules". Counts and code size are evidence only, never a pass line. No new table is planned.
+- **Gates:** `npm test` against a fresh disposable database (`DATABASE_URL` set inline, `augmentrart_s8_NN_test`, `_2` as fallback; never drop or reuse) and `npm run check`, as separate commands. **Sign-in walk:** `tests/e2e/auth.setup.ts` with the automated Clerk test sign-in, `E2E_BASE_URL` unset. A walk that cannot run is a stop.
+- **Screens:** an issue that touches a screen checks it at 375 and 1280 pixels.
+- **Walk method notes** (from the S7-08 walk): width checks in deployed walks run in exact-size frames, and editor checks name the version count of the piece used.
+
+## Order
+
+| Key | Issue | Depends on | Build tool and model | Needs the owner |
+|---|---|---|---|---|
+| S8-01 | Link spacing fix | this plan merged; GitHub issues created | Codex, GPT Luna 6.1 | no |
+| S8-02 | Automated thumbnails | S8-01 | Codex, GPT Luna 6.1 | no |
+| S8-03 | Thumbnail presentation | S8-02 | Codex, GPT Luna 6.1 | no |
+| S8-04 | Per-piece control settings | S8-03 | Codex, GPT Luna 6.1 | AI runs, if a real run is needed |
+| S8-05 | Piece control bar, regular view | S8-04 | Codex, GPT Luna 6.1 | no |
+| S8-06 | Standalone view parity and VR entry | S8-05 | Codex, GPT Luna 6.1 | no |
+| S8-07 | Immersive forms by piece kind | S8-06 | Codex, GPT Luna 6.1 | no |
+| S8-08 | Downloaded piece parity | S8-07 | Codex, GPT Luna 6.1 | no |
+| S8-09 | Instruments and camera | S8-08 | Codex, GPT Luna 6.1 | camera and hand check |
+| S8-10 | Slice 8 review | S8-09 | OpenCode Go, Claude Haiku 5.5 (review) | no |
+| S8-11 | Replit deploy and deployed walk | S8-10, with blocking findings settled | Claude Code in Chrome, Claude Sonnet 5.5 | yes |
+
+Hard dependencies: S8-02 before S8-03; S8-04 before S8-05; S8-05 before S8-06, S8-07 and S8-08; S8-08 before the download part of S8-09. The rest of the straight line is a **staging choice**, so that no two issues edit the same files at once. **One move against the roadmap order of work:** the rule that a download may carry the sound and tracking engine is built in S8-09, not S8-08, because the engine does not exist until S8-09.
+
+---
+
+## Planning set (slice 8)
+
+### Prompt S8-00: planning prompt (slice 8)
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only
+- **Branch:** `docs/slice-8-planning`
+- **Status:** Built, awaiting owner sign-off and merge
+
+**1. Deliverables**
+This slice 8 section (S8-00 to S8-11), one pointer line in "Future slices", "Slice 8", and the slice 8 design notes in `docs/DESIGN.md`, in one commit. By continuation ruling (Dec 16, 2026), the same commit sets five stale slice 7 status lines to Closed: S7-05, and Prompts S7-01.1, S7-07.2, S7-08.1 and S7-09.1. Muse creates the slice 8 GitHub issues (numbers from 96) from `main` after this plan merges, before any build starts.
+
+**2. Functionalities**
+A reader can tell what slice 8 builds, in what order, what each issue proves, and which lines every issue carries. No code.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+Documents only; no gates run. `git diff --check` is clean. The diff holds only `docs/ISSUES.md` and `docs/DESIGN.md`. Each implementation prompt updates its entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed**.
+
+**5. Criteria and pass test**
+No claim contradicts the roadmap or the Dec 16, 2026 rulings. **Pass test:** pushed on `docs/slice-8-planning` and verified with `git ls-remote`. **Result:** written on the branch; the remote tip is verified after the commit and reported in the run report.
+
+### Prompt S8-00.1: merge of `docs/slice-8-planning`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-8-planning`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-00 to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` and `docs/DESIGN.md`; `git diff --check` is clean; on a documents-only diff `npm test` and `npm run check` are not run; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-00 reads Closed.
+
+---
+
+## S8-01: Link spacing fix
+
+- **Depends on:** this plan merged; the slice 8 GitHub issues created
+- **Creates:** none
+- **Changes:** `src/web/styles.css`, a browser spec, `docs/ISSUES.md`
+- **GitHub number:** assigned at creation (from 96)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four)
+- **Platform effect:** Layout only. Checked at 375 and 1280; the same in a web view.
+- **What changes for existing users and pieces:** The two links sit lower, clear of the corner links.
+- **What must not break:** the corner links' place and targets (44 pixels); every other page's layout; the embed page
+- **Maintainability criteria:** one spacing rule covers both pages, in the one stylesheet
+- **Smallest space:** no new field, state, setting or dependency
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-01.1, part 5.
+- **Related observed finding, out of scope:** when a page is scrolled, the corner links (Artists, Feed, Workspace, Account) lie over page content with no background (S7-08 walk). S8-01 does not change this; it needs a later owner ruling.
+
+### Prompt S8-01.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/link-spacing`
+- **Status:** Open
+
+**1. Deliverables**
+"Back to the universe" and "Open on its own" on the piece page, and "Back to the universe" on the artist page, gain clear space from the corner nav. Evidence of the fault: the owner's screenshots of Dec 16, 2026. This entry is updated in the same commit.
+
+**2. Functionalities**
+A visitor can read and tap each link without it crowding the nav.
+
+**3. Data structures and algorithms**
+No data change.
+
+**4. Testing**
+Gates and sign-in walk as in the slice rules. Walk cases, each at 375 and 1280, signed out and signed in: **piece page** top links; **artist page** back link, loaded and failed states. A browser check measures that no link box meets the corner nav box and that at least 16 pixels separate them (the 16 is ASSUMPTION). Merge evidence: the measured gaps and before and after screenshots.
+
+**5. Criteria and pass test**
+Every case shows the gap; nothing else moved sideways or overflows.
+**Pass test:** gates and walk pass, pushed on `fix/link-spacing`, verified with `git ls-remote`.
+
+### Prompt S8-01.2: merge of `fix/link-spacing`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/link-spacing`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-01 to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `src/web/styles.css`, its browser spec and `docs/ISSUES.md`; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-01 reads Closed.
+
+---
+
+## S8-02: Automated thumbnails
+
+- **Depends on:** S8-01
+- **Creates:** one migration (`0013`), a thumbnail capture script in core, `src/server/features/thumbnails/`, `src/web/features/thumbnails/`
+- **Changes:** `src/core/pieceDocument.ts`, `src/server/db/` (editor, file, public read), editor and admin screens through `App.tsx`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** assigned at creation (from 96)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor (sees pictures); Aspiring Creator and Independent Interactive Artist (get them with no extra work)
+- **Platform effect:** Capture uses the canvas in the web view itself; no browser extension, no server renderer. Editor checked at 375 and 1280.
+- **What changes for existing users and pieces:** Published pieces gain a picture after the backfill. No piece code or version changes.
+- **What must not break:** save, undo, restore and publish, even when capture fails; the piece format and stored code; the Uploads list and picker; private files stay private; the 10 MiB upload rule
+- **Maintainability criteria:** one capture rule in core and one server route; the neutral tile has one home
+- **Smallest space:** one nullable column, `piece_versions.thumbnail_file_id`; no current field can tie a picture to a version, and code fields must not hold platform data. No new table, setting or dependency
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-02.1, part 5.
+
+### Prompt S8-02.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/thumbnails`
+- **Status:** Open
+
+**1. Deliverables**
+- After each save in the editor (Save, AI change, repair, added file, Restore, Undo), a picture of the current version is captured in the browser and stored as a file under the current file rules. A version that already has one is not captured again.
+- The plain neutral tile when there is no picture.
+- A backfill for published pieces that already exist: an admin-run action that goes through them one at a time and captures each that has none. It writes only the thumbnail reference.
+- **Proving step first:** capture from a `sandbox="allow-scripts"` frame for each starter (blank, three.js, A-Frame, SVG, p5.js, c2.js) and one piece with an owner's picture. Record what captures and what falls to the tile. Stop and report if canvas pieces cannot be captured.
+**Stop line:** no `allow-same-origin`, no capture library, no server rendering and no background job.
+
+**2. Functionalities**
+Saving gives the piece a picture by itself. A failed capture never blocks or slows the save; it leaves the tile.
+
+**3. Data structures and algorithms**
+Data change: migration `0013` adds `piece_versions.thumbnail_file_id TEXT NULL REFERENCES files(id)`, additive and safe to run twice. **On the version, not the piece:** undo then shows the matching picture with no new capture; a restored version copies the reference. It passes the smallest space test: one column.
+The file is a JPEG or PNG of at most 640 pixels on the long side (ASSUMPTION), in the `files` table with role `image`. Three rules in the file store change: thumbnails are left out of the artist's upload list and picker; a thumbnail of a public piece's current version is served publicly (the current public rule looks for the address in the code, read at `ad675a83`); any other thumbnail is served only with the owner's token. Old files are kept.
+**Capture:** the app cannot read a sandboxed frame's pixels, so a platform script inside the piece document draws the picture from the piece's canvas, SVG or image and posts it to the parent. The parent accepts it only from that frame, checks type and size, and uploads it to an owner-only route. LIKELY for canvas and SVG; ASSUMPTION for pieces that are only styled HTML, which may stay on the tile. The script adds nothing to stored code.
+
+**4. Testing**
+Gates and sign-in walk as in the slice rules. Unit: the reference rule across save, undo and restore; public and private serving; the upload list leaves thumbnails out; another artist's piece and a non-image body are refused; `0013` runs twice. Walk at 375 and 1280: **editor** save gives a picture; undo and restore show the right one; a broken piece saves with the tile; **admin** backfill fills a seeded published piece. Merge evidence: test counts, the proving-step table, and stored file sizes.
+
+**5. Criteria and pass test**
+Every saved canvas or SVG piece gets a matching picture; every other case shows the tile; no save ever fails because of capture.
+**Pass test:** gates and walk pass, pushed on `feat/thumbnails`, verified with `git ls-remote`.
+
+### Prompt S8-02.2: merge of `feat/thumbnails`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/thumbnails`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-02 to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S8-02 entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-02 reads Closed.
+
+---
+
+## S8-03: Thumbnail presentation
+
+- **Depends on:** S8-02
+- **Creates:** a browser spec
+- **Changes:** public gallery and artist reads, `src/web/components/GridView.tsx`, `UniverseView.tsx`, `src/web/styles.css`, `docs/ISSUES.md`
+- **GitHub number:** assigned at creation (from 96)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor first; all four
+- **Platform effect:** Plain images and CSS; no live piece runs on the home screen. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** Planets and cards show each piece's picture; pieces without one show the neutral tile.
+- **What must not break:** planet positions and size, one-tap open, titles always visible, reduced motion, paging
+- **Maintainability criteria:** one component draws a piece's picture or tile, used in all three places
+- **Smallest space:** one field, the thumbnail address, on the existing public list answer; nothing stored
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-03.1, part 5.
+
+### Prompt S8-03.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/thumbnail-views`
+- **Status:** Open
+
+**1. Deliverables**
+The universe planet wears the thumbnail as its texture, round and shaded so it still reads as a planet (original AugmentrART work; no source has a sphere texture). Grid cards and artist page cards show the same capture. A piece with no capture shows the neutral tile in all three places.
+
+**2. Functionalities**
+A visitor can tell pieces apart before opening them.
+
+**3. Data structures and algorithms**
+No data change. The gallery and artist reads add the current version's thumbnail address. Images load lazily, with a fixed box so nothing shifts.
+
+**4. Testing**
+Gates and sign-in walk as in the slice rules. Walk at 375 and 1280: **universe**, **grid** and **artist page**, each with a piece that has a picture, one without, and one whose image fails to load (shows the tile); **More** pages keep pictures. Merge evidence: screenshots of the three views at both widths and test counts.
+
+**5. Criteria and pass test**
+The three views show the same capture or the same tile for one piece.
+**Pass test:** gates and walk pass, pushed on `feat/thumbnail-views`, verified with `git ls-remote`.
+
+### Prompt S8-03.2: merge of `feat/thumbnail-views`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/thumbnail-views`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-03 to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S8-03 entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-03 reads Closed.
+
+---
+
+## S8-04: Per-piece control settings
+
+- **Depends on:** S8-03
+- **Creates:** tests
+- **Changes:** `src/core/pieceRegistry.ts`, AI rules and instructions, AI route checks, `src/web/features/editor/`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** assigned at creation (from 96)
+- **Status:** Open
+- **Target user profiles:** Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** Editor group checked at 375 and 1280.
+- **What changes for existing users and pieces:** Nothing visible: every piece reads the defaults, which declare no extra control.
+- **What must not break:** `click-placement` and its repair; existing settings elements; the AI door's rule that only the Settings target changes registry values; settings integrity (S6-14)
+- **Maintainability criteria:** one registry entry per setting; both doors use the same read and write functions
+- **Smallest space:** attributes on the existing hidden settings element only; no new store, column, table or dependency
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-04.1, part 5.
+- This entry lands before the bars that read it.
+
+### Prompt S8-04.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/control-settings`
+- **Status:** Open
+
+**1. Deliverables**
+The registry gains the control settings a piece declares. The reference shape is the PHP flags `camera_overlay`, `camera_placement`, `sonic_params`, `regular_hand_motion` and the per-view immersive variants. Proposed keys, all ASSUMPTION until the PHP values are read at build start:
+
+| Plain name | Attribute | Values | Default |
+|---|---|---|---|
+| Camera | `data-camera-overlay` | `off`, `on` | `off` |
+| Where the camera shows | `data-camera-placement` | `corner`, `behind` | `corner` |
+| Instrument | `data-instrument` | `none`, `piano`, `theremin` | `none` |
+| Move with your hand | `data-hand-motion` | `off`, `on` | `off` |
+| Each of the above, in immersive view | `data-immersive-…` | the same, or absent | absent: same as the regular view |
+
+The editor gains a plain **Controls** group (manual door), and the AI Settings target sets the same values (AI door).
+**Stop line:** stop and report if a PHP flag cannot be held as an attribute on the one element.
+
+**2. Functionalities**
+An artist says which controls a piece offers, with a list or in plain words. A control shows to viewers only when declared.
+
+**3. Data structures and algorithms**
+Data change: settings keys inside the current registry only. Read at `ad675a83`: `writeSetting` rebuilds the element with `data-click-placement` alone and removes extra elements; `sameSettingValues` and `isSettingOnlyChange` compare that one attribute. All three must cover every key, so that writing one never drops another. Unknown or missing values read as the default.
+
+**4. Testing**
+Gates and sign-in walk as in the slice rules. Unit: each key round-trips; writing one keeps the others; old elements read unchanged; parity test, manual and AI doors give the same HTML; a non-Settings AI target that changes any key is refused. Walk at 375 and 1280: **editor** set, save (naming the version count), reload, undo; AI Settings change with the stub. Merge evidence: test counts and the parity result.
+
+**5. Criteria and pass test**
+Every key is set by both doors to the same value and survives save, undo, render and download.
+**Pass test:** gates and walk pass, pushed on `feat/control-settings`, verified with `git ls-remote`.
+
+### Prompt S8-04.2: merge of `feat/control-settings`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/control-settings`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-04 to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S8-04 entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-04 reads Closed.
+
+---
+
+## S8-05: Piece control bar, regular view
+
+- **Depends on:** S8-04
+- **Creates:** `src/web/features/controls/`
+- **Changes:** `src/web/screens/PiecePage.tsx`, `App.tsx`, `styles.css`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** assigned at creation (from 96)
+- **Status:** Open
+- **Target user profiles:** all four
+- **Platform effect:** Fullscreen falls back to a fill-the-window mode where element fullscreen is missing. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** Open on its own, Download and Love move into one bar under the piece. Embed code stays where it is, for the owner.
+- **What must not break:** Download stays owner-only (S5-11); Love rules and counts; the failed-piece message; keyboard reach and 44-pixel targets
+- **Maintainability criteria:** one bar component, given its buttons by `App.tsx`; features do not import each other
+- **Smallest space:** no new field, setting or dependency; fullscreen is screen state only
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-05.1, part 5.
+
+### Prompt S8-05.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/control-bar`
+- **Status:** Open
+
+**1. Deliverables**
+A control bar on the piece page: **Open on its own**, **Download**, **Fullscreen**, **Love**, plus the controls the piece declares under S8-04. The PHP piece-stage control set is the reference; it is read at build start, and any function it has that this entry lacks is reported before building. The camera and instrument buttons appear with S8-09, when their engine exists.
+
+**2. Functionalities**
+The piece's actions are in one place. Fullscreen shows the piece and the bar, and leaves with a button or Escape.
+
+**3. Data structures and algorithms**
+No data change. The bar reads the settings element through core.
+
+**4. Testing**
+Gates and sign-in walk as in the slice rules. Walk at 375 and 1280, **regular view**: signed out (no Download; Love asks to sign in), signed in not the owner, owner (Download works); fullscreen in and out, with the bar present; a piece that fails to run. Merge evidence: screenshots at both widths and test counts.
+
+**5. Criteria and pass test**
+Every action that worked before works from the bar; fullscreen holds the bar; the frame's sandbox is unchanged.
+**Pass test:** gates and walk pass, pushed on `feat/control-bar`, verified with `git ls-remote`.
+
+### Prompt S8-05.2: merge of `feat/control-bar`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/control-bar`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-05 to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S8-05 entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-05 reads Closed.
+
+---
+
+## S8-06: Standalone view parity and VR entry
+
+- **Depends on:** S8-05
+- **Creates:** `src/web/features/viewer/`
+- **Changes:** `App.tsx`, `PiecePage.tsx`, the bar, `styles.css`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** assigned at creation (from 96)
+- **Status:** Open
+- **Target user profiles:** all four
+- **Platform effect:** An ordinary app address, so a web view can open it. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** "Open on its own" opens the new view with the bar. The bare render address keeps working.
+- **What must not break:** `GET /api/pieces/:slug/render` and its `sandbox allow-scripts` header; only a published piece of a living artist shows; the embed page
+- **Maintainability criteria:** one bar and one frame component in both views
+- **Smallest space:** one new interface address; no field, setting or dependency
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-06.1, part 5.
+
+### Prompt S8-06.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/standalone-view`
+- **Status:** Open
+
+**1. Deliverables**
+- The standalone view at `/view/:slug` (address ASSUMPTION): the piece filling the window with the same control bar and no site corners. Read at `ad675a83`, "Open on its own" opens the bare server document, which cannot hold the app's bar.
+- The VR entry on the regular view: a link to the standalone view. No source has a real WebXR session; parity means the link.
+
+**2. Functionalities**
+A viewer gets the same controls in the standalone view as on the piece page. In it, the "Open on its own" place is a link back to the piece page.
+
+**3. Data structures and algorithms**
+No data change. The view uses the public piece read.
+
+**4. Testing**
+Gates and sign-in walk as in the slice rules. Walk at 375 and 1280, **standalone view**: each bar control, signed out and as owner; fullscreen; an unpublished piece shows "We could not find that."; **2D gallery form entry** (a 2D piece: VR entry lands on the standalone view) and **3D world form entry** (a 3D piece: the same). The forms themselves arrive in S8-07. Merge evidence: screenshots at both widths, the frame's sandbox value, test counts.
+
+**5. Criteria and pass test**
+Regular and standalone views offer the same controls, and the VR entry opens the standalone view.
+**Pass test:** gates and walk pass, pushed on `feat/standalone-view`, verified with `git ls-remote`.
+
+### Prompt S8-06.2: merge of `feat/standalone-view`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/standalone-view`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-06 to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S8-06 entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-06 reads Closed.
+
+---
+
+## S8-07: Immersive forms by piece kind
+
+- **Depends on:** S8-06
+- **Creates:** a piece-kind function in core, the gallery and world forms in `src/web/features/viewer/`
+- **Changes:** `src/core/pieceDocument.ts` (world steering only), `styles.css`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** assigned at creation (from 96)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor, Independent Interactive Artist; all four
+- **Platform effect:** No WebXR and no headset API. CSS 3D and touch, mouse and keyboard, so a web view can do it. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** The VR entry opens a form that matches the piece. No piece code changes.
+- **What must not break:** `sandbox="allow-scripts"` only in both forms; the regular and standalone views; click placement; reduced motion
+- **Maintainability criteria:** piece kind is read in one core function; each form is testable alone
+- **Smallest space:** nothing stored: kind is derived from the piece's own code; no setting, column or dependency
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-07.1, part 5.
+- **Amendment:** the split by piece kind is the owner's ruling of Dec 16, 2026. The three forms of the owner's Nov 7, 2026 record hold: regular, immersive VR, fullscreen VR.
+
+### Prompt S8-07.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/immersive-forms`
+- **Status:** Open
+
+**1. Deliverables**
+- A **2D** piece opens in an immersive gallery view: the piece as a framed plane in a 3D gallery space. The PHP immersive gallery is the reference.
+- A **3D** piece opens in an immersive world view: the viewer enters the piece; steering is always on, as in PHP.
+- Piece kind decides which form the VR entry opens. It stays a link to the standalone view (S8-06), now opening it in that form.
+- Each form has a fullscreen variant, and the control bar holds in both forms.
+- **Proving step first:** steer one A-Frame piece, one three.js piece and one 3D model piece inside the sandboxed frame. Stop and report if a kind cannot be steered without weakening the sandbox or changing stored code.
+
+**2. Functionalities**
+A viewer steps into a room with a 2D piece on the wall, or into a 3D piece and moves through it by drag, touch or keys.
+
+**3. Data structures and algorithms**
+No stored data change. **Piece kind is derived from the piece's own content, not declared:** a piece is 3D when its code uses A-Frame, three.js or the 3D model element; otherwise it is 2D. Why: existing pieces work with no change and no question to the artist. The gallery form works for any piece, so it is the safe answer when unsure. A wrong reading has no override; adding one needs an owner ruling.
+The gallery room is drawn around the live frame, so the app never reads its pixels. World steering is a platform script added to the piece document only for this form, and speaks to the app by message. LIKELY for A-Frame and the model element; ASSUMPTION for hand-written three.js.
+
+**4. Testing**
+Gates and sign-in walk as in the slice rules. Unit: kind reading for every starter and the seed pieces. Walk at 375 and 1280, by name: **2D gallery form** (enter, look around, bar, leave); **2D gallery form, fullscreen**; **3D world form** (enter, steer by touch or mouse and by keys, bar, leave), for A-Frame, three.js and a model; **3D world form, fullscreen**; a piece that fails to run in each form. Merge evidence: the proving-step results, the sandbox value in both forms, screenshots at both widths.
+
+**5. Criteria and pass test**
+Every published seed and starter opens in the right form, steering is on in the world form, and the bar holds.
+**Pass test:** gates and walk pass, pushed on `feat/immersive-forms`, verified with `git ls-remote`.
+
+### Prompt S8-07.2: merge of `feat/immersive-forms`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/immersive-forms`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-07 to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S8-07 entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-07 reads Closed.
+
+---
+
+## S8-08: Downloaded piece parity
+
+- **Depends on:** S8-07
+- **Creates:** a download page builder in core
+- **Changes:** `src/core/pieceDownload.ts`, `src/server/features/download/routes.ts`, `src/web/features/download/`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** assigned at creation (from 96)
+- **Status:** Open
+- **Target user profiles:** Tinkerer, Independent Interactive Artist (owners, who alone can download)
+- **Platform effect:** One HTML file, opened in any current browser. Fullscreen has the same fallback as online. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** New downloads carry the controls. Files downloaded before do not change.
+- **What must not break:** owner-only download; only the owner's own live files are inlined; no token in the file; foreign addresses unchanged (S7-09); the file runs from disk
+- **Maintainability criteria:** the controls a view offers are listed in one place in core, read by the bar and the download
+- **Smallest space:** nothing stored; no new dependency
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-08.1, part 5.
+
+### Prompt S8-08.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/download-parity`
+- **Status:** Open
+
+**1. Deliverables**
+The downloaded file carries the same controls as the view it came from, and states its contents in plain words: what is inside it, and what still loads from the internet (for example a starter's library). **Cannot work in a file:** Love needs the site and an account, and Download and Open on its own have no meaning there; the file instead names and links the piece's page on AugmentrART (ASSUMPTION, for the owner to overrule). The immersive rooms are not put in the file; it carries their controls' settings only (ASSUMPTION). Shared runtime assets are never copied per piece. The sound and tracking engine is S8-09's part.
+
+**2. Functionalities**
+The owner's file behaves like the view: fullscreen and the declared controls work.
+
+**3. Data structures and algorithms**
+No data change. The file is a small page with the bar, holding the piece in a `sandbox="allow-scripts"` frame.
+
+**4. Testing**
+Gates and sign-in walk as in the slice rules. Unit: inlining and token rules hold with the new page; the contents text matches what is inside. Walk at 375 and 1280, **downloaded file** opened from disk with the network off: taken from the regular view, the standalone view, the **2D gallery form** and the **3D world form**; a piece with a picture and a model; a starter that needs its library says so. Merge evidence: file sizes before and after, screenshots, test counts.
+
+**5. Criteria and pass test**
+Every control the view offered that can work in a file does; the words are true.
+**Pass test:** gates and walk pass, pushed on `feat/download-parity`, verified with `git ls-remote`.
+
+### Prompt S8-08.2: merge of `feat/download-parity`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/download-parity`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-08 to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S8-08 entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-08 reads Closed.
+
+---
+
+## S8-09: Instruments and camera
+
+- **Depends on:** S8-08
+- **Creates:** `src/web/features/instruments/`, engine asset routes
+- **Changes:** the bar, the viewer, core message rules, download builder and route, `package.json`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** assigned at creation (from 96)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor (plays), Aspiring Creator and Independent Interactive Artist (declare)
+- **Platform effect:** Needs camera and audio permission; a later app shell must grant them. No frame carries `allow-same-origin`. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** Only pieces that declare a binding change. Every other piece loads no engine.
+- **What must not break:** no engine request on a piece with no binding; no camera before the viewer asks; no frame or image leaves the device; the sandbox; downloads without opt-in stay small
+- **Maintainability criteria:** one engine folder with one load rule; the piece receives signals by message only
+- **Smallest space:** new dependencies `tone` and one on-device hand tracking package, each because nothing current makes sound or finds hands; no stored field beyond S8-04's settings
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-09.1, part 5.
+
+### Prompt S8-09.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/instruments`
+- **Status:** Open
+
+**1. Deliverables**
+- Tone.js piano and theremin as shared platform instruments (the PHP runtime is the source pattern; the react-node copies are unreachable in its UI), playable while the camera is open.
+- Hand tracking as a runtime signal to the piece.
+- The engine loads only on a declared binding. All tracking runs on the device.
+- Tone.js self-hosted, with no CDN fallback; the tracking package and its model files are served by the app too (ASSUMPTION that the package allows it).
+- **Download opt-in** (moved from S8-08): a download carries the engine only when the piece declares a binding and the owner opts in, with the added size stated first.
+- **Proving step first:** camera, sound and tracking with the piece sandboxed, on desktop Chrome and one phone browser. Name the tracking package and its size before adding it.
+**Stop line:** stop if it needs `allow-same-origin`, a CDN, or sending camera data anywhere.
+
+**2. Functionalities**
+A viewer presses the instrument or camera button, allows the camera, and plays; the piece reacts to their hand. Refusing the camera leaves the instrument playable by touch and keys.
+
+**3. Data structures and algorithms**
+No data change. The camera, tracking and instruments run in the app page, not in the piece frame, because a sandboxed frame is LIKELY refused the camera. The page sends small signals (hand position, note) into the frame by message. Stopping or leaving releases the camera and audio.
+
+**4. Testing**
+Gates and sign-in walk as in the slice rules. Unit: the load rule; message shapes; the download with and without opt-in, and the stated size. Walk at 375 and 1280 with the browser's test camera: **regular**, **standalone**, **2D gallery** and **3D world** views each open the camera and play; refusal; a piece with no binding makes no engine request; **downloaded file** with and without the engine, network off. Real hand tracking needs the owner's hand on a real camera; a test camera does not prove it. Merge evidence: the network list, sizes, and the owner's hand check.
+
+**5. Criteria and pass test**
+Piano and theremin play with the camera open in every view; tracking moves a declared piece; nothing loads without a binding.
+**Pass test:** gates and walk pass, pushed on `feat/instruments`, verified with `git ls-remote`.
+
+### Prompt S8-09.2: merge of `feat/instruments`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/instruments`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-09 to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S8-09 entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-09 reads Closed.
+
+---
+
+## S8-10: Slice 8 review
+
+- **Depends on:** S8-09
+- **Creates:** no files
+- **Changes:** `docs/ISSUES.md`
+- **GitHub number:** assigned at creation (from 96)
+- **Status:** Open
+- **Target user profiles:** all four
+- **Platform effect:** The platform check for the slice: list any new place that would block a web view, at 375 and 1280.
+- **What changes for existing users and pieces:** Nothing.
+- **What must not break:** nothing is edited but the record
+- **Maintainability criteria:** the report shows, for each change, where its rule lives, that it changes in one place, can be tested alone, and left no old path
+- **Smallest space:** the report lists every path, field, setting and dependency added and removed, with reasons
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-10.1, part 5.
+
+### Prompt S8-10.1: review
+
+- **Kind:** review
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read and report, no edits
+- **Branch:** none (reads `main`)
+- **Status:** Open
+
+**1. Deliverables**
+A findings report: each with file and line, a plain failure case, blocking or not. It includes the maintainability evidence report: paths, fields and dependencies added and removed, with reasons.
+
+**2. Functionalities**
+A second reading of slice 8 before deploy.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+Checks: every frame `allow-scripts` only; messages accepted only from their own frame; thumbnail serving and upload access; settings parity and no key lost on write; no CDN for Tone.js or tracking; engine load rule; camera release; download tokens and inlining; migration `0013` twice; views at 375 and 1280; documents match code. It says plainly which gates and walks it did not run.
+
+**5. Criteria and pass test**
+Every check has an answer.
+**Pass test:** the report is returned and `git status` is clean.
+
+### Prompt S8-10.2: documentation: review record
+
+- **Kind:** documentation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `docs/slice-8-review`
+- **Status:** Open
+
+**1. Deliverables**
+The findings and evidence report recorded here, and a named fix issue for each blocking finding.
+
+**2. Functionalities**
+The owner sees what stands between slice 8 and deploy.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Each finding is checked against the code; `git diff --check` is clean.
+
+**5. Criteria and pass test**
+Only `docs/ISSUES.md` changes.
+**Pass test:** pushed on `docs/slice-8-review` and verified with `git ls-remote`.
+
+### Prompt S8-10.3: merge of `docs/slice-8-review`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-8-review`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-10 to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; `git diff --check` is clean; on a documents-only diff `npm test` and `npm run check` are not run; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-10 reads Closed.
+
+---
+
+## S8-11: Replit deploy and deployed walk
+
+- **Depends on:** S8-10, with blocking findings settled
+- **Creates:** none
+- **Changes:** `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** assigned at creation (from 96)
+- **Status:** Open
+- **Target user profiles:** all four
+- **Platform effect:** The walk is done at 375 and 1280 in exact-size frames.
+- **What changes for existing users and pieces:** Slice 8 reaches the live site.
+- **What must not break:** every live piece, account and address; production data
+- **Maintainability criteria:** the deploy record states what was published and how ledger and schema were checked
+- **Smallest space:** no new setting or dependency at deploy time
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-11.1, part 5.
+
+### Prompt S8-11.1: deploy and deployed walk
+
+- **Kind:** deploy and deployed walk
+- **Tool:** Claude Code, driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/replit-deploy-slice8`
+- **Status:** Open
+
+**1. Deliverables**
+The deploy record.
+1. Sync the workspace and run `npm run db:setup`.
+2. **Migration rule:** additive only, and the production ledger and schema agree before publish. Read the whole publish diff; never approve one that drops or rewrites data.
+3. Publish; signed-out smoke.
+4. Run the thumbnail backfill, with the owner's word.
+5. Full walk of the preserved core (gallery, universe, piece create, edit and publish, download, embed, post, feed, reactions, click placement) and of the slice 8 surface: thumbnails on planets and cards; the control bar in the regular, standalone, gallery, world and downloaded views; instruments with the camera open.
+**Stop line:** stop on a failed publish, a diff that is not additive, or a failed walk step; report and do not repair by guesswork.
+
+**2. Functionalities**
+Slice 8 works on the live site.
+
+**3. Data structures and algorithms**
+Expected: migration `0013` only.
+
+**4. Testing**
+Each step recorded with its result at 375 and 1280. Width checks run in exact-size frames, and editor checks name the version count of the piece used. The owner signs in by hand where needed and does the camera and hand check.
+
+**5. Criteria and pass test**
+Every walk step passes; no key value is in any record.
+**Pass test:** publish succeeds with no dropped data and every step passes. The issue stays Open until S8-11.2.
+
+### Prompt S8-11.2: merge of `feat/replit-deploy-slice8`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/replit-deploy-slice8`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-11 to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE.md` and `docs/ISSUES.md`; `git diff --check` is clean; on a documents-only diff `npm test` and `npm run check` are not run; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-11 reads Closed.
+
+---
+
 # Future slices
 
 Roadmap for slices 7 to 11: scope lines, entry conditions and exit shapes. It holds no issue entries. Each slice's full entries are written by that slice's own planning pass, from the then-current `main`, after the prior slice closes.
@@ -9412,6 +10311,8 @@ The study's "neither source has built" list binds planning. All of these are **n
 **Done looks like:** the eight items work on augmentrart.com at phone and desktop width, shown by review and a deployed walk. ASSUMPTION; the slice 8 planning pass fixes the pass lines.
 
 **Planning point:** the slice 8 planning pass writes the full entries, from the then-current `main`, after slice 7 closes.
+
+**Full entries:** "AugmentrART issues, slice 8 (piece experience parity)", above in this file (S8-00 to S8-11), with the Dec 16, 2026 immersive forms amendment.
 
 ## Slice 9: personal spaces and design
 
