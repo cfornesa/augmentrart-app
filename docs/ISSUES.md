@@ -9966,7 +9966,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Creates:** a piece-kind function in core, the gallery and world forms in `src/web/features/viewer/`
 - **Changes:** `src/core/pieceDocument.ts` (world steering only), `styles.css`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** 103
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor, Independent Interactive Artist; all four
 - **Platform effect:** No WebXR and no headset API. CSS 3D and touch, mouse and keyboard, so a web view can do it. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** The VR entry opens a form that matches the piece. No piece code changes.
@@ -9984,7 +9984,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/immersive-forms`
-- **Status:** Open
+- **Status:** Closed
 - **Build result:** Implemented on `feat/immersive-forms`; issue remains Open pending owner merge.
 
 **1. Deliverables**
@@ -10041,7 +10041,7 @@ Every published seed and starter opens in the right form on Auto, an override al
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/immersive-forms`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-07 to **Closed** in this file and records the merge hash and the proof.
@@ -10057,6 +10057,9 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and S8-07 reads Closed.
+
+**Merge result:** CONFIRMED merge commit `6f37ff92022bad59d8450dc7d2b78048bbbb80c4` on `main`, verified with `git ls-remote`. On the merged result, `npm test` passed 185/185 against a fresh disposable PostgreSQL database, `npm run check` passed, and `git diff --check` was clean. The build proof above records steering for A-Frame, global Three.js and model-viewer, 20 form checks at 375 and 1280, and six regression and authentication checks. Module-only Three.js cameras remain outside the proven steering path.
+
 
 ---
 
