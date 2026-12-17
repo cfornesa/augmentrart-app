@@ -1,3 +1,5 @@
+import { thumbnailApi } from './features/thumbnails/thumbnailApi';
+import ThumbnailTile from './features/thumbnails/ThumbnailTile';
 import { BrowserRouter, Link, Route, Routes } from 'react-router';
 import GalleryHome from './screens/GalleryHome';
 import PiecePage from './screens/PiecePage';
@@ -85,12 +87,12 @@ export default function App() {
           <Route path="/workspace" element={<WorkspacePage api={{ createWorkspacePiece, deleteWorkspacePiece, fetchWorkspacePieces }} Download={Download} />} />
           <Route path="/workspace/create" element={<CreatePage api={{ createAiPiece, fetchAiStatus }} />} />
           <Route path="/workspace/uploads" element={<UploadsPage api={{ fetchUploads, uploadFile }} />} />
-          <Route path="/workspace/piece/:slug" element={<EditorPage api={editorApi} Preview={EditorPreview} Picker={FilePicker} makePreviewDocument={previewDocument} />} />
+          <Route path="/workspace/piece/:slug" element={<EditorPage api={editorApi} Preview={EditorPreview} Picker={FilePicker} makePreviewDocument={previewDocument} thumbnails={thumbnailApi} Tile={ThumbnailTile} />} />
           <Route path="/workspace/piece/:slug/publish" element={<PublishPage api={publishingApi} />} />
           <Route path="/workspace/posts" element={<PostsPage api={postsApi} />} />
           <Route path="/workspace/posts/new" element={<PostWritePage api={postsApi} fetchPieces={fetchWorkspacePieces} />} />
           <Route path="/workspace/posts/:slug" element={<PostWritePage api={postsApi} fetchPieces={fetchWorkspacePieces} />} />
-          <Route path="/admin" element={<AdminPage api={adminApi} />} />
+          <Route path="/admin" element={<AdminPage api={adminApi} backfill={thumbnailApi.backfill} />} />
         </>}
         <Route path="/" element={<GalleryHome />} />
         <Route path="/piece/:slug" element={<PiecePage OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />

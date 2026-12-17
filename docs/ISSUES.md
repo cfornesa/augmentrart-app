@@ -9565,6 +9565,24 @@ Gates and sign-in walk as in the slice rules. Unit: the reference rule across sa
 Every saved canvas or SVG piece gets a matching picture; every other case shows the tile; no save ever fails because of capture.
 **Pass test:** gates and walk pass, pushed on `feat/thumbnails`, verified with `git ls-remote`.
 
+**Build result:** CONFIRMED in Chromium with `sandbox="allow-scripts"`. The platform script runs only in the capture document. PNG uploads are bounded to 640 pixels on each side and 2 MiB. Saves return before capture. Undo reads the selected version's reference and restore copies it. A failed capture leaves the neutral tile. Status remains Open for merge close-out.
+
+**Proving step** — CONFIRMED with the capture script in Chromium. Each frame used the sandbox above.
+
+| Starter | Result |
+|---|---|
+| Blank | Tile |
+| three.js | PNG, rendered pixels |
+| A-Frame | PNG, rendered pixels |
+| SVG | PNG |
+| p5.js | PNG, rendered pixels |
+| c2.js | PNG, rendered pixels |
+| Owner picture | PNG; an uploaded owner image also passed the signed-in walk |
+
+**Gates:** CONFIRMED `npm test` passed 179/179 with no skips against `augmentrart_s8_02_test_2`; `npm run check` passed. `git diff --check` passed before this record. The first disposable database held fixtures from a timed-out walk, so the final gates used the fresh `_2` database.
+
+**Walk:** CONFIRMED local Clerk test sign-in at 375 and 1280. Eight tests passed including both auth setups. Editor canvas save, AI edit with the fixture provider, undo, restore, broken-code tile and owner image passed. Admin backfill filled a published version without changing its id. Stored PNG sizes were 2,551 bytes for the editor canvas and 2,552 bytes for the backfill canvas at both widths. No real AI provider was called.
+
 ### Prompt S8-02.2: merge of `feat/thumbnails`
 
 - **Kind:** merge

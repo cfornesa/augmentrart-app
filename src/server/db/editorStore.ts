@@ -3,7 +3,7 @@ import { Pool, type PoolClient } from 'pg';
 import { undoTarget, type VersionCode, type VersionNode } from '../../core/versionRules.js';
 
 export type EditorVersion = { id: number; versionNumber: number; parentVersionId: number | null; createdAt: string };
-export type EditorCurrentVersion = VersionCode & { id: number; versionNumber: number };
+export type EditorCurrentVersion = VersionCode & { id: number; versionNumber: number; thumbnailFileId?: string | null };
 export type EditorPiece = { slug: string; title: string; status: 'draft' | 'active' | 'archived' };
 export type EditorView = { piece: EditorPiece; version: EditorCurrentVersion; versions: EditorVersion[] };
 export type EditorWriteResult = EditorView | 'not_found' | 'stale' | 'nothing_to_undo' | 'current_version';
@@ -17,7 +17,7 @@ export type EditorStore = {
   softDeleteVersion(artistId: number, slug: string, versionId: number): Promise<boolean | 'current_version' | 'not_found'>;
 };
 
-type VersionRow = { id: number; version_number: number; parent_version_id: number | null; deleted_at: Date | null; created_at: Date; html_code: string; css_code: string; generated_code: string };
+type VersionRow = { id: number; version_number: number; parent_version_id: number | null; deleted_at: Date | null; created_at: Date; html_code: string; css_code: string; generated_code: string; thumbnail_file_id?: string | null };
 type PieceRow = { id: number; slug: string; title: string; status: EditorPiece['status']; current_version_id: number | null };
 
 function versionFrom(row: VersionRow): EditorVersion {
@@ -33,7 +33,7 @@ async function readWith(client: Pool | PoolClient, artistId: number, slug: strin
   if (!piece || piece.current_version_id === null) return null;
   const [currentResult, versionsResult] = await Promise.all([
     client.query<VersionRow>(
-      `SELECT id, version_number, parent_version_id, deleted_at, created_at, html_code, css_code, generated_code
+      `SELECT id, version_number, parent_version_id, deleted_at, created_at, html_code, css_code, generated_code, thumbnail_file_id
        FROM piece_versions WHERE piece_id = $1 AND id = $2 AND deleted_at IS NULL`, [piece.id, piece.current_version_id]),
     client.query<VersionRow>(
       `SELECT id, version_number, parent_version_id, deleted_at, created_at
@@ -44,7 +44,7 @@ async function readWith(client: Pool | PoolClient, artistId: number, slug: strin
   return {
     piece: { slug: piece.slug, title: piece.title, status: piece.status },
     version: {
-      id: current.id, versionNumber: current.version_number,
+      id: current.id, versionNumber: current.version_number, thumbnailFileId: current.thumbnail_file_id ?? null,
       htmlCode: current.html_code, cssCode: current.css_code, generatedCode: current.generated_code,
     },
     versions: versionsResult.rows.map(versionFrom),
@@ -52,13 +52,13 @@ async function readWith(client: Pool | PoolClient, artistId: number, slug: strin
 }
 
 // The caller holds the piece row lock and owns the transaction.
-export async function writePieceVersion(client: PoolClient, pieceId: number, parentId: number, code: VersionCode, provenance?: EditorSaveProvenance): Promise<void> {
+export async function writePieceVersion(client: PoolClient, pieceId: number, parentId: number, code: VersionCode, provenance?: EditorSaveProvenance, thumbnailFileId: string | null = null): Promise<void> {
   const next = await client.query<{ version_number: number }>('SELECT COALESCE(MAX(version_number), 0) + 1 AS version_number FROM piece_versions WHERE piece_id = $1', [pieceId]);
   const inserted = await client.query<{ id: number }>(
-    `INSERT INTO piece_versions (piece_id, version_number, parent_version_id, html_code, css_code, generated_code, prompt, vendor, model)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+    `INSERT INTO piece_versions (piece_id, version_number, parent_version_id, html_code, css_code, generated_code, prompt, vendor, model, thumbnail_file_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
     [pieceId, next.rows[0]!.version_number, parentId, code.htmlCode, code.cssCode, code.generatedCode,
-      provenance?.prompt ?? null, provenance?.vendor ?? null, provenance?.model ?? null],
+      provenance?.prompt ?? null, provenance?.vendor ?? null, provenance?.model ?? null, thumbnailFileId],
   );
   await client.query('UPDATE pieces SET current_version_id = $1, updated_at = NOW() WHERE id = $2', [inserted.rows[0]!.id, pieceId]);
 }
@@ -99,13 +99,13 @@ export class PostgresEditorStore implements EditorStore {
   async restore(artistId: number, slug: string, versionId: number): Promise<EditorWriteResult> {
     return this.withLockedPiece(artistId, slug, async (client, piece) => {
       const old = await client.query<VersionRow>(
-        `SELECT id, version_number, parent_version_id, deleted_at, created_at, html_code, css_code, generated_code
+        `SELECT id, version_number, parent_version_id, deleted_at, created_at, html_code, css_code, generated_code, thumbnail_file_id
          FROM piece_versions WHERE piece_id = $1 AND id = $2 AND deleted_at IS NULL`, [piece.id, versionId],
       );
       if (!old.rows[0] || piece.current_version_id === null) return 'not_found';
       await writePieceVersion(client, piece.id, piece.current_version_id, {
         htmlCode: old.rows[0]!.html_code, cssCode: old.rows[0]!.css_code, generatedCode: old.rows[0]!.generated_code,
-      });
+      }, undefined, old.rows[0]!.thumbnail_file_id ?? null);
       return (await readWith(client, artistId, slug))!;
     });
   }

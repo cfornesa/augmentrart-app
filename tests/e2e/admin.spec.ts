@@ -100,3 +100,38 @@ test('admin can list, delete, and restore a piece and artist', async ({ page }) 
     await page.request.delete(`/api/workspace/pieces/${encodeURIComponent(slug)}`, { headers }).catch(() => {});
   }
 });
+
+test('admin backfills a published piece without changing its version', async ({ page }) => {
+  test.setTimeout(240000);
+  if (signedInReason) throw new Error(signedInReason);
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
+  const authorization = await bearerHeader(page);
+  const headers = { Authorization: authorization };
+  expect((await page.request.get('/api/admin/me', { headers })).status()).toBe(200);
+  const created = await page.request.post('/api/workspace/pieces', { headers, data: { title: `Thumbnail walk ${Date.now()}`, templateId: 'blank' } });
+  expect(created.status()).toBe(201);
+  const slug = (await created.json()).piece.slug as string;
+  const path = `/api/editor/pieces/${slug}`;
+  try {
+    const initial = (await (await page.request.get(path, { headers })).json()).version;
+    const saved = await page.request.post(`${path}/versions`, { headers, data: {
+      baseVersionId: initial.id, htmlCode: '<canvas width="320" height="240"></canvas>', cssCode: '',
+      generatedCode: "const c=document.querySelector('canvas').getContext('2d');c.fillStyle='green';c.fillRect(0,0,320,240)",
+    } });
+    expect(saved.status()).toBe(201);
+    const version = (await saved.json()).version;
+    expect((await page.request.post(`/api/publishing/pieces/${slug}/status`, { headers, data: { to: 'active' } })).status()).toBe(200);
+    await page.goto('/admin');
+    await page.getByRole('button', { name: 'Fill missing thumbnails' }).click();
+    await expect(page.getByText(/Thumbnails saved:/)).toBeVisible({ timeout: 180000 });
+    const after = (await (await page.request.get(path, { headers })).json()).version;
+    expect(after.id).toBe(version.id);
+    expect(after.thumbnailFileId).toBeTruthy();
+    const file = await page.request.get(`/files/${after.thumbnailFileId}`);
+    expect(file.ok()).toBeTruthy();
+    console.log('Stored backfill thumbnail bytes:', (await file.body()).length);
+  } finally {
+    await page.request.delete(`/api/workspace/pieces/${slug}`, { headers });
+  }
+});

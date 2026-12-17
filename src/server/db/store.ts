@@ -11,6 +11,7 @@ export interface PieceListItem {
   artist: Pick<Artist, 'slug' | 'name'>;
   updatedAt: string;
   loveCount?: number;
+  thumbnailFileId?: string | null;
 }
 
 export interface PiecePage {
@@ -41,13 +42,13 @@ export interface Store {
 
 type PieceRow = {
   slug: string; title: string; description: string; artist_slug: string; artist_name: string;
-  love_count: number; updated_at: Date; version_number: number; html_code: string; css_code: string; generated_code: string;
+  love_count: number; updated_at: Date; version_number: number; html_code: string; css_code: string; generated_code: string; thumbnail_file_id: string | null;
 };
 
 const PUBLIC_PIECE = `
   SELECT p.slug, p.title, p.description, p.updated_at, ${loveCountSql('piece')} AS love_count,
          a.slug AS artist_slug, a.name AS artist_name,
-         v.version_number, v.html_code, v.css_code, v.generated_code
+         v.version_number, v.html_code, v.css_code, v.generated_code, v.thumbnail_file_id
   FROM pieces p
   JOIN artists a ON a.id = p.artist_id
   JOIN piece_versions v ON v.id = p.current_version_id
@@ -61,6 +62,7 @@ function toListItem(row: PieceRow): PieceListItem {
     artist: { slug: row.artist_slug, name: row.artist_name },
     updatedAt: row.updated_at.toISOString(),
     loveCount: row.love_count,
+    thumbnailFileId: row.thumbnail_file_id ?? null,
   };
 }
 

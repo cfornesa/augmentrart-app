@@ -1874,3 +1874,31 @@ CONFIRMED. `src/server/db/pool.ts` supplies the shared application pool. Store f
 CONFIRMED. `requireArtist.ts` owns the artist response guard, and `app.ts` reuses readers for each lookup. The Mistral adapter reads the output and timeout limits from `AI_LIMITS` and maps the SDK error finish to provider unavailability.
 
 CONFIRMED. `src/web/request.ts` owns JSON requests and bearer headers. `src/web/aiSentences.ts` supplies shared creation and edit messages. Uploads send `application/octet-stream`; a byte-detected role mismatch returns `role_mismatch`. File streams are destroyed when the response closes.
+
+### S8-02 automated thumbnails
+
+**CONFIRMED** Migration `0013_thumbnails.sql` adds one nullable file reference to
+`piece_versions`. The editor's shared version write starts without a reference;
+undo selects an existing version and restore copies its reference. The public
+piece read returns the current reference. No stored piece code is changed.
+
+**CONFIRMED** `src/core/thumbnailCapture.ts` supplies the optional capture script
+in `pieceDocument.ts`. `src/web/features/thumbnails/` runs a sandboxed frame,
+checks its message source and request, and uploads a PNG after the save returns.
+Canvas rendering is sampled after animation callbacks. SVG and owner images
+are rasterized in the frame. Unavailable, tainted and broken content can use the
+neutral tile. Styled HTML without a canvas, SVG or image uses the tile.
+
+**CONFIRMED** `src/server/features/thumbnails/routes.ts` checks the owner or
+configured admin and validates the PNG bounds. `src/server/db/thumbnailStore.ts`
+locks the version and stores the file record and reference together. The admin
+screen requests published versions one at a time. Backfill changes only the
+thumbnail reference. The file store excludes referenced thumbnails from uploads
+and serves them publicly only when a live published piece currently uses them.
+Other thumbnail files require a file token. Existing files remain stored.
+
+**CONFIRMED** The local signed-in walk covered both widths, the fixture AI edit,
+undo, restore, failed capture, owner images and admin backfill. The proving
+results and gate counts are recorded under S8-02. **ASSUMPTION** The capture
+limit is 640 pixels on the long side. Browser support for canvas export and
+cross-origin image access determines whether a picture is available.

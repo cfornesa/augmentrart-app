@@ -1,8 +1,10 @@
 import type { PieceVersion } from './piece.js';
 import { CLICK_HELPER_SCRIPT } from './clickHelper.js';
+import { THUMBNAIL_CAPTURE_SCRIPT } from './thumbnailCapture.js';
 
 export interface PieceDocumentInput {
   title: string;
+  thumbnailCapture?: boolean;
   version: Pick<PieceVersion, 'htmlCode' | 'cssCode' | 'generatedCode'>;
 }
 
@@ -29,13 +31,14 @@ const errorReporter = `
   });
 </script>`;
 
-export function buildPieceDocument({ title, version }: PieceDocumentInput): string {
+export function buildPieceDocument({ title, version, thumbnailCapture }: PieceDocumentInput): string {
   const cssCode = neutralizeClosingTag(version.cssCode, 'style');
   const generatedCode = neutralizeClosingTag(version.generatedCode, 'script');
 
   return `<!doctype html>
 <html lang="en">
-<head>
+<head>${thumbnailCapture ? `
+  <script>${THUMBNAIL_CAPTURE_SCRIPT}</script>` : ''}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)}</title>
