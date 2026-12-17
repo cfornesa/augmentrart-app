@@ -11214,7 +11214,7 @@ Hard dependencies: S9-01 before S9-02 (the room's silent controller uses the gra
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md`, `docs/DESIGN.md`
 - **GitHub number:** 114
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** all four
 - **Platform effect:** none (documents only); each later entry states its own.
 - **What changes for existing users and pieces:** Nothing.
@@ -11232,7 +11232,7 @@ Hard dependencies: S9-01 before S9-02 (the room's silent controller uses the gra
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/slice-9-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 This slice 9 section (S9-00 to S9-08), one pointer line in "Future slices", "Slice 9", and the slice 9 design scope notes in `docs/DESIGN.md`, in one commit. Muse creates the slice 9 GitHub issues (numbers from 114, milestone 9) from `main` after this plan merges, before any build starts.
@@ -11256,7 +11256,7 @@ No claim contradicts the roadmap or the Dec 17, 2026 rulings. **Pass test:** pus
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-9-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-00 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -11273,7 +11273,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
 
-**Result of S9-00 itself:** pending the owner's word on the plan.
+**Result of S9-00 itself:** The plan was written on `docs/slice-9-planning` at `e8ce892b` and merged at `40311196`. GitHub issues #114 to #122 were created and joined milestone 9. Issue #114 is closed with its evidence comment.
 
 ---
 
