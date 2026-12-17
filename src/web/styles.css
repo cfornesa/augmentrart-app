@@ -614,3 +614,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .piece-viewer--fullscreen { position: fixed; inset: 0; z-index: 1000; background: #080710; display: flex; flex-direction: column; padding: 12px; }
 .piece-viewer--fullscreen .piece-frame-wrap { flex: 1; min-height: 0; height: auto; }
 .piece-viewer--fullscreen .control-bar { flex: 0 0 auto; justify-content: center; }
+
+.standalone-view { width: 100%; height: 100vh; height: 100dvh; background: #080710; }
+.piece-viewer--standalone { height: 100%; display: flex; flex-direction: column; }
+.piece-viewer--standalone .piece-frame-wrap { flex: 1; height: auto; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+.piece-viewer--standalone .control-bar { flex: 0 0 auto; justify-content: center; padding: 8px 12px; }

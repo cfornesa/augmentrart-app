@@ -216,3 +216,73 @@ test('measure feed love requests during a local walk', async ({ page }) => {
   await expect.poll(() => calls.length).toBe(await page.locator('.feed__card').count());
   console.log('Feed walk love requests:', calls.length, 'elapsed ms:', Date.now() - start);
 });
+
+test.describe('standalone viewer signed out', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  test('parity, navigation, fullscreen and public visibility', async ({ page }, info) => {
+    await page.goto('/piece/tidal-orbit');
+    await expect(page.getByRole('link', { name: 'VR', exact: true })).toHaveAttribute('href', '/view/tidal-orbit');
+    await page.getByRole('link', { name: 'VR', exact: true }).click();
+    await expect(page).toHaveURL(/\/view\/tidal-orbit$/);
+    await expect(page.getByRole('navigation', { name: 'Directory' })).toHaveCount(0);
+    await expect(page.locator('iframe.piece-frame')).toHaveAttribute('sandbox', 'allow-scripts');
+    await expect(page.getByRole('link', { name: /Sign in to love/ })).toBeVisible();
+    const directory = path.join(os.tmpdir(), 'augmentrart-s8-06-evidence');
+    await fs.mkdir(directory, { recursive: true });
+    await page.screenshot({ path: path.join(directory, info.project.name + '-signed-out.png') });
+    await page.getByRole('button', { name: 'Fullscreen', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Exit fullscreen' })).toBeVisible();
+    await page.getByRole('button', { name: 'Exit fullscreen' }).click();
+    await page.getByRole('button', { name: 'Take screenshot' }).click();
+    await expect(page.getByText('No picture could be taken.')).toBeVisible({ timeout: 15000 });
+    await page.getByRole('link', { name: 'Back to piece' }).click();
+    await expect(page).toHaveURL(/\/piece\/tidal-orbit$/);
+    const popup = page.waitForEvent('popup');
+    await page.getByRole('link', { name: /Open on its own/ }).click();
+    const standalone = await popup;
+    await expect(standalone).toHaveURL(/\/view\/tidal-orbit$/);
+    await standalone.close();
+    await page.goto('/view/paper-comet');
+    await expect(page.getByText('We could not find that.')).toBeVisible();
+    const render = await page.request.get('/api/pieces/tidal-orbit/render');
+    expect(render.ok()).toBeTruthy();
+    expect(render.headers()['content-security-policy']).toContain('sandbox allow-scripts');
+    await page.goto('/embed/tidal-orbit');
+    await expect(page.locator('iframe.piece-frame')).toHaveAttribute('sandbox', 'allow-scripts');
+  });
+});
+
+test.describe('standalone viewer owner', () => {
+  test.use({ storageState: async ({}, use, info) => {
+    await use(path.join(os.tmpdir(), 'augmentrart-app-e2e-auth-state-' + info.project.name + '.json'));
+  } });
+  test('owner controls and VR entry for flat and spatial pieces', async ({ page }, info) => {
+    const req = page.waitForRequest(r => r.url().endsWith('/api/me') && Boolean(r.headers().authorization));
+    await page.goto('/account');
+    const headers = { Authorization: (await req).headers().authorization! };
+    for (const templateId of ['blank', 'threejs']) {
+      const created = await page.request.post('/api/workspace/pieces', { headers, data: { templateId } });
+      expect(created.ok()).toBeTruthy();
+      const { piece } = await created.json();
+      const pub = await page.request.post('/api/publishing/pieces/' + piece.slug + '/status', { headers, data: { to: 'active' } });
+      expect(pub.ok()).toBeTruthy();
+      await page.goto('/piece/' + piece.slug);
+      await page.getByRole('link', { name: 'VR', exact: true }).click();
+      await expect(page).toHaveURL(new RegExp('/view/' + piece.slug + '$'));
+      await expect(page.getByRole('button', { name: /Love/ })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Download' })).toBeVisible();
+      const download = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Download' }).click();
+      expect((await download).suggestedFilename()).toBe(piece.slug + '.html');
+      await page.getByRole('button', { name: /^Love / }).click();
+      await expect(page.getByRole('button', { name: /^Loved / })).toBeVisible();
+      await expect(page.locator('iframe.piece-frame')).toHaveAttribute('sandbox', 'allow-scripts');
+      const directory = path.join(os.tmpdir(), 'augmentrart-s8-06-evidence');
+      await fs.mkdir(directory, { recursive: true });
+      await page.screenshot({ path: path.join(directory, info.project.name + '-' + templateId + '-owner.png') });
+      await page.getByRole('button', { name: 'Fullscreen', exact: true }).click();
+      await page.getByRole('button', { name: 'Exit fullscreen' }).click();
+      await page.getByRole('link', { name: 'Back to piece' }).click();
+    }
+  });
+});

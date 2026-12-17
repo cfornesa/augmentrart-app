@@ -28,6 +28,7 @@ import UploadsPage from './features/uploads/UploadsPage';
 import { fetchUploads, uploadFile } from './features/uploads/uploadsApi';
 import CreatePage from './features/create/CreatePage';
 import { createAiPiece, fetchAiStatus } from './features/create/createApi';
+import PieceViewer from './features/viewer/PieceViewer';
 import ControlBar from './features/controls/ControlBar';
 import DownloadButton from './features/download/DownloadButton';
 import OwnerDownload from './features/download/OwnerDownload';
@@ -80,6 +81,7 @@ export default function App() {
       {/* The embed page carries none of the site's corners. */}
       <Routes>
         <Route path="/embed/:slug" element={null} />
+        <Route path="/view/:slug" element={null} />
         <Route path="*" element={<>
           <nav className="directory-corner" aria-label="Directory"><Link to="/artists">Artists</Link><Link to="/feed">Feed</Link></nav>
           {clerkConfigured && <AuthControls />}
@@ -102,7 +104,8 @@ export default function App() {
           <Route path="/admin" element={<AdminPage api={adminApi} backfill={thumbnailApi.backfill} />} />
         </>}
         <Route path="/" element={<GalleryHome />} />
-        <Route path="/piece/:slug" element={<PiecePage Controls={ControlBar} Embed={clerkConfigured ? PieceOwnerEmbed : undefined} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
+        <Route path="/piece/:slug" element={<PiecePage Viewer={PieceViewer} Controls={ControlBar} Embed={clerkConfigured ? PieceOwnerEmbed : undefined} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
+        <Route path="/view/:slug" element={<PiecePage standalone Viewer={PieceViewer} Controls={ControlBar} Embed={clerkConfigured ? PieceOwnerEmbed : undefined} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
         <Route path="/embed/:slug" element={<EmbedPage />} />
         <Route path="/artist/:slug" element={<ArtistPage />} />
         <Route path="/post/:slug" element={<PostPage api={postsApi} Love={clerkConfigured ? PostLove : undefined} />} />
