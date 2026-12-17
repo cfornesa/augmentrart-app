@@ -9397,7 +9397,7 @@ Hard dependencies: S8-02 before S8-03; S8-04 before S8-05; S8-05 before S8-06, S
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/slice-8-planning`
-- **Status:** Built, awaiting owner sign-off and merge
+- **Status:** Closed
 
 **1. Deliverables**
 This slice 8 section (S8-00 to S8-11), one pointer line in "Future slices", "Slice 8", and the slice 8 design notes in `docs/DESIGN.md`, in one commit. By continuation ruling (Dec 16, 2026), the same commit sets five stale slice 7 status lines to Closed: S7-05, and Prompts S7-01.1, S7-07.2, S7-08.1 and S7-09.1. Muse creates the slice 8 GitHub issues (numbers from 96) from `main` after this plan merges, before any build starts.
@@ -9412,7 +9412,7 @@ None built.
 Documents only; no gates run. `git diff --check` is clean. The diff holds only `docs/ISSUES.md` and `docs/DESIGN.md`. Each implementation prompt updates its entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed**.
 
 **5. Criteria and pass test**
-No claim contradicts the roadmap or the Dec 16, 2026 rulings. **Pass test:** pushed on `docs/slice-8-planning` and verified with `git ls-remote`. **Result:** written on the branch; the remote tip is verified after the commit and reported in the run report.
+No claim contradicts the roadmap or the Dec 16, 2026 rulings. **Pass test:** pushed on `docs/slice-8-planning` and verified with `git ls-remote`. **Result:** The plan was written at 94a43f3f, amended at e843bae07e529118b73cd6f400b61ca180a73193, and merged at 27509fa7bc34e4b80c62b3b5867673b6d6799f02. GitHub issue #96 is closed with evidence comment 7797078710.
 
 ### Prompt S8-00.1: merge of `docs/slice-8-planning`
 
@@ -9421,7 +9421,7 @@ No claim contradicts the roadmap or the Dec 16, 2026 rulings. **Pass test:** pus
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-8-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-00 to **Closed** in this file and records the merge hash and the proof.
@@ -9436,7 +9436,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` and `docs/DESIGN.md`; `git diff --check` is clean; on a documents-only diff `npm test` and `npm run check` are not run; the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the verified remote `main` tip and S8-00 reads Closed.
+**Pass test:** both commits are on the verified remote `main` tip and S8-00 reads Closed. **Result:** This record commit and the merge are on the verified remote `main` tip, and S8-00 reads Closed.
 
 ---
 
@@ -9445,7 +9445,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 - **Depends on:** this plan merged; the slice 8 GitHub issues created
 - **Creates:** none
 - **Changes:** `src/web/styles.css`, a browser spec, `docs/ISSUES.md`
-- **GitHub number:** assigned at creation (from 96)
+- **GitHub number:** 97
 - **Status:** Open
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four)
 - **Platform effect:** Layout only. Checked at 375 and 1280; the same in a web view.
@@ -9513,7 +9513,7 @@ Step 0: origin and both tips as reported; the diff holds only `src/web/styles.cs
 - **Depends on:** S8-01
 - **Creates:** one migration (`0013`), a thumbnail capture script in core, `src/server/features/thumbnails/`, `src/web/features/thumbnails/`
 - **Changes:** `src/core/pieceDocument.ts`, `src/server/db/` (editor, file, public read), editor and admin screens through `App.tsx`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** assigned at creation (from 96)
+- **GitHub number:** 98
 - **Status:** Open
 - **Target user profiles:** Curious Visitor (sees pictures); Aspiring Creator and Independent Interactive Artist (get them with no extra work)
 - **Platform effect:** Capture uses the canvas in the web view itself; no browser extension, no server renderer. Editor checked at 375 and 1280.
@@ -9586,7 +9586,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Depends on:** S8-02
 - **Creates:** a browser spec
 - **Changes:** public gallery and artist reads, `src/web/components/GridView.tsx`, `UniverseView.tsx`, `src/web/styles.css`, `docs/ISSUES.md`
-- **GitHub number:** assigned at creation (from 96)
+- **GitHub number:** 99
 - **Status:** Open
 - **Target user profiles:** Curious Visitor first; all four
 - **Platform effect:** Plain images and CSS; no live piece runs on the home screen. Checked at 375 and 1280.
@@ -9653,7 +9653,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Depends on:** S8-03
 - **Creates:** tests
 - **Changes:** `src/core/pieceRegistry.ts`, AI rules and instructions, AI route checks, `src/web/features/editor/`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** assigned at creation (from 96)
+- **GitHub number:** 100
 - **Status:** Open
 - **Target user profiles:** Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** Editor group checked at 375 and 1280.
@@ -9735,7 +9735,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Depends on:** S8-04
 - **Creates:** `src/web/features/controls/`
 - **Changes:** `src/web/screens/PiecePage.tsx`, `App.tsx`, `styles.css`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** assigned at creation (from 96)
+- **GitHub number:** 101
 - **Status:** Open
 - **Target user profiles:** all four
 - **Platform effect:** Fullscreen falls back to a fill-the-window mode where element fullscreen is missing. Checked at 375 and 1280.
@@ -9802,7 +9802,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Depends on:** S8-05
 - **Creates:** `src/web/features/viewer/`
 - **Changes:** `App.tsx`, `PiecePage.tsx`, the bar, `styles.css`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** assigned at creation (from 96)
+- **GitHub number:** 102
 - **Status:** Open
 - **Target user profiles:** all four
 - **Platform effect:** An ordinary app address, so a web view can open it. Checked at 375 and 1280.
@@ -9870,7 +9870,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Depends on:** S8-06
 - **Creates:** a piece-kind function in core, the gallery and world forms in `src/web/features/viewer/`
 - **Changes:** `src/core/pieceDocument.ts` (world steering only), `styles.css`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** assigned at creation (from 96)
+- **GitHub number:** 103
 - **Status:** Open
 - **Target user profiles:** Curious Visitor, Independent Interactive Artist; all four
 - **Platform effect:** No WebXR and no headset API. CSS 3D and touch, mouse and keyboard, so a web view can do it. Checked at 375 and 1280.
@@ -9943,7 +9943,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Depends on:** S8-07
 - **Creates:** a download page builder in core
 - **Changes:** `src/core/pieceDownload.ts`, `src/server/features/download/routes.ts`, `src/web/features/download/`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** assigned at creation (from 96)
+- **GitHub number:** 104
 - **Status:** Open
 - **Target user profiles:** Tinkerer, Independent Interactive Artist (owners, who alone can download)
 - **Platform effect:** One HTML file, opened in any current browser. Fullscreen has the same fallback as online. Checked at 375 and 1280.
@@ -10010,7 +10010,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Depends on:** S8-08
 - **Creates:** `src/web/features/instruments/`, engine asset routes
 - **Changes:** the bar, the viewer, core message rules, download builder and route, `package.json`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** assigned at creation (from 96)
+- **GitHub number:** 105
 - **Status:** Open
 - **Target user profiles:** Curious Visitor (plays), Aspiring Creator and Independent Interactive Artist (declare)
 - **Platform effect:** Needs camera and audio permission; a later app shell must grant them. No frame carries `allow-same-origin`. Checked at 375 and 1280.
@@ -10083,7 +10083,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Depends on:** S8-09
 - **Creates:** no files
 - **Changes:** `docs/ISSUES.md`
-- **GitHub number:** assigned at creation (from 96)
+- **GitHub number:** 106
 - **Status:** Open
 - **Target user profiles:** all four
 - **Platform effect:** The platform check for the slice: list any new place that would block a web view, at 375 and 1280.
@@ -10175,7 +10175,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; 
 - **Depends on:** S8-10, with blocking findings settled
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** assigned at creation (from 96)
+- **GitHub number:** 107
 - **Status:** Open
 - **Target user profiles:** all four
 - **Platform effect:** The walk is done at 375 and 1280 in exact-size frames.
