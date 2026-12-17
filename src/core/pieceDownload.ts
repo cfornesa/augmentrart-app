@@ -28,3 +28,79 @@ export function inlinePieceMedia<T extends PieceCode>(code: T, files: ReadonlyMa
   }
   return { ...code, htmlCode, cssCode: fill(code.cssCode), generatedCode: fill(code.generatedCode) };
 }
+
+// The same list drives the site bar and the portable page.
+export type PieceControl = 'back' | 'open' | 'vr' | 'reset' | 'download' | 'fullscreen' | 'love' | 'capture';
+export type PieceView = 'regular' | 'standalone' | 'gallery' | 'world';
+export function pieceControls(view: PieceView): PieceControl[] {
+  return [
+    ...(view === 'regular' ? ['open', 'vr'] as const : view === 'standalone' ? ['back'] as const : ['back', 'reset'] as const),
+    'download', 'fullscreen', 'love', 'capture',
+  ];
+}
+
+export function downloadControls(view: PieceView): PieceControl[] {
+  return pieceControls(view).filter(control => !['open', 'vr', 'download', 'love'].includes(control));
+}
+
+import { buildPieceDocument, escapeHtml } from './pieceDocument.js';
+
+export function externalReferences(code: PieceCode): string[] {
+  const text = [code.htmlCode, code.cssCode, code.generatedCode].join('\n');
+  const matches = text.matchAll(/(?:\b(?:src|href)\s*=\s*["']|\b(?:from\s*|import\s*\(\s*)["']|url\(\s*["']?|(?:fetch|importScripts)\(\s*["'])(https?:\/\/[^\s"'<>\u0029]+)/gi);
+  return [...new Set(Array.from(matches, match => match[1]!))];
+}
+
+export function downloadContents(code: PieceCode): string {
+  const addresses = externalReferences(code);
+  const model = usesModelScript(code);
+  return 'This file contains the piece’s HTML, styles and JavaScript' +
+    (model ? ', the model viewer' : '') +
+    ' and any included media. ' +
+    (addresses.length ? 'These addresses remain on the internet: ' + addresses.join(', ') + '. ' : 'No external library addresses were found in the piece code. ') +
+    'There is no Love or immersive room inside this file. Visit the piece page on AugmentrART for them, and for Download and Open on its own.';
+}
+
+export function buildPieceDownload(input: { title: string; version: PieceCode; view: PieceView; pieceUrl: string; contentsCode?: PieceCode }): string {
+  const { title, version, view, pieceUrl } = input;
+  const controls = downloadControls(view);
+  const frame = buildPieceDocument({ title, version, thumbnailCapture: true, worldSteering: view === 'world' });
+  const buttons = controls.map(control => {
+    if (control === 'back') return `<a href="${escapeHtml(pieceUrl)}">Back to piece</a>`;
+    if (control === 'reset') return '<button id="reset">Reset view</button>';
+    if (control === 'fullscreen') return '<button id="fullscreen">Fullscreen</button>';
+    if (control === 'capture') return '<button id="capture">Take screenshot</button>';
+    return '';
+  }).join('');
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<style>body{margin:0;background:#171722;color:#fff;font:16px system-ui}main{display:flex;flex-direction:column;min-height:80vh}iframe{border:0;width:100%;flex:1;min-height:65vh;background:white}nav{display:flex;gap:.6rem;flex-wrap:wrap;padding:.75rem}button,nav a{font:inherit;color:inherit;background:transparent;border:1px solid #aaa;border-radius:.4rem;padding:.5rem;cursor:pointer}aside{padding:1rem;overflow-wrap:anywhere}a{color:inherit}.full{position:fixed;inset:0;z-index:10;background:#171722}</style>
+</head><body><main id="viewer"><iframe id="piece" title="${escapeHtml(title)}" sandbox="allow-scripts" srcdoc="${escapeHtml(frame)}"></iframe><nav>${buttons}</nav><span id="notice" role="status"></span></main>
+<aside><h1>${escapeHtml(title)}</h1><p>${escapeHtml(downloadContents(input.contentsCode ?? version))}</p><a href="${escapeHtml(pieceUrl)}">Visit the piece page on AugmentrART</a></aside>
+<script>
+(function(){
+var viewer=document.getElementById('viewer'), frame=document.getElementById('piece'), full=document.getElementById('fullscreen'), notice=document.getElementById('notice'), pending=null;
+function setFull(on){viewer.classList.toggle('full',on);full.textContent=on?'Exit fullscreen':'Fullscreen'}
+full.onclick=function(){
+ if(viewer.classList.contains('full')){if(document.fullscreenElement && document.exitFullscreen)document.exitFullscreen().catch(function(){});setFull(false)}
+ else{setFull(true);if(viewer.requestFullscreen)viewer.requestFullscreen().catch(function(){})}
+};
+document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement)setFull(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!document.fullscreenElement)setFull(false)});
+var reset=document.getElementById('reset');
+if(reset)reset.onclick=function(){if(${view === 'world'})frame.contentWindow.postMessage({type:'augmentrart:reset-view'},'*');else frame.srcdoc=frame.srcdoc};
+document.getElementById('capture').onclick=function(){
+ pending=String(Date.now());notice.textContent='Taking picture…';
+ frame.contentWindow.postMessage({type:'augmentrart:capture',request:pending},'*');
+ setTimeout(function(){if(pending){pending=null;notice.textContent='No picture could be taken.'}},12000);
+};
+window.addEventListener('message',function(e){
+ if(e.source!==frame.contentWindow||!pending||e.data?.type!=='augmentrart:thumbnail'||e.data.request!==pending)return;
+ pending=null;var image=e.data.image;
+ if(typeof image!=='string'||!image.startsWith('data:image/png;base64,')||image.length>2800000){notice.textContent='No picture could be taken.';return}
+ var a=document.createElement('a');a.href=image;a.download='piece.png';a.click();notice.textContent='';
+});
+})();
+</script></body></html>`;
+}

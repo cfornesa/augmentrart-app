@@ -8,6 +8,7 @@ import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import { Pool } from 'pg';
 import { inlinePieceMedia, referencedFileIds } from '../src/core/pieceDownload.js';
+import { escapeHtml } from '../src/core/pieceDocument.js';
 import { insertModel, insertPicture } from '../src/core/pieceInsert.js';
 import { migrateDatabase } from '../src/server/db/migrate.js';
 import { PostgresEditorStore } from '../src/server/db/editorStore.js';
@@ -40,7 +41,7 @@ test('media swap puts the model script inside without expanding replacement patt
   assert.equal(inlinePieceMedia(code, new Map(), 'a="$&</script>"').htmlCode, '<script>a="$&<\\/script>"</script>\n<p></p>');
 });
 
-test('the owner downloads any status with own live media inside; nobody else can', {
+test('only the owner downloads published permitted pieces with own live media inside', {
   skip: !databaseUrl && 'DATABASE_URL is unset',
 }, async () => {
   const schema = `download_test_${process.pid}_${Math.random().toString(36).slice(2)}`;
@@ -82,6 +83,8 @@ test('the owner downloads any status with own live media inside; nobody else can
     await addPiece('a-draft', 'draft');
     await addPiece('a-published', 'active');
     await addPiece('an-archived', 'archived');
+    await addPiece('disabled', 'active');
+    await pool.query(`UPDATE piece_versions SET html_code = html_code || '<div id="augmentrart-settings" data-download="off"></div>' WHERE piece_id = (SELECT id FROM pieces WHERE slug = 'disabled')`);
     await addPiece('a-deleted', 'active', true);
 
     const lookup: OwnerLookup = { async findArtistByClerkUserId(id) { return id === 'owner' ? { id: owner, deleted: false } : id === 'other' ? { id: other, deleted: false } : null; } };
@@ -98,24 +101,29 @@ test('the owner downloads any status with own live media inside; nobody else can
     const url = `http://127.0.0.1:${(instance.address() as AddressInfo).port}/api/download/pieces`;
     const get = (slug: string, user?: string) => fetch(`${url}/${slug}`, user ? { headers: { authorization: `Bearer ${user}` } } : {});
 
-    const missingScript = await fetch(url.replace('/api/', '/broken/') + '/a-draft', { headers: { authorization: 'Bearer owner' } });
+    const missingScript = await fetch(url.replace('/api/', '/broken/') + '/a-published', { headers: { authorization: 'Bearer owner' } });
     assert.equal(missingScript.status, 503);
     assert.deepEqual(await missingScript.json(), { error: 'storage_unavailable' });
 
-    for (const slug of ['a-draft', 'a-published', 'an-archived']) {
+    for (const slug of ['a-draft', 'an-archived', 'disabled']) {
+      const refused = await get(slug, 'owner');
+      assert.equal(refused.status, 403);
+      assert.deepEqual(await refused.json(), { error: 'download_disabled' });
+    }
+    for (const slug of ['a-published']) {
       const response = await get(slug, 'owner');
       assert.equal(response.status, 200);
       assert.equal(response.headers.get('content-disposition'), `attachment; filename=${slug}.html`);
       assert.match(response.headers.get('content-type')!, /^text\/html/);
       assert.equal(response.headers.get('cache-control'), 'private, no-store');
       const body = await response.text();
-      for (const part of ['<h1>Mine</h1>', 'h1{color:red}', 'window.ready = 1;']) assert.ok(body.includes(part));
+      for (const part of ['<h1>Mine</h1>', 'h1{color:red}', 'window.ready = 1;']) assert.ok(body.includes(escapeHtml(part)));
       assert.ok(body.includes(`data:image/png;base64,${picturePixels.toString('base64')}`));
       assert.ok(body.includes(`data:model/gltf-binary;base64,${cubeGlbBytes().toString('base64')}`));
       assert.equal(body.includes('/vendor/model-viewer.min.js'), false);
       assert.ok(body.length > 1_000_000);
-      assert.ok(body.includes(`src="/files/${foreign}"`));
-      assert.ok(body.includes(`src="/files/${gone}"`));
+      assert.ok(body.includes(escapeHtml(`src="/files/${foreign}"`)));
+      assert.ok(body.includes(escapeHtml(`src="/files/${gone}"`)));
       assert.equal(body.includes(foreignPixels.toString('base64')), false);
       assert.equal(body.includes(gonePixels.toString('base64')), false);
     }
@@ -132,4 +140,24 @@ test('the owner downloads any status with own live media inside; nobody else can
     await admin.query(`DROP SCHEMA ${schema} CASCADE`);
     await admin.end();
   }
+});
+
+test('portable controls and contents match the source and exclude site-only actions', async () => {
+  const { buildPieceDownload, downloadContents, downloadControls, pieceControls } = await import('../src/core/pieceDownload.js');
+  const code = { htmlCode: '<script src="https://cdn.example/three.js"></script><p>Art</p>', cssCode: '', generatedCode: '' };
+  for (const view of ['regular', 'standalone', 'gallery', 'world'] as const) {
+    const controls = downloadControls(view);
+    assert.deepEqual(controls, pieceControls(view).filter(c => !['open', 'vr', 'download', 'love'].includes(c)));
+    const page = buildPieceDownload({ title: '<Art>', version: code, view, pieceUrl: 'https://example.com/piece/art' });
+    assert.ok(page.includes('sandbox="allow-scripts"'));
+    assert.ok(page.includes('https://example.com/piece/art'));
+    assert.ok(page.includes('https://cdn.example/three.js'));
+    assert.ok(page.includes('no Love or immersive room'));
+    assert.equal(page.includes('>Download<'), false);
+    assert.equal(page.includes('>Open on its own'), false);
+    assert.equal(page.includes('id="reset"'), view === 'gallery' || view === 'world');
+    assert.ok(page.includes('>Fullscreen<'));
+    assert.ok(page.includes('>Take screenshot<'));
+  }
+  assert.match(downloadContents({ htmlCode: '', cssCode: '', generatedCode: '' }), /No external library addresses/);
 });

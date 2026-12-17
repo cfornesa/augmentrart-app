@@ -293,3 +293,124 @@ test.describe('standalone viewer owner', () => {
     }
   });
 });
+
+import { pathToFileURL } from 'node:url';
+import { buildPieceDocument } from '../../src/core/pieceDocument.js';
+import { inlinePieceMedia } from '../../src/core/pieceDownload.js';
+import { writeSetting } from '../../src/core/pieceRegistry.js';
+import { insertModel, insertPicture } from '../../src/core/pieceInsert.js';
+import { cubeGlbBytes } from '../fixtures/uploadBytes.js';
+
+test.describe('portable download owner', () => {
+  test.use({ storageState: async ({}, use, info) => {
+    await use(path.join(os.tmpdir(), 'augmentrart-app-e2e-auth-state-' + info.project.name + '.json'));
+  } });
+test('portable downloads: regular, standalone, gallery, world, picture, model, library and permissions', async ({ page, browser }, info) => {
+  test.setTimeout(180_000);
+  const evidence = path.join(os.tmpdir(), 'augmentrart-s8-08-evidence');
+  await fs.mkdir(evidence, { recursive: true });
+  const pending = page.waitForRequest(r => r.url().endsWith('/api/me') && Boolean(r.headers().authorization));
+  await page.goto('/account');
+  const headers = { Authorization: (await pending).headers().authorization! };
+  const signedOut = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  expect((await signedOut.request.get(new URL('/api/download/pieces/missing', page.url()).href)).status()).toBe(401);
+  await signedOut.close();
+
+  const picture = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aXcAAAAASUVORK5CYII=', 'base64');
+  const model = cubeGlbBytes();
+  async function upload(role: 'image' | 'model', bytes: Buffer) {
+    const result = await page.request.post('/api/uploads?role=' + role + '&name=walk.' + (role === 'image' ? 'png' : 'glb'), {
+      headers: { ...headers, 'Content-Type': 'application/octet-stream' }, data: bytes,
+    });
+    expect(result.status()).toBe(201);
+    return (await result.json()).file.id as string;
+  }
+  const pictureId = await upload('image', picture);
+  const modelId = await upload('model', model);
+  const base = { htmlCode: '<canvas width="300" height="200"></canvas>', cssCode: '',
+    generatedCode: "const ctx=document.querySelector('canvas').getContext('2d');ctx.fillStyle='orange';ctx.fillRect(0,0,300,200);" };
+  const pictured = insertPicture({ ...base, htmlCode: writeSetting(base.htmlCode, '2d', 'piece-kind') }, { id: pictureId, name: 'picture' });
+  const modeled = insertModel({ ...base, htmlCode: writeSetting(base.htmlCode, '3d', 'piece-kind') }, { id: modelId, name: 'model' });
+  type Code = typeof base;
+  async function create(code?: Code, templateId = 'blank') {
+    const created = await page.request.post('/api/workspace/pieces', { headers, data: { templateId } });
+    expect(created.ok()).toBeTruthy();
+    const slug = (await created.json()).piece.slug as string;
+    const editor = '/api/editor/pieces/' + slug;
+    const initial = await (await page.request.get(editor, { headers })).json();
+    let version = initial.version as Code;
+    if (code) {
+      const saved = await page.request.post(editor + '/versions', { headers, data: { baseVersionId: initial.version.id, ...code } });
+      expect(saved.ok()).toBeTruthy();
+      version = (await saved.json()).version;
+    }
+    return { slug, editor, version, title: initial.piece.title as string };
+  }
+  async function publish(slug: string) {
+    expect((await page.request.post('/api/publishing/pieces/' + slug + '/status', { headers, data: { to: 'active' } })).ok()).toBeTruthy();
+  }
+  const flat = await create(pictured);
+  await page.goto('/workspace/piece/' + flat.slug);
+  await expect(page.getByLabel('Allow downloads')).toHaveCount(0);
+  expect((await page.request.get('/api/download/pieces/' + flat.slug, { headers })).status()).toBe(403);
+  await publish(flat.slug);
+  const world = await create(modeled);
+  await publish(world.slug);
+  const starter = await create(undefined, 'threejs');
+  await publish(starter.slug);
+  const script = await fs.readFile(new URL('../../node_modules/@google/model-viewer/dist/model-viewer-umd.min.js', import.meta.url), 'utf8');
+  const media = new Map([
+    [pictureId, { contentType: 'image/png', base64: picture.toString('base64') }],
+    [modelId, { contentType: 'model/gltf-binary', base64: model.toString('base64') }],
+  ]);
+  for (const [name, piece, url] of [
+    ['regular-picture', flat, '/piece/'],
+    ['standalone-picture', flat, '/view/'],
+    ['gallery-2d', flat, '/view/'],
+    ['world-3d-model', world, '/view/'],
+  ] as const) {
+    await page.goto(url + piece.slug + (name.includes('gallery') || name.includes('world') ? '?form=immersive' : ''));
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download', exact: true }).click();
+    const download = await downloadPromise;
+    const file = path.join(evidence, info.project.name + '-' + name + '.html');
+    await download.saveAs(file);
+    const before = buildPieceDocument({ title: piece.title, version: inlinePieceMedia(piece.version, media, script) });
+    console.log('S8-08 sizes', info.project.name, name, Buffer.byteLength(before), (await fs.stat(file)).size);
+    await page.context().setOffline(true);
+    try {
+      const disk = await page.context().newPage();
+      try {
+        await disk.goto(pathToFileURL(file).href);
+        const frame = disk.frameLocator('#piece');
+        await expect(frame.locator('canvas').first()).toBeVisible();
+        if (name.includes('picture') || name.includes('gallery')) await expect(frame.locator('img')).toBeVisible();
+        if (name.includes('model')) await expect(frame.locator('model-viewer')).toBeAttached();
+        await expect(disk.getByText(/no Love or immersive room/)).toBeVisible();
+        await expect(disk.getByRole('link', { name: 'Visit the piece page on AugmentrART' })).toHaveAttribute('href', new RegExp('/piece/' + piece.slug + '$'));
+        await expect(disk.getByRole('button', { name: 'Download' })).toHaveCount(0);
+        await disk.getByRole('button', { name: 'Fullscreen' }).click();
+        await disk.getByRole('button', { name: 'Exit fullscreen' }).click();
+        if (name.includes('gallery') || name.includes('world')) await disk.getByRole('button', { name: 'Reset view' }).click();
+        const capture = disk.waitForEvent('download');
+        await disk.getByRole('button', { name: 'Take screenshot' }).click();
+        expect((await capture).suggestedFilename()).toBe('piece.png');
+        await disk.screenshot({ path: path.join(evidence, info.project.name + '-' + name + '.png') });
+      } finally { await disk.close(); }
+    } finally { await page.context().setOffline(false); }
+  }
+  const library = await page.request.get('/api/download/pieces/' + starter.slug, { headers });
+  expect(await library.text()).toContain('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js');
+  await page.goto('/workspace/piece/' + flat.slug);
+  await expect(page.getByLabel('Allow downloads')).toHaveValue('on');
+  const current = await (await page.request.get(flat.editor, { headers })).json();
+  const disabled = await page.request.post(flat.editor + '/versions', { headers, data: {
+    baseVersionId: current.version.id, ...pictured, htmlCode: writeSetting(pictured.htmlCode, 'off', 'download'),
+  } });
+  expect(disabled.ok()).toBeTruthy();
+  expect((await page.request.get('/api/download/pieces/' + flat.slug, { headers })).status()).toBe(403);
+  await page.goto('/piece/' + flat.slug);
+  await expect(page.getByRole('link', { name: /Open on its own/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Download' })).toHaveCount(0);
+});
+});

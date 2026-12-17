@@ -31,3 +31,12 @@ test('every control round trips without losing other controls or legacy attribut
     assert.equal(readSetting(invalid, item.key), item.default);
   }
 });
+
+test('downloads default on and preserve other settings when switched off', () => {
+  const html = '<div id="augmentrart-settings" data-click-placement="top" hidden></div>';
+  assert.equal(readSetting(html, 'download'), 'on');
+  const changed = writeSetting(html, 'off', 'download');
+  assert.equal(readSetting(changed, 'download'), 'off');
+  assert.equal(readSetting(changed), 'top');
+  assert.equal(readSetting(writeSetting(changed, 'on', 'download'), 'download'), 'on');
+});

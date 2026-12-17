@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import { readFile } from 'node:fs/promises';
 import type { Readable } from 'node:stream';
-import { buildPieceDocument } from '../../../core/pieceDocument.js';
-import { inlinePieceMedia, referencedFileIds, usesModelScript, type InlineFile } from '../../../core/pieceDownload.js';
+import { readSetting } from '../../../core/pieceRegistry.js';
+import { pieceKind } from '../../../core/pieceKind.js';
+import { buildPieceDownload, inlinePieceMedia, referencedFileIds, usesModelScript, type InlineFile, type PieceView } from '../../../core/pieceDownload.js';
 import type { EditorStore } from '../../db/editorStore.js';
 import type { FileStore } from '../../db/fileStore.js';
 import type { OwnerLookup } from '../../db/ownerLookup.js';
@@ -27,6 +28,14 @@ export function createDownloadRoutes({ pieces, files, storage, modelScriptPath }
       const view = await pieces.read(owner.artistId, request.params.slug!);
       if (!view) return response.status(404).json({ error: 'not_found' });
 
+      if (view.piece.status !== 'active' || readSetting(view.version.htmlCode, 'download') !== 'on')
+        return response.status(403).json({ error: 'download_disabled' });
+
+      const source = request.query.view;
+      if (source !== undefined && source !== 'regular' && source !== 'standalone' && source !== 'immersive')
+        return response.status(400).json({ error: 'invalid_view' });
+      const form: PieceView = source === 'immersive' ? (pieceKind(view.version) === '3d' ? 'world' : 'gallery')
+        : source === 'standalone' ? 'standalone' : 'regular';
       const wanted = referencedFileIds(view.version);
       const media = new Map<string, InlineFile>();
       if (wanted.size) {
@@ -44,7 +53,10 @@ export function createDownloadRoutes({ pieces, files, storage, modelScriptPath }
         try { modelScript = await readFile(modelScriptPath, 'utf8'); }
         catch { return response.status(503).json({ error: 'storage_unavailable' }); }
       }
-      const document = buildPieceDocument({ title: view.piece.title, version: inlinePieceMedia(view.version, media, modelScript) });
+      const protocol = request.get('x-forwarded-proto') === 'https' ? 'https' : request.protocol;
+      const pieceUrl = `${protocol}://${request.get('host')}/piece/${encodeURIComponent(view.piece.slug)}`;
+      const document = buildPieceDownload({ title: view.piece.title, version: inlinePieceMedia(view.version, media, modelScript),
+        contentsCode: view.version, view: form, pieceUrl });
 
       response.attachment(`${view.piece.slug}.html`);
       response.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });

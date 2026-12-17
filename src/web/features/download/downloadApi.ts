@@ -1,6 +1,9 @@
 import { apiFetch } from '../../request.js';
 export async function fetchPieceFile(token: string, slug: string): Promise<Blob> {
-  const response = await apiFetch(`/api/download/pieces/${encodeURIComponent(slug)}`, token);
+  const view = window.location.pathname.startsWith('/view/')
+    ? (new URLSearchParams(window.location.search).get('form') === 'immersive' ? 'immersive' : 'standalone')
+    : 'regular';
+  const response = await apiFetch(`/api/download/pieces/${encodeURIComponent(slug)}?view=${view}`, token);
   if (!response.ok) throw new Error('Download request failed');
   return response.blob();
 }

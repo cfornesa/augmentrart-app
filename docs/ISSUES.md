@@ -10107,6 +10107,12 @@ Gates and sign-in walk as in the slice rules. Unit: inlining and token rules hol
 The exception list is Love, Download, Open on its own and the immersive rooms. The test is not full control parity in the file: every other control the view offered works, and the file's contents text states no Love and no immersive rooms inside, with a working link to the piece page where they are. The words are true. The sound and tracking engine is not tested here; S8-09 closes it.
 **Pass test:** gates and walk pass, pushed on `feat/download-parity`, verified with `git ls-remote`.
 
+**Build result, Dec 17, 2026:** CONFIRMED on the local Chromium walk at 375 and 1280. Regular picture, standalone picture, 2D gallery and 3D world model files opened from disk with the network off. Fullscreen, reset where offered, and screenshot worked. The starter's Three.js address was listed in the contents. Draft and permission-off routes returned 403, signed-out returned 401, and the default-on published piece downloaded. The draft editor had no download setting and the disabled piece had no Download button.
+
+**Sizes, bytes, before → after:** phone regular 1,823 → 9,466, standalone 1,823 → 9,535, gallery 1,823 → 9,573, world model 1,075,677 → 1,163,250. Desktop regular 1,823 → 9,467, standalone 1,823 → 9,537, gallery 1,823 → 9,575, world model 1,075,677 → 1,163,250. The baseline is the prior piece document with the same media inlined. Screenshots and files are in the local `augmentrart-s8-08-evidence` temporary folder.
+
+**Gates:** CONFIRMED `npm test` passed 187/187 with no skips against fresh `augmentrart_s8_08_test_2`; `npm run check` and `git diff --check` passed. The focused browser run passed 4/4 including two Clerk setup tests. The download permission defaults to on and the refusal is 403. Issue remains Open for merge close-out.
+
 ### Prompt S8-08.2: merge of `feat/download-parity`
 
 - **Kind:** merge

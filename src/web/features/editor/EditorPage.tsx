@@ -272,7 +272,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
         </section>
         <section className="editor__clicks" aria-labelledby="editor-controls-heading">
           <h2 id="editor-controls-heading">Controls</h2>
-          {PIECE_SETTINGS.filter(item => item.key !== 'click-placement').map(item => (
+          {PIECE_SETTINGS.filter(item => item.key !== 'click-placement' && (!('publishedOnly' in item) || view?.piece.status === 'active')).map(item => (
             <div key={item.key}>
               <label htmlFor={`control-${item.key}`}>{'immersive' in item ? `Immersive · ${item.name}` : item.name}</label>
               <select id={`control-${item.key}`} disabled={busy} value={readSetting(state.htmlCode, item.key)}
