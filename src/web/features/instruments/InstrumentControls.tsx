@@ -6,6 +6,7 @@ export type Assets = { wasm: string; model: string; loader?: string; binary?: st
 export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding: InstrumentBinding, assets: Assets): () => void {
   let disposed = false, enabled = true, volume = 0.7, mode: 'piano' | 'theremin' = 'piano';
   let stream: MediaStream | null = null, video: HTMLVideoElement | null = null, tracker: HandLandmarker | null = null;
+  let connection: MutationObserver | undefined;
   let restore: (() => void) | undefined;
   let animation = 0, generation = 0, lastTime = -1, lastMidi = -1;
   let piano: Tone.PolySynth | null = null, theremin: Tone.Synth | null = null;
@@ -72,6 +73,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   window.addEventListener('keydown', keydown); window.addEventListener('keyup', keyup);
   function stopCamera() {
     generation++; cancelAnimationFrame(animation);
+    connection?.disconnect(); connection = undefined;
     stream?.getTracks().forEach(t => t.stop()); stream = null;
     tracker?.close(); tracker = null;
     restore?.(); restore = undefined;
@@ -99,7 +101,10 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
         restore = () => { wrap.style.background = oldWrap; frame.style.background = oldFrame; frame.style.position = oldPosition; frame.style.zIndex = oldZ; };
       }
       wrap.prepend(video);
+      connection = new MutationObserver(() => { if (video && !video.isConnected) stopCamera(); });
+      connection.observe(document, { childList: true, subtree: true });
       await video.play();
+      if (current !== generation || disposed) return;
       camera.textContent = 'Stop camera';
       if (binding.hand) {
         const files = assets.loader && assets.binary ? { wasmLoaderPath: assets.loader, wasmBinaryPath: assets.binary } : await FilesetResolver.forVisionTasks(assets.wasm);

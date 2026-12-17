@@ -10629,7 +10629,7 @@ Step 0: origin and both tips as reported; the diff holds only the S8-13.1 build 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/camera-overlay-stop`
-- **Status:** Open
+- **Status:** Built
 
 **1. Deliverables**
 The camera stops when its video element leaves the document or the overlay that holds it closes: the smallest mechanism that covers both (watch the video element's connection, or stop from the overlay close path), one mechanism, named in the build record. The camera button label follows the real stream state, including the stop-during-play case noted at `InstrumentControls.tsx:103` (N12). The S8-14.1 build record in the same commit.
@@ -10646,6 +10646,10 @@ Gates as in the slice rules: `npm test`, `npm run check`, `git diff --check`. Wa
 **5. Criteria and pass test**
 No path leaves the camera running with its video element gone; the label matches the state; gates and walk pass.
 **Pass test:** every criterion is shown, and the pushed branch tip is verified with `git ls-remote`.
+
+**Build result — CONFIRMED.** A document-level MutationObserver watches the video’s connection and calls the existing `stopCamera()` when it disconnects. This covers overlay close and other removal paths in one place. The observer disconnects on stop. A generation check after playback prevents a pending start from restoring the Stop camera label after a stop.
+
+`npm test` passed 190 tests, `npm run check` and `git diff --check` passed. The authenticated Chromium walk passed at 375 and 1280 for regular start and stop, stop during playback startup, gallery close, world departure, and camera refusal with touch and keys. In both gallery runs the recorded track changed from `live` to `ended` and the button read `Start camera`. Screenshots and readings are local in `/private/tmp/augmentrart-s8-14-evidence-3`.
 
 ### Prompt S8-14.2: merge of `fix/camera-overlay-stop`
 
