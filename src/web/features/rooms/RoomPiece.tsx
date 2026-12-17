@@ -1,0 +1,53 @@
+import { useEffect, useRef, useState } from 'react';
+import { buildPieceDocument } from '../../../core/pieceDocument.js';
+import { pieceKind } from '../../../core/pieceKind.js';
+import { instrumentBinding } from '../../../core/instrumentSignals.js';
+import { fetchPiece, type PieceDetail, type GalleryPiece } from '../../api.js';
+import { overlayKind } from './roomKinds.js';
+
+// Piece HTML can run scripts before the standard document's error listener.
+function roomDocument(piece: PieceDetail, steering: boolean, overlay: boolean) {
+  return buildPieceDocument({ title: piece.title, version: piece.version, worldSteering: steering, escapeToParent: overlay })
+    .replace('<head>', '<head><script>window.addEventListener("error",function(){parent.postMessage({type:"augmentrart:piece-error"},"*")});window.addEventListener("unhandledrejection",function(){parent.postMessage({type:"augmentrart:piece-error"},"*")});</script>');
+}
+
+export function RoomPiece({ piece, overlay = false, register, onBinding, onEscape }: {
+  piece: GalleryPiece; overlay?: boolean;
+  register?(frame: HTMLIFrameElement | null): void;
+  onEscape?(): void;
+  onBinding?(binding: ReturnType<typeof instrumentBinding>): void;
+}) {
+  const frame = useRef<HTMLIFrameElement | null>(null);
+  const [detail, setDetail] = useState<PieceDetail | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let current = true;
+    setDetail(null); setFailed(false);
+    void fetchPiece(piece.slug).then(value => {
+      if (!current) return;
+      if (!value) { setFailed(true); return; }
+      setDetail(value);
+    }).catch(() => { if (current) setFailed(true); });
+    return () => { current = false; };
+  }, [piece.slug, attempt]);
+  useEffect(() => {
+    if (detail) onBinding?.(instrumentBinding(detail.version.htmlCode, true));
+  }, [detail, onBinding]);
+  useEffect(() => {
+    const receive = (event: MessageEvent) => {
+      if (event.source !== frame.current?.contentWindow) return;
+      if (event.data?.type === 'augmentrart:piece-error') setFailed(true);
+      if (event.data?.type === 'augmentrart:overlay-escape') onEscape?.();
+    };
+    window.addEventListener('message', receive);
+    return () => window.removeEventListener('message', receive);
+  }, [onEscape]);
+  if (failed) return <div className="room-piece-error" role="alert">This piece could not run. <button onClick={() => setAttempt(n => n + 1)}>Try again</button></div>;
+  if (!detail) return <div className="room-piece-loading">Loading</div>;
+  const preview = overlay && overlayKind(detail.version) === 'preview';
+  return <iframe key={attempt} ref={node => { frame.current = node; register?.(node); }}
+    className={preview ? 'room-piece-preview' : ''} title={detail.title} sandbox="allow-scripts"
+    tabIndex={preview ? -1 : 0}
+    srcDoc={roomDocument(detail, overlay && pieceKind(detail.version) === '3d', overlay)} />;
+}
