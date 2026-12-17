@@ -10628,7 +10628,7 @@ Step 0: origin and both tips as reported; the diff holds only the S8-13.1 build 
 - **Depends on:** S8-10 review (B2)
 - **Changes:** the instrument and viewer files the chosen mechanism needs, their tests, `docs/ISSUES.md`
 - **GitHub number:** 110
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor (plays) and Aspiring Creator.
 - **Platform effect:** Camera behaviour is walked at 375 and 1280.
 - **What changes for existing users and pieces:** The camera turns off when its picture is gone.
@@ -10645,7 +10645,7 @@ Step 0: origin and both tips as reported; the diff holds only the S8-13.1 build 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/camera-overlay-stop`
-- **Status:** Built
+- **Status:** Closed
 
 **1. Deliverables**
 The camera stops when its video element leaves the document or the overlay that holds it closes: the smallest mechanism that covers both (watch the video element's connection, or stop from the overlay close path), one mechanism, named in the build record. The camera button label follows the real stream state, including the stop-during-play case noted at `InstrumentControls.tsx:103` (N12). The S8-14.1 build record in the same commit.
@@ -10674,7 +10674,7 @@ No path leaves the camera running with its video element gone; the label matches
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/camera-overlay-stop`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-14 to **Closed** in this file and records the merge hash and the proof.
@@ -10690,6 +10690,8 @@ Step 0: origin and both tips as reported; the diff holds only the S8-14.1 build 
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and S8-14 reads Closed.
+
+**Merge result — CONFIRMED.** Merge `6e016077bf451c27a6915ec9c18092de545e5812` combined the pinned main and build branch. On the merged result, `npm test` passed 191/191, `npm run check` passed, and `git diff --check 329500f8 HEAD` passed. The first push was verified with `git ls-remote`. The build walk passed at 375 and 1280 for regular stop, startup stop, gallery close, world departure and refusal. Gallery tracks changed from `live` to `ended` and the button read `Start camera`.
 
 ---
 
