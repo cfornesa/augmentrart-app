@@ -10446,6 +10446,65 @@ Each step recorded with its result at 375 and 1280. Width checks run in exact-si
 Every walk step passes; no key value is in any record.
 **Pass test:** publish succeeds with no dropped data and every step passes. The issue stays Open until S8-11.2.
 
+#### Deploy record (Dec 17, 2026)
+
+Claude Code (desktop app), Claude Sonnet 5.5, auto permission mode, in the owner's Chrome. The effort setting was not read. No key value was read into any record. No app code changed. CONFIRMED unless marked. **Result: the publish passed; the deployed walk did not pass** (gallery direction buttons; camera). Nothing was repaired.
+
+**Step 0.** Record clone `/private/tmp/augmentrart-s8-11-record`; origin correct; `origin/main` at `302031ddb5683a27c1754664c2fb3c1c1e1fcb7a`; the S8-11 heading, `GitHub number: 107` and the open S8-11.1 status were found by grep.
+
+**Sync.** The workspace stood at `617d46c`, an empty local "Published your App" commit on `29b693c`; its shell could not authenticate to GitHub. The owner approved syncing through the Git pane knowing it could push an empty commit. Refreshing the pane replayed it on `302031dd` as `c9ea5e9ff1d852fb5142aae8ffdd36a49c688dc5` and pushed it to GitHub `main`; `git diff 302031dd c9ea5e9` is empty. Pull, Push and Sync Changes were not clicked.
+
+**Setup.** `npm ci`, then `npm run db:setup` in the workspace, exit 0.
+
+**Ledger and schema, read-only, before publish.** Production `schema_migrations` listed 12 rows ending `0012_reactions.sql`; the workspace 13 ending `0013_thumbnails.sql`. One summary query ran in both (production editing off). Leaving out `thumbnail_file_id` and its constraint, both gave 77 columns (md5 `5f9c928b48017bb6f49eb46d7eaec84d`), 23 indexes (`2b548c6912a6e69e1d311435886f5fd3`) and 38 primary key, unique, foreign key and check constraints (`37a1c7837aaecb13cd932521bc7f4a3c`). Production lacked the column. No ledger repair.
+
+**Publish diff, read whole and approved:** `ALTER TABLE "piece_versions" ADD COLUMN "thumbnail_file_id" text;` and `ALTER TABLE "piece_versions" ADD CONSTRAINT "piece_versions_thumbnail_file_id_fkey" FOREIGN KEY ("thumbnail_file_id") REFERENCES "files"("id");`. Additive only.
+
+**Publish: succeeded**, identifier `2c6ec7a7`, from `c9ea5e9` (the files of `302031dd`); Replit logged "Deployment successful" at 11:53 UTC. One health check was refused in the log before the server began listening. After publish, production listed 13 ledger rows ending `0013_thumbnails.sql` and had the column; the other three summaries were unchanged. Table row counts read on the Overview were the same before and after.
+
+**Signed-out smoke** (the app's separate built-in browser, never signed in): the home universe and `/piece/blue-hour-garden` rendered with a Sign in link and no console error; requests with no cookies answered 200 for `/`, `/piece/blue-hour-garden`, `/api/pieces`, `/feed`, `/artists` and `/workspace`.
+
+**Thumbnail backfill** (run with the owner's word): **saved 1, skipped 7**. The one saved is the Three.js piece. The seven skipped pieces are styled HTML with no canvas, SVG or image, which S8-02 allows to stay on the neutral tile.
+
+**Walk method.** A same-origin frame 375 or 1280 pixels wide inside the signed-in tab (content width 360 at 375, beside the scrollbar). Many clicks, selects and text entries were dispatched by script; titles, placement clicks, direction buttons and several controls used real clicks. The live session was already signed in, so no sign-in flow was exercised. The downloaded files were opened from disk in headless Chrome through Playwright at 375 and 1280, because Chrome would not open `file:` addresses for the agent.
+
+| Walk step | 375 | 1280 |
+|---|---|---|
+| Thumbnails on planets, grid cards and artist cards; neutral tile without a capture | Pass | Pass |
+| Create from a starter, title, settings, save, publish | Pass (Three.js, with a description) | Pass (p5.js, without) |
+| Public piece page; control bar; back-link gap from the corner links 18 px | Pass | Pass |
+| Standalone view control bar | Pass | Pass |
+| VR entry link | Link present | Pass: opened the world form |
+| 3D world form: bar, direction buttons, drag, Reset view | Pass | Pass: drag and Reset view; buttons present, not pressed |
+| 2D gallery form: bar, Reset view | Pass | Pass |
+| **Direction buttons in the 2D gallery form** | **Fail (owner)** | **Fail (owner)** |
+| Gallery click overlay: opens, frame takes the pointer, X closes | Pass | Pass |
+| Take screenshot, live | Pass (regular view) | Not pressed |
+| Download | Pass (regular view) | Pass (gallery form; world form with instruments) |
+| Downloaded file from disk: bar, screenshot, fullscreen, no page error | Pass (all three files) | Pass (all three files) |
+| Embed page | Pass | Pass |
+| Write and publish a post; it shows in the feed | Pass | Pass |
+| Feed filter and sort | Pass (Pieces, Oldest first) | Pass (Posts, Oldest first) |
+| Love and un-love, a piece and a post | Pass | Pass |
+| Click placement, Blue Hour Garden, three points | Pass | Pass |
+| A piece with no binding shows no instrument controls | Pass | Pass |
+
+**Editor checks by version count.** `S8 walk piece` (Three.js): settings saved by the manual door as version 2 (2 versions at its 1280 history check); the walk's hand listener saved as version 3. `S8 walk piece wide` (p5.js): manual door version 2; **one AI-door edit** (Settings target, one provider run approved by the owner) saved version 3, turning hand motion on and writing the default `data-click-placement="exact"`; 3 versions at its history check; download off version 4; hand listener version 5. Undo and restore were not exercised.
+
+**Download rules** (live): an owner's draft answered 403 `download_disabled`; signed out answered 401; a published piece with Allow downloads off answered 403 and showed no Download button.
+
+**Download contents statement.** Each file read: the statement named the piece's own library address (and the instrument engine where included), and no file-access token was found in the two smaller files. Every file also carries a `https://i.replit.com/script.js` tag, which Replit hosting adds to served HTML (also on live pages and slice 7 downloads; it answered 404). The statement does not name it. **Owner ruling: pass, record the finding.**
+
+**Owner's hand and camera check: failed.** The owner reported that the camera failed, and that the arrow buttons do not move the position as expected: they change the rotation instead of moving to a different part of the gallery in the direction pressed. The page showed "Camera unavailable. Touch and keys still work." on the gallery form. Seen afterwards on that Mac: camera permission granted, the browser listing 0 video inputs, macOS listing no camera, and the four instrument assets answering 200. LIKELY the camera failed because none was connected; this does not prove the camera path works. **Not proven live:** hand tracking, the piece reacting to a hand, piano and theremin sound, the sound toggle and volume (not reported), and camera-off on closing the gallery overlay (S8-14).
+
+**Arrow finding.** In the 2D gallery form the buttons turn (left, right) and tilt (up, down) the room by design (`gallerySteps` in `PieceViewer.tsx`); the 3D world form moves the position. S8-12 says only "steer". The owner expects movement in the gallery.
+
+**Test content, left as drafts:** pieces `S8 walk piece` (`/piece/three-js-piece-2`) and `S8 walk piece wide` (`/piece/p5-js-piece`, Allow downloads off), posts `S8 walk post 375` and `S8 walk post 1280`. Nothing was deleted. No walk piece is in the public list.
+
+**Observed, not graded:** on the piece page at 375 the control bar buttons touch the frame's left edge; the corner links lie over content when scrolled (also seen in slice 7).
+
+**Camera amendment (Dec 17, 2026, CONFIRMED):** the failed camera check above was diagnosed and repeated in Prompt S8-11.3 below. The failure was a device cause (no camera was detected at the time); with the camera detected, the owner's hand and sound check passed on the live piece page. The direction-button failure is unchanged, so this walk still does not pass.
+
 ### Prompt S8-11.2: merge of `feat/replit-deploy-slice8`
 
 - **Kind:** merge
@@ -10469,6 +10528,140 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and S8-11 reads Closed.
+
+### Prompt S8-11.3: live camera diagnosis and repeat hand check
+
+- **Kind:** diagnosis and proof
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium, read-only (run under auto permission mode). The owner then approved one temporary publish, and this record.
+- **Branch:** `feat/replit-deploy-slice8` (this record only)
+- **Status:** Done
+
+**1. Deliverables**
+A verdict on why the live camera failed in the S8-11.1 walk, and, by later owner word, a repeat of the camera and hand check.
+
+**2. Functionalities**
+None. No app code and no system or browser setting changed.
+
+**3. Data structures and algorithms**
+None. `S8 walk piece` went draft to published and back to draft.
+
+**4. Testing**
+- CONFIRMED: **first run**, macOS listed no camera (`system_profiler SPCameraDataType` empty; Photo Booth "No Camera Available"; no camera on USB). Chrome's system camera toggle was on.
+- CONFIRMED: **after the owner checked the camera**, macOS listed the Anker PowerConf C200 (USB) and an iPhone camera, and Photo Booth showed a picture. Site permission read `granted` by the permissions query. A direct `getUserMedia` call succeeded; one video input; no error name.
+- CONFIRMED: a draft piece's public address answered "We could not find that." to the signed-in owner, the editor has no camera control, and no published piece declared an instrument. The live engine was first run from a temporary in-page panel on a published piece (camera and hand tracker started; panel then removed).
+- CONFIRMED: **on the published piece page**, Start camera gave "Stop camera", 640 by 480 video from the Anker camera, and no status text.
+- CONFIRMED (owner's report, "all worked"): the cube reacts to the hand; piano keys sound; theremin pitch follows the hand; sound toggle and volume; Stop camera turns the camera light off.
+- CONFIRMED: after unpublish, a request without sign-in answered 404. The first unpublish attempt showed "We could not save this. Try again."; a retry after reload answered 200. The cause of the first failure was not captured.
+
+**5. Criteria and pass test**
+**Result: verdict (a), device cause.** The camera path works on the live site when the camera is detected. Why it was not detected during the walk is unknown.
+- **Not covered:** camera-off on closing the gallery overlay (S8-14) on the live site.
+- **Observed, not graded:** in the workspace Published list the `S8 walk piece` title wrapped one letter per line beside the row's controls. The app logs no camera error, and one message ("Camera unavailable. Touch and keys still work.") covers both camera and hand-tracker failures.
+
+### Prompt S8-11.4: publish the S8-15 and S8-16 fixes and re-walk the gallery
+
+- **Kind:** deploy continuation and proof
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium (run under auto permission mode). The effort setting was not read.
+- **Branch:** `feat/replit-deploy-slice8` (this record only)
+- **Status:** Open
+
+**1. Deliverables**
+The fixes from S8-15 (GitHub #111) and S8-16 (GitHub #112) published, the gallery re-walked on the live site, and this record.
+
+**2. Functionalities**
+None of its own. No app code changed.
+
+**3. Data structures and algorithms**
+None. No migration and no schema change.
+
+**4. Testing**
+CONFIRMED unless marked. No merge, thumbnail backfill, AI call or content change. No key value was read into any record.
+
+**Sync.** Record clone `/private/tmp/augmentrart-s8-11-4-record`; origin correct; branch tip `ee5130e82d64b3af7824687a9f71899917b0884f`. The workspace held one unpushed empty "Published your App" commit from S8-11.1 (`79a0f3b`). Its shell could not authenticate to GitHub (two credential requests denied). The owner then approved "Confirm for this session", and the Git pane pulled `421750c2c4abd2b72372b656fca917dce415a97d`, leaving the empty commit replayed on top as `3283f0b`, with no file difference from `421750c2`. Push and Sync Changes were not clicked. `npm ci` and `npm run db:setup` exited 0; the workspace ledger has 13 rows ending `0013_thumbnails.sql`.
+
+**Publish gate: passed, code only.** From the published files (`c9ea5e9`) to `421750c2`: `src/core/pieceDownload.ts`, `InstrumentControls.tsx`, `PieceViewer.tsx` and `styles.css` (these source changes read whole), plus four test files, `docs/DESIGN.md` and `docs/ISSUES.md` (listed, not read line by line). No migration or server file. Before publishing, one read-only summary query gave the same result in the workspace and production databases (production editing off): 13 ledger rows ending `0013`, 78 columns, 23 indexes and 39 primary key, unique, foreign key and check constraints, with matching hashes (production hashes compared on their visible leading characters).
+
+**Publish: succeeded**, identifier `1e6b53b9`; provision, security checks, build, bundle and promote all passed; the new server started at 19:20 UTC on Dec 17, 2026, after one refused health check. Production table row counts were the same before and after.
+
+**Main tip.** GitHub `main` stayed at `421750c2c4abd2b72372b656fca917dce415a97d`: no empty publish commit reached it. The workspace is two empty commits ahead (`3283f0b`, `aa21342`), not pushed.
+
+**Signed-out smoke** (the built-in browser, never signed in): `/` and `/?view=grid` loaded with no console error. Each load warned that Clerk is running with development keys.
+
+**Gallery re-walk (S8-15 deployed proof).** `/view/blue-hour-garden?form=immersive`, signed in, in same-origin frames exactly 375 and 1280 pixels wide (the 1280 frame scaled to 0.9 on screen). Buttons, arrow keys, drag, Reset view and the overlay used real input; positions were read from the room's transform.
+
+| Re-walk step | 375 | 1280 |
+|---|---|---|
+| Up, Down, Left, Right buttons move; no turn or tilt | Pass | Pass |
+| Arrow keys move the same way | Pass | Pass |
+| Drag looks around | Pass | Pass |
+| Reset view restores position and angle | Pass | Pass |
+| Overlay opens and closes | Pass | Pass |
+| Control strip clear of the piece | Pass | Pass |
+| **Camera covers the whole room view** | **Fail** | **Fail** |
+| Camera opacity slider present and changes the picture | Pass | Pass |
+
+Not covered: holding a button or key down, and moving after the view has been turned.
+
+**Camera layout spot check: failed.** No published piece declares a camera, so the live instrument engine was mounted from a temporary in-page panel on the published gallery page (as in S8-11.3), then removed. A camera was available. The video box matched the room (375 by 536, and 1280 by 740), the slider moved the video's opacity from 0.35 to 1 and 0.1, and Stop camera ended the track and restored the label. **But the room's floor is drawn over the bottom of the picture:** about the lowest 92 pixels at 375 and 160 pixels at 1280. At 1280 a thin strip at the top, about 14 pixels, is also covered. Reproduced without a camera using a plain green stand-in video; hiding `.gallery-floor` in the page showed the whole picture. LIKELY cause: the floor's tilted 3D plane crosses the flattened artwork plane in the `preserve-3d` room. The S8-16 result needs this correction. Nothing was repaired.
+
+**Owner hand check: still owed.** The walk stopped at the failed step, so the owner was not asked and no walk piece was published. Hand response, the opacity slider in the owner's hands and camera stop on this layout are not proven. Camera-off on closing the gallery overlay (S8-14) is also still not proven live.
+
+**Observed, not graded:** one console error on the signed-in gallery page, "Could not establish connection. Receiving end does not exist." (LIKELY a browser extension).
+
+**5. Criteria and pass test**
+**Result: the publish and the gallery movement passed; the camera layout spot check failed.** The S8-11 walk does not yet pass, and S8-11 stays Open.
+
+### Prompt S8-11.5: publish the S8-17 fix and clear the owed live checks
+
+- **Kind:** deploy continuation and proof
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium (run under auto permission mode). The effort setting was not read.
+- **Branch:** `feat/replit-deploy-slice8` (this record only)
+- **Status:** Done
+
+**1. Deliverables**
+The S8-17 fix (GitHub #113) published, the owed live checks run, and this record.
+
+**2. Functionalities**
+None of its own. No app code changed.
+
+**3. Data structures and algorithms**
+None. No migration and no schema change. `S8 walk piece` went draft to published and back to draft.
+
+**4. Testing**
+CONFIRMED unless marked. No merge, thumbnail backfill or AI call. No key value was read into any record.
+
+**Sync.** Record clone `/private/tmp/augmentrart-s8-11-5-record`; origin correct; branch tip `1401c88c25ade34d22537a6cc06944526a9d4e08`. In the Replit Git pane, Pull (with the owner's word on the "Pass GitHub Credentials" prompt) brought the workspace to `main` `b807b87915a2184f359038ac1935cd64ce1116c2`, with two empty "Published your App" commits replayed on top (`38dfc4c`, `9ebfbd0`; no file difference from `b807b879`). Push and Sync Changes were not clicked. `npm run db:setup` ran clean; the workspace migration set still ends at `0013_thumbnails.sql`. The first pull attempts did nothing visible until the page was reloaded.
+
+**Publish gate: passed, code only.** From the published files (`421750c2`) to `b807b879`: `src/web/styles.css` (two lines, the `.gallery-room:has(.piece-frame-wrap > video)` rule gains `transform-style: flat`, and `.gallery-art` gains `color-scheme: normal`; read whole), `tests/e2e/instruments.spec.ts` and `docs/ISSUES.md` (listed, not read line by line). No migration, schema, server or data-changing file.
+
+**Publish: succeeded**, identifier `fe7ca188`; all five stages passed, the new server answered after one refused health check, "Deployment successful" at 20:36:01 UTC on Dec 17, 2026. The live CSS bundle `index-uT4gaog3.css` holds the S8-17 rule.
+
+**Signed-out smoke** (the built-in browser, never signed in): `/` and `/?view=grid` loaded; no console messages.
+
+**Live checks**, signed in as the owner, in same-origin iframes exactly 375 and 1280 wide (the 1280 frame scaled to 0.8 on screen). The live piece page and its instrument controls were driven, with `/api/pieces/blue-hour-garden` answered in-frame with a camera-declaring copy and `getUserMedia` replaced by a plain green stand-in video (no published piece declares a camera; nothing was saved). Painted-pixel reading: the video at opacity 100 against the screen picture, zoomed over the whole room, edges and corners. Hold tests used dispatched pointer and key events, not physical input.
+
+| Check | 375 | 1280 |
+|---|---|---|
+| Camera picture whole, overlay placement (real Blue Hour Garden piece behind) | Pass: green to every edge and corner | Pass |
+| Camera picture whole, background placement (transparent piece) | Pass: only the piece's own text and the direction buttons over it | Pass |
+| Video box equals room box (375 by 402.5; 1280 by 688) | Pass | Pass |
+| Stop camera ends the track, label reads Start camera (both placements) | Pass | Pass |
+| S8-14: camera started in the overlay, overlay closed: track `ended`, video gone, label Start camera | Pass | Pass |
+| S8-15: held button moves while held (60, then 144 at the clamp), no rotation, stops on release (all four) | Pass | Pass |
+| S8-15: held ArrowUp and ArrowLeft move while held and stop on release | Pass | Pass |
+
+**Observed, not graded:** with the camera on and the opacity at 100 in overlay placement, the direction buttons are hidden under the picture; the checks above run them with the camera off. One browser tab's console showed no errors.
+
+**Owner hand check (the owner's word).** `S8 walk piece` (`three-js-piece-2`) was published on his yes, checked on its piece page, and unpublished again (draft; the public address answers 404). His reported result: hand response works, and the circle follows his finger. **Open finding, not graded:** hand movement does not rotate or turn the piece (the cube) as the Augment Humankind pieces do. LIKELY this is the known limit that module-only three.js is not steered (`pieceDocument.ts` watches `window.THREE` only, S8-10 review item 12); not confirmed, not diagnosed, nothing repaired. His answer to the layout list (hand response across the picture, the opacity slider, camera start and stop) was "all worked". Whether the missing rotation is expected for this piece, or needs its own issue, is the owner's call.
+
+**5. Criteria and pass test**
+**Result: every step 4 check passed at 375 and 1280; the S8-17 fix is live and the S8-11 walk stands complete for the camera layout, the S8-14 camera stop and the S8-15 hold to move.** The owner's hand check passed on the layout list; his hand-rotation observation is recorded above as an open finding. S8-11 stays Open until the S8-11.2 merge.
 
 ---
 
