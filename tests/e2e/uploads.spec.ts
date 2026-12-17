@@ -128,6 +128,21 @@ test('uploads, attaches, publishes, protects, and soft-deletes pictures, models,
     expect(imageResponse.status(), 'preview file response').toBe(200);
     expect(imageResponse.headers()['content-type']).toContain('image/png');
     await expect.poll(() => previewImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    const foreignUrl = `https://elsewhere.test/?x=/files/${pictureId}`;
+    await page.route('https://elsewhere.test/**', route => route.abort());
+    await page.getByLabel('HTML code').fill(`<img src="/files/${pictureId}"><img src="${foreignUrl}">`);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('status')).toContainText('Saved as version');
+    await expect.poll(() => page.locator('iframe[title$=" preview"]').getAttribute('srcdoc')).toContain(`src="${foreignUrl}"`);
+    const previewDoc = await page.locator('iframe[title$=" preview"]').getAttribute('srcdoc');
+    expect(previewDoc).toContain(`/files/${pictureId}?access=`);
+    expect(previewDoc).toContain(`src="${foreignUrl}"`);
+    expect(previewDoc).not.toContain(`${foreignUrl}?access=`);
+    const download = await request.get(`/api/download/pieces/${picturePiece}`, { headers: { Authorization: authorization } });
+    expect(download.ok()).toBeTruthy();
+    const downloaded = await download.text();
+    expect(downloaded).toContain('src="data:image/png;base64,');
+    expect(downloaded).toContain(`src="${foreignUrl}"`);
     const privatePicture = await request.get(`/files/${pictureId}`);
     expect(privatePicture.status(), 'an unpublished piece file must remain private').toBe(404);
     await publish(page, picturePiece);
@@ -138,6 +153,12 @@ test('uploads, attaches, publishes, protects, and soft-deletes pictures, models,
     expect((await request.get(`/files/${pictureId}`)).status()).toBe(404);
     await publish(page, picturePiece);
     await page.goto(`/piece/${encodeURIComponent(picturePiece)}`);
+    const publishedFrame = page.locator('iframe.piece-frame');
+    await expect(publishedFrame).toBeVisible();
+    const publishedDoc = await publishedFrame.getAttribute('srcdoc');
+    expect(publishedDoc).toContain(`src="/files/${pictureId}"`);
+    expect(publishedDoc).toContain(`src="${foreignUrl}"`);
+    expect(publishedDoc).not.toContain('access=');
 
     const modelPiece = await makePiece(page);
     pieceSlugs.push(modelPiece);
