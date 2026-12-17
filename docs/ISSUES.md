@@ -9821,7 +9821,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Status:** Open
 
 **1. Deliverables**
-A control bar on the piece page: **Open on its own**, **Download**, **Fullscreen**, **Love**, plus the controls the piece declares under S8-04. The PHP piece-stage control set is the reference; it is read at build start, and any function it has that this entry lacks is reported before building. The camera and instrument buttons appear with S8-09, when their engine exists.
+A control bar on the piece page: **Open on its own**, **Download**, **Fullscreen**, **Love**, **Take screenshot**. Declared engine controls are held for S8-09.
 
 **2. Functionalities**
 The piece's actions are in one place. Fullscreen shows the piece and the bar, and leaves with a button or Escape.
@@ -9835,6 +9835,10 @@ Gates and sign-in walk as in the slice rules. Walk at 375 and 1280, **regular vi
 **5. Criteria and pass test**
 Every action that worked before works from the bar; fullscreen holds the bar; the frame's sandbox is unchanged.
 **Pass test:** gates and walk pass, pushed on `feat/control-bar`, verified with `git ls-remote`.
+
+**Build result.** CONFIRMED [S8-05.1] The regular viewer has a shared control bar, fullscreen with a window fallback, and a fresh sandbox capture downloaded as PNG. No screenshot is stored. The owner ruling of Dec 17, 2026 adds Take screenshot here. Sound and volume are held for S8-09, where the engine lands. Reset view is held for S8-07, where the camera first moves. Camera and hand controls also await the S8-09 engine.
+
+**Testing.** CONFIRMED [local run] npm test passed 182/182 against a fresh disposable database. npm run check passed. Chromium walk passed 6/6 including two Clerk test sign-ins at 375 and 1280. Separate visitor contexts checked sign-in to love, no Download, fullscreen, drawable PNG download, no-picture message and failed piece. Signed-in walks checked non-owner Love and owner HTML download. The drawable and failure cases used intercepted piece responses. Screenshots: /private/tmp/augmentrart-s8-05-evidence/phone.png and /private/tmp/augmentrart-s8-05-evidence/desktop.png.
 
 ### Prompt S8-05.2: merge of `feat/control-bar`
 

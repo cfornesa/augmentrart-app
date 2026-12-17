@@ -28,6 +28,7 @@ import UploadsPage from './features/uploads/UploadsPage';
 import { fetchUploads, uploadFile } from './features/uploads/uploadsApi';
 import CreatePage from './features/create/CreatePage';
 import { createAiPiece, fetchAiStatus } from './features/create/createApi';
+import ControlBar from './features/controls/ControlBar';
 import DownloadButton from './features/download/DownloadButton';
 import OwnerDownload from './features/download/OwnerDownload';
 import { fetchPieceFile, ownsPiece } from './features/download/downloadApi';
@@ -47,7 +48,11 @@ function Download({ slug }: { slug: string }) {
 }
 
 function PieceOwnerActions({ slug }: { slug: string }) {
-  return <OwnerDownload slug={slug} ownsPiece={ownsPiece}><Download slug={slug} /><EmbedCode key={slug} slug={slug} /></OwnerDownload>;
+  return <OwnerDownload slug={slug} ownsPiece={ownsPiece}><Download slug={slug} /></OwnerDownload>;
+}
+
+function PieceOwnerEmbed({ slug }: { slug: string }) {
+  return <OwnerDownload slug={slug} ownsPiece={ownsPiece}><EmbedCode key={slug} slug={slug} /></OwnerDownload>;
 }
 
 function PieceLove({ slug }: { slug: string }) {
@@ -97,7 +102,7 @@ export default function App() {
           <Route path="/admin" element={<AdminPage api={adminApi} backfill={thumbnailApi.backfill} />} />
         </>}
         <Route path="/" element={<GalleryHome />} />
-        <Route path="/piece/:slug" element={<PiecePage OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
+        <Route path="/piece/:slug" element={<PiecePage Controls={ControlBar} Embed={clerkConfigured ? PieceOwnerEmbed : undefined} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
         <Route path="/embed/:slug" element={<EmbedPage />} />
         <Route path="/artist/:slug" element={<ArtistPage />} />
         <Route path="/post/:slug" element={<PostPage api={postsApi} Love={clerkConfigured ? PostLove : undefined} />} />

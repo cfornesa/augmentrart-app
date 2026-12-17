@@ -1909,3 +1909,7 @@ undo, restore, failed capture, owner images and admin backfill. The proving
 results and gate counts are recorded under S8-02. **ASSUMPTION** The capture
 limit is 640 pixels on the long side. Browser support for canvas export and
 cross-origin image access determines whether a picture is available.
+
+### S8-05 regular piece controls
+
+**CONFIRMED** `src/web/features/controls/ControlBar.tsx` renders the actions supplied by the app. The piece screen owns fullscreen state and accepts capture replies only from its frame with the matching request and PNG size limit. The frame retains `sandbox="allow-scripts"`. Captures download locally without writing thumbnails. Sound and volume await S8-09, and Reset view awaits camera movement in S8-07.
