@@ -9004,7 +9004,7 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 - **Creates:** no files
 - **Changes:** `docs/ISSUES.md`
 - **GitHub number:** #93
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four)
 - **Platform effect:** This is the platform check for the slice: list any new place that would block a web view, at 375 and 1280.
 - **What changes for existing users and pieces:** Nothing.
@@ -9124,7 +9124,7 @@ Only `docs/ISSUES.md` changes.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-7-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-07 to **Closed** in this file and record the merge hash and the proof.
@@ -9139,7 +9139,7 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; `git diff --check` is clean; on a documents-only diff `npm test` and `npm run check` are not run; the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the verified remote `main` tip and S7-07 reads Closed. **Result:** Open.
+**Pass test:** both commits are on the verified remote `main` tip and S7-07 reads Closed. **Result:** Merge `fff224301abaca0dd4284ffcfe6482337ebc7eb0` pushed and verified with `git ls-remote`. Origin main was `92de48dccf9aab0c0013b91720634f6e856e5b30`; branch tip was `c8673d203326e856eb283910d16f488fb4b548bc`. The diff was solely `docs/ISSUES.md` (+130/-6), and `git diff --check` passed. Runtime: Codex; exact model label unavailable. Close-out verification follows the push.
 
 ---
 
