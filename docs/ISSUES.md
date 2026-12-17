@@ -8465,7 +8465,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE
 - **Creates:** none expected
 - **Changes:** files in `src/server/db/migrations/`, `src/server/db/migrate.ts` only if a test proves a gap, `tests/migrate.test.ts`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** #88
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four): a publish that cannot crash on start keeps the site up
 - **Platform effect:** Server only. No screen, no width check, no change for a desktop or mobile app.
 - **What changes for existing users and pieces:** Nothing visible. The schema on every database stays as it is.
@@ -8482,7 +8482,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/migration-safety`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 - Every migration is safe to run twice, by guards in the file.
@@ -8501,7 +8501,7 @@ Read at `8b759738`: `0001`, `0009` and `0010` use `IF NOT EXISTS` or a guard. Th
 
 **5. Criteria and pass test**
 - Every file passes the run-twice test; fresh-database shape is unchanged.
-**Pass test:** named tests and both gates pass, pushed on `fix/migration-safety` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** named tests and both gates pass, pushed on `fix/migration-safety` and verified with `git ls-remote`. **Result:** Closed.
 
 **Build result (Codex, Dec 17, 2026):** Guarded columns in 0002–0008 and tables and indexes in 0011–0012. The 0011 foreign key is checked by source and referenced columns, independent of its name. 0001, 0009 and 0010 passed replay unchanged. The runner was unchanged because the failed-second-file test confirmed rollback, accurate ledger entries and successful retry. CONFIRMED by local PostgreSQL tests.
 
@@ -8509,7 +8509,7 @@ The file replay test also renamed the 0011 key before replay. The setup test ran
 
 Fresh databases built from main and the guarded files produced identical ordered lists of 77 columns, 23 indexes and 38 constraints, including defaults, nullability and definitions. CONFIRMED by a zero-difference comparison. No data migration was added.
 
-The Clerk sign-in walk remains unproven in this run. The three required test credential variables were absent, so Playwright did not discover the auth setup project with `E2E_BASE_URL` unset. No production access or provider calls were made. S7-02 remains Open for owner sign-off and merge.
+The Clerk sign-in walk remains unproven in this run. The three required test credential variables were absent, so Playwright did not discover the auth setup project with `E2E_BASE_URL` unset. No production access or provider calls were made. S7-02 was closed by the merge and this close-out.
 
 
 ### Prompt S7-02.2: merge of `fix/migration-safety`
@@ -8519,7 +8519,7 @@ The Clerk sign-in walk remains unproven in this run. The three required test cre
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/migration-safety`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-02 to **Closed** in this file and record the merge hash and the proof.
@@ -8534,7 +8534,12 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the verified remote `main` tip and S7-02 reads Closed. **Result:** Open.
+**Pass test:** both commits are on the verified remote `main` tip and S7-02 reads Closed. **Result:** Closed.
+
+
+**Merge result (Codex, Dec 17, 2026):** CONFIRMED. Origin main was `f2d42d974153da74fe46ec2cf74b7b45d96224c3` and the branch tip was `5ef46fd2ca35833934216a195b5ae80948b04485`. The merge commit was `0318da40ba72706ec00d65fd7f651c4abd0f5f27`, pushed and verified with `git ls-remote`.
+
+The diff contained only `docs/ARCHITECTURE.md`, `docs/ISSUES.md`, `tests/migrate.test.ts`, and migrations `0002_identity_clerk_link.sql`, `0003_soft_delete.sql`, `0004_version_graph.sql`, `0005_directory_consent.sql`, `0006_artist_photo.sql`, `0007_piece_library.sql`, `0008_artist_accent.sql`, `0011_posts.sql` and `0012_reactions.sql` under `src/server/db/migrations/`. `git diff --check` was clean. On the merged result, `npm test` passed 157, failed 0 and skipped 0 against the fresh disposable local database. `npm run check` passed. The Clerk walk was not run in this merge.
 
 ---
 
