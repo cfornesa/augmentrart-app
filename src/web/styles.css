@@ -654,3 +654,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .gallery-room { pointer-events: none; }
 .gallery-art { pointer-events: auto; }
 .gallery-open { inset: auto; }
+
+/* While the camera is on, the hung piece uses the room's full surface. */
+.gallery-room:has(.piece-frame-wrap > video) { transform: none !important; }
+.gallery-room:has(.piece-frame-wrap > video) .gallery-art {
+  inset: 0; width: 100%; height: 100%; transform: none; border: 0; box-shadow: none;
+}

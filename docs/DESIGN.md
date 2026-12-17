@@ -577,7 +577,7 @@ The piece fills the view and the viewer moves inside it. Steering is always on: 
 
 ## Camera and instruments
 
-The camera never opens until the viewer presses a button, and a line says "Your camera stays on this device." The camera picture shows in a corner, or behind the piece if the piece says so. The instrument is a small strip above the bar; it plays by touch, keys or hand. **Stop camera** is always visible while it is on. Refused or missing camera: "We could not use your camera. You can still play."
+The camera never opens until the viewer presses a button, and a line says "Your camera stays on this device." **CONFIRMED:** The camera covers the whole piece in front of or behind it, according to the piece's placement. While it is on, the viewer can adjust **Camera opacity** from 0 to 100%, starting at 35% for overlay and 100% for background. The value is not stored. In the 2D gallery the artwork fills the room surface while the camera is on. The instrument is a small strip above the bar; it plays by touch, keys or hand. **Stop camera** is always visible while it is on. Refused or missing camera: "We could not use your camera. You can still play."
 
 ## Downloaded file
 

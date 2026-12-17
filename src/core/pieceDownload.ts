@@ -78,8 +78,8 @@ export function buildPieceDownload(input: { title: string; version: PieceCode; v
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
-<style>body{margin:0;background:#171722;color:#fff;font:16px system-ui}main{display:flex;flex-direction:column;min-height:80vh}iframe{border:0;width:100%;flex:1;min-height:65vh;background:white}nav{display:flex;gap:.6rem;flex-wrap:wrap;padding:.75rem}button,nav a{font:inherit;color:inherit;background:transparent;border:1px solid #aaa;border-radius:.4rem;padding:.5rem;cursor:pointer}aside{padding:1rem;overflow-wrap:anywhere}a{color:inherit}.full{position:fixed;inset:0;z-index:10;background:#171722}</style>
-</head><body><main id="viewer"><iframe id="piece" title="${escapeHtml(title)}" sandbox="allow-scripts" srcdoc="${escapeHtml(frame)}"></iframe><nav>${buttons}</nav><span id="notice" role="status"></span></main>
+<style>body{margin:0;background:#171722;color:#fff;font:16px system-ui}main{display:flex;flex-direction:column;min-height:80vh}.piece-frame-wrap{position:relative;flex:1;min-height:65vh}iframe{position:absolute;inset:0;border:0;width:100%;height:100%;background:white}nav{display:flex;gap:.6rem;flex-wrap:wrap;padding:.75rem}button,nav a{font:inherit;color:inherit;background:transparent;border:1px solid #aaa;border-radius:.4rem;padding:.5rem;cursor:pointer}aside{padding:1rem;overflow-wrap:anywhere}a{color:inherit}.full{position:fixed;inset:0;z-index:10;background:#171722}</style>
+</head><body><main id="viewer"><div class="piece-frame-wrap"><iframe id="piece" title="${escapeHtml(title)}" sandbox="allow-scripts" srcdoc="${escapeHtml(frame)}"></iframe></div><nav>${buttons}</nav><span id="notice" role="status"></span></main>
 <aside><h1>${escapeHtml(title)}</h1><p>${escapeHtml(downloadContents(input.contentsCode ?? version, Boolean(engine)))}</p><a href="${escapeHtml(pieceUrl)}">Visit the piece page on AugmentrART</a></aside>
 <script>
 (function(){

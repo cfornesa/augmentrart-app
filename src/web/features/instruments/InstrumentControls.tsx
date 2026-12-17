@@ -2,6 +2,29 @@ import * as Tone from 'tone';
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 import type { InstrumentBinding, InstrumentSignal } from '../../../core/instrumentSignals.js';
 
+export function defaultCameraOpacity(placement: 'overlay' | 'background'): number {
+  return placement === 'overlay' ? 35 : 100;
+}
+
+export function applyCameraOpacity(video: { style: { opacity: string } } | null, percent: number) {
+  if (video) video.style.opacity = String(Math.max(0, Math.min(100, percent)) / 100);
+}
+
+export function bindCameraOpacity(input: EventTarget & { value: string }, update: (percent: number) => void) {
+  input.addEventListener('input', () => update(Number(input.value)));
+}
+
+// Map the mirrored source through the centered object-fit: cover crop.
+export function cameraPoint(x: number, y: number, sourceWidth: number, sourceHeight: number, width: number, height: number) {
+  const scale = Math.max(width / sourceWidth, height / sourceHeight);
+  const clamp = (n: number) => Math.max(0, Math.min(1, n));
+  if (![sourceWidth, sourceHeight, width, height].every(n => Number.isFinite(n) && n > 0)) return { x: clamp(1 - x), y: clamp(y) };
+  return {
+    x: clamp(.5 + (.5 - x) / (width / (sourceWidth * scale))),
+    y: clamp(.5 + (y - .5) / (height / (sourceHeight * scale))),
+  };
+}
+
 export type Assets = { wasm: string; model: string; loader?: string; binary?: string };
 export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding: InstrumentBinding, assets: Assets): () => void {
   let disposed = false, enabled = true, volume = 0.7, mode: 'piano' | 'theremin' = 'piano';
@@ -12,6 +35,12 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   let piano: Tone.PolySynth | null = null, theremin: Tone.Synth | null = null;
   const controls: HTMLElement[] = [];
   const status = document.createElement('span'); status.setAttribute('role', 'status');
+  let cameraOpacity = defaultCameraOpacity(binding.placement);
+  const opacityLabel = document.createElement('label'); opacityLabel.textContent = 'Camera opacity '; opacityLabel.hidden = true;
+  const opacity = document.createElement('input'); opacity.type = 'range'; opacity.min = '0'; opacity.max = '100'; opacity.step = '1';
+  opacity.value = String(cameraOpacity);
+  bindCameraOpacity(opacity, value => { cameraOpacity = value; applyCameraOpacity(video, cameraOpacity); });
+  opacityLabel.append(opacity);
   function button(label: string, action: () => void) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'button--secondary'; b.textContent = label;
     b.onclick = action; host.append(b); controls.push(b); return b;
@@ -78,6 +107,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     tracker?.close(); tracker = null;
     restore?.(); restore = undefined;
     if (video) { video.srcObject = null; video.remove(); video = null; }
+    opacityLabel.hidden = true;
     if (lastMidi >= 0) { note(lastMidi, false); lastMidi = -1; }
     lastTime = -1; send({ type: 'augmentrart:hand', x: 0, y: 0, present: false });
     camera.textContent = 'Start camera';
@@ -93,7 +123,8 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       video = document.createElement('video'); video.muted = true; video.playsInline = true; video.srcObject = stream;
       const frames = viewer.querySelectorAll('iframe'); const wrap = frames[frames.length - 1]?.parentElement;
       if (!wrap) throw new Error('No piece frame');
-      video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transform:scaleX(-1);z-index:' + (binding.placement === 'overlay' ? '3' : '0') + ';opacity:' + (binding.placement === 'overlay' ? '.35' : '1');
+      video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transform:scaleX(-1);z-index:' + (binding.placement === 'overlay' ? '3' : '0');
+      applyCameraOpacity(video, cameraOpacity);
       if (binding.placement === 'background') {
         const frame = frames[frames.length - 1]!;
         const oldWrap = wrap.style.background, oldFrame = frame.style.background, oldPosition = frame.style.position, oldZ = frame.style.zIndex;
@@ -101,11 +132,15 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
         restore = () => { wrap.style.background = oldWrap; frame.style.background = oldFrame; frame.style.position = oldPosition; frame.style.zIndex = oldZ; };
       }
       wrap.prepend(video);
-      connection = new MutationObserver(() => { if (video && !video.isConnected) stopCamera(); });
+      connection = new MutationObserver(() => {
+        const activeFrames = viewer.querySelectorAll('iframe');
+        if (video && (!video.isConnected || activeFrames[activeFrames.length - 1]?.parentElement !== video.parentElement)) stopCamera();
+      });
       connection.observe(document, { childList: true, subtree: true });
       await video.play();
       if (current !== generation || disposed) return;
       camera.textContent = 'Stop camera';
+      opacityLabel.hidden = false;
       if (binding.hand) {
         const files = assets.loader && assets.binary ? { wasmLoaderPath: assets.loader, wasmBinaryPath: assets.binary } : await FilesetResolver.forVisionTasks(assets.wasm);
         const hand = await HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: assets.model, delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 1 });
@@ -116,7 +151,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
           if (video.readyState >= 2 && video.currentTime !== lastTime) {
             lastTime = video.currentTime;
             const point = tracker.detectForVideo(video, performance.now()).landmarks[0]?.[8];
-            const x = point ? Math.max(0, Math.min(1, 1 - point.x)) : 0, y = point ? Math.max(0, Math.min(1, point.y)) : 0;
+            const { x, y } = point ? cameraPoint(point.x, point.y, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight) : { x: 0, y: 0 };
             send({ type: 'augmentrart:hand', x, y, present: Boolean(point) });
             if (point && mode === 'theremin' && enabled) {
               const midi = handMidi(x);
@@ -137,12 +172,12 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     }
   }
   const stop = button('Stop', () => { stopCamera(); keys.hidden = true; stopAudio(); });
-  host.append(keys, status);
+  host.append(opacityLabel, keys, status);
   function leave() { stopCamera(); stopAudio(); }
   window.addEventListener('pagehide', leave);
   return () => {
     disposed = true; leave(); window.removeEventListener('pagehide', leave);
     window.removeEventListener('keydown', keydown); window.removeEventListener('keyup', keyup);
-    controls.forEach(c => c.remove()); keys.remove(); status.remove();
+    controls.forEach(c => c.remove()); opacityLabel.remove(); keys.remove(); status.remove();
   };
 }

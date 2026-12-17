@@ -12,6 +12,78 @@ function piece(kind: string, binding = true) {
     } };
 }
 
+test('camera covers every piece surface and opacity follows the viewer slider', async ({ page, context }) => {
+  await context.grantPermissions(['camera']);
+  await page.addInitScript(() => {
+    const acquire = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    const state = window as unknown as { cameraStreams: MediaStream[]; refuseCamera: boolean };
+    state.cameraStreams = [];
+    navigator.mediaDevices.getUserMedia = async constraints => {
+      if (state.refuseCamera) throw new DOMException('Denied', 'NotAllowedError');
+      const stream = await acquire(constraints);
+      state.cameraStreams.push(stream);
+      for (const track of stream.getTracks()) {
+        const stop = track.stop.bind(track);
+        track.stop = () => { stop(); sessionStorage.setItem('camera-track', track.readyState); };
+      }
+      return stream;
+    };
+  });
+  let fixture = piece('2d');
+  await page.route('**/api/pieces/instrument-proof', route => route.fulfill({ json: { piece: fixture } }));
+  const tracks = () => page.evaluate(() =>
+    (window as unknown as { cameraStreams: MediaStream[] }).cameraStreams.at(-1)!.getTracks().map(t => t.readyState));
+  const close = async () => {
+    await page.getByRole('button', { name: 'Stop camera' }).click();
+    await expect.poll(tracks).toEqual(['ended']);
+    await expect(page.getByRole('slider', { name: 'Camera opacity' })).toHaveCount(0);
+    await expect(page.locator('video')).toHaveCount(0);
+  };
+  for (const placement of ['overlay', 'background'] as const) {
+    for (const form of ['regular', 'standalone', 'gallery', 'gallery-full', 'world'] as const) {
+      fixture = piece(form === 'world' ? '3d' : '2d');
+      fixture.version.htmlCode = fixture.version.htmlCode.replace('data-camera-overlay=', `data-camera-placement="${placement}" data-camera-overlay=`);
+      const path = form === 'regular' ? '/piece/instrument-proof' : '/view/instrument-proof' + (form === 'standalone' ? '' : '?form=immersive');
+      await page.goto(path);
+      if (form === 'gallery-full') await page.getByRole('button', { name: 'Open artwork full view' }).click();
+      await page.getByRole('button', { name: 'Start camera' }).click();
+      await expect(page.getByRole('button', { name: 'Stop camera' })).toBeVisible();
+      await expect.poll(tracks).toEqual(['live']);
+      const slider = page.getByRole('slider', { name: 'Camera opacity' });
+      await expect(slider).toHaveValue(placement === 'overlay' ? '35' : '100');
+      const bounds = await page.locator('video').evaluate(video => {
+        const rect = (el: Element) => {
+          const { x, y, width, height } = el.getBoundingClientRect();
+          return { x, y, width, height };
+        };
+        const frame = video.parentElement!.querySelector('iframe')!;
+        const gallery = document.querySelector('.immersive-gallery');
+        return { video: rect(video), frame: rect(frame), gallery: gallery && rect(gallery), opacity: getComputedStyle(video).opacity };
+      });
+      expect(bounds.video).toEqual(bounds.frame);
+      if (form === 'gallery' || form === 'gallery-full') expect(bounds.video).toEqual(bounds.gallery);
+      expect(bounds.opacity).toBe(placement === 'overlay' ? '0.35' : '1');
+      await slider.fill('72');
+      await expect(page.locator('video')).toHaveCSS('opacity', '0.72');
+      await expect(page.frameLocator('iframe').last().locator('body')).toHaveAttribute('data-hand', /true|false/);
+      expect(await page.locator('iframe').last().getAttribute('sandbox')).toBe('allow-scripts');
+      if (form === 'gallery-full') {
+        await page.getByRole('button', { name: 'Close artwork' }).click();
+        await expect.poll(tracks).toEqual(['ended']);
+        await expect(page.locator('video')).toHaveCount(0);
+      } else if (form === 'world') {
+        await page.goto('/');
+        expect(await page.evaluate(() => sessionStorage.getItem('camera-track'))).toBe('ended');
+        continue;
+      } else await close();
+      await page.evaluate(() => { (window as unknown as { refuseCamera: boolean }).refuseCamera = true; });
+      await page.getByRole('button', { name: 'Start camera' }).click();
+      await expect(page.getByRole('status').filter({ hasText: 'Camera unavailable' })).toBeVisible();
+      await expect(page.locator('video')).toHaveCount(0);
+    }
+  }
+});
+
 test('camera stops when its video disconnects in regular, gallery and world views', async ({ page, context }) => {
   const folder = process.env.INSTRUMENT_EVIDENCE_DIR || '/private/tmp/augmentrart-s8-14-evidence';
   await mkdir(folder, { recursive: true });
