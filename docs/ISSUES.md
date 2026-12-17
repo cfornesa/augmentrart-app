@@ -10503,6 +10503,8 @@ Claude Code (desktop app), Claude Sonnet 5.5, auto permission mode, in the owner
 
 **Observed, not graded:** on the piece page at 375 the control bar buttons touch the frame's left edge; the corner links lie over content when scrolled (also seen in slice 7).
 
+**Camera amendment (Dec 17, 2026, CONFIRMED):** the failed camera check above was diagnosed and repeated in Prompt S8-11.3 below. The failure was a device cause (no camera was detected at the time); with the camera detected, the owner's hand and sound check passed on the live piece page. The direction-button failure is unchanged, so this walk still does not pass.
+
 ### Prompt S8-11.2: merge of `feat/replit-deploy-slice8`
 
 - **Kind:** merge
@@ -10526,6 +10528,37 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and S8-11 reads Closed.
+
+### Prompt S8-11.3: live camera diagnosis and repeat hand check
+
+- **Kind:** diagnosis and proof
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium, read-only (run under auto permission mode). The owner then approved one temporary publish, and this record.
+- **Branch:** `feat/replit-deploy-slice8` (this record only)
+- **Status:** Done
+
+**1. Deliverables**
+A verdict on why the live camera failed in the S8-11.1 walk, and, by later owner word, a repeat of the camera and hand check.
+
+**2. Functionalities**
+None. No app code and no system or browser setting changed.
+
+**3. Data structures and algorithms**
+None. `S8 walk piece` went draft to published and back to draft.
+
+**4. Testing**
+- CONFIRMED: **first run**, macOS listed no camera (`system_profiler SPCameraDataType` empty; Photo Booth "No Camera Available"; no camera on USB). Chrome's system camera toggle was on.
+- CONFIRMED: **after the owner checked the camera**, macOS listed the Anker PowerConf C200 (USB) and an iPhone camera, and Photo Booth showed a picture. Site permission read `granted` by the permissions query. A direct `getUserMedia` call succeeded; one video input; no error name.
+- CONFIRMED: a draft piece's public address answered "We could not find that." to the signed-in owner, the editor has no camera control, and no published piece declared an instrument. The live engine was first run from a temporary in-page panel on a published piece (camera and hand tracker started; panel then removed).
+- CONFIRMED: **on the published piece page**, Start camera gave "Stop camera", 640 by 480 video from the Anker camera, and no status text.
+- CONFIRMED (owner's report, "all worked"): the cube reacts to the hand; piano keys sound; theremin pitch follows the hand; sound toggle and volume; Stop camera turns the camera light off.
+- CONFIRMED: after unpublish, a request without sign-in answered 404. The first unpublish attempt showed "We could not save this. Try again."; a retry after reload answered 200. The cause of the first failure was not captured.
+
+**5. Criteria and pass test**
+**Result: verdict (a), device cause.** The camera path works on the live site when the camera is detected. Why it was not detected during the walk is unknown.
+- **Not covered:** camera-off on closing the gallery overlay (S8-14) on the live site.
+- **Observed, not graded:** in the workspace Published list the `S8 walk piece` title wrapped one letter per line beside the row's controls. The app logs no camera error, and one message ("Camera unavailable. Touch and keys still work.") covers both camera and hand-tracker failures.
 
 ---
 
