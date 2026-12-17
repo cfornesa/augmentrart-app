@@ -1,3 +1,4 @@
+import { escapeHtml } from './pieceDocument.js';
 // Plain functions that add one of the artist's files to a piece's code.
 type PieceCode = { htmlCode: string; cssCode: string; generatedCode: string };
 
@@ -9,22 +10,15 @@ const MODEL_STYLE = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:
 const MODEL_SCRIPT = '<script src="/vendor/model-viewer.min.js"></script>';
 
 // A file name is data: it must not be able to close the attribute or the tag.
-function escapeAttribute(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
+
 
 export function insertPicture<T extends PieceCode>(state: T, file: { id: string; name: string }): T {
-  const picture = `<img src="/files/${file.id}" alt="${escapeAttribute(file.name)}" style="${PICTURE_STYLE}">`;
+  const picture = `<img src="/files/${file.id}" alt="${escapeHtml(file.name)}" style="${PICTURE_STYLE}">`;
   return appendHtml(state, picture);
 }
 
 export function insertModel<T extends PieceCode>(state: T, file: { id: string; name: string }): T {
-  const model = `<model-viewer src="/files/${file.id}" alt="${escapeAttribute(file.name)}" camera-controls auto-rotate style="${MODEL_STYLE}"></model-viewer>`;
+  const model = `<model-viewer src="/files/${file.id}" alt="${escapeHtml(file.name)}" camera-controls auto-rotate style="${MODEL_STYLE}"></model-viewer>`;
   return appendHtml(state, state.htmlCode.includes(MODEL_SCRIPT) ? model : `${MODEL_SCRIPT}\n${model}`);
 }
 

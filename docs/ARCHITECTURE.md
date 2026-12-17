@@ -1711,7 +1711,7 @@ Environment names. CONFIRMED by searching every `process.env` and `import.meta.e
 | `CI` | unset | test runner | optional, not listed in `.env.example` | Playwright server reuse |
 | `TEST_WORKER_INDEX` | set by Playwright | Playwright | not set by hand | cleanup guard |
 
-The defaults for `AI_PROVIDER` and `AI_MODEL` use `??`, so a set but empty value (as `.env.example` would export it) replaces the default with an empty string. LIKELY to matter only for local use.
+CONFIRMED. Empty or unset `AI_PROVIDER` and `AI_MODEL` use the defaults `mistral` and `mistral-small-latest`. Both startup and the generator apply this rule.
 
 Settings a user owns (stored, not environment):
 
@@ -1778,7 +1778,7 @@ Every code a server route answers. The answer body is `{ "error": code }`, plus 
 | `unauthorized` | 401 | `requireArtist`, identity, admin | goes to sign-in on load; admin: "We could not find that."; actions: generic |
 | `forbidden` | 403 | admin | "We could not find that." |
 | `not_found` | 404 | public, editor, publishing, post, reaction, upload, file, download, workspace, identity, admin and AI routes | "We could not find that."; delete actions: their own "could not delete" line |
-| `no_artist` | 404 | `requireArtist` | workspace, create, posts, love: "Set up your artist page first."; editor and publish screens: "We could not find that."; uploads: generic |
+| `no_artist` | 404 | `requireArtist` | workspace, create, posts, love: "Set up your artist page first."; editor and publish screens: "Set up your artist page first." |
 | `not_allowed` | 409 | publishing (`publishingStore` `missing_version` also answers it) | "This piece cannot make that move right now." |
 | `stale` | 409 | editor, posts, AI | "This piece changed in another window."; post: "This post changed somewhere else. Reload the page to see it." |
 | `slug_taken` | 409 | identity | on save: "That address is taken."; on load: generic |
@@ -1788,7 +1788,7 @@ Every code a server route answers. The answer body is `{ "error": code }`, plus 
 | `account_deleted` | 410 | `requireArtist`, identity | "Your account was deleted. Contact the admin to bring it back." on account, workspace, create and posts; elsewhere generic |
 | `too_large` | 413 | `app.ts` (JSON over 1 MB, upload over 10 MiB) | editor save: "This piece is too large to save."; AI edit: "This piece is too large for AI changes. You can still edit the code."; upload: "That file is larger than 10 MB." |
 | `piece_too_large` | 413 | AI edit | editor AI edit: "This piece is too large for AI changes. You can still edit the code." |
-| `wrong_type` | 415 | upload (`core/uploadRules.ts`, and role mismatch) | "That file is not a PNG, JPEG, GLB or glTF, so it was not uploaded." |
+| `wrong_type` | 415 | upload (`core/uploadRules.ts`) | "That file is not a PNG, JPEG, GLB or glTF, so it was not uploaded." |
 | `model_not_single_file` | 415 | upload | "This model points to other files. Export it as a single .glb file and upload that." |
 | `ai_refused` | 422 | AI | "The AI would not make that. Try describing it another way." |
 | `ai_no_change` | 422 | AI edit and repair | "The AI could not make that change. Nothing changed. Try naming the part differently."; repair: "The AI could not fix the clicks. Nothing changed. Try again." |
@@ -1812,7 +1812,7 @@ One answer has no code: a malformed JSON body gets Express's default 400 page (a
 
 ## Candidate list for S7-06 (S7-01)
 
-Each candidate with the use proof in hand. None is removed here. "Code" = code search, "Routes" = route list, "Tests" = test coverage, "Log" = live log window. No log window was read in this run: no candidate removes a route or an address. S7-06 takes a log window if a proof needs one, and writes character tests before each change.
+Baseline use proof follows. The S7-06 build outcomes are recorded in `docs/ISSUES.md`. "Code" = code search, "Routes" = route list, "Tests" = test coverage, "Log" = live log window. No log window was read in this run: no candidate removes a route or an address. CONFIRMED. No route or address was removed in the build, so no live log window was needed.
 
 | # | Candidate | Code | Routes | Tests | Log | Standing |
 |---|---|---|---|---|---|---|
@@ -1864,3 +1864,11 @@ until the existing stale-run cleanup handles it.
 - **CONFIRMED** Directory caps at 200. Admin artists, pieces and posts cap at 500. Workspace pieces, own posts and files each cap at 500 in their stores.
 - **CONFIRMED** Editor reads one current version's code and lists live version metadata in descending version order. Restore reads the selected version's code on the server.
 - **CONFIRMED** Public files require revalidation (`no-cache`), private files use `private, no-store`, and the vendor script uses `public, max-age=0, must-revalidate`. Access is checked before a conditional response.
+
+### Shared rules after S7-06.1
+
+CONFIRMED. `src/server/db/pool.ts` supplies the shared application pool. Store factories accept that pool or a connection string for isolated tests. `publicPiece.ts` supplies the active, live piece and artist SQL condition. Queries retain their own version joins and post status conditions.
+
+CONFIRMED. `requireArtist.ts` owns the artist response guard, and `app.ts` reuses readers for each lookup. The Mistral adapter reads the output and timeout limits from `AI_LIMITS` and maps the SDK error finish to provider unavailability.
+
+CONFIRMED. `src/web/request.ts` owns JSON requests and bearer headers. `src/web/aiSentences.ts` supplies shared creation and edit messages. Uploads send `application/octet-stream`; a byte-detected role mismatch returns `role_mismatch`. File streams are destroyed when the response closes.

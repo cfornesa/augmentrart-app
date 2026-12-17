@@ -33,7 +33,7 @@ export default function PublishPage({ api }: { api: Api }) {
       setPiece(result); setDescription(result.description);
     } catch (cause) {
       if (cause instanceof Error && 'status' in cause && cause.status === 401) navigate('/sign-in');
-      else setError(cause instanceof Error && 'status' in cause && cause.status === 404 ? 'not_found' : 'failure');
+      else setError(cause instanceof Error && 'code' in cause && cause.code === 'no_artist' ? 'no_artist' : cause instanceof Error && 'status' in cause && cause.status === 404 ? 'not_found' : 'failure');
     } finally { setLoading(false); }
   }, [api, getToken, navigate, slug]);
 
@@ -67,6 +67,7 @@ export default function PublishPage({ api }: { api: Api }) {
 
   if (!isLoaded || loading) return <main className="publishing page-shell"><p role="status">Loading</p></main>;
   if (!isSignedIn) return null;
+  if (error === 'no_artist') return <main className="publishing page-shell"><p>Set up your artist page first.</p><Link to="/account">Go to your account</Link></main>;
   if (error === 'not_found') return <main className="publishing page-shell"><p>We could not find that.</p><Link to="/workspace">Back to your workspace</Link></main>;
   if (!piece) return <main className="publishing page-shell"><p role="alert">We could not load this. Try again.</p><button className="button--secondary" onClick={() => void load()}>Try again</button></main>;
 

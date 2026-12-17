@@ -1,3 +1,4 @@
+import { storePool } from './pool.js';
 import { Pool } from 'pg';
 
 export type DirectoryArtist = { slug: string; name: string; bio: string; photoUrl?: string | null };
@@ -19,7 +20,7 @@ export class PostgresDirectoryStore implements DirectoryStore {
   }
 }
 
-export function createPostgresDirectoryStore(databaseUrl = process.env.DATABASE_URL): PostgresDirectoryStore {
+export function createPostgresDirectoryStore(databaseUrl: string | Pool | undefined = process.env.DATABASE_URL): PostgresDirectoryStore {
   if (!databaseUrl) throw new Error('DATABASE_URL is required to create the directory store');
-  return new PostgresDirectoryStore(new Pool({ connectionString: databaseUrl }));
+  return new PostgresDirectoryStore(storePool(databaseUrl));
 }

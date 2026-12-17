@@ -19,7 +19,8 @@ const missing = [
   ['CLERK_SECRET_KEY', process.env.CLERK_SECRET_KEY],
   ['E2E_CLERK_USER_EMAIL', process.env.E2E_CLERK_USER_EMAIL],
 ].filter(([, value]) => !value).map(([name]) => name);
-const reason = nonLocalBaseUrl
+const localDatabase = Boolean(process.env.DATABASE_URL && isLocalBaseUrl(process.env.DATABASE_URL));
+const reason = !localDatabase ? 'A local disposable database is required for upload writes.' : nonLocalBaseUrl
   ? 'E2E_BASE_URL points to a non-local host; signed-in specs run only against the local app.'
   : missing.length ? `Missing ${missing.join(', ')}; signed-in specs require the configured test user.` : undefined;
 if (reason) console.warn(`[e2e uploads] Signed-in flow skipped: ${reason}`);
@@ -91,6 +92,10 @@ test('uploads, attaches, publishes, protects, and soft-deletes pictures, models,
     await expect(page.getByRole('alert')).toContainText('That file is not a PNG, JPEG, GLB or glTF');
     await expect(page.getByText('wrong.svg', { exact: true })).toHaveCount(0);
 
+    await page.locator('#uploads-file').setInputFiles({ name: 'model.png', mimeType: 'image/png', buffer: cubeGlbBytes() });
+    await page.getByRole('button', { name: 'Upload' }).click();
+    await expect(page.getByRole('alert')).toContainText('That file does not match your choice.');
+
     await page.locator('#uploads-file').setInputFiles({ name: 'too-large.png', mimeType: 'image/png', buffer: pngBytes(10 * 1024 * 1024 + 1) });
     await page.getByRole('button', { name: 'Upload' }).click();
     await expect(page.getByRole('alert')).toContainText('larger than 10 MB');
@@ -127,6 +132,11 @@ test('uploads, attaches, publishes, protects, and soft-deletes pictures, models,
     expect(privatePicture.status(), 'an unpublished piece file must remain private').toBe(404);
     await publish(page, picturePiece);
     expect((await request.get(`/files/${pictureId}`)).status()).toBe(200);
+    await page.goto(`/workspace/piece/${encodeURIComponent(picturePiece)}/publish`);
+    await page.getByRole('button', { name: 'Unpublish' }).click();
+    await expect(page.getByRole('status')).toContainText('Back to drafts.');
+    expect((await request.get(`/files/${pictureId}`)).status()).toBe(404);
+    await publish(page, picturePiece);
     await page.goto(`/piece/${encodeURIComponent(picturePiece)}`);
 
     const modelPiece = await makePiece(page);

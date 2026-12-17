@@ -30,7 +30,7 @@ export function createUploadRoutes(store: FileStore | undefined, storage: FileSt
     if (!Buffer.isBuffer(bytes) || bytes.length === 0) return response.status(415).json({ error: 'wrong_type' });
     const inspected = inspectUploadBytes(bytes);
     if ('error' in inspected) return response.status(415).json({ error: inspected.error });
-    if (inspected.file.role !== role) return response.status(415).json({ error: 'wrong_type' });
+    if (inspected.file.role !== role) return response.status(415).json({ error: 'role_mismatch' });
     if (!store || !storage) return response.status(503).json({ error: 'storage_unavailable' });
     const artistId = response.locals.artistId as number;
     const id = makeFileId();
@@ -84,6 +84,7 @@ export function createFileRoutes(store: FileStore | undefined, storage: FileStor
       if (request.get('If-None-Match') === `"${id}"`) return response.status(304).end();
       const stream = await storage.read(found.file.objectName);
       stream.on('error', () => { if (!response.headersSent) response.status(404).json({ error: 'not_found' }); else response.destroy(); });
+      response.on('close', () => stream.destroy());
       return stream.pipe(response);
     } catch { return notFound(); }
   });

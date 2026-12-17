@@ -19,3 +19,10 @@ export async function requireArtist(request: unknown, readers: ArtistReaders): P
   if (artist.deleted) return { status: 410, error: 'account_deleted' };
   return { artistId: artist.id };
 }
+
+export async function artistIdOrRespond(request: unknown, response: import('express').Response, readers: ArtistReaders): Promise<number | null> {
+  const result = await requireArtist(request, readers);
+  if ('artistId' in result) return result.artistId;
+  response.status(result.status).json({ error: result.error });
+  return null;
+}

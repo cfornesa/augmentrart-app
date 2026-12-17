@@ -1,3 +1,4 @@
+import { storePool } from './pool.js';
 import { Pool, type PoolClient } from 'pg';
 import { undoTarget, type VersionCode, type VersionNode } from '../../core/versionRules.js';
 
@@ -140,7 +141,7 @@ export class PostgresEditorStore implements EditorStore {
   }
 }
 
-export function createPostgresEditorStore(databaseUrl = process.env.DATABASE_URL): PostgresEditorStore {
+export function createPostgresEditorStore(databaseUrl: string | Pool | undefined = process.env.DATABASE_URL): PostgresEditorStore {
   if (!databaseUrl) throw new Error('DATABASE_URL is required to create the editor store');
-  return new PostgresEditorStore(new Pool({ connectionString: databaseUrl }));
+  return new PostgresEditorStore(storePool(databaseUrl));
 }

@@ -9,22 +9,11 @@ export type AdminPost = {
   status: 'draft' | 'published'; deleted: boolean;
 };
 
-export class AdminApiError extends Error {
-  constructor(readonly status: number, readonly code: string) { super(code); }
-}
+import { ApiError as AdminApiError, requestJson, apiFetch } from '../../request.js';
+export { AdminApiError };
 
 async function request<T>(path: string, token?: string, method = 'GET', deleted?: boolean): Promise<T> {
-  const response = await fetch(`/api/admin${path}`, {
-    method,
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(deleted === undefined ? {} : { 'Content-Type': 'application/json' }),
-    },
-    ...(deleted === undefined ? {} : { body: JSON.stringify({ deleted }) }),
-  });
-  const result = await response.json().catch(() => ({})) as { error?: string } & T;
-  if (!response.ok) throw new AdminApiError(response.status, result.error ?? 'request_failed');
-  return result;
+  return requestJson<T>(`/api/admin${path}`, token, method, deleted === undefined ? undefined : { deleted });
 }
 
 export const adminApi = {

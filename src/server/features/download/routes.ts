@@ -39,7 +39,11 @@ export function createDownloadRoutes({ pieces, files, storage, modelScriptPath }
           } catch { return response.status(503).json({ error: 'storage_unavailable' }); }
         }
       }
-      const modelScript = usesModelScript(view.version) ? await readFile(modelScriptPath, 'utf8') : undefined;
+      let modelScript: string | undefined;
+      if (usesModelScript(view.version)) {
+        try { modelScript = await readFile(modelScriptPath, 'utf8'); }
+        catch { return response.status(503).json({ error: 'storage_unavailable' }); }
+      }
       const document = buildPieceDocument({ title: view.piece.title, version: inlinePieceMedia(view.version, media, modelScript) });
 
       response.attachment(`${view.piece.slug}.html`);

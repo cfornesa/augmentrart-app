@@ -11,6 +11,7 @@ import { migrateDatabase } from '../src/server/db/migrate.js';
 const execute = promisify(execFile);
 const migrations = new URL('../src/server/db/migrations/', import.meta.url);
 const databaseUrl = process.env.DATABASE_URL;
+const migrationVersions = (await readdir(migrations)).filter(name => /^\d+_.*\.sql$/.test(name)).sort().map(version => ({ version }));
 const schemaSql = new URL('../src/server/db/migrations/0001_slice1_schema.sql', import.meta.url);
 
 async function withSchema(run: (url: string, pool: Pool) => Promise<void>): Promise<void> {
@@ -51,20 +52,7 @@ async function shape(pool: Pool): Promise<{ tables: string[]; columns: string[];
 test('fresh database records the schema once and a second run does nothing', { skip: !databaseUrl && 'DATABASE_URL is unset' }, async () => {
   await withSchema(async (url, pool) => {
     await migrateDatabase(url);
-    assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, [
-      { version: '0001_slice1_schema.sql' },
-      { version: '0002_identity_clerk_link.sql' },
-      { version: '0003_soft_delete.sql' },
-      { version: '0004_version_graph.sql' },
-      { version: '0005_directory_consent.sql' },
-      { version: '0006_artist_photo.sql' },
-      { version: '0007_piece_library.sql' },
-      { version: '0008_artist_accent.sql' },
-      { version: '0009_files.sql' },
-      { version: '0010_ai_runs.sql' },
-      { version: '0011_posts.sql' },
-      { version: '0012_reactions.sql' },
-    ]);
+    assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, migrationVersions);
     const firstShape = await shape(pool);
     assert.deepEqual(firstShape.tables, ['ai_runs', 'artists', 'files', 'piece_versions', 'pieces', 'post_versions', 'posts', 'reactions', 'schema_migrations']);
     assert.ok(firstShape.columns.includes('ai_runs.artist_id:integer'));
@@ -78,7 +66,7 @@ test('fresh database records the schema once and a second run does nothing', { s
     assert.ok(firstShape.columns.includes('piece_versions.deleted_at:timestamp with time zone'));
     await migrateDatabase(url);
     assert.deepEqual(await shape(pool), firstShape);
-    assert.equal((await pool.query('SELECT count(*)::int AS count FROM schema_migrations')).rows[0].count, 12);
+    assert.equal((await pool.query('SELECT count(*)::int AS count FROM schema_migrations')).rows[0].count, migrationVersions.length);
   });
 });
 
@@ -145,12 +133,8 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
     assert.equal(after.counts.artists, before.counts.artists);
     assert.equal(after.counts.pieces, before.counts.pieces);
     assert.equal(after.counts.piece_versions, before.counts.piece_versions);
-    assert.equal(after.counts.schema_migrations, '12');
-    assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, [
-      { version: '0001_slice1_schema.sql' }, { version: '0002_identity_clerk_link.sql' }, { version: '0003_soft_delete.sql' }, { version: '0004_version_graph.sql' }, { version: '0005_directory_consent.sql' }, { version: '0006_artist_photo.sql' }, { version: '0007_piece_library.sql' }, { version: '0008_artist_accent.sql' }, { version: '0009_files.sql' }, { version: '0010_ai_runs.sql' },
-      { version: '0011_posts.sql' },
-      { version: '0012_reactions.sql' },
-    ]);
+    assert.equal(after.counts.schema_migrations, String(migrationVersions.length));
+    assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, migrationVersions);
     assert.deepEqual((await pool.query('SELECT clerk_user_id FROM artists')).rows, [{ clerk_user_id: null }]);
   });
 });

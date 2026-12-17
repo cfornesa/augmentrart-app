@@ -9,7 +9,7 @@ import type { AiGenerator, AiResult } from '../../ai/generate.js';
 import type { AiStore, Reservation } from '../../db/aiStore.js';
 import type { WorkspaceStore } from '../../db/workspaceStore.js';
 import type { EditorStore } from '../../db/editorStore.js';
-import { requireArtist, type ArtistReaders } from '../../requireArtist.js';
+import { artistIdOrRespond, type ArtistReaders } from '../../requireArtist.js';
 
 export type AiRouteDependencies = {
   readers: ArtistReaders;
@@ -27,12 +27,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
   const router = Router();
   const { readers, aiStore, workspaceStore, generator } = dependencies;
 
-  async function artistId(request: import('express').Request, response: import('express').Response): Promise<number | null> {
-    const result = await requireArtist(request, readers);
-    if ('artistId' in result) return result.artistId;
-    response.status(result.status).json({ error: result.error });
-    return null;
-  }
+  const artistId = (request: import('express').Request, response: import('express').Response) => artistIdOrRespond(request, response, readers);
 
   async function finishRun(...args: Parameters<AiStore['finish']>): Promise<void> {
     try { await aiStore.finish(...args); }

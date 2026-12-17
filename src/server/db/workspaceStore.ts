@@ -1,3 +1,4 @@
+import { storePool } from './pool.js';
 import { Pool } from 'pg';
 import { makePieceSlug } from '../../core/pieceRules.js';
 import { findTemplate } from '../../core/templates/index.js';
@@ -78,7 +79,7 @@ function isPieceSlugConflict(error: unknown): boolean {
     'constraint' in error && error.constraint === 'pieces_slug_key';
 }
 
-export function createPostgresWorkspaceStore(databaseUrl = process.env.DATABASE_URL): PostgresWorkspaceStore {
+export function createPostgresWorkspaceStore(databaseUrl: string | Pool | undefined = process.env.DATABASE_URL): PostgresWorkspaceStore {
   if (!databaseUrl) throw new Error('DATABASE_URL is required to create the workspace store');
-  return new PostgresWorkspaceStore(new Pool({ connectionString: databaseUrl }));
+  return new PostgresWorkspaceStore(storePool(databaseUrl));
 }

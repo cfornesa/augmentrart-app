@@ -1,15 +1,16 @@
 export type LoveTarget = 'pieces' | 'posts';
 export type Love = { loved: boolean; loveCount: number };
 
+import { ApiError, requestJson } from '../../request.js';
 export class LoveApiError extends Error {
   constructor(readonly code: string) { super(code); }
 }
-
 async function request<T>(path: string, token?: string, method = 'GET'): Promise<T> {
-  const response = await fetch(`/api${path}`, { method, ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}) });
-  const result = await response.json().catch(() => ({})) as { error?: string } & T;
-  if (!response.ok) throw new LoveApiError(result.error ?? 'request_failed');
-  return result;
+  try { return await requestJson<T>(`/api${path}`, token, method); }
+  catch (error) {
+    if (error instanceof ApiError) throw new LoveApiError(error.code);
+    throw error;
+  }
 }
 
 const own = (target: LoveTarget, slug: string) => `/${target}/${encodeURIComponent(slug)}`;

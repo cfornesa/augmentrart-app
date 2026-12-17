@@ -1,3 +1,4 @@
+import { AI_LIMITS } from '../../src/core/aiRules.js';
 import { expect, test, type Page } from '@playwright/test';
 import { clerk } from '@clerk/testing/playwright';
 import pg from 'pg';
@@ -90,7 +91,7 @@ test.describe('signed in, with the stub', () => {
     await page.goto('/workspace');
     await page.getByRole('link', { name: 'Make with a prompt' }).click();
     await page.getByLabel('Describe the piece you want to see').fill('A small imagined world.');
-    await expect(page.getByText('You have 10 runs left today.')).toBeVisible();
+    await expect(page.getByText(`You have ${AI_LIMITS.dailyPerArtist} runs left today.`)).toBeVisible();
     await expectNoSidewaysScroll(page);
     await page.getByRole('button', { name: 'Make it' }).click();
     await expect(page).toHaveURL(/\/workspace\/piece\/[^/]+$/);
@@ -164,7 +165,7 @@ test.describe('signed in, with the stub', () => {
       await expect(page.getByRole('alert')).toHaveText(sentence!);
       await expect(words).toHaveValue(`A piece ${marker}`);
     }
-    await expect(page.getByText('You have 7 runs left today.')).toBeVisible();
+    await expect(page.getByText(`You have ${AI_LIMITS.dailyPerArtist - 3} runs left today.`)).toBeVisible();
 
     // The stub has no timeout marker, so the browser gives the server's 504 answer.
     await page.route('**/api/ai/pieces', (route) => route.fulfill({ status: 504, contentType: 'application/json', body: JSON.stringify({ error: 'ai_timeout' }) }));
@@ -212,13 +213,13 @@ test.describe('signed in, with the stub', () => {
     const editorUrl = page.url();
     // The ledger the server reads, filled up to the real limit for this artist.
     await database.query(
-      "INSERT INTO ai_runs (artist_id, kind, status, model, finished_at) SELECT id, 'create', 'done', 'e2e-seed', NOW() FROM artists, generate_series(1, 10) WHERE slug = $1",
-      [artistSlug],
+      "INSERT INTO ai_runs (artist_id, kind, status, model, finished_at) SELECT id, 'create', 'done', 'e2e-seed', NOW() FROM artists, generate_series(1, $2::int) WHERE slug = $1",
+      [artistSlug, AI_LIMITS.dailyPerArtist],
     );
     const sentence = 'You have used your runs for today. Try again tomorrow.';
 
     await page.goto('/workspace/create');
-    await expect(page.getByText('You have 0 runs left today.')).toBeVisible();
+    await expect(page.getByText(`You have ${0} runs left today.`)).toBeVisible();
     await page.getByLabel('Describe the piece you want to see').fill('One more.');
     await page.getByRole('button', { name: 'Make it' }).click();
     await expect(page.getByRole('alert')).toHaveText(sentence);

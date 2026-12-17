@@ -5,25 +5,11 @@ export type WorkspacePiece = {
   updatedAt: string;
 };
 
-export class WorkspaceApiError extends Error {
-  constructor(readonly status: number, readonly code: string) {
-    super(code);
-  }
-}
+import { ApiError as WorkspaceApiError, requestJson, apiFetch } from '../../request.js';
+export { WorkspaceApiError };
 
 async function request<T>(token: string, method: 'GET' | 'POST' | 'DELETE', slug?: string, templateId?: string): Promise<T> {
-  const response = await fetch(`/api/workspace/pieces${slug ? `/${encodeURIComponent(slug)}` : ''}`, {
-    method,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
-    },
-    ...(method === 'POST' ? { body: JSON.stringify({ templateId }) } : {}),
-  });
-  if (response.status === 204) return undefined as T;
-  const result = await response.json().catch(() => ({})) as { pieces?: WorkspacePiece[]; piece?: { slug: string }; error?: string };
-  if (!response.ok) throw new WorkspaceApiError(response.status, result.error ?? 'request_failed');
-  return result as T;
+  return requestJson<T>(`/api/workspace/pieces${slug ? `/${encodeURIComponent(slug)}` : ''}`, token, method, method === 'POST' ? { templateId } : undefined);
 }
 
 export async function fetchWorkspacePieces(token: string): Promise<WorkspacePiece[]> {

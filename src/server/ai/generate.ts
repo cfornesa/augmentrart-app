@@ -25,8 +25,8 @@ export function createAiGenerator(config: {
   stub?: string;
   providers?: Record<string, AiProvider>;
 } = {}): AiGenerator {
-  const providerName = config.provider ?? process.env.AI_PROVIDER ?? 'mistral';
-  const model = config.model ?? process.env.AI_MODEL ?? 'mistral-small-latest';
+  const providerName = (config.provider ?? process.env.AI_PROVIDER) || 'mistral';
+  const model = (config.model ?? process.env.AI_MODEL) || 'mistral-small-latest';
   const apiKey = config.apiKey ?? process.env.MISTRAL_API_KEY;
   const stub = config.stub ?? process.env.AI_STUB;
   const configuredProvider = config.providers?.[providerName] ?? (providerName === 'mistral' ? createMistralProvider(apiKey) : undefined);

@@ -5,19 +5,11 @@ export type PublishingPiece = {
   status: 'draft' | 'active' | 'archived';
 };
 
-export class PublishingApiError extends Error {
-  constructor(readonly status: number, readonly code: string) { super(code); }
-}
+import { ApiError as PublishingApiError, requestJson, apiFetch } from '../../request.js';
+export { PublishingApiError };
 
 async function request<T>(token: string, slug: string, method = 'GET', body?: unknown): Promise<T> {
-  const response = await fetch(`/api/publishing/pieces/${encodeURIComponent(slug)}${method === 'POST' ? '/status' : ''}`, {
-    method,
-    headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
-  const payload = await response.json().catch(() => ({})) as { error?: string };
-  if (!response.ok) throw new PublishingApiError(response.status, payload.error ?? 'request_failed');
-  return payload as T;
+  return requestJson<T>(`/api/publishing/pieces/${encodeURIComponent(slug)}${method === 'POST' ? '/status' : ''}`, token, method, body);
 }
 
 export const publishingApi = {

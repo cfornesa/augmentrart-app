@@ -1,3 +1,4 @@
+import { storePool } from './pool.js';
 import { Pool } from 'pg';
 import type { ArtistProfile } from '../../core/artistProfile.js';
 
@@ -69,7 +70,7 @@ function isSlugConflict(error: unknown): boolean {
     error.code === '23505' && 'constraint' in error && error.constraint === 'artists_slug_key';
 }
 
-export function createPostgresIdentityStore(databaseUrl = process.env.DATABASE_URL): PostgresIdentityStore {
+export function createPostgresIdentityStore(databaseUrl: string | Pool | undefined = process.env.DATABASE_URL): PostgresIdentityStore {
   if (!databaseUrl) throw new Error('DATABASE_URL is required to create the identity store');
-  return new PostgresIdentityStore(new Pool({ connectionString: databaseUrl }));
+  return new PostgresIdentityStore(storePool(databaseUrl));
 }

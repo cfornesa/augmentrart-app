@@ -2,22 +2,11 @@ export type PostStatus = 'draft' | 'published';
 export type Post = { slug: string; title: string; body: string; pieceSlug: string | null; status: PostStatus; versionId: number; artistSlug: string; updatedAt: string };
 export type PostText = { title: string; body: string; pieceSlug: string | null };
 
-export class PostsApiError extends Error {
-  constructor(readonly status: number, readonly code: string) { super(code); }
-}
+import { ApiError as PostsApiError, requestJson, apiFetch } from '../../request.js';
+export { PostsApiError };
 
 async function request<T>(path: string, token?: string, method = 'GET', body?: object): Promise<T> {
-  const response = await fetch(`/api${path}`, {
-    method,
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-    },
-    ...(body ? { body: JSON.stringify(body) } : {}),
-  });
-  const result = await response.json().catch(() => ({})) as { error?: string } & T;
-  if (!response.ok) throw new PostsApiError(response.status, result.error ?? 'request_failed');
-  return result;
+  return requestJson<T>(`/api${path}`, token, method, body);
 }
 
 const owned = (slug: string) => `/writing/posts/${encodeURIComponent(slug)}`;

@@ -42,6 +42,7 @@ test('prompt and oversized edit are refused before reaching the provider', async
 
 test('provider outcomes map to named errors and preserve send accounting', async (t) => {
   const cases: Array<[string, AiProviderResponse | Error, string, boolean]> = [
+    ['provider error finish', { text: '', inputTokens: 2, outputTokens: 1, finish: 'error' }, 'ai_unavailable', true],
     ['refusal', { text: '', inputTokens: 1, outputTokens: 1, finish: 'refusal' }, 'ai_refused', true],
     ['cut off', { text: '', inputTokens: 1, outputTokens: 16000, finish: 'length' }, 'ai_too_long', true],
     ['empty', { text: '', inputTokens: 1, outputTokens: 0, finish: 'stop' }, 'ai_empty', true],

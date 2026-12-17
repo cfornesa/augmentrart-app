@@ -1,3 +1,4 @@
+import { storePool } from './pool.js';
 import { Pool } from 'pg';
 
 export type OwnerArtist = { id: number; deleted: boolean };
@@ -15,7 +16,7 @@ export class PostgresOwnerLookup implements OwnerLookup {
   }
 }
 
-export function createPostgresOwnerLookup(databaseUrl = process.env.DATABASE_URL): PostgresOwnerLookup {
+export function createPostgresOwnerLookup(databaseUrl: string | Pool | undefined = process.env.DATABASE_URL): PostgresOwnerLookup {
   if (!databaseUrl) throw new Error('DATABASE_URL is required to create the owner lookup');
-  return new PostgresOwnerLookup(new Pool({ connectionString: databaseUrl }));
+  return new PostgresOwnerLookup(storePool(databaseUrl));
 }
