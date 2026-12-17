@@ -10740,6 +10740,12 @@ Unit: each of the four inputs changes the position in the expected direction, al
 Every direction input translates the viewpoint and none turns or tilts the room; nothing listed under "What must not break" changes.
 **Pass test:** gates and walk pass, pushed on `feat/gallery-direction-move`, verified with `git ls-remote`.
 
+**Build result (CONFIRMED, local):** The gallery translates on the ground plane using the current yaw. Buttons repeat every 90 ms, and held arrows advance through animation frames. Drag retains look controls. Reset restores the starting position and angle. The 3D steering and CSS are unchanged.
+
+**Bounds (CONFIRMED, CSS pixels):** x is clamped to −240 through 240, z to −90 through 240, starting at (0, 0). Button steps are 12 px and arrow steps are 2 px per 60 Hz frame.
+
+**Gates and walk (CONFIRMED, local):** `npm test` passed 193/193 against a fresh disposable PostgreSQL database. `npm run check` and `git diff --check` passed. The signed-in production-build walk passed at 375 and 1280 (2/2 walks, 2/2 auth setups). It covered each direction button and arrow, drag, reset, overlay placement and close, and control clearance. The deployed walk remains for the post-merge proof.
+
 ### Prompt S8-15.2: merge of `feat/gallery-direction-move`
 
 - **Kind:** merge

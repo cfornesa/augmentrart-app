@@ -126,9 +126,23 @@ function ImmersiveFrame({ piece, frame, world = false, onEscape }: Omit<Props, '
 }
 
 type Direction = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown';
-const gallerySteps: Record<Direction, [number, number]> = {
-  ArrowLeft: [0, -5], ArrowRight: [0, 5], ArrowUp: [-5, 0], ArrowDown: [5, 0],
-};
+type GalleryPosition = { x: number; z: number };
+const galleryStart: GalleryPosition = { x: 0, z: 0 };
+
+// The room is drawn in CSS pixels. Keep the viewer in front of the back wall.
+export function moveGallery(position: GalleryPosition, yaw: number, key: Direction, step: number): GalleryPosition {
+  const radians = yaw * Math.PI / 180;
+  const forward = { x: Math.sin(radians), z: -Math.cos(radians) };
+  const right = { x: Math.cos(radians), z: Math.sin(radians) };
+  const vector = key === 'ArrowUp' || key === 'ArrowDown' ? forward : right;
+  const sign = key === 'ArrowDown' || key === 'ArrowLeft' ? -1 : 1;
+  return {
+    x: Math.max(-240, Math.min(240, position.x + vector.x * step * sign)),
+    z: Math.max(-90, Math.min(240, position.z + vector.z * step * sign)),
+  };
+}
+const isDirection = (key: string): key is Direction =>
+  ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key);
 
 function DirectionButtons({ start, stop }: { start: (key: Direction) => void; stop: () => void }) {
   return <div className="direction-buttons" role="group" aria-label="Direction controls">
@@ -144,6 +158,7 @@ function DirectionButtons({ start, stop }: { start: (key: Direction) => void; st
 
 function GalleryForm({ piece, frame, resetKey }: Props) {
   const [angle, setAngle] = useState({ x: 0, y: 0 });
+  const [position, setPosition] = useState(galleryStart);
   const [open, setOpen] = useState(false);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const repeat = useRef<number | null>(null);
@@ -160,8 +175,8 @@ function GalleryForm({ piece, frame, resetKey }: Props) {
   function stop() { if (repeat.current !== null) clearInterval(repeat.current); repeat.current = null; }
   function start(key: Direction) {
     stop();
-    const step = () => turn(...gallerySteps[key]);
-    step(); repeat.current = window.setInterval(step, 60);
+    const step = () => setPosition(p => moveGallery(p, angle.y, key, 12));
+    step(); repeat.current = window.setInterval(step, 90);
   }
   useLayoutEffect(() => {
     function measure() {
@@ -172,8 +187,49 @@ function GalleryForm({ piece, frame, resetKey }: Props) {
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [angle]);
-  useEffect(() => { setAngle({ x: 0, y: 0 }); }, [resetKey]);
+  }, [angle, position]);
+  useEffect(() => {
+    setAngle({ x: 0, y: 0 });
+    setPosition(galleryStart);
+    if (repeat.current !== null) clearInterval(repeat.current);
+    repeat.current = null;
+  }, [resetKey]);
+  useEffect(() => {
+    if (open) return;
+    let held: Direction | null = null;
+    let animation = 0;
+    let last = 0;
+    function tick(time: number) {
+      if (!held) return;
+      if (last && time - last >= 1000 / 60) {
+        const key = held;
+        const frames = Math.min((time - last) / (1000 / 60), 3);
+        setPosition(p => moveGallery(p, angle.y, key, 2 * frames));
+        last = time;
+      } else if (!last) last = time;
+      animation = requestAnimationFrame(tick);
+    }
+    function down(e: KeyboardEvent) {
+      if (!isDirection(e.key) || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      e.preventDefault();
+      if (e.repeat || held) return;
+      held = e.key;
+      const key = held;
+      setPosition(p => moveGallery(p, angle.y, key, 2));
+      animation = requestAnimationFrame(tick);
+    }
+    function stopKeys() { held = null; last = 0; cancelAnimationFrame(animation); }
+    function up(e: KeyboardEvent) { if (e.key === held) stopKeys(); }
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', stopKeys);
+    return () => {
+      stopKeys();
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', stopKeys);
+    };
+  }, [angle.y, open]);
   useEffect(() => () => { if (repeat.current !== null) clearInterval(repeat.current); }, []);
   useEffect(() => {
     if (!open) return;
@@ -182,7 +238,7 @@ function GalleryForm({ piece, frame, resetKey }: Props) {
     window.addEventListener('keydown', keydown);
     return () => { window.removeEventListener('keydown', keydown); opener.current?.focus(); };
   }, [open]);
-  return <div ref={roomView} className="immersive-gallery" tabIndex={0} aria-label="Gallery. Drag the room or use arrow keys to look around."
+  return <div ref={roomView} className="immersive-gallery" tabIndex={0} aria-label="Gallery. Drag to look around or use arrow keys to move."
     onPointerDown={e => {
       drag.current = { x: e.clientX, y: e.clientY };
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -194,10 +250,8 @@ function GalleryForm({ piece, frame, resetKey }: Props) {
     }}
     onPointerUp={() => { drag.current = null; }}
     onPointerCancel={() => { drag.current = null; }}
-    onKeyDown={e => {
-      if (e.target === e.currentTarget && Object.hasOwn(gallerySteps, e.key)) { e.preventDefault(); turn(...gallerySteps[e.key as Direction]); }
-    }}>
-    <div className="gallery-room" style={{ transform: `rotateX(${angle.x}deg) rotateY(${angle.y}deg)` }}>
+    >
+    <div className="gallery-room" style={{ transform: `rotateX(${angle.x}deg) rotateY(${angle.y}deg) translate3d(${-position.x}px, 0px, ${-position.z}px)` }}>
       <div className="gallery-wall" /><div className="gallery-floor" /><div className="gallery-ceiling" />
       <div ref={art} className="gallery-art">
         <ImmersiveFrame piece={piece} frame={frame} />

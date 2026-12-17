@@ -242,10 +242,10 @@ test.describe('immersive forms', () => {
       if (item.form === 'gallery') {
         await form.focus();
         await page.keyboard.press('ArrowLeft');
-        await expect(form.locator('.gallery-room')).toHaveAttribute('style', /rotateY\(-5deg\)/);
+        await expect(form.locator('.gallery-room')).toHaveAttribute('style', /translate3d\(12px, 0px, 0px\)/);
       }
       await page.getByRole('button', { name: 'Reset view' }).click();
-      if (item.form === 'gallery') await expect(form.locator('.gallery-room')).toHaveAttribute('style', /rotateY\(0deg\)/);
+      if (item.form === 'gallery') await expect(form.locator('.gallery-room')).toHaveAttribute('style', /translate3d\(0px, 0px, 0px\)/);
     }
     const dir = path.join(os.tmpdir(), 'augmentrart-s8-07-evidence');
     await fs.mkdir(dir, { recursive: true });
@@ -276,13 +276,13 @@ test.describe('immersive follow-up', () => {
       await expect(up).toBeVisible();
       if (info.project.name === 'phone') await up.tap(); else await up.click();
       if (form === 'gallery') {
-        await expect(region.locator('.gallery-room')).not.toHaveAttribute('style', /rotateX\(0deg\)/);
+        await expect(region.locator('.gallery-room')).not.toHaveAttribute('style', /translate3d\(0px, 0px, 0px\)/);
       } else {
         const camera = page.frameLocator('.immersive-world iframe');
         await expect.poll(() => camera.locator('body').evaluate(() => (window as unknown as {testCamera:{position:{z:number}}}).testCamera.position.z)).toBeLessThan(0);
       }
       await page.getByRole('button', { name: 'Reset view' }).click();
-      if (form === 'gallery') await expect(region.locator('.gallery-room')).toHaveAttribute('style', /rotateX\(0deg\)/);
+      if (form === 'gallery') await expect(region.locator('.gallery-room')).toHaveAttribute('style', /translate3d\(0px, 0px, 0px\)/);
       const dir = '/private/tmp/augmentrart-s8-12-evidence';
       await fs.mkdir(dir, { recursive: true });
       await page.screenshot({ path: path.join(dir, info.project.name + '-' + form + '.png') });
@@ -336,4 +336,70 @@ test.describe('immersive follow-up', () => {
     await expect(dialog).toHaveCount(0);
     await expect(room).toHaveAttribute('style', before!);
   });
+});
+
+test('gallery direction movement walk', async ({ page }, info) => {
+  const email = process.env.E2E_CLERK_USER_EMAIL;
+  test.skip(!email || !process.env.VITE_CLERK_PUBLISHABLE_KEY || !process.env.CLERK_SECRET_KEY, 'Clerk test sign-in is required.');
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: email! });
+  await page.route('**/api/pieces/tidal-orbit', async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    Object.assign(data.piece.version, {
+      htmlCode: '<div id="augmentrart-settings" data-piece-kind="2d" hidden></div><main>Gallery art</main>',
+      cssCode: '',
+      generatedCode: `document.querySelector('main').addEventListener('click', e => {
+        const r = e.currentTarget.getBoundingClientRect();
+        document.body.dataset.click = [Math.round(e.clientX-r.left), Math.round(e.clientY-r.top)].join(',');
+      });`,
+    });
+    await route.fulfill({ json: data });
+  });
+  await page.goto('/piece/tidal-orbit');
+  await page.getByRole('link', { name: 'VR', exact: true }).click();
+  const gallery = page.locator('.immersive-gallery');
+  const room = gallery.locator('.gallery-room');
+  const reset = page.getByRole('button', { name: 'Reset view' });
+  const initial = await room.getAttribute('style');
+  for (const [label, key, translation] of [
+    ['Up', 'ArrowUp', /translate3d\(0px, 0px, 12px\)/],
+    ['Down', 'ArrowDown', /translate3d\(0px, 0px, -12px\)/],
+    ['Left', 'ArrowLeft', /translate3d\(12px, 0px, 0px\)/],
+    ['Right', 'ArrowRight', /translate3d\(-12px, 0px, 0px\)/],
+  ] as const) {
+    const button = page.getByRole('button', { name: 'Move ' + label });
+    if (info.project.name === 'phone') await button.tap(); else await button.click();
+    await expect(room).toHaveAttribute('style', translation);
+    await expect(room).toHaveAttribute('style', /rotateX\(0deg\) rotateY\(0deg\)/);
+    await reset.click();
+    await expect(room).toHaveAttribute('style', initial!);
+    await gallery.focus();
+    await page.keyboard.press(key);
+    await expect(room).not.toHaveAttribute('style', initial!);
+    await expect(room).toHaveAttribute('style', /rotateX\(0deg\) rotateY\(0deg\)/);
+    await reset.click();
+  }
+  const bounds = await gallery.boundingBox();
+  if (!bounds) throw new Error('Gallery is missing');
+  await page.mouse.move(bounds.x + 12, bounds.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 42, bounds.y + 45);
+  await page.mouse.up();
+  await expect(room).not.toHaveAttribute('style', initial!);
+  await gallery.focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(room).toHaveAttribute('style', /rotateX\(2.6999999999999997deg\)|rotateX\(2.7deg\)/);
+  await reset.click();
+  await expect(room).toHaveAttribute('style', initial!);
+  const art = await gallery.locator('.gallery-open').boundingBox();
+  const controls = await gallery.locator('.direction-buttons').boundingBox();
+  if (!art || !controls) throw new Error('Gallery controls are missing');
+  expect(art.y + art.height).toBeLessThanOrEqual(controls.y);
+  await page.getByRole('button', { name: 'Open artwork full view' }).click();
+  const main = page.frameLocator('.gallery-overlay iframe').locator('main');
+  await main.click({ position: { x: 12, y: 12 } });
+  await expect(page.frameLocator('.gallery-overlay iframe').locator('body')).toHaveAttribute('data-click', '12,12');
+  await page.getByRole('button', { name: 'Close artwork' }).click();
+  await expect(page.getByRole('dialog', { name: 'Artwork full view' })).toHaveCount(0);
 });
