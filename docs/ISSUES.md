@@ -9021,7 +9021,7 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 - **Model:** Claude Haiku 5.5
 - **Mode:** read and report, no edits
 - **Branch:** none (reads `main`)
-- **Status:** Open
+- **Status:** Review complete
 
 **1. Deliverables**
 A findings report: each finding with file and line, a plain failure case, blocking or not. It includes the **maintainability evidence report**: paths, fields and states, and dependencies added and removed, with a reason for any net growth.
@@ -9038,7 +9038,7 @@ Checks: the standing rules and layer guards; each removal's four-part proof; no 
 
 **5. Criteria and pass test**
 Every check has an answer.
-**Pass test:** the report is returned and `git status` is clean. **Result:** Open.
+**Pass test:** the report is returned and `git status` is clean. **Result:** Passed. Report returned with one blocking and twelve non-blocking findings.
 
 **Review record (S7-07.1), recorded by S7-07.2**
 
@@ -9089,6 +9089,8 @@ S7-07.2 checked each finding by reading the code at the same commit. For B1 it a
 8. Documents match code: agree except the silence on the SQL address rule at `docs/ARCHITECTURE.md:1858` (N1), the candidate table (N10) and the file-route status line (N11).
 9. Platform: no new place found by reading that would block a web view at 375 or 1280; `styles.css` unchanged in the slice; no browser was run. No finding.
 10. The record agrees except four claims: the S7-04 token claim (B1), the S7-06 one-home claim for file addresses (N1), the S7-05 every-list-bound claim (N4) and the S7-06 C12 one-helper claim (N6). Test counts, browser walks, the `no_artist` sentence and the test-first claim were not verified.
+
+**Reading corrections.** N7 points to the interface at `src/server/db/fileStore.ts:22` and implementation at 82. The source and test diff has 84 changed paths, +950/−467; two additional documentation paths bring the total to 86. Runtime for S7-07.2 is Codex in this session. The exact model and effort could not be independently verified.
 
 ### Prompt S7-07.2: documentation: review record
 
