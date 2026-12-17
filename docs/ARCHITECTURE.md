@@ -1167,13 +1167,20 @@ Adds, in this order: a click helper and a parity registry with one entry; a buil
 
 It is ordinary HTML, so download, embed, render, versions and undo carry it with no change. No column, table or migration. LIKELY; proving step (S6-01): a unit test that writes a value, reads it back and finds it in `buildPieceDocument`.
 
-The registry is plain data in `src/core/pieceRegistry.ts`, with `readSetting` and `writeSetting`. It has one entry:
+The registry is plain data in `src/core/pieceRegistry.ts`, with `readSetting` and `writeSetting`. Its entries are listed below:
 
 | Plain name | Part | Allowed values | Default |
 |---|---|---|---|
 | Where new things appear when you click | settings (`data-click-placement`) | `exact`, `top`, `middle`, `bottom` | `exact` |
+| Camera | settings (`data-camera-overlay`) | off, on | off |
+| Where the camera shows | settings (`data-camera-placement`) | overlay, background | overlay |
+| Instrument | settings (`data-instrument`) | none, synth, amsynth, fmsynth, membranesynth, metalsynth, plucksynth, duosynth | none |
+| Move with your hand | settings (`data-hand-motion`) | off, on | off |
+| Piece kind | settings (`data-piece-kind`) | auto, 2d, 3d | auto |
 
 `exact` is Rule A: the new thing lands where the artist clicked. CONFIRMED (owner ruling, Dec 15, 2026). The named areas are the top, middle and bottom thirds, CONFIRMED (owner ruling, Dec 15, 2026) [rulings6]; that the click's height is mapped into the third and the sideways place is kept is ASSUMPTION. A named area is set only when the artist asks. A missing element or an unknown value reads as `exact`. A piece gains a stored value only when its artist or the repair sets one.
+
+S8-04 adds camera overlay (off/on), camera placement (overlay/background), instrument (none or a synth family), hand motion (off/on), and piece kind (auto/2d/3d). Their defaults are off, overlay, none, off and auto. Each control except piece kind has an immersive attribute, with absence or `same` inheriting the regular value. CONFIRMED [S8-04] for the shared registry and editor controls. PHP placement and instrument spellings were read from the reference helpers. The mapping to these attributes is ASSUMPTION [S8-04]. Both editor and AI use the registry functions. The AI checks every registered attribute and permits only valid settings changes on the Settings target.
 
 A function that only free code provides keeps code-level parity (the editor's one state) until a repeating pattern earns a registry entry. CONFIRMED (owner ruling, Dec 15, 2026).
 
@@ -1326,7 +1333,7 @@ Built by S7-01 at `91ce6fc2` (Dec 16, 2026). One line for each of the 193 tracke
 | `src/core/pieceDocument.ts` | builds the one HTML page for a piece | core | `routes.ts` (render), download routes, `PieceFrame`, `previewDocument.ts`; tests |
 | `src/core/pieceDownload.ts` | puts media and the 3D script inside a downloaded piece | core | download routes; tests |
 | `src/core/pieceInsert.ts` | adds a picture or 3D model to piece code | core | `EditorPage`; tests |
-| `src/core/pieceRegistry.ts` | the piece settings registry (click placement) | core | ai routes, `EditorPage`; tests |
+| `src/core/pieceRegistry.ts` | the piece settings registry | core | ai routes, `EditorPage`; tests |
 | `src/core/pieceRules.ts` | piece title and slug rules | core | ai, editor and workspace routes, `workspaceStore.ts`; tests |
 | `src/core/postRules.ts` | post text rules | core | posts routes, `PostWritePage`, `postStore.ts` (types); tests |
 | `src/core/publishRules.ts` | allowed status moves and description length | core | publishing routes; tests |

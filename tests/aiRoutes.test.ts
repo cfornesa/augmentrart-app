@@ -429,3 +429,17 @@ test('a run that never reaches the provider is not_sent', async () => {
     assert.deepEqual(data.finished, [{ id: 1, status: 'not_sent', error: 'ai_not_configured' }]);
   }, { result: { ok: false, error: 'ai_not_configured', reachedProvider: false } });
 });
+
+test('non-Settings edits cannot change any registered control', async () => {
+  const { PIECE_SETTINGS, writeSetting } = await import('../src/core/pieceRegistry.js');
+  for (const item of PIECE_SETTINGS) {
+    const before = writeSetting('<main>Hi</main>', 'exact');
+    const after = writeSetting(before, item.values.find(value => value !== item.default)!, item.key);
+    await withServer(async (url, data) => {
+      setHtml(data, before);
+      const response = await postEdit(url, 'my-world', { baseVersionId: 7, target: 'html', prompt: 'Change the layout' });
+      assert.equal(response.status, 422);
+      assert.equal(data.editSaves.length, 0);
+    }, { editResult: { ok: true, value: { edits: [{ field: 'htmlCode', find: before, replace: after }] }, inputTokens: 1, outputTokens: 1 } });
+  }
+});

@@ -1,3 +1,4 @@
+import { PIECE_SETTINGS, writeSetting } from '../../core/pieceRegistry.js';
 import type { AiProvider, AiRequest, AiProviderResponse } from './generate.js';
 
 export function createFixtureProvider(): AiProvider {
@@ -9,6 +10,15 @@ export function createFixtureProvider(): AiProvider {
       if (request.prompt.includes('[stub:refuse]')) return { text: '', inputTokens: 2, outputTokens: 1, finish: 'refusal' };
       if (request.prompt.includes('[stub:cutoff]')) return { text: '', inputTokens: 2, outputTokens: 16000, finish: 'length' };
       if (request.prompt.includes('[stub:broken]')) return { text: '{broken', inputTokens: 2, outputTokens: 1, finish: 'stop' };
+      const control = request.prompt.match(/\[stub:control ([a-z-]+) ([a-z0-9]+)\]/);
+      if (control) {
+        const item = PIECE_SETTINGS.find(setting => setting.key === control[1]);
+        const element = request.prompt.match(/<div\b[^>]*id="augmentrart-settings"[^>]*>[\s\S]*?<\/div>/)?.[0];
+        if (item && element && (item.values as readonly string[]).includes(control[2]!)) {
+          const updated = writeSetting(element, control[2]!, item.key);
+          return { text: JSON.stringify({ edits: [{ field: 'htmlCode', find: element, replace: updated }] }), inputTokens: 12, outputTokens: 24, finish: 'stop' };
+        }
+      }
       const answer = request.kind === 'create'
         ? { title: 'A Small Imagined World', htmlCode: '<main>Made from a thought</main>', cssCode: 'body { color: #fff; background: #18213b; }', generatedCode: '' }
         : request.prompt.includes('[stub:repair]') || request.prompt.includes('Requested edit: Repair click placement.')

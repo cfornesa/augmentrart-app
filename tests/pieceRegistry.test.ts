@@ -16,3 +16,18 @@ test('writes and reads each allowed value, keeping one reserved element', () => 
     assert.equal((html.match(/id="augmentrart-settings"/g) || []).length, 1);
   }
 });
+
+test('every control round trips without losing other controls or legacy attributes', () => {
+  const legacy = '<div id="augmentrart-settings" data-click-placement="top" hidden></div>';
+  for (const item of PIECE_SETTINGS) {
+    for (const value of item.values) {
+      const html = writeSetting(legacy, value, item.key);
+      assert.equal(readSetting(html, item.key), value);
+      assert.equal(readSetting(html), item.key === 'click-placement' ? value : 'top');
+      for (const other of PIECE_SETTINGS.filter(other => other.key !== item.key))
+        assert.equal(readSetting(html, other.key), readSetting(legacy, other.key));
+    }
+    const invalid = `<div id="augmentrart-settings" ${item.attribute}="invalid" hidden></div>`;
+    assert.equal(readSetting(invalid, item.key), item.default);
+  }
+});

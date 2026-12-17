@@ -6,7 +6,7 @@ import { useAuth } from '@clerk/react';
 import type { ComponentType, MouseEvent } from 'react';
 import { insertModel, insertPicture } from '../../../core/pieceInsert';
 import { CLICK_HELPER_SCRIPT } from '../../../core/clickHelper';
-import { hasClickHelper, readSetting, writeSetting, type ClickPlacement } from '../../../core/pieceRegistry';
+import { hasClickHelper, readSetting, writeSetting, PIECE_SETTINGS, type ClickPlacement } from '../../../core/pieceRegistry';
 type EditorState = { htmlCode: string; cssCode: string; generatedCode: string };
 type EditorVersion = EditorState & { id: number; versionNumber: number; parentVersionId: number | null; createdAt: string };
 type EditorView = { piece: { slug: string; title: string; status: 'draft' | 'active' | 'archived' }; version: EditorState & { id: number; versionNumber: number; thumbnailFileId?: string | null }; versions: EditorVersion[] };
@@ -269,6 +269,22 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
           {view.piece.status === 'active' && <p>This piece is published. A change shows to visitors at once.</p>}
           {busy && !fixing && <p role="status">Changing your piece. This can take a few minutes.</p>}
           {editError && <p className="editor__edit-error" role="alert">{editSentences[editError] ?? 'We could not do that. Try again.'}{editError === 'stale' && <> <button className="button--secondary" onClick={() => void load()}>Load the latest</button></>}</p>}
+        </section>
+        <section className="editor__clicks" aria-labelledby="editor-controls-heading">
+          <h2 id="editor-controls-heading">Controls</h2>
+          {PIECE_SETTINGS.filter(item => item.key !== 'click-placement').map(item => (
+            <div key={item.key}>
+              <label htmlFor={`control-${item.key}`}>{'immersive' in item ? `Immersive · ${item.name}` : item.name}</label>
+              <select id={`control-${item.key}`} disabled={busy} value={readSetting(state.htmlCode, item.key)}
+                onChange={event => {
+                  const value = event.target.value;
+                  setState(current => ({ ...current, htmlCode: writeSetting(current.htmlCode, value, item.key) }));
+                  setMessage('');
+                }}>
+                {item.values.map(value => <option key={value} value={value}>{value === 'same' ? 'Same as regular' : value === '2d' ? '2D' : value === '3d' ? '3D' : value[0].toUpperCase() + value.slice(1)}</option>)}
+              </select>
+            </div>
+          ))}
         </section>
         <section className="editor__clicks" aria-labelledby="editor-clicks-heading">
           <h2 id="editor-clicks-heading">Clicks</h2>

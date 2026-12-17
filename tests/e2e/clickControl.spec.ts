@@ -57,6 +57,39 @@ test.describe('click control, signed in, with the stub', () => {
     if (lastRunId !== undefined) await database.query('DELETE FROM ai_runs WHERE id > $1', [lastRunId]);
   });
 
+  test('piece controls save, reload, undo and change through the stub', async ({ page }) => {
+    await page.goto('/workspace');
+    await page.getByRole('button', { name: 'New piece' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /Blank/ }).click();
+    await expect(page).toHaveURL(/\/workspace\/piece\/[^/]+$/);
+    made = new URL(page.url()).pathname.split('/').at(-1)!;
+    const controls = page.getByRole('region', { name: 'Controls' });
+    const camera = controls.getByLabel('Camera', { exact: true });
+    const kind = controls.getByLabel('Piece kind');
+    await camera.selectOption('on');
+    await kind.selectOption('3d');
+    await controls.getByLabel('Instrument', { exact: true }).selectOption('synth');
+    await controls.getByLabel('Immersive · Camera').selectOption('off');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Saved as version 2.' })).toBeVisible();
+    await page.reload();
+    await expect(camera).toHaveValue('on');
+    await expect(kind).toHaveValue('3d');
+    await expect(page.frameLocator('iframe').locator('#augmentrart-settings')).toHaveAttribute('data-piece-kind', '3d');
+    await expectNoSidewaysScroll(page);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(kind).toHaveValue('auto');
+    await expect(camera).toHaveValue('off');
+    await page.getByLabel('What should change').selectOption({ label: 'Settings' });
+    await page.getByLabel('Describe the change').fill('[stub:control piece-kind 2d] Set piece kind to 2D.');
+    await page.getByRole('button', { name: 'Change it' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Changed. Saved as version' })).toBeVisible();
+    await expect(kind).toHaveValue('2d');
+    await page.reload();
+    await expect(kind).toHaveValue('2d');
+    await expectNoSidewaysScroll(page);
+  });
+
   test('the editor and AI settings door read the same placement', async ({ page }) => {
     await page.goto('/workspace');
     await page.getByRole('button', { name: 'New piece' }).click();
