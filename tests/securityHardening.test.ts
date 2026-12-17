@@ -19,6 +19,43 @@ test('preview and download share app-relative file matching', () => {
     `<img src="data:image/png;base64,QUJD"> ${foreign}`);
 });
 
+test('foreign URL contexts never receive file tokens or inline media', () => {
+  const id = 'a'.repeat(32);
+  for (const url of [
+    `https://elsewhere.test/files/${id}`,
+    `https://elsewhere.test/a=/files/${id}`,
+    `https://elsewhere.test/?x=/files/${id}`,
+    `https://elsewhere.test/?a=1&x=/files/${id}`,
+    `https://elsewhere.test/?a=1;x=/files/${id}`,
+    `https://elsewhere.test/#/files/${id}`,
+    `https://elsewhere.test/?x=(/files/${id})`,
+    `//elsewhere.test/?x=/files/${id}`,
+  ]) {
+    const htmlCode = `<img src="${url}">`;
+    const parts = { htmlCode, cssCode: '', generatedCode: '' };
+    assert.equal(addFileAccess(htmlCode, { [id]: 'token' }), htmlCode);
+    assert.deepEqual([...referencedFileIds(parts)], []);
+    assert.equal(inlinePieceMedia(parts, new Map([[id, { contentType: 'image/png', base64: 'QUJD' }]])).htmlCode, htmlCode);
+  }
+});
+
+test('legitimate file values retain preview and download handling', () => {
+  const id = 'a'.repeat(32);
+  for (const [prefix, suffix, query] of [
+    ['<img src="', '">', ''], ['<img src=', '>', ''],
+    ['background:url("', '")', ''], ['background:url(', ')', ''],
+    ['const image = \'', "\';", ''], ['<img src="', '">', '?download=1'],
+  ]) {
+    const address = `/files/${id}${query}`;
+    const htmlCode = `${prefix}${address}${suffix}`;
+    const parts = { htmlCode, cssCode: '', generatedCode: '' };
+    assert.equal(addFileAccess(htmlCode, { [id]: 'token' }), `${prefix}${address}${query ? '&' : '?'}access=token${suffix}`);
+    assert.deepEqual([...referencedFileIds(parts)], [id]);
+    assert.equal(inlinePieceMedia(parts, new Map([[id, { contentType: 'image/png', base64: 'QUJD' }]])).htmlCode,
+      `${prefix}data:image/png;base64,QUJD${suffix}`);
+  }
+});
+
 test('malformed API JSON gets a safe JSON error and response headers', async () => {
   const server = createApp({} as Store).listen(0);
   await once(server, 'listening');

@@ -9149,7 +9149,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; 
 - **Creates:** none expected
 - **Changes:** `src/core/fileAccess.ts`, its callers in preview and download only where the fix requires, their tests, `docs/ISSUES.md`
 - **GitHub number:** #95
-- **Status:** Open
+- **Status:** Built on `fix/file-token-matcher`, awaiting owner sign-off and merge
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (all four): the token protects every artist's private files
 - **Platform effect:** None. A core matcher change, read at 375 and 1280 in its walk.
 - **What changes for existing users and pieces:** Nothing visible.
@@ -9167,12 +9167,12 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/file-token-matcher`
-- **Status:** Open
+- **Status:** Built, awaiting owner sign-off and merge
 
 **1. Deliverables**
 - The matcher never matches an address inside a foreign URL, including its query and fragment.
 - A character test, written first in `tests/securityHardening.test.ts`, for the query-embedded and fragment cases: it fails before the fix and passes after.
-- This entry updated in the same commit as the build.
+- This entry updated in the same commit as the build. **CONFIRMED file list** `src/core/fileAccess.ts`, `tests/securityHardening.test.ts`, `tests/e2e/uploads.spec.ts`, `docs/ISSUES.md`.
 
 **Scope:** `src/core/fileAccess.ts`, its callers in preview and download only where the fix requires, and tests (`tests/securityHardening.test.ts` first).
 
@@ -9185,9 +9185,11 @@ Data change: none. One matching rule changes, in its one home. An unquoted attri
 **4. Testing**
 **Gates:** `npm test` on a fresh disposable database (`DATABASE_URL` set inline, `augmentrart_s7_09_test`, `_2` as fallback; never drop or reuse; starting `postgresql@17` is allowed, start only) and `npm run check`. **Sign-in walk:** the automated Clerk test sign-in at 375 and 1280 with the proven recipe: the three test variables sourced from the main checkout `.env` inside the same single invocation; `E2E_PORT` if the port is held; rerun outside the sandbox if Chromium cannot launch. A walk that still cannot run is a stop.
 
+**Results:** CONFIRMED the focused character test failed on the original matcher (foreign path with `=`) and passed after the fix, including query, fragment, and legitimate forms. `npm test` passed 177/177 and `npm run check` passed. Local Clerk walk passed 4/4 at 375 and 1280, covering editor preview tokens, published page addresses, download inlining, and the unchanged foreign query URL. Chromium required an approved outside-sandbox rerun after a Mach port permission failure. Runtime was Codex; exact model and effort could not be independently verified.
+
 **5. Criteria and pass test**
 - Foreign addresses, with the id in the path, query or fragment, are neither tokened nor inlined; every legitimate form still is.
-**Pass test:** both gates and the walk pass, pushed on `fix/file-token-matcher` and verified with `git ls-remote`. **Result:** Open.
+**Pass test:** both gates and the walk pass, pushed on `fix/file-token-matcher` and verified with `git ls-remote`. **Result:** Passed locally; branch push and remote verification follow the build.
 
 ### Prompt S7-09.2: merge of `fix/file-token-matcher`
 
