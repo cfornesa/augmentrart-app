@@ -603,12 +603,21 @@ Scope level only, from the owner's rulings of Dec 16, 2026. **Nothing in this se
 | Instruments and camera | Tone.js piano and theremin, shared by the platform, playable while the camera is open; hand tracking as a runtime signal; tracking on the device; the engine loads only when a piece declares a binding; Tone.js self-hosted, no CDN fallback. | PHP runtime pattern. The react-node copies are unreachable in its UI. |
 | Control settings | Per piece, in the current settings registry; the manual and AI doors set the same value (slice 6 parity rule). | PHP per-piece flags and per-view immersive variants, as reference shape. |
 
-## Slice 9: personal spaces and design (not yet built)
+## Slice 9: Parity — room system, sonic depth, gallery wall (not yet built)
+
+Scope level only; the slice 9 planning pass sets screens and words. Rooms, sonic depth, the gesture grammar, the wall and the download engine parts are listed in `docs/ISSUES.md`, "Future slices".
+
+- The wall's designed home on the artist gallery page is slice 10 work; slice 9 builds the wall itself.
+
+## Slice 10: personal spaces and design (not yet built)
 
 - **Site layer,** set by the owner: home, gallery, feed, posts, site chrome, default theme.
 - **Artist layer,** set by each artist at the Creatrweb profile-customisation level: their profile page, gallery page, individual piece pages and blog (post) pages.
 - **Site chrome** (nav, footer) keeps the site theme on artist pages, per the Creatrweb `UserThemeScope` pattern. Reaching gallery, piece and post pages is new work.
-- **Tokens first:** colour, theme, palette, logo, page copy. Free custom CSS is a later, separate door and new work. Token storage is a slice 9 planning decision.
+- **Tokens first:** colour, theme, palette, logo, page copy. Free custom CSS is a later, separate door and new work. Token storage is a slice 10 planning decision.
 - **Saves and AI help:** design saves are versioned like pieces. AI design help follows the react-node generate, draft, snapshot, accept flow; artist scope is new work.
 - **Accessibility floor:** contrast is checked on save; the platform focus order is unchanged; a design cannot hide safety or admin controls.
 - **Walk-feedback design items:** artist-first home; visibility levels Public, Community and Private; real toggles; admin link; link styling; brand header; an editor button where publish implies save.
+- **Control bar organisation (owner walk, Dec 17, 2026):** one organised pattern for the per-piece bar; the duplicate Stop problem (the camera button toggles, so a separate instrument Stop reads as needless); button overlays reviewed against the accessibility floor; the direction buttons stay reachable when the camera picture stands at full opacity.
+- **Download menu (owner walk, Dec 17, 2026):** Download opens a menu (a full download, or checkboxes per feature), shown only when download is permitted. The engine part is slice 9 work.
+- **Artist gallery page:** the designed home of the gallery wall. The wall itself is built in slice 9.
