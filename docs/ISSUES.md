@@ -8793,7 +8793,7 @@ Read at `8b759738` (CONFIRMED by reading): the gallery API already pages (defaul
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/efficiency`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-05 to **Closed** in this file and record the merge hash and the proof.
@@ -8805,10 +8805,12 @@ First commit: the verified merge into `main`, after owner sign-off. **Second com
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+Origin was https://github.com/cfornesa/augmentrart-app.git. Main was `184fd741626a3bf0ddd284d0aede0fb2be5bd5ff` and fix/efficiency was `ccb0884b66d6b065a0b1a0732605d9bfefee27bd`. Merge `a3bf134adac427857a6ab7b3804bf7e2bb124d31` was pushed and verified with `git ls-remote`.
+The diff contained 16 files, +212/-24, and `git diff --check` passed. Files were `docs/ARCHITECTURE.md`, `docs/ISSUES.md`, `src/server/app.ts`, `src/server/db/editorStore.ts`, `src/server/db/fileStore.ts`, `src/server/db/postStore.ts`, `src/server/db/store.ts`, `src/server/db/workspaceStore.ts`, `src/server/routes.ts`, `src/web/api.ts`, `src/web/screens/ArtistPage.tsx`, `tests/aiRoutes.test.ts`, `tests/e2e/public.spec.ts`, `tests/efficiency.test.ts`, `tests/fileRoutes.test.ts` and `tests/vendorRoute.test.ts`.
+On the merged result, `npm test` passed 171 of 171 with zero skipped and `npm run check` passed. Both ran with the fresh local disposable database. Runtime reported by this session was GPT-6, Codex, implementation mode. The requested Luna model label and Medium effort could not be independently verified. The browser walk evidence remains in S7-05.1.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the verified remote `main` tip and S7-05 reads Closed. **Result:** Open.
+**Pass test:** both commits are on the verified remote `main` tip and S7-05 reads Closed. **Result:** Closed.
 
 ---
 
