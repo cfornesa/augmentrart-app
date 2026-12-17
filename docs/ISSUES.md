@@ -9464,7 +9464,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/link-spacing`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 "Back to the universe" and "Open on its own" on the piece page, and "Back to the universe" on the artist page, gain clear space from the corner nav. Evidence of the fault: the owner's screenshots of Dec 16, 2026. This entry is updated in the same commit.
@@ -9541,7 +9541,7 @@ Step 0: origin and both tips as reported; the diff holds only `src/web/styles.cs
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/thumbnails`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 - After each save in the editor (Save, AI change, repair, added file, Restore, Undo), a picture of the current version is captured in the browser and stored as a file under the current file rules. A version that already has one is not captured again.
@@ -9648,7 +9648,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/thumbnail-views`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The universe planet wears the thumbnail as its texture, round and shaded so it still reads as a planet (original AugmentrART work; no source has a sphere texture). Grid cards and artist page cards show the same capture. A piece with no capture shows the neutral tile in all three places.
