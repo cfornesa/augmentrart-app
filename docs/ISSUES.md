@@ -10405,7 +10405,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; 
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** 107
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** all four
 - **Platform effect:** The walk is done at 375 and 1280 in exact-size frames.
 - **What changes for existing users and pieces:** Slice 8 reaches the live site.
@@ -10422,7 +10422,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md`; 
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `feat/replit-deploy-slice8`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The deploy record.
@@ -10512,7 +10512,7 @@ Claude Code (desktop app), Claude Sonnet 5.5, auto permission mode, in the owner
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/replit-deploy-slice8`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-11 to **Closed** in this file and records the merge hash and the proof.
@@ -10526,6 +10526,8 @@ None of its own.
 **4. Testing**
 Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE.md` and `docs/ISSUES.md`; `git diff --check` is clean; on a documents-only diff `npm test` and `npm run check` are not run; the remote tip is checked with `git ls-remote`.
 
+**Merge proof.** Merge commit `eb57a525fbbabb40e1f8c97163bbb829dc2ab043`. `git diff --check` passed; the merge changed only `docs/ARCHITECTURE.md` and `docs/ISSUES.md`. S8-11.5 records that the walk stands complete.
+
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and S8-11 reads Closed.
 
@@ -10536,7 +10538,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ARCHITECTURE
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium, read-only (run under auto permission mode). The owner then approved one temporary publish, and this record.
 - **Branch:** `feat/replit-deploy-slice8` (this record only)
-- **Status:** Done
+- **Status:** Closed
 
 **1. Deliverables**
 A verdict on why the live camera failed in the S8-11.1 walk, and, by later owner word, a repeat of the camera and hand check.
@@ -10567,7 +10569,7 @@ None. `S8 walk piece` went draft to published and back to draft.
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium (run under auto permission mode). The effort setting was not read.
 - **Branch:** `feat/replit-deploy-slice8` (this record only)
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The fixes from S8-15 (GitHub #111) and S8-16 (GitHub #112) published, the gallery re-walked on the live site, and this record.
@@ -10622,7 +10624,7 @@ Not covered: holding a button or key down, and moving after the view has been tu
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium (run under auto permission mode). The effort setting was not read.
 - **Branch:** `feat/replit-deploy-slice8` (this record only)
-- **Status:** Done
+- **Status:** Closed
 
 **1. Deliverables**
 The S8-17 fix (GitHub #113) published, the owed live checks run, and this record.
