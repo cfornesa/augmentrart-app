@@ -8820,7 +8820,7 @@ On the merged result, `npm test` passed 171 of 171 with zero skipped and `npm ru
 - **Creates:** none expected (character tests may add files)
 - **Changes:** the files each named removal or merge lists, their tests, `package.json` and the lock file for a removed package, `docs/ARCHITECTURE.md`, `docs/DESIGN.md` where its words change, `docs/ISSUES.md`
 - **GitHub number:** #92
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** all four, indirectly; Tinkerer and Aspiring Creator for F2
 - **Platform effect:** No new browser-only feature. Any touched screen is checked at 375 and 1280.
 - **What changes for existing users and pieces:** Better upload messages (F2); otherwise behaviour is unchanged.
@@ -8977,7 +8977,7 @@ CONFIRMED by source search, the unchanged route list above, and the named tests 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `chore/removal-consolidation`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** flip S7-06 to **Closed** in this file and record the merge hash and the proof.
@@ -8992,7 +8992,9 @@ None of its own.
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the verified remote `main` tip and S7-06 reads Closed. **Result:** Open.
+**Pass test:** both commits are on the verified remote `main` tip and S7-06 reads Closed. **Result:** Passed.
+
+**Merge proof — CONFIRMED.** Origin was `https://github.com/cfornesa/augmentrart-app.git`. Main was `fd2ca2454b97787011535f9515459539afae60ef` and the branch tip was `17ab13e3fbd00d693e9c9f61897597a0ec25a87c`. Merge commit `3a039fb72bc0fe775c4bf45084d3ed6b4a3ee4ea` was pushed and verified with `git ls-remote`. The diff contained 62 files, +463/−391, all within the recorded candidates, findings, test repairs and documents. The full file list is available from `git diff --name-only 3a039fb72bc0fe775c4bf45084d3ed6b4a3ee4ea^1 3a039fb72bc0fe775c4bf45084d3ed6b4a3ee4ea`. The merge diff passed `git diff --check`. Against a fresh local disposable database, `npm test` passed 175 tests with zero skips and `npm run check` passed. The browser evidence remains in S7-06.1. Runtime was Codex, GPT-6, implementation mode. The requested GPT Luna 6.1 label could not be verified.
 
 ---
 
