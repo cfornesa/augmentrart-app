@@ -1,16 +1,18 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { buildPieceDocument } from '../../core/pieceDocument';
 import type { PieceDetail } from '../api';
 
 interface PieceFrameProps {
   piece: PieceDetail;
+  viewerFrame?: RefObject<HTMLIFrameElement | null>;
 }
 
-export default function PieceFrame({ piece }: PieceFrameProps) {
-  const frameRef = useRef<HTMLIFrameElement>(null);
+export default function PieceFrame({ piece, viewerFrame }: PieceFrameProps) {
+  const localFrame = useRef<HTMLIFrameElement>(null);
+  const frameRef = viewerFrame ?? localFrame;
   const [failed, setFailed] = useState(false);
   const [reload, setReload] = useState(0);
-  const srcDoc = buildPieceDocument({ title: piece.title, version: piece.version });
+  const srcDoc = buildPieceDocument({ title: piece.title, version: piece.version, thumbnailCapture: Boolean(viewerFrame) });
 
   useLayoutEffect(() => {
     function onMessage(event: MessageEvent) {
@@ -24,7 +26,7 @@ export default function PieceFrame({ piece }: PieceFrameProps) {
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, []);
+  }, [frameRef]);
 
   function tryAgain() {
     setFailed(false);

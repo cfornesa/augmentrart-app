@@ -604,3 +604,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation: none !important; }
 }
+
+/* Regular piece controls stay with the frame in fullscreen and window fallback. */
+.control-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 0; }
+.control-bar button, .control-bar a { min-height: 44px; cursor: pointer; }
+.control-bar .piece-details__actions, .control-bar .love { margin: 0; }
+.control-bar .love__message:empty { display: none; }
+.control-bar .love__message { margin: 0; }
+.piece-viewer--fullscreen { position: fixed; inset: 0; z-index: 1000; background: #080710; display: flex; flex-direction: column; padding: 12px; }
+.piece-viewer--fullscreen .piece-frame-wrap { flex: 1; min-height: 0; height: auto; }
+.piece-viewer--fullscreen .control-bar { flex: 0 0 auto; justify-content: center; }
