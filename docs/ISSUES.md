@@ -10581,6 +10581,15 @@ The parse check fails on the broken file and passes on the repaired file (prove 
 The stylesheet parses clean; the walk passes; no other CSS rule changes.
 **Pass test:** every criterion is shown, and the pushed branch tip is verified with `git ls-remote`.
 
+**Build result — Codex, GPT Luna 6.1, Medium**
+
+- CONFIRMED: only the malformed CSS line changed. Gallery rules on lines 651–656 remain unchanged.
+- CONFIRMED: PostCSS 8.5.34, supplied by Vite, parses the repaired stylesheet. The same test against a scratch copy of the original fails at 650:52 with “Unclosed bracket” (exit 1). The repaired test exits 0.
+- CONFIRMED: `npm test` passes 191 tests, with zero failures or skips, against a fresh disposable local database. `npm run check`, the web build and `git diff --check` pass.
+- CONFIRMED: Chromium walk passes at 375 and 1280 using the Clerk test sign-in setup. At both widths the 3D world direction buttons clear the frame bottom by 5 px and Move Up steers the camera. The 2D gallery drag turns the room, and the overlay opens and closes. Six tests pass including two sign-in setups.
+- Screenshots are in `/private/tmp/augmentrart-s8-13-evidence`. The walk used routed sample pieces to exercise both forms.
+- The issue remains Open for the separately authorized merge and close-out.
+
 ### Prompt S8-13.2: merge of `fix/immersive-css`
 
 - **Kind:** merge

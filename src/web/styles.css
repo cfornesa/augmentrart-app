@@ -647,7 +647,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .gallery-close { position: absolute; top: 8px; right: 8px; z-index: 1; }
 .gallery-art { height: min(65%, calc(100% - 115px)); top: calc((100% - 85px) * .5); }
 
-.immersive-world > .piece-frame-wrap { height: calc(100.immersive-world > .piece-frame-wrap { height: calc(100% - 96px); min-height: 0; }
+.immersive-world > .piece-frame-wrap { height: calc(100% - 96px); min-height: 0; }
 .gallery-art { transform-style: flat; }
 .gallery-art iframe { pointer-events: none; }
 .gallery-open { z-index: 1; }
