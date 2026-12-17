@@ -1,3 +1,4 @@
+import { createHandGrammar } from './handGrammar.js';
 import type { PieceVersion } from './piece.js';
 import { CLICK_HELPER_SCRIPT } from './clickHelper.js';
 import { THUMBNAIL_CAPTURE_SCRIPT } from './thumbnailCapture.js';
@@ -59,6 +60,8 @@ ${errorReporter}<script>${CLICK_HELPER_SCRIPT}</script>
 // Installed before piece scripts in the world form only.
 const WORLD_STEERING_SCRIPT = `(function(){
   var yaw=0,pitch=0,forward=0,side=0,drag=null,initial=null,target=null;
+  function __name(value){return value}
+  var grammar=(${createHandGrammar.toString()})(), hand={x:0,y:0,zoom:0,state:'idle'}, lookX=0,lookY=0, radius=null, lastHand=0;
   var keys=new Set(), buttonKey=null, taps=new Set();
   var ThreeCamera=null;
   function watchThree(lib){
@@ -106,7 +109,7 @@ const WORLD_STEERING_SCRIPT = `(function(){
     return target;
   }
   function reset(){
-    yaw=pitch=forward=side=0; keys.clear(); buttonKey=null; taps.clear();
+    yaw=pitch=forward=side=0; grammar=(${createHandGrammar.toString()})(); hand={x:0,y:0,zoom:0,state:'idle'};lookX=lookY=0;radius=null; keys.clear(); buttonKey=null; taps.clear();
     if(!target || !initial) return;
     var o=target.item;
     if(target.kind==='model') o.cameraOrbit=initial.theta+'rad '+initial.phi+'rad '+initial.radius+'m';
@@ -123,7 +126,7 @@ const WORLD_STEERING_SCRIPT = `(function(){
     yaw-=dx*.004; pitch=Math.max(-1.45,Math.min(1.45,pitch-dy*.004));
     var o=target.item;
     if(target.kind==='model'){
-      o.cameraOrbit=(initial.theta+yaw)+'rad '+Math.max(.05,Math.min(Math.PI-.05,initial.phi-pitch))+'rad '+initial.radius+'m';
+      o.cameraOrbit=(initial.theta+yaw)+'rad '+Math.max(.05,Math.min(Math.PI-.05,initial.phi-pitch))+'rad '+(radius===null?initial.radius:radius)+'m';
     } else if(target.kind==='aframe' && target.controls && target.controls.yawObject && target.controls.pitchObject){
       target.controls.yawObject.rotation.y=initial.cy+yaw;
       target.controls.pitchObject.rotation.x=initial.cx+pitch;
@@ -145,6 +148,12 @@ const WORLD_STEERING_SCRIPT = `(function(){
   window.addEventListener('blur',function(){keys.clear();buttonKey=null;taps.clear();end()});
   window.addEventListener('message',function(e){
     if(e.source!==parent || !e.data) return;
+    if(e.data.type==='augmentrart:hand'){
+      lastHand=performance.now();
+      var w=e.data.wrist || e.data;
+      hand=grammar({present:e.data.present===true,x:w.x,y:w.y,pinch:e.data.pinch===true,palmScale:e.data.palmScale || 0},performance.now());
+      lookX=hand.state==='look'?hand.x:0; lookY=hand.state==='look'?hand.y:0;
+    }
     if(e.data.type==='augmentrart:reset-view') reset();
     if(e.data.type==='augmentrart:steer'){
       var key=e.data.key;
@@ -154,19 +163,32 @@ const WORLD_STEERING_SCRIPT = `(function(){
       }
     }
   });
+  function travel(f,s,zoom){
+    if(!find()) return;
+    if(target.kind==='model'){
+      move(s*3,-f*3);
+      if(zoom){
+        var m=target.item, orbit=m.getCameraOrbit();
+        radius=Math.max(.05,Math.min(initial.radius*20,(radius===null?orbit.radius:radius)*(1-zoom*.025)));
+        m.cameraOrbit=orbit.theta+'rad '+orbit.phi+'rad '+radius+'m';
+      }
+    } else {
+      var o=target.item, angle=target.kind==='aframe' && target.controls && target.controls.yawObject ? target.controls.yawObject.rotation.y : o.rotation.y;
+      o.position.x+=(-Math.sin(angle)*(f+zoom)+Math.cos(angle)*s)*.045;
+      o.position.z+=(-Math.cos(angle)*(f+zoom)-Math.sin(angle)*s)*.045;
+    }
+  }
   function tick(){
     watchThree(window.THREE);
     if((keys.size || buttonKey || taps.size) && find()){
       var held=function(key){return keys.has(key)||buttonKey===key||taps.has(key)};
       var f=(keys.has('w')||held('arrowup')?1:0)-(keys.has('s')||held('arrowdown')?1:0);
       var s=(keys.has('d')||held('arrowright')?1:0)-(keys.has('a')||held('arrowleft')?1:0);
-      if(target.kind==='model') move(s*3,-f*3);
-      else {
-        var o=target.item, angle=target.kind==='aframe' && target.controls && target.controls.yawObject ? target.controls.yawObject.rotation.y : o.rotation.y;
-        o.position.x+=(-Math.sin(angle)*f+Math.cos(angle)*s)*.045;
-        o.position.z+=(-Math.cos(angle)*f-Math.sin(angle)*s)*.045;
-      }
+      travel(f,s,0);
     }
+    if(performance.now()-lastHand>250){hand={x:0,y:0,zoom:0,state:'idle'};lookX=lookY=0;grammar=(${createHandGrammar.toString()})(); }
+    if(lookX || lookY){move(lookX*250,lookY*250);lookX=lookY=0;}
+    if(hand.state==='locked') travel(-hand.y,hand.x,hand.zoom);
     taps.clear();
     requestAnimationFrame(tick);
   }

@@ -1981,11 +1981,24 @@ The app serves the bundled Tone.js and MediaPipe engine at
 `/vendor/instruments/model.task`, and the allowlisted WASM files at
 `/vendor/instruments/wasm/:file`. Camera capture starts on a viewer action.
 Frames stay in the page and are processed locally. The sandbox remains
-`allow-scripts` and receives only `augmentrart:hand` with normalized
-`x`, `y`, `present`, and `augmentrart:note` with `midi`, `on` by
-postMessage. Stopping or leaving releases the media tracks and synths.
+`allow-scripts` and receives `augmentrart:hand` with normalized
+`x`, `y`, `present`, plus wrist, pose, pinch and palm scale, and
+`augmentrart:note` with `midi`, `on` by postMessage. Stopping or leaving releases the media tracks and synths.
 
 **CONFIRMED** Owner downloads include the engine only with a binding and
 explicit opt-in. The size shown before download covers the bundled script
 and base64 assets. The portable page uses local blob URLs for the model and
 WASM. The contents statement names the engine when included.
+
+### S9-01 hand steering
+
+**CONFIRMED** The immersive 3D world frame consumes the hand signal through
+the shared core grammar. Open-palm movement looks around. A sustained pinch
+locks the wrist pose, then displacement steers and palm scale zooms. Release
+and loss stop steering on the same sample. The existing inference loop supplies
+the signal without storing camera data. Ordinary frames and 2D galleries retain
+their existing behavior. Module-only Three.js cameras remain inaccessible to
+the global camera hook.
+
+**ASSUMPTION** The 400 ms dwell and gesture thresholds need the owner's
+real-camera check. The automated test camera does not establish hand feel.

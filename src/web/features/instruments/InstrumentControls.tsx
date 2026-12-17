@@ -150,9 +150,18 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
           if (!tracker || !video) return;
           if (video.readyState >= 2 && video.currentTime !== lastTime) {
             lastTime = video.currentTime;
-            const point = tracker.detectForVideo(video, performance.now()).landmarks[0]?.[8];
+            const landmarks = tracker.detectForVideo(video, performance.now()).landmarks[0];
+            const point = landmarks?.[8];
+            const distance = (a: number, b: number) => {
+              const p = landmarks?.[a], q = landmarks?.[b];
+              return p && q ? Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) : 0;
+            };
+            const palmScale = distance(0, 9);
+            const pinch = palmScale > 0 && distance(4, 8) / palmScale < .3;
+            const wrist = landmarks?.[0];
+            const pose = wrist ? cameraPoint(wrist.x, wrist.y, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight) : { x: 0, y: 0 };
             const { x, y } = point ? cameraPoint(point.x, point.y, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight) : { x: 0, y: 0 };
-            send({ type: 'augmentrart:hand', x, y, present: Boolean(point) });
+            send({ type: 'augmentrart:hand', x, y, present: Boolean(point), palmScale, pinch, pose: pinch ? 'pinch' : 'open', wrist: pose });
             if (point && mode === 'theremin' && enabled) {
               const midi = handMidi(x);
               if (midi !== lastMidi) { if (lastMidi >= 0) note(lastMidi, false); note(midi, true); lastMidi = midi; }
