@@ -10253,7 +10253,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Model:** Claude Haiku 5.5
 - **Mode:** read and report, no edits
 - **Branch:** none (reads `main`)
-- **Status:** Open
+- **Status:** Review complete
 
 **1. Deliverables**
 A findings report: each with file and line, a plain failure case, blocking or not. It includes the maintainability evidence report: paths, fields and dependencies added and removed, with reasons.
@@ -10269,7 +10269,83 @@ Checks: every frame `allow-scripts` only; messages accepted only from their own 
 
 **5. Criteria and pass test**
 Every check has an answer.
-**Pass test:** the report is returned and `git status` is clean.
+**Pass test:** the report is returned and `git status` is clean. **Result (Dec 17, 2026):** Passed. Report returned with two blocking and eleven non-blocking findings; verdict: not ready to deploy.
+
+**Review record (S8-10.1), recorded by S8-10.2**
+
+- **Run as reported:** OpenCode Go; Claude Haiku 5.5; read and report, no edits.
+- **Commit read:** `c3e9beb7a2deaf0d6787f659959936dacd0436cb`.
+- **Gates the review ran (as reported):** `npm ci` (255 packages, lock unchanged); `npm run check` passed; `npm test` 190 of 190 passed, 0 skipped, on disposable database `augmentrart_s8_10_review_test`; migration `0013` applied twice, the second run safe. `git status` clean at the end; no files written.
+- **Not run:** the Playwright end-to-end suite, `npm run build`, any browser walk, real camera or audio, the deployed walk.
+- **Outcome:** **not ready to deploy.** Two blocking findings (B1, B2) and eleven non-blocking findings (N2 to N12; numbering as reported).
+
+S8-10.2 checked the findings by reading the code at the same commit. It ran no test, server or browser, and did not rerun PostCSS or the review's probe. Grades are for the claims as checked. Where a reported line reference did not match, the finding says so.
+
+**Check answers** (as reported)
+
+1. Sandbox `allow-scripts` only: **PASS.** Frame sites `PieceViewer.tsx:119`, `PieceFrame.tsx:44`, `EditorPreview.tsx:22`, `thumbnailApi.ts:12`, `pieceDownload.ts:82`; CSP `sandbox allow-scripts` (`src/server/routes.ts:34`); file route `default-src 'none'; sandbox` (`src/server/features/uploads/routes.ts:83`); no `allow-same-origin` anywhere in `src/` or `tests/`.
+2. Messages only from their own frame: **PASS.** `event.source` checks at `PieceViewer.tsx:32-33` and `:110-111`, `PieceFrame.tsx:20-21`, `EditorPreview.tsx:14`, `thumbnailApi.ts:22`, `thumbnailCapture.ts:72`, `pieceDocument.ts:147`, `pieceDownload.ts:102`.
+3. Thumbnail serving and upload access: **PASS** with N7, N8. Token address only for the artist's own version (`thumbnails/routes.ts:47-54`); POST by owner or admin backfill (`:55-73`); public only when it is the current version's thumbnail on a live published piece (`fileStore.ts:93-103`); listings and deletion exclude thumbnails (`fileStore.ts:70`, `:77-80`); `fileToken.ts` unchanged (HMAC, one hour).
+4. Settings parity: **PASS** with N2, N3. Both doors use `readSetting` and `writeSetting` (`EditorPage.tsx:281`, `:294`; `ai/routes.ts:36`, `:145`, `:172`); `isSettingOnlyChange` and `sameSettingValues` (`ai/routes.ts:54-62`, `:163-166`); `applyAiEdit` is outside the slice diff.
+5. No CDN for Tone.js or tracking: **PASS.** Tone is bundled to `/vendor/instruments/engine.js` (`instrumentAssets.ts:8-12`); MediaPipe loads from `/vendor/instruments/wasm/` and `/vendor/instruments/model.task`; the fallback uses the app's own path (`InstrumentControls.tsx:105`). CDN hits in `src/core/templates/*.ts` are piece template libraries that predate the slice, documented earlier in this file.
+6. Engine load rule: **PASS.** `InstrumentControls` renders only on a non-null binding (`PieceViewer.tsx:92`); `instrumentSignals.ts:14-16` returns null for defaults; `tests/instrumentSignals.test.ts:8` proves it. The review did not run the end-to-end network check (`tests/e2e/instruments.spec.ts:54`); the S8-09 build walk ran it.
+7. Camera release: **FAIL**, blocking finding B2.
+8. Download rules: **PASS** with N6. Signed out 401 (`requireArtist.ts:16`); drafts, archived pieces and permission off 403 (`download/routes.ts:33-34`); unknown or deleted 404 (`:31`); only the owner's live files are inlined (`:51-56`); the `?access=` token is part of the matched address, so inlining removes it (`fileAccess.ts:3`); foreign addresses unchanged (`pieceDownload.ts:20-23`); the contents statement names the engine only when present (`pieceDownload.ts:55-63`, `:68`, `:83`).
+9. Migration `0013` twice: **PASS**, confirmed by the review's run. `migrate.ts:31-45` records files in `schema_migrations`; `ADD COLUMN IF NOT EXISTS`.
+10. Views at 375 and 1280: **FAIL** on B1 (read from CSS and components, not run in a browser). The iOS fullscreen fallback stands (`PieceViewer.tsx:70`).
+11. Documents match code: **drift**, N9.
+12. Known limits as stated: **PASS.** Module-only three.js is not steered (`pieceDocument.ts:76-82` watches `window.THREE` only); the world fixture is A-Frame-shaped (`tests/e2e/clickControl.spec.ts:262`); `hand_landmarker.task`, 7,819,105 bytes, is in the repo and served by `instrumentAssets.ts:6` and `instruments/routes.ts:8`; real-hand and device audio checks are deferred to S8-11.
+
+**Blocking findings**
+
+- **B1, BLOCKING.** `src/web/styles.css:650` is malformed on `main`: `.immersive-world > .piece-frame-wrap { height: calc(100.immersive-world > .piece-frame-wrap { height: calc(100% - 96px); min-height: 0; }`. The line: CONFIRMED (read by S8-10.2). PostCSS rejects the file at 650:52 ("Unclosed bracket"): CONFIRMED by Muse on GitHub after the review (not rerun here). Browser recovery likely swallows lines 651 to 656, the rest of the file: LIKELY (no browser run). They hold `.gallery-art { transform-style: flat }`, `.gallery-art iframe { pointer-events: none }`, `.gallery-open { z-index: 1 }`, `.gallery-room { pointer-events: none }`, `.gallery-art { pointer-events: auto }` and `.gallery-open { inset: auto }`. **Failure case:** the world-form frame is not shortened, so the direction buttons sit over the bottom of the piece; dragging across gallery art may not turn the room. Introduced in `a137867` (S8-12 build; CONFIRMED by `git log -S`); its 28-case walk did not catch it. **Fix path:** GitHub #109, the S8-13 entry below.
+- **B2, BLOCKING.** The camera stays on after the gallery overlay closes. When the camera starts, the code takes the last iframe in the viewer (`InstrumentControls.tsx:92`; the review cited `PieceViewer.tsx:92`, which is where the controls are rendered). With the overlay open (`PieceViewer.tsx:209-213`), the video is prepended to the overlay's frame wrap (`InstrumentControls.tsx:91-101`). Closing the overlay removes the video element but never calls `stopCamera` (`InstrumentControls.tsx:73-82`), so the stream and hand tracker keep running and the button still reads "Stop camera". **Grade:** LIKELY (read-level, not run); the mechanism was read-verified by Muse and reread by S8-10.2. **Fix path:** GitHub #110, the S8-14 entry below.
+
+**Non-blocking findings**
+
+- **N2.** `src/core/pieceRegistry.ts:50-51`. Writing one settings key drops a second settings element's keys. CONFIRMED by the review's probe and by reading. Readers use only the first element (`:38`), so no visible behaviour changes today; it breaks the S8-04.1 rule that writing one key never drops another; reachable by hand-editing the HTML field.
+- **N3.** `src/server/features/ai/routes.ts:141`. Settings edits skip the click-helper gate on keywords: a prompt containing camera, instrument, hand, piece kind, 2d, 3d, immersive or download bypasses `needs_click_repair` for any piece. The gate matches prompt text, not the requested change. CONFIRMED by reading.
+- **N4.** `src/server/app.ts`. The instrument routes skip the `nosniff` header: `createInstrumentRoutes()` is mounted before the `X-Content-Type-Options` middleware. CONFIRMED by reading, at `:65` and `:66-69` (the review cited `:14` and `:16-19`).
+- **N5.** `src/server/instrumentAssets.ts:1`. `esbuild` is imported but not declared; it arrives through `tsx` and `vite`. `npm start` already uses `tsx` (a devDependency), so there is no new production risk; the dependency should be declared. The import and the missing declaration: CONFIRMED.
+- **N6.** `src/server/db/fileStore.ts:70` (`LIMIT 500`). The download inlines only the first 500 live files; a referenced file beyond the limit stays a relative `/files/` address, and the contents statement (`pieceDownload.ts:62`) does not say so. CONFIRMED by reading.
+- **N7.** `src/server/features/thumbnails/routes.ts:34-35`. The admin thumbnail route returns 403 when signed out; the other thumbnail routes return 401 through `requireArtist`. CONFIRMED by reading.
+- **N8.** Thumbnail store gaps. `thumbnailStore.ts:41-46` (`reference`) does not check the artist's deletion, unlike `owner` at `:48-54`; `thumbnails/routes.ts:75-80` can leave an orphan object if `store.save` throws after `storage.put`. CONFIRMED by reading.
+- **N9.** Documentation drift. `docs/ARCHITECTURE.md:1934-1935` says the VR entry opens "the same address", while `ControlBar.tsx:22` opens `?form=immersive`; `ARCHITECTURE.md:1927` says sound awaits S8-09 and reset awaits S8-07, both landed; the download section at `ARCHITECTURE.md:1110` does not name the download `view` and `instruments` parameters or their 400 errors (`download/routes.ts:36-42`). CONFIRMED. See standing items.
+- **N10.** Platform notes. `styles.css` uses `:has()` for piece-page top padding; older web views ignore it and the top spacing disappears (ASSUMPTION for web views). The camera needs `getUserMedia` permission, which an app shell must grant (already recorded in the S8-09 entry).
+- **N11.** Outbound messages use target `'*'` (`InstrumentControls.tsx:19`, `PieceViewer.tsx:85`, `:219`, `:222`, `:224`, `pieceDownload.ts:98`). Sandboxed frames have an opaque origin, so `'*'` is the only option; payloads are commands and non-secret signals, and receivers check the source.
+- **N12.** Small items. `thumbnailApi.ts:15` appends a 640x480 invisible frame with `pointer-events: none` (it does not block); `InstrumentControls.tsx:103` can show "Stop camera" after a stop that happens during `await video.play()`.
+
+**Standing items for a later documentation fix** (N9; this run changes only `docs/ISSUES.md`)
+
+- `docs/ARCHITECTURE.md:1934-1935`: the VR entry opens `?form=immersive`, not the same address.
+- `docs/ARCHITECTURE.md:1927`: S8-09 sound and S8-07 reset have landed.
+- `docs/ARCHITECTURE.md:1110`: name the download `view` and `instruments` parameters and their 400 errors.
+
+**Maintainability evidence** (as reported)
+
+| Item | Rule lives in | Tested by | Old path or note |
+|---|---|---|---|
+| Settings registry, 11 keys | `core/pieceRegistry.ts`, one place | `pieceRegistry.test.ts` | no old path |
+| Attributes on the existing hidden settings element | same | same | no old path |
+| Piece kind | new `core/pieceKind.ts` | `pieceKind.test.ts` | |
+| Instrument signals | new `core/instrumentSignals.ts` | `instrumentSignals.test.ts` | no old path |
+| Download inlining, controls list, statement, build | new `core/pieceDownload.ts` | `downloadRoutes.test.ts` | download route changed in place |
+| Controls shared by bar and download | `pieceControls` (`pieceDownload.ts:36-45`) | | one list |
+| Thumbnail capture | new `core/thumbnailCapture.ts` | `thumbnails.test.ts` | |
+| Thumbnail column | migration `0013`: `piece_versions.thumbnail_file_id` (nullable FK) | `migrate.test.ts` | |
+| Thumbnail store and routes | new `thumbnailStore.ts` and routes | `thumbnails.test.ts` | |
+| Instrument engine and assets | new `server/instrumentAssets.ts`, `server/features/instruments/routes.ts`, `web/features/instruments/` | `instrumentSignals.test.ts`; end-to-end not run by the review | |
+| One viewer for regular, standalone, immersive | new `PieceViewer.tsx` | | `PiecePage` no longer renders `PieceFrame` directly |
+| Love and owner actions | `ControlBar` | | removed from `PiecePage` |
+| "Open on its own" link | `ControlBar.tsx:21`, to `/view/:slug` | | old `/api/pieces/:slug/render` link removed from the UI; the endpoint still serves as public API |
+| Piece-card orb | removed | | CSS and markup gone, no references remain |
+| Piece-page top padding | the `:has()` rule | | replaces the old padding (N10) |
+| AI settings click-helper gate | `ai/routes.ts:141` | | narrowed by keywords (N3) |
+
+- **Fields added:** `thumbnailFileId` (editor), `thumbnailUrl` (list item).
+- **Dependencies:** added `tone` ^15.1.22 and `@mediapipe/tasks-vision` ^1.4.0; none removed; `esbuild` used but undeclared (N5).
+- **Binary asset:** `hand_landmarker.task`, 7.8 MB.
+- **Routes added:** `/api/thumbnails/:versionId` GET and POST; `/api/thumbnails` admin GET; `/vendor/instruments/{engine.js, model.task, wasm/:file, size}`; `/view/:slug`.
 
 ### Prompt S8-10.2: documentation: review record
 
@@ -10294,7 +10370,7 @@ Each finding is checked against the code; `git diff --check` is clean.
 
 **5. Criteria and pass test**
 Only `docs/ISSUES.md` changes.
-**Pass test:** pushed on `docs/slice-8-review` and verified with `git ls-remote`.
+**Pass test:** pushed on `docs/slice-8-review` and verified with `git ls-remote`. **Result (Dec 17, 2026):** Findings recorded above; fix entries S8-13 (#109) and S8-14 (#110) written. Awaiting S8-10.3.
 
 ### Prompt S8-10.3: merge of `docs/slice-8-review`
 
@@ -10461,6 +10537,138 @@ Verify scope, gates and remote main tip.
 The verified merge and close-out are on main and S8-12 reads Closed.
 
 **Merge close-out (Dec 17, 2026, CONFIRMED):** Merge `271d3aa0bbe765e9cd70f856c89a51aa48b2a0f3`. On the merged result, npm test passed 185/185 with a fresh disposable PostgreSQL database, npm run check passed, and git diff --check passed. Public and click-control Chromium regression passed 50 and failed exactly four known stale link-spacing cases (phone and desktop, signed in and out). The piece topline contains one link after S8-06; the test still expects two. A separate test-fix lane remains. The build record above reports 28 Chromium walk cases and the A-Frame-shaped camera fixture limitation.
+
+---
+
+## S8-13: Malformed CSS rule repair
+
+- **Depends on:** S8-10 review (B1)
+- **Changes:** `src/web/styles.css`, the gate or test that runs the CSS parse check, `docs/ISSUES.md`
+- **GitHub number:** 109
+- **Status:** Open
+- **Target user profiles:** Curious Visitor and Tinkerer (immersive forms).
+- **Platform effect:** The walk is done at 375 and 1280.
+- **What changes for existing users and pieces:** The immersive forms lay out as S8-12 designed them.
+- **What must not break:** every other style in the file; the S8-12 overlay and direction buttons.
+- **Maintainability criteria:** the rule stands once; a malformed stylesheet fails the gates.
+- **Smallest space:** no data change; the parse check in its smallest form.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-13.1, part 5.
+
+### Prompt S8-13.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/immersive-css`
+- **Status:** Open
+
+**1. Deliverables**
+Line 650 of `src/web/styles.css` repaired to the single rule `.immersive-world > .piece-frame-wrap { height: calc(100% - 96px); min-height: 0; }`; lines 651 to 656 confirmed standing as their own rules; a CSS parse check wired into the gates (the repo's own check or test path, smallest form), so a malformed stylesheet fails the run; the S8-13.1 build record in the same commit.
+
+**2. Functionalities**
+The world-form frame shortens as designed, so the direction buttons clear the piece; gallery drag turns the room because the iframe no longer takes the pointer events.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+The parse check fails on the broken file and passes on the repaired file (prove both). Gates as in the slice rules: `npm test`, `npm run check`, `git diff --check`. Walk at 375 and 1280: the world form with the direction buttons clear of the piece bottom; gallery drag turning the room; overlay open and close.
+
+**5. Criteria and pass test**
+The stylesheet parses clean; the walk passes; no other CSS rule changes.
+**Pass test:** every criterion is shown, and the pushed branch tip is verified with `git ls-remote`.
+
+### Prompt S8-13.2: merge of `fix/immersive-css`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/immersive-css`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-13 to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the S8-13.1 build files and `docs/ISSUES.md`; `npm test`, `npm run check` and `git diff --check` pass on the merged result; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-13 reads Closed.
+
+---
+
+## S8-14: Camera stop on overlay close
+
+- **Depends on:** S8-10 review (B2)
+- **Changes:** the instrument and viewer files the chosen mechanism needs, their tests, `docs/ISSUES.md`
+- **GitHub number:** 110
+- **Status:** Open
+- **Target user profiles:** Curious Visitor (plays) and Aspiring Creator.
+- **Platform effect:** Camera behaviour is walked at 375 and 1280.
+- **What changes for existing users and pieces:** The camera turns off when its picture is gone.
+- **What must not break:** camera start in every view; refusal behaviour; tracking signals while the camera is open; release on page leave (already correct).
+- **Maintainability criteria:** one stop mechanism, in one place.
+- **Smallest space:** no data change, setting or dependency.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S8-14.1, part 5.
+
+### Prompt S8-14.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/camera-overlay-stop`
+- **Status:** Open
+
+**1. Deliverables**
+The camera stops when its video element leaves the document or the overlay that holds it closes: the smallest mechanism that covers both (watch the video element's connection, or stop from the overlay close path), one mechanism, named in the build record. The camera button label follows the real stream state, including the stop-during-play case noted at `InstrumentControls.tsx:103` (N12). The S8-14.1 build record in the same commit.
+
+**2. Functionalities**
+A viewer who starts the camera inside the gallery overlay and closes the overlay has the camera off. No stream or tracker runs with nothing shown.
+
+**3. Data structures and algorithms**
+None; the page-side camera lifecycle only.
+
+**4. Testing**
+Gates as in the slice rules: `npm test`, `npm run check`, `git diff --check`. Walk with the browser's test camera at 375 and 1280: start the camera in the regular view and stop it; start it inside the gallery overlay, close the overlay, and prove the stream's tracks ended (the page state is the evidence); start it in the world form and leave the view, camera off.
+
+**5. Criteria and pass test**
+No path leaves the camera running with its video element gone; the label matches the state; gates and walk pass.
+**Pass test:** every criterion is shown, and the pushed branch tip is verified with `git ls-remote`.
+
+### Prompt S8-14.2: merge of `fix/camera-overlay-stop`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/camera-overlay-stop`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-14 to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the S8-14.1 build files and `docs/ISSUES.md`; `npm test`, `npm run check` and `git diff --check` pass on the merged result; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and S8-14 reads Closed.
 
 ---
 
