@@ -64,7 +64,7 @@ export class PostgresFileStore implements FileStore {
              OR v.css_code ~ ('/files/' || files.id || '([^0-9a-fA-F]|$)')
              OR v.generated_code ~ ('/files/' || files.id || '([^0-9a-fA-F]|$)'))
        ), '[]'::json) AS used_in
-       FROM files WHERE artist_id = $1 AND deleted_at IS NULL ORDER BY created_at, id`, [artistId],
+       FROM files WHERE artist_id = $1 AND deleted_at IS NULL ORDER BY created_at, id LIMIT 500`, [artistId],
     );
     return result.rows.map((row) => ({ ...toFileRecord(row), usedIn: row.used_in ?? [] }));
   }

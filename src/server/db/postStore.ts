@@ -18,7 +18,7 @@ const select = `SELECT p.slug, v.title, v.body, p.status, v.id AS "versionId", a
 export class PostgresPostStore implements PostStore {
   constructor(private pool: Pool) {}
   async list(id: number) {
-    return (await this.pool.query<Post>(select + ' WHERE p.artist_id=$1 AND p.deleted_at IS NULL AND a.deleted_at IS NULL ORDER BY p.updated_at DESC', [id])).rows;
+    return (await this.pool.query<Post>(select + ' WHERE p.artist_id=$1 AND p.deleted_at IS NULL AND a.deleted_at IS NULL ORDER BY p.updated_at DESC, p.slug LIMIT 500', [id])).rows;
   }
   async read(id: number | null, slug: string) {
     return (await this.pool.query<Post>(select + ` WHERE p.slug=$1 AND p.deleted_at IS NULL AND a.deleted_at IS NULL
