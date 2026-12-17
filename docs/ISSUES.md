@@ -9874,7 +9874,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Creates:** `src/web/features/viewer/`
 - **Changes:** `App.tsx`, `PiecePage.tsx`, the bar, `styles.css`, `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** 102
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** all four
 - **Platform effect:** An ordinary app address, so a web view can open it. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** "Open on its own" opens the new view with the bar. The bare render address keeps working.
@@ -9891,7 +9891,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/standalone-view`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 - The standalone view at `/view/:slug` (address ASSUMPTION): the piece filling the window with the same control bar and no site corners. Read at `ad675a83`, "Open on its own" opens the bare server document, which cannot hold the app's bar.
@@ -9924,7 +9924,7 @@ Regular and standalone views offer the same controls, and the VR entry opens the
 - Screenshots are in the local temporary directory
   `augmentrart-s8-06-evidence/` with phone and desktop signed-out,
   blank-owner and threejs-owner images. These are local evidence files.
-- Status remains Open pending owner sign-off and merge.
+- Build status closed by the S8-06 merge.
 
 ### Prompt S8-06.2: merge of `feat/standalone-view`
 
@@ -9933,7 +9933,7 @@ Regular and standalone views offer the same controls, and the VR entry opens the
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/standalone-view`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S8-06 to **Closed** in this file and records the merge hash and the proof.
@@ -9949,6 +9949,14 @@ Step 0: origin and both tips as reported; the diff holds only the files the S8-0
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and S8-06 reads Closed.
+
+**Merge result — CONFIRMED**
+
+- Merge commit `43a47743f847190061e1a5fce0a76570dd218184` on `main`.
+- `npm test` passed 182 tests with zero skips against a fresh disposable PostgreSQL database. `npm run check` and `git diff --check` passed.
+- The build record reports 6/6 Chromium walks at 375 and 1280 pixels, with frame sandbox `allow-scripts`.
+- The merge push was verified with `git ls-remote`.
+
 
 ---
 
