@@ -221,9 +221,9 @@ test.describe('standalone viewer signed out', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
   test('parity, navigation, fullscreen and public visibility', async ({ page }, info) => {
     await page.goto('/piece/tidal-orbit');
-    await expect(page.getByRole('link', { name: 'VR', exact: true })).toHaveAttribute('href', '/view/tidal-orbit');
+    await expect(page.getByRole('link', { name: 'VR', exact: true })).toHaveAttribute('href', '/view/tidal-orbit?form=immersive');
     await page.getByRole('link', { name: 'VR', exact: true }).click();
-    await expect(page).toHaveURL(/\/view\/tidal-orbit$/);
+    await expect(page).toHaveURL(/\/view\/tidal-orbit\?form=immersive$/);
     await expect(page.getByRole('navigation', { name: 'Directory' })).toHaveCount(0);
     await expect(page.locator('iframe.piece-frame')).toHaveAttribute('sandbox', 'allow-scripts');
     await expect(page.getByRole('link', { name: /Sign in to love/ })).toBeVisible();
@@ -268,7 +268,7 @@ test.describe('standalone viewer owner', () => {
       expect(pub.ok()).toBeTruthy();
       await page.goto('/piece/' + piece.slug);
       await page.getByRole('link', { name: 'VR', exact: true }).click();
-      await expect(page).toHaveURL(new RegExp('/view/' + piece.slug + '$'));
+      await expect(page).toHaveURL(new RegExp('/view/' + piece.slug + '\\?form=immersive$'));
       await expect(page.getByRole('button', { name: /Love/ })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Download' })).toBeVisible();
       const download = page.waitForEvent('download');

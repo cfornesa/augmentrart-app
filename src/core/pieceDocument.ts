@@ -5,6 +5,7 @@ import { THUMBNAIL_CAPTURE_SCRIPT } from './thumbnailCapture.js';
 export interface PieceDocumentInput {
   title: string;
   thumbnailCapture?: boolean;
+  worldSteering?: boolean;
   version: Pick<PieceVersion, 'htmlCode' | 'cssCode' | 'generatedCode'>;
 }
 
@@ -31,13 +32,15 @@ const errorReporter = `
   });
 </script>`;
 
-export function buildPieceDocument({ title, version, thumbnailCapture }: PieceDocumentInput): string {
+export function buildPieceDocument({ title, version, thumbnailCapture, worldSteering }: PieceDocumentInput): string {
   const cssCode = neutralizeClosingTag(version.cssCode, 'style');
   const generatedCode = neutralizeClosingTag(version.generatedCode, 'script');
 
   return `<!doctype html>
 <html lang="en">
-<head>${thumbnailCapture ? `
+<head>${worldSteering ? `
+  <style>html,body{touch-action:none;overscroll-behavior:none;}</style>
+  <script>${WORLD_STEERING_SCRIPT}</script>` : ''}${thumbnailCapture ? `
   <script>${THUMBNAIL_CAPTURE_SCRIPT}</script>` : ''}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -51,3 +54,108 @@ ${errorReporter}<script>${CLICK_HELPER_SCRIPT}</script>
 </body>
 </html>`;
 }
+
+// Installed before piece scripts in the world form only.
+const WORLD_STEERING_SCRIPT = `(function(){
+  var yaw=0,pitch=0,forward=0,side=0,drag=null,initial=null,target=null;
+  var keys=new Set();
+  var ThreeCamera=null;
+  function watchThree(lib){
+    if(!lib || !lib.Camera || lib.__augmentrartSteering) return;
+    try {
+      var proto=lib.Camera.prototype;
+      var update=proto.updateMatrixWorld;
+      proto.updateMatrixWorld=function(){
+        if(this.isPerspectiveCamera && !ThreeCamera) ThreeCamera=this;
+        return update.apply(this,arguments);
+      };
+      lib.__augmentrartSteering=true;
+    } catch(e){}
+  }
+  var existing=window.THREE;
+  if(existing) watchThree(existing);
+  else {
+    try {
+      Object.defineProperty(window,'THREE',{configurable:true,get:function(){return existing},set:function(v){existing=v;watchThree(v)}});
+    } catch(e){}
+  }
+  function find(){
+    if(target) return target;
+    var model=document.querySelector('model-viewer');
+    var scene=document.querySelector('a-scene');
+    var cam=scene && scene.camera;
+    if(model && typeof model.getCameraOrbit==='function'){
+      var orbit=model.getCameraOrbit();
+      initial={theta:orbit.theta,phi:orbit.phi,radius:orbit.radius};
+      target={kind:'model',item:model};
+    } else if(cam){
+      var controls=cam.el && cam.el.components && cam.el.components['look-controls'];
+      var obj=cam.el && cam.el.object3D;
+      if(!obj) return;
+      if(cam.el.hasAttribute('wasd-controls')) cam.el.setAttribute('wasd-controls','enabled',false);
+      initial={x:obj.position.x,y:obj.position.y,z:obj.position.z,ry:obj.rotation.y,rx:obj.rotation.x,
+        cy:controls && controls.yawObject ? controls.yawObject.rotation.y : 0,
+        cx:controls && controls.pitchObject ? controls.pitchObject.rotation.x : 0};
+      target={kind:'aframe',item:obj,controls:controls};
+    } else if(ThreeCamera){
+      var c=ThreeCamera;
+      initial={x:c.position.x,y:c.position.y,z:c.position.z,rx:c.rotation.x,ry:c.rotation.y,rz:c.rotation.z};
+      target={kind:'three',item:c};
+    }
+    return target;
+  }
+  function reset(){
+    yaw=pitch=forward=side=0; keys.clear();
+    if(!target || !initial) return;
+    var o=target.item;
+    if(target.kind==='model') o.cameraOrbit=initial.theta+'rad '+initial.phi+'rad '+initial.radius+'m';
+    else {
+      o.position.set(initial.x,initial.y,initial.z);
+      if(target.kind==='aframe' && target.controls && target.controls.yawObject && target.controls.pitchObject){
+        target.controls.yawObject.rotation.y=initial.cy;
+        target.controls.pitchObject.rotation.x=initial.cx;
+      } else { o.rotation.x=initial.rx; o.rotation.y=initial.ry; if(initial.rz!==undefined) o.rotation.z=initial.rz; }
+    }
+  }
+  function move(dx,dy){
+    if(!find()) return;
+    yaw-=dx*.004; pitch=Math.max(-1.45,Math.min(1.45,pitch-dy*.004));
+    var o=target.item;
+    if(target.kind==='model'){
+      o.cameraOrbit=(initial.theta+yaw)+'rad '+Math.max(.05,Math.min(Math.PI-.05,initial.phi-pitch))+'rad '+initial.radius+'m';
+    } else if(target.kind==='aframe' && target.controls && target.controls.yawObject && target.controls.pitchObject){
+      target.controls.yawObject.rotation.y=initial.cy+yaw;
+      target.controls.pitchObject.rotation.x=initial.cx+pitch;
+    } else {o.rotation.y=initial.ry+yaw;o.rotation.x=initial.rx+pitch;}
+  }
+  window.addEventListener('pointerdown',function(e){drag={id:e.pointerId,x:e.clientX,y:e.clientY}});
+  window.addEventListener('pointermove',function(e){
+    if(!drag || drag.id!==e.pointerId) return;
+    move(e.clientX-drag.x,e.clientY-drag.y); drag.x=e.clientX;drag.y=e.clientY;
+  });
+  function end(){drag=null}
+  window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
+  window.addEventListener('keydown',function(e){
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','W','A','S','D'].includes(e.key)){
+      keys.add(e.key.toLowerCase());e.preventDefault();
+    }
+  });
+  window.addEventListener('keyup',function(e){keys.delete(e.key.toLowerCase())});
+  window.addEventListener('blur',function(){keys.clear();end()});
+  window.addEventListener('message',function(e){if(e.source===parent && e.data && e.data.type==='augmentrart:reset-view') reset()});
+  function tick(){
+    watchThree(window.THREE);
+    if(keys.size && find()){
+      var f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
+      var s=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
+      if(target.kind==='model') move(s*3,-f*3);
+      else {
+        var o=target.item, angle=target.kind==='aframe' && target.controls && target.controls.yawObject ? target.controls.yawObject.rotation.y : o.rotation.y;
+        o.position.x+=(-Math.sin(angle)*f+Math.cos(angle)*s)*.045;
+        o.position.z+=(-Math.cos(angle)*f-Math.sin(angle)*s)*.045;
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();`;

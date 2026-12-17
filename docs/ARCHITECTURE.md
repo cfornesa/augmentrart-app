@@ -1926,3 +1926,26 @@ slice. The bare render endpoint and embed view remain available.
 **CONFIRMED** Local Chromium walks cover 375 and 1280 pixels with separate
 signed-out and Clerk test-user contexts. The frame sandbox is
 `allow-scripts`. See S8-06 for gate counts and evidence paths.
+
+
+### S8-07 immersive forms
+
+**CONFIRMED** `/view/:slug?form=immersive` selects the immersive form. The VR
+link uses this address. Without the parameter the standalone view remains
+unchanged. Fullscreen applies to either form and its control bar.
+
+**CONFIRMED** `src/core/pieceKind.ts` reads the artist's piece-kind setting
+first, then detects A-Frame, Three.js or model-viewer in the piece code.
+Other pieces use the gallery. The gallery draws the room around the live
+sandboxed frame.
+
+**CONFIRMED** The world document installs steering before piece scripts.
+The frame accepts `augmentrart:reset-view` from its parent by message.
+The frame uses `sandbox="allow-scripts"`. Steering supports A-Frame cameras,
+global Three.js cameras and model-viewer camera orbits. The app never reads
+frame pixels.
+
+**ASSUMPTION** A forced 3D piece whose camera is not accessible to the
+steering script can open without responding to steering. The artist can
+choose Auto or 2D. Module-only Three.js cameras are also outside the
+proven steering path.
