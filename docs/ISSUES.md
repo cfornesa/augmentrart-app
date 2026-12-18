@@ -11571,7 +11571,7 @@ The wall route is `/artist/:slug/wall` and the read route is `/api/artists/:slug
 - **Creates:** `src/web/features/instruments/effects.ts` and `microphone.ts` (inside the existing instruments feature, one engine folder); `src/core/sonicSettings.ts` only if the registry needs a pure reader; tests
 - **Changes:** the settings registry, the editor and AI settings controls, the instruments engine, the bar (sound and microphone controls), `package.json` only if a needed node is not in Tone.js, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
 - **GitHub number:** 118
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Tinkerer and Curious Visitor (play with sound); Aspiring Creator and Independent Interactive Artist (declare effects and microphone)
 - **Platform effect:** Browser; audio and microphone permission, camera permission as before. A later app shell must grant them. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** Only pieces that declare an effect or the microphone change; every other piece loads no more than today.
@@ -11589,7 +11589,7 @@ The wall route is `/artist/:slug/wall` and the read route is `/api/artists/:slug
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/sonic-effects-mic`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 (1) **Effects chain:** bitcrusher, flanger and ring modulator, applied to any voice, set per piece in the registry (manual and AI doors). (2) **Microphone voice:** live microphone input as a sound voice (the PHP `enableMic`), started by the visitor, passed through the same effects chain. (3) **Shared camera stream rule:** one camera stream and one inference loop may serve camera view, theremin and hand motion together; a second consumer attaches to the running loop and never opens a second stream. **Proving step first:** the microphone and camera inside a sandboxed page on desktop Chrome and one phone browser, as the S8-09 proving step. **Stop line:** stop if it needs `allow-same-origin`, a CDN, or sending audio or frames anywhere.
@@ -11622,7 +11622,7 @@ Effects apply to any voice, the microphone is visitor-activated and passes throu
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/sonic-effects-mic`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-04 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -11638,6 +11638,14 @@ Step 0: origin and both tips as reported; the diff holds only the S9-04 build fi
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+**Close-out record (S9-04.2)**
+
+- **CONFIRMED — Merge.** `a7c62e84495d43abd4d0c65965ebc43e13e445a8` merged the feature into main. The merged tree passed `git diff --check`, `npm test` (207/207, 0 skipped) on fresh disposable database `augmentrart_s9_04_test_5`, and `npm run check`.
+- **CONFIRMED — Field proof.** No prior field held effects or microphone state.
+- **CONFIRMED — Tone.js proof.** Tone.js 15.1.22 supplies the nodes. No dependency was added.
+- **CONFIRMED — Sandbox proof.** In-frame capture was refused with SecurityError. Capture is page-side on the S8-09 precedent.
+- **ASSUMPTION — Device check.** The owner's device check of audible effect quality, real microphone behaviour and feedback stands open and is recorded at the S9-08 walk. It is not a gate on this merge and cannot be done before the build is live.
 
 ---
 
