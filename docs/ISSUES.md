@@ -11675,6 +11675,14 @@ Step 0: origin and both tips as reported; the diff holds only the S9-04 build fi
 - **Branch:** `feat/sonic-instruments`
 - **Status:** Open
 
+**Build field proofs and sonification decision**
+
+- **CONFIRMED — scale:** added. The instrument setting selects a voice and holds no note set.
+- **CONFIRMED — genre:** added. Instrument and effects hold individual values, not a preset name. The existing instrument and effects values can be expanded from a named bundle.
+- **CONFIRMED — sonic-mode:** added. Hand motion enables tracking and does not specify playback cadence.
+- **ASSUMPTION — sonification:** use hand-motion with sonic-mode for the mapping. The existing shared tracker supplies position and palm scale, so no additional field or stream is needed.
+- Success test: verify preset precedence, seeded stepping, local overrides and hand-loss silence, then run the gates and browser walks below.
+
 **1. Deliverables**
 (1) The piano and the theremin play through the piece's chosen synth voice (the theremin takes its character from the same voice choice). (2) **Scale** as a setting in the registry. (3) **Genre** as a preset bundle of voice, scale and effects (data). (4) **Per-visitor voice overrides** in the browser, applied over the piece's voice. (5) **Ambient and automatic step modes:** the system steps notes on its own cadence. (6) **Movement sonification:** hand and body movement drives sound parameters as one named system (tracking signal in, parameter changes out), using the one shared stream. **Stop line:** stop if it needs a server store for overrides, a CDN, or a second camera stream.
 
@@ -11689,6 +11697,14 @@ Unit: scale tables; genre expansion and precedence; `stepNote` determinism with 
 
 **5. Criteria and pass test**
 Instruments use the chosen voice, scale and genre work as data, overrides stay in the browser, ambient and step modes and movement sonification run and stop cleanly. **Pass test:** gates and walk pass, pushed on `feat/sonic-instruments`, verified with `git ls-remote`.
+**Build result (S9-05.1)**
+
+1. **Deliverables** — CONFIRMED: added scale and genre data, sonic mode, browser voice storage, shared instrument voice selection and gesture-started sequences.
+2. **Functionalities** — CONFIRMED: explicit settings take precedence over genre data. The voice choice stays in browser storage. Mode-specific axis mappings turn shared hand tracking into pitch and filter changes, with release on loss.
+3. **Data structures and algorithms** — CONFIRMED: one preset resolver and seedable step rule in core. Hand motion plus mode carries sonification without a new stream or server store.
+4. **Testing** — CONFIRMED: `npm test` 210/210, zero skipped, on fresh disposable `augmentrart_s9_05_test_3`. `npm run check` and `git diff --check` passed. Clerk test sign-in passed at 375 and 1280. Local build and browser checks passed 4/4 across both widths for instrument controls, voice persistence and isolation, sequence controls and unbound loading. Hand-loss bounds were checked in unit tests.
+5. **Criteria and pass test** — LIKELY: the automated checks cover the implemented paths. The browser walk did not independently simulate tracked hand landmarks or measure audio output. Real hand movement and audible quality remain the owner's device check. This build leaves all three status lines Open.
+
 ### Prompt S9-05.2: merge of `feat/sonic-instruments`
 
 - **Kind:** merge

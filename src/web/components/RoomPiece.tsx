@@ -32,8 +32,8 @@ export function RoomPiece({ piece, overlay = false, passive = false, register, o
     return () => { current = false; };
   }, [piece.slug, attempt]);
   useEffect(() => {
-    if (detail) onBinding?.(instrumentBinding(detail.version.htmlCode, true));
-  }, [detail, onBinding]);
+    if (detail) { const binding = instrumentBinding(detail.version.htmlCode, true); onBinding?.(binding && { ...binding, slug: piece.slug }); }
+  }, [detail, onBinding, piece.slug]);
   useEffect(() => {
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow) return;

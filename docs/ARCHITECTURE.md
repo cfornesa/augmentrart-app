@@ -2041,3 +2041,11 @@ to the same `exhibitSlots` rule used by the room. Resting slots use public
 thumbnails. The room and wall share the sandboxed piece renderer, full-view
 overlay and sound state helpers in `src/web/components/`. No server route,
 stored field or setting was added.
+
+### S9-05 sonic instruments
+
+**CONFIRMED — settings and resolution.** `src/core/sonicPresets.ts` holds scale tables, genre bundles and the seedable step rule. Explicit registered attributes override genre values. The instrument binding remains absent when no instrument, camera, hand or microphone is enabled.
+
+**CONFIRMED — browser ownership.** The instrument controls keep a per-piece voice choice in local storage. The shared engine routes both instruments through the effects chain and starts sequences on a visitor gesture. Hand motion uses the existing camera stream and tracking signal. Leaving the viewer stops playback and capture.
+
+**ASSUMPTION — device proof.** Audible quality and real hand tracking remain for the owner's device walk.

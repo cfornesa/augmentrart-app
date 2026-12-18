@@ -1,18 +1,27 @@
-import { readSetting, type SettingKey } from './pieceRegistry.js';
+import { resolveSonic, type SonicMode } from './sonicPresets.js';
+import { explicitSetting, readSetting, type SettingKey } from './pieceRegistry.js';
 
-export type InstrumentBinding = { instrument: string; camera: boolean; placement: 'overlay' | 'background'; hand: boolean; effects?: string[]; mic?: boolean };
+export type InstrumentBinding = { instrument: string; slug?: string; scale?: string; mode?: SonicMode; camera: boolean; placement: 'overlay' | 'background'; hand: boolean; effects?: string[]; mic?: boolean };
 export function instrumentBinding(html: string, immersive = false): InstrumentBinding | null {
   function setting(key: SettingKey, alternate: SettingKey): string {
     const value = immersive ? readSetting(html, alternate) : 'same';
     return value === 'same' ? readSetting(html, key) : value;
   }
-  const instrument = setting('instrument', 'immersive-instrument');
+  function explicit(key: SettingKey, alternate?: SettingKey) {
+    const alt = immersive && alternate ? explicitSetting(html, alternate) : undefined;
+    return alt && alt !== 'same' ? alt : explicitSetting(html, key);
+  }
+  const voice = explicit('instrument', 'immersive-instrument');
+  const effectsValue = explicit('effects', 'immersive-effects');
+  const sonic = resolveSonic({ voice, scale: explicit('scale'), genre: explicit('genre'),
+    effects: effectsValue === undefined ? undefined : effectsValue.split(',').filter(Boolean), mode: explicit('sonic-mode') });
+  const instrument = voice ?? (explicit('genre') && explicit('genre') !== 'none' ? sonic.voice : 'none');
   const camera = setting('camera-overlay', 'immersive-camera-overlay') === 'on';
   const hand = setting('hand-motion', 'immersive-hand-motion') === 'on';
-  const effects = setting('effects', 'immersive-effects').split(',').filter(Boolean);
+  const effects = sonic.effects;
   const mic = setting('mic', 'immersive-mic') === 'on';
   if (instrument === 'none' && !camera && !hand && !mic) return null;
-  return { instrument, camera, hand, ...(effects.length ? { effects } : {}), ...(mic ? { mic } : {}), placement: setting('camera-placement', 'immersive-camera-placement') === 'background' ? 'background' : 'overlay' };
+  return { instrument, ...(sonic.scale !== 'chromatic' ? { scale: sonic.scale } : {}), ...(sonic.mode !== 'manual' ? { mode: sonic.mode } : {}), camera, hand, ...(effects.length ? { effects } : {}), ...(mic ? { mic } : {}), placement: setting('camera-placement', 'immersive-camera-placement') === 'background' ? 'background' : 'overlay' };
 }
 
 export type InstrumentSignal =
