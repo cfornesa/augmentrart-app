@@ -12053,6 +12053,8 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 - **Deleted-piece ZIP ruling (owner ruling; the review's N18):** a deleted piece, or a piece of a deleted artist, counts as omitted, and the ZIP README names it as omitted, like draft, archived and download-off pieces. Downloads are owner-only, so the README goes to the owner of the pieces. The ZIP store and README code change so deleted works are named, never dropped in silence.
 - **MediaPipe ruling (owner ruling; recorded, no code change):** the no-engine-request-without-a-binding rule binds piece pages. A platform surface, the room, may load its tracking runtime when a visitor presses its hand-navigation control. The ruling is recorded here where the rule is stated, and `docs/ARCHITECTURE.md` is amended in the fixes build if it states the rule without the distinction.
 
+**Planning record:** Prompt S9-09.0 (Claude Code, Sonnet 5.5) wrote this entry. GitHub issue 123 was created in milestone 9. The planning branch merged at `24862e0d105fba69e9159d6b41ca85a74112596a`.
+
 ### Prompt S9-09.1: slice 9 fixes build
 
 - **Kind:** build
