@@ -12872,6 +12872,62 @@ Documents only; no gates. Fixed-string searches with the separator form, in the 
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s10-06-download-confirmation` and verified with `git ls-remote`. S10-06.2 waits for the owner to read it.
 
+**Record (confirmation run, Dec 18, 2026; read-only, working tree of a fresh clone of `main` at `ee91e8a97c7204418067a803aef6b624e4dd0e5a`):**
+
+1. **Deliverables: the confirmation.**
+   - **(a) Does a download control exist today?**
+     - **Room view (`/room`): none.** CONFIRMED. `grep -rniF -- 'download' src/web/features/rooms` returns nothing (case-insensitive, so it covers `Download`). The room's overlay is `WallOverlay` (`src/web/features/rooms/CollectionRoom.tsx:256`, component `src/web/components/WallOverlay.tsx`); its controls are Mute/Unmute and Sound engine (`WallOverlay.tsx:9,12`), Previous, Next, View image and Close (`:26,28,29,32`). `grep -rniF -- 'download' src/web/components` also returns nothing.
+     - **Wall view (`/artist/:slug/wall`): none.** CONFIRMED. `grep -rniF -- 'download' src/web/features/wall` returns nothing. The wall uses the same `WallOverlay` (`src/web/features/wall/ArtistWall.tsx:121`), and its own buttons are Open, Previous position, Next position and Close wall overlay (`:110,116,118,124`). The file has no owner check either.
+     - **Wall and collection ZIP: no control anywhere, and no caller.** CONFIRMED for `src/web`: `grep -rnF -- '.zip' src/web` returns nothing, and `grep -rnF -- '/api/download' src/web` returns only the two single-piece calls (`src/web/features/download/downloadApi.ts:9,17`). The only references to `wall.zip` and `collection.zip` are the server route (`src/server/features/download/routes.ts:81`), `tests/downloadBundles.test.ts:84,85` and `docs/ARCHITECTURE.md:1118`. The two ZIPs are reachable today only by a hand-made authenticated request.
+   - **(b) Where the controls that do exist stand.**
+     - **Single-piece Download, piece page and standalone view.** CONFIRMED. `App.tsx:50-56` defines `Download` and `PieceOwnerActions` (an `OwnerDownload` wrapper around `DownloadButton`); `App.tsx:104,105` pass it as `OwnerAction` to `/piece/:slug` and `/view/:slug`, only when `clerkConfigured` (`VITE_CLERK_PUBLISHABLE_KEY` set). `PieceViewer.tsx:97` hands it to `ControlBar` as `download`; `ControlBar.tsx:25` renders it where `pieceControls` lists `download` (every form, `src/core/pieceDownload.ts:38-40`). So it sits in the control bar under the piece, and in the bar of `/view/:slug`.
+     - **Single-piece Download in the single-piece immersive form** (`/view/:slug?form=immersive`, reached by the **VR** link, `ControlBar.tsx:22`). CONFIRMED by code: the bar there is the `gallery` or `world` form, which still lists `download` (`ControlBar.tsx:18`; `pieceDownload.ts:38-40`), and `downloadView()` sends `view=immersive` (`downloadApi.ts:2-6`). This is a single piece's own page, not the collection room or the wall. ASSUMPTION for the on-screen result until walked; not run here.
+     - **Single-piece Download, workspace.** CONFIRMED. `WorkspacePage.tsx:110` renders `<Download slug=…/>` on each row; `App.tsx:100` passes it in. **This corrects the planning-pass note**, which named only the piece page's control bar: the control is also mounted on each workspace row.
+     - **Visibility rule in the control.** CONFIRMED. `OwnerDownload.tsx:19` renders nothing unless signed in and `ownsPiece` (the owner-only editor read, `downloadApi.ts:23-26`) answers 200. `DownloadButton.tsx:47` then renders nothing unless `canDownload` (`DownloadButton.tsx:56-63`) finds status `active` and `download` `on`. So a signed-in owner whose piece has download off sees no control and no line saying so. LIKELY consequence: `docs/DESIGN.md:210` says the workspace Download appears "in every state"; the code hides it for drafts, archived and download-off pieces, so that sentence is out of step with the code (documentation drift, not changed here).
+     - **Server floor.** CONFIRMED. `GET /api/download/pieces/:slug` (`routes.ts:52-79`): 401/403 from `requireArtist` for no session, 404 for a piece that is not the caller's, 403 `download_disabled` unless status `active` and `download` `on` (`:58-59`), 400 for a bad `view`, `instruments` or `features`, 503 `storage_unavailable` on a storage failure. `GET /api/download/:kind.zip` (`:81-118`) accepts `wall` or `collection` only (404 otherwise), is signed-in and owner-scoped, and takes no slug: it is always the caller's own pieces, never another artist's wall.
+   - **(c) Why the owner could not find one.**
+     - CONFIRMED by code: in the room and on the wall the owner opens a piece into the `WallOverlay`, which holds sound and navigation controls only (`WallOverlay.tsx:9-32`). Nothing in `rooms` or `wall` knows who the viewer is or calls the download client. The room does not link to the piece page; the only Download is a piece-page, standalone-view or workspace control, one page away.
+     - CONFIRMED by the S9-08 walk (as recorded at the planning pass): the owner opened pieces in the room and saw sound controls only.
+     - CONFIRMED by the docs: `docs/ARCHITECTURE.md:1140` states "Love, Download, Open on its own and immersive rooms stay on the site", and `docs/DESIGN.md:617` rules the bundle menu as slice 11 work. `docs/DESIGN.md:628` lists this confirmation as the planning step. S9-06 built the routes with no interface for the ZIPs by design.
+     - LIKELY: even on the piece page the control is easy to miss, because it appears only after two owner and permission calls resolve, and shows nothing when download is off.
+
+2. **Functionalities: what S10-06.2 should take from this (a decision for the owner, not a build).**
+   - LIKELY: the single piece is the one place the existing control is not shown but the route would answer 200: the room and wall overlays. The control can be the existing `DownloadButton` (rooms and wall import the download feature's client only to expose it; the stop line forbids a second builder), shown in the overlay for the current piece when the viewer owns it.
+   - LIKELY: the wall ZIP belongs on `/artist/:slug/wall` for the signed-in artist whose wall it is (the route has no slug, so the control must appear only when the viewer is that artist). The collection ZIP belongs on `/room` for any signed-in owner, with the README telling them other artists' pieces were left out.
+   - ASSUMPTION: the owner-ownership check on the wall can be had from the existing identity data, with no new route. Not read here; S10-06.2 must confirm it or stop under its own stop line.
+   - ASSUMPTION: the size line before a ZIP download (S10-06.2 part 1) can use a HEAD to the ZIP route. ARCHITECTURE.md:1130 states authenticated HEAD returns the exact size; Express answers HEAD from the GET handler, so the server builds the whole archive to measure it. Not tested here.
+   - Two things the planning pass described that the code does not do: a plain line for a signed-in owner whose piece has download off does not exist today (`DownloadButton.tsx:47`), and no ZIP size is exposed to the client today.
+
+3. **Data structures and algorithms.** None.
+
+4. **What each ZIP should contain and omit (for the owner's walk).** CONFIRMED from `routes.ts:81-118`, `bundle.ts:6-21`, `downloadStore.ts:8-16`, `pieceDownload.ts:56-66`, `instrumentAssets.ts:15-24`.
+   - **Both ZIPs contain:**
+     - `pieces/<slug>.html` for each of the owner's own pieces that is status `active` and has `download` on; each is a portable page in the gallery or world form (`routes.ts:107`), with the owner's own live media inlined as `data:` addresses.
+     - `assets/instruments.js` only when at least one included piece has an instrument binding and the feature choice includes instruments; `assets/model-viewer.js` only when at least one included piece uses the model viewer (`:111-112`).
+     - `README` at the root: "Extract the entire ZIP before opening the HTML files.", then "Included files:" listing every entry, then "Omitted pieces:" with a line `- <title> — <reason>` for each omission, or `None`.
+     - With no `features` query the ZIP includes every declared feature (instruments, camera, hand movements; `routes.ts:49,86`); the owner's walk uses the full bundle, as the entry rules. `instruments=` on a ZIP is a 400 (`:87`).
+   - **`wall.zip` is** the signed-in owner's own pieces only (`listCandidates(ownerId, false)`: `p.artist_id = $1`).
+   - **`collection.zip` is** the owner's own pieces plus the titles of every other artist's `active` piece (`listCandidates(ownerId, true)`).
+   - **Omitted, and listed in the README with these reasons (never in the files):**
+     - `Deleted`: a deleted piece or deleted artist (`routes.ts:94`).
+     - `Owner permission required`: any other artist's piece in the collection; its code is never read (`routes.ts:96`; `downloadStore.ts:9`).
+     - `Not published`: a draft or archived piece (`bundle.ts:8`).
+     - `Download disabled`: an active piece with `download` off (`bundle.ts:9`).
+   - **Never in either ZIP or the single file:** a draft, archived, private, deleted or download-off piece; another artist's code or media; the microphone. The portable build replaces the microphone module with a stub that never starts (`instrumentAssets.ts:15-21`, `InstrumentControls.tsx:245,250`), and the page text says "Microphone access is excluded." (`pieceDownload.ts:63`). The Love control, the room, and Open on its own stay on the site (`pieceDownload.ts:65`, `ARCHITECTURE.md:1140`).
+   - **Owner's walk, expected:** unzip offline; open each `pieces/*.html` from disk; README lists every omitted title with its reason; a draft, an archived piece and a download-off piece are absent from `pieces/` and named in README; in `collection.zip` another artist's title shows `Owner permission required`; no microphone prompt from any file.
+
+5. **Searches run (fixed string, separator form; tree: fresh clone of `main` at `ee91e8a`, working tree, branch `docs/s10-06-download-confirmation` created from it, no file edited before this record).**
+   - `grep -rniF -- 'download' src/web/features/rooms`: nothing.
+   - `grep -rniF -- 'download' src/web/features/wall`: nothing.
+   - `grep -rniF -- 'download' src/web/components`: nothing (included in the `src/web` sweep, whose hits were all under `features/download`, `features/controls`, `features/viewer`, `features/workspace`, `features/embed`, `features/instruments`, `App.tsx`, `styles.css`).
+   - `grep -rnF -- '.zip' src/web`: nothing.
+   - `grep -rnF -- '/api/download' src/web`: `downloadApi.ts:9`, `:17` (single piece only).
+   - `grep -rnF -- 'wall.zip' src tests docs/ARCHITECTURE.md docs/DESIGN.md` and the same for `collection.zip`: `routes.ts:81` (pattern `:kind.zip`), `tests/downloadBundles.test.ts:84,85`, `docs/ARCHITECTURE.md:1118`; none under `src/web`.
+   - `grep -rniF -- 'download' src/server src/core`: the routes, store, bundle, `pieceDownload.ts` and `downloadBundle.ts` named above.
+   - A search that found nothing is evidence about that tree and that term only: the absences above do not rule out a control reached by a different word (for example a link text with no "download" in it); the files named in (a) were read in full where they matter (`CollectionRoom.tsx` overlay wiring, `ArtistWall.tsx` buttons, `WallOverlay.tsx`).
+
+6. **Result and decision.** The three planning-pass claims: "mounted from `App.tsx` into the piece page's control bar, signed-in owner only" is CONFIRMED with one correction (also mounted on each workspace row, and in the immersive single-piece bar); "no download control in the room or wall views" is now CONFIRMED (was LIKELY); "no visible control for the ZIPs" is now CONFIRMED for `src/web` (was ASSUMPTION). The overlay carries sound controls only: CONFIRMED by code and by the S9-08 walk. **S10-06.2 waits for the owner to read this record.** Status lines stay Open.
+
 ### Prompt S10-06.2: build
 
 - **Kind:** build
