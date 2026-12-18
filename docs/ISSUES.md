@@ -12032,7 +12032,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 - **Creates:** none
 - **Changes:** `src/web/features/rooms/SilentRoomController.ts`, `src/web/features/rooms/RoomCamera.tsx`, `src/core/instrumentSignals.ts`, `src/core/pieceDownload.ts`, `src/server/features/download/routes.ts`, `src/server/features/instruments/routes.ts`, the ZIP store and README code, the covering tests, `docs/ARCHITECTURE.md` (only where it states the MediaPipe rule without the distinction below), `docs/ISSUES.md`
 - **GitHub number:** 123
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor and Tinkerer (room walking and camera); Independent Interactive Artist (downloads that state their contents truly)
 - **Platform effect:** none new. The room and the downloads work at phone width and desktop width as before.
 - **What changes for existing users and pieces:** Room hand navigation moves in the directions the visitor's hand shows. The room camera uses the one shared stream. A single-file download always states what is and is not included. A ZIP README names deleted works as omitted. No piece code changes.
@@ -12062,7 +12062,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/slice-9-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The B1, B2, N1, N3 and N4 fixes, the deleted-piece ZIP change, the strengthened and new tests, the `docs/ARCHITECTURE.md` amendment for the MediaPipe distinction where needed, and this entry's build record (including the N1 twin-case result and the N4 caller search with its result), all on `feat/slice-9-fixes`.
@@ -12096,7 +12096,7 @@ Changed files and reasons. instrumentSignals and pieceDownload fix reading and s
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/slice-9-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-09 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -12112,6 +12112,14 @@ Step 0: origin and both tips as reported; the diff holds only the files the buil
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+**Close-out record (S9-09.2)**
+
+1. Deliverables. CONFIRMED Merge commit `3cb164bb37ac0ad129e98ab488a565f9be0cffaa` merged branch tip `bc8d9a095512d34cea2206f003710d8186b739a9` into main.
+2. Functionalities. Main contains the slice 9 fixes and matching documentation.
+3. Data structures and algorithms. No additional changes.
+4. Testing. CONFIRMED 216/216 tests passed, zero skipped, on fresh disposable `augmentrart_s9_09_test_1`. Type checking and git diff --check passed. The merge was pushed and its remote tip verified with git ls-remote. The build record documents Clerk sign-in at 375 and 1280 and the simulated room, camera and download walks.
+5. Criteria and pass test. CONFIRMED The merge and close-out are published on main, and all three S9-09 statuses are Closed.
 
 ---
 
