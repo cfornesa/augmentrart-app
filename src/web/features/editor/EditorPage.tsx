@@ -1,6 +1,6 @@
 import { AI_SENTENCES } from '../../aiSentences.js';
 import { VERSION_CODE_LIMIT } from '../../../core/versionRules.js';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useAuth } from '@clerk/react';
 import type { ComponentType, MouseEvent } from 'react';
@@ -88,6 +88,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
   const [fixing, setFixing] = useState(false);
   const [clickError, setClickError] = useState('');
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
+  const captureAttempts = useRef(new Set<number>());
   const dirty = !same(state, saved);
   const access = useMemo(() => Object.fromEntries((files ?? []).map((file) => [file.id, file.access])), [files]);
 
@@ -102,13 +103,22 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
   }, [view?.version.id, view?.version.thumbnailFileId, getToken, thumbnails]);
 
   // The save has already returned. Capture and upload never hold up editor actions.
-  function captureSaved(next: EditorView, token: string) {
+  const captureSaved = useCallback((next: EditorView, token: string) => {
     if (next.version.thumbnailFileId) return;
+    if (captureAttempts.current.has(next.version.id)) return;
+    captureAttempts.current.add(next.version.id);
     void thumbnails.capture(token, next.version.id, next.version, next.piece.title, access).then(id => {
       if (id) setView(current => current?.version.id === next.version.id
         ? { ...current, version: { ...current.version, thumbnailFileId: id } } : current);
     }).catch(() => {});
-  }
+  }, [access, thumbnails]);
+
+  useEffect(() => {
+    if (!view || view.piece.status !== 'active' || view.version.thumbnailFileId || !filesChecked) return;
+    let live = true;
+    void getToken().then(token => { if (live && token) captureSaved(view, token); }).catch(() => {});
+    return () => { live = false; };
+  }, [view, filesChecked, getToken, captureSaved]);
 
   // A failed read leaves the files already held; the editor works without them.
   const loadFiles = useCallback(async () => {

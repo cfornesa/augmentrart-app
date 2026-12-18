@@ -1937,7 +1937,26 @@ in `pieceDocument.ts`. `src/web/features/thumbnails/` runs a sandboxed frame,
 checks its message source and request, and uploads a PNG after the save returns.
 Canvas rendering is sampled after animation callbacks. SVG and owner images
 are rasterized in the frame. Unavailable, tainted and broken content can use the
-neutral tile. Styled HTML without a canvas, SVG or image uses the tile.
+neutral tile. Styled HTML without a canvas, SVG or image used the tile in slice 8.
+
+### S10-07 thumbnail coverage
+
+**CONFIRMED** The capture script serializes the live document into an SVG
+`foreignObject`, with computed styles and readable style rules, and draws it
+to PNG inside the sandbox. Canvas, SVG and image paths remain available.
+Model-viewer uses its public `loaded` and `toDataURL` API. A-Frame waits for
+the scene and any `gltf-model` mesh. A scene can request a readiness wait with
+`data-thumbnail-wait` and dispatch `augmentrart:thumbnail-ready` when ready.
+The animation wrapper samples after the piece callback for WebGL buffers.
+An unreadable or unready scene can still fail within the capture deadline.
+
+**CONFIRMED** The editor attempts capture after a save and when opening a
+published version without a thumbnail. The admin visits missing published
+versions in order and shows each failed title and cause. Existing references,
+file access rules and the nullable column remain in use. Capture does not hold
+up editor actions. The visible proof frame retains a 640 by 480 layout scaled
+to the viewport. The product frame remains hidden. CONFIRMED by the S10-07.2
+phone editor save and upload trace.
 
 **CONFIRMED** `src/server/features/thumbnails/routes.ts` checks the owner or
 configured admin and validates the PNG bounds. `src/server/db/thumbnailStore.ts`

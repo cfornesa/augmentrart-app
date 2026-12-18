@@ -4,18 +4,88 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
   let pending = null;
   let failed = false;
   let loadingImage = false;
+  let loadingDocument = false;
+  let documentFailed = false;
+  let sceneReady = false;
+  let captureCause = 'No readable image';
+  addEventListener('augmentrart:thumbnail-ready', function () { sceneReady = true; if (pending) draw(); });
+  for (const event of ['load', 'loaded', 'model-loaded']) {
+    document.addEventListener(event, function () { if (pending) draw(); }, true);
+  }
   addEventListener('error', function () { failed = true; });
   addEventListener('unhandledrejection', function () { failed = true; });
-  function send(value) {
+  function send(value, cause) {
     if (!pending) return;
-    parent.postMessage({type:'augmentrart:thumbnail', request:pending, image:value}, '*');
+    parent.postMessage({type:'augmentrart:thumbnail', request:pending, image:value, cause:cause}, '*');
     pending = null;
+  }
+  function drawDocument() {
+    if (loadingDocument || documentFailed || !document.body) return;
+    loadingDocument = true;
+    try {
+      const copy = document.documentElement.cloneNode(true);
+      const originals = [document.documentElement, ...document.documentElement.querySelectorAll('*')];
+      const copies = [copy, ...copy.querySelectorAll('*')];
+      originals.forEach(function (element, index) {
+        const style = getComputedStyle(element), target = copies[index];
+        for (let i = 0; i < style.length; i++) {
+          const key = style[i];
+          target.style.setProperty(key, style.getPropertyValue(key));
+        }
+        target.style.setProperty('animation', 'none');
+        target.style.setProperty('transition', 'none');
+      });
+      copy.querySelectorAll('script,link,style').forEach(function (node) { node.remove(); });
+      copy.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+      const rules = [];
+      for (const sheet of document.styleSheets) {
+        try { for (const rule of sheet.cssRules) rules.push(rule.cssText); } catch {}
+      }
+      const style = document.createElement('style');
+      style.textContent = rules.join('\\n');
+      copy.querySelector('head')?.appendChild(style);
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><foreignObject width="640" height="480">' +
+        new XMLSerializer().serializeToString(copy) + '</foreignObject></svg>';
+      const image = new Image();
+      image.onload = function () {
+        loadingDocument = false;
+        if (!pending || failed) return;
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 640; canvas.height = 480;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) { documentFailed = true; return; }
+          ctx.drawImage(image, 0, 0);
+          const pixels = ctx.getImageData(0, 0, 640, 480).data;
+          for (let i = 3; i < pixels.length; i += 4) {
+            if (pixels[i]) { send(canvas.toDataURL('image/png')); return; }
+          }
+          documentFailed = true;
+        } catch { documentFailed = true; captureCause = 'Document image could not be read'; }
+      };
+      image.onerror = function () { loadingDocument = false; documentFailed = true; captureCause = 'Document image could not be loaded'; };
+      image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    } catch { loadingDocument = false; documentFailed = true; captureCause = 'Document could not be serialized'; }
   }
   function draw() {
     if (!pending || failed) return;
     try {
+      if (document.querySelector('[data-thumbnail-wait]') && !sceneReady) return;
+      const model = document.querySelector('model-viewer');
+      if (model) {
+        if (model.loaded && typeof model.toDataURL === 'function') {
+          const image = model.toDataURL('image/png');
+          if (image.startsWith('data:image/png;base64,')) send(image);
+        }
+        return;
+      }
+      const scene = document.querySelector('a-scene');
+      if (scene && !scene.hasLoaded) return;
+      if (scene && Array.from(scene.querySelectorAll('[gltf-model]')).some(function (item) {
+        return !item.getObject3D || !item.getObject3D('mesh');
+      })) return;
       const element = document.querySelector('canvas') || document.querySelector('svg') || document.querySelector('img');
-      if (!element) return;
+      if (!element) { drawDocument(); return; }
       const rect = element.getBoundingClientRect();
       const width = element.width?.baseVal?.value || element.width || rect.width;
       const height = element.height?.baseVal?.value || element.height || rect.height;
@@ -62,7 +132,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       let visible = false;
       for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) { visible = true; break; }
       if (visible) send(canvas.toDataURL('image/png'));
-    } catch { /* Tainted or unavailable canvases use the tile. */ }
+    } catch { captureCause = 'Image or canvas could not be read'; }
   }
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = function (callback) {
@@ -71,13 +141,17 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
   addEventListener('message', function (event) {
     if (event.source !== parent || event.data?.type !== 'augmentrart:capture' || typeof event.data.request !== 'string') return;
     pending = event.data.request;
-    if (failed) { send(null); return; }
+    if (failed) { send(null, 'Piece encountered an error'); return; }
     draw();
     // WebGL buffers can be cleared between frames. The RAF wrapper also draws after render.
     let attempts = 0;
+    const started = Date.now();
     const retry = function () {
       if (!pending) return;
-      if (++attempts >= 90 || failed) { send(null); return; }
+      const waiting = document.querySelector('model-viewer,a-scene,[data-thumbnail-wait]');
+      if ((waiting ? Date.now() - started >= 9000 : ++attempts >= 90) || failed) {
+        send(null, failed ? 'Piece encountered an error' : waiting ? 'Scene did not become ready or readable' : captureCause); return;
+      }
       draw(); if (pending) raf(retry);
     };
     if (pending) raf(retry);
