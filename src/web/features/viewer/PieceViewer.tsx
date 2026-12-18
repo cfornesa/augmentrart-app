@@ -3,6 +3,7 @@ import { buildPieceDocument } from '../../../core/pieceDocument';
 import type { PieceDetail } from '../../api';
 import { pieceKind } from '../../../core/pieceKind';
 import PieceFrame from '../../components/PieceFrame';
+import { InstrumentControls } from '../../components/InstrumentControls';
 import { instrumentBinding } from '../../../core/instrumentSignals';
 
 import type { ViewerProps } from '../../screens/PiecePage';
@@ -280,38 +281,4 @@ function WorldForm({ piece, frame, resetKey }: Props) {
   return <div className="immersive-world"><ImmersiveFrame piece={piece} frame={frame} world />
     <DirectionButtons start={send} stop={() => send(null)} />
   </div>;
-}
-
-import type { InstrumentBinding, InstrumentAssets as Assets } from '../../../core/instrumentSignals';
-
-
-
-
-declare global {
-  interface Window {
-    AugmentrInstruments?: { mountInstrument(host: HTMLElement, viewer: HTMLElement, binding: InstrumentBinding, assets: Assets): () => void };
-  }
-}
-let engine: Promise<NonNullable<Window['AugmentrInstruments']>> | undefined;
-function loadEngine() {
-  return engine ??= new Promise((resolve, reject) => {
-    if (window.AugmentrInstruments) return resolve(window.AugmentrInstruments);
-    const script = document.createElement('script'); script.src = '/vendor/instruments/engine.js';
-    script.onload = () => window.AugmentrInstruments ? resolve(window.AugmentrInstruments) : reject(new Error('Engine unavailable'));
-    script.onerror = () => reject(new Error('Engine unavailable')); document.head.append(script);
-  });
-}
-function InstrumentControls({ viewer, binding }: { viewer: RefObject<HTMLDivElement | null>; binding: InstrumentBinding }) {
-  const host = useRef<HTMLDivElement>(null);
-  const key = JSON.stringify(binding);
-  useEffect(() => {
-    let cancelled = false, cleanup: (() => void) | undefined;
-    void loadEngine().then(engine => {
-      if (!cancelled && host.current && viewer.current) cleanup = engine.mountInstrument(host.current, viewer.current, JSON.parse(key), {
-        wasm: '/vendor/instruments/wasm', model: '/vendor/instruments/model.task'
-      });
-    }).catch(() => { if (!cancelled && host.current) host.current.textContent = 'Instruments could not load.'; });
-    return () => { cancelled = true; cleanup?.(); };
-  }, [viewer, key]);
-  return <div ref={host} style={{ display: 'contents' }} />;
 }

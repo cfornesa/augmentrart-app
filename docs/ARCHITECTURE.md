@@ -2067,3 +2067,18 @@ stored field or setting was added.
 **CONFIRMED — browser ownership.** The instrument controls keep a per-piece voice choice in local storage. The shared engine routes both instruments through the effects chain and starts sequences on a visitor gesture. Hand motion uses the existing camera stream and tracking signal. Leaving the viewer stops playback and capture.
 
 **ASSUMPTION — device proof.** Audible quality and real hand tracking remain for the owner's device walk.
+
+### S10-01 exhibit controls
+
+**CONFIRMED** `src/core/exhibitControls.ts` resolves immersive declarations and
+per-control visibility from the existing settings element. The registry adds
+four exhibit visibility attributes with show defaults. The manual editor and
+AI settings instructions and validation use the same registry. The shared
+room and wall overlay mounts the page instrument engine on request and uses
+the shared camera and room sound state. Frames retain their script-only sandbox.
+
+**CONFIRMED** World frames run the existing hand grammar for accessible
+cameras. Module-only Three.js cameras do not pass through the global THREE
+hook. Hand samples reach the sandbox grammar, including look, dwell and
+release states, but orbit, travel and palm zoom cannot move the module camera.
+No module camera access was added in S10-01.

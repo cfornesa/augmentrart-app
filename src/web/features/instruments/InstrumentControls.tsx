@@ -32,7 +32,7 @@ export function cameraPoint(x: number, y: number, sourceWidth: number, sourceHei
 }
 
 export type Assets = { wasm: string; model: string; loader?: string; binary?: string };
-export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding: InstrumentBinding, assets: Assets, portable = false): () => void {
+export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding: InstrumentBinding & { controls?: import('../../../core/exhibitControls.js').ExhibitControls }, assets: Assets, portable = false): () => void {
   let disposed = false, enabled = true, volume = 0.7, mode: 'piano' | 'theremin' = 'piano';
   const overrides = binding.slug ? voiceOverride(localStorage, binding.slug) : null;
   let voiceName = overrides?.read() ?? binding.instrument;
@@ -151,8 +151,11 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   }
   function keyup(e: KeyboardEvent) { const k = e.key.toLowerCase(); if (pressed.delete(k)) note(notes[letters.indexOf(k)]!, false); }
   window.addEventListener('keydown', keydown); window.addEventListener('keyup', keyup);
+  let handButton: HTMLButtonElement | undefined;
+  let handRequested = false;
   function stopCamera() {
     movementActive = false; generation++;
+    handRequested = false; if (handButton) handButton.textContent = 'Start hand navigation';
     connection?.disconnect(); connection = undefined;
     if (cameraHeld) {
       cameraStream.release('view');
@@ -170,7 +173,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   }
   const camera = button('Start camera', () => {
     if (stream) stopCamera();
-    else { if (binding.mode && binding.hand) audio(); void startCamera(); }
+    else { handRequested = false; if (!binding.controls && binding.mode && binding.hand) audio(); void startCamera(); }
   });
   async function startCamera() {
     const current = ++generation;
@@ -178,7 +181,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     try {
       cameraHeld = true;
       const requests = [cameraStream.acquire('view')];
-      if (binding.hand) requests.push(cameraStream.acquire('tracking'));
+      if (binding.hand && (!binding.controls || handRequested)) requests.push(cameraStream.acquire('tracking'));
       const [acquired] = await Promise.all(requests);
       if (!acquired) throw new Error('Camera unavailable');
       if (disposed || current !== generation) return;
@@ -187,7 +190,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       const frames = viewer.querySelectorAll('iframe'); const wrap = frames[frames.length - 1]?.parentElement;
       if (!wrap) throw new Error('No piece frame');
       video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transform:scaleX(-1);z-index:' + (binding.placement === 'overlay' ? '3' : '0');
-      applyCameraOpacity(video, portable && !binding.camera ? 0 : cameraOpacity);
+      applyCameraOpacity(video, (portable && !binding.camera) || (binding.controls && !binding.controls.camera) ? 0 : cameraOpacity);
       if (binding.placement === 'background') {
         const frame = frames[frames.length - 1]!;
         const oldWrap = wrap.style.background, oldFrame = frame.style.background, oldPosition = frame.style.position, oldZ = frame.style.zIndex;
@@ -203,9 +206,9 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       await video.play();
       if (current !== generation || disposed) return;
       camera.textContent = 'Stop camera';
-      if (binding.mode && binding.hand && audio()) movementActive = true;
-      opacityLabel.hidden = portable && !binding.camera;
-      if (binding.hand) {
+      if (binding.mode && binding.hand && (!binding.controls || handRequested) && (!binding.controls || binding.controls.sound) && audio()) movementActive = true;
+      opacityLabel.hidden = (portable && !binding.camera) || Boolean(binding.controls && !binding.controls.camera);
+      if (binding.hand && (!binding.controls || handRequested)) {
         const release = await sharedTracking.subscribe(acquired, assets, ({ points: landmarks, palmScale, pinch }) => {
             if (!video || disposed || current !== generation) return;
             const point = landmarks?.[8];
@@ -279,11 +282,34 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       void (Tone.getContext().rawContext as AudioContext).suspend().catch(() => {});
     }
   }
+  function roomSound(event: Event) {
+    const state = (event as CustomEvent<import('../../components/roomSound.js').RoomSoundState>).detail;
+    enabled = !state.muted; volume = state.volume; updateVolume();
+  }
+  if (binding.controls) host.addEventListener('exhibit-sound', roomSound);
+  if (binding.controls) {
+    const c = binding.controls;
+    camera.hidden = !c.camera;
+    handButton = button('Start hand navigation', () => {
+      const next = !handRequested;
+      if (stream) stopCamera();
+      handRequested = next;
+      if (handButton) handButton.textContent = next ? 'Stop hand navigation' : 'Start hand navigation';
+      if (next || c.camera) void startCamera();
+    });
+    handButton.hidden = !c.hand;
+    if (!c.camera) opacityLabel.hidden = true;
+    pianoButton.hidden = !c.piano;
+    thereminButton.hidden = !c.theremin;
+    sound.hidden = slider.hidden = true;
+    if (!c.sound && automatic) automatic.hidden = true;
+  }
   const stop = button('Stop', () => { stopCamera(); keys.hidden = true; stopAudio(); });
   host.append(opacityLabel, keys, status);
   function leave() { stopCamera(); stopAudio(); }
   window.addEventListener('pagehide', leave);
   return () => {
+    host.removeEventListener('exhibit-sound', roomSound);
     disposed = true; leave(); window.removeEventListener('pagehide', leave);
     window.removeEventListener('keydown', keydown); window.removeEventListener('keyup', keyup);
     controls.forEach(c => c.remove()); opacityLabel.remove(); keys.remove(); status.remove();

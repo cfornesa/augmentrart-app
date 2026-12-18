@@ -609,3 +609,57 @@ test('S9-04 sonic controls share camera and release microphone', async ({ page }
   await expect(page.frameLocator('iframe').getByText('No binding')).toBeVisible();
   expect(engines).toHaveLength(0);
 });
+
+test('exhibit controls follow declarations and share the room camera', async ({ page }) => {
+  const cases = [
+    ['all', ''], ['hidden', 'data-exhibit-piano="hide"'], ['none', ''],
+    ['p5', ''], ['svg', ''], ['broken', '']
+  ] as const;
+  const pieces = cases.map(([slug]) => ({
+    slug, title: slug, description: '', artist: { slug: 'artist', name: 'Artist' },
+    updatedAt: '2026-01-01', thumbnailUrl: null
+  }));
+  await page.addInitScript(() => {
+    const state = window as unknown as { cameraOpens: number };
+    state.cameraOpens = 0;
+    navigator.mediaDevices.getUserMedia = async () => {
+      state.cameraOpens++;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 16;
+      const ctx = canvas.getContext('2d')!;
+      ctx.fillRect(0, 0, 16, 16);
+      return canvas.captureStream(10);
+    };
+  });
+  await page.route('**/api/pieces?*', route => route.fulfill({ json: { pieces, total: pieces.length, limit: 100, offset: 0 } }));
+  await page.route('**/api/pieces/*', route => {
+    const slug = new URL(route.request().url()).pathname.split('/').pop();
+    const piece = pieces.find(p => p.slug === slug)!;
+    const flags = cases.find(c => c[0] === slug)?.[1] ?? '';
+    const settings = slug === 'none' ? '' : `<div id="augmentrart-settings" data-camera-overlay="on" data-instrument="synth" data-hand-motion="on" ${flags}></div>`;
+    const code = slug === 'p5' ? '<script>function setup(){}</script>' : slug === 'svg' ? '<svg></svg>' : slug === 'broken' ? '<script>throw Error("broken")</script>' : '';
+    return route.fulfill({ json: { piece: { ...piece, version: { htmlCode: settings + code, cssCode: '', generatedCode: '' } } } });
+  });
+  await page.goto('/room');
+  await page.getByRole('button', { name: 'Start camera' }).click();
+  await expect(page.getByRole('button', { name: 'Stop camera' })).toBeVisible();
+  for (const [slug] of cases) {
+    await page.getByRole('button', { name: 'Open ' + slug, exact: true }).dispatchEvent('click');
+    const dialog = page.getByRole('dialog', { name: 'Artwork full view' });
+    await expect(dialog).toBeVisible();
+    if (slug === 'broken') {
+      await expect(dialog.getByRole('alert')).toContainText('This piece could not run');
+    } else if (slug === 'none') {
+      await expect(dialog.locator('.exhibit-controls')).toHaveCount(0);
+    } else {
+      await expect(dialog.getByRole('button', { name: 'Theremin', exact: true })).toBeVisible();
+      await expect(dialog.getByRole('button', { name: 'Piano', exact: true })).toHaveCount(slug === 'hidden' ? 0 : 1);
+      await expect(dialog.getByRole('button', { name: 'Start hand navigation' })).toHaveCount(slug === 'p5' || slug === 'svg' ? 0 : 1);
+      await dialog.getByRole('button', { name: 'Start camera' }).click();
+      await expect(dialog.getByRole('button', { name: 'Stop camera' })).toBeVisible();
+      expect(await page.evaluate(() => (window as unknown as { cameraOpens: number }).cameraOpens)).toBe(1);
+    }
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Collection room' })).toBeVisible();
+});

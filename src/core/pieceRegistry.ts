@@ -16,6 +16,10 @@ export const PIECE_SETTINGS = [
   { key: 'mic', name: 'Microphone', part: 'settings', attribute: 'data-mic', values: ['off', 'on'], default: 'off' },
   { key: 'immersive-effects', name: 'Sound effects', part: 'settings', attribute: 'data-immersive-effects', values: ['same', ...["", "bitcrusher", "flanger", "ringmodulator", "bitcrusher,flanger", "bitcrusher,ringmodulator", "flanger,bitcrusher", "flanger,ringmodulator", "ringmodulator,bitcrusher", "ringmodulator,flanger", "bitcrusher,flanger,ringmodulator", "bitcrusher,ringmodulator,flanger", "flanger,bitcrusher,ringmodulator", "flanger,ringmodulator,bitcrusher", "ringmodulator,bitcrusher,flanger", "ringmodulator,flanger,bitcrusher"]], default: 'same', immersive: true },
   { key: 'immersive-mic', name: 'Microphone', part: 'settings', attribute: 'data-immersive-mic', values: ['same', 'off', 'on'], default: 'same', immersive: true },
+  { key: 'exhibit-camera', name: 'Show camera in exhibit', part: 'settings', attribute: 'data-exhibit-camera', values: ['show', 'hide'], default: 'show' },
+  { key: 'exhibit-piano', name: 'Show piano in exhibit', part: 'settings', attribute: 'data-exhibit-piano', values: ['show', 'hide'], default: 'show' },
+  { key: 'exhibit-theremin', name: 'Show theremin in exhibit', part: 'settings', attribute: 'data-exhibit-theremin', values: ['show', 'hide'], default: 'show' },
+  { key: 'exhibit-hand', name: 'Show hand in exhibit', part: 'settings', attribute: 'data-exhibit-hand', values: ['show', 'hide'], default: 'show' },
   { key: 'piece-kind', name: 'Piece kind', part: 'settings', attribute: 'data-piece-kind', values: ['auto', '2d', '3d'], default: 'auto' },
   { key: 'download', name: 'Allow downloads', part: 'settings', attribute: 'data-download', values: ['on', 'off'], default: 'on', publishedOnly: true },
 ] as const;

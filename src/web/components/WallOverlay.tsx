@@ -20,7 +20,7 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
   const piece = pieces[index];
   if (!piece) return null;
   return <div className="room-overlay" role="dialog" aria-modal="true" aria-label="Artwork full view">
-    <div className="room-overlay__frame"><RoomPiece key={piece.slug} piece={piece} overlay register={register} onBinding={onBinding} onEscape={close} /></div>
+    <div className="room-overlay__frame"><RoomPiece key={piece.slug} piece={piece} overlay sound={sound} register={register} onBinding={onBinding} onEscape={close} /></div>
     <div className="room-toolbar">
       <button onClick={() => select((index + pieces.length - 1) % pieces.length)}>Previous</button>
       <strong>{piece.title}</strong>
