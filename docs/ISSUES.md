@@ -12782,17 +12782,26 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 **1. Deliverables**
 (1) **Proving step first:** read the room surface and CSS and record the cause of the incline look (LIKELY: floor and ceiling drawn as tilted trapezoids, and a fixed-size wall), and record how many pieces the room reads at once (ASSUMPTION: one page of the public gallery, S9 ruling 3) and whether "as many as exist" needs the room to extend as the next page loads. (2) **Layout rule:** wall length = pieces times slot pitch plus one end margin at each end; the floor and ceiling are flat planes that span exactly the wall length plus margins; the end walls close the room. (3) **Real-gallery look:** flat floor and ceiling, no incline, one consistent horizon. (4) **The room extends as more pieces load,** if the first step shows pages. (5) **Edge cases:** zero pieces (a plain empty-room message), one piece, and a large count (resting slots hold no frame, so only thumbnails draw). **Stop line:** stop if it needs a new route that exposes drafts, a new dependency, `allow-same-origin`, or a second slot rule.
 
+**Build result.** **CONFIRMED** The old CSS rotated the floor 65 degrees and ceiling −65 degrees and used a fixed minimum back-wall width of 1800px. **CONFIRMED** Gallery and artist requests use offsets and can return multiple pages; the old room accumulated them before rendering. The room now renders each page and extends as more arrive. **LIKELY** The level planes give the intended gallery perspective. Owner judgment remains open.
+
 **2. Functionalities**
 A visitor walks a room that is as long as its pieces, with a wall that ends only at the far ends, and a floor and ceiling that look level.
+
+**Build result.** The room draws level floor and ceiling planes and two end walls. Empty rooms show a message. Resting slots retain thumbnails and the live budget is unchanged.
 
 **3. Data structures and algorithms**
 `roomLayout(count, slotPitch, margin) -> {wallLength, slots: position[], extent: {min, max}}`. The extent feeds the movement and click-to-move rules. The floor and ceiling planes take their length from `wallLength`. No stored data.
 
+**Build files and reasons.** `src/core/roomLayout.ts` supplies positions, length and bounds. `src/core/roomMove.ts` accepts those bounds. `src/web/features/rooms/CollectionRoom.tsx` draws and loads the layout. `src/web/features/rooms/movement.ts` and `SilentRoomController.ts` carry bounds through walking. `src/web/styles.css` draws the planes. No data is stored.
+
 **4. Testing**
 Unit: layout for 0, 1, 2, 9 and 60 pieces; the extent equals first slot minus margin to last slot plus margin; pitch and margin constants named. Gates: `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280 in exact-size frames. Walk: screenshots of the room at 375 and 1280 at near-start, middle and far end; no incline; the wall ends only at the ends; click-to-move and the arrows still work; a page load extends the room. Owner check: the look reads as a real gallery.
 
+**Build evidence.** `tests/roomLayout.test.ts` initially failed with the missing module, then passed all five counts. `tests/roomMove.test.ts`, `tests/roomHandStep.test.ts` and `tests/exhibitSlots.test.ts` were updated for the bounds input and passed. `npm test` passed 231/231 on fresh `augmentrart_s10_05_test`. `npm run check` and `git diff --check` passed. Local Clerk setup passed 2/2 after Chromium was launched outside the sandbox. At 375 and 1280, the local build showed 6 slots with 1 and 3 live respectively. Pointer movement, direction controls and simulated page extension passed at both widths. Screenshots were captured at start, middle and end in `/private/tmp/s10-room-{375,1280}-{start,middle,end}.png`. The owner’s real-gallery judgment remains unproven.
+
 **5. Criteria and pass test**
 The layout tests pass, the screenshots show a level room, and click-to-move and walking still work at both widths. **Pass test:** gates and walk pass, pushed on `feat/room-geometry`, verified with `git ls-remote`.
+
 
 ### Prompt S10-05.2: merge of `feat/room-geometry`
 
