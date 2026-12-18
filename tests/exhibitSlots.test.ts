@@ -26,14 +26,14 @@ test('silent hand controller uses the grammar without sound imports', async () =
   c.sample(sample, 0); c.sample(sample, 401); c.sample({ ...sample, x: .75 }, 420);
   const x = ((0.25 * 2 - .04) / .96) * 10;
   for (const yaw of [0, 90, 180, 270, 37]) {
-    const moved = c.step(p, yaw, 1000, 10);
+    const moved = c.step(p, yaw, { min: -1000, max: 1000 }, 10);
     const angle = yaw * Math.PI / 180;
     assert.ok(Math.abs(moved.x - Math.cos(angle) * x) < 1e-9);
     assert.ok(Math.abs(moved.z - Math.sin(angle) * x) < 1e-9);
   }
   c.sample(sample, 440);
-  for (const yaw of [0, 90, 180, 270, 37]) assert.deepEqual(c.step(p, yaw, 1000, 10), p);
-  c.reset(); assert.deepEqual(c.step(p, 0, 1000, 10), p);
+  for (const yaw of [0, 90, 180, 270, 37]) assert.deepEqual(c.step(p, yaw, { min: -1000, max: 1000 }, 10), p);
+  c.reset(); assert.deepEqual(c.step(p, 0, { min: -1000, max: 1000 }, 10), p);
 });
 test('room sound starts independently and overlay kinds preserve interactivity', () => {
   assert.notEqual(initialRoomSound(), initialRoomSound());

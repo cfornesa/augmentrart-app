@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { moveTo, moveAction } from '../../../core/roomMove.js';
+import { roomLayout, SLOT_PITCH, ROOM_MARGIN } from '../../../core/roomLayout.js';
 import { exhibitSlots, type ExhibitPosition } from '../../../core/exhibitSlots.js';
 import type { InstrumentBinding } from '../../../core/instrumentSignals.js';
 import { fetchArtist, fetchGallery, type GalleryPiece } from '../../api.js';
@@ -13,7 +14,6 @@ import { createSilentRoomController } from './SilentRoomController.js';
 import { directionStep, isRoomDirection, moveRoom, type RoomDirection } from './movement.js';
 import { createRoomSound, initialRoomSound, type RoomSoundState } from '../../components/roomSound.js';
 
-const spacing = 440;
 const start = { x: 0, z: 0 };
 const notes = 'asdfghjk';
 const pitches = [60,62,64,65,67,69,71,72];
@@ -66,8 +66,9 @@ export default function CollectionRoom() {
   const close = useRef<HTMLButtonElement>(null);
   const [cameraWall, setCameraWall] = useState<HTMLDivElement | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
-  const slots = useMemo(() => pieces.map((p, i) => ({ id: p.slug, x: (i - (pieces.length-1)/2)*spacing, z: -500 })), [pieces]);
-  const extent = Math.max(240, pieces.length * spacing / 2);
+  const layout = useMemo(() => roomLayout(pieces.length, SLOT_PITCH, ROOM_MARGIN), [pieces.length]);
+  const slots = useMemo(() => layout.slots.map((slot, i) => ({ ...slot, id: pieces[i]!.slug })), [layout, pieces]);
+  const { extent } = layout;
   const selection = exhibitSlots(slots, position, width);
   const focus = selection.live[0];
   const current = overlay === null ? focus : pieces[overlay]?.slug;
@@ -77,21 +78,33 @@ export default function CollectionRoom() {
     setStatus('loading'); setPieces([]); setPosition(start); setOverlay(null); setBinding(null);
     void (async () => {
       try {
-        const all: GalleryPiece[] = [];
-        for (let offset = 0; live;) {
+        let offset = 0;
+        for (; live;) {
+          let batch: GalleryPiece[];
+          let more: boolean;
           if (artist) {
             const page = await fetchArtist(artist, offset);
             if (!page) throw new Error('Artist unavailable');
             if (live) setTitle(page.artist.name + ' room');
-            all.push(...page.pieces); offset += page.pieces.length;
-            if (!page.hasMore || !page.pieces.length) break;
+            batch = page.pieces; more = Boolean(page.hasMore);
           } else {
             const page = await fetchGallery(100, offset);
-            all.push(...page.pieces); offset += page.pieces.length;
-            if (!page.pieces.length || offset >= page.total) break;
+            batch = page.pieces; more = offset + batch.length < page.total;
           }
+          if (!live) return;
+          if (batch.length) {
+            // Centered layouts shift existing slots when another page arrives.
+            const first = offset === 0;
+            const shift = offset ? -batch.length * SLOT_PITCH / 2 : -(batch.length - 1) * SLOT_PITCH / 2;
+            cancelGlide();
+            setPosition(p => ({ ...p, x: first ? shift : p.x + shift }));
+            setPieces(p => [...p, ...batch]);
+            offset += batch.length;
+          }
+          setStatus('ready');
+          if (!more || !batch.length) break;
         }
-        if (live) { setPieces(all); if (!artist) setTitle('Collection room'); setStatus('ready'); }
+        if (live && !artist) setTitle('Collection room');
       } catch { if (live) setStatus('error'); }
     })();
     return () => { live = false; };
@@ -187,7 +200,7 @@ export default function CollectionRoom() {
     <header className="room-toolbar"><Link to={artist ? '/artist/' + encodeURIComponent(artist) : '/'}>Back</Link><h1>{title}</h1></header>
     {status === 'loading' && <p role="status">Loading room</p>}
     {status === 'error' && <p role="alert">We could not load this room. <button onClick={() => setAttempt(n => n+1)}>Try again</button></p>}
-    {status === 'ready' && !pieces.length && <p>No pieces yet.</p>}
+    {status === 'ready' && !pieces.length && <p>This room has no pieces yet.</p>}
     {status === 'ready' && pieces.length > 0 && <>
       <div className="room-scene" tabIndex={0} aria-label="Collection room. Drag to look or use arrow keys to walk."
         onPointerDown={e => { if ((e.target as HTMLElement).closest('button, a, iframe, input')) return;
@@ -205,9 +218,10 @@ export default function CollectionRoom() {
           go({ x: position.x + x * Math.cos(a) - z * Math.sin(a), z: position.z + x * Math.sin(a) + z * Math.cos(a) });
         }}
         onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
-        <div className="room-world" style={{ transform: `rotateX(${angle.x}deg) rotateY(${angle.y}deg) translate3d(${-position.x}px,0,${-position.z}px)` }}>
+        <div className="room-world" style={{ "--wall-length": `${layout.wallLength}px`, transform: `rotateX(${angle.x}deg) rotateY(${angle.y}deg) translate3d(${-position.x}px,0,${-position.z}px)` } as React.CSSProperties}>
           <div className="room-back-wall" ref={setCameraWall} />
           <div className="room-floor" /><div className="room-ceiling" />
+          <div className="room-end room-end--left" /><div className="room-end room-end--right" />
           {pieces.map((piece, i) => <div key={piece.slug} className="room-slot" data-live={overlay === null && selection.live.includes(piece.slug)}
             style={{ transform: `translate3d(calc(-50% + ${slots[i]!.x}px), -50%, -500px)` }}>
             <div className="room-slot__surface">

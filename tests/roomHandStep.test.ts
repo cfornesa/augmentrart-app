@@ -44,9 +44,9 @@ test('mirrored right and down look right and down, locked movement follows yaw a
   const c = createSilentRoomController(), p = { x: 0, z: 0 };
   const s = { present: true, x: .5, y: .5, palmScale: 1, pinch: false };
   c.sample(s, 0); c.sample({ ...s, x: .7, y: .7 }, 16);
-  c.step(p, 0, 1000, 3);
+  c.step(p, 0, { min: -1000, max: 1000 }, 3);
   assert.ok(c.look().x > 0 && c.look().y > 0);
   c.sample({ ...s, present: false }, 32);
   assert.deepEqual(c.look(), { x: 0, y: 0 });
-  assert.deepEqual(c.step(p, 0, 1000, 3), p);
+  assert.deepEqual(c.step(p, 0, { min: -1000, max: 1000 }, 3), p);
 });

@@ -670,14 +670,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .room-page button:focus-visible, .room-scene:focus-visible, .image-room__scene:focus-visible { outline: 2px solid #cdbfff; }
 .room-scene, .image-room__scene { position: relative; flex: 1; min-height: 380px; overflow: hidden; perspective: 850px; background: #353044; touch-action: none; }
 .room-world, .image-room__walls { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
-.room-back-wall { position: absolute; width: max(100%, 1800px); height: 120%; left: 50%; top: -10%; transform: translateX(-50%) translateZ(-520px); background: radial-gradient(ellipse at center, #615b72, #302d3c); }
+.room-back-wall { position: absolute; width: var(--wall-length); height: 600px; left: 50%; top: 50%; transform: translate(-50%,-50%) translateZ(-500px); background: radial-gradient(ellipse at center, #615b72, #302d3c); }
 .room-camera-wall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .room-camera-wall video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 .room-camera-controls { position: relative; z-index: 5; padding: .5rem 1rem; background: #252234; }
 .room-camera-controls small, .room-camera-controls [role=status] { font-size: .75rem; }
-.room-floor, .room-ceiling { position: absolute; left: -100%; width: 300%; pointer-events: none; }
-.room-floor { top: 72%; height: 180%; transform-origin: top; transform: translateZ(-500px) rotateX(65deg); background: repeating-linear-gradient(90deg,#413746 0 2px,#564954 2px 90px); }
-.room-ceiling { bottom: 85%; height: 130%; transform-origin: bottom; transform: translateZ(-500px) rotateX(-65deg); background: #403a4d; }
+.room-floor, .room-ceiling { position: absolute; left: 50%; top: 50%; width: var(--wall-length); height: 1400px; pointer-events: none; }
+.room-floor { transform: translate(-50%, -50%) translateY(300px) translateZ(200px) rotateX(90deg); background: repeating-linear-gradient(90deg,#413746 0 2px,#564954 2px 90px); }
+.room-ceiling { transform: translate(-50%, -50%) translateY(-300px) translateZ(200px) rotateX(90deg); background: #403a4d; }
+.room-end { position: absolute; left: 50%; top: 50%; width: 1400px; height: 600px; background: #403a4d; pointer-events: none; }
+.room-end--left { transform: translate(-50%,-50%) translateX(calc(var(--wall-length) / -2)) translateZ(200px) rotateY(90deg); }
+.room-end--right { transform: translate(-50%,-50%) translateX(calc(var(--wall-length) / 2)) translateZ(200px) rotateY(-90deg); }
 .room-slot { position: absolute; left: 50%; top: 45%; width: 360px; height: 235px; border: 9px ridge #a4815c; background: #191722; box-shadow: 0 8px 20px #191522; pointer-events: none; }
 .room-slot__surface { width: 100%; height: 100%; overflow: hidden; display: grid; place-items: center; }
 .room-slot__surface iframe, .room-overlay__frame iframe { border: 0; width: 100%; height: 100%; }

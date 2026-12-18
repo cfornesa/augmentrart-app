@@ -26,7 +26,7 @@ export function createSilentRoomController() {
   }
   return {
     sample,
-    step(position: Parameters<typeof moveRoom>[0], yaw: number, extent: number, elapsed: number) {
+    step(position: Parameters<typeof moveRoom>[0], yaw: number, extent: Parameters<typeof moveRoom>[4], elapsed: number) {
       if (last?.state !== 'locked') return position;
       const { move } = roomHandStep({ present: true, turn: 0, look: 0,
         sideways: last.x, forward: -last.y - last.zoom }, null, elapsed / 180);

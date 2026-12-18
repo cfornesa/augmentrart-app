@@ -1,3 +1,4 @@
+import type { RoomExtent } from '../../../core/roomLayout.js';
 import { moveTo } from '../../../core/roomMove.js';
 import type { ExhibitPosition } from '../../../core/exhibitSlots.js';
 
@@ -5,7 +6,7 @@ export type RoomDirection = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown'
 export const isRoomDirection = (key: string): key is RoomDirection =>
   ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key);
 
-export function moveRoom(position: ExhibitPosition, yaw: number, sideways: number, forward: number, extent: number): ExhibitPosition {
+export function moveRoom(position: ExhibitPosition, yaw: number, sideways: number, forward: number, extent: RoomExtent): ExhibitPosition {
   const angle = yaw * Math.PI / 180;
   return moveTo(position, {
     x: position.x + Math.cos(angle) * sideways - Math.sin(angle) * forward,

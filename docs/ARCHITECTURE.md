@@ -2103,3 +2103,11 @@ room movement rule. Neutral and hand loss stop rotation immediately. Piece
 grammar and sound ownership remain unchanged.
 
 **ASSUMPTION** Real-camera hand feel awaits the owner's device check.
+
+### S10-05 room geometry
+
+**CONFIRMED** The pure `roomLayout` rule derives wall length, slot positions
+and movement bounds from count, pitch and margin. The room draws the wall,
+level floor and ceiling and end walls in CSS 3D. Public pages append as they
+arrive, with the visitor position adjusted to preserve the existing view.
+The shared live-slot budget and sandbox remain unchanged.
