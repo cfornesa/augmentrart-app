@@ -674,3 +674,10 @@ with a message. Switching pieces or closing the exhibit releases capture.
 **CONFIRMED** The room places labelled Turn left, Forward, Back and Turn right buttons in a centred row between the scene and camera controls. Clicking a resting piece moves toward it. Clicking the focused piece opens its overlay. Floor and wall clicks move the visitor. Reduced motion jumps to the destination. Other input cancels a glide.
 
 **ASSUMPTION** The owner will assess the movement against Augment Humankind and the clarity of control placement at the owner check.
+
+### S10-08 platform room inclusion
+
+**CONFIRMED** Published pieces enter the platform room by default. The publish
+screen and editor explain how to turn off “Show in the platform room.”
+Blocking leaves the gallery, artist page and wall in place. Existing artists
+see a dismissible notice on sign-in; the browser remembers the notice per account.

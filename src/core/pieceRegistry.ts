@@ -22,6 +22,7 @@ export const PIECE_SETTINGS = [
   { key: 'exhibit-hand', name: 'Show hand in exhibit', part: 'settings', attribute: 'data-exhibit-hand', values: ['show', 'hide'], default: 'show' },
   { key: 'piece-kind', name: 'Piece kind', part: 'settings', attribute: 'data-piece-kind', values: ['auto', '2d', '3d'], default: 'auto' },
   { key: 'download', name: 'Allow downloads', part: 'settings', attribute: 'data-download', values: ['on', 'off'], default: 'on', publishedOnly: true },
+  { key: 'platform-room', name: 'Show in the platform room', part: 'settings', attribute: 'data-platform-room', values: ['on', 'off'], default: 'on' },
 ] as const;
 
 export type ClickPlacement = typeof PIECE_SETTINGS[0]['values'][number];

@@ -13212,15 +13212,27 @@ CONFIRMED The merge was pushed and its tip verified with `git ls-remote`. All fo
 
 **Q1. Default for existing and new public published pieces in the platform room.** Why: no permission scheme exists today. Options: (A) included unless the artist blocks; (B) excluded unless the artist allows; (C) included, no control, notice only. Recommendation: A, because it keeps today's behaviour and gives a way out, with the least change. If unanswered: A.
 
+**Answer:** A. Public published pieces are included in the platform room unless the artist blocks the piece. (Owner, Dec 18, 2026; accepted as recommended.)
+
 **Q2. Where the choice lives.** Why: smallest space. Options: (A) one per-piece setting in the existing registry, both doors; (B) one artist-wide switch on the profile; (C) both. Recommendation: A. If unanswered: A.
+
+**Answer:** A. One per-piece setting in the existing registry, set by both doors. (Owner, Dec 18, 2026; accepted as recommended.)
 
 **Q3. What blocking removes.** Options: (A) the piece leaves the platform room (/room) only; gallery, artist page and artist wall stay; (B) also the public gallery list. Recommendation: A, because the gallery is the public record and the room is a display context. If unanswered: A.
 
+**Answer:** A. Blocking removes the piece from the platform room (/room) only. The gallery, artist page and artist wall stay. (Owner, Dec 18, 2026; accepted as recommended.)
+
 **Q4. The notice.** Why: an artist should know before their piece shows in a shared room. Options: (A) a plain line in the publish flow and the editor's piece settings, stating the room and how to block; (B) A plus a one-time notice to existing artists on their next sign-in; (C) A plus an email (a new outbound channel, not recommended). Recommendation: B. If unanswered: A.
+
+**Answer:** B. A plain line in the publish flow and the editor's piece settings, stating the room and how to block, plus a one-time notice to existing artists on their next sign-in. No email. (Owner, Dec 18, 2026; accepted as recommended.)
 
 **Q5. Existing pieces on rollout.** Options: (A) stay included, the notice appears on next sign-in; (B) stay included for a stated number of days, then the notice only. Recommendation: A. If unanswered: A.
 
+**Answer:** A. Existing pieces stay included; the notice appears on next sign-in. (Owner, Dec 18, 2026; accepted as recommended.)
+
 **Q6. Scope.** This pass rules only the platform room at /room. User-built named collections stay parked and need their own ruling; this entry builds no collection record, items list, order or editor. Confirm: yes or no. If unanswered: yes (parked).
+
+**Answer:** Yes. This pass rules only the platform room at /room. User-built named collections stay parked and need their own ruling; this entry builds no collection record, items list, order or editor. (Owner, Dec 18, 2026; accepted as recommended.)
 
 The prompt records the owner's answers here, in his words, with the date, and no build starts before they are recorded.
 
@@ -13259,6 +13271,15 @@ Unit: the filter with the setting on, off and absent (absent counts as on); gall
 
 **5. Criteria and pass test**
 The room filter and notice match the recorded answers. **Pass test:** gates and walk pass, pushed on `feat/room-inclusion`, verified with `git ls-remote`.
+
+**Build record (S10-08.2)**
+
+- **CONFIRMED — Registry proof.** `src/core/pieceRegistry.ts` reads and writes the reserved settings element in each version's HTML, and supplies the manual controls and AI instructions and validation. Its existing on/off convention holds this choice. No migration or rewrite of existing pieces was needed.
+- **CONFIRMED — Setting and filter.** `src/core/pieceRegistry.ts` registers the setting; `src/core/roomInclusion.ts` reads it. `src/server/db/store.ts` filters the platform read before pagination, `src/server/routes.ts` selects that read, and `src/web/api.ts` and `src/web/features/rooms/CollectionRoom.tsx` request it only for the platform room. `tests/roomInclusion.test.ts` covers defaults, blocking, pagination and unchanged public lists; `tests/clickParity.test.ts` exercises both doors for every registered value. `src/server/features/ai/routes.ts` permits the room setting without a click helper.
+- **CONFIRMED — Notices.** `src/web/features/publishing/PublishPage.tsx` and `src/web/features/editor/EditorPage.tsx` explain the choice. `src/server/features/identity/routes.ts` checks whether the artist exists; `src/web/features/identity/AuthControls.tsx` shows and remembers the notice in browser storage per account. `src/web/styles.css` keeps it above the navigation. Browser storage means another browser can show the notice again.
+- **CONFIRMED — Gates.** `npm test`: 234 passed, 0 skipped on fresh `augmentrart_s10_08_test` and again on `augmentrart_s10_08_test_2` after the layout correction. `npm run check` and `git diff --check` passed. Clerk setup: 2 passed with `E2E_BASE_URL` unset after the sandbox denied Chromium's Mach port; the outside-sandbox launch succeeded.
+- **CONFIRMED — Local build walk.** At 375 and 1280, the notice appeared and stayed dismissed after reload, the publish notice and editor setting appeared, and the blocked piece was absent from the platform room and present in the gallery and artist page. The first desktop walk found navigation covering Dismiss; the corrected layout passed both widths.
+- **CONFIRMED — Documents.** `docs/ARCHITECTURE.md` and `docs/DESIGN.md` record the read and artist controls; this file records the build. Status remains Open for the merge close-out.
 
 ### Prompt S10-08.3: merge of `feat/room-inclusion`
 

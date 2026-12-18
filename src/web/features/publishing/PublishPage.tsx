@@ -79,6 +79,7 @@ export default function PublishPage({ api }: { api: Api }) {
       <span>{stateWord(piece.status)}</span>
     </header>
     <h1>{piece.title}</h1>
+    <p className="publishing__note">Published pieces appear in the platform room. To block this piece from the room, turn off “Show in the platform room” in the editor’s Controls.</p>
     {error && <p role="alert">{error === 'not_allowed' ? 'This piece cannot make that move right now.' : 'We could not save this. Try again.'}</p>}
     <label className="publishing__description" htmlFor="piece-description">
       <span>Description</span>
