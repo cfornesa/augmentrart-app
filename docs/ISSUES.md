@@ -13545,6 +13545,49 @@ Unit: the rule accepts valid hex and listed frames and refuses everything else (
 **5. Criteria and pass test**
 The look saves and shows, bad values are refused, and controls stay visible. **Pass test:** gates and walk pass, pushed on `feat/platform-room-look`, verified with `git ls-remote`.
 
+#### S10-11.1 build result
+
+**1. Deliverables**
+
+**CONFIRMED** The schema had no platform settings store. Migration 0014 adds
+one singleton JSONB row in `platform_room_look`. The migration runner wraps
+each migration and its ledger insert in one transaction. The fixed frames
+are classic, slim and dark. The admin form, preview, public read and room
+styles are built.
+
+**2. Functionalities**
+
+**CONFIRMED** The owner saves the platform look. Visitors receive it in the
+platform room. Artist rooms retain their defaults and controls remain outside
+the coloured surfaces.
+
+**3. Data structures and algorithms**
+
+**CONFIRMED** `roomLook` defaults invalid fields and accepts six-digit hex
+colours and the fixed frame names. The save route rejects invalid requests
+and uses the existing owner guard. The store upserts the singleton.
+
+**4. Testing**
+
+**CONFIRMED** The rule test failed before the module existed and passed after
+implementation. The route test failed on the missing endpoint and passed
+after implementation, including non-owner 403 and invalid input 400.
+Migration repeatability and singleton persistence passed. The first full
+run found two schema expectation failures, corrected in the migration tests.
+On fresh `augmentrart_s10_11_test_2`, npm test passed 241/241 with zero skips.
+The first attempt used `augmentrart_s10_11_test`. TypeScript check and
+git diff --check passed. Clerk setup passed at both widths. The sandbox denied
+Chromium Mach port access, and the outside-sandbox run passed. On local
+`augmentrart_s10_11_test_3`, the 375 and 1280 walks each saved and displayed
+light and dark walls, checked controls and a signed-out visitor's admin
+screen. The focused run passed 4/4 including setup. No metered AI calls ran.
+
+**5. Criteria and pass test**
+
+**CONFIRMED** The look saves and displays at both widths, invalid values are
+refused, and controls remain visible. The build is ready for owner review.
+The issue and both prompt statuses remain Open for the merge close-out.
+
 ### Prompt S10-11.2: merge of `feat/platform-room-look`
 
 - **Kind:** merge

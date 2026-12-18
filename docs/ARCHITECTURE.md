@@ -2158,3 +2158,12 @@ endpoints and notes for both the piano and theremin. The existing
 in registered attributes. The editor and AI settings door share the registry.
 The instrument controls keep visitor changes in per-piece session storage
 and clear them back to the artist default. No database table is added.
+
+### S10-11 platform room look
+
+**CONFIRMED** The core `roomLook` rule returns six-digit hex colours and one
+of classic, slim or dark, defaulting invalid fields. The owner-only save route
+rejects invalid complete requests. Migration 0014 creates a singleton JSONB
+record in `platform_room_look`. The public read returns the validated look.
+The platform room applies CSS variables and a frame class. Artist rooms retain
+the existing defaults.

@@ -54,7 +54,7 @@ test('fresh database records the schema once and a second run does nothing', { s
     await migrateDatabase(url);
     assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, migrationVersions);
     const firstShape = await shape(pool);
-    assert.deepEqual(firstShape.tables, ['ai_runs', 'artists', 'files', 'piece_versions', 'pieces', 'post_versions', 'posts', 'reactions', 'schema_migrations']);
+    assert.deepEqual(firstShape.tables, ['ai_runs', 'artists', 'files', 'piece_versions', 'pieces', 'platform_room_look', 'post_versions', 'posts', 'reactions', 'schema_migrations']);
     assert.ok(firstShape.columns.includes('ai_runs.artist_id:integer'));
     assert.ok(firstShape.columns.includes('ai_runs.status:text'));
     assert.ok(firstShape.columns.includes('files.id:text'));
@@ -82,8 +82,9 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
     await pool.query("INSERT INTO schema_migrations (version) VALUES ('0001_slice1_schema.sql')");
     await migrateDatabase(url);
     const after = await shape(pool);
-    assert.deepEqual(after.tables, [...before.tables, 'files', 'ai_runs', 'posts', 'post_versions', 'reactions'].sort());
+    assert.deepEqual(after.tables, [...before.tables, 'files', 'ai_runs', 'posts', 'post_versions', 'reactions', 'platform_room_look'].sort());
     assert.deepEqual([...after.columns].sort(), [...before.columns,
+      'platform_room_look.id:integer', 'platform_room_look.look:jsonb',
       'artists.clerk_user_id:text',
       'artists.deleted_at:timestamp with time zone',
       'artists.directory_listed:boolean',

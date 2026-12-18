@@ -1,3 +1,4 @@
+import type { RoomLook } from '../../../core/roomLook.js';
 export type AdminArtist = { slug: string; name: string; deleted: boolean; directoryListed: boolean; pieceCount: number };
 export type AdminPiece = {
   slug: string; title: string; artist: { slug: string; name: string; deleted: boolean };
@@ -17,6 +18,12 @@ async function request<T>(path: string, token?: string, method = 'GET', deleted?
 }
 
 export const adminApi = {
+  async getRoomLook(token: string) {
+    return (await requestJson<{ look: RoomLook }>('/api/platform-room-look', token)).look;
+  },
+  async saveRoomLook(token: string, look: RoomLook) {
+    return (await requestJson<{ look: RoomLook }>('/api/admin/room-look', token, 'PUT', look)).look;
+  },
   check(token?: string) { return request<{ admin: true }>('/me', token); },
   async lists(token: string) {
     const [artists, pieces, posts] = await Promise.all([

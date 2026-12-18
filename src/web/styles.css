@@ -827,3 +827,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
   z-index: 10;
 }
 .room-toolbar a { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Platform room surfaces keep the original finishes until a colour is set. */
+.room-back-wall { background: radial-gradient(ellipse at center, var(--room-wall, #615b72), color-mix(in srgb, var(--room-wall, #615b72), black 49%)); }
+.room-floor { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--room-floor, #564954), black 24%) 0 2px, var(--room-floor, #564954) 2px 90px); }
+.room-ceiling { background: var(--room-ceiling, #403a4d); }
+.room-end { background: var(--room-wall, #403a4d); }
+.room-frame--slim .room-slot, .room-frame--slim .room-look-preview__frame { border: 4px solid #a4815c; }
+.room-frame--dark .room-slot, .room-frame--dark .room-look-preview__frame { border: 9px solid #24212a; }
+.room-look-preview { margin: 1rem 0; width: min(100%, 320px); height: 160px; display: grid; place-items: center; background: linear-gradient(to bottom, var(--room-ceiling) 0 15%, var(--room-wall) 15% 80%, var(--room-floor) 80%); }
+.room-look-preview__frame { width: 35%; height: 45%; background: #191722; border: 9px ridge #a4815c; }

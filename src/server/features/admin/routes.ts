@@ -1,3 +1,4 @@
+import { roomLook, validRoomLook } from '../../../core/roomLook.js';
 import { Router } from 'express';
 import type { AdminStore } from '../../db/adminStore.js';
 
@@ -17,6 +18,19 @@ export function createAdminRoutes(store: AdminStore, readers: AdminReaders): Rou
   }
   const serverError = (response: import('express').Response) => response.status(500).json({ error: 'server_error' });
 
+  router.get('/platform-room-look', async (_request, response) => {
+    try { return response.json({ look: roomLook(await store.getRoomLook()) }); }
+    catch { return serverError(response); }
+  });
+  router.put('/admin/room-look', async (request, response) => {
+    try {
+      if (!await authorize(request, response)) return;
+      if (!validRoomLook(request.body)) return response.status(400).json({ error: 'invalid' });
+      const look = roomLook(request.body);
+      await store.saveRoomLook(look);
+      return response.json({ look });
+    } catch { return serverError(response); }
+  });
   router.get('/admin/me', async (request, response) => {
     try { if (await authorize(request, response)) return response.json({ admin: true }); }
     catch { return serverError(response); }
