@@ -13422,7 +13422,7 @@ The automated gates passed. The owner check for keys reading as keys, range feel
 - **Creates:** tests; the icon file only if the repo holds none and the owner supplies it
 - **Changes:** the site header and nav component, `src/web/App.tsx` where the header mounts, the room header in `src/web/features/rooms/`, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
 - **GitHub number:** 135 (F5 is a record item in the S9-08 deploy record, not a GitHub issue)
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** all four
 - **Platform effect:** Browser; touch and keys; the same header in a later app shell. Checked at 375, 500 and 1280 (the three widths where F5 was seen).
 - **What changes for existing users and pieces:** The heading shows the actual AugmentrART icon at the upper left and a hamburger at the upper right that opens and closes the menu: full width on a phone, a sized panel on a desktop. The room header no longer overlaps the site nav. The links in the menu are the links the nav has today.
@@ -13440,7 +13440,7 @@ The automated gates passed. The owner check for keys reading as keys, range feel
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/site-chrome`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 (1) **Proving step first:** read the header, the nav and the room header and record, with screenshots at 375, 500 and 1280, why the room header overlaps the nav (LIKELY: the room header is positioned at the top of the viewport instead of below the site header). Record whether the repo holds the actual AugmentrART icon file (a search found none at the planning pass; LIKELY none). **If it holds none, stop and ask the owner for the file; no stand-in drawing is made.** (2) The icon at the upper left, linking home. (3) The hamburger at the upper right, a real button with a plain name, an open state announced to screen readers, closing on Escape, on choosing a link and on outside press, focus returning to the button. (4) The room header sits below the site header at every width. **Boundary with slice 11:** this issue builds the working structure of the header and menu. The brand styling and the site-layer design of the header (slice 11 item 6, "brand header", "admin link", "link styling") stay slice 11. **Stop line:** stop if it needs a new dependency or if the icon file is missing.
@@ -13477,7 +13477,7 @@ No overlap at the three widths, the menu works by pointer, touch and keys, and t
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/site-chrome`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-10 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -13493,6 +13493,12 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every S10-10 status line reads Closed.
+
+**Merge record for S10-10.2**
+
+CONFIRMED Merge `fbacadd72ee69772cbded9afccbedaa97f8983f0` passed `git diff --check`, `npm test` (238/238 on fresh `augmentrart_s10_10_test_3`) and `npm run check`. Clerk setup passed 2/2 on phone and desktop with `E2E_BASE_URL` unset, using `augmentrart_s10_10_e2e`. Chromium required an outside-sandbox launch for its macOS Mach port. The merge was pushed and the remote tip verified.
+
+CONFIRMED F5 is closed on the merged tree. The room header overlap is fixed. Brand styling of the header stays in slice 11.
 
 ---
 
