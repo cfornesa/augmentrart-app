@@ -752,3 +752,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .exhibit-frame { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #080710; }
 .exhibit-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem; max-height: 35vh; overflow: auto; }
 .exhibit-controls [hidden] { display: none !important; }
+
+.room-microphone {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}

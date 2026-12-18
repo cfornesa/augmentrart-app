@@ -12498,14 +12498,49 @@ result under the owner's ruling.
 **1. Deliverables**
 (1) **Proving step first:** read the S9-04 microphone code and the room and overlay sound controls, and record why the control is absent (LIKELY: it is mounted by the regular-view control bar only). Record which piece the microphone feeds in a room: ASSUMPTION, the one piece that owns the room sound (the focused live piece, or the overlay's piece); confirm or correct it from the code. (2) **The control in the room and in the overlay,** beside the sound controls, with the plain speaker-feedback note. (3) **The refusal and loss paths the S9-08 walk did not exercise, each with a plain message and the control returning to its off state:** permission denied, no device found, device removed or track ended while running, permission prompt dismissed, a second press while starting. (4) **Release:** the track stops on a second press, on closing the overlay, on leaving the room, and on switching to a piece with no microphone voice. **Stop line:** stop if it needs recording, sending any sample, auto-start, `allow-same-origin`, a CDN or a second stream.
 
+**Build result.** CONFIRMED — regular view mounts the microphone in
+`InstrumentControls`; the room and overlay sound bars did not mount a shared
+room control. CONFIRMED — the focused live binding owns room sound and the
+overlay binding belongs to the selected overlay piece. The room now owns one
+controller across both surfaces. Files changed and reasons
+
+- `src/core/microphoneState.ts` — pure transition and message rule.
+- `src/web/features/rooms/roomMicrophone.ts` — capture, effects, cancellation and release.
+- `src/web/features/rooms/CollectionRoom.tsx` — owns the controller and displays it beside sound.
+- `src/web/components/WallOverlay.tsx` — places the shared control in the overlay.
+- `src/web/components/RoomPiece.tsx` — suppresses the independent overlay microphone.
+- `src/web/styles.css` — wrapping control layout.
+- `tests/microphoneState.test.ts` and `tests/roomMicrophone.test.ts` — transition and track release proofs.
+- `tests/e2e/public.spec.ts` — phone and desktop screen walk.
+- `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/ISSUES.md` — record behavior and proof.
+
 **2. Functionalities**
 A visitor presses the microphone in the room or the overlay, hears their voice through the piece's effects, and can stop it. If the browser refuses, the visitor sees why in plain words and nothing is left running.
+
+**Build result.** CONFIRMED — the room control starts muted, offers explicit
+unmute and shows the feedback note. Closing, leaving and switching release the
+track in the screen walk. No samples are stored or sent.
 
 **3. Data structures and algorithms**
 Microphone state machine (existing or the one core rule): `idle -> starting -> live -> idle`, with `denied`, `no-device` and `lost` as terminal messages that return to `idle` on the next press. One owner of the stream per room (the room sound state `{muted, volume, engineOn}` gains no field; the microphone state sits beside it). No stored data.
 
+**Build result.** CONFIRMED — the room uses the core transition rule, with no
+new stored fields. The regular view retains its original lifecycle, so sharing
+the rule with that view remains outstanding. Permission dismissal detection
+uses the browser permission state where supported and can be ambiguous.
+
 **4. Testing**
 Unit: each transition including every refusal and a track that ends mid-run; the track stops on close, on leave and on piece switch (a track double reports `readyState`). Gates: `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280 in exact-size frames. Walk: control present at 375 and 1280 in the room and the overlay for a declaring piece, absent for one that declares none; refusal paths with permission set to deny and with no device (Chromium fake and denied device flags); release on leave. Owner check: real microphone, real speakers, the feedback note read, effects audible. A test camera or test microphone proves wiring only; real hand detection, real microphone and audible output need the owner's hand and device (owner ruling, S8-09).
+
+**Build result.** CONFIRMED — `npm test` passed 220/220 against
+`augmentrart_s10_02_test`. `npm run check` and `git diff --check` passed.
+Clerk setup passed 2/2 outside the sandbox after the Mach port denial.
+The final local-build walk passed at 375 and 1280, 2 screen tests and 2
+sign-in setups. The walk uses simulated media and permission errors.
+Unit tests cover track loss, dismissal and pending cancellation. Real microphone,
+speakers and audible effects remain owner checks. The final 220/220 rerun used `augmentrart_s10_02_test_6`. Disposable walk databases
+were `augmentrart_s10_02_test_2` through `augmentrart_s10_02_test_5`.
+No metered calls were made.
 
 **5. Criteria and pass test**
 The control shows where it should, every refusal path ends in a plain message and the off state, and the track is always released. **Pass test:** gates and walk pass, pushed on `feat/room-microphone`, verified with `git ls-remote`.

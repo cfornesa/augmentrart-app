@@ -4,6 +4,8 @@ import { exhibitSlots, type ExhibitPosition } from '../../../core/exhibitSlots.j
 import type { InstrumentBinding } from '../../../core/instrumentSignals.js';
 import { fetchArtist, fetchGallery, type GalleryPiece } from '../../api.js';
 import { RoomPiece } from '../../components/RoomPiece.js';
+import { createRoomMicrophone } from './roomMicrophone.js';
+import { microphoneMessage, type MicrophoneState } from '../../../core/microphoneState.js';
 import RoomCamera from './RoomCamera.js';
 import WallOverlay, { RoomSoundControls } from '../../components/WallOverlay.js';
 import { createSilentRoomController } from './SilentRoomController.js';
@@ -28,6 +30,9 @@ export default function CollectionRoom() {
   const [overlay, setOverlay] = useState<number | null>(null);
   const [sound, setSound] = useState(initialRoomSound);
   const [binding, setBinding] = useState<InstrumentBinding | null>(null);
+  const [micState, setMicState] = useState<MicrophoneState>('idle');
+  const [micUnmuted, setMicUnmuted] = useState(false);
+  const microphone = useMemo(() => createRoomMicrophone(setMicState), []);
   const audio = useRef<ReturnType<typeof createRoomSound> | null>(null);
   const soundRef = useRef(sound); soundRef.current = sound;
   const bindingRef = useRef(binding); bindingRef.current = binding;
@@ -75,11 +80,15 @@ export default function CollectionRoom() {
     audio.current = createRoomSound();
     return () => { window.removeEventListener('resize', resize); audio.current?.dispose(); audio.current = null; };
   }, []);
-  useLayoutEffect(() => { setBinding(null); audio.current?.stop(); }, [current]);
+  useLayoutEffect(() => {
+    setBinding(null); audio.current?.stop(); microphone.stop(); setMicUnmuted(false);
+    return () => microphone.stop();
+  }, [current, overlay, microphone]);
   const register = useCallback((node: HTMLIFrameElement | null) => { frame.current = node; }, []);
   const onBinding = useCallback((value: InstrumentBinding | null) => { setBinding(value); }, []);
   function changeSound(next: RoomSoundState) {
     soundRef.current = next; setSound(next);
+    microphone.volume(next.muted || !next.engineOn ? 0 : next.volume);
     if (next.muted || !next.engineOn) audio.current?.stop();
   }
   function note(midi: number, on: boolean) {
@@ -139,7 +148,18 @@ export default function CollectionRoom() {
   function open(index: number, button?: HTMLButtonElement) {
     stop(); opener.current = button ?? null; setBinding(null); setOverlay(index);
   }
-  const soundAvailable = binding && binding.instrument !== 'none';
+  const soundAvailable = binding && (binding.instrument !== 'none' || binding.mic);
+  const micControls = binding?.mic && <div className="room-microphone">
+    <button onClick={() => {
+      if (micState === 'starting' || micState === 'live') {
+        microphone.stop(); setMicUnmuted(false);
+      } else void microphone.press(binding.effects ?? [], sound.muted || !sound.engineOn ? 0 : sound.volume);
+    }}>{micState === 'starting' ? 'Cancel microphone' : micState === 'live' ? 'Stop microphone' : 'Start microphone'}</button>
+    {micState === 'live' && <button onClick={() => {
+      microphone.unmute(!micUnmuted); setMicUnmuted(!micUnmuted);
+    }}>{micUnmuted ? 'Mute microphone' : 'Unmute microphone'}</button>}
+    <span role="status">{micState === 'starting' ? 'Waiting for microphone permission.' : microphoneMessage[micState]}</span>
+  </div>;
   return <main className="room-page">
     <header className="room-toolbar"><Link to={artist ? '/artist/' + encodeURIComponent(artist) : '/'}>Back</Link><h1>{title}</h1></header>
     {status === 'loading' && <p role="status">Loading room</p>}
@@ -177,7 +197,8 @@ export default function CollectionRoom() {
       <div className="room-toolbar">
         <span role="status">{overlay === null ? selection.live.length : 0} live slots</span>
         {focus && pieces.find(p => p.slug === focus)?.thumbnailUrl && <Link to={`/room/image/${encodeURIComponent(focus)}`}>View focused image</Link>}
-        {soundAvailable && <><RoomSoundControls state={sound} change={changeSound} />
+        {overlay === null && soundAvailable && <><RoomSoundControls state={sound} change={changeSound} />
+          {micControls}
           {sound.engineOn && <div className="room-notes" aria-label="Room instrument">
             {pitches.map((pitch, i) => <button key={pitch} onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); note(pitch, true); }}
               onPointerUp={() => note(pitch, false)} onPointerCancel={() => note(pitch, false)}
@@ -185,7 +206,7 @@ export default function CollectionRoom() {
           </div>}</>}
       </div>
       {overlay !== null && <><WallOverlay pieces={pieces} index={overlay} select={i => { setBinding(null); setOverlay(i); }}
-        close={() => setOverlay(null)} sound={sound} change={changeSound} register={register} onBinding={onBinding} />
+        close={() => setOverlay(null)} microphone={micControls} sound={sound} change={changeSound} register={register} onBinding={onBinding} />
         <button ref={close} className="room-overlay-close-focus" tabIndex={-1} onClick={() => setOverlay(null)}>Close room overlay</button></>}
     </>}
   </main>;

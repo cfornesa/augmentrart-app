@@ -2082,3 +2082,14 @@ cameras. Module-only Three.js cameras do not pass through the global THREE
 hook. Hand samples reach the sandbox grammar, including look, dwell and
 release states, but orbit, travel and palm zoom cannot move the module camera.
 No module camera access was added in S10-01.
+
+### S10-02 room microphone
+
+**CONFIRMED** The focused live piece supplies the room binding; the overlay
+supplies its selected piece's binding. The room owns one microphone controller
+across both surfaces and releases it when the selection or overlay changes or
+the room unmounts. The sound state retains its three fields. The microphone
+state rule lives in `src/core/microphoneState.ts`. Audio stays in the browser
+and passes through the declared effects and a limiter. The sandbox is unchanged.
+**CONFIRMED** The existing regular-view microphone still uses its original
+control lifecycle. Its state transitions have yet to be connected to this rule.

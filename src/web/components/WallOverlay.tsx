@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { GalleryPiece } from '../api.js';
 import { RoomPiece } from './RoomPiece.js';
@@ -12,8 +13,8 @@ export function RoomSoundControls({ state, change }: { state: RoomSoundState; ch
   </div>;
 }
 
-export default function WallOverlay({ pieces, index, select, close, sound, change, register, onBinding }: {
-  pieces: GalleryPiece[]; index: number; select(index: number): void; close(): void;
+export default function WallOverlay({ pieces, index, select, close, sound, change, register, onBinding, microphone }: {
+  microphone?: ReactNode; pieces: GalleryPiece[]; index: number; select(index: number): void; close(): void;
   sound: RoomSoundState; change(state: RoomSoundState): void;
   register(frame: HTMLIFrameElement | null): void; onBinding: (binding: import('../../core/instrumentSignals.js').InstrumentBinding | null) => void;
 }) {
@@ -27,6 +28,7 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
       <button onClick={() => select((index + 1) % pieces.length)}>Next</button>
       {piece.thumbnailUrl && <Link to={`/room/image/${encodeURIComponent(piece.slug)}`}>View image</Link>}
       <RoomSoundControls state={sound} change={change} />
+      {microphone}
       <button onClick={close}>Close</button>
     </div>
   </div>;

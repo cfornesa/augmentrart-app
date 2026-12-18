@@ -663,3 +663,62 @@ test('exhibit controls follow declarations and share the room camera', async ({ 
   }
   await expect(page.getByRole('heading', { name: 'Collection room' })).toBeVisible();
 });
+
+test('S10-02 room microphone follows the selected piece and releases capture', async ({ page }) => {
+  const pieces = ['voice', 'plain'].map(slug => ({
+    slug, title: slug, description: '', artist: { slug: 'artist', name: 'Artist' }, thumbnailUrl: null
+  }));
+  await page.addInitScript(() => {
+    const state = window as unknown as { tracks: MediaStreamTrack[]; failure: string };
+    state.tracks = []; state.failure = '';
+    const query = navigator.permissions.query.bind(navigator.permissions);
+    navigator.permissions.query = async descriptor => descriptor.name === 'microphone' && state.failure === 'NotAllowedError'
+      ? { state: 'denied' } as PermissionStatus : query(descriptor);
+    navigator.mediaDevices.getUserMedia = async () => {
+      if (state.failure) throw new DOMException('Test refusal', state.failure);
+      const context = new AudioContext();
+      const stream = context.createMediaStreamDestination().stream;
+      state.tracks.push(...stream.getTracks());
+      return stream;
+    };
+  });
+  await page.route('**/api/pieces?*', route => route.fulfill({ json: { pieces, total: 2, limit: 100, offset: 0 } }));
+  await page.route('**/api/pieces/*', route => {
+    const slug = new URL(route.request().url()).pathname.split('/').pop();
+    const piece = pieces.find(p => p.slug === slug)!;
+    const htmlCode = slug === 'voice' ? '<div id="augmentrart-settings" data-mic="on" data-effects="flanger"></div>' : '';
+    return route.fulfill({ json: { piece: { ...piece, version: { htmlCode, cssCode: '', generatedCode: '' } } } });
+  });
+  await page.goto('/room');
+  const start = page.getByRole('button', { name: 'Start microphone' });
+  await expect(start).toBeVisible();
+  for (const [failure, message] of [['NotAllowedError', /permission was denied/], ['NotFoundError', /No microphone was found/]] as const) {
+    await page.evaluate(value => { (window as unknown as { failure: string }).failure = value; }, failure);
+    await start.click();
+    await expect(page.getByText(message)).toBeVisible();
+    await start.click();
+    await expect(start).toBeVisible();
+  }
+  await page.evaluate(() => { (window as unknown as { failure: string }).failure = ''; });
+  await start.click();
+  await expect(page.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
+  await expect(page.getByText(/Use headphones to prevent speaker feedback/)).toBeVisible();
+  await page.getByRole('button', { name: 'Open voice' }).dispatchEvent('click');
+  const overlay = page.getByRole('dialog', { name: 'Artwork full view' });
+  await expect(overlay.getByRole('button', { name: 'Start microphone' })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks[0]?.readyState)).toBe('ended');
+  await overlay.getByRole('button', { name: 'Start microphone' }).click();
+  await expect(overlay.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
+  await overlay.getByRole('button', { name: 'Next' }).click();
+  await expect(overlay.getByRole('button', { name: 'Start microphone' })).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks[1]?.readyState)).toBe('ended');
+  await overlay.getByRole('button', { name: 'Previous' }).click();
+  await overlay.getByRole('button', { name: 'Start microphone' }).click();
+  await expect(overlay.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
+  await overlay.getByRole('button', { name: 'Close', exact: true }).click();
+  expect(await page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks[2]?.readyState)).toBe('ended');
+  await start.click();
+  await expect(page.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back', exact: true }).dispatchEvent('click');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks[3]?.readyState)).toBe('ended');
+});
