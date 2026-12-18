@@ -1114,7 +1114,25 @@ src/web/features/editor/                the live prompt box and picker
 - Feature folders: `src/server/features/download/`, `src/web/features/download/`.
 - A downloaded file with a picture and a model runs from disk with no network: CONFIRMED in Chromium [S5-11.1]; other browsers ASSUMPTION. Template libraries still load from their outside address.
 
-**Ruled, not yet built (Dec 17, 2026):** slice 9 is the home of the download bundle engine: collection and wall ZIP download under the published-only floor, and the per-feature bundle choice (instruments, camera, hand movements). The menu design is slice 10 work. CONFIRMED (owner ruling, Dec 17, 2026).
+**CONFIRMED [S9-06 implementation]** Owner-authenticated
+`GET /api/download/wall.zip` and `GET /api/download/collection.zip` return
+one archive. The wall contains the owner's pieces. The collection follows
+the gallery and names other artists' public pieces as omitted because owner
+permission is required. Drafts, archived pieces and download-off pieces are
+listed in README. Deleted artists and deleted pieces never supply files.
+`features` accepts a comma-separated list of `instruments`, `camera` and
+`hand movements`. An empty value excludes all. The same rule applies to
+`/api/download/pieces/:slug`. With no choice, ZIPs include declared features
+and the single-file route retains its opt-in. The menu is slice 10 work.
+Authenticated HEAD requests return the exact file size in Content-Length.
+The single-file control compares sizes with and without opt-in before download.
+
+**CONFIRMED [S9-06 implementation]** Hand movements require the camera
+choice. Effects follow instruments. Downloaded engines omit microphone
+capture and controls. ZIP HTML files reference shared runtime files in
+`assets/` after extraction. Single HTML files keep their assets inline.
+Media belonging to each piece is inlined from the owner's live files only.
+The sandbox remains allow-scripts without same-origin access.
 
 **CONFIRMED [S8-08 implementation]** The portable page holds the piece in a
 `sandbox="allow-scripts"` frame. The bar and download read the same control
@@ -1986,8 +2004,8 @@ Frames stay in the page and are processed locally. The sandbox remains
 `augmentrart:note` with `midi`, `on` by postMessage. Stopping or leaving releases the media tracks and synths.
 
 **CONFIRMED** Owner downloads include the engine only with a binding and
-explicit opt-in. The size shown before download covers the bundled script
-and base64 assets. The portable page uses local blob URLs for the model and
+explicit opt-in. The size shown before download is the difference between the two generated
+HTML file sizes. The portable page uses local blob URLs for the model and
 WASM. The contents statement names the engine when included.
 
 ### S9-04 sonic depth

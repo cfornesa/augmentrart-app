@@ -30,6 +30,7 @@ import { createFileRoutes, createUploadRoutes } from './features/uploads/routes.
 import type { FileStore } from './db/fileStore.js';
 import type { FileStorage } from './storage/fileStorage.js';
 import { createAiRoutes, type AiRouteDependencies } from './features/ai/routes.js';
+import type { DownloadStore } from './db/downloadStore.js';
 import { createDownloadRoutes } from './features/download/routes.js';
 
 const webDirectory = fileURLToPath(new URL('../../dist/web/', import.meta.url));
@@ -50,6 +51,7 @@ export function createApp(
   reactions?: { store: ReactionStore; lookup: OwnerLookup },
   feed?: FeedStore,
   thumbnails?: PostgresThumbnailStore,
+  downloads?: DownloadStore,
 ) {
   const app = express();
   const readerCache = new Map<OwnerLookup, ArtistReaders>();
@@ -111,7 +113,7 @@ export function createApp(
   }
   if (editor) {
     app.use('/api', createDownloadRoutes({
-      pieces: editor.store, files: uploads?.store, storage: uploads?.storage,
+      pieces: editor.store, downloads, files: uploads?.store, storage: uploads?.storage,
       modelScriptPath: `${vendorDirectory}model-viewer-umd.min.js`,
     }, readersFor(editor.lookup)));
   }

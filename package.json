@@ -21,6 +21,7 @@
     "@mistralai/mistralai": "4.1.0",
     "@replit/object-storage": "1.0.0",
     "express": "^5.3.0",
+    "fflate": "0.8.4",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

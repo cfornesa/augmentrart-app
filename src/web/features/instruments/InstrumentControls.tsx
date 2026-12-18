@@ -1,3 +1,4 @@
+declare const __DOWNLOAD_BUILD__: boolean;
 import { SCALES, VOICES, stepNote, movementSound, scaleMidi } from '../../../core/sonicPresets.js';
 import { voiceOverride } from './voiceOverride.js';
 import * as Tone from 'tone';
@@ -31,7 +32,7 @@ export function cameraPoint(x: number, y: number, sourceWidth: number, sourceHei
 }
 
 export type Assets = { wasm: string; model: string; loader?: string; binary?: string };
-export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding: InstrumentBinding, assets: Assets): () => void {
+export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding: InstrumentBinding, assets: Assets, portable = false): () => void {
   let disposed = false, enabled = true, volume = 0.7, mode: 'piano' | 'theremin' = 'piano';
   const overrides = binding.slug ? voiceOverride(localStorage, binding.slug) : null;
   let voiceName = overrides?.read() ?? binding.instrument;
@@ -186,7 +187,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       const frames = viewer.querySelectorAll('iframe'); const wrap = frames[frames.length - 1]?.parentElement;
       if (!wrap) throw new Error('No piece frame');
       video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transform:scaleX(-1);z-index:' + (binding.placement === 'overlay' ? '3' : '0');
-      applyCameraOpacity(video, cameraOpacity);
+      applyCameraOpacity(video, portable && !binding.camera ? 0 : cameraOpacity);
       if (binding.placement === 'background') {
         const frame = frames[frames.length - 1]!;
         const oldWrap = wrap.style.background, oldFrame = frame.style.background, oldPosition = frame.style.position, oldZ = frame.style.zIndex;
@@ -203,7 +204,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       if (current !== generation || disposed) return;
       camera.textContent = 'Stop camera';
       if (binding.mode && binding.hand && audio()) movementActive = true;
-      opacityLabel.hidden = false;
+      opacityLabel.hidden = portable && !binding.camera;
       if (binding.hand) {
         const files = assets.loader && assets.binary ? { wasmLoaderPath: assets.loader, wasmBinaryPath: assets.binary } : await FilesetResolver.forVisionTasks(assets.wasm);
         const hand = await HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: assets.model, delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 1 });
@@ -245,14 +246,20 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     } catch { if (current === generation) { stopCamera(); status.textContent = 'Camera unavailable. Touch and keys still work.'; } }
     finally { camera.disabled = false; }
   }
+  if (portable && !binding.camera && !binding.hand) { camera.hidden = true; opacityLabel.hidden = true; }
+  if (portable && binding.instrument === 'none') {
+    sound.hidden = slider.hidden = pianoButton.hidden = thereminButton.hidden = true;
+  }
   let micButton: HTMLButtonElement | undefined, unmuteButton: HTMLButtonElement | undefined;
   function stopMic() {
     micGeneration++; micPending = false; micActive = false; microphone.stop();
     micObserver?.disconnect(); micObserver = undefined;
-    if (micButton) { micButton.textContent = 'Start microphone'; micButton.disabled = false; }
-    if (unmuteButton) { unmuteButton.hidden = true; unmuteButton.textContent = 'Unmute microphone'; }
+    if (!(typeof __DOWNLOAD_BUILD__ !== 'undefined' && __DOWNLOAD_BUILD__)) {
+      if (micButton) { micButton.textContent = 'Start microphone'; micButton.disabled = false; }
+      if (unmuteButton) { unmuteButton.hidden = true; unmuteButton.textContent = 'Unmute microphone'; }
+    }
   }
-  if (binding.mic) {
+  if (binding.mic && !portable && !(typeof __DOWNLOAD_BUILD__ !== 'undefined' && __DOWNLOAD_BUILD__)) {
     micButton = button('Start microphone', () => {
       if (micActive || micPending) { stopMic(); return; }
       if (!audio() || !chain) return;
