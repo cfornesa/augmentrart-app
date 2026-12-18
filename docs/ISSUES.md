@@ -12928,6 +12928,8 @@ Documents only; no gates. Fixed-string searches with the separator form, in the 
 
 6. **Result and decision.** The three planning-pass claims: "mounted from `App.tsx` into the piece page's control bar, signed-in owner only" is CONFIRMED with one correction (also mounted on each workspace row, and in the immersive single-piece bar); "no download control in the room or wall views" is now CONFIRMED (was LIKELY); "no visible control for the ZIPs" is now CONFIRMED for `src/web` (was ASSUMPTION). The overlay carries sound controls only: CONFIRMED by code and by the S9-08 walk. **S10-06.2 waits for the owner to read this record.** Status lines stay Open.
 
+**Owner ruling (Dec 18, 2026):** S10-06.2 builds the download controls in three places. Room overlay: the single-piece Download for the current piece, shown only to its owner. Wall: the wall ZIP, shown only to the signed-in artist whose wall it is. Room (/room): the collection ZIP, shown to any signed-in owner. This ruling is not a go for implementation. The S10-06.2 stop line stays as written: no floor change, no new route, no second builder, no bundle menu. If the wall owner check cannot be had from existing identity data, or a ZIP size cannot be shown without a new route, S10-06.2 stops and reports.
+
 ### Prompt S10-06.2: build
 
 - **Kind:** build
