@@ -11700,9 +11700,9 @@ Instruments use the chosen voice, scale and genre work as data, overrides stay i
 **Build result (S9-05.1)**
 
 1. **Deliverables** — CONFIRMED: added scale and genre data, sonic mode, browser voice storage, shared instrument voice selection and gesture-started sequences.
-2. **Functionalities** — CONFIRMED: explicit settings take precedence over genre data. The voice choice stays in browser storage. Shared hand tracking supplies pitch and filter changes, with release on loss.
+2. **Functionalities** — CONFIRMED: explicit settings take precedence over genre data. The voice choice stays in browser storage. Mode-specific axis mappings turn shared hand tracking into pitch and filter changes, with release on loss.
 3. **Data structures and algorithms** — CONFIRMED: one preset resolver and seedable step rule in core. Hand motion plus mode carries sonification without a new stream or server store.
-4. **Testing** — CONFIRMED: `npm test` 210/210, zero skipped, on fresh disposable `augmentrart_s9_05_test_2`. `npm run check` and `git diff --check` passed. Clerk test sign-in passed at 375 and 1280. Local build and browser checks passed 4/4 across both widths for instrument controls, voice persistence and isolation, sequence controls and unbound loading. Hand-loss bounds were checked in unit tests.
+4. **Testing** — CONFIRMED: `npm test` 210/210, zero skipped, on fresh disposable `augmentrart_s9_05_test_3`. `npm run check` and `git diff --check` passed. Clerk test sign-in passed at 375 and 1280. Local build and browser checks passed 4/4 across both widths for instrument controls, voice persistence and isolation, sequence controls and unbound loading. Hand-loss bounds were checked in unit tests.
 5. **Criteria and pass test** — LIKELY: the automated checks cover the implemented paths. The browser walk did not independently simulate tracked hand landmarks or measure audio output. Real hand movement and audible quality remain the owner's device check. This build leaves all three status lines Open.
 
 ### Prompt S9-05.2: merge of `feat/sonic-instruments`

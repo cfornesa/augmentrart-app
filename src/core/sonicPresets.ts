@@ -25,9 +25,15 @@ export function stepNote(scale: readonly number[], root: number, state: number, 
   const index = ((state + (rng() < .5 ? -1 : 1)) % scale.length + scale.length) % scale.length;
   return root + scale[index]!;
 }
-export function movementSound(x: number, y: number, palmScale: number | undefined, present: boolean) {
+const MOVEMENT_MAP = {
+  manual: { pitch: 'x', brightness: 'y' },
+  ambient: { pitch: 'x', brightness: 'y' },
+  step: { pitch: 'y', brightness: 'x' },
+} as const;
+export function movementSound(x: number, y: number, palmScale: number | undefined, present: boolean, mode: SonicMode = 'manual') {
   const clamp = (n: number) => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 0));
-  return { midi: Math.round(48 + clamp(x) * 36), brightness: 1 - clamp(y),
+  const axes = { x, y }, mapping = MOVEMENT_MAP[mode];
+  return { midi: Math.round(48 + clamp(axes[mapping.pitch]) * 36), brightness: 1 - clamp(axes[mapping.brightness]),
     amount: present ? clamp((palmScale ?? .1) * 5) : 0 };
 }
 

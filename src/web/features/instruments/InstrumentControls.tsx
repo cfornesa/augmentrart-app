@@ -226,7 +226,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
             const { x, y } = point ? cameraPoint(point.x, point.y, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight) : { x: 0, y: 0 };
             send({ type: 'augmentrart:hand', x, y, present: Boolean(point), palmScale, pinch, pose: pinch ? 'pinch' : 'open', wrist: pose });
             if (binding.mode && point && enabled && movementActive) {
-              const sound = movementSound(x, y, palmScale, true);
+              const sound = movementSound(x, y, palmScale, true, binding.mode);
               movementFilter?.frequency.rampTo(200 + sound.brightness * 10000, .06);
               if (theremin) {
                 theremin.frequency.rampTo(Tone.Frequency(scaleMidi(sound.midi, scale), 'midi').toFrequency(), .06);

@@ -30,6 +30,7 @@ test('stepping is reproducible and movement is bounded and silent on loss', () =
   assert.deepEqual(run(), run());
   assert.equal(movementSound(9, -1, 2, true).midi, 84);
   assert.equal(movementSound(.4, .5, .2, false).amount, 0);
+  assert.equal(movementSound(0, 1, .2, true, 'step').midi, 84);
 });
 test('voice overrides stay in their own browser store and piece key', () => {
   const map = new Map<string, string>();
