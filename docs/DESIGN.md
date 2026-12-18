@@ -668,3 +668,9 @@ a piece that declares a microphone voice. Capture begins only after a press.
 The visitor sees a feedback warning and explicitly unmutes the voice. Refusal,
 missing device, dismissal and disconnection return the control to its off state
 with a message. Switching pieces or closing the exhibit releases capture.
+
+### S10-04 room movement
+
+**CONFIRMED** The room places labelled Turn left, Forward, Back and Turn right buttons in a centred row between the scene and camera controls. Clicking a resting piece moves toward it. Clicking the focused piece opens its overlay. Floor and wall clicks move the visitor. Reduced motion jumps to the destination. Other input cancels a glide.
+
+**ASSUMPTION** The owner will assess the movement against Augment Humankind and the clarity of control placement at the owner check.

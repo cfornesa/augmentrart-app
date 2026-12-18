@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { moveTo, moveAction } from '../../../core/roomMove.js';
 import { exhibitSlots, type ExhibitPosition } from '../../../core/exhibitSlots.js';
 import type { InstrumentBinding } from '../../../core/instrumentSignals.js';
 import { fetchArtist, fetchGallery, type GalleryPiece } from '../../api.js';
@@ -38,6 +39,27 @@ export default function CollectionRoom() {
   const bindingRef = useRef(binding); bindingRef.current = binding;
   const frame = useRef<HTMLIFrameElement | null>(null);
   const controller = useMemo(createSilentRoomController, []);
+  const glide = useRef<{ path: ExhibitPosition[]; frame: number } | null>(null);
+  const positionRef = useRef(position); positionRef.current = position;
+  function cancelGlide() {
+    if (glide.current) cancelAnimationFrame(glide.current.frame);
+    glide.current = null;
+  }
+  function go(target: ExhibitPosition) {
+    cancelGlide();
+    const path = moveTo(positionRef.current, target, extent, window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (path.length === 1) { setPosition(path[0]!); return; }
+    let i = 0;
+    function advance() {
+      if (!glide.current) return;
+      setPosition(path[i++]!);
+      if (i < path.length) glide.current.frame = requestAnimationFrame(advance);
+      else glide.current = null;
+    }
+    glide.current = { path, frame: requestAnimationFrame(advance) };
+  }
+  useEffect(() => () => cancelGlide(), []);
+  const dragged = useRef(false);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const held = useRef<RoomDirection | null>(null);
   const timer = useRef<number | null>(null);
@@ -107,11 +129,12 @@ export default function CollectionRoom() {
     timer.current = null;
   }
   function startMove(key: RoomDirection) {
-    stop(); held.current = key; step(key);
+    cancelGlide(); stop(); held.current = key; step(key);
     timer.current = window.setInterval(() => step(key), 40);
   }
   useEffect(() => {
     function down(e: KeyboardEvent) {
+      cancelGlide();
       if (e.key === 'Escape' && overlay !== null) { setOverlay(null); return; }
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName ?? '') && e.target !== document.body) return;
       if (overlay === null && isRoomDirection(e.key)) {
@@ -146,7 +169,7 @@ export default function CollectionRoom() {
     return () => cancelAnimationFrame(animation);
   }, [controller, angle.y, extent, overlay]);
   function open(index: number, button?: HTMLButtonElement) {
-    stop(); opener.current = button ?? null; setBinding(null); setOverlay(index);
+    cancelGlide(); stop(); opener.current = button ?? null; setBinding(null); setOverlay(index);
   }
   const soundAvailable = binding && (binding.instrument !== 'none' || binding.mic);
   const micControls = binding?.mic && <div className="room-microphone">
@@ -168,10 +191,19 @@ export default function CollectionRoom() {
     {status === 'ready' && pieces.length > 0 && <>
       <div className="room-scene" tabIndex={0} aria-label="Collection room. Drag to look or use arrow keys to walk."
         onPointerDown={e => { if ((e.target as HTMLElement).closest('button, a, iframe, input')) return;
-          drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); }}
+          cancelGlide(); dragged.current = false; drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerMove={e => { const d = drag.current; if (!d) return;
+          if (Math.abs(e.clientX-d.x) + Math.abs(e.clientY-d.y) > 2) dragged.current = true;
           setAngle(a => ({ x: Math.max(-28, Math.min(28, a.x + (e.clientY-d.y)*.18)), y: Math.max(-55, Math.min(55, a.y + (e.clientX-d.x)*.18)) }));
           drag.current = { x: e.clientX, y: e.clientY }; }}
+        onClick={e => {
+          if (dragged.current || (e.target as HTMLElement).closest('button, a, iframe, input')) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          const x = (e.clientX - rect.left - rect.width / 2) * 1.6;
+          const z = Math.max(-900, Math.min(900, (rect.top + rect.height * .5 - e.clientY) * 4));
+          const a = angle.y * Math.PI / 180;
+          go({ x: position.x + x * Math.cos(a) - z * Math.sin(a), z: position.z + x * Math.sin(a) + z * Math.cos(a) });
+        }}
         onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
         <div className="room-world" style={{ transform: `rotateX(${angle.x}deg) rotateY(${angle.y}deg) translate3d(${-position.x}px,0,${-position.z}px)` }}>
           <div className="room-back-wall" ref={setCameraWall} />
@@ -183,17 +215,19 @@ export default function CollectionRoom() {
                 ? <RoomPiece piece={piece} {...(piece.slug === focus ? { register, onBinding } : {})} />
                 : piece.thumbnailUrl ? <img src={piece.thumbnailUrl} alt="" /> : <span>No thumbnail</span>}
             </div>
-            <button className="room-slot__open" onClick={e => open(i, e.currentTarget)} aria-label={`Open ${piece.title}`}>{piece.title} · {piece.artist.name}</button>
+            <button className="room-slot__open" onClick={e => { if (moveAction('piece', piece.slug === focus) === 'open') open(i, e.currentTarget); else go({ x: slots[i]!.x, z: -250 }); }} aria-label={`Open ${piece.title}`}>{piece.title} · {piece.artist.name}</button>
           </div>)}
         </div>
-        <div className="room-directions" role="group" aria-label="Move around room">
-          {([['ArrowUp','Up','↑'],['ArrowLeft','Left','←'],['ArrowDown','Down','↓'],['ArrowRight','Right','→']] as const).map(([key,label,icon]) =>
-            <button key={key} aria-label={`Move ${label}`} onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); startMove(key); }}
-              onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}
-              onClick={e => { if (e.detail === 0) step(key); }}>{icon}</button>)}
-        </div>
       </div>
-      <RoomCamera wall={cameraWall} onSample={(sample, now) => controller.sample(sample, now)} />
+      <div className="room-directions" role="group" aria-label="Move around room" onPointerDown={cancelGlide}>
+        {(['Turn left','Forward','Back','Turn right'] as const).map((label, i) =>
+          <button key={label} onClick={() => {
+            cancelGlide();
+            if (i === 0 || i === 3) setAngle(a => ({ ...a, y: Math.max(-55, Math.min(55, a.y + (i === 0 ? -15 : 15))) }));
+            else step(i === 1 ? 'ArrowUp' : 'ArrowDown');
+          }}>{label}</button>)}
+      </div>
+      <RoomCamera wall={cameraWall} onSample={(sample, now) => { if (sample.present) cancelGlide(); controller.sample(sample, now); }} />
       <div className="room-toolbar">
         <span role="status">{overlay === null ? selection.live.length : 0} live slots</span>
         {focus && pieces.find(p => p.slug === focus)?.thumbnailUrl && <Link to={`/room/image/${encodeURIComponent(focus)}`}>View focused image</Link>}

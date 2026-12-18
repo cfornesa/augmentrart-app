@@ -12711,6 +12711,15 @@ Unit: target clamping; a move cancelled by each other input; the click-on-focuse
 **5. Criteria and pass test**
 Every case above behaves as stated and the owner's words record the placement and the move as right, or the difference is recorded as a finding. **Pass test:** gates and walk pass, pushed on `feat/room-click-to-move`, verified with `git ls-remote`.
 
+
+**Build evidence**
+
+1. Deliverables. **CONFIRMED** Before the change, floor and wall pointer input began a drag, and piece buttons opened the overlay. Controls were an arrow grid inside the scene. The build moves labelled controls below the scene. Files changed are `src/core/roomMove.ts` for target paths, `src/web/features/rooms/movement.ts` for shared movement, `src/web/features/rooms/CollectionRoom.tsx` for input and animation, `src/web/styles.css` for controls, `tests/roomMove.test.ts` for rules, and this file and `docs/DESIGN.md` for the record.
+2. Functionalities. Resting pieces move the visitor; focused pieces open. Other input cancels the glide. **LIKELY** The old arrows were hard to interpret because they occupied the viewing area without direction names.
+3. Data structures and algorithms. The existing extent clamps an eased path. Reduced motion returns the endpoint immediately.
+4. Testing. The new test initially failed because the movement module was absent, then passed 3 tests. npm test passed 226 tests with database augmentrart_s10_04_test. npm run check and git diff --check passed. Clerk setup passed 2 tests outside the sandbox after the Mach-port denial.
+5. Criteria and pass test. Exact-size screenshots: [375](room-s10-04-375.png) and [1280](room-s10-04-1280.png). Controls measured 56px high below the scene at both widths. The full interaction walk remains unverified. **ASSUMPTION** The owner will assess Augment Humankind behaviour and placement clarity at the owner check. The issue remains Open for merge.
+
 ### Prompt S10-04.2: merge of `feat/room-click-to-move`
 
 - **Kind:** merge

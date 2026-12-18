@@ -685,9 +685,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .room-slot__surface img { width: 100%; height: 100%; object-fit: cover; }
 .room-slot__open { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; pointer-events: auto; }
 .room-slot__open::before { content: ""; position: absolute; bottom: 100%; left: 50%; width: 360px; height: 235px; transform: translateX(-50%); }
-.room-directions { position: absolute; z-index: 4; bottom: 8px; left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, 42px); gap: 3px; touch-action: none; }
-.room-directions button { min-height: 40px; padding: 0; touch-action: none; }
-.room-directions button:first-child { grid-column: 2; }
+.room-directions { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; padding: 6px; background: #252234; }
+.room-directions button { min-height: 44px; min-width: 44px; }
 .room-overlay { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: #100f19; color: white; }
 .room-overlay__frame { flex: 1; min-height: 0; display: grid; }
 .room-piece-preview { pointer-events: none; }
