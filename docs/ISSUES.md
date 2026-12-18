@@ -13114,6 +13114,25 @@ Unit: the capture rule against a fixture of each kind in the record; the backfil
 **5. Criteria and pass test**
 Every kind in the record gets a picture in the local walk, and the failure list works. **Pass test:** gates and walk pass, pushed on `feat/thumbnail-coverage`, verified with `git ls-remote`.
 
+**Build record for S10-07.2**
+
+**1. Deliverables**
+**CONFIRMED** `src/core/thumbnailCapture.ts` adds document serialization through SVG `foreignObject`, computed styles and readable CSS rules. The canvas, SVG and image paths remain. Model-viewer exposes `loaded` and `toDataURL`; the real model fixture produced a multicolor PNG. The script waits for A-Frame and its glTF meshes. Async scenes may mark `data-thumbnail-wait` and dispatch `augmentrart:thumbnail-ready`. The animation wrapper samples after the piece callback. `src/web/features/thumbnails/thumbnailApi.ts` reports capture and storage causes by title. `src/web/features/admin/AdminPage.tsx` displays them. `src/web/features/editor/EditorPage.tsx` attempts capture when a published version opens. Save returns before capture completes. No migration was needed.
+
+**2. Functionalities**
+**CONFIRMED** Local fixtures cover styled HTML, canvas, image, SVG, p5, c2, three.js, A-Frame and model-viewer. A broken piece returns the tile. The backfill test covers null capture, thrown capture and failed upload and proves later pieces still save. The local universe, grid and artist walk uses captured HTML, canvas and three.js pictures plus a broken tile.
+
+**3. Data structures and algorithms**
+**CONFIRMED** The existing `piece_versions.thumbnail_file_id` holds the PNG reference. Backfill advances by version ID and collects title and cause for every failure. The existing route validates and stores the PNG. Capture stays in the sandbox. Production backfill awaits S10-13.
+
+**4. Testing**
+**CONFIRMED** `tests/thumbnailsBackfill.test.ts` covers failure reporting. `tests/e2e/coverage.public.spec.ts` covers the kinds, readiness and screen walk, with phone tracing and a signed-in editor save. The hidden proof timed out five times after A-Frame loaded and renderstart fired. `trace-6481-run-1.log` in `/private/tmp/s10-07-phone-verification` shows receipt and frame scheduling at 119 ms, scene load at 121 ms, renderstart at 142 ms and no callback before the 20 s timeout. The reason Chromium withheld callbacks remains unproven. The visible proof retains its 640 by 480 layout scaled onto the screen. Three full phone runs passed with PNG delivery approximately 334, 345 and 340 ms after trace start. The hidden product editor path delivered a PNG approximately 470 ms after frame assignment and uploaded with HTTP 201 in 589 ms after Save. Its styling remains unchanged. `product-7783.log` records that walk.
+
+**5. Criteria and pass test**
+**CONFIRMED** `npm test` passed 232 of 232 on `augmentrart_s10_07_test_2`. `npm run check` and `git diff --check` passed. The final browser run passed 6 of 6, including Clerk sign-in at 375 and 1280, the capture fixtures, and the universe, grid and artist walks at both widths. The separate signed-in editor test passed. The four status lines stay Open for S10-07.3. Production backfill and live picture counts remain owner checks at S10-13.
+
+**Files in the build** `src/core/thumbnailCapture.ts` supplies capture. `src/web/features/thumbnails/thumbnailApi.ts` handles results and backfill. `src/web/features/admin/AdminPage.tsx` displays failures. `src/web/features/editor/EditorPage.tsx` handles opening. `tests/thumbnailsBackfill.test.ts` tests failure reporting. `tests/e2e/coverage.public.spec.ts` proves capture, the product path and presentation and retains the phone traces. `docs/ISSUES.md`, `docs/ARCHITECTURE.md` and `docs/DESIGN.md` describe the build and its limits.
+
 ### Prompt S10-07.3: merge of `feat/thumbnail-coverage`
 
 - **Kind:** merge
