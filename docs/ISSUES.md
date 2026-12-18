@@ -13339,6 +13339,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Branch:** `feat/piano-keys-ranges`
 - **Status:** Open
 
+**Answer:** Both: the artist sets the default range in the piece settings; the visitor can shift the range while playing; the shift is local to the visit and is not saved. (Owner, Dec 18, 2026.)
+
 **1. Deliverables**
 (1) **Key rendering check, recorded graded:** read `InstrumentControls.tsx` and record how the keys render. Read at the planning pass, LIKELY: each key is a plain button whose text is the note name with the octave number removed, in one row, so the keys show as letters, not as piano keys; computer-key letters `asdfghjkl;` map to the first ten. (2) **Keys as keys:** white and black key shapes with the note name small on the key, still real buttons, at least 44 pixels in the touch direction. (3) **User-set range:** a starting octave and an octave count, with a safe minimum and maximum; at 375 the key row scrolls sideways instead of shrinking keys. **Who sets it is ASSUMPTION and the first step asks the owner:** the artist sets the default for a piece (both doors) and the visitor may override it for themself in the browser only, with the same clear control as the voice override (S9-05). (4) **The theremin plays the same range:** its span is the lowest to highest note of the range. **Stop line:** stop if the range needs a new table, a new dependency, a CDN, or a change to the voice, scale or genre rules.
 
