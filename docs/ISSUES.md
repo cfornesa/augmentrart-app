@@ -12026,6 +12026,81 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
 
+## S9-09: Slice 9 fixes (review findings B1, B2, N1, N3, N4, and the deleted-piece ZIP ruling)
+
+- **Depends on:** S9-07 (closed), with the fixes settled before S9-08
+- **Creates:** none
+- **Changes:** `src/web/features/rooms/SilentRoomController.ts`, `src/web/features/rooms/RoomCamera.tsx`, `src/core/instrumentSignals.ts`, `src/core/pieceDownload.ts`, `src/server/features/download/routes.ts`, `src/server/features/instruments/routes.ts`, the ZIP store and README code, the covering tests, `docs/ARCHITECTURE.md` (only where it states the MediaPipe rule without the distinction below), `docs/ISSUES.md`
+- **GitHub number:** 123
+- **Status:** Open
+- **Target user profiles:** Curious Visitor and Tinkerer (room walking and camera); Independent Interactive Artist (downloads that state their contents truly)
+- **Platform effect:** none new. The room and the downloads work at phone width and desktop width as before.
+- **What changes for existing users and pieces:** Room hand navigation moves in the directions the visitor's hand shows. The room camera uses the one shared stream. A single-file download always states what is and is not included. A ZIP README names deleted works as omitted. No piece code changes.
+- **What must not break:** the S9-01 grammar and its frame behaviour; the piece-page camera, theremin and hand paths; the sandbox; the ZIP floor for draft, archived and download-off pieces; the stated download sizes
+- **Maintainability criteria:** the pinch and palm measurement exists once; one camera stream, one inference loop; each fix lands with a test that fails before it and passes after it
+- **Smallest space:** no new table, setting, dependency or CDN; no second stream or loop
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S9-09) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code; the close-out commit flips it to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S9-09.1, part 5.
+
+**The fixes.** Each is stated with its anchor in the S9-07 review record (`Review record (S9-07.1)`) and the S9-07 close-out record. Rulings are by the owner, Dec 17, 2026 (CONFIRMED).
+
+- **B1 (blocking):** `src/web/features/rooms/SilentRoomController.ts:11` passes the `moveRoom` arguments in the wrong order. `moveRoom` is declared `(position, yaw, sideways, forward, extent)` at `src/web/features/rooms/movement.ts:7`. Fix the call so each value lands in its declared parameter. Strengthen the covering test: it asserts exact axis outputs, and zero delta on hold-still at any yaw, replacing the `notDeepEqual`-only assertion at `tests/exhibitSlots.test.ts:27`.
+- **B2 (blocking; owner ruling):** the room camera routes through the one shared stream and the one inference loop. `src/web/features/rooms/RoomCamera.tsx` stops calling `getUserMedia` itself and stops running its own HandLandmarker loop. It consumes `sharedCamera` (`src/web/features/instruments/cameraStream.ts`) and the one loop the instruments page uses, so the pinch and palm measurement exists once; the review's N7 duplication on this path closes with it. The alternative, a ruling that the room and piece pages stay separate, was offered and not chosen.
+- **N1:** immersive "None" effects is honoured. In `src/core/instrumentSignals.ts`, an explicitly set empty immersive effects value reads as no effects, not as unset. The same explicit-value reading is checked for the other immersive variants the same code serves; any twin case is fixed in the same pass and named in the build record.
+- **N3:** the single-file download contents statement always names what is and is not included, on every path. The microphone exclusion line and the effects line are written whether or not a `features` list is passed (`src/core/pieceDownload.ts`, `src/server/features/download/routes.ts`, the UI opt-in request). The ZIP path already passes the list; the single-file normal path is the gap.
+- **N4:** remove the left-behind endpoint `/vendor/instruments/size` (`src/server/features/instruments/routes.ts`) and any code that exists only to serve it. Removal is safe only after a caller search across the repo (client, tests, docs) returns no caller; the build record names the search and its result. Nothing is deleted in the planning run.
+- **Deleted-piece ZIP ruling (owner ruling; the review's N18):** a deleted piece, or a piece of a deleted artist, counts as omitted, and the ZIP README names it as omitted, like draft, archived and download-off pieces. Downloads are owner-only, so the README goes to the owner of the pieces. The ZIP store and README code change so deleted works are named, never dropped in silence.
+- **MediaPipe ruling (owner ruling; recorded, no code change):** the no-engine-request-without-a-binding rule binds piece pages. A platform surface, the room, may load its tracking runtime when a visitor presses its hand-navigation control. The ruling is recorded here where the rule is stated, and `docs/ARCHITECTURE.md` is amended in the fixes build if it states the rule without the distinction.
+
+### Prompt S9-09.1: slice 9 fixes build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/slice-9-fixes`
+- **Status:** Open
+
+**1. Deliverables**
+The B1, B2, N1, N3 and N4 fixes, the deleted-piece ZIP change, the strengthened and new tests, the `docs/ARCHITECTURE.md` amendment for the MediaPipe distinction where needed, and this entry's build record (including the N1 twin-case result and the N4 caller search with its result), all on `feat/slice-9-fixes`.
+
+**2. Functionalities**
+Room hand navigation moves in the declared directions and holds still when the hand holds still, at any yaw. The room camera shows the shared stream and runs on the one inference loop, with no `getUserMedia` call or HandLandmarker loop of its own. An explicitly empty immersive effects value reads as no effects. A single-file download states its microphone exclusion and its effects on every path. `/vendor/instruments/size` and code serving only it are gone, after a clean caller search. A ZIP README names deleted pieces, and pieces of deleted artists, as omitted.
+
+**3. Data structures and algorithms**
+No new table, setting or dependency. `moveRoom(position, yaw, sideways, forward, extent)` is called in declared order. The room camera subscribes to `sharedCamera` and the shared loop's signals. The immersive effects reader distinguishes unset from explicitly empty. The ZIP store query returns deleted works as a separate omitted class, and the README writer lists them by title with the reason. Stop line: stop if a fix needs a new table, a new setting, a CDN, or a second stream or loop.
+
+**4. Testing**
+Unit tests: movement axes give exact outputs and a zero delta on hold-still at any yaw; the immersive explicit-empty reading, with its twin variants; the single-file download statement on the no-features path; the README naming a deleted piece and a piece of a deleted artist. A caller search for `/vendor/instruments/size` across client, tests and docs, recorded with its result. Gates: `npm test` on a fresh disposable database `augmentrart_s9_09_test` (never drop or reuse), `npm run check`, `git diff --check`. The automated Clerk test sign-in walk. A local-build walk at 375 and 1280: room hand navigation by simulated hand signals moving in the declared directions; the room camera on the shared stream, with the media track list showing one stream while the room camera and hand navigation run together; a single-file download whose statement carries both lines.
+
+**5. Criteria and pass test**
+Every item above passes, and nothing in "What must not break" regresses: the S9-01 grammar and its frame behaviour; the piece-page camera, theremin and hand paths; the sandbox; the ZIP floor for draft, archived and download-off pieces; the stated download sizes. **Pass test:** the gates are green on a fresh disposable database, the walk is recorded here, the branch is pushed, and the remote tip is verified with `git ls-remote`.
+
+### Prompt S9-09.2: merge of `feat/slice-9-fixes`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/slice-9-fixes`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-09 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the build names; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass; the remote tip is checked with `git ls-remote`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
 ---
 
 
