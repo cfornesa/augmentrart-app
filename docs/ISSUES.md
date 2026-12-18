@@ -12002,6 +12002,43 @@ In exact-size frames at 375 and 1280, signed in as the owner and signed out: **r
 
 **5. Criteria and pass test**
 Every check passes at both widths, or each failure is recorded as a finding with its own issue. **Pass test:** the record is committed on the branch and verified with `git ls-remote`; the owner's hand and sound checks are recorded in his words.
+**Deploy record (S9-08.1, run Dec 17 to 18, 2026; status stays Open, the S9-08.2 merge carries the close-out)**
+
+1. **Deliverables: what was published.** CONFIRMED: Replit Republish clicked after the owner approved the publish step in this session. Replit showed Live, "published 2 minutes ago", at about 03:42 UTC on Dec 18, 2026 (`augmentrart.com` served 200 with bundle `index-C_jMRPgQ.js` at 03:43 UTC). Published tree: `25530ea51fde682d04f19d45bc05493f76278489`. GitHub `main` had moved to `727ef39`, which is `25530ea` plus three Replit Agent "Published your App" commits with an empty file diff against `25530ea`. The workspace was at `727ef39` (equal to `origin/main`) after Pull; Sync was not used and nothing was pushed. LIKELY: the live site serves slice 9 (the bundle contains `room-camera`; it is minified and cannot be matched to a commit hash).
+2. **Functionalities and gate results.** CONFIRMED: no file changed between `25530ea` and the workspace tree; `src/server/db/migrations` holds 13 files ending `0013_thumbnails.sql`. Production Database (read-only view) and the workspace database each returned: 13 `schema_migrations` rows, last `0013_thumbnails.sql`, column fingerprint `82a3e19148ba`, index fingerprint `65ad3355e645`. The ledger ends at 0013 and the schema diff is empty. No migration, no data-dropping step. Read-only queries only; no key value was read.
+3. **Data structures and algorithms.** None. No migration.
+4. **Walk results.** Frames: exact 375x812 and 1280x800 in the built-in browser (signed out); 1280 in the owner's Chrome (signed in as owner; Chrome would not go below 500 wide, so a 500-wide signed-in run stands in for 375 and is not an exact frame).
+
+| Check | Width | Sign-in | Result |
+|---|---|---|---|
+| Room live budget | 375 | out | Passed: 1 live slot, 1 frame, no horizontal overflow |
+| Room live budget | 500 | in | 1 live slot (not an exact 375 frame) |
+| Room live budget | 1280 | out and in | Passed: 3 live slots, 3 frames |
+| Room focus by position | 1280 | in | Passed: arrows shift focus |
+| Room overlay previous, next, close | 375 out; 1280 in | | Passed; live frames return after close |
+| Wall live count | 375 | out | Passed: 1 live slot |
+| Wall live count | 1280 | out | Passed: 2 live slots (artist has two pieces) |
+| Wall overlay | 375 | out | Passed: previous, next, mute, volume, sound engine off, close shown |
+| No sound or camera before a press | 375 and 1280 | out and in | Passed: "Start camera" and "Sound engine off" shown, no video or audio element |
+| Room camera and opacity (wall) | | owner | Passed in the owner's hand: see below |
+| Per-kind overlay interactivity, image view, room sound shared between wall and overlay | | | Not exercised (needs camera and sound in the overlay) |
+| Room, wall, signed in at exact 375 | 375 | in | Not exercised (Chrome minimum width 500) |
+| Signed-out room focus, wall focus, wall at 1280 overlay | | | Not exercised |
+| Sound and microphone refusal paths, release on leave | | | Not exercised |
+| Downloads (single, wall ZIP, collection ZIP, bundle choice, floor, unzip offline) | | | Not exercised (no download permission given in this run) |
+
+5. **Criteria and pass test; owner's checks in his words.** The owner's words, Dec 18, 2026: "Camera works and overlays on the wall with full opacity controls. I can't access instruments or the camera in the expanded view (the exhibit view) of each piece in the gallery VR view so I cannot test the sound at all, despite the sound options being present. The microphone does not show up either in the gallery VR view in general or specifically in the exhibit view. And, because the camera doesn't work in the exhibit view, the grammar checks for the hand gestures do not work. When just in the gallery VR view without a specific piece selected, the hand navigation is a bit rough and doesn't really follow the hand that well in terms of rotating and turning the view properly."
+
+**Findings (no issue created; each is created only on the owner's word):**
+- **F1, failed:** in the room's exhibit (overlay) view the camera and instruments are not reachable, so audible sound, effect quality and shared room sound could not be tested. The sound controls are shown but do not give access.
+- **F2, failed:** the microphone control does not appear in the room or in the exhibit view.
+- **F3, failed (follows from F1):** the grammar hand check (palm look, dwell pinch lock, orbit and travel, palm zoom, release and hand-loss stop, module-only piece) could not be run in the exhibit view.
+- **F4, failed:** room hand navigation (no piece selected) is rough and does not follow the hand well in rotating and turning. The S9-09 B1 direction fix is therefore not accepted as live by feel.
+- **F5, cosmetic:** the room header ("Back", "Collection room") overlaps the site nav at 375, 500 and 1280.
+- **Note:** the live slot count reads 0 while the overlay is open; this looks intended.
+
+Not every check passed at both widths, so the pass test on the walk is not met. The record itself is committed on the branch and verified with `git ls-remote`.
+
 ### Prompt S9-08.2: merge of `feat/replit-deploy-slice9`
 
 - **Kind:** merge
