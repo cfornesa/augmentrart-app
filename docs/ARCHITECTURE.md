@@ -1127,6 +1127,13 @@ and the single-file route retains its opt-in. The menu is slice 11 work.
 Authenticated HEAD requests return the exact file size in Content-Length.
 The single-file control compares sizes with and without opt-in before download.
 
+**CONFIRMED [S10-06.2]** The room overlay checks the owner-only editor read
+and requests the full piece bundle. The wall compares its slug with the
+authenticated /api/me artist slug. The room and wall request their existing
+ZIP routes with HEAD for the archive size, then GET for the download.
+The room collection control is available to signed-in owners. No new route
+or builder is used.
+
 **CONFIRMED [S9-06 implementation]** Hand movements require the camera
 choice. Effects follow instruments. Downloaded engines omit microphone
 capture and controls. ZIP HTML files reference shared runtime files in
