@@ -1,3 +1,5 @@
+import { SCALES, VOICES, stepNote, movementSound, scaleMidi } from '../../../core/sonicPresets.js';
+import { voiceOverride } from './voiceOverride.js';
 import * as Tone from 'tone';
 import { createEffects } from './effects.js';
 import { createMicrophone } from './microphone.js';
@@ -31,6 +33,11 @@ export function cameraPoint(x: number, y: number, sourceWidth: number, sourceHei
 export type Assets = { wasm: string; model: string; loader?: string; binary?: string };
 export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding: InstrumentBinding, assets: Assets): () => void {
   let disposed = false, enabled = true, volume = 0.7, mode: 'piano' | 'theremin' = 'piano';
+  const overrides = binding.slug ? voiceOverride(localStorage, binding.slug) : null;
+  let voiceName = overrides?.read() ?? binding.instrument;
+  const scale = SCALES[binding.scale ?? 'chromatic'] ?? SCALES.chromatic!;
+  let timer: number | undefined, stepIndex = 0;
+  let movementActive = false;
   const microphone = createMicrophone();
   const cameraStream = sharedCamera(() => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }));
   let cameraHeld = false, micActive = false, micPending = false, micGeneration = 0;
@@ -40,7 +47,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   let connection: MutationObserver | undefined;
   let restore: (() => void) | undefined;
   let animation = 0, generation = 0, lastTime = -1, lastMidi = -1;
-  let piano: Tone.PolySynth | null = null, theremin: Tone.Synth | null = null;
+  let piano: Tone.PolySynth | null = null, theremin: Tone.Synth | null = null, movementFilter: Tone.Filter | null = null;
   const controls: HTMLElement[] = [];
   const status = document.createElement('span'); status.setAttribute('role', 'status');
   let cameraOpacity = defaultCameraOpacity(binding.placement);
@@ -63,9 +70,10 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     if (!piano) {
       const families = { synth: Tone.Synth, amsynth: Tone.AMSynth, fmsynth: Tone.FMSynth, membranesynth: Tone.MembraneSynth,
         metalsynth: Tone.MetalSynth, plucksynth: Tone.Synth, duosynth: Tone.DuoSynth };
-      const voice = families[binding.instrument as keyof typeof families] ?? Tone.Synth;
+      const voice = families[voiceName as keyof typeof families] ?? Tone.Synth;
       piano = new Tone.PolySynth(voice as typeof Tone.Synth).connect(chain.input);
-      theremin = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.08, release: 0.15 } }).connect(chain.input);
+      movementFilter = new Tone.Filter(20000, 'lowpass').connect(chain.input);
+      theremin = new (voice as typeof Tone.Synth)().connect(movementFilter);
       updateVolume();
     }
     return true;
@@ -90,15 +98,50 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   const keys = document.createElement('div'); keys.hidden = true; keys.setAttribute('aria-label', 'Instrument keys');
   const pianoButton = button('Piano', () => { mode = 'piano'; keys.hidden = false; audio(); });
   const thereminButton = button('Theremin', () => { mode = 'theremin'; keys.hidden = false; audio(); });
-  const notes = [60, 62, 64, 65, 67, 69, 71, 72];
-  const letters = 'asdfghjk';
+  const notes = [...scale.map(n => 60 + n), 72];
+  const letters = 'asdfghjkl;';
   notes.forEach((midi, i) => {
-    const key = document.createElement('button'); key.type = 'button'; key.textContent = ['C','D','E','F','G','A','B','C'][i]!;
+    const key = document.createElement('button'); key.type = 'button'; key.textContent = Tone.Frequency(midi, 'midi').toNote().replace(/-?\d+$/, '');
     key.onpointerdown = e => { key.setPointerCapture(e.pointerId); note(midi, true); };
     key.onpointerup = key.onpointercancel = () => note(midi, false);
     key.onclick = e => { if (e.detail === 0) { note(midi, true); note(midi, false); } };
     keys.append(key);
   });
+  if (overrides && binding.instrument !== 'none') {
+    const select = document.createElement('select'); select.setAttribute('aria-label', 'Your voice');
+    const original = document.createElement('option'); original.value = ''; original.textContent = 'Piece voice'; select.append(original);
+    for (const v of VOICES) { const option = document.createElement('option'); option.value = v; option.textContent = v; select.append(option); }
+    select.value = overrides.read() ?? '';
+    function changeVoice() {
+      const hadAudio = Boolean(piano);
+      stopAudio();
+      voiceName = overrides?.read() ?? binding.instrument;
+      if (hadAudio) audio();
+    }
+    select.onchange = () => { if (select.value) overrides.write(select.value); else overrides.clear(); changeVoice(); };
+    host.append(select); controls.push(select);
+    button('Clear voice', () => { overrides.clear(); select.value = ''; changeVoice(); });
+  }
+  let automatic: HTMLButtonElement | undefined;
+  function stopSteps() {
+    if (timer !== undefined) window.clearInterval(timer);
+    timer = undefined;
+    if (automatic) automatic.textContent = 'Start sequence';
+  }
+  if (binding.mode === 'ambient' || binding.mode === 'step') {
+    automatic = button('Start sequence', () => {
+      if (timer !== undefined) { stopSteps(); return; }
+      if (!audio()) return;
+      mode = 'piano';
+      const tick = () => {
+        const midi = stepNote(scale, 60, stepIndex, Math.random);
+        stepIndex = scale.indexOf(midi - 60);
+        note(midi, true);
+      };
+      tick(); timer = window.setInterval(tick, binding.mode === 'ambient' ? 800 : 250);
+      if (automatic) automatic.textContent = 'Stop sequence';
+    });
+  }
   const pressed = new Set<string>();
   function keydown(e: KeyboardEvent) {
     const k = e.key.toLowerCase(), i = letters.indexOf(k);
@@ -108,7 +151,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   function keyup(e: KeyboardEvent) { const k = e.key.toLowerCase(); if (pressed.delete(k)) note(notes[letters.indexOf(k)]!, false); }
   window.addEventListener('keydown', keydown); window.addEventListener('keyup', keyup);
   function stopCamera() {
-    generation++; cancelAnimationFrame(animation);
+    movementActive = false; generation++; cancelAnimationFrame(animation);
     connection?.disconnect(); connection = undefined;
     if (cameraHeld) {
       cameraStream.release('view');
@@ -124,7 +167,10 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     lastTime = -1; send({ type: 'augmentrart:hand', x: 0, y: 0, present: false });
     camera.textContent = 'Start camera';
   }
-  const camera = button('Start camera', () => { if (stream) stopCamera(); else void startCamera(); });
+  const camera = button('Start camera', () => {
+    if (stream) stopCamera();
+    else { if (binding.mode && binding.hand) audio(); void startCamera(); }
+  });
   async function startCamera() {
     const current = ++generation;
     camera.disabled = true; status.textContent = '';
@@ -156,6 +202,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       await video.play();
       if (current !== generation || disposed) return;
       camera.textContent = 'Stop camera';
+      if (binding.mode && binding.hand && audio()) movementActive = true;
       opacityLabel.hidden = false;
       if (binding.hand) {
         const files = assets.loader && assets.binary ? { wasmLoaderPath: assets.loader, wasmBinaryPath: assets.binary } : await FilesetResolver.forVisionTasks(assets.wasm);
@@ -178,8 +225,16 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
             const pose = wrist ? cameraPoint(wrist.x, wrist.y, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight) : { x: 0, y: 0 };
             const { x, y } = point ? cameraPoint(point.x, point.y, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight) : { x: 0, y: 0 };
             send({ type: 'augmentrart:hand', x, y, present: Boolean(point), palmScale, pinch, pose: pinch ? 'pinch' : 'open', wrist: pose });
-            if (point && mode === 'theremin' && enabled) {
-              const midi = handMidi(x);
+            if (binding.mode && point && enabled && movementActive) {
+              const sound = movementSound(x, y, palmScale, true);
+              movementFilter?.frequency.rampTo(200 + sound.brightness * 10000, .06);
+              if (theremin) {
+                theremin.frequency.rampTo(Tone.Frequency(scaleMidi(sound.midi, scale), 'midi').toFrequency(), .06);
+                if (lastMidi < 0) theremin.triggerAttack(Tone.Frequency(scaleMidi(sound.midi, scale), 'midi').toNote());
+                lastMidi = sound.midi;
+              }
+            } else if (point && mode === 'theremin' && enabled) {
+              const midi = scaleMidi(handMidi(x), scale);
               if (midi !== lastMidi) { if (lastMidi >= 0) note(lastMidi, false); note(midi, true); lastMidi = midi; }
             } else if (lastMidi >= 0) { note(lastMidi, false); lastMidi = -1; }
           }
@@ -225,9 +280,10 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     unmuteButton.hidden = true;
   }
   function stopAudio() {
+    stopSteps();
     stopMic();
     if (piano || theremin || chain) {
-      piano?.dispose(); theremin?.dispose(); piano = null; theremin = null; chain?.dispose(); chain = null;
+      piano?.dispose(); theremin?.dispose(); movementFilter?.dispose(); movementFilter = null; piano = null; theremin = null; chain?.dispose(); chain = null;
       void (Tone.getContext().rawContext as AudioContext).suspend().catch(() => {});
     }
   }

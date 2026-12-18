@@ -1,8 +1,12 @@
+import { SCALES, GENRES } from './sonicPresets.js';
 export const PIECE_SETTINGS = [
   { key: 'click-placement', name: 'Where new things appear when you click', part: 'settings', attribute: 'data-click-placement', values: ['exact', 'top', 'middle', 'bottom'], default: 'exact' },
   { key: 'camera-overlay', name: 'Camera', part: 'settings', attribute: 'data-camera-overlay', values: ['off', 'on'], default: 'off' },
   { key: 'camera-placement', name: 'Where the camera shows', part: 'settings', attribute: 'data-camera-placement', values: ['overlay', 'background'], default: 'overlay' },
   { key: 'instrument', name: 'Instrument', part: 'settings', attribute: 'data-instrument', values: ['none', 'synth', 'amsynth', 'fmsynth', 'membranesynth', 'metalsynth', 'plucksynth', 'duosynth'], default: 'none' },
+  { key: 'scale', name: 'Scale', part: 'settings', attribute: 'data-scale', values: Object.keys(SCALES), default: 'chromatic' },
+  { key: 'genre', name: 'Genre', part: 'settings', attribute: 'data-genre', values: ['none', ...Object.keys(GENRES)], default: 'none' },
+  { key: 'sonic-mode', name: 'Sonic mode', part: 'settings', attribute: 'data-sonic-mode', values: ['manual', 'ambient', 'step'], default: 'manual' },
   { key: 'hand-motion', name: 'Move with your hand', part: 'settings', attribute: 'data-hand-motion', values: ['off', 'on'], default: 'off' },
   { key: 'immersive-camera-overlay', name: 'Camera', part: 'settings', attribute: 'data-immersive-camera-overlay', values: ['same', 'off', 'on'], default: 'same', immersive: true },
   { key: 'immersive-camera-placement', name: 'Where the camera shows', part: 'settings', attribute: 'data-immersive-camera-placement', values: ['same', 'overlay', 'background'], default: 'same', immersive: true },
@@ -71,4 +75,9 @@ export function isSettingOnlyChange(before: string, after: string): boolean {
     return element;
   };
   return strip(original) === strip(next) && !sameSettingValues(before, after);
+}
+
+export function explicitSetting(html: string, key: SettingKey): string | undefined {
+  const value = rawValue(html.match(settingElement)?.[0] ?? '', definition(key).attribute);
+  return valid(key, value) ? value : undefined;
 }
