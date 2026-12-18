@@ -11758,6 +11758,12 @@ Step 0: origin and both tips as reported; the diff holds only the S9-05 build fi
 
 ### Prompt S9-06.1: build
 
+**Build records (before implementation)**
+
+- CONFIRMED — Permission. The existing route requires a signed-in artist, reads only that artist’s piece, and returns 403 for non-active or download-off pieces. ZIP access will remain owner-only and use the same publication and permission floor.
+- CONFIRMED — ZIP writer. No ZIP writer is installed or declared in the lockfile. Add fflate 0.8.4, whose registry unpacked size is 836,063 bytes, for ZIP creation.
+- CONFIRMED — Shared assets. S8-08 keeps portable files self-contained and forbids per-piece copies of shared runtime assets. A ZIP can keep a single runtime file beside the extracted HTML files, referenced by relative path. Individual HTML downloads retain inline assets. CONFIRMED — measured shared asset sizes are 279,038 bytes without tracking and 30,982,665 bytes with tracking, including base64 expansion. The model viewer is another shared file when needed. Authenticated HEAD requests report the generated download size before download.
+
 - **Kind:** build
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1
@@ -11779,6 +11785,13 @@ Unit: the bundle rule for each feature combination; the floor filters (draft, ar
 
 **5. Criteria and pass test**
 The floor holds in every ZIP, the bundle choice decides the contents through one rule, and the microphone and effects behave as ruled. **Pass test:** gates and walk pass, pushed on `feat/download-bundles`, verified with `git ls-remote`.
+**Build result (S9-06.1)**
+
+- CONFIRMED — The core rule controls single files and both ZIP routes. The owner wall uses the owner's pieces. The collection follows the gallery and lists other artists' public pieces as omitted. No code from those pieces is read. Drafts, archives and download-off pieces are named in README. The portable engine excludes microphone capture and controls, as ruled. Owner confirmation remains for merge.
+- CONFIRMED — ZIPs share runtime and model viewer files. Single HTML files retain inline assets. Hand tracking requires camera; effects follow instruments. Authenticated HEAD responses give the file size, and the single-file control shows the added bytes before opt-in. No data was stored for the choice.
+- CONFIRMED — `npm test` passed 213/213, zero skips, on fresh `augmentrart_s9_06_test_8`. `npm run check` and `git diff --check` passed. Clerk test sign-in passed 2/2 using `augmentrart_s9_06_test_4`, with E2E_BASE_URL unset. Chromium required permission to launch outside the sandbox.
+- CONFIRMED — Production build and start on port 3418 used `augmentrart_s9_06_test_10`. At 375 and 1280 the signed-in Download control worked. Wall and collection ZIPs opened offline, with two pieces each. The non-camera asset omitted MediaPipe, the README named disabled, draft and archived pieces, and HEAD sizes matched the files. Both widths produced 82,003-byte wall ZIPs, 82,089-byte collection ZIPs and 9,242-byte default single files. The single-file opt-in size matched its response. No metered AI calls were made.
+
 ### Prompt S9-06.2: merge of `feat/download-bundles`
 
 - **Kind:** merge

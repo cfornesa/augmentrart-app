@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { instrumentBinding } from '../../../core/instrumentSignals';
 import { readSetting } from '../../../core/pieceRegistry';
 import { apiFetch } from '../../request';
+import { downloadSize } from './downloadApi';
 
 export default function DownloadButton({ slug, fetchFile }: { slug: string; fetchFile(token: string, slug: string, instruments?: boolean): Promise<Blob> }) {
   const { getToken } = useAuth();
@@ -16,8 +17,8 @@ export default function DownloadButton({ slug, fetchFile }: { slug: string; fetc
       .then(value => {
         if (!current) return;
         setAllowed(Boolean(value?.allowed));
-        if (value?.allowed && value.binding) void fetch('/vendor/instruments/size').then(r => r.json())
-          .then((result: { bytes: number }) => { if (current) setSize(result.bytes); }).catch(() => {});
+        if (value?.allowed && value.binding) void getToken().then(token => token ? downloadSize(token, slug) : null)
+          .then(bytes => { if (current && bytes !== null) setSize(bytes); }).catch(() => {});
       }).catch(() => {});
     return () => { current = false; };
   }, [getToken, slug]);

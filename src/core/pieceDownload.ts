@@ -17,14 +17,14 @@ export function usesModelScript(code: PieceCode): boolean {
 }
 
 // `files` must hold only the owner's own live files; any other address stays as written.
-export function inlinePieceMedia<T extends PieceCode>(code: T, files: ReadonlyMap<string, InlineFile>, modelScript?: string): T {
+export function inlinePieceMedia<T extends PieceCode>(code: T, files: ReadonlyMap<string, InlineFile>, modelScript?: string, sharedModel = false): T {
   const fill = (text: string) => text.replace(FILE_ADDRESS, (address, id: string) => {
     const file = files.get(id);
     return file ? `data:${file.contentType};base64,${file.base64}` : address;
   });
   let htmlCode = fill(code.htmlCode);
   if (modelScript !== undefined) {
-    const inline = `<script>${modelScript.replace(/<\/script/gi, '<\\/script')}</script>`;
+    const inline = sharedModel ? '<script src="../assets/model-viewer.js"></script>' : `<script>${modelScript.replace(/<\/script/gi, '<\\/script')}</script>`;
     htmlCode = htmlCode.replace(MODEL_SCRIPT_TAG, () => inline);
   }
   return { ...code, htmlCode, cssCode: fill(code.cssCode), generatedCode: fill(code.generatedCode) };
@@ -44,6 +44,7 @@ export function downloadControls(view: PieceView): PieceControl[] {
   return pieceControls(view).filter(control => !['open', 'vr', 'download', 'love'].includes(control));
 }
 
+import type { DownloadFeature } from './downloadBundle.js';
 import { buildPieceDocument, escapeHtml } from './pieceDocument.js';
 
 export function externalReferences(code: PieceCode): string[] {
@@ -52,20 +53,23 @@ export function externalReferences(code: PieceCode): string[] {
   return [...new Set(Array.from(matches, match => match[1]!))];
 }
 
-export function downloadContents(code: PieceCode, instruments = false): string {
+export function downloadContents(code: PieceCode, instruments = false, features?: readonly DownloadFeature[]): string {
   const addresses = externalReferences(code);
   const model = usesModelScript(code);
   return 'This file contains the piece’s HTML, styles and JavaScript' +
-    (model ? ', the model viewer' : '') + (instruments ? ', the instrument and camera engine' : '') +
+    (model ? ', the model viewer' : '') + (instruments ? (features ? ', the selected interactive engine' : ', the instrument and camera engine') : '') +
     ' and any included media. ' +
+    (features ? ['instruments', 'camera', 'hand movements'].map((feature) =>
+      `${feature[0]!.toUpperCase() + feature.slice(1)}: ${features.includes(feature as DownloadFeature) ? 'included when declared by the piece' : 'excluded'}.`).join(' ') +
+      ' Sound effects travel with instruments. Microphone access is excluded. ' : '') +
     (addresses.length ? 'These addresses remain on the internet: ' + addresses.join(', ') + '. ' : 'No external library addresses were found in the piece code. ') +
     'There is no Love or immersive room inside this file. Visit the piece page on AugmentrART for them, and for Download and Open on its own.';
 }
 
-export function buildPieceDownload(input: { title: string; version: PieceCode; view: PieceView; pieceUrl: string; contentsCode?: PieceCode; instrumentAssets?: PortableInstrumentAssets }): string {
+export function buildPieceDownload(input: { title: string; version: PieceCode; view: PieceView; pieceUrl: string; contentsCode?: PieceCode; instrumentAssets?: PortableInstrumentAssets; binding?: import('./instrumentSignals.js').InstrumentBinding | null; shared?: boolean; features?: readonly DownloadFeature[] }): string {
   const { title, version, view, pieceUrl } = input;
-  const binding = instrumentBinding(version.htmlCode, view === 'gallery' || view === 'world');
-  const engine = binding && input.instrumentAssets ? portableInstrumentScript(binding, input.instrumentAssets) : '';
+  const binding = input.binding === undefined ? instrumentBinding(version.htmlCode, view === 'gallery' || view === 'world') : input.binding;
+  const engine = binding && input.instrumentAssets ? portableInstrumentScript(binding, input.instrumentAssets, input.shared) : '';
   const controls = downloadControls(view);
   const frame = buildPieceDocument({ title, version, thumbnailCapture: true, worldSteering: view === 'world' });
   const buttons = controls.map(control => {
@@ -80,7 +84,7 @@ export function buildPieceDownload(input: { title: string; version: PieceCode; v
 <title>${escapeHtml(title)}</title>
 <style>body{margin:0;background:#171722;color:#fff;font:16px system-ui}main{display:flex;flex-direction:column;min-height:80vh}.piece-frame-wrap{position:relative;flex:1;min-height:65vh}iframe{position:absolute;inset:0;border:0;width:100%;height:100%;background:white}nav{display:flex;gap:.6rem;flex-wrap:wrap;padding:.75rem}button,nav a{font:inherit;color:inherit;background:transparent;border:1px solid #aaa;border-radius:.4rem;padding:.5rem;cursor:pointer}aside{padding:1rem;overflow-wrap:anywhere}a{color:inherit}.full{position:fixed;inset:0;z-index:10;background:#171722}</style>
 </head><body><main id="viewer"><div class="piece-frame-wrap"><iframe id="piece" title="${escapeHtml(title)}" sandbox="allow-scripts" srcdoc="${escapeHtml(frame)}"></iframe></div><nav>${buttons}</nav><span id="notice" role="status"></span></main>
-<aside><h1>${escapeHtml(title)}</h1><p>${escapeHtml(downloadContents(input.contentsCode ?? version, Boolean(engine)))}</p><a href="${escapeHtml(pieceUrl)}">Visit the piece page on AugmentrART</a></aside>
+<aside><h1>${escapeHtml(title)}</h1><p>${escapeHtml(downloadContents(input.contentsCode ?? version, Boolean(engine), input.features))}</p><a href="${escapeHtml(pieceUrl)}">Visit the piece page on AugmentrART</a></aside>
 <script>
 (function(){
 var viewer=document.getElementById('viewer'), frame=document.getElementById('piece'), full=document.getElementById('fullscreen'), notice=document.getElementById('notice'), pending=null;

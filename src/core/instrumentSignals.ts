@@ -41,17 +41,23 @@ export type InstrumentAssets = { wasm: string; model: string; loader?: string; b
 export type PortableInstrumentAssets = { script: string; loader: string; binary: string; model: string };
 
 // The portable page owns its assets and camera. Blob URLs keep the engine offline.
-export function portableInstrumentScript(binding: InstrumentBinding, assets: PortableInstrumentAssets): string {
+export function portableInstrumentScript(binding: InstrumentBinding, assets: PortableInstrumentAssets, shared = false): string {
   const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
   const script = assets.script.replace(/<\/script/gi, '<\\/script');
-  return `<script>${script}</script><script>
+  return `${shared ? '<script src="../assets/instruments.js"></script>' : `<script>${script}</script>`}<script>
 (function(){
-var data=${json({ loader: assets.loader, binary: assets.binary, model: assets.model })};
+var data=${shared ? "AugmentrPortableData" : json({ loader: assets.loader, binary: assets.binary, model: assets.model })};
 function blob(value,type){var raw=atob(value),bytes=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return URL.createObjectURL(new Blob([bytes],{type:type}))}
-var urls={loader:blob(data.loader,'text/javascript'),binary:blob(data.binary,'application/wasm'),model:blob(data.model,'application/octet-stream'),wasm:''};
+var urls={loader:data.loader?blob(data.loader,'text/javascript'):'',binary:data.binary?blob(data.binary,'application/wasm'):'',model:data.model?blob(data.model,'application/octet-stream'):'',wasm:''};
 var host=document.createElement('div');document.querySelector('#viewer nav').append(host);
-var stop=AugmentrInstruments.mountInstrument(host,document.getElementById('viewer'),${json(binding)},urls);
+var stop=AugmentrInstruments.mountInstrument(host,document.getElementById('viewer'),${json({ ...binding, mic: false })},urls,true);
 window.addEventListener('pagehide',function(){stop();URL.revokeObjectURL(urls.loader);URL.revokeObjectURL(urls.binary);URL.revokeObjectURL(urls.model)},{once:true});
 })();
 </script>`;
+}
+
+export function portableInstrumentSharedAsset(assets: PortableInstrumentAssets): string {
+  return assets.script + '\nvar AugmentrPortableData=' + JSON.stringify({
+    loader: assets.loader, binary: assets.binary, model: assets.model
+  }).replace(/</g, '\\u003c') + ';';
 }
