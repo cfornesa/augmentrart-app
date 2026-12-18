@@ -3,12 +3,12 @@ import { Link, useSearchParams } from 'react-router';
 import { exhibitSlots, type ExhibitPosition } from '../../../core/exhibitSlots.js';
 import type { InstrumentBinding } from '../../../core/instrumentSignals.js';
 import { fetchArtist, fetchGallery, type GalleryPiece } from '../../api.js';
-import { RoomPiece } from './RoomPiece.js';
+import { RoomPiece } from '../../components/RoomPiece.js';
 import RoomCamera from './RoomCamera.js';
-import WallOverlay, { RoomSoundControls } from './WallOverlay.js';
+import WallOverlay, { RoomSoundControls } from '../../components/WallOverlay.js';
 import { createSilentRoomController } from './SilentRoomController.js';
 import { directionStep, isRoomDirection, moveRoom, type RoomDirection } from './movement.js';
-import { createRoomSound, initialRoomSound, type RoomSoundState } from './roomSound.js';
+import { createRoomSound, initialRoomSound, type RoomSoundState } from '../../components/roomSound.js';
 
 const spacing = 440;
 const start = { x: 0, z: 0 };

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { exhibitSlots } from '../src/core/exhibitSlots.js';
 import { createSilentRoomController } from '../src/web/features/rooms/SilentRoomController.js';
-import { initialRoomSound } from '../src/web/features/rooms/roomSound.js';
-import { overlayKind } from '../src/web/features/rooms/roomKinds.js';
+import { initialRoomSound } from '../src/web/components/roomSound.js';
+import { overlayKind } from '../src/web/components/roomKinds.js';
 
 const slots = [{ id: 'a', x: -10, z: 0 }, { id: 'b', x: 10, z: 0 }, { id: 'c', x: 50, z: 0 }, { id: 'd', x: 90, z: 0 }];
 test('room budgets, distance, wall-order ties and resting IDs', () => {
@@ -37,7 +37,7 @@ test('room sound starts independently and overlay kinds preserve interactivity',
 });
 test('resting wall slots render images without frames and all room frames are sandboxed', async () => {
   const wall = await readFile('src/web/features/rooms/CollectionRoom.tsx', 'utf8');
-  const frame = await readFile('src/web/features/rooms/RoomPiece.tsx', 'utf8');
+  const frame = await readFile('src/web/components/RoomPiece.tsx', 'utf8');
   assert.match(wall, /overlay === null && selection\.live\.includes\(piece\.slug\)\s*\? <RoomPiece/);
   assert.match(wall, /<img src=\{piece\.thumbnailUrl\}/);
   assert.match(frame, /sandbox="allow-scripts"/);

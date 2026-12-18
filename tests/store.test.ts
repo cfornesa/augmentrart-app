@@ -57,6 +57,11 @@ test('Postgres setup is idempotent and all store reads keep drafts private', { s
     await pool.query("UPDATE artists SET photo_public = FALSE WHERE slug = 'jun-park'");
     assert.equal((await store.getArtistWithPublicPieces('jun-park'))?.artist.photoUrl, null);
     await pool.query("UPDATE artists SET photo_url = NULL WHERE slug = 'jun-park'");
+    await pool.query("UPDATE pieces SET status = 'archived' WHERE slug = 'tidal-orbit'");
+    const artistWithArchive = await store.getArtistWithPublicPieces('mira-sol');
+    assert.ok(artistWithArchive && !artistWithArchive.pieces.some(p => p.slug === 'tidal-orbit'));
+    assert.ok(artistWithArchive.pieces.every(p => p.slug !== 'paper-comet'));
+    await pool.query("UPDATE pieces SET status = 'active' WHERE slug = 'tidal-orbit'");
     await pool.query("UPDATE pieces SET deleted_at = NOW() WHERE slug = 'tidal-orbit'");
     const pieceDeletedList = await store.listPublicPieces(100, 0);
     assert.equal(pieceDeletedList.total, 5);

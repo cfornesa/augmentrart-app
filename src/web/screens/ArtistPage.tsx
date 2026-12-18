@@ -70,6 +70,7 @@ export default function ArtistPage() {
         {result.artist.photoUrl && <img className="artist-profile__photo" src={result.artist.photoUrl} alt={`${result.artist.name}'s profile`} />}
         <h1>{result.artist.name}</h1>
         <Link to={`/room?artist=${encodeURIComponent(slug)}`}>Artist room</Link>
+        <Link to={`/artist/${encodeURIComponent(slug)}/wall`}>Artist gallery wall</Link>
         {result.artist.bio && <p className="artist-profile__bio">{result.artist.bio}</p>}
       </header>
       {result.pieces.length ? <GridView pieces={result.pieces} /> : <p className="state-message">No pieces yet.</p>}
