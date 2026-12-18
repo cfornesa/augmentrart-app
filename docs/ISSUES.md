@@ -13319,7 +13319,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Creates:** `src/core/instrumentRange.ts` (range rule); tests
 - **Changes:** `src/web/features/instruments/InstrumentControls.tsx` (key drawing and range), the per-piece settings registry and its two doors for the two new values only if the first step proves none can hold them, the per-visitor override in the browser, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 134
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Tinkerer and Curious Visitor (play); Independent Interactive Artist (sets the range)
 - **Platform effect:** Browser; touch, pointer and computer keys. Checked at 375 and 1280 (the key row must fit or scroll at phone width).
 - **What changes for existing users and pieces:** Piano keys look like piano keys. The octave range and the number of octaves can be set, and the theremin plays the same range. Pieces with no setting keep today's range.
@@ -13337,7 +13337,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/piano-keys-ranges`
-- **Status:** Open
+- **Status:** Closed
 
 **Answer:** Both: the artist sets the default range in the piece settings; the visitor can shift the range while playing; the shift is local to the visit and is not saved. (Owner, Dec 18, 2026.)
 
@@ -13380,7 +13380,7 @@ Automated gates and the local walk pass. The owner’s audible theremin, key app
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/piano-keys-ranges`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-09 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -13396,6 +13396,23 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every S10-09 status line reads Closed.
+
+**Merge result, S10-09.2**
+
+**1. Deliverables**
+Merge commit `aa2639e1a783a4870be0db862ec5746ad4d2472e` integrated the 13 scoped files into main. All three S10-09 statuses are Closed.
+
+**2. Functionalities**
+The piano keys, shared range and visitor override are on main.
+
+**3. Data structures and algorithms**
+The merge adds no independent data structures or algorithms.
+
+**4. Testing**
+CONFIRMED: `git diff --check` passed. `npm test` passed 237 of 237 with fresh disposable database `augmentrart_s10_09_test_4`. `npm run check` passed. The local Clerk sign-in setup passed 1 of 1 with `E2E_BASE_URL` unset after Chromium launched outside the sandbox. The merge was pushed and its remote tip verified.
+
+**5. Criteria and pass test**
+The automated gates passed. The owner check for keys reading as keys, range feel and audible theremin across the range stands for S10-13.
 
 ---
 
