@@ -2137,3 +2137,14 @@ and movement bounds from count, pitch and margin. The room draws the wall,
 level floor and ceiling and end walls in CSS 3D. Public pages append as they
 arrive, with the visitor position adjusted to preserve the existing view.
 The shared live-slot budget and sandbox remain unchanged.
+
+### S10-08 platform room inclusion
+
+**CONFIRMED** The version's settings element holds the `platform-room` on/off
+choice. The editor and AI settings path share the registry. The public pieces
+read accepts a platform room flag and filters the current HTML before pagination.
+Other public reads retain their existing visibility rules. No migration is needed.
+
+**CONFIRMED** The identity route checks for an existing artist before the
+browser displays the notice. Browser storage remembers it per account on that
+browser.

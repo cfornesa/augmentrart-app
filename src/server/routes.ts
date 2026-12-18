@@ -19,7 +19,7 @@ export function createRoutes(store: Store): Router {
       const requestedLimit = wholeNumber(request.query.limit, DEFAULT_LIMIT);
       const limit = Math.min(requestedLimit || DEFAULT_LIMIT, MAX_LIMIT);
       const offset = wholeNumber(request.query.offset, 0);
-      const result = await store.listPublicPieces(limit, offset);
+      const result = await store.listPublicPieces(limit, offset, request.query.room === 'platform');
       response.json({ ...result, limit, offset });
     } catch (error) {
       console.error('GET /pieces failed', error);

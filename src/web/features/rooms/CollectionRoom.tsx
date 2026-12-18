@@ -89,7 +89,7 @@ export default function CollectionRoom() {
             if (live) setTitle(page.artist.name + ' room');
             batch = page.pieces; more = Boolean(page.hasMore);
           } else {
-            const page = await fetchGallery(100, offset);
+            const page = await fetchGallery(100, offset, true);
             batch = page.pieces; more = offset + batch.length < page.total;
           }
           if (!live) return;

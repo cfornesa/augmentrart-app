@@ -28,8 +28,9 @@ export interface ArtistDetail {
   hasMore?: boolean;
 }
 
-export async function fetchGallery(limit = 24, offset = 0): Promise<GalleryPage> {
+export async function fetchGallery(limit = 24, offset = 0, platformRoom = false): Promise<GalleryPage> {
   const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  if (platformRoom) query.set('room', 'platform');
   const response = await fetch(`/api/pieces?${query}`);
   if (!response.ok) throw new Error('Gallery request failed');
   return response.json() as Promise<GalleryPage>;

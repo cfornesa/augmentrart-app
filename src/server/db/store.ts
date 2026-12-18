@@ -1,4 +1,5 @@
 import { publicPieceSql } from './publicPiece.js';
+import { roomIncluded } from '../../core/roomInclusion.js';
 import { storePool } from './pool.js';
 import { Pool } from 'pg';
 import { loveCountSql } from './reactionStore.js';
@@ -35,7 +36,7 @@ export interface PieceList {
 }
 
 export interface Store {
-  listPublicPieces(limit: number, offset: number): Promise<PieceList>;
+  listPublicPieces(limit: number, offset: number, platformRoom?: boolean): Promise<PieceList>;
   getPublicPieceBySlug(slug: string): Promise<PiecePage | null>;
   getArtistWithPublicPieces(slug: string, limit?: number, offset?: number): Promise<ArtistPage | null>;
 }
@@ -81,7 +82,12 @@ function toPiecePage(row: PieceRow): PiecePage {
 export class PostgresStore implements Store {
   constructor(private readonly pool: Pool) {}
 
-  async listPublicPieces(limit: number, offset: number): Promise<PieceList> {
+  async listPublicPieces(limit: number, offset: number, platformRoom = false): Promise<PieceList> {
+    if (platformRoom) {
+      const result = await this.pool.query<PieceRow>(`${PUBLIC_PIECE} ORDER BY p.updated_at DESC, p.slug ASC`);
+      const included = result.rows.filter(row => roomIncluded(row.html_code));
+      return { pieces: included.slice(offset, offset + limit).map(toListItem), total: included.length };
+    }
     const [items, count] = await Promise.all([
       this.pool.query<PieceRow>(`${PUBLIC_PIECE} ORDER BY p.updated_at DESC, p.slug ASC LIMIT $1 OFFSET $2`, [limit, offset]),
       this.pool.query<{ total: string }>(`SELECT COUNT(*) AS total FROM pieces p JOIN artists a ON a.id = p.artist_id WHERE ${publicPieceSql()} AND p.current_version_id IS NOT NULL`),

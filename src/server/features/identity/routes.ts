@@ -65,6 +65,15 @@ export function createIdentityRoutes(store: IdentityStore, readers: IdentityRead
     return userId;
   }
 
+  router.get('/me/room-notice', async (request, response) => {
+    try {
+      const userId = await requireUser(request, response);
+      if (!userId) return;
+      const artist = await store.findByClerkUserId(userId);
+      response.json({ existingArtist: Boolean(artist && !artist.deleted) });
+    } catch { response.status(500).json({ error: 'server_error' }); }
+  });
+
   router.get('/me', async (request, response) => {
     try {
       const userId = await requireUser(request, response);
