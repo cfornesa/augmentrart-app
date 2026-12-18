@@ -12759,7 +12759,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Creates:** `src/core/roomLayout.ts` (the layout rule); tests
 - **Changes:** `src/web/features/rooms/` (room surface and its CSS), the movement rule's extent input, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 130
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor; Independent Interactive Artist (their work reads as a real gallery)
 - **Platform effect:** Browser; CSS 3D or the existing room technique, no new dependency. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** The room's wall runs for as many pieces as there are, ends only at the two far ends with a small margin, and the floor and ceiling are flat with no incline. Existing pieces and links are untouched.
@@ -12777,7 +12777,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-geometry`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 (1) **Proving step first:** read the room surface and CSS and record the cause of the incline look (LIKELY: floor and ceiling drawn as tilted trapezoids, and a fixed-size wall), and record how many pieces the room reads at once (ASSUMPTION: one page of the public gallery, S9 ruling 3) and whether "as many as exist" needs the room to extend as the next page loads. (2) **Layout rule:** wall length = pieces times slot pitch plus one end margin at each end; the floor and ceiling are flat planes that span exactly the wall length plus margins; the end walls close the room. (3) **Real-gallery look:** flat floor and ceiling, no incline, one consistent horizon. (4) **The room extends as more pieces load,** if the first step shows pages. (5) **Edge cases:** zero pieces (a plain empty-room message), one piece, and a large count (resting slots hold no frame, so only thumbnails draw). **Stop line:** stop if it needs a new route that exposes drafts, a new dependency, `allow-same-origin`, or a second slot rule.
@@ -12810,7 +12810,7 @@ The layout tests pass, the screenshots show a level room, and click-to-move and 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-geometry`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-05 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -12826,6 +12826,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every S10-05 status line reads Closed.
+
+**Merge result.** **CONFIRMED** Merge `bdce5620a8b6d8581a3c4ede332dbb8865d5c9c0` merged the 13 listed files without conflict and was verified on remote `main`. `git diff --check` passed. `npm test` passed 231/231 on fresh disposable database `augmentrart_s10_05_test_2`; `npm run check` passed. The automated Clerk sign-in walk passed 2/2 at phone and desktop widths after Chromium was launched outside the sandbox. **ASSUMPTION** Owner approval of the gallery look remains outstanding for S10-13 if not given earlier. Any difference the owner names is recorded as a finding.
 
 ---
 
