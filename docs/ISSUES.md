@@ -12169,6 +12169,1159 @@ Step 0: origin and both tips as reported; the diff holds only the files the buil
 ---
 
 
+# AugmentrART issues, slice 10 (room and gallery completion)
+
+**Purpose:** close the room and gallery gaps the S9-08 deployed walk proved on the live site, and give every published piece a thumbnail, so the room, the artist wall, the exhibit view and the home universe carry the full piece experience. Scope follows "Future slices", "Slice 10", plus the thumbnail ruling of Dec 17, 2026.
+
+This list is a plan. It is not a go to start any issue; a planning or registry answer is a ruling to record, never an implementation go.
+
+**GitHub issues:** issues #124 to #127 stand open in milestone 10 as the audit records for findings F1 to F4 and keep their numbers: #124 (F1) and #126 (F3) map into S10-01, #125 (F2) into S10-02, #127 (F4) into S10-03. Muse creates the other slice 10 issues (S10-00 and S10-04 to S10-13) from `main` after this plan merges, before any build starts, in entry order, from #128, each joining milestone 10 at creation. No number below is given for them; the created number governs and Muse records the mapping. EXPECTED, ASSUMPTION: S10-00 takes #128, S10-04 #129, S10-05 #130, S10-06 #131, S10-07 #132, S10-08 #133, S10-09 #134, S10-10 #135, S10-11 #136, S10-12 #137, S10-13 #138.
+
+Grades: **CONFIRMED** (read in a named source, or an owner ruling), **LIKELY**, **ASSUMPTION**. Facts from the S9-08 deploy record and the owner's walk words are CONFIRMED. The code facts read for this plan (a few fixed-string searches in a fresh clone of `main` at `7277e2be`) are LIKELY, because no code was run; each entry's first step reads the code it needs and records the grade.
+
+## Rules for every slice 10 issue
+
+The slice 5 to 9 rules for every issue apply, with these:
+
+- **Routing is per prompt.** Documents and read-only confirmations: Claude Code, Claude Sonnet 5.5. Builds and all merges: Codex, GPT Luna 6.1, Medium. Review: OpenCode Go, Claude Haiku 5.5. Deploy and deployed walk: Claude Code driving the owner's Chrome. Every prompt states tool, exact model and mode at the top.
+- **Record rule (constant update):** every implementation prompt for an issue updates `docs/ISSUES.md` in the same commit, in five parts, grouped under that issue; the merge carries the close-out commit that flips that issue's status lines to Closed. Every entry carries this note in its own text.
+- **Sandbox:** `sandbox="allow-scripts"` only, in every view, never `allow-same-origin`. **No limit is dropped silently:** a limit changes only by a named owner ruling (the thumbnail entry names the case).
+- **Sound, camera, microphone:** Tone.js self-hosted, no CDN; engine only on a declared binding; camera and microphone visitor-activated only; every sample and frame stays on the device.
+- **Settings:** every per-piece setting lives in the existing per-piece registry, with the manual door and the AI door setting the same value. **Smallest-space test:** a new field, state, setting or dependency must prove no current one can hold its case. Each entry names its new fields with the proof, or says it adds none.
+- **Migrations:** none is planned. One enters only if an entry's first step proves the existing store cannot hold its case, as a numbered migration, safe to run twice, one transaction per file.
+- **Feature modules:** new work under `src/server/features/<name>/` and `src/web/features/<name>/`; features never import each other (`tests/boundaries.test.ts`). Shared rules in core (plain TypeScript).
+- **Stop conditions:** each prompt copies its own stop line only. An added stop is labelled as an addition with its reason.
+- **Checks written exactly:** grep targets with regex characters are fixed-string commands with the separator form, `grep -nF -- '<line>' <file>`. A file-content check names its tree: the working tree, or `git show origin/<branch>:<file>` for a branch tree in a fresh clone.
+- **Maintainability is the goal;** counts and removal are evidence only. **Personas:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist. Each entry names the profiles it serves.
+- **Gates:** `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk; a screen walk at 375 and 1280. Hosted sign-in is proven only by the deployed walk.
+- **Walk method notes:** width checks run in exact-size frames; a test camera or microphone proves wiring only; real hand, microphone and audible output need the owner (owner ruling, S8-09).
+
+## Rulings and assumptions recorded by this plan
+
+1. **Regrouping against the proposed set: none.** The thirteen proposed entries stand as S10-00 to S10-13. F1 and F3 share S10-01 (F3 depends on F1). Reason for keeping click-to-move and direction placement together in S10-04: both change the same room controls and the same movement rule. CONFIRMED (this plan's choice).
+2. **Thumbnail ruling recorded in full (CONFIRMED, owner, Dec 17, 2026):** a thumbnail must exist for every published piece, on the home page and the artist page, for 2D and 3D pieces. It supersedes the slice 8 allowance (S8-02, S8-03) that styled-HTML-only pieces keep the neutral tile. The slice 8 limits (capture inside the piece only; no capture library; no server rendering; no background job; no `allow-same-origin`) stay in force until S10-07.1's cause and limits record names a limit that must change and the owner rules it. Nothing in this plan drops a limit.
+3. **Hard dependency order** (no entry depends on a later one): S10-01 before S10-02, S10-09 (the exhibit surface hosts microphone and instruments); S10-03 before S10-04 (the movement rule and controller); S10-04 before S10-05 (the extent is an input to the move rule, which S10-05 supplies); S10-05 before S10-06, S10-11 (room header and surface); S10-06 before S10-10 (header and download control settle first). The remaining line is a **staging choice** so no two issues edit the same files at once.
+4. **Download:** LIKELY no download control exists in the room or wall views and the ZIP routes have no visible control; S10-06.1 confirms this before any build. The floor (owner-only, published, download on) does not change. The bundle menu stays slice 11. The owner room download walk S9-08 did not run is written in S10-06 and run on the live site in S10-13, because it needs the deployed room.
+5. **Inclusion (S10-08):** only the platform room at /room is ruled. User-built named collections stay parked. The six questions stand in the owner's decision format with recommendations that are ASSUMPTION. The format is stated in the entry because the repo defines none.
+6. **The slice 11 line (S10-11):** slice 10 builds the platform room's look only, owner-set in the admin panel. Per-piece frame choice, and user collection and personal wall colours and frames, stay slice 11 with the artist-layer design system; the look rule is written for reuse. Parts of that are not ruled in here.
+7. **Site chrome versus slice 11 "brand header":** S10-10 builds the working structure (icon, hamburger, no overlap). Brand styling and site-layer design of the header stay slice 11. The slice 11 control bar items (duplicate Stop, direction buttons reachable at full camera opacity) stay slice 11; S10-04 only places the room's own arrows.
+8. **No icon file found:** a file-name search of the clone found no icon or logo asset. LIKELY. S10-10 stops and asks for the file if it is missing; no stand-in is drawn.
+9. **Who sets the piano range** (artist, visitor or both) is not ruled. ASSUMPTION: artist default through both doors, visitor override in the browser only. S10-09 asks the owner first.
+10. **The room's piece set** is one page of the public gallery (S9 ruling 3), so "as many as exist" may need the room to extend as pages load. S10-05 confirms.
+11. **No fixes issue is pre-written.** If the review finds blocking issues, the next planning step writes one (the S9-09 pattern).
+
+## Scope coverage (each slice 10 scope item in exactly one entry)
+
+| Scope item (Future slices, Slice 10) | Entry |
+|---|---|
+| 1. F1, #124: camera and instruments in the exhibit view | S10-01 |
+| 2. F2, #125: microphone in room and exhibit view, with refusal paths | S10-02 |
+| 3. F3, #126: grammar hand checks in the exhibit view | S10-01 |
+| 4. F4, #127: room hand navigation | S10-03 |
+| 5. F5: room header overlap | S10-10 |
+| 6. Click-to-move | S10-04 |
+| 7. Room download discoverability | S10-06 |
+| 8. Exhibit controls completeness | S10-01 |
+| 9. Room geometry | S10-05 |
+| 10. Room direction controls | S10-04 |
+| 11. Thumbnail coverage, under the Dec 17, 2026 ruling | S10-07 |
+| 12. Collective room permission and notice | S10-08 |
+| 13. Piano keys and ranges | S10-09 |
+| 14. Site chrome (icon, hamburger) | S10-10 |
+| 15. Room customisation boundary | S10-11 |
+| Review, deploy, walk | S10-12, S10-13 |
+| Parked boundary: user-built collections | no entry |
+
+## Order
+
+| Key | Issue | GitHub | Depends on | Build tool and model | Needs the owner |
+|---|---|---|---|---|---|
+| S10-00 | Slice 10 planning pass | at creation, from #128 | reconciliation merged | Claude Code, Claude Sonnet 5.5 | rulings |
+| S10-01 | Exhibit controls completeness | 124 and 126 | S10-00 merged; issues created | Codex, GPT Luna 6.1 | hand and sound check |
+| S10-02 | Microphone in room and exhibit | 125 | S10-01 | Codex, GPT Luna 6.1 | microphone check |
+| S10-03 | Room hand navigation quality | 127 | S10-02 (staging) | Codex, GPT Luna 6.1 | hand check |
+| S10-04 | Click-to-move and direction controls | at creation | S10-03 | Codex, GPT Luna 6.1 | placement check |
+| S10-05 | Room geometry | at creation | S10-04 | Codex, GPT Luna 6.1 | look check |
+| S10-06 | Room download discoverability | at creation | S10-05, S10-01 | Claude Code (confirmation), Codex (build) | reads the confirmation |
+| S10-07 | Thumbnail full coverage | at creation | S10-06 (staging) | Claude Code (record), Codex (build) | limits ruling, if named |
+| S10-08 | Collective room inclusion | at creation | S10-07 (staging) | Claude Code (ruling record), Codex (build) | six rulings |
+| S10-09 | Piano keys and ranges | at creation | S10-08 (staging), S10-01 | Codex, GPT Luna 6.1 | hand and sound check |
+| S10-10 | Site chrome | at creation | S10-06, S10-05 | Codex, GPT Luna 6.1 | icon file, if missing |
+| S10-11 | Platform room customisation | at creation | S10-05, S10-10 (staging) | Codex, GPT Luna 6.1 | no |
+| S10-12 | Slice 10 review | at creation | S10-11 | OpenCode Go, Claude Haiku 5.5 | no |
+| S10-13 | Replit deploy and deployed walk | at creation | S10-12, blocking findings settled | Claude Code in Chrome, Claude Sonnet 5.5 | yes |
+
+---
+
+## Planning set (slice 10)
+
+## S10-00: Slice 10 planning pass
+
+- **Depends on:** slice 9 closed; the Dec 17, 2026 reconciliation (insert of slice 10) merged at `7277e2be`
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md`, `docs/DESIGN.md`
+- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **Status:** Open
+- **Target user profiles:** all four
+- **Platform effect:** none (documents only); each later entry states its own.
+- **What changes for existing users and pieces:** Nothing.
+- **What must not break:** nothing is edited but the two documents; slice 9 counts (0 Open, 32 Closed) stand
+- **Maintainability criteria:** each slice 10 scope item sits in exactly one entry; the dependency order is stated once
+- **Smallest space:** no code, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-00) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S10-00, part 5.
+
+### Prompt S10-00: planning
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only
+- **Branch:** `docs/slice-10-planning`
+- **Status:** Open
+
+**1. Deliverables**
+This slice 10 section (S10-00 to S10-13) and the slice 10 design scope notes in `docs/DESIGN.md`, in one commit. Muse creates the new slice 10 GitHub issues (numbers from #128, milestone 10) from `main` after this plan merges, before any build starts. Issues #124 to #127 keep their numbers and map into S10-01, S10-02 and S10-03.
+
+**2. Functionalities**
+A reader can tell what slice 10 builds, in what order, what each issue proves, which lines every issue carries, and which rulings are the owner's still to give. No code.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+Documents only; no gates run. `git diff --check` is clean. The diff holds only `docs/ISSUES.md` and `docs/DESIGN.md`. Region count, working tree of the branch: the lines that begin with the bold Status label, counted by line start from the S10-00 heading to the "Future slices" heading (the report gives the count and the Open count). Slice 9 region (S9-00 heading to S10-00 heading) reads 0 Open and 32 Closed. Every scope item in "Future slices", "Slice 10" appears in exactly one entry (table above).
+
+**5. Criteria and pass test**
+No claim contradicts the roadmap, the Dec 17, 2026 rulings or the thumbnail ruling. **Pass test:** pushed on `docs/slice-10-planning`, remote tip verified with `git ls-remote`. The merge is a separate later run, on the owner's word.
+
+### Prompt S10-00.1: merge of `docs/slice-10-planning`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-10-planning`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-00 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S10-00 entry and Prompt S10-00 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-00 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-00 status line reads Closed.
+
+---
+
+## S10-01: Exhibit controls completeness (F1 and F3)
+
+- **Depends on:** S10-00 merged; GitHub issues created
+- **Creates:** `src/core/exhibitControls.ts` (which controls a piece shows in the exhibit view); tests
+- **Changes:** the overlay in `src/web/features/rooms/` (shared with the wall overlay), the page-side instrument controls only to mount them in the overlay, `src/web/styles.css` as the overlay needs, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** 124 (F1, camera and instruments not reachable in the exhibit view) and 126 (F3, grammar hand checks cannot run there; depends on F1)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor and Tinkerer (play and steer a piece from the room); Independent Interactive Artist (allows or hides each control per piece)
+- **Platform effect:** Browser; camera and audio permission as S8-09; a later app shell must grant them. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** A piece opened from the room shows the same controls it shows on its own page: camera, piano, theremin and the rest, each only if the artist allows it. Pieces that declare nothing show no extra control. No piece code or stored data changes.
+- **What must not break:** the sandbox; no camera or microphone before the viewer asks; no engine request for pieces that declare none; one camera stream (the S9-04 shared stream rule); room sound shared between wall and overlay; the S9-01 grammar; previous, next and close in the overlay; a failed piece shows its plain error
+- **Maintainability criteria:** one rule in core decides which controls show; the overlay and the regular view read it, so there is one place to change
+- **Smallest space:** no new field expected. The artist's allow or hide uses the existing per-piece settings registry (S8-04), set by the manual door and the AI door alike (slice 6 parity rule). A new field is proved needed in the first step, or not added.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-01) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S10-01.1, part 5.
+
+### Prompt S10-01.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/exhibit-controls`
+- **Status:** Open
+
+**1. Deliverables**
+(1) **Proving step first, recorded graded CONFIRMED, LIKELY or ASSUMPTION:** read the overlay and the instrument controls and state why the overlay carries sound controls only (LIKELY: the overlay mounts the room sound controls and not the piece control bar or the instrument controls); read the settings registry and state whether it can already hold "declared but hidden" per control (camera, piano, theremin, hand motion). (2) **Full piece controls in the exhibit view:** camera, piano, theremin and the other declared controls appear in the overlay, each only when the piece declares it and the artist has not hidden it. (3) **Artist allow or hide per control** in the existing settings, through both doors. (4) **Camera in the overlay uses the one shared stream** with the room camera, never a second. (5) **F3:** the S9-01 grammar (palm look, dwell pinch lock, orbit and travel, palm zoom, release and hand loss stop) runs on the piece in the overlay, a module-only three.js piece included. (6) Which controls make sense by piece kind (three.js, A-Frame and interactive pieces are pointer-interactive in the overlay; p5 and SVG are read-only previews, S9-02) is read in the proving step and recorded; a control that cannot act on a preview kind is hidden for it (ASSUMPTION until read). Microphone is not in this issue: it is S10-02.
+**Stop line:** stop if it needs `allow-same-origin`, a CDN, a second camera stream, a new table, or a new field the first step has not proved needed.
+
+**2. Functionalities**
+A visitor opens a piece from the room or the wall and can start the camera, play the piano or theremin, steer by hand and hear the sound, the same as on the piece's own page. An artist can hide any of these for a piece.
+
+**3. Data structures and algorithms**
+`exhibitControls(pieceSettings, pieceKind) -> {camera, piano, theremin, hand, sound}` (booleans), one pure function in core. It reads the declared bindings and the artist's hide flags in the existing record; it never reads a viewer value. The overlay renders exactly the controls it returns. The shared camera stream is the existing one; the overlay asks for it and never opens another. No stored data beyond the existing settings record.
+
+**4. Testing**
+Unit: the rule for every control and every piece kind; a hidden control is absent; a piece with no declarations shows none; the overlay never opens a second stream (a stream counter in the test double). Gates: `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280 in exact-size frames. Walk: overlay controls at 375 and 1280 for a piece that declares all, one that hides piano, one that declares none, a p5 piece and an SVG piece, a deliberately broken piece (plain error, room intact). Owner check: real hand grammar in the overlay for a module-only piece and a regular piece (palm look, dwell pinch lock, orbit and travel, palm zoom, release and hand-loss stop), audible piano, theremin and room sound in the overlay. A test camera or test microphone proves wiring only; real hand detection, real microphone and audible output need the owner's hand and device (owner ruling, S8-09).
+
+**5. Criteria and pass test**
+Camera and instruments are reachable in the overlay for every piece that allows them, the grammar runs there, and a hidden control never shows. **Pass test:** gates and walk pass, pushed on `feat/exhibit-controls`, verified with `git ls-remote`. The owner's hand and sound checks are recorded in his words at S10-13 if not before.
+
+### Prompt S10-01.2: merge of `feat/exhibit-controls`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/exhibit-controls`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-01 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S10-01 entry and Prompt S10-01.1 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-01 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-01 status line reads Closed.
+
+---
+
+## S10-02: Microphone in the room and the exhibit view (F2)
+
+- **Depends on:** S10-01 (the overlay control surface it builds)
+- **Creates:** the microphone state rule in core only if the first step proves none exists to reuse; tests
+- **Changes:** the room sound controls and the overlay in `src/web/features/rooms/`, the S9-04 microphone code (read, mount only), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** 125 (F2, the microphone control does not appear in the room view or the exhibit view)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor and Tinkerer (use their voice as a sound voice); Independent Interactive Artist (declares a voice)
+- **Platform effect:** Browser; microphone permission is per origin and per browser; a later app shell must grant it. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** The microphone control appears beside the sound controls in the room and in the overlay, only for a piece that declares a microphone voice. Nothing opens before the visitor presses it.
+- **What must not break:** no microphone before a press; every sample stays on the device (nothing recorded or sent); the speaker feedback note; effects through the chain as S9-04; room sound shared between wall and overlay; the sandbox; downloaded files never carry the microphone (S9-06 ruling)
+- **Maintainability criteria:** one microphone state rule serves the regular view, the room and the overlay; the room asks it, never reimplements it
+- **Smallest space:** no new field. The piece's declared voice is read from the existing record; the microphone is a visitor action, so nothing is stored.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-02) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S10-02.1, part 5.
+
+### Prompt S10-02.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-microphone`
+- **Status:** Open
+
+**1. Deliverables**
+(1) **Proving step first:** read the S9-04 microphone code and the room and overlay sound controls, and record why the control is absent (LIKELY: it is mounted by the regular-view control bar only). Record which piece the microphone feeds in a room: ASSUMPTION, the one piece that owns the room sound (the focused live piece, or the overlay's piece); confirm or correct it from the code. (2) **The control in the room and in the overlay,** beside the sound controls, with the plain speaker-feedback note. (3) **The refusal and loss paths the S9-08 walk did not exercise, each with a plain message and the control returning to its off state:** permission denied, no device found, device removed or track ended while running, permission prompt dismissed, a second press while starting. (4) **Release:** the track stops on a second press, on closing the overlay, on leaving the room, and on switching to a piece with no microphone voice. **Stop line:** stop if it needs recording, sending any sample, auto-start, `allow-same-origin`, a CDN or a second stream.
+
+**2. Functionalities**
+A visitor presses the microphone in the room or the overlay, hears their voice through the piece's effects, and can stop it. If the browser refuses, the visitor sees why in plain words and nothing is left running.
+
+**3. Data structures and algorithms**
+Microphone state machine (existing or the one core rule): `idle -> starting -> live -> idle`, with `denied`, `no-device` and `lost` as terminal messages that return to `idle` on the next press. One owner of the stream per room (the room sound state `{muted, volume, engineOn}` gains no field; the microphone state sits beside it). No stored data.
+
+**4. Testing**
+Unit: each transition including every refusal and a track that ends mid-run; the track stops on close, on leave and on piece switch (a track double reports `readyState`). Gates: `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280 in exact-size frames. Walk: control present at 375 and 1280 in the room and the overlay for a declaring piece, absent for one that declares none; refusal paths with permission set to deny and with no device (Chromium fake and denied device flags); release on leave. Owner check: real microphone, real speakers, the feedback note read, effects audible. A test camera or test microphone proves wiring only; real hand detection, real microphone and audible output need the owner's hand and device (owner ruling, S8-09).
+
+**5. Criteria and pass test**
+The control shows where it should, every refusal path ends in a plain message and the off state, and the track is always released. **Pass test:** gates and walk pass, pushed on `feat/room-microphone`, verified with `git ls-remote`.
+
+### Prompt S10-02.2: merge of `feat/room-microphone`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-microphone`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-02 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S10-02 entry and Prompt S10-02.1 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-02 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-02 status line reads Closed.
+
+---
+
+## S10-03: Room hand navigation quality (F4)
+
+- **Depends on:** S10-02 (staging: it edits the same room files; the S9-01 grammar is the only hard dependency)
+- **Creates:** tests; a hand-trace fixture file under `tests/` if the first step needs one
+- **Changes:** the silent room controller and the movement rule in `src/web/features/rooms/` and `src/core/handGrammar.ts` only if the first step proves the grammar itself is the cause, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
+- **GitHub number:** 127 (F4, room hand navigation is rough; rotation and turning do not follow the hand well)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor and Tinkerer (walk the room by hand)
+- **Platform effect:** Browser; a real camera is needed for the owner check. Checked at 375 and 1280 (wiring), real hand at the owner's device.
+- **What changes for existing users and pieces:** Walking the room by hand follows the hand: turning and looking track the wrist smoothly, and release or hand loss still stops at once. Keys, buttons, drag and touch are unchanged.
+- **What must not break:** the S9-01 grammar for pieces; the silent controller never imports the sound engine or piece settings (boundary test); keys, buttons, drag and touch walking; click placement; release and hand loss stop at once
+- **Maintainability criteria:** the tuning lives in one pure rule that is tested alone; the controller stays thin
+- **Smallest space:** no new field or setting. Gain, dead zone and smoothing are constants in core, named, with a comment on why. A user-facing sensitivity setting enters only if the owner asks for one.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-03) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S10-03.1, part 5.
+
+### Prompt S10-03.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-hand-navigation`
+- **Status:** Open
+
+**1. Deliverables**
+(1) **Proving step first:** read the silent controller, the movement rule and the grammar, and record the cause of rough rotation and turning, each candidate graded: mapping hand displacement to angle instead of to turn rate (LIKELY), no dead zone or smoothing (LIKELY), mirror or axis sign (ASSUMPTION; S9-09 B1 fixed a direction), frame-rate coupling in the movement step (ASSUMPTION). (2) **Fix the named cause in the room's movement mapping:** rate-based turn and look with a dead zone, smoothing and a cap, frame-rate independent. (3) The pieces' grammar semantics stay as they are. **Stop line:** stop and report if the cause is in the S9-01 grammar rule itself, because pieces also use it, or if the fix needs a new tracking dependency.
+
+**2. Functionalities**
+A visitor with the camera on turns and looks around the room by moving the hand, and the view follows the hand without jitter, lag spikes or reversed direction.
+
+**3. Data structures and algorithms**
+`roomHandStep(handState, previous, dt) -> {turn, look, move}` in the movement rule: displacement from the locked neutral becomes a rate through a dead zone and a clamp, low-pass smoothed with a time constant, scaled by `dt`. Hand loss returns zero at once. No stored data.
+
+**4. Testing**
+Unit with synthetic hand traces: a held neutral gives zero; a steady offset gives a steady rate; a jittery trace gives a bounded output; the same trace at two frame rates gives the same turn over the same time; direction signs match the S9-09 B1 fix; hand loss gives zero in one step; the controller imports nothing from the sound engine. Gates: `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280 in exact-size frames. Owner check, recorded in his words: rotate, turn, stop and hand loss in the room on a real camera. A test camera or test microphone proves wiring only; real hand detection, real microphone and audible output need the owner's hand and device (owner ruling, S8-09).
+
+**5. Criteria and pass test**
+The traces behave as listed and the owner records that rotation and turning follow the hand. **Pass test:** gates and walk pass, pushed on `feat/room-hand-navigation`, verified with `git ls-remote`. If the owner's check fails, the result is recorded as a finding, not a pass.
+
+### Prompt S10-03.2: merge of `feat/room-hand-navigation`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-hand-navigation`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-03 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S10-03 entry and Prompt S10-03.1 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-03 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-03 status line reads Closed.
+
+---
+
+## S10-04: Click-to-move, and room direction control placement
+
+- **Depends on:** S10-03 (the room movement rule and controller)
+- **Creates:** `src/core/roomMove.ts` only if the first step proves the movement rule cannot hold a target move; tests
+- **Changes:** `src/web/features/rooms/` (room surface, movement, direction controls), the wall surface only if it shares the controls, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
+- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor and Tinkerer
+- **Platform effect:** Browser; pointer and touch; both desktop click and touchscreen tap. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** New: clicking or tapping a place in the room moves the visitor there, as in Augment Humankind. The direction controls move to one clear place. Keys, drag, hand and the existing buttons still work.
+- **What must not break:** keys, buttons, drag, touch and hand walking; opening a piece in the overlay; the live-slot rule; reduced motion; the camera picture and the exhibit bar stay reachable; the controls stay at least 44 pixels
+- **Maintainability criteria:** one movement rule takes a target position; keys, buttons, hand and click all go through it
+- **Smallest space:** no new field or setting; the move is screen state. The Augment Humankind behaviour is the reference; the audit file is not in this repo, so what follows is ASSUMPTION until the owner's check.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-04) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S10-04.1, part 5.
+
+### Prompt S10-04.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-click-to-move`
+- **Status:** Open
+
+**1. Deliverables**
+(1) **Proving step first:** read the room surface and record (a) what a click or tap on the floor, the wall and a piece frame does today, (b) where the direction arrows stand at 375 and 1280, with a screenshot of each, and (c) why the placement confuses the owner (LIKELY: the arrows overlap the viewing area or the camera picture and do not read as forward, back, turn left, turn right). (2) **Click-to-move:** a click or tap on the floor or on a resting piece's place glides the visitor to stand in front of that place; a click or tap on the piece already in front opens the overlay as it does today (ASSUMPTION, confirmed at the owner's check, because the current click meaning must not be lost). Reduced motion jumps instead of gliding. A move stops at once on any key, drag, button or hand input. (3) **Direction controls:** one labelled cluster in one fixed place (ASSUMPTION: bottom centre, clear of the camera picture and of the exhibit bar), with plain names (Turn left, Forward, Back, Turn right). The camera-picture and control-bar reachability item in slice 11 (item 9) stays slice 11 and is not built here. **Stop line:** stop if it needs a new dependency, if click-to-move changes what a click on the focused piece does, or if the extent of the room has to change (that is S10-05).
+
+**2. Functionalities**
+A visitor clicks or taps a place in the room and arrives in front of it. The arrows are in one place the visitor can name at a glance.
+
+**3. Data structures and algorithms**
+`moveTo(position, target, extent) -> path` as part of the movement rule: the target is clamped to the room extent, which the layout supplies (S10-05 changes the layout, not this rule). One active move at a time; a new input cancels it.
+
+**4. Testing**
+Unit: target clamping; a move cancelled by each other input; the click-on-focused-piece case still opens the overlay; reduced motion gives a jump. Gates: `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280 in exact-size frames. Walk: click on desktop and tap at 375 on floor, resting piece and focused piece; arrows placed identically at both widths with screenshots, nothing overlaps the camera picture or exhibit bar. Owner check recorded in his words: does it behave like Augment Humankind, and is the arrow place clear.
+
+**5. Criteria and pass test**
+Every case above behaves as stated and the owner's words record the placement and the move as right, or the difference is recorded as a finding. **Pass test:** gates and walk pass, pushed on `feat/room-click-to-move`, verified with `git ls-remote`.
+
+### Prompt S10-04.2: merge of `feat/room-click-to-move`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-click-to-move`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-04 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S10-04 entry and Prompt S10-04.1 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-04 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-04 status line reads Closed.
+
+---
+
+## S10-05: Room geometry: extending wall, flat floor and ceiling, end margins
+
+- **Depends on:** S10-04 (the move rule reads the extent this issue supplies, and must keep working)
+- **Creates:** `src/core/roomLayout.ts` (the layout rule); tests
+- **Changes:** `src/web/features/rooms/` (room surface and its CSS), the movement rule's extent input, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor; Independent Interactive Artist (their work reads as a real gallery)
+- **Platform effect:** Browser; CSS 3D or the existing room technique, no new dependency. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** The room's wall runs for as many pieces as there are, ends only at the two far ends with a small margin, and the floor and ceiling are flat with no incline. Existing pieces and links are untouched.
+- **What must not break:** the live-slot budget; focus by position; click-to-move and the direction controls from S10-04; keyboard, hand and touch walking; thumbnails in resting slots; a failed piece's plain error; the wall surface of S9-03
+- **Maintainability criteria:** one pure layout rule gives wall length, slot places and extent; the surface only draws them
+- **Smallest space:** no new field or setting. Layout derives from the piece count.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-05) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S10-05.1, part 5.
+
+### Prompt S10-05.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-geometry`
+- **Status:** Open
+
+**1. Deliverables**
+(1) **Proving step first:** read the room surface and CSS and record the cause of the incline look (LIKELY: floor and ceiling drawn as tilted trapezoids, and a fixed-size wall), and record how many pieces the room reads at once (ASSUMPTION: one page of the public gallery, S9 ruling 3) and whether "as many as exist" needs the room to extend as the next page loads. (2) **Layout rule:** wall length = pieces times slot pitch plus one end margin at each end; the floor and ceiling are flat planes that span exactly the wall length plus margins; the end walls close the room. (3) **Real-gallery look:** flat floor and ceiling, no incline, one consistent horizon. (4) **The room extends as more pieces load,** if the first step shows pages. (5) **Edge cases:** zero pieces (a plain empty-room message), one piece, and a large count (resting slots hold no frame, so only thumbnails draw). **Stop line:** stop if it needs a new route that exposes drafts, a new dependency, `allow-same-origin`, or a second slot rule.
+
+**2. Functionalities**
+A visitor walks a room that is as long as its pieces, with a wall that ends only at the far ends, and a floor and ceiling that look level.
+
+**3. Data structures and algorithms**
+`roomLayout(count, slotPitch, margin) -> {wallLength, slots: position[], extent: {min, max}}`. The extent feeds the movement and click-to-move rules. The floor and ceiling planes take their length from `wallLength`. No stored data.
+
+**4. Testing**
+Unit: layout for 0, 1, 2, 9 and 60 pieces; the extent equals first slot minus margin to last slot plus margin; pitch and margin constants named. Gates: `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280 in exact-size frames. Walk: screenshots of the room at 375 and 1280 at near-start, middle and far end; no incline; the wall ends only at the ends; click-to-move and the arrows still work; a page load extends the room. Owner check: the look reads as a real gallery.
+
+**5. Criteria and pass test**
+The layout tests pass, the screenshots show a level room, and click-to-move and walking still work at both widths. **Pass test:** gates and walk pass, pushed on `feat/room-geometry`, verified with `git ls-remote`.
+
+### Prompt S10-05.2: merge of `feat/room-geometry`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-geometry`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-05 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S10-05 entry and Prompt S10-05.1 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-05 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-05 status line reads Closed.
+
+---
+
+## S10-06: Room download discoverability
+
+- **Depends on:** S10-05 (staging: the room header and overlay it touches settle first); S10-01 (the overlay control surface)
+- **Creates:** tests; no new route expected
+- **Changes:** `src/web/features/rooms/` and `src/web/features/wall/` (a download control where the confirmation rules), the download feature's client only to expose existing routes, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **Status:** Open
+- **Target user profiles:** Independent Interactive Artist (downloads their own work); Aspiring Creator; Tinkerer
+- **Platform effect:** Browser download of one file or one ZIP; files open from disk. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** The owner can find and use download from the room view and the wall. The floor does not change: only the signed-in owner of a piece downloads it, only published pieces with download on, as in S9-06.
+- **What must not break:** the S8-08 per-piece permission and its 403s; the S9-06 published-only floor; the ZIP omissions list in its README; no draft, archived or private piece in any download; the microphone never in a download; the S8-05 control bar on the piece page
+- **Maintainability criteria:** the room asks the existing download routes and rules, and builds no second builder
+- **Smallest space:** no new field, setting or route. The bundle menu stays slice 11 work (S9 ruling); this control calls the routes with the full bundle.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-06) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompts S10-06.1 and S10-06.2, part 5.
+
+### Prompt S10-06.1: confirmation (read-only)
+
+- **Kind:** confirmation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, read-only; the record is the only document change
+- **Branch:** `docs/s10-06-download-confirmation`
+- **Status:** Open
+
+**1. Deliverables**
+A record in this entry, graded CONFIRMED, LIKELY or ASSUMPTION, that states: (a) whether any download control exists in the room view today, and in the wall view; (b) where each control stands in the code and on screen; (c) why the owner could not find one. **Read at the planning pass, LIKELY and not yet confirmed:** the download control is mounted from `src/web/App.tsx` into the piece page's control bar for the signed-in owner only; a search of `src/web/features/rooms` and `src/web/features/wall` for download finds no reference, so no download control exists in the room or wall views (LIKELY); S9-06 built the single-file route and the wall and collection ZIP routes, owner-only, and no visible control for the ZIPs was found in a search of the web code (ASSUMPTION until the confirmation reads it); the owner opened pieces in the room and the overlay carries sound controls only (CONFIRMED from the S9-08 walk). The record also states, for the owner's walk, what each ZIP should contain and omit.
+
+**2. Functionalities**
+None of its own. It decides whether S10-06.2 builds a control, and where.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Documents only; no gates. Fixed-string searches with the separator form, in the working tree of a fresh clone of `main`, for example `grep -rnF -- 'Download' src/web/features/rooms`. `git diff --check` clean; the diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/s10-06-download-confirmation` and verified with `git ls-remote`. S10-06.2 waits for the owner to read it.
+
+### Prompt S10-06.2: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-download`
+- **Status:** Open
+
+**1. Deliverables**
+A download control in the room and the wall where S10-06.1 rules: the single piece in the overlay, the wall ZIP on the owner's own wall, the collection ZIP on the room. The control is visible only when the route would answer 200 for this viewer; a signed-in owner whose piece has download off sees a plain line saying so; others see nothing. The control states the added size before the download (the S9-06 HEAD size). **Stop line:** stop if it needs a change to the floor, a new route, a second builder, or the bundle menu.
+
+**2. Functionalities**
+The owner presses a download in the room or on the wall and receives one file or one ZIP, with a README naming what the ZIP left out.
+
+**3. Data structures and algorithms**
+No data change. The control calls the existing routes with the full bundle.
+
+**4. Testing**
+Gates: `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280 in exact-size frames. Walk, signed in as a test owner at 375 and 1280: single piece from the overlay, wall ZIP, collection ZIP; unzip offline and open each piece from disk; a draft, an archived piece and a download-off piece are absent and listed; signed out and a non-owner see no control. Owner room download walk (what S9-08 did not run) is written here as the list and run on the live site in S10-13.
+
+**5. Criteria and pass test**
+The control appears only where the route allows, the floor holds, and the walk list for S10-13 is written. **Pass test:** gates and walk pass, pushed on `feat/room-download`, verified with `git ls-remote`.
+
+### Prompt S10-06.3: merge of `feat/room-download`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-download`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-06 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S10-06 entry and Prompt S10-06.2 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-06 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-06 status line reads Closed.
+
+---
+
+## S10-07: Thumbnail full coverage (owner ruling, Dec 17, 2026)
+
+- **Depends on:** S10-06 (staging); S10-00 merged. No hard dependency on the room entries.
+- **Creates:** tests; one migration only if the cause record proves the one existing column cannot hold the case
+- **Changes:** `src/core/thumbnailCapture.ts` and `src/core/pieceDocument.ts` as the cause record names, `src/web/features/thumbnails/`, `src/server/features/thumbnails/` (the admin backfill), tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **Status:** Open
+- **Target user profiles:** Curious Visitor (tells pieces apart); all four
+- **Platform effect:** Browser capture inside the piece, as slice 8. Checked at 375 and 1280. A later app shell shows the same pictures.
+- **What changes for existing users and pieces:** Every published piece, 2D and 3D, gets a thumbnail shown on the home universe and the artist page (and in the grid and room). The slice 8 allowance that a styled-HTML-only piece keeps the neutral tile ends. The home screenshot showed eight planets and one picture; the S8-11 backfill saved 1 and skipped 7.
+- **What must not break:** save, undo, restore and publish even when capture fails; the piece format; the sandbox; the S8-02 file rules (thumbnails out of the upload list; public only for a public piece's current version); planet position, size and one-tap open; titles always visible
+- **Maintainability criteria:** one capture rule in core, one backfill route; the neutral tile stays as the failure fallback only, with one home
+- **Smallest space:** no new field expected: `piece_versions.thumbnail_file_id` exists (S8-02). A migration enters only if the cause record proves it is needed.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-07) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompts S10-07.1 and S10-07.2, part 5.
+
+### Prompt S10-07.1: confirmation (read-only)
+
+- **Kind:** confirmation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, read-only; the record is the only document change
+- **Branch:** `docs/s10-07-thumbnail-cause`
+- **Status:** Open
+
+**1. Deliverables**
+**Owner ruling (Dec 17, 2026), recorded in full:** a thumbnail must exist for every published piece, on the home page and on the artist page, for 2D pieces and for 3D pieces. This supersedes the slice 8 allowance (S8-02, S8-03) that styled-HTML-only pieces may keep the neutral tile.
+
+**The conflict, named in the open.** The slice 8 limits were: capture inside the piece only; no capture library; no server rendering; no background job; no `allow-same-origin` on the piece frame. These limits are in force until this record says one must change, and then only by a named ruling. No entry in this pass drops a limit silently.
+
+**The record states, graded CONFIRMED, LIKELY or ASSUMPTION:** (a) for each of the eight live pieces seen on the home screen, its kind (styled HTML only, canvas 2D, SVG, p5, c2, three.js, A-Frame, model-viewer), whether it has a thumbnail, and if not, why; (b) what the capture path does today. **Read at the planning pass, LIKELY and not yet confirmed:** `src/core/thumbnailCapture.ts` draws the first `canvas`, `svg` or `img` it finds in the piece document and sends a PNG; a piece with none of those (styled HTML only) sends nothing and keeps the tile; S8-02 recorded this case as ASSUMPTION and S8-11 saved 1 piece and skipped 7; a WebGL canvas can capture blank unless the buffer is preserved, which the S8-02 proving table did not show failing for three.js, A-Frame, p5 and c2 starters. (c) **Which limit, if any, blocks a capture for each skipped piece.** (d) **The candidate resolutions, with the limit each needs changed, none chosen here:** A, a hand-written serialisation of the piece's own document to an image inside the piece (no library; stays inside every limit; LIKELY to work for self-contained HTML and CSS, and to fail for pieces that pull external fonts or images, ASSUMPTION); B, a capture library inside the piece (changes the no-library limit; needs a ruling); C, server rendering with a headless browser (changes the no-server-rendering limit and Replit feasibility is unproved; needs a ruling); D, a generated title picture drawn from the piece's own colours and title (not a capture of the piece; needs a ruling that a generated picture meets the ruling). (e) For each skipped piece, the first candidate that reaches it, and for 3D pieces whether capture needs the model or scene to be ready first.
+
+**2. Functionalities**
+None of its own. It tells S10-07.2 what to build and which limit, if any, needs a ruling before the build.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Documents and read-only reads only; no gates, no write to production, no backfill run, no key value read. Public thumbnail addresses on the live gallery may be read with the public routes. Fixed-string searches in a fresh clone of `main`, for example `grep -nF -- 'querySelector' src/core/thumbnailCapture.ts`. `git diff --check` clean; the diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/s10-07-thumbnail-cause` and verified with `git ls-remote`. If it shows a limit must change, it names the exact limit and the ruling needed, and S10-07.2 does not start until the owner gives it.
+
+### Prompt S10-07.2: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/thumbnail-coverage`
+- **Status:** Open
+
+**1. Deliverables**
+Built from the S10-07.1 record, only after that record is merged and any ruling it names is given. (1) The capture path reaches every kind the record listed, 2D and 3D, inside the limits as ruled. (2) **Coverage rule:** a published piece with no thumbnail is captured when it is next saved or opened in the editor, and the admin backfill covers the live set. (3) **The backfill result lists every piece it could not capture, by name and cause,** so no piece sits on the tile unseen. (4) The neutral tile stays only as the failure fallback. (5) Running the backfill on production is an owner step at S10-13, on his word; it is not run by this build. **Stop line:** stop if coverage needs a limit the record named and no ruling has been given.
+
+**2. Functionalities**
+After the backfill, every published piece shows its own picture on the home planet and the artist card. New saves capture as before.
+
+**3. Data structures and algorithms**
+As the S10-07.1 record rules. The one existing column holds the reference; no migration unless the record proves one is needed, and then a numbered migration safe to run twice, one transaction.
+
+**4. Testing**
+Unit: the capture rule against a fixture of each kind in the record; the backfill lists failures by name and cause; save is never blocked by a failed capture. Gates: `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280 in exact-size frames. Walk: home, grid and artist page at 375 and 1280 with a styled-HTML piece, a canvas piece, a 3D piece and a deliberately failing piece (tile). The production backfill and a home screenshot count (pieces with pictures over published pieces) are at S10-13.
+
+**5. Criteria and pass test**
+Every kind in the record gets a picture in the local walk, and the failure list works. **Pass test:** gates and walk pass, pushed on `feat/thumbnail-coverage`, verified with `git ls-remote`.
+
+### Prompt S10-07.3: merge of `feat/thumbnail-coverage`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/thumbnail-coverage`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-07 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S10-07 entry and Prompt S10-07.2 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-07 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-07 status line reads Closed.
+
+---
+
+## S10-08: Collective room inclusion: permission and notice
+
+- **Depends on:** S10-07 (staging); S10-00 merged
+- **Creates:** tests; no table expected; one numbered migration only if the first step proves the existing registry cannot hold the setting
+- **Changes:** the room's piece read in the existing public route or its client, the editor's settings screen and publish flow as the ruling needs, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **Status:** Open
+- **Target user profiles:** Independent Interactive Artist (controls where their work shows); Curious Visitor (sees only work that is meant to be there)
+- **Platform effect:** Browser; server-side filter, so a later app shell reads the same answer. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** Depends on the owner's ruling: by the recommended answers, nothing changes for any piece until an artist blocks it, and artists see a notice. No piece code changes.
+- **What must not break:** published-only visibility; the gallery, artist page, wall and piece pages; downloads and their floor; user-built collections stay parked and untouched; Love, feed and reactions
+- **Maintainability criteria:** one filter at the one read the room uses; one setting; no scheme beyond it
+- **Smallest space:** no new field expected: one per-piece setting in the existing registry (Q2, A). A migration or table is not planned and enters only if the first step proves the registry cannot hold it.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-08) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompts S10-08.1 and S10-08.2, part 5.
+
+### Prompt S10-08.1: ruling record
+
+- **Kind:** ruling record
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only
+- **Branch:** `docs/s10-08-inclusion-ruling`
+- **Status:** Open
+
+**1. Deliverables**
+**Owner decisions, in the owner's decision format (question, why it matters, options, recommendation, what happens if unanswered).** The recommendations are ASSUMPTION; each stays a ruling for the owner. Public published pieces are already visible in the gallery; the harm any gate here stops is an artist's piece appearing, with live camera, hand and sound interaction, inside a shared room they did not expect, next to other people's work.
+
+**Q1. Default for existing and new public published pieces in the platform room.** Why: no permission scheme exists today. Options: (A) included unless the artist blocks; (B) excluded unless the artist allows; (C) included, no control, notice only. Recommendation: A, because it keeps today's behaviour and gives a way out, with the least change. If unanswered: A.
+
+**Q2. Where the choice lives.** Why: smallest space. Options: (A) one per-piece setting in the existing registry, both doors; (B) one artist-wide switch on the profile; (C) both. Recommendation: A. If unanswered: A.
+
+**Q3. What blocking removes.** Options: (A) the piece leaves the platform room (/room) only; gallery, artist page and artist wall stay; (B) also the public gallery list. Recommendation: A, because the gallery is the public record and the room is a display context. If unanswered: A.
+
+**Q4. The notice.** Why: an artist should know before their piece shows in a shared room. Options: (A) a plain line in the publish flow and the editor's piece settings, stating the room and how to block; (B) A plus a one-time notice to existing artists on their next sign-in; (C) A plus an email (a new outbound channel, not recommended). Recommendation: B. If unanswered: A.
+
+**Q5. Existing pieces on rollout.** Options: (A) stay included, the notice appears on next sign-in; (B) stay included for a stated number of days, then the notice only. Recommendation: A. If unanswered: A.
+
+**Q6. Scope.** This pass rules only the platform room at /room. User-built named collections stay parked and need their own ruling; this entry builds no collection record, items list, order or editor. Confirm: yes or no. If unanswered: yes (parked).
+
+The prompt records the owner's answers here, in his words, with the date, and no build starts before they are recorded.
+
+**2. Functionalities**
+None of its own. It turns the owner's answers into the build scope for S10-08.2.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Documents only; no gates. `git diff --check` clean; the diff holds only `docs/ISSUES.md`. A fixed-string check, in the working tree of the branch, that each question line reads answered: `grep -nF -- '**Answer:**' docs/ISSUES.md` finds six lines under this entry.
+
+**5. Criteria and pass test**
+**Pass test:** the six answers are recorded and pushed on `docs/s10-08-inclusion-ruling`, remote tip verified with `git ls-remote`.
+
+### Prompt S10-08.2: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-inclusion`
+- **Status:** Open
+
+**1. Deliverables**
+The small build the S10-08.1 answers need, and nothing more. By the recommended answers: (1) a per-piece setting "show in the platform room", default on, in the existing registry, set by both doors; (2) the /room read leaves out pieces that turned it off; (3) the plain notice in the publish flow and the editor, and the one-time notice on next sign-in; (4) the setting is readable in the editor and changeable at any time. **Stop line:** stop if it needs a collection record, an items list, an editor for collections, a new table the first step has not proved needed, or a change to the gallery, artist page or wall lists.
+
+**2. Functionalities**
+An artist can keep a published piece out of the platform room, and is told about the room before and after publishing.
+
+**3. Data structures and algorithms**
+One boolean in the existing per-piece record; the room read filters on it; default means "included". No stored data beyond the setting.
+
+**4. Testing**
+Unit: the filter with the setting on, off and absent (absent counts as on); gallery, artist and wall lists unchanged; the setting round-trips through both doors. Gates: `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280 in exact-size frames. Walk: a blocked piece is absent from the room and present in the gallery and on the artist page; the notice shows in the publish flow at 375 and 1280.
+
+**5. Criteria and pass test**
+The room filter and notice match the recorded answers. **Pass test:** gates and walk pass, pushed on `feat/room-inclusion`, verified with `git ls-remote`.
+
+### Prompt S10-08.3: merge of `feat/room-inclusion`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-inclusion`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-08 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S10-08 entry and Prompt S10-08.2 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-08 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-08 status line reads Closed.
+
+---
+
+## S10-09: Piano keys and ranges
+
+- **Depends on:** S10-08 (staging); S10-01 (hard: the piano must be reachable in the exhibit view before its range is tuned there)
+- **Creates:** `src/core/instrumentRange.ts` (range rule); tests
+- **Changes:** `src/web/features/instruments/InstrumentControls.tsx` (key drawing and range), the per-piece settings registry and its two doors for the two new values only if the first step proves none can hold them, the per-visitor override in the browser, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **Status:** Open
+- **Target user profiles:** Tinkerer and Curious Visitor (play); Independent Interactive Artist (sets the range)
+- **Platform effect:** Browser; touch, pointer and computer keys. Checked at 375 and 1280 (the key row must fit or scroll at phone width).
+- **What changes for existing users and pieces:** Piano keys look like piano keys. The octave range and the number of octaves can be set, and the theremin plays the same range. Pieces with no setting keep today's range.
+- **What must not break:** the declared-binding rule (no engine without a binding); the synth voice, scale, genre and effects of S9-05; keyboard play; the per-visitor voice override and its clear control; downloads' instrument contents; sound loads only on a declared binding
+- **Maintainability criteria:** one range rule feeds the piano keys and the theremin span; no second source of notes
+- **Smallest space:** two values at most: starting octave and octave count, in the existing `sonic_params` record the registry holds (S9 ruling 5; the first step records the real name). Proof required that nothing existing can hold them.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-09) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S10-09.1, part 5.
+
+### Prompt S10-09.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/piano-keys-ranges`
+- **Status:** Open
+
+**1. Deliverables**
+(1) **Key rendering check, recorded graded:** read `InstrumentControls.tsx` and record how the keys render. Read at the planning pass, LIKELY: each key is a plain button whose text is the note name with the octave number removed, in one row, so the keys show as letters, not as piano keys; computer-key letters `asdfghjkl;` map to the first ten. (2) **Keys as keys:** white and black key shapes with the note name small on the key, still real buttons, at least 44 pixels in the touch direction. (3) **User-set range:** a starting octave and an octave count, with a safe minimum and maximum; at 375 the key row scrolls sideways instead of shrinking keys. **Who sets it is ASSUMPTION and the first step asks the owner:** the artist sets the default for a piece (both doors) and the visitor may override it for themself in the browser only, with the same clear control as the voice override (S9-05). (4) **The theremin plays the same range:** its span is the lowest to highest note of the range. **Stop line:** stop if the range needs a new table, a new dependency, a CDN, or a change to the voice, scale or genre rules.
+
+**2. Functionalities**
+A visitor sees and plays a keyboard of real keys across the range the piece sets, can widen or narrow it for themself, and the theremin spans the same notes.
+
+**3. Data structures and algorithms**
+`instrumentRange(startOctave, count) -> {lowMidi, highMidi, notes[]}` with clamps to a safe MIDI window. The piano draws one key per note (white and black by pitch class). The theremin maps its axis across `lowMidi..highMidi`. The override is read from and written to browser storage only. No server data beyond the two setting values.
+
+**4. Testing**
+Unit: the range rule at the clamps, one octave, four octaves, and an out-of-range input; black and white pattern for a known octave; the theremin low and high equal the range; the override never reaches the server. Gates: `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280 in exact-size frames. Walk: keys look like keys at 375 and 1280; the range changes the keys and the theremin; scrolling at 375; computer-key play still works. Owner check recorded in his words: the keys read as keys, the range feels right, audible theremin across the range. A test camera or test microphone proves wiring only; real hand detection, real microphone and audible output need the owner's hand and device (owner ruling, S8-09).
+
+**5. Criteria and pass test**
+The check above passes and the owner records it. **Pass test:** gates and walk pass, pushed on `feat/piano-keys-ranges`, verified with `git ls-remote`.
+
+### Prompt S10-09.2: merge of `feat/piano-keys-ranges`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/piano-keys-ranges`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-09 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S10-09 entry and Prompt S10-09.1 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-09 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-09 status line reads Closed.
+
+---
+
+## S10-10: Site chrome: icon, hamburger menu, room header overlap (F5)
+
+- **Depends on:** S10-06 (staging: the room header and its download control settle first); S10-05
+- **Creates:** tests; the icon file only if the repo holds none and the owner supplies it
+- **Changes:** the site header and nav component, `src/web/App.tsx` where the header mounts, the room header in `src/web/features/rooms/`, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
+- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10) (F5 is a record item in the S9-08 deploy record, not a GitHub issue)
+- **Status:** Open
+- **Target user profiles:** all four
+- **Platform effect:** Browser; touch and keys; the same header in a later app shell. Checked at 375, 500 and 1280 (the three widths where F5 was seen).
+- **What changes for existing users and pieces:** The heading shows the actual AugmentrART icon at the upper left and a hamburger at the upper right that opens and closes the menu: full width on a phone, a sized panel on a desktop. The room header no longer overlaps the site nav. The links in the menu are the links the nav has today.
+- **What must not break:** the nav links, sign-in and sign-out, the admin link for the owner; the focus order (the slice 11 accessibility floor starts here); the room's "Back" link; every page's layout under the header; keyboard reach and 44-pixel targets
+- **Maintainability criteria:** one header component, one menu state, one place the room header sits under it
+- **Smallest space:** no new field or setting. The icon is a static file.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-10) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S10-10.1, part 5.
+
+### Prompt S10-10.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/site-chrome`
+- **Status:** Open
+
+**1. Deliverables**
+(1) **Proving step first:** read the header, the nav and the room header and record, with screenshots at 375, 500 and 1280, why the room header overlaps the nav (LIKELY: the room header is positioned at the top of the viewport instead of below the site header). Record whether the repo holds the actual AugmentrART icon file (a search found none at the planning pass; LIKELY none). **If it holds none, stop and ask the owner for the file; no stand-in drawing is made.** (2) The icon at the upper left, linking home. (3) The hamburger at the upper right, a real button with a plain name, an open state announced to screen readers, closing on Escape, on choosing a link and on outside press, focus returning to the button. (4) The room header sits below the site header at every width. **Boundary with slice 11:** this issue builds the working structure of the header and menu. The brand styling and the site-layer design of the header (slice 11 item 6, "brand header", "admin link", "link styling") stay slice 11. **Stop line:** stop if it needs a new dependency or if the icon file is missing.
+
+**2. Functionalities**
+A visitor sees the AugmentrART icon, opens and closes a menu with one control, reaches every link, and sees no overlap in the room.
+
+**3. Data structures and algorithms**
+One open or closed state in the header component. The room header's top offset is the site header's height, read from one CSS variable, so it cannot drift. No stored data.
+
+**4. Testing**
+Unit: the menu opens, closes on Escape, link choice and outside press; focus returns. Gates: `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280 in exact-size frames. Walk: screenshots at 375, 500 and 1280 of home, a piece page, the room and the wall, with the menu open and closed; no overlap anywhere; every nav link works signed in and signed out; the owner's admin link shows only for the owner.
+
+**5. Criteria and pass test**
+No overlap at the three widths, the menu works by pointer, touch and keys, and the icon is the real icon. **Pass test:** gates and walk pass, pushed on `feat/site-chrome`, verified with `git ls-remote`.
+
+### Prompt S10-10.2: merge of `feat/site-chrome`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/site-chrome`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-10 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S10-10 entry and Prompt S10-10.1 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-10 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-10 status line reads Closed.
+
+---
+
+## S10-11: Platform room customisation: colours and frame, set in the admin panel
+
+- **Depends on:** S10-05 (the geometry it styles); S10-10 (staging)
+- **Creates:** `src/core/roomLook.ts` (the look rule: validated colours and frame names); tests; one numbered migration only if the first step proves no platform-level setting store exists and none of the existing ones can hold it
+- **Changes:** `src/web/features/rooms/` (read the look), `src/web/features/admin/` and `src/server/features/admin/` (the owner's settings screen and save), the public read that carries the look to the room, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **Status:** Open
+- **Target user profiles:** Independent Interactive Artist and Curious Visitor (see a considered room); the owner (sets it)
+- **Platform effect:** Browser; admin panel for the owner only; the look is plain data, so a later app shell reads the same values. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** The owner chooses the platform room's wall, floor and ceiling colours and one frame style for the whole room in the admin panel. With nothing set, the room looks as it does after S10-05.
+- **What must not break:** admin access stays owner-only; the room's controls and overlay are outside the coloured surfaces so a colour can never hide them; published-only visibility; the room geometry
+- **Maintainability criteria:** one look rule in core validates and defaults; the room and the admin screen both use it
+- **Smallest space:** one stored look for the platform room, in a settings place the first step identifies; no per-piece or per-user value.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-11) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S10-11.1, part 5.
+
+### Prompt S10-11.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/platform-room-look`
+- **Status:** Open
+
+**1. Deliverables**
+**The slice 11 line, stated here:** slice 10 builds the platform room's look only, set by the owner in the admin panel: wall, floor and ceiling colours and one frame style for the room, chosen from a short fixed list named at build. Kept in slice 11, with the reason: per-piece and per-collection frame choice, and the colours and frames of each user's collections and personal gallery wall in their own panel, because they need the artist-layer design system (tokens, scope, accessibility check on save) that slice 11 builds, and because user-built collections stay parked. No part of those is built here. This entry's scope note rules no named part of them into slice 10. The look rule is written so slice 11 can reuse it for the artist wall unchanged.
+
+(1) **Proving step first:** read how the site stores platform-level settings, if it does, and record it; if there is none, state the smallest place (one row or one key-value record) and the one numbered migration (safe to run twice, one transaction, ledger true after a failed run) it needs. (2) The look rule: colours accepted only as six-digit hex values, frame only from the fixed list, anything else refused and the default used. (3) The admin screen: three colour inputs, one frame choice, a plain preview, and Save. (4) The room reads the look and applies it; unset values use the S10-05 defaults. **Stop line:** stop if it needs a free CSS door, user-scoped values, a per-piece frame, or a new dependency.
+
+**2. Functionalities**
+The owner changes the platform room's colours and frame in the admin panel, and every visitor sees them in the room.
+
+**3. Data structures and algorithms**
+`roomLook(input) -> {wall, floor, ceiling, frame}`: validates, defaults, and returns only safe values (hex and list names). The server stores the validated look; the room applies it as CSS variables and a frame class. No user data.
+
+**4. Testing**
+Unit: the rule accepts valid hex and listed frames and refuses everything else (including a CSS string); defaults when absent; a non-owner cannot save (403); the migration, if any, runs twice. Gates: `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at 375 and 1280 in exact-size frames. Walk: owner sets a look in the admin panel at 375 and 1280, the room shows it, a non-owner does not see the admin screen, and the controls remain visible against a very light and a very dark wall.
+
+**5. Criteria and pass test**
+The look saves and shows, bad values are refused, and controls stay visible. **Pass test:** gates and walk pass, pushed on `feat/platform-room-look`, verified with `git ls-remote`.
+
+### Prompt S10-11.2: merge of `feat/platform-room-look`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/platform-room-look`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-11 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S10-11 entry and Prompt S10-11.1 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-11 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-11 status line reads Closed.
+
+---
+
+## S10-12: Slice 10 review
+
+- **Depends on:** S10-11 (every build issue of the slice)
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md`
+- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **Status:** Open
+- **Target user profiles:** all four
+- **Platform effect:** A read-only check of the slice at 375 and 1280, and of the platform line for a later app shell.
+- **What changes for existing users and pieces:** Nothing in the product; a record in this file.
+- **What must not break:** nothing is edited but `docs/ISSUES.md`
+- **Maintainability criteria:** findings are numbered with file and line, a plain failure case and blocking or not
+- **Smallest space:** no code, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-12) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S10-12.1, part 5.
+
+### Prompt S10-12.1: review
+
+- **Kind:** review
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read and report, no edits
+- **Branch:** `none (reads `main`)`
+- **Status:** Open
+
+**1. Deliverables**
+A findings report: each with file and line, a plain failure case, blocking or not. It includes the maintainability evidence report, the platform check, and a check of the standing rules: sandbox `allow-scripts` only in every view, no `allow-same-origin`; no CDN; microphone and camera visitor-activated only and every sample on the device; published-only visibility; the floor in every download; the thumbnail ruling and the limits it left in force; the exhibit controls rule; the inclusion setting; the slice 11 line in S10-11. It also checks that no entry's record and the built result disagree.
+
+**2. Functionalities**
+A reader can tell what is right, what is wrong and what must be fixed before the deploy.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Read-only. No gates are changed; the reviewer reports the results of `npm test`, `npm run check` and `git diff --check` on `main`, as separate commands. File-content checks name their tree: `main` of a fresh clone.
+
+**5. Criteria and pass test**
+**Pass test:** the report is delivered and recorded by S10-12.2; blocking findings are listed for S10-13.
+
+### Prompt S10-12.2: documentation: review record
+
+- **Kind:** documentation
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-10-review`
+- **Status:** Open
+
+**1. Deliverables**
+The review report recorded in this entry, with the blocking findings listed for S10-13. A fixes issue (the S9-09 pattern) is written by the next planning step only if blocking findings exist; none is pre-written here.
+
+**2. Functionalities**
+None of its own.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Documents only; `git diff --check` clean; the diff holds only `docs/ISSUES.md`; remote tip verified.
+
+**5. Criteria and pass test**
+**Pass test:** the record is pushed on `docs/slice-10-review` and verified with `git ls-remote`.
+
+### Prompt S10-12.3: merge of `docs/slice-10-review`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-10-review`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-12 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S10-12 entry and Prompt S10-12.2 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-12 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-12 status line reads Closed.
+
+---
+
+## S10-13: Replit deploy and deployed walk
+
+- **Depends on:** S10-12, with blocking findings settled
+- **Creates:** none
+- **Changes:** `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
+- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **Status:** Open
+- **Target user profiles:** all four
+- **Platform effect:** The walk runs at 375 and 1280 in exact-size frames; camera, microphone and sound states are walked as the platform requires.
+- **What changes for existing users and pieces:** Slice 10 reaches the live site.
+- **What must not break:** every live piece, account and address; production data; published-only visibility
+- **Maintainability criteria:** the deploy record states what was published, how ledger and schema were checked, and what the walk could not reach
+- **Smallest space:** no new setting or dependency at deploy time
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-13) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S10-13.1, part 5.
+
+### Prompt S10-13.1: deploy and deployed walk
+
+- **Kind:** deploy and deployed walk
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/replit-deploy-slice10`
+- **Status:** Open
+
+**1. Deliverables**
+Slice 10 published on Replit from `main` after the publish gate (what changed since the published files; any migration is stated and checked against both databases, read-only), and the deployed walk recorded here. Publishing is the owner's approval, as in S9-08. The thumbnail backfill runs only on the owner's word.
+
+**Walk list (every S9-08 step that was not exercised, plus the new builds).** In exact-size frames at 375 and 1280, signed in as the owner and signed out:
+1. Room and wall: signed-out room focus, signed-out wall focus, wall overlay at 1280.
+2. Signed-in checks at an exact 375 frame (the S9-08 run could only reach 500 in Chrome; the method for an exact signed-in 375 is chosen in this prompt and stated before the walk, for example the built-in browser signed in by the owner; ASSUMPTION).
+3. Per-kind overlay interactivity (three.js, A-Frame, interactive pointer; p5 and SVG previews), the image view (orbit, fullscreen, embed code), and room sound shared between wall and overlay.
+4. **Sound and microphone refusal paths** (denied, no device, lost) and release on leave, in the room and the overlay.
+5. **Owner downloads in the room** (the walk S9-08 did not run): single piece from the overlay, wall ZIP, collection ZIP, bundle floor (a draft, an archived and a download-off piece absent and listed), unzip and open offline.
+6. **Owner real hand, camera and sound checks for the new builds, in his words:** exhibit controls and the grammar in the overlay (module-only piece included), room hand navigation, click-to-move and the arrows, the geometry look, the piano keys and range and the theremin, microphone with real speakers.
+7. **Thumbnail coverage:** the admin backfill run on production on the owner's word, then the home universe screenshot counted (pieces with pictures over published pieces) and the artist page.
+8. **Inclusion:** a blocked piece absent from the room, present in the gallery; the notice shown.
+9. **Site chrome** at 375, 500 and 1280: icon, hamburger, no overlap. **Platform room look** set and shown.
+
+**2. Functionalities**
+None of its own.
+
+**3. Data structures and algorithms**
+None. If the gate finds a migration, the walk stops after the ledger and schema check and the owner decides.
+
+**4. Testing**
+As the walk list. No metered AI call; no key value read into any record. Hosted sign-in is proven by this deployed walk, not by a local `@clerk/testing` sign-in. File-content checks name their tree: the working tree of the branch, and `git show origin/<branch>:docs/ISSUES.md` for a branch tree in a fresh clone.
+
+**5. Criteria and pass test**
+Every check passes at both widths, or each failure is recorded as a finding with its own issue. **Pass test:** the record is committed on the branch and verified with `git ls-remote`; the owner's hand, camera, sound and microphone checks are recorded in his words.
+
+### Prompt S10-13.2: merge of `feat/replit-deploy-slice10`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/replit-deploy-slice10`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-13 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the S10-13 entry and Prompt S10-13.1 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-13 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-13 status line reads Closed.
+
+---
+
+
 # Future slices
 
 Roadmap for slices 7 to 13: scope lines, entry conditions and exit shapes. It holds no issue entries. Each slice's full entries are written by that slice's own planning pass, from the then-current `main`, after the prior slice closes.
@@ -12304,6 +13457,8 @@ The study's "neither source has built" list binds planning. All of these are **n
 **Exit shape:** the four finding issues and the items above stand built or ruled out in the open, reviewed, and live, with a deployed walk at 375 and 1280 that includes the owner hand, camera, sound, microphone and room download checks that the S9-08 walk could not run. ASSUMPTION; the slice 10 planning pass confirms.
 
 **Planning point:** the slice 10 planning pass writes the full entries, from the then-current `main`, after this reconciliation merges. Every entry it writes carries the ISSUES.md constant-update note in full, grouped by issue under slice 10, with the merge close-out commit flipping each status to Closed.
+
+**Full entries:** "AugmentrART issues, slice 10 (room and gallery completion)", above in this file (S10-00 to S10-13; #124 to #127 map into S10-01 to S10-03, the rest take numbers from #128 at creation). Written Dec 17, 2026; planned, not built. The Dec 17, 2026 thumbnail ruling (every published piece gets a thumbnail) is recorded in S10-07.
 
 ## Slice 11: Personal spaces and design
 

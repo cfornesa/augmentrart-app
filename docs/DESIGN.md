@@ -629,6 +629,17 @@ Scope level only, inserted Dec 17, 2026 from the S9-08 deployed walk and the own
 - **Room customisation:** floor, ceiling and wall colours and frame choice, by the owner for the platform room (admin panel) and by each user for their collections and personal wall. The line against slice 11 is drawn by slice 10 planning: room geometry and platform-room settings here, the artist-layer design system in slice 11.
 - **Inclusion notice:** whether an artist can allow or block inclusion of a public piece in a room or collection, and what notice stands, is a planning ruling.
 
+**Slice 10 design scope notes (planning pass, Dec 17, 2026; full entries in `docs/ISSUES.md`, S10-00 to S10-13). Scope level only. Every part below is not yet built.**
+
+- **Exhibit view controls (S10-01, S10-02):** the overlay shows the controls the piece's own page shows (camera, piano, theremin, hand steering, sound), each only when the piece declares it and the artist has not hidden it. The microphone is a visitor-pressed control beside the sound controls in the room and the overlay, never on by itself, with a plain message for every refusal and loss. Not yet built.
+- **Room movement (S10-03, S10-04):** hand navigation follows the hand through a rate, a dead zone and smoothing. Click or tap on a place moves the visitor there; a click on the piece already in front still opens it. The direction arrows are one labelled cluster in one fixed place, clear of the camera picture and the exhibit bar (position is ASSUMPTION until the owner's check). Not yet built.
+- **Room look (S10-05, S10-11):** the wall runs for the pieces that exist, with edges only at the far ends plus a small margin; floor and ceiling are flat. The owner sets the platform room's wall, floor and ceiling colours and one frame style in the admin panel, from hex values and a short fixed list. Per-piece frames and the colours and frames of users' collections and personal walls are slice 11, with the artist-layer design system. Not yet built.
+- **Downloads in the room (S10-06):** a download control appears in the room and on the wall only where the existing route would answer for the viewer (the signed-in owner, published, download on), with the added size stated first. The bundle menu is slice 11. Not yet built.
+- **Thumbnails (S10-07):** every published piece shows its own picture on the home planet and the artist card, 2D and 3D; the neutral tile remains only as the failure fallback. The method waits on a read-only cause and limits record; no slice 8 capture limit changes without a named ruling. Not yet built.
+- **Inclusion in the platform room (S10-08):** the artist can keep a published piece out of /room, and is told before and after publishing. The exact scheme waits on six owner rulings. User-built collections stay parked. Not yet built.
+- **Piano (S10-09):** keys drawn as keys; a user-set starting octave and octave count, with the theremin spanning the same range. Who sets it (artist default, visitor override) is ASSUMPTION until the owner rules. Not yet built.
+- **Site chrome (S10-10):** the AugmentrART icon at the upper left, a hamburger at the upper right that opens a full-width menu on a phone and a sized panel on a desktop, and no overlap of the room header with the site nav. Structure only; brand styling stays slice 11. Not yet built.
+
 ## Slice 11: personal spaces and design (not yet built)
 
 - **Site layer,** set by the owner: home, gallery, feed, posts, site chrome, default theme.
