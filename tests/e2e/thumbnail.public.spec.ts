@@ -37,7 +37,9 @@ test('thumbnail presentation and paging across all public views', async ({ page 
   await fs.mkdir(evidence, { recursive: true });
   for (const view of ['universe', 'grid', 'artist'] as const) {
     await page.goto(view === 'universe' ? '/' : view === 'grid' ? '/?view=grid' : '/artist/thumbnail-artist');
-    await expect(page.locator('.auth-controls').getByRole('link', { name: 'Account' })).toBeVisible();
+    await page.getByRole('button', { name: 'Menu' }).click();
+  await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Account' })).toBeVisible();
+  await page.keyboard.press('Escape');
     const items = view === 'universe' ? page.locator('.planet') : page.locator('.piece-card');
     await expect(items).toHaveCount(3);
     await expect(items.nth(0).getByRole('img', { includeHidden: true })).toHaveCount(1);

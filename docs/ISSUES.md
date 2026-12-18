@@ -13457,6 +13457,19 @@ Unit: the menu opens, closes on Escape, link choice and outside press; focus ret
 **5. Criteria and pass test**
 No overlap at the three widths, the menu works by pointer, touch and keys, and the icon is the real icon. **Pass test:** gates and walk pass, pushed on `feat/site-chrome`, verified with `git ls-remote`.
 
+**Build record for S10-10.1**
+
+1. **Deliverables**
+   CONFIRMED The source `/Users/Fornesus/Code/augmentrart/assets/brand/augmentrart-monogram.svg` was copied unchanged to `src/web/augmentrart-monogram.svg`. The supplied SVG is 3,816 bytes. A byte comparison passed. Vite emits it as a static asset. CONFIRMED Before the build, the room toolbar began at y=0 at 375, 500 and 1280 pixels. Fixed corner navigation occupied y=8 to 52 over the toolbar background. The toolbar used 4rem of top padding to clear its text. Local screenshots are `/private/tmp/augmentrart-before-375.png`, `/private/tmp/augmentrart-before-500.png` and `/private/tmp/augmentrart-before-1280.png`.
+2. **Functionalities**
+   CONFIRMED The header links the icon home and exposes a menu button with expanded state. The menu contains Artists, Feed and the applicable account actions. Escape, link choice and outside press close it and return focus. The server admin check controls the Admin link. The room toolbar sits below the header.
+3. **Data structures and algorithms**
+   CONFIRMED One component owns the open state. The header height and room toolbar offset share `--site-header-height`. No stored data was added.
+4. **Testing**
+   CONFIRMED The new header render test failed before the component existed and passed afterward. The browser walk covers touch, pointer, Escape, focus, navigation and the owner Admin link. A walk exposed the room notice covering the menu, and raising the header above it fixed the issue. `npm test` passed 238/238 on fresh `augmentrart_s10_10_test_2` after an earlier 238/238 run on `augmentrart_s10_10_test`. `npm run check` and `git diff --check` passed. Clerk setup passed 2/2 with E2E_BASE_URL unset. Chromium required the outside-sandbox launch due to macOS Mach port permissions. The final local build walk passed 1/1 across 375, 500 and 1280, signed in and signed out, for home, piece, room and wall with the menu open and closed. Screenshots are local in `/private/tmp/augmentrart-s10-10-evidence/`. The configured test user displayed Admin and its link opened the admin page. This proves the local test sign-in path.
+5. **Criteria and pass test**
+   CONFIRMED The local gates and walk passed. The branch push and remote tip are reported at close-out. The status remains Open for the merge prompt.
+
 ### Prompt S10-10.2: merge of `feat/site-chrome`
 
 - **Kind:** merge

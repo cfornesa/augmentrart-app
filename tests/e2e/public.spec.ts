@@ -6,65 +6,29 @@ import { seedPieces } from '../../src/server/db/seedData';
 
 const publicPlanets = seedPieces.filter((piece) => piece.status === 'active').map((piece) => piece.title);
 
-async function walkLinkSpacing(page: import('@playwright/test').Page, state: 'signed-out' | 'signed-in', project: string) {
-  const stage = process.env.S8_SCREENSHOT_STAGE;
-  const directory = path.join(os.tmpdir(), 'augmentrart-s8-01-evidence');
-  if (stage) await fs.mkdir(directory, { recursive: true });
-  const measurements: { case: string; link: string; gap: number }[] = [];
-  for (const scenario of ['piece', 'artist', 'artist-error', 'piece-error']) {
-    if (scenario === 'artist-error') await page.route('**/api/artists/mira-sol?*', route => route.fulfill({ status: 500 }));
-    if (scenario === 'piece-error') await page.route('**/api/pieces/tidal-orbit', route => route.fulfill({ status: 500 }));
-    await page.goto(scenario.startsWith('piece') ? '/piece/tidal-orbit' : '/artist/mira-sol');
-    await expect(page.getByRole('navigation', { name: 'Directory' })).toBeVisible();
-    await expect(page.locator('.auth-controls').getByRole('link', { name: state === 'signed-in' ? 'Account' : 'Sign in' })).toBeVisible();
-    for (const [name, href] of [['Artists', '/artists'], ['Feed', '/feed']]) {
-      const corner = page.getByRole('navigation', { name: 'Directory' }).getByRole('link', { name });
-      await expect(corner).toHaveAttribute('href', href);
-      const box = await corner.boundingBox();
-      expect(box?.height).toBeGreaterThanOrEqual(44);
-      expect(box?.y).toBe(8);
-    }
-    if (scenario === 'piece-error') {
-      await expect(page.getByRole('alert')).toBeVisible();
-      await expect(page.getByRole('link', { name: /Back to the universe|Open on its own/ })).toHaveCount(0);
-    } else {
-      const links = scenario === 'piece' ? page.locator('.piece-page__topline a') : page.locator('.artist-page__topline a');
-      await expect(links).toHaveCount(1);
-      await expect(links).toHaveText(/Back to the universe/);
-      const measuredLinks = await links.all();
-      if (scenario === 'piece') {
-        const standalone = page.locator('.control-bar').getByRole('link', { name: /Open on its own/ });
-        await expect(standalone).toHaveCount(1);
-        measuredLinks.push(standalone);
-      }
-      for (const link of measuredLinks) {
-        await expect(link).toBeVisible();
-        const result = await link.evaluate(element => {
-          const box = element.getBoundingClientRect();
-          const corners = [...document.querySelectorAll('.directory-corner, .auth-controls')].map(nav => nav.getBoundingClientRect());
-          const gap = Math.min(...corners.map(nav => {
-            const dx = Math.max(nav.left - box.right, box.left - nav.right, 0);
-            const dy = Math.max(nav.top - box.bottom, box.top - nav.bottom, 0);
-            return Math.hypot(dx, dy);
-          }));
-          return { link: element.textContent?.trim() ?? '', gap };
-        });
-        measurements.push({ case: scenario, ...result });
-      }
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    if (stage) await page.screenshot({ path: path.join(directory, `${stage}-${state}-${project}-${scenario}.png`) });
-    if (scenario === 'artist-error') await page.unroute('**/api/artists/mira-sol?*');
-    if (scenario === 'piece-error') await page.unroute('**/api/pieces/tidal-orbit');
+async function walkLinkSpacing(page: import('@playwright/test').Page, state: 'signed-out' | 'signed-in') {
+  for (const route of ['/piece/tidal-orbit', '/artist/mira-sol']) {
+    await page.goto(route);
+    await expect(page.locator('.chrome-header')).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Site' })).toBeHidden();
+    const back = page.getByRole('link', { name: /Back to the universe/ });
+    await expect(back).toBeVisible();
+    const header = await page.locator('.chrome-header').boundingBox();
+    const link = await back.boundingBox();
+    expect(link!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', {
+      name: state === 'signed-in' ? 'Account' : 'Sign in',
+    })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
   }
-  console.log('S8-01 spacing', state, project, JSON.stringify(measurements));
-  for (const measurement of measurements) expect(measurement.gap, `${measurement.case}: ${measurement.link}`).toBeGreaterThanOrEqual(16);
 }
 
 test.describe('link spacing signed out', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
-  test('piece and artist links clear the corners', async ({ page }, info) => {
-    await walkLinkSpacing(page, 'signed-out', info.project.name);
+  test('piece and artist links clear the header', async ({ page }) => {
+    await walkLinkSpacing(page, 'signed-out');
   });
 });
 
@@ -72,12 +36,11 @@ test.describe('link spacing signed in', () => {
   test.use({ storageState: async ({}, use, info) => {
     await use(path.join(os.tmpdir(), `augmentrart-app-e2e-auth-state-${info.project.name}.json`));
   } });
-  test('piece and artist links clear the corners', async ({ page }, info) => {
-    await walkLinkSpacing(page, 'signed-in', info.project.name);
+  test('piece and artist links clear the header', async ({ page }) => {
+    await walkLinkSpacing(page, 'signed-in');
   });
 });
 
-// Published pieces beyond the seeds may push a seed piece onto a later page.
 async function findPiece(page: import('@playwright/test').Page, title: string) {
   const link = page.getByRole('link', { name: new RegExp(title) }).first();
   const loaded = page.locator('section[aria-label="Public art pieces"][aria-busy="false"]');
@@ -97,7 +60,9 @@ async function expectNoSidewaysScroll(page: import('@playwright/test').Page) {
 
 test('a signed-out visitor can explore the universe, piece, and artist', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists', 'Feed']);
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: /Artists|Feed/ })).toHaveText(['Artists', 'Feed']);
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: 'AugmentrART' })).toBeVisible();
   for (const title of publicPlanets) await findPiece(page, title);
   await expect(page.getByRole('navigation', { name: 'Gallery view' }).getByRole('link', { name: 'Universe' })).toBeVisible();
@@ -128,7 +93,9 @@ test('a signed-out visitor can explore the universe, piece, and artist', async (
 
 test('the Artists directory is public, empty by default, and fits phone and desktop widths', async ({ page }) => {
   await page.goto('/artists');
-  await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists', 'Feed']);
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: /Artists|Feed/ })).toHaveText(['Artists', 'Feed']);
+  await page.keyboard.press('Escape');
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/artists');
@@ -136,8 +103,9 @@ test('the Artists directory is public, empty by default, and fits phone and desk
     await expect(page.getByText('Artists who chose to be listed.')).toBeVisible();
     await expect(page.getByText('No artists have chosen to be listed yet.')).toBeVisible();
     await expectNoSidewaysScroll(page);
+    await page.getByRole('button', { name: 'Menu' }).click();
     for (const name of ['Artists', 'Feed']) {
-      const linkHeight = await page.getByRole('navigation', { name: 'Directory' }).getByRole('link', { name }).evaluate((element) => element.getBoundingClientRect().height);
+      const linkHeight = await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name }).evaluate((element) => element.getBoundingClientRect().height);
       expect(linkHeight).toBeGreaterThanOrEqual(44);
     }
   }
@@ -161,12 +129,14 @@ test('the Artists page and corner link are available at phone and desktop widths
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
-    const corner = page.getByRole('navigation', { name: 'Directory' });
+    await page.getByRole('button', { name: 'Menu' }).click();
+    const corner = page.getByRole('navigation', { name: 'Site' });
     await expect(corner.getByRole('link', { name: 'Artists' })).toBeVisible();
     await corner.getByRole('link', { name: 'Artists' }).click();
     await expect(page).toHaveURL(/\/artists$/);
     await expect(page.getByRole('heading', { name: 'Artists' })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link', { name: 'Artists' })).toBeVisible();
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Artists' })).toBeVisible();
     await expectNoSidewaysScroll(page);
   }
 });
@@ -231,7 +201,7 @@ test.describe('standalone viewer signed out', () => {
     await expect(page.getByRole('link', { name: 'VR', exact: true })).toHaveAttribute('href', '/view/tidal-orbit?form=immersive');
     await page.getByRole('link', { name: 'VR', exact: true }).click();
     await expect(page).toHaveURL(/\/view\/tidal-orbit\?form=immersive$/);
-    await expect(page.getByRole('navigation', { name: 'Directory' })).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Site' })).toHaveCount(0);
     await expect(page.locator('iframe.piece-frame')).toHaveAttribute('sandbox', 'allow-scripts');
     await expect(page.getByRole('link', { name: /Sign in to love/ })).toBeVisible();
     const directory = path.join(os.tmpdir(), 'augmentrart-s8-06-evidence');

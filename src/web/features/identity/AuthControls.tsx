@@ -1,9 +1,9 @@
-import { Show, UserButton, useAuth } from '@clerk/react';
+import { Show, useClerk, useAuth } from '@clerk/react';
 import { Link } from 'react-router';
 import { useEffect, useState } from 'react';
 import { requestJson } from '../../request.js';
 
-function RoomNotice() {
+export function RoomNotice() {
   const { isLoaded, isSignedIn, userId, getToken } = useAuth();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -27,18 +27,30 @@ function RoomNotice() {
   </aside> : null;
 }
 
-export default function AuthControls() {
-  return (
-    <>
-    <RoomNotice />
-    <nav className="auth-controls" aria-label="Account">
-      <Show when="signed-out"><Link to="/sign-in">Sign in</Link></Show>
-      <Show when="signed-in">
-        <Link to="/workspace">Workspace</Link>
-        <Link to="/account">Account</Link>
-        <UserButton />
-      </Show>
-    </nav>
-    </>
-  );
+export default function AuthControls({ checkAdmin }: { checkAdmin: (token: string) => Promise<void> }) {
+  const { isLoaded, isSignedIn, userId, getToken } = useAuth();
+  const { signOut } = useClerk();
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    let live = true;
+    setAdmin(false);
+    if (isLoaded && isSignedIn && userId) {
+      void (async () => {
+        const token = await getToken();
+        if (!token) return;
+        await checkAdmin(token);
+        if (live) setAdmin(true);
+      })().catch(() => {});
+    }
+    return () => { live = false; };
+  }, [isLoaded, isSignedIn, userId, getToken, checkAdmin]);
+  return <>
+    <Show when="signed-out"><Link to="/sign-in">Sign in</Link></Show>
+    <Show when="signed-in">
+      <Link to="/workspace">Workspace</Link>
+      <Link to="/account">Account</Link>
+      {admin && <Link to="/admin">Admin</Link>}
+      <button type="button" onClick={() => void signOut({ redirectUrl: '/' })}>Sign out</button>
+    </Show>
+  </>;
 }
