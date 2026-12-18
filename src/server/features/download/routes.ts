@@ -91,6 +91,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
       let assets: Awaited<ReturnType<typeof portableAssets>> | undefined;
       let sharedModel = false;
       for (const candidate of await downloads.listCandidates(owner.artistId, request.params.kind === 'collection')) {
+        if (candidate.deleted) { omitted.push({ title: candidate.title, reason: 'Deleted' }); continue; }
         // A collection may show other artists' public work. Only the owner can download it.
         if (candidate.artistId !== owner.artistId) { omitted.push({ title: candidate.title, reason: 'Owner permission required' }); continue; }
         const view = candidate.status === 'active' ? await pieces.read(owner.artistId, candidate.slug) : null;

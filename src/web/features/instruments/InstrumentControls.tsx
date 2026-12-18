@@ -4,8 +4,8 @@ import { voiceOverride } from './voiceOverride.js';
 import * as Tone from 'tone';
 import { createEffects } from './effects.js';
 import { createMicrophone } from './microphone.js';
-import { sharedCamera } from './cameraStream.js';
-import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
+import { sharedTracking } from '../../sharedTracking.js';
+
 import type { InstrumentBinding, InstrumentSignal } from '../../../core/instrumentSignals.js';
 
 export function defaultCameraOpacity(placement: 'overlay' | 'background'): number {
@@ -40,14 +40,14 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   let timer: number | undefined, stepIndex = 0;
   let movementActive = false;
   const microphone = createMicrophone();
-  const cameraStream = sharedCamera(() => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }));
+  const cameraStream = sharedTracking.camera;
   let cameraHeld = false, micActive = false, micPending = false, micGeneration = 0;
   let chain: ReturnType<typeof createEffects> | null = null;
   let micObserver: MutationObserver | undefined;
-  let stream: MediaStream | null = null, video: HTMLVideoElement | null = null, tracker: HandLandmarker | null = null;
+  let stream: MediaStream | null = null, video: HTMLVideoElement | null = null;
   let connection: MutationObserver | undefined;
   let restore: (() => void) | undefined;
-  let animation = 0, generation = 0, lastTime = -1, lastMidi = -1;
+  let unsubscribe: (() => void) | undefined, generation = 0, lastMidi = -1;
   let piano: Tone.PolySynth | null = null, theremin: Tone.Synth | null = null, movementFilter: Tone.Filter | null = null;
   const controls: HTMLElement[] = [];
   const status = document.createElement('span'); status.setAttribute('role', 'status');
@@ -152,7 +152,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   function keyup(e: KeyboardEvent) { const k = e.key.toLowerCase(); if (pressed.delete(k)) note(notes[letters.indexOf(k)]!, false); }
   window.addEventListener('keydown', keydown); window.addEventListener('keyup', keyup);
   function stopCamera() {
-    movementActive = false; generation++; cancelAnimationFrame(animation);
+    movementActive = false; generation++;
     connection?.disconnect(); connection = undefined;
     if (cameraHeld) {
       cameraStream.release('view');
@@ -160,12 +160,12 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       cameraHeld = false;
     }
     stream = null;
-    tracker?.close(); tracker = null;
+    unsubscribe?.(); unsubscribe = undefined;
     restore?.(); restore = undefined;
     if (video) { video.srcObject = null; video.remove(); video = null; }
     opacityLabel.hidden = true;
     if (lastMidi >= 0) { note(lastMidi, false); lastMidi = -1; }
-    lastTime = -1; send({ type: 'augmentrart:hand', x: 0, y: 0, present: false });
+    send({ type: 'augmentrart:hand', x: 0, y: 0, present: false });
     camera.textContent = 'Start camera';
   }
   const camera = button('Start camera', () => {
@@ -206,22 +206,9 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       if (binding.mode && binding.hand && audio()) movementActive = true;
       opacityLabel.hidden = portable && !binding.camera;
       if (binding.hand) {
-        const files = assets.loader && assets.binary ? { wasmLoaderPath: assets.loader, wasmBinaryPath: assets.binary } : await FilesetResolver.forVisionTasks(assets.wasm);
-        const hand = await HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: assets.model, delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 1 });
-        if (disposed || current !== generation) { hand.close(); return; }
-        tracker = hand;
-        const tick = () => {
-          if (!tracker || !video) return;
-          if (video.readyState >= 2 && video.currentTime !== lastTime) {
-            lastTime = video.currentTime;
-            const landmarks = tracker.detectForVideo(video, performance.now()).landmarks[0];
+        const release = await sharedTracking.subscribe(acquired, assets, ({ points: landmarks, palmScale, pinch }) => {
+            if (!video || disposed || current !== generation) return;
             const point = landmarks?.[8];
-            const distance = (a: number, b: number) => {
-              const p = landmarks?.[a], q = landmarks?.[b];
-              return p && q ? Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) : 0;
-            };
-            const palmScale = distance(0, 9);
-            const pinch = palmScale > 0 && distance(4, 8) / palmScale < .3;
             const wrist = landmarks?.[0];
             const pose = wrist ? cameraPoint(wrist.x, wrist.y, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight) : { x: 0, y: 0 };
             const { x, y } = point ? cameraPoint(point.x, point.y, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight) : { x: 0, y: 0 };
@@ -238,10 +225,8 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
               const midi = scaleMidi(handMidi(x), scale);
               if (midi !== lastMidi) { if (lastMidi >= 0) note(lastMidi, false); note(midi, true); lastMidi = midi; }
             } else if (lastMidi >= 0) { note(lastMidi, false); lastMidi = -1; }
-          }
-          animation = requestAnimationFrame(tick);
-        };
-        animation = requestAnimationFrame(tick);
+        });
+        if (disposed || current !== generation) release(); else unsubscribe = release;
       }
     } catch { if (current === generation) { stopCamera(); status.textContent = 'Camera unavailable. Touch and keys still work.'; } }
     finally { camera.disabled = false; }

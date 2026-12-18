@@ -1991,7 +1991,7 @@ proven steering path.
 **CONFIRMED** The viewer checks the S8-04 settings with
 `src/core/instrumentSignals.ts`. Immersive settings inherit regular settings
 when set to `same`. Instrument, camera or hand-motion bindings enable the
-engine. Unbound views request no engine assets.
+engine. Unbound piece views request no engine assets. The platform room may load its tracking runtime when the visitor starts hand navigation. The room and piece controls share one camera stream and inference loop on the page.
 
 **CONFIRMED** `src/web/features/instruments/` contains the page-side engine.
 The app serves the bundled Tone.js and MediaPipe engine at

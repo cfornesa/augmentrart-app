@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { HandSample } from '../../../core/handGrammar.js';
+import { sharedTracking } from '../../sharedTracking.js';
 
 export default function RoomCamera({ wall, onSample }: { wall: HTMLDivElement | null; onSample(sample: HandSample, now: number): void }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -9,54 +10,40 @@ export default function RoomCamera({ wall, onSample }: { wall: HTMLDivElement | 
   const [hand, setHand] = useState(false);
   const [opacity, setOpacity] = useState(100);
   const [error, setError] = useState('');
-  const stream = useRef<MediaStream | null>(null);
   const [starting, setStarting] = useState(false);
+  const stream = useRef<MediaStream | null>(null);
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
     void (async () => {
       try {
-        const acquired = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-        if (cancelled) { acquired.getTracks().forEach(t => t.stop()); return; }
+        const acquired = await sharedTracking.camera.acquire('room');
+        if (cancelled) return;
         stream.current = acquired;
         if (video.current) { video.current.srcObject = acquired; await video.current.play(); }
       } catch { if (!cancelled) { setError('Camera unavailable. Keys and touch still work.'); setActive(false); } }
       finally { if (!cancelled) setStarting(false); }
     })();
-    return () => { cancelled = true; stream.current?.getTracks().forEach(t => t.stop()); stream.current = null; };
+    return () => { cancelled = true; stream.current = null; sharedTracking.camera.release('room'); };
   }, [active]);
   useEffect(() => {
     if (!active || !hand) return;
-    let cancelled = false, animation = 0, last = -1;
-    let tracker: import('@mediapipe/tasks-vision').HandLandmarker | undefined;
+    let cancelled = false, release: (() => void) | undefined;
     void (async () => {
       try {
-        const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision');
-        const files = await FilesetResolver.forVisionTasks('/vendor/instruments/wasm');
-        const result = await HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: '/vendor/instruments/model.task', delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 1 });
-        if (cancelled) { result.close(); return; }
-        tracker = result;
-        const tick = () => {
-          const v = video.current;
-          if (!v || cancelled) return;
-          if (v.readyState >= 2 && v.currentTime !== last) {
-            last = v.currentTime;
-            const points = result.detectForVideo(v, performance.now()).landmarks[0];
-            const distance = (a: number, b: number) => {
-              const p = points?.[a], q = points?.[b];
-              return p && q ? Math.hypot(p.x-q.x, p.y-q.y, p.z-q.z) : 0;
-            };
-            const wrist = points?.[0], scale = distance(0, 9);
-            callback.current({ present: Boolean(wrist), x: wrist ? 1-wrist.x : 0, y: wrist?.y ?? 0,
-              palmScale: scale, pinch: scale > 0 && distance(4, 8)/scale < .3 }, performance.now());
-          }
-          animation = requestAnimationFrame(tick);
-        };
-        animation = requestAnimationFrame(tick);
+        const acquired = await sharedTracking.camera.acquire('room-tracking');
+        if (cancelled) return;
+        const unsubscribe = await sharedTracking.subscribe(acquired, { wasm: '/vendor/instruments/wasm', model: '/vendor/instruments/model.task' }, ({ points, palmScale, pinch, now }) => {
+          const wrist = points?.[0];
+          callback.current({ present: Boolean(wrist), x: wrist ? 1-wrist.x : 0, y: wrist?.y ?? 0, palmScale, pinch }, now);
+        });
+        if (cancelled) unsubscribe(); else release = unsubscribe;
       } catch { if (!cancelled) { setError('Hand navigation unavailable. Keys and touch still work.'); setHand(false); } }
     })();
-    return () => { cancelled = true; cancelAnimationFrame(animation); tracker?.close();
-      callback.current({ present: false, x: 0, y: 0, palmScale: 0, pinch: false }, performance.now()); };
+    return () => {
+      cancelled = true; release?.(); sharedTracking.camera.release('room-tracking');
+      callback.current({ present: false, x: 0, y: 0, palmScale: 0, pinch: false }, performance.now());
+    };
   }, [active, hand]);
   return <>
     {wall && createPortal(<div className="room-camera-wall" aria-hidden="true">

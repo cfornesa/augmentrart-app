@@ -9,7 +9,7 @@ export function instrumentBinding(html: string, immersive = false): InstrumentBi
   }
   function explicit(key: SettingKey, alternate?: SettingKey) {
     const alt = immersive && alternate ? explicitSetting(html, alternate) : undefined;
-    return alt && alt !== 'same' ? alt : explicitSetting(html, key);
+    return alt !== undefined && alt !== 'same' ? alt : explicitSetting(html, key);
   }
   const voice = explicit('instrument', 'immersive-instrument');
   const effectsValue = explicit('effects', 'immersive-effects');

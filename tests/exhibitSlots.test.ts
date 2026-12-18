@@ -23,8 +23,16 @@ test('silent hand controller uses the grammar without sound imports', async () =
   assert.deepEqual(imports, ['../../../core/handGrammar.js', './movement.js']);
   const c = createSilentRoomController(), p = { x: 0, z: 0 };
   const sample = { present: true, x: .5, y: .5, palmScale: 1, pinch: true };
-  c.sample(sample, 0); c.sample(sample, 401); c.sample({ ...sample, y: .2 }, 420);
-  assert.notDeepEqual(c.step(p, 0, 1000, 10), p);
+  c.sample(sample, 0); c.sample(sample, 401); c.sample({ ...sample, x: .75 }, 420);
+  const x = ((0.25 * 2 - .04) / .96) * 10;
+  for (const yaw of [0, 90, 180, 270, 37]) {
+    const moved = c.step(p, yaw, 1000, 10);
+    const angle = yaw * Math.PI / 180;
+    assert.ok(Math.abs(moved.x - Math.cos(angle) * x) < 1e-9);
+    assert.ok(Math.abs(moved.z - Math.sin(angle) * x) < 1e-9);
+  }
+  c.sample(sample, 440);
+  for (const yaw of [0, 90, 180, 270, 37]) assert.deepEqual(c.step(p, yaw, 1000, 10), p);
   c.reset(); assert.deepEqual(c.step(p, 0, 1000, 10), p);
 });
 test('room sound starts independently and overlay kinds preserve interactivity', () => {

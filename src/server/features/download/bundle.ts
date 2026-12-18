@@ -4,6 +4,7 @@ import type { DownloadCandidate } from '../../db/downloadStore.js';
 import type { EditorView } from '../../db/editorStore.js';
 
 export function downloadExclusion(candidate: DownloadCandidate, view: EditorView | null): string | null {
+  if (candidate.deleted) return 'Deleted';
   if (candidate.status !== 'active' || view?.piece.status !== 'active') return 'Not published';
   if (readSetting(view.version.htmlCode, 'download') !== 'on') return 'Download disabled';
   return null;
