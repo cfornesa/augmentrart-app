@@ -2093,3 +2093,13 @@ state rule lives in `src/core/microphoneState.ts`. Audio stays in the browser
 and passes through the declared effects and a limiter. The sandbox is unchanged.
 **CONFIRMED** The existing regular-view microphone still uses its original
 control lifecycle. Its state transitions have yet to be connected to this rule.
+
+### S10-03 room hand navigation
+
+**CONFIRMED** The silent room controller retains the shared grammar for gesture
+state and locked movement. Open-palm look uses displacement from a room-local
+neutral pose, with a dead zone, capped rate and time-based smoothing in the
+room movement rule. Neutral and hand loss stop rotation immediately. Piece
+grammar and sound ownership remain unchanged.
+
+**ASSUMPTION** Real-camera hand feel awaits the owner's device check.

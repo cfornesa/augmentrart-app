@@ -16,3 +16,35 @@ export function directionStep(key: RoomDirection) {
   return { sideways: key === 'ArrowLeft' ? -1 : key === 'ArrowRight' ? 1 : 0,
     forward: key === 'ArrowUp' ? -1 : key === 'ArrowDown' ? 1 : 0 };
 }
+
+type RoomHandState = { present: boolean; turn: number; look: number; sideways: number; forward: number };
+type RoomHandOutput = {
+  turn: number; look: number;
+  rate: { turn: number; look: number };
+  move: { sideways: number; forward: number };
+};
+
+// Ignore tracking noise near neutral, and ease capped rates to avoid abrupt turns.
+const handDeadZone = .04;
+const handGain = 1;
+const handMaxRate = 108; // degrees per second
+const handSmoothingSeconds = .12;
+const movementUnitsPerSecond = 180;
+
+export function roomHandStep(handState: RoomHandState, previous: RoomHandOutput | null, dt: number): RoomHandOutput {
+  const zero = (): RoomHandOutput => ({ turn: 0, look: 0, rate: { turn: 0, look: 0 }, move: { sideways: 0, forward: 0 } });
+  if (!handState.present || !Number.isFinite(dt) || dt <= 0) return zero();
+  const target = (value: number) => !Number.isFinite(value) || Math.abs(value) <= handDeadZone ? 0 :
+    Math.sign(value) * Math.min(1, (Math.abs(value) - handDeadZone) * handGain / (1 - handDeadZone)) * handMaxRate;
+  const integrate = (value: number, old: number) => {
+    const goal = target(value);
+    if (goal === 0) return { rate: 0, delta: 0 };
+    const decay = Math.exp(-dt / handSmoothingSeconds);
+    return { rate: goal + (old - goal) * decay, delta: goal * dt + (old - goal) * handSmoothingSeconds * (1 - decay) };
+  };
+  const turn = integrate(handState.turn, previous?.rate.turn ?? 0);
+  const look = integrate(handState.look, previous?.rate.look ?? 0);
+  const distance = (value: number) => Number.isFinite(value) ? value * dt * movementUnitsPerSecond : 0;
+  return { turn: turn.delta, look: look.delta, rate: { turn: turn.rate, look: look.rate },
+    move: { sideways: distance(handState.sideways), forward: distance(handState.forward) } };
+}
