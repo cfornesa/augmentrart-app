@@ -1,7 +1,8 @@
+import { rangeSettings } from './instrumentRange.js';
 import { resolveSonic, type SonicMode } from './sonicPresets.js';
 import { explicitSetting, readSetting, type SettingKey } from './pieceRegistry.js';
 
-export type InstrumentBinding = { instrument: string; slug?: string; scale?: string; mode?: SonicMode; camera: boolean; placement: 'overlay' | 'background'; hand: boolean; effects?: string[]; mic?: boolean };
+export type InstrumentBinding = { range?: { startOctave: number; count: number }; instrument: string; slug?: string; scale?: string; mode?: SonicMode; camera: boolean; placement: 'overlay' | 'background'; hand: boolean; effects?: string[]; mic?: boolean };
 export function instrumentBinding(html: string, immersive = false): InstrumentBinding | null {
   function setting(key: SettingKey, alternate: SettingKey): string {
     const value = immersive ? readSetting(html, alternate) : 'same';
@@ -21,7 +22,8 @@ export function instrumentBinding(html: string, immersive = false): InstrumentBi
   const effects = sonic.effects;
   const mic = setting('mic', 'immersive-mic') === 'on';
   if (instrument === 'none' && !camera && !hand && !mic) return null;
-  return { instrument, ...(sonic.scale !== 'chromatic' ? { scale: sonic.scale } : {}), ...(sonic.mode !== 'manual' ? { mode: sonic.mode } : {}), camera, hand, ...(effects.length ? { effects } : {}), ...(mic ? { mic } : {}), placement: setting('camera-placement', 'immersive-camera-placement') === 'background' ? 'background' : 'overlay' };
+  const range = rangeSettings(Number(readSetting(html, 'start-octave')), Number(readSetting(html, 'octave-count')));
+  return { instrument, ...(range.startOctave !== 4 || range.count !== 1 ? { range } : {}), ...(sonic.scale !== 'chromatic' ? { scale: sonic.scale } : {}), ...(sonic.mode !== 'manual' ? { mode: sonic.mode } : {}), camera, hand, ...(effects.length ? { effects } : {}), ...(mic ? { mic } : {}), placement: setting('camera-placement', 'immersive-camera-placement') === 'background' ? 'background' : 'overlay' };
 }
 
 export type InstrumentSignal =

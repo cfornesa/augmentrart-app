@@ -2148,3 +2148,13 @@ Other public reads retain their existing visibility rules. No migration is neede
 **CONFIRMED** The identity route checks for an existing artist before the
 browser displays the notice. Browser storage remembers it per account on that
 browser.
+
+
+### S10-09 piano ranges
+
+**CONFIRMED:** `src/core/instrumentRange.ts` supplies the clamped MIDI
+endpoints and notes for both the piano and theremin. The existing
+`augmentrart-settings` element holds the artist’s starting octave and count
+in registered attributes. The editor and AI settings door share the registry.
+The instrument controls keep visitor changes in per-piece session storage
+and clear them back to the artist default. No database table is added.

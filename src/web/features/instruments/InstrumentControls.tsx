@@ -1,5 +1,7 @@
 declare const __DOWNLOAD_BUILD__: boolean;
 import { SCALES, VOICES, stepNote, movementSound, scaleMidi } from '../../../core/sonicPresets.js';
+import { instrumentRange, isBlackKey, rangeMidi, rangeSettings, DEFAULT_RANGE, START_OCTAVES, OCTAVE_COUNTS } from '../../../core/instrumentRange.js';
+import { rangeOverride } from './rangeOverride.js';
 import { voiceOverride } from './voiceOverride.js';
 import * as Tone from 'tone';
 import { createEffects } from './effects.js';
@@ -36,6 +38,10 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   let disposed = false, enabled = true, volume = 0.7, mode: 'piano' | 'theremin' = 'piano';
   const overrides = binding.slug ? voiceOverride(localStorage, binding.slug) : null;
   let voiceName = overrides?.read() ?? binding.instrument;
+  const rangeStore = binding.slug ? rangeOverride(sessionStorage, binding.slug) : null;
+  const pieceRange = binding.range ?? DEFAULT_RANGE;
+  let selection = rangeStore?.read() ?? pieceRange;
+  let range = instrumentRange(selection.startOctave, selection.count);
   const scale = SCALES[binding.scale ?? 'chromatic'] ?? SCALES.chromatic!;
   let timer: number | undefined, stepIndex = 0;
   let movementActive = false;
@@ -96,18 +102,78 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   sound.setAttribute('aria-pressed', 'true');
   const slider = document.createElement('input'); slider.type = 'range'; slider.min = '0'; slider.max = '1'; slider.step = '0.01'; slider.value = String(volume);
   slider.setAttribute('aria-label', 'Volume'); slider.oninput = () => { volume = Number(slider.value); updateVolume(); }; host.append(slider); controls.push(slider);
-  const keys = document.createElement('div'); keys.hidden = true; keys.setAttribute('aria-label', 'Instrument keys');
-  const pianoButton = button('Piano', () => { mode = 'piano'; keys.hidden = false; audio(); });
-  const thereminButton = button('Theremin', () => { mode = 'theremin'; keys.hidden = false; audio(); });
-  const notes = [...scale.map(n => 60 + n), 72];
+  const keys = document.createElement('div'); keys.hidden = true; keys.className = 'instrument-scroll'; keys.setAttribute('aria-label', 'Instrument keys');
+  // Portable downloads do not load the app stylesheet.
+  const portableStyle = portable ? document.createElement('style') : null;
+  if (portableStyle) {
+    portableStyle.textContent = `
+      .instrument-scroll{max-width:100%;overflow-x:auto}
+      .instrument-keyboard{--white-key-width:44px;--black-key-width:28px;position:relative;display:flex;height:112px}
+      .instrument-key{box-sizing:border-box;border:1px solid #333;border-radius:0 0 5px 5px;font-size:12px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;cursor:pointer}
+      .instrument-key--white{width:var(--white-key-width);flex:0 0 var(--white-key-width);height:112px;background:white;color:#222}
+      .instrument-key--black{position:absolute;top:0;width:var(--black-key-width);height:68px;background:#222;color:white;z-index:1}
+      .instrument-range{display:flex;flex-wrap:wrap;gap:.5rem}
+      .instrument-range[hidden],.instrument-scroll[hidden],.instrument-axis[hidden]{display:none}
+      .instrument-axis,.instrument-range select,.instrument-range button{min-height:44px}
+    `;
+    host.append(portableStyle);
+  }
+  const keyboard = document.createElement('div'); keyboard.className = 'instrument-keyboard'; keys.append(keyboard);
+  const axis = document.createElement('input'); axis.type = 'range'; axis.className = 'instrument-axis'; axis.setAttribute('aria-label', 'Theremin pitch'); axis.min = '0'; axis.max = '1'; axis.step = '0.001'; axis.value = '0'; axis.hidden = true;
+  let axisMidi = -1;
+  axis.oninput = () => {
+    const midi = scaleMidi(rangeMidi(Number(axis.value), range), scale);
+    if (midi !== axisMidi) { if (axisMidi >= 0) note(axisMidi, false); note(midi, true); axisMidi = midi; }
+  };
+  const releaseAxis = () => { if (axisMidi >= 0) note(axisMidi, false); axisMidi = -1; };
+  axis.onpointerup = axis.onpointercancel = axis.onblur = releaseAxis;
+  const pianoButton = button('Piano', () => { mode = 'piano'; releaseAxis(); keys.hidden = false; axis.hidden = true; audio(); });
+  const thereminButton = button('Theremin', () => { mode = 'theremin'; keys.hidden = true; axis.hidden = false; audio(); });
   const letters = 'asdfghjkl;';
-  notes.forEach((midi, i) => {
-    const key = document.createElement('button'); key.type = 'button'; key.textContent = Tone.Frequency(midi, 'midi').toNote().replace(/-?\d+$/, '');
-    key.onpointerdown = e => { key.setPointerCapture(e.pointerId); note(midi, true); };
-    key.onpointerup = key.onpointercancel = () => note(midi, false);
-    key.onclick = e => { if (e.detail === 0) { note(midi, true); note(midi, false); } };
-    keys.append(key);
-  });
+  let notes: number[] = [];
+  function drawKeys() {
+    keyboard.replaceChildren();
+    notes = range.notes.filter(midi => scale.includes(midi % 12));
+    let whites = 0;
+    for (const midi of range.notes) {
+      const key = document.createElement('button'); key.type = 'button';
+      const black = isBlackKey(midi);
+      key.className = black ? 'instrument-key instrument-key--black' : 'instrument-key instrument-key--white';
+      key.textContent = Tone.Frequency(midi, 'midi').toNote().replace(/-?\d+$/, '');
+      key.setAttribute('aria-label', Tone.Frequency(midi, 'midi').toNote());
+      if (black) key.style.left = `calc(${whites} * var(--white-key-width) - var(--black-key-width) / 2)`;
+      else whites++;
+      const playMidi = scaleMidi(midi, scale);
+      key.onpointerdown = e => { key.setPointerCapture(e.pointerId); note(playMidi, true); };
+      key.onpointerup = key.onpointercancel = () => note(playMidi, false);
+      key.onclick = e => { if (e.detail === 0) { note(playMidi, true); note(playMidi, false); } };
+      keyboard.append(key);
+    }
+    keyboard.style.width = `calc(${whites} * var(--white-key-width))`;
+  }
+  drawKeys();
+  const rangeControls = document.createElement('div'); rangeControls.className = 'instrument-range';
+  function rangeSelect(label: string, values: number[]) {
+    const wrapper = document.createElement('label'); wrapper.textContent = label + ' ';
+    const select = document.createElement('select'); select.setAttribute('aria-label', label);
+    for (const value of values) { const option = document.createElement('option'); option.value = String(value); option.textContent = String(value); select.append(option); }
+    wrapper.append(select); rangeControls.append(wrapper); return select;
+  }
+  const startSelect = rangeSelect('Starting octave', START_OCTAVES);
+  const countSelect = rangeSelect('Octave count', OCTAVE_COUNTS);
+  function syncRange() {
+    startSelect.value = String(selection.startOctave); countSelect.value = String(selection.count);
+    for (const option of countSelect.options) option.disabled = Number(option.value) > 9 - selection.startOctave;
+    range = instrumentRange(selection.startOctave, selection.count); drawKeys();
+  }
+  startSelect.onchange = countSelect.onchange = () => {
+    selection = rangeSettings(Number(startSelect.value), Number(countSelect.value));
+    rangeStore?.write(selection.startOctave, selection.count); syncRange();
+  };
+  const clearRange = document.createElement('button'); clearRange.type = 'button'; clearRange.className = 'button--secondary'; clearRange.textContent = 'Clear range';
+  clearRange.onclick = () => { rangeStore?.clear(); selection = pieceRange; syncRange(); };
+  rangeControls.append(clearRange); syncRange();
+  if (binding.instrument === 'none' || (binding.controls && !binding.controls.sound)) rangeControls.hidden = true;
   if (overrides && binding.instrument !== 'none') {
     const select = document.createElement('select'); select.setAttribute('aria-label', 'Your voice');
     const original = document.createElement('option'); original.value = ''; original.textContent = 'Piece voice'; select.append(original);
@@ -135,8 +201,8 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       if (!audio()) return;
       mode = 'piano';
       const tick = () => {
-        const midi = stepNote(scale, 60, stepIndex, Math.random);
-        stepIndex = scale.indexOf(midi - 60);
+        const midi = stepNote(scale, range.lowMidi, stepIndex, Math.random);
+        stepIndex = scale.indexOf(midi - range.lowMidi);
         note(midi, true);
       };
       tick(); timer = window.setInterval(tick, binding.mode === 'ambient' ? 800 : 250);
@@ -146,7 +212,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   const pressed = new Set<string>();
   function keydown(e: KeyboardEvent) {
     const k = e.key.toLowerCase(), i = letters.indexOf(k);
-    if (keys.hidden || i < 0 || e.repeat || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName ?? '')) return;
+    if (keys.hidden || i < 0 || notes[i] === undefined || e.repeat || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName ?? '')) return;
     pressed.add(k); note(notes[i]!, true);
   }
   function keyup(e: KeyboardEvent) { const k = e.key.toLowerCase(); if (pressed.delete(k)) note(notes[letters.indexOf(k)]!, false); }
@@ -220,12 +286,12 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
               const sound = movementSound(x, y, palmScale, true, binding.mode);
               movementFilter?.frequency.rampTo(200 + sound.brightness * 10000, .06);
               if (theremin) {
-                theremin.frequency.rampTo(Tone.Frequency(scaleMidi(sound.midi, scale), 'midi').toFrequency(), .06);
-                if (lastMidi < 0) theremin.triggerAttack(Tone.Frequency(scaleMidi(sound.midi, scale), 'midi').toNote());
+                theremin.frequency.rampTo(Tone.Frequency(scaleMidi(rangeMidi(binding.mode === 'step' ? y : x, range), scale), 'midi').toFrequency(), .06);
+                if (lastMidi < 0) theremin.triggerAttack(Tone.Frequency(scaleMidi(rangeMidi(binding.mode === 'step' ? y : x, range), scale), 'midi').toNote());
                 lastMidi = sound.midi;
               }
             } else if (point && mode === 'theremin' && enabled) {
-              const midi = scaleMidi(handMidi(x), scale);
+              const midi = scaleMidi(rangeMidi(x, range), scale);
               if (midi !== lastMidi) { if (lastMidi >= 0) note(lastMidi, false); note(midi, true); lastMidi = midi; }
             } else if (lastMidi >= 0) { note(lastMidi, false); lastMidi = -1; }
         });
@@ -304,14 +370,14 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     sound.hidden = slider.hidden = true;
     if (!c.sound && automatic) automatic.hidden = true;
   }
-  const stop = button('Stop', () => { stopCamera(); keys.hidden = true; stopAudio(); });
-  host.append(opacityLabel, keys, status);
+  const stop = button('Stop', () => { stopCamera(); keys.hidden = true; axis.hidden = true; releaseAxis(); stopAudio(); });
+  host.append(opacityLabel, rangeControls, keys, axis, status);
   function leave() { stopCamera(); stopAudio(); }
   window.addEventListener('pagehide', leave);
   return () => {
     host.removeEventListener('exhibit-sound', roomSound);
     disposed = true; leave(); window.removeEventListener('pagehide', leave);
     window.removeEventListener('keydown', keydown); window.removeEventListener('keyup', keyup);
-    controls.forEach(c => c.remove()); opacityLabel.remove(); keys.remove(); status.remove();
+    controls.forEach(c => c.remove()); portableStyle?.remove(); opacityLabel.remove(); keys.remove(); axis.remove(); rangeControls.remove(); status.remove();
   };
 }

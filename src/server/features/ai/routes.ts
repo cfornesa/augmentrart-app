@@ -138,7 +138,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
         cssCode: current.version.cssCode,
         generatedCode: current.version.generatedCode,
       };
-      if (target === 'settings' && ! /\b(camera|instrument|hand|piece kind|2d|3d|immersive|download|room)\b/i.test(prompt) && !hasClickHelper(baseCode.generatedCode)) {
+      if (target === 'settings' && ! /\b(camera|instrument|piano|theremin|octave|octaves|hand|piece kind|2d|3d|immersive|download|room)\b/i.test(prompt) && !hasClickHelper(baseCode.generatedCode)) {
         await finishRun(reservation.id, 'not_sent', 'needs_click_repair');
         return response.status(422).json({ error: 'needs_click_repair' });
       }
