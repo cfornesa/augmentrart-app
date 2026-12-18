@@ -60,7 +60,7 @@ export function RoomPiece({ piece, overlay = false, passive = false, register, o
   return <div className="exhibit-viewer">
     <div className="exhibit-frame" ref={viewer}>{iframe}</div>
     {binding && Object.values(controls).some(Boolean) && <div className="exhibit-controls">
-      <InstrumentControls viewer={viewer} {...(sound ? { sound } : {})} binding={{ ...binding, slug: piece.slug, controls }} />
+      <InstrumentControls viewer={viewer} {...(sound ? { sound } : {})} binding={{ ...binding, mic: false, slug: piece.slug, controls }} />
     </div>}
   </div>;
 }

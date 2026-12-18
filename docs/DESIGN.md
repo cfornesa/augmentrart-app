@@ -660,3 +660,11 @@ Scope level only. One mobile wrapper and one desktop wrapper around the same web
 ## Slice 13: store and standalone release (not yet built)
 
 Scope level only. Store listings, signing, privacy text, moderation and report flow, update path and the standalone PC installer. Starts only after slice 12 passes. No design is set here.
+
+### S10-02 room microphone
+
+**CONFIRMED** The room and exhibit sound bars show a microphone control for
+a piece that declares a microphone voice. Capture begins only after a press.
+The visitor sees a feedback warning and explicitly unmutes the voice. Refusal,
+missing device, dismissal and disconnection return the control to its off state
+with a message. Switching pieces or closing the exhibit releases capture.
