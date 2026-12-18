@@ -10,7 +10,7 @@ export function createFixtureProvider(): AiProvider {
       if (request.prompt.includes('[stub:refuse]')) return { text: '', inputTokens: 2, outputTokens: 1, finish: 'refusal' };
       if (request.prompt.includes('[stub:cutoff]')) return { text: '', inputTokens: 2, outputTokens: 16000, finish: 'length' };
       if (request.prompt.includes('[stub:broken]')) return { text: '{broken', inputTokens: 2, outputTokens: 1, finish: 'stop' };
-      const control = request.prompt.match(/\[stub:control ([a-z-]+) ([a-z0-9]+)\]/);
+      const control = request.prompt.match(/\[stub:control ([a-z-]+) ([a-z0-9,]*)\]/);
       if (control) {
         const item = PIECE_SETTINGS.find(setting => setting.key === control[1]);
         const element = request.prompt.match(/<div\b[^>]*id="augmentrart-settings"[^>]*>[\s\S]*?<\/div>/)?.[0];

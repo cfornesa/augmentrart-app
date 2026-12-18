@@ -8,6 +8,10 @@ export const PIECE_SETTINGS = [
   { key: 'immersive-camera-placement', name: 'Where the camera shows', part: 'settings', attribute: 'data-immersive-camera-placement', values: ['same', 'overlay', 'background'], default: 'same', immersive: true },
   { key: 'immersive-instrument', name: 'Instrument', part: 'settings', attribute: 'data-immersive-instrument', values: ['same', 'none', 'synth', 'amsynth', 'fmsynth', 'membranesynth', 'metalsynth', 'plucksynth', 'duosynth'], default: 'same', immersive: true },
   { key: 'immersive-hand-motion', name: 'Move with your hand', part: 'settings', attribute: 'data-immersive-hand-motion', values: ['same', 'off', 'on'], default: 'same', immersive: true },
+  { key: 'effects', name: 'Sound effects', part: 'settings', attribute: 'data-effects', values: ["", "bitcrusher", "flanger", "ringmodulator", "bitcrusher,flanger", "bitcrusher,ringmodulator", "flanger,bitcrusher", "flanger,ringmodulator", "ringmodulator,bitcrusher", "ringmodulator,flanger", "bitcrusher,flanger,ringmodulator", "bitcrusher,ringmodulator,flanger", "flanger,bitcrusher,ringmodulator", "flanger,ringmodulator,bitcrusher", "ringmodulator,bitcrusher,flanger", "ringmodulator,flanger,bitcrusher"], default: '' },
+  { key: 'mic', name: 'Microphone', part: 'settings', attribute: 'data-mic', values: ['off', 'on'], default: 'off' },
+  { key: 'immersive-effects', name: 'Sound effects', part: 'settings', attribute: 'data-immersive-effects', values: ['same', ...["", "bitcrusher", "flanger", "ringmodulator", "bitcrusher,flanger", "bitcrusher,ringmodulator", "flanger,bitcrusher", "flanger,ringmodulator", "ringmodulator,bitcrusher", "ringmodulator,flanger", "bitcrusher,flanger,ringmodulator", "bitcrusher,ringmodulator,flanger", "flanger,bitcrusher,ringmodulator", "flanger,ringmodulator,bitcrusher", "ringmodulator,bitcrusher,flanger", "ringmodulator,flanger,bitcrusher"]], default: 'same', immersive: true },
+  { key: 'immersive-mic', name: 'Microphone', part: 'settings', attribute: 'data-immersive-mic', values: ['same', 'off', 'on'], default: 'same', immersive: true },
   { key: 'piece-kind', name: 'Piece kind', part: 'settings', attribute: 'data-piece-kind', values: ['auto', '2d', '3d'], default: 'auto' },
   { key: 'download', name: 'Allow downloads', part: 'settings', attribute: 'data-download', values: ['on', 'off'], default: 'on', publishedOnly: true },
 ] as const;
@@ -21,7 +25,7 @@ function rawValue(element: string, attribute: string): string | undefined {
   return element.match(new RegExp('\\s' + attribute + '\\s*=\\s*(["\'])(.*?)\\1', 'i'))?.[2];
 }
 function valid(key: SettingKey, value: string | undefined): boolean {
-  return (definition(key).values as readonly string[]).includes(value ?? '');
+  return value !== undefined && (definition(key).values as readonly string[]).includes(value);
 }
 export function hasValidSetting(html: string): boolean {
   return valid('click-placement', rawValue(html.match(settingElement)?.[0] ?? '', 'data-click-placement'));

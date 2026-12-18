@@ -11605,6 +11605,16 @@ Unit: the registry reads and writes both fields and the AI door sets the same va
 
 **5. Criteria and pass test**
 Effects apply to any voice, the microphone is visitor-activated and passes through the chain, one stream serves all camera consumers, and nothing leaks off the device. **Pass test:** gates and walk pass, pushed on `feat/sonic-effects-mic`, verified with `git ls-remote`.
+**Build record (S9-04.1)**
+
+- **CONFIRMED — Field proof.** `PIECE_SETTINGS` and `PieceVersion` held no effects or microphone state. The settings join the existing HTML settings element in the piece version.
+- **CONFIRMED — Tone.js proof.** Installed Tone.js 15.1.22 supplies BitCrusher and the delay, oscillator and gain primitives for flanging and ring modulation. No dependency was added.
+- **CONFIRMED — Sandbox proof.** Desktop Chrome and phone-sized Chrome emulation refused in-frame microphone and camera access with SecurityError. The S8-09 precedent places capture in the app page. Physical-phone in-frame access remains unverified and is unnecessary for this design. The sandbox remains allow-scripts only.
+- **CONFIRMED — Built.** The registry exposes ordered effects and microphone settings with immersive inheritance. The page-side engine routes synth and microphone voices through one effects chain. The microphone starts muted, has a limited output and is released on stop or leaving the frame. Camera view and tracking share one pending request and stream, with the existing inference loop serving hand motion and theremin.
+- **CONFIRMED — Gates.** `npm test` passed 207/207, 0 skipped, on fresh disposable database `augmentrart_s9_04_test_4`. Earlier attempts used `augmentrart_s9_04_test`, `augmentrart_s9_04_test_2` and `augmentrart_s9_04_test_3`. Registry and fixture issues from the first two attempts were corrected. `npm run check` and `git diff --check` passed.
+- **CONFIRMED — Walk.** Local build and start on port 31947, database `augmentrart_s9_04_walk`. Clerk test sign-in and sonic walks passed at 375 and 1280, 4/4. The walk used synthetic microphone and camera streams, checked visitor activation, muted startup, stop and refusal, one camera request with hand motion and theremin enabled, and no engine request without a binding.
+- **ASSUMPTION — Device check.** Audible effect quality, real microphone behaviour and feedback remain for the owner's physical-device check. No product AI calls were made.
+
 ### Prompt S9-04.2: merge of `feat/sonic-effects-mic`
 
 - **Kind:** merge

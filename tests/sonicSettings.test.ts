@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readSetting, writeSetting, isSettingOnlyChange } from '../src/core/pieceRegistry.js';
+import { instrumentBinding } from '../src/core/instrumentSignals.js';
+import { sharedCamera } from '../src/web/features/instruments/cameraStream.js';
+import { editSystemInstructions } from '../src/core/aiInstructions.js';
+
+test('effects and microphone share registry values across settings doors and immersive overrides', () => {
+  const base = writeSetting('<main></main>', 'synth', 'instrument');
+  const manual = writeSetting(writeSetting(base, 'flanger,bitcrusher', 'effects'), 'on', 'mic');
+  const ai = writeSetting(writeSetting(base, 'flanger,bitcrusher', 'effects'), 'on', 'mic');
+  assert.equal(manual, ai);
+  assert.ok(isSettingOnlyChange(base, ai));
+  assert.equal(readSetting(ai, 'effects'), 'flanger,bitcrusher');
+  assert.deepEqual(instrumentBinding(ai)?.effects, ['flanger', 'bitcrusher']);
+  assert.equal(instrumentBinding(ai)?.mic, true);
+  assert.equal(instrumentBinding(writeSetting(ai, 'off', 'immersive-mic'), true)?.mic, undefined);
+  assert.equal(readSetting('<div id="augmentrart-settings" data-effects="bad" data-mic="bad"></div>', 'effects'), '');
+  assert.equal(readSetting('<div id="augmentrart-settings" data-mic="bad"></div>', 'mic'), 'off');
+  assert.match(editSystemInstructions('settings'), /data-effects/);
+  assert.match(editSystemInstructions('settings'), /data-mic/);
+  assert.equal(instrumentBinding(writeSetting('<main></main>', 'bitcrusher', 'effects')), null);
+});
+
+test('camera consumers share one request and stop only at zero', async () => {
+  let opens = 0, stops = 0;
+  const stream = { getTracks: () => [{ stop: () => { stops++; } }] } as unknown as MediaStream;
+  const camera = sharedCamera(async () => { opens++; return stream; });
+  const result = await Promise.all(['view', 'theremin', 'hand'].map(name => camera.acquire(name)));
+  assert.deepEqual(result, [stream, stream, stream]);
+  assert.equal(opens, 1);
+  camera.release('view'); camera.release('theremin');
+  assert.equal(stops, 0);
+  camera.release('hand'); assert.equal(stops, 1);
+});
+
+test('camera released during permission prompt stops once permission resolves', async () => {
+  let resolve!: (stream: MediaStream) => void;
+  let stops = 0;
+  const camera = sharedCamera(() => new Promise(r => { resolve = r; }));
+  const pending = camera.acquire('view');
+  camera.release('view');
+  resolve({ getTracks: () => [{ stop: () => { stops++; } }] } as unknown as MediaStream);
+  await pending;
+  assert.equal(stops, 1);
+});

@@ -547,3 +547,65 @@ test('artist wall shows only the published artist set', async ({ page }, info) =
   await expect(track.getByRole('button', { name: /Paper Comet/ })).toHaveCount(0);
   await expect(track.locator('[data-live="true"]')).toHaveCount(info.project.name === 'phone' ? 1 : 3);
 });
+
+test('S9-04 sonic controls share camera and release microphone', async ({ page }) => {
+  const fixture = { slug: 'sonic-proof', title: 'Sonic proof', description: '',
+    artist: { slug: 'proof', name: 'Proof' }, version: {
+      htmlCode: '<div id="augmentrart-settings" data-instrument="synth" data-effects="bitcrusher,flanger,ringmodulator" data-mic="on" data-camera-overlay="on" data-hand-motion="on"></div><p>Sonic proof</p>',
+      cssCode: '', generatedCode: ''
+    } };
+  await page.route('**/api/pieces/sonic-proof', route => route.fulfill({ json: { piece: fixture } }));
+  const engines: string[] = [];
+  page.on('request', request => { if (request.url().includes('/vendor/instruments/engine.js')) engines.push(request.url()); });
+  await page.addInitScript(() => {
+    const state = window as unknown as { streams: MediaStream[]; refuse: boolean; requests: string[]; audioContext?: AudioContext };
+    state.streams = []; state.requests = []; state.refuse = false;
+    navigator.mediaDevices.getUserMedia = async constraints => {
+      const kind = constraints?.audio ? 'audio' : 'video';
+      state.requests.push(kind);
+      if (state.refuse && kind === 'audio') throw new DOMException('Denied', 'NotAllowedError');
+      let stream: MediaStream;
+      if (kind === 'audio') {
+        const context = state.audioContext ??= new AudioContext();
+        const oscillator = context.createOscillator();
+        const destination = context.createMediaStreamDestination();
+        oscillator.connect(destination); oscillator.start(); stream = destination.stream;
+      } else {
+        const canvas = document.createElement('canvas'); canvas.width = 640; canvas.height = 480;
+        canvas.getContext('2d')!.fillRect(0, 0, 640, 480); stream = canvas.captureStream(15);
+      }
+      state.streams.push(stream); return stream;
+    };
+  });
+  await page.goto('/piece/sonic-proof');
+  await expect(page.getByRole('button', { name: 'Start microphone' })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { requests: string[] }).requests)).toEqual([]);
+  await page.getByRole('button', { name: 'Piano' }).click();
+  await page.getByRole('button', { name: 'C', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Theremin' }).click();
+  await page.getByRole('button', { name: 'Start camera' }).click();
+  await expect(page.getByRole('button', { name: 'Stop camera' })).toBeVisible();
+  await page.getByRole('button', { name: 'Start microphone' }).click();
+  await expect(page.getByText('Microphone is muted to prevent feedback.', { exact: false })).toBeVisible();
+  const state = () => page.evaluate(() => {
+    const s = window as unknown as { requests: string[]; streams: MediaStream[] };
+    return { requests: s.requests, tracks: s.streams.map(stream => stream.getTracks().map(t => t.readyState)) };
+  });
+  expect((await state()).requests).toEqual(['video', 'audio']);
+  await page.getByRole('button', { name: 'Unmute microphone' }).click();
+  await page.getByRole('button', { name: 'Stop microphone' }).click();
+  expect((await state()).tracks[1]).toEqual(['ended']);
+  await page.evaluate(() => { (window as unknown as { refuse: boolean }).refuse = true; });
+  await page.getByRole('button', { name: 'Start microphone' }).click();
+  await expect(page.getByText('Microphone unavailable.', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Stop camera' }).click();
+  expect((await state()).tracks[0]).toEqual(['ended']);
+  expect(engines).toHaveLength(1);
+  await page.route('**/api/pieces/no-sonic-proof', route => route.fulfill({ json: { piece: {
+    ...fixture, slug: 'no-sonic-proof', version: { ...fixture.version, htmlCode: '<p>No binding</p>' }
+  } } }));
+  engines.length = 0;
+  await page.goto('/piece/no-sonic-proof');
+  await expect(page.frameLocator('iframe').getByText('No binding')).toBeVisible();
+  expect(engines).toHaveLength(0);
+});

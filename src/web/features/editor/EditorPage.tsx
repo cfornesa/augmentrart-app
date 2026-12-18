@@ -281,7 +281,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
                   setState(current => ({ ...current, htmlCode: writeSetting(current.htmlCode, value, item.key) }));
                   setMessage('');
                 }}>
-                {item.values.map(value => <option key={value} value={value}>{value === 'same' ? 'Same as regular' : value === '2d' ? '2D' : value === '3d' ? '3D' : value[0].toUpperCase() + value.slice(1)}</option>)}
+                {item.values.map(value => <option key={value} value={value}>{value === '' ? 'None' : value === 'same' ? 'Same as regular' : value.includes(',') ? value.split(',').join(' → ') : value === '2d' ? '2D' : value === '3d' ? '3D' : value[0].toUpperCase() + value.slice(1)}</option>)}
               </select>
             </div>
           ))}

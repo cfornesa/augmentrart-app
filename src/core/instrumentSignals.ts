@@ -1,6 +1,6 @@
 import { readSetting, type SettingKey } from './pieceRegistry.js';
 
-export type InstrumentBinding = { instrument: string; camera: boolean; placement: 'overlay' | 'background'; hand: boolean };
+export type InstrumentBinding = { instrument: string; camera: boolean; placement: 'overlay' | 'background'; hand: boolean; effects?: string[]; mic?: boolean };
 export function instrumentBinding(html: string, immersive = false): InstrumentBinding | null {
   function setting(key: SettingKey, alternate: SettingKey): string {
     const value = immersive ? readSetting(html, alternate) : 'same';
@@ -9,8 +9,10 @@ export function instrumentBinding(html: string, immersive = false): InstrumentBi
   const instrument = setting('instrument', 'immersive-instrument');
   const camera = setting('camera-overlay', 'immersive-camera-overlay') === 'on';
   const hand = setting('hand-motion', 'immersive-hand-motion') === 'on';
-  if (instrument === 'none' && !camera && !hand) return null;
-  return { instrument, camera, hand, placement: setting('camera-placement', 'immersive-camera-placement') === 'background' ? 'background' : 'overlay' };
+  const effects = setting('effects', 'immersive-effects').split(',').filter(Boolean);
+  const mic = setting('mic', 'immersive-mic') === 'on';
+  if (instrument === 'none' && !camera && !hand && !mic) return null;
+  return { instrument, camera, hand, ...(effects.length ? { effects } : {}), ...(mic ? { mic } : {}), placement: setting('camera-placement', 'immersive-camera-placement') === 'background' ? 'background' : 'overlay' };
 }
 
 export type InstrumentSignal =
