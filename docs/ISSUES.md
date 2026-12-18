@@ -11968,7 +11968,7 @@ Two rulings remain open for the fixes prompt. N18 asks whether a deleted piece c
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** 122
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** all four
 - **Platform effect:** The walk runs at 375 and 1280 in exact-size frames; camera and microphone states are walked as the platform requires.
 - **What changes for existing users and pieces:** Slice 9 reaches the live site.
@@ -11986,7 +11986,7 @@ Two rulings remain open for the fixes prompt. N18 asks whether a deleted piece c
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** ``feat/replit-deploy-slice9` (this record only)`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Slice 9 published on Replit from `main` after the publish gate (what changed since the published files, no migration expected; any migration is stated and checked), and the deployed walk recorded here.
@@ -12046,7 +12046,7 @@ Not every check passed at both widths, so the pass test on the walk is not met. 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/replit-deploy-slice9`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-08 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -12062,6 +12062,14 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+**Close-out (S9-08.2)**
+
+1. **Deliverables:** CONFIRMED: merge `c841de46460ec721cd342c780f6a2f916288315f` on main includes branch tip `aef7f224fe9dc827b559dffd738cdd3fccddc6ea`. Origin and both starting tips matched the prompt. Only `docs/ISSUES.md` changed.
+2. **Functionalities:** CONFIRMED: no application changes. The deployed walk and its limitations are recorded under S9-08.1. F1 covers inaccessible exhibit camera and instruments, F2 missing microphone controls, F3 blocked gesture checks, F4 rough room hand navigation, and F5 overlapping room header. Follow-up issues #124–#127 track the findings. The deployed walk did not pass every check.
+3. **Data structures and algorithms:** None. The deploy record reports 13 migrations ending `0013_thumbnails.sql` and matching production and workspace schema fingerprints.
+4. **Testing:** CONFIRMED: `npm test` passed 216/216, 0 failed, 0 skipped against fresh disposable database `augmentrart_s9_08_test`. `npm run check` and `git diff --check` passed. The merge was pushed and its remote tip verified with `git ls-remote`.
+5. **Criteria and pass test:** S9-08 is Closed with the deployment findings recorded for follow-up. This documentation-only commit completes the close-out. Issue #122 remains for Muse to verify and close.
 
 ## S9-09: Slice 9 fixes (review findings B1, B2, N1, N3, N4, and the deleted-piece ZIP ruling)
 
