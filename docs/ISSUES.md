@@ -12837,7 +12837,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Creates:** tests; no new route expected
 - **Changes:** `src/web/features/rooms/` and `src/web/features/wall/` (a download control where the confirmation rules), the download feature's client only to expose existing routes, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 131
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Independent Interactive Artist (downloads their own work); Aspiring Creator; Tinkerer
 - **Platform effect:** Browser download of one file or one ZIP; files open from disk. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** The owner can find and use download from the room view and the wall. The floor does not change: only the signed-in owner of a piece downloads it, only published pieces with download on, as in S9-06.
@@ -12855,7 +12855,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, read-only; the record is the only document change
 - **Branch:** `docs/s10-06-download-confirmation`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record in this entry, graded CONFIRMED, LIKELY or ASSUMPTION, that states: (a) whether any download control exists in the room view today, and in the wall view; (b) where each control stands in the code and on screen; (c) why the owner could not find one. **Read at the planning pass, LIKELY and not yet confirmed:** the download control is mounted from `src/web/App.tsx` into the piece page's control bar for the signed-in owner only; a search of `src/web/features/rooms` and `src/web/features/wall` for download finds no reference, so no download control exists in the room or wall views (LIKELY); S9-06 built the single-file route and the wall and collection ZIP routes, owner-only, and no visible control for the ZIPs was found in a search of the web code (ASSUMPTION until the confirmation reads it); the owner opened pieces in the room and the overlay carries sound controls only (CONFIRMED from the S9-08 walk). The record also states, for the owner's walk, what each ZIP should contain and omit.
@@ -12937,7 +12937,7 @@ Documents only; no gates. Fixed-string searches with the separator form, in the 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-download`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A download control in the room and the wall where S10-06.1 rules: the single piece in the overlay, the wall ZIP on the owner's own wall, the collection ZIP on the room. The control is visible only when the route would answer 200 for this viewer; a signed-in owner whose piece has download off sees a plain line saying so; others see nothing. The control states the added size before the download (the S9-06 HEAD size). **Stop line:** stop if it needs a change to the floor, a new route, a second builder, or the bundle menu.
@@ -12976,7 +12976,7 @@ Status lines stay Open for S10-06.3.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-download`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-06 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -12992,6 +12992,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every S10-06 status line reads Closed.
+
+**Merge result.** **CONFIRMED** Merge `49e81868e0d50b079dcb67c80ea0f4aae0f3c034` merged the ten listed files without conflict and was verified on remote `main`. `git diff --check` passed. `npm test` passed 231/231 on fresh disposable database `augmentrart_s10_06_test_4`; `npm run check` passed. The automated Clerk sign-in walk passed 2/2 at phone and desktop widths after Chromium was launched outside the sandbox. Non-owner visibility was proven with simulated responses in the build walk. The live owner room download walk remains for S10-13, using the list written in the build record above.
 
 ---
 
