@@ -766,3 +766,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .room-download { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 
 .room-page > .room-toolbar:first-child { padding-top: 4rem; }
+
+.instrument-scroll { max-width: 100%; overflow-x: auto; padding: 4px 0; }
+.instrument-scroll[hidden], .instrument-axis[hidden] { display: none; }
+.instrument-keyboard { --white-key-width: 44px; --black-key-width: 28px; position: relative; display: flex; height: 112px; }
+.instrument-key { box-sizing: border-box; border: 1px solid #333; border-radius: 0 0 5px 5px; font-size: 12px; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 8px; touch-action: manipulation; cursor: pointer; }
+.instrument-key--white { width: var(--white-key-width); flex: 0 0 var(--white-key-width); height: 112px; background: #fff; color: #222; }
+.instrument-key--black { position: absolute; top: 0; width: var(--black-key-width); height: 68px; background: #222; color: #fff; z-index: 1; }
+.instrument-key:active { background: #87b7dd; color: #111; }
+.instrument-range { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.instrument-range select, .instrument-range button { min-height: 44px; }
+.instrument-axis { width: min(100%, 24rem); min-height: 44px; }
+.instrument-range[hidden] { display: none; }

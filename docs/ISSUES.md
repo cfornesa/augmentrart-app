@@ -13356,6 +13356,23 @@ Unit: the range rule at the clamps, one octave, four octaves, and an out-of-rang
 **5. Criteria and pass test**
 The check above passes and the owner records it. **Pass test:** gates and walk pass, pushed on `feat/piano-keys-ranges`, verified with `git ls-remote`.
 
+**Build result, S10-09.1**
+
+**1. Deliverables**
+**CONFIRMED:** Before this build, `InstrumentControls.tsx` appended plain buttons in one row, with note names stripped of octave numbers. The first ten entries used `asdfghjkl;`. The row now draws white and black keys with note labels, scrolls horizontally and retains real buttons. The artist sets the starting octave and count. The visitor can change and clear them for the current browser visit. The theremin uses the same endpoints. Owner sound and feel check stands for S10-13.
+
+**2. Functionalities**
+Both settings doors save the same attributes. A fresh load reads the artist default. The visitor override remains in session storage and clearing it restores the piece range. Keyboard play and the existing voice override remain available.
+
+**3. Data structures and algorithms**
+**CONFIRMED:** The registry has no `sonic_params` database record. Its actual storage is the `augmentrart-settings` HTML element, with `data-instrument`, `data-scale`, `data-genre` and other registered attributes. Those values each describe a different setting and cannot represent independent octave bounds. Two attributes, `data-start-octave` and `data-octave-count`, extend the same element through the existing registry. No table or dependency was added. One range rule clamps the endpoints and supplies the keys and theremin. Defaults are C4 through C5, with one to four octaves subject to the C9 ceiling.
+
+**4. Testing**
+**CONFIRMED:** The new unit test first failed because the range module was absent. Range clamps, one and four octaves, black key pattern, endpoints, storage isolation and settings parity now pass. The existing AI settings gate initially rejected octave prompts during the walk. Its keyword check now recognizes piano, theremin and octave settings. `npm test` passed 237 of 237 using fresh `augmentrart_s10_09_test_3` after 237 of 237 on `augmentrart_s10_09_test_2` and 236 of 236 on `augmentrart_s10_09_test`. `npm run check` and `git diff --check` passed. The local Clerk setup and browser walk passed 6 of 6 at 375 and 1280 using `augmentrart_s10_09_walk_6`. Both widths verified key dimensions, computer-key play, range changes, theremin endpoints, session persistence and clear, and artist saves through both doors. Phone scrolling passed. Portable downloads receive the key styles without the app stylesheet. Chromium required the outside-sandbox permission flow after a Mach port denial. The local Clerk walk proves the test path. No real audio or owner feel check was performed.
+
+**5. Criteria and pass test**
+Automated gates and the local walk pass. The owner’s audible theremin, key appearance and range feel check remains for S10-13. The issue and both prompt statuses remain Open for the merge close-out.
+
 ### Prompt S10-09.2: merge of `feat/piano-keys-ranges`
 
 - **Kind:** merge
