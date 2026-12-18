@@ -12329,7 +12329,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Creates:** `src/core/exhibitControls.ts` (which controls a piece shows in the exhibit view); tests
 - **Changes:** the overlay in `src/web/features/rooms/` (shared with the wall overlay), the page-side instrument controls only to mount them in the overlay, `src/web/styles.css` as the overlay needs, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 124 (F1, camera and instruments not reachable in the exhibit view) and 126 (F3, grammar hand checks cannot run there; depends on F1)
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor and Tinkerer (play and steer a piece from the room); Independent Interactive Artist (allows or hides each control per piece)
 - **Platform effect:** Browser; camera and audio permission as S8-09; a later app shell must grant them. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** A piece opened from the room shows the same controls it shows on its own page: camera, piano, theremin and the rest, each only if the artist allows it. Pieces that declare nothing show no extra control. No piece code or stored data changes.
@@ -12347,7 +12347,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/exhibit-controls`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 (1) **Proving step first, recorded graded CONFIRMED, LIKELY or ASSUMPTION:** read the overlay and the instrument controls and state why the overlay carries sound controls only (LIKELY: the overlay mounts the room sound controls and not the piece control bar or the instrument controls); read the settings registry and state whether it can already hold "declared but hidden" per control (camera, piano, theremin, hand motion). (2) **Full piece controls in the exhibit view:** camera, piano, theremin and the other declared controls appear in the overlay, each only when the piece declares it and the artist has not hidden it. (3) **Artist allow or hide per control** in the existing settings, through both doors. (4) **Camera in the overlay uses the one shared stream** with the room camera, never a second. (5) **F3:** the S9-01 grammar (palm look, dwell pinch lock, orbit and travel, palm zoom, release and hand loss stop) runs on the piece in the overlay, a module-only three.js piece included. (6) Which controls make sense by piece kind (three.js, A-Frame and interactive pieces are pointer-interactive in the overlay; p5 and SVG are read-only previews, S9-02) is read in the proving step and recorded; a control that cannot act on a preview kind is hidden for it (ASSUMPTION until read). Microphone is not in this issue: it is S10-02.
@@ -12437,7 +12437,7 @@ checks remain open. This prompt and the issue status remain Open until merge.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/exhibit-controls`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-01 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -12453,6 +12453,19 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every S10-01 status line reads Closed.
+
+
+**Merge close-out**
+
+Merge commit `8f974c774c40352934abf82f947815a3d2a9338c` was pushed to main and verified with `git ls-remote`.
+On the merged tree, `npm test` passed 217 tests using the fresh disposable
+`augmentrart_s10_01_test_3` database. `npm run check` and `git diff --check` passed.
+The Clerk test sign-in walk passed for phone (375) and desktop (1280) on
+port 3000, with `E2E_BASE_URL` unset and Chromium outside the sandbox.
+
+The owner's real hand and audio checks stand for S10-13 if not before.
+Module-only Three.js steering remains unsupported as recorded in the build
+result under the owner's ruling.
 
 ---
 
