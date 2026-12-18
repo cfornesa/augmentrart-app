@@ -13212,15 +13212,27 @@ CONFIRMED The merge was pushed and its tip verified with `git ls-remote`. All fo
 
 **Q1. Default for existing and new public published pieces in the platform room.** Why: no permission scheme exists today. Options: (A) included unless the artist blocks; (B) excluded unless the artist allows; (C) included, no control, notice only. Recommendation: A, because it keeps today's behaviour and gives a way out, with the least change. If unanswered: A.
 
+**Answer:** A. Public published pieces are included in the platform room unless the artist blocks the piece. (Owner, Dec 18, 2026; accepted as recommended.)
+
 **Q2. Where the choice lives.** Why: smallest space. Options: (A) one per-piece setting in the existing registry, both doors; (B) one artist-wide switch on the profile; (C) both. Recommendation: A. If unanswered: A.
+
+**Answer:** A. One per-piece setting in the existing registry, set by both doors. (Owner, Dec 18, 2026; accepted as recommended.)
 
 **Q3. What blocking removes.** Options: (A) the piece leaves the platform room (/room) only; gallery, artist page and artist wall stay; (B) also the public gallery list. Recommendation: A, because the gallery is the public record and the room is a display context. If unanswered: A.
 
+**Answer:** A. Blocking removes the piece from the platform room (/room) only. The gallery, artist page and artist wall stay. (Owner, Dec 18, 2026; accepted as recommended.)
+
 **Q4. The notice.** Why: an artist should know before their piece shows in a shared room. Options: (A) a plain line in the publish flow and the editor's piece settings, stating the room and how to block; (B) A plus a one-time notice to existing artists on their next sign-in; (C) A plus an email (a new outbound channel, not recommended). Recommendation: B. If unanswered: A.
+
+**Answer:** B. A plain line in the publish flow and the editor's piece settings, stating the room and how to block, plus a one-time notice to existing artists on their next sign-in. No email. (Owner, Dec 18, 2026; accepted as recommended.)
 
 **Q5. Existing pieces on rollout.** Options: (A) stay included, the notice appears on next sign-in; (B) stay included for a stated number of days, then the notice only. Recommendation: A. If unanswered: A.
 
+**Answer:** A. Existing pieces stay included; the notice appears on next sign-in. (Owner, Dec 18, 2026; accepted as recommended.)
+
 **Q6. Scope.** This pass rules only the platform room at /room. User-built named collections stay parked and need their own ruling; this entry builds no collection record, items list, order or editor. Confirm: yes or no. If unanswered: yes (parked).
+
+**Answer:** Yes. This pass rules only the platform room at /room. User-built named collections stay parked and need their own ruling; this entry builds no collection record, items list, order or editor. (Owner, Dec 18, 2026; accepted as recommended.)
 
 The prompt records the owner's answers here, in his words, with the date, and no build starts before they are recorded.
 
