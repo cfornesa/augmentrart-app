@@ -12616,6 +12616,28 @@ Unit with synthetic hand traces: a held neutral gives zero; a steady offset give
 **5. Criteria and pass test**
 The traces behave as listed and the owner records that rotation and turning follow the hand. **Pass test:** gates and walk pass, pushed on `feat/room-hand-navigation`, verified with `git ls-remote`. If the owner's check fails, the result is recorded as a finding, not a pass.
 
+**Build record, S10-03.1**
+
+**1. Deliverables**
+
+CONFIRMED: The shared grammar returns incremental look deltas and locked displacement. The room applied the latest delta repeatedly in look mode. LIKELY: this mismatch and the absence of room-side smoothing caused the rough feel. ASSUMPTION: axis or mirror signs may contribute on a real device; the S9-09 B1 movement argument order remains covered. CONFIRMED: the movement path used frame-scaled elapsed values. ASSUMPTION: frame coupling contributed to the reported feel. The grammar remains unchanged.
+
+**2. Functionalities**
+
+CONFIRMED: Open-palm displacement from the room's initial look pose controls turn and look rates. Pinch-locked walking retains the grammar's movement and zoom semantics. Neutral and hand loss stop the view immediately.
+
+**3. Data structures and algorithms**
+
+CONFIRMED: `movement.ts` applies a dead zone, capped rate and exponential smoothing with a time constant. The silent controller tracks the look neutral and sample time. Movement scales with elapsed time. No new stored data or settings.
+
+**4. Testing**
+
+CONFIRMED: The new trace test initially failed because the rule was absent. The focused tests pass 7/7, covering neutral, steady offset, jitter, caps, frame rates, signs, loss and the existing sound-import boundary. `npm test` passed 223/223 with zero skipped using `augmentrart_s10_03_test_2`. `npm run check` and `git diff --check` passed separately. Clerk setup passed 2/2 outside the sandbox after the macOS Mach-port denial. Exact 375 and 1280 local-build frames passed synthetic look, locked movement, neutral and loss, keys, buttons and drag. Phone touch tap and drag passed. The browser harness substituted continuous synthetic samples at the tracking subscription. Walk databases were disposable, including `augmentrart_s10_03_screen_5` for the final screen walk. No metered calls.
+
+**5. Criteria and pass test**
+
+CONFIRMED: Automated gates and simulated walks passed. ASSUMPTION: Real-camera feel remains for the owner at S10-13, in the owner's words. No owner pass is claimed. Files changed are `src/web/features/rooms/SilentRoomController.ts` for sample mapping, `src/web/features/rooms/movement.ts` for the pure rate rule, `tests/roomHandStep.test.ts` for traces, `docs/ISSUES.md` for this record and `docs/ARCHITECTURE.md` for the room mapping. Status remains Open for merge close-out.
+
 ### Prompt S10-03.2: merge of `feat/room-hand-navigation`
 
 - **Kind:** merge
