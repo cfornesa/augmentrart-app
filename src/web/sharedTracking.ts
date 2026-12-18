@@ -13,6 +13,7 @@ function createSharedTracking() {
   let pending: Promise<void> | null = null;
   async function start(stream: MediaStream, assets: Assets) {
     if (pending) return pending;
+    if (tracker && video) return;
     const current = ++generation;
     pending = (async () => {
       const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision');
