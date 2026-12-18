@@ -11745,7 +11745,7 @@ Step 0: origin and both tips as reported; the diff holds only the S9-05 build fi
 - **Creates:** `src/server/features/download/bundle.ts` and the ZIP route inside the existing download feature; `src/core/downloadBundle.ts` (the bundle rule); tests
 - **Changes:** the download route and builder, `src/core/pieceDownload.ts` (bundle choice), the engine opt-in size statement, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`; `package.json` only for a ZIP writer, after the first step proves none is present
 - **GitHub number:** 120
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Independent Interactive Artist (shares work offline); Aspiring Creator; Tinkerer
 - **Platform effect:** Browser download of one file or one ZIP; the downloaded files run from disk. The standalone-PC and shell targets later wrap the same route. Checked at 375 and 1280 (the download controls), files opened offline.
 - **What changes for existing users and pieces:** Existing single-piece download keeps its shape and its permission. New: a collection or wall ZIP and a bundle choice that decides which features a download includes.
@@ -11769,7 +11769,7 @@ Step 0: origin and both tips as reported; the diff holds only the S9-05 build fi
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/download-bundles`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 (1) **Collection and wall ZIP:** one ZIP of an artist's wall or a room's collection, under the published-only floor: only published pieces download at all, and a ZIP takes only public pieces whose per-piece download permission is on; the others are left out and listed by name in a plain `README` in the ZIP, never silently. (2) **Per-feature bundle choice:** `instruments`, `camera`, `hand movements` decide what a download includes, following the PHP shapes (a non-camera bundle removes camera rendering, camera theremin, visual hand motion, camera UI and MediaPipe and keeps non-camera sound). Parity of purpose, not of shape. (3) **The open line:** a downloaded piece **never opens the microphone and carries no microphone control**; the microphone is visitor-activated on the site only, so a file that cannot be vetted offline does not ask for it (ruling, recorded for the owner to confirm at merge). **Effects** travel with the instruments feature: a bundle with instruments carries the effects chain and the piece's declared effects; a bundle without instruments carries neither. The file's contents statement names what is and is not included, and the added size is stated before download. **Stop line:** stop if a ZIP could include a draft, an archived piece, a piece with download off, or a private file.
@@ -11799,7 +11799,7 @@ The floor holds in every ZIP, the bundle choice decides the contents through one
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/download-bundles`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-06 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -11815,6 +11815,14 @@ Step 0: origin and both tips as reported; the diff holds only the S9-06 build fi
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+**Close-out result (S9-06.2)**
+
+- CONFIRMED — Merge commit `1c8c42de13712d3f6fe6b312fe9b255cf13e8799`. The merge was conflict-free and pushed to main. On the merged tree, `git diff --check` and `npm run check` passed. `DATABASE_URL=postgresql:///augmentrart_s9_06_test_11 npm test -- --test-concurrency=4` passed 213/213 with zero skips on a fresh disposable database.
+- CONFIRMED — Downloads are owner-only today, and ZIP access follows that rule. No ZIP writer was installed. The first-step record named fflate 0.8.4 and its 836,063-byte unpacked size before adding it.
+- CONFIRMED — ZIPs keep one shared runtime file beside the pieces, with a shared model viewer when needed. Single HTML files retain inline assets.
+- CONFIRMED — Collection ZIPs carry the owner's own eligible pieces. Other artists' public pieces are listed as omitted in the README; their code is never read.
+- CONFIRMED — Owner sign-off on this starter confirms that a downloaded piece never opens the microphone and carries no microphone control. Effects travel with instruments.
 
 ---
 
