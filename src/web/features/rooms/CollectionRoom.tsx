@@ -9,6 +9,7 @@ import { RoomPiece } from '../../components/RoomPiece.js';
 import { createRoomMicrophone } from './roomMicrophone.js';
 import { microphoneMessage, type MicrophoneState } from '../../../core/microphoneState.js';
 import RoomCamera from './RoomCamera.js';
+import { RoomDownload } from './RoomDownloads.js';
 import WallOverlay, { RoomSoundControls } from '../../components/WallOverlay.js';
 import { createSilentRoomController } from './SilentRoomController.js';
 import { directionStep, isRoomDirection, moveRoom, type RoomDirection } from './movement.js';
@@ -197,7 +198,7 @@ export default function CollectionRoom() {
     <span role="status">{micState === 'starting' ? 'Waiting for microphone permission.' : microphoneMessage[micState]}</span>
   </div>;
   return <main className="room-page">
-    <header className="room-toolbar"><Link to={artist ? '/artist/' + encodeURIComponent(artist) : '/'}>Back</Link><h1>{title}</h1></header>
+    <header className="room-toolbar"><Link to={artist ? '/artist/' + encodeURIComponent(artist) : '/'}>Back</Link><h1>{title}</h1><RoomDownload /></header>
     {status === 'loading' && <p role="status">Loading room</p>}
     {status === 'error' && <p role="alert">We could not load this room. <button onClick={() => setAttempt(n => n+1)}>Try again</button></p>}
     {status === 'ready' && !pieces.length && <p>This room has no pieces yet.</p>}
@@ -254,7 +255,7 @@ export default function CollectionRoom() {
           </div>}</>}
       </div>
       {overlay !== null && <><WallOverlay pieces={pieces} index={overlay} select={i => { setBinding(null); setOverlay(i); }}
-        close={() => setOverlay(null)} microphone={micControls} sound={sound} change={changeSound} register={register} onBinding={onBinding} />
+        close={() => setOverlay(null)} microphone={<><RoomDownload slug={pieces[overlay]?.slug} />{micControls}</>} sound={sound} change={changeSound} register={register} onBinding={onBinding} />
         <button ref={close} className="room-overlay-close-focus" tabIndex={-1} onClick={() => setOverlay(null)}>Close room overlay</button></>}
     </>}
   </main>;

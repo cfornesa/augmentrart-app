@@ -7,6 +7,7 @@ import { RoomPiece } from '../../components/RoomPiece.js';
 import WallOverlay from '../../components/WallOverlay.js';
 import { createRoomSound, initialRoomSound } from '../../components/roomSound.js';
 import { loadArtistWall } from './wallData.js';
+import WallDownload from './WallDownload.js';
 
 export default function ArtistWall() {
   const { slug = '' } = useParams();
@@ -88,6 +89,7 @@ export default function ArtistWall() {
     <header className="room-toolbar">
       <Link to={'/artist/' + encodeURIComponent(slug)}>Back to artist</Link>
       <h1>{name ? name + ' gallery wall' : 'Artist gallery wall'}</h1>
+      {status === 'ready' && <WallDownload slug={slug} />}
     </header>
     {status === 'loading' && <p role="status">Loading wall</p>}
     {status === 'missing' && <p>Artist unavailable.</p>}

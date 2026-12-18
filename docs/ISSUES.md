@@ -12954,6 +12954,21 @@ Gates: `npm test` against a fresh disposable database (`augmentrart_s10_NN_test`
 **5. Criteria and pass test**
 The control appears only where the route allows, the floor holds, and the walk list for S10-13 is written. **Pass test:** gates and walk pass, pushed on `feat/room-download`, verified with `git ls-remote`.
 
+**Build result**
+
+1. **Deliverables.** CONFIRMED The room overlay offers the current owner's piece, the artist wall offers its owner's ZIP, and the room offers the signed-in owner's collection ZIP. An owner of an active download-off piece sees a plain message. Other viewers see no piece control.
+   - The wall identity ASSUMPTION settled CONFIRMED: `/api/me` returns the artist slug, compared with the wall slug.
+   - The ZIP size ASSUMPTION settled CONFIRMED: authenticated HEAD on the existing GET handlers returns Content-Length, matching the GET body in the route test. Both ZIP controls show the archive size. The piece control shows the difference between full and empty feature HEAD sizes.
+   - Files in this build and their purpose: `src/web/features/rooms/CollectionRoom.tsx` mounts the room controls, `src/web/features/rooms/RoomDownloads.tsx` handles owner checks, size and downloads, `src/web/features/wall/ArtistWall.tsx` mounts the wall control, `src/web/features/wall/WallDownload.tsx` checks the wall identity and downloads its ZIP, `src/web/styles.css` spaces the header clear of fixed account controls and wraps the download label.
+   - `tests/downloadBundles.test.ts` checks HEAD authorization and exact ZIP size, `tests/e2e/room-download-auth.spec.ts` walks the controls and offline files. `docs/ISSUES.md` records the proof, `docs/ARCHITECTURE.md` and `docs/DESIGN.md` describe the built controls.
+2. **Functionalities.** CONFIRMED Full bundle requests use the existing routes and ZIP README. The room checks the owner-only editor read before requesting the piece. No bundle menu was added.
+3. **Data structures and algorithms.** CONFIRMED No schema, route, permission floor or builder changed.
+4. **Testing.** CONFIRMED `npm test` 231 passed, 0 failed or skipped, on fresh `augmentrart_s10_06_test_3` (initial run on `augmentrart_s10_06_test`). `npm run check` and `git diff --check` passed separately. Local Clerk setup 2 passed. Exact 375 and 1280 walks each passed, including file downloads, offline opening, README omissions and signed-out checks. Non-owner UI visibility was checked with simulated identity and owner-read responses. The desktop header overlap found during the walk was corrected and both widths rerun. Walk database `augmentrart_s10_06_test_2`. Hosted sign-in remains for S10-13.
+5. **Criteria and pass test.** CONFIRMED Local gates and walks passed. S10-13 owner live walk list: at 375 and 1280 sign in as the owner, open the room overlay and download its piece, download the owner's wall ZIP and the collection ZIP from /room. Extract both archives offline and open every HTML file from disk. Verify draft, archived and download-off pieces are absent and listed with reasons in README, other artists' collection entries are omitted with owner permission required, and no microphone prompt appears. Check signed-out and non-owner visibility. The live walk remains unrun here.
+
+Status lines stay Open for S10-06.3.
+
+
 ### Prompt S10-06.3: merge of `feat/room-download`
 
 - **Kind:** merge

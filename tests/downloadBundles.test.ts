@@ -69,6 +69,11 @@ test('wall and collection ZIPs enforce ownership and publication and explain omi
       assert.equal((await fetch(`${base}/download/${kind}.zip`)).status, 401);
       const res = await fetch(`${base}/download/${kind}.zip?features=`, { headers: { authorization: 'owner' } });
       assert.equal(res.status, 200);
+      const head = await fetch(`${base}/download/${kind}.zip?features=`, { method: 'HEAD', headers: { authorization: 'owner' } });
+      assert.equal(head.status, 200);
+      assert.equal(head.headers.get('content-length'), res.headers.get('content-length'));
+      assert.equal((await head.arrayBuffer()).byteLength, 0);
+      assert.equal((await fetch(`${base}/download/${kind}.zip`, { method: 'HEAD' })).status, 401);
       const bytes = new Uint8Array(await res.arrayBuffer());
       assert.equal(Number(res.headers.get('content-length')), bytes.length);
       const files = unzipSync(bytes);
