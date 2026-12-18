@@ -13187,7 +13187,7 @@ CONFIRMED The merge was pushed and its tip verified with `git ls-remote`. All fo
 - **Creates:** tests; no table expected; one numbered migration only if the first step proves the existing registry cannot hold the setting
 - **Changes:** the room's piece read in the existing public route or its client, the editor's settings screen and publish flow as the ruling needs, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 133
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Independent Interactive Artist (controls where their work shows); Curious Visitor (sees only work that is meant to be there)
 - **Platform effect:** Browser; server-side filter, so a later app shell reads the same answer. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** Depends on the owner's ruling: by the recommended answers, nothing changes for any piece until an artist blocks it, and artists see a notice. No piece code changes.
@@ -13205,7 +13205,7 @@ CONFIRMED The merge was pushed and its tip verified with `git ls-remote`. All fo
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s10-08-inclusion-ruling`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **Owner decisions, in the owner's decision format (question, why it matters, options, recommendation, what happens if unanswered).** The recommendations are ASSUMPTION; each stays a ruling for the owner. Public published pieces are already visible in the gallery; the harm any gate here stops is an artist's piece appearing, with live camera, hand and sound interaction, inside a shared room they did not expect, next to other people's work.
@@ -13255,7 +13255,7 @@ Documents only; no gates. `git diff --check` clean; the diff holds only `docs/IS
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-inclusion`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The small build the S10-08.1 answers need, and nothing more. By the recommended answers: (1) a per-piece setting "show in the platform room", default on, in the existing registry, set by both doors; (2) the /room read leaves out pieces that turned it off; (3) the plain notice in the publish flow and the editor, and the one-time notice on next sign-in; (4) the setting is readable in the editor and changeable at any time. **Stop line:** stop if it needs a collection record, an items list, an editor for collections, a new table the first step has not proved needed, or a change to the gallery, artist page or wall lists.
@@ -13288,7 +13288,7 @@ The room filter and notice match the recorded answers. **Pass test:** gates and 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-inclusion`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-08 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -13304,6 +13304,12 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every S10-08 status line reads Closed.
+
+**Merge record (S10-08.3)**
+
+- **CONFIRMED — Merge.** `c4a41407e7c4d1c880220975e94ce34085aad327` merged the feature into main without conflicts. The merge was pushed and the remote tip verified.
+- **CONFIRMED — Gates.** `git diff --check`, `npm test` (234 passed), and `npm run check` passed on the merged tree. The disposable database was `augmentrart_s10_08_test_1`. Clerk sign-in setup passed at phone and desktop widths with `E2E_BASE_URL` unset after Chromium was launched outside the sandbox.
+- **CONFIRMED — Standing item.** The one-time notice is stored in browser storage per account and can appear once per browser for the same artist.
 
 ---
 
