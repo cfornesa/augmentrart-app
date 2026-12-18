@@ -12475,7 +12475,7 @@ result under the owner's ruling.
 - **Creates:** the microphone state rule in core only if the first step proves none exists to reuse; tests
 - **Changes:** the room sound controls and the overlay in `src/web/features/rooms/`, the S9-04 microphone code (read, mount only), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 125 (F2, the microphone control does not appear in the room view or the exhibit view)
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor and Tinkerer (use their voice as a sound voice); Independent Interactive Artist (declares a voice)
 - **Platform effect:** Browser; microphone permission is per origin and per browser; a later app shell must grant it. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** The microphone control appears beside the sound controls in the room and in the overlay, only for a piece that declares a microphone voice. Nothing opens before the visitor presses it.
@@ -12493,7 +12493,7 @@ result under the owner's ruling.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-microphone`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 (1) **Proving step first:** read the S9-04 microphone code and the room and overlay sound controls, and record why the control is absent (LIKELY: it is mounted by the regular-view control bar only). Record which piece the microphone feeds in a room: ASSUMPTION, the one piece that owns the room sound (the focused live piece, or the overlay's piece); confirm or correct it from the code. (2) **The control in the room and in the overlay,** beside the sound controls, with the plain speaker-feedback note. (3) **The refusal and loss paths the S9-08 walk did not exercise, each with a plain message and the control returning to its off state:** permission denied, no device found, device removed or track ended while running, permission prompt dismissed, a second press while starting. (4) **Release:** the track stops on a second press, on closing the overlay, on leaving the room, and on switching to a piece with no microphone voice. **Stop line:** stop if it needs recording, sending any sample, auto-start, `allow-same-origin`, a CDN or a second stream.
@@ -12552,7 +12552,7 @@ The control shows where it should, every refusal path ends in a plain message an
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-microphone`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-02 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -12568,6 +12568,10 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every S10-02 status line reads Closed.
+
+**Merge result.** CONFIRMED — merge `87ba9aae8570ed5bfaf9957f2eee33e536cc6545` was verified on remote main. The merge diff contained the 12 scoped files. `git diff --check` and `npm run check` passed. `npm test` passed 220/220 against fresh disposable database `augmentrart_s10_02_test_7`. Clerk test sign-in passed 2/2 at phone and desktop widths with `E2E_BASE_URL` unset. Chromium required an outside-sandbox launch after the macOS Mach port permission denial.
+
+The owner’s real microphone and speaker check remains for S10-13 if not completed earlier. The room and overlay share one microphone owner. The regular view retains its original lifecycle.
 
 ---
 
