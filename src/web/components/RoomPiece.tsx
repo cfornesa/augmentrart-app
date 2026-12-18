@@ -3,6 +3,8 @@ import { buildPieceDocument } from '../../core/pieceDocument.js';
 import { pieceKind } from '../../core/pieceKind.js';
 import { instrumentBinding } from '../../core/instrumentSignals.js';
 import { fetchPiece, type PieceDetail, type GalleryPiece } from '../api.js';
+import { InstrumentControls } from './InstrumentControls.js';
+import { exhibitControls } from '../../core/exhibitControls.js';
 import { overlayKind } from './roomKinds.js';
 
 // Piece HTML can run scripts before the standard document's error listener.
@@ -11,12 +13,14 @@ function roomDocument(piece: PieceDetail, steering: boolean, overlay: boolean) {
     .replace('<head>', '<head><script>window.addEventListener("error",function(){parent.postMessage({type:"augmentrart:piece-error"},"*")});window.addEventListener("unhandledrejection",function(){parent.postMessage({type:"augmentrart:piece-error"},"*")});</script>');
 }
 
-export function RoomPiece({ piece, overlay = false, passive = false, register, onBinding, onEscape }: {
+export function RoomPiece({ piece, overlay = false, passive = false, register, onBinding, onEscape, sound }: {
+  sound?: import('./roomSound.js').RoomSoundState;
   piece: GalleryPiece; overlay?: boolean; passive?: boolean;
   register?(frame: HTMLIFrameElement | null): void;
   onEscape?(): void;
   onBinding?(binding: ReturnType<typeof instrumentBinding>): void;
 }) {
+  const viewer = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement | null>(null);
   const [detail, setDetail] = useState<PieceDetail | null>(null);
   const [failed, setFailed] = useState(false);
@@ -46,8 +50,17 @@ export function RoomPiece({ piece, overlay = false, passive = false, register, o
   if (failed) return <div className="room-piece-error" role="alert">This piece could not run. <button onClick={() => setAttempt(n => n + 1)}>Try again</button></div>;
   if (!detail) return <div className="room-piece-loading">Loading</div>;
   const preview = overlay && overlayKind(detail.version) === 'preview';
-  return <iframe key={attempt} ref={node => { frame.current = node; register?.(node); }}
+  const binding = overlay ? instrumentBinding(detail.version.htmlCode, true) : null;
+  const controls = exhibitControls(detail.version.htmlCode, overlayKind(detail.version));
+  const iframe = <iframe key={attempt} ref={node => { frame.current = node; register?.(node); }}
     className={preview ? 'room-piece-preview' : ''} title={detail.title} sandbox="allow-scripts"
     tabIndex={preview || passive ? -1 : 0}
     srcDoc={roomDocument(detail, overlay && pieceKind(detail.version) === '3d', overlay)} />;
+  if (!overlay) return iframe;
+  return <div className="exhibit-viewer">
+    <div className="exhibit-frame" ref={viewer}>{iframe}</div>
+    {binding && Object.values(controls).some(Boolean) && <div className="exhibit-controls">
+      <InstrumentControls viewer={viewer} {...(sound ? { sound } : {})} binding={{ ...binding, slug: piece.slug, controls }} />
+    </div>}
+  </div>;
 }

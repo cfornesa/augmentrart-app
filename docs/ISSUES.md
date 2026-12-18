@@ -12365,6 +12365,71 @@ Unit: the rule for every control and every piece kind; a hidden control is absen
 **5. Criteria and pass test**
 Camera and instruments are reachable in the overlay for every piece that allows them, the grammar runs there, and a hidden control never shows. **Pass test:** gates and walk pass, pushed on `feat/exhibit-controls`, verified with `git ls-remote`. The owner's hand and sound checks are recorded in his words at S10-13 if not before.
 
+**Build result and owner ruling**
+
+**1. Deliverables**
+
+**CONFIRMED** The previous overlay mounted room sound controls only. The
+registry held immersive camera, instrument and hand overrides, but could
+not independently hide piano and theremin while retaining declarations.
+The owner widened scope to the registry and its two editing paths. Four
+show/hide attributes now live in the existing settings element, with show
+as the default. Both doors use the registry. No table or record kind was added.
+
+**CONFIRMED** Three.js, A-Frame and interactive pieces accept pointer input.
+p5 and SVG previews are read-only. Hand steering is hidden for previews.
+For module-only Three.js, hand samples reach the grammar and its look,
+dwell lock and release states. Orbit, travel and palm zoom do not move
+the camera because the global THREE camera hook cannot see module imports.
+The owner accepted this record for this build. Real hand feel remains unproven.
+
+Files and reasons
+
+- `src/core/pieceRegistry.ts` registers the four visibility settings.
+- `src/core/exhibitControls.ts` resolves declarations and visibility.
+- `src/web/components/RoomPiece.tsx` mounts controls around the overlay frame.
+- `src/web/components/WallOverlay.tsx` passes shared sound state.
+- `src/web/components/InstrumentControls.tsx` shares the page engine loader.
+- `src/web/features/viewer/PieceViewer.tsx` uses the shared loader.
+- `src/web/features/instruments/InstrumentControls.tsx` applies visibility,
+  hand requests and room sound state to the existing engine.
+- `src/web/styles.css` sizes the overlay and wraps controls.
+- `tests/exhibitControls.test.ts` covers declarations and visibility.
+- `tests/e2e/public.spec.ts` walks the overlay and counts camera requests.
+- `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and this entry record the build.
+
+**2. Functionalities**
+
+The room and wall share the overlay. Camera and hand start on request.
+Piano and theremin use the existing instrument engine. Sound state is shared
+with the room controls. Previous, next and close retain their existing paths.
+
+**3. Data structures and algorithms**
+
+The pure core rule reads the immersive binding and four visibility flags.
+It suppresses hand steering for preview kinds. The camera uses the existing
+shared stream. The script-only sandbox remains unchanged.
+
+**4. Testing**
+
+**CONFIRMED** The new core test initially failed because the rule did not
+exist, then passed for declarations, each hidden control and previews.
+Existing registry parity tests cover every registered setting and value.
+The shared-camera unit test counts one open. The local-build browser walk
+passed at 375 and 1280 for all controls, hidden piano, no declarations, p5,
+SVG and a broken piece. The room and overlay camera together counted one
+open. The broken piece showed a plain error and the room remained available.
+Room selection in the automated walk used DOM dispatch for off-screen slots.
+Clerk test sign-in passed at both sizes with E2E_BASE_URL unset.
+Real camera picture, hand feel and audible output await the owner at S10-13.
+
+**5. Criteria and pass test**
+
+`npm test` passed 217 tests on the fresh disposable
+`augmentrart_s10_01_test_2` database. An earlier passing run used `augmentrart_s10_01_test`. The TypeScript check and diff check
+passed. The browser walk and Clerk setup passed at both widths. The owner
+checks remain open. This prompt and the issue status remain Open until merge.
+
 ### Prompt S10-01.2: merge of `feat/exhibit-controls`
 
 - **Kind:** merge
