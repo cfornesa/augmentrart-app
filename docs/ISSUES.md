@@ -12676,7 +12676,7 @@ ASSUMPTION: The owner's real-camera check of rotation, turning, stopping and han
 - **Creates:** `src/core/roomMove.ts` only if the first step proves the movement rule cannot hold a target move; tests
 - **Changes:** `src/web/features/rooms/` (room surface, movement, direction controls), the wall surface only if it shares the controls, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
 - **GitHub number:** 129
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor and Tinkerer
 - **Platform effect:** Browser; pointer and touch; both desktop click and touchscreen tap. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** New: clicking or tapping a place in the room moves the visitor there, as in Augment Humankind. The direction controls move to one clear place. Keys, drag, hand and the existing buttons still work.
@@ -12694,7 +12694,7 @@ ASSUMPTION: The owner's real-camera check of rotation, turning, stopping and han
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-click-to-move`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 (1) **Proving step first:** read the room surface and record (a) what a click or tap on the floor, the wall and a piece frame does today, (b) where the direction arrows stand at 375 and 1280, with a screenshot of each, and (c) why the placement confuses the owner (LIKELY: the arrows overlap the viewing area or the camera picture and do not read as forward, back, turn left, turn right). (2) **Click-to-move:** a click or tap on the floor or on a resting piece's place glides the visitor to stand in front of that place; a click or tap on the piece already in front opens the overlay as it does today (ASSUMPTION, confirmed at the owner's check, because the current click meaning must not be lost). Reduced motion jumps instead of gliding. A move stops at once on any key, drag, button or hand input. (3) **Direction controls:** one labelled cluster in one fixed place (ASSUMPTION: bottom centre, clear of the camera picture and of the exhibit bar), with plain names (Turn left, Forward, Back, Turn right). The camera-picture and control-bar reachability item in slice 11 (item 9) stays slice 11 and is not built here. **Stop line:** stop if it needs a new dependency, if click-to-move changes what a click on the focused piece does, or if the extent of the room has to change (that is S10-05).
@@ -12727,7 +12727,7 @@ Every case above behaves as stated and the owner's words record the placement an
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-click-to-move`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-04 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -12743,6 +12743,13 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every S10-04 status line reads Closed.
+
+**Merge record**
+
+- **CONFIRMED** Merge `0d37d5930ae37a4feabc524a0dc1a57964aee10f` pushed to main and verified with `git ls-remote`.
+- **CONFIRMED** On the merged tree, `git diff --check` and `npm run check` passed. `npm test` passed 226 tests with disposable database `augmentrart_s10_04_test_2`. The local Clerk setup walk passed at phone and desktop widths with `E2E_BASE_URL` unset, using the outside-sandbox launch after the Mach-port denial.
+- The full click and tap walk remains unverified. The owner's judgment on Augment Humankind behaviour and the arrow place stands for S10-13 if not before. A difference the owner names is recorded as a finding.
+
 
 ---
 
