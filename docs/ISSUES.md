@@ -13003,7 +13003,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Creates:** tests; one migration only if the cause record proves the one existing column cannot hold the case
 - **Changes:** `src/core/thumbnailCapture.ts` and `src/core/pieceDocument.ts` as the cause record names, `src/web/features/thumbnails/`, `src/server/features/thumbnails/` (the admin backfill), tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 132
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor (tells pieces apart); all four
 - **Platform effect:** Browser capture inside the piece, as slice 8. Checked at 375 and 1280. A later app shell shows the same pictures.
 - **What changes for existing users and pieces:** Every published piece, 2D and 3D, gets a thumbnail shown on the home universe and the artist page (and in the grid and room). The slice 8 allowance that a styled-HTML-only piece keeps the neutral tile ends. The home screenshot showed eight planets and one picture; the S8-11 backfill saved 1 and skipped 7.
@@ -13021,7 +13021,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, read-only; the record is the only document change
 - **Branch:** `docs/s10-07-thumbnail-cause`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **Owner ruling (Dec 17, 2026), recorded in full:** a thumbnail must exist for every published piece, on the home page and on the artist page, for 2D pieces and for 3D pieces. This supersedes the slice 8 allowance (S8-02, S8-03) that styled-HTML-only pieces may keep the neutral tile.
@@ -13097,7 +13097,7 @@ Searches behind the kinds, run on the live public code of each piece (tree: the 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/thumbnail-coverage`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Built from the S10-07.1 record, only after that record is merged and any ruling it names is given. (1) The capture path reaches every kind the record listed, 2D and 3D, inside the limits as ruled. (2) **Coverage rule:** a published piece with no thumbnail is captured when it is next saved or opened in the editor, and the admin backfill covers the live set. (3) **The backfill result lists every piece it could not capture, by name and cause,** so no piece sits on the tile unseen. (4) The neutral tile stays only as the failure fallback. (5) Running the backfill on production is an owner step at S10-13, on his word; it is not run by this build. **Stop line:** stop if coverage needs a limit the record named and no ruling has been given.
@@ -13140,7 +13140,7 @@ Every kind in the record gets a picture in the local walk, and the failure list 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/thumbnail-coverage`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-07 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -13156,6 +13156,28 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every S10-07 status line reads Closed.
+
+**Merge record for S10-07.3**
+
+**1. Deliverables**
+
+CONFIRMED Merge `db1d9d4809a634018fc9d4cb0b075ec20ecbd919` integrated the nine scoped files into main without conflicts. The close-out changes only this document.
+
+**2. Functionalities**
+
+CONFIRMED The merge preserves the branch implementation. Production backfill and the live home thumbnail count remain owner steps at S10-13.
+
+**3. Data structures and algorithms**
+
+CONFIRMED No additional data changes in the merge or close-out.
+
+**4. Testing**
+
+CONFIRMED `git diff --check` and `npm run check` passed. `npm test` passed 232 of 232 against fresh disposable database `augmentrart_s10_07_test_3`. The local Clerk sign-in walk passed at 375 and 1280 after Chromium was launched outside the sandbox. The reason Chromium withheld animation callbacks in the hidden proof frame remains unproven.
+
+**5. Criteria and pass test**
+
+CONFIRMED The merge was pushed and its tip verified with `git ls-remote`. All four S10-07 status lines are Closed in this close-out.
 
 ---
 
