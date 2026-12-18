@@ -1,4 +1,7 @@
 import * as Tone from 'tone';
+import { createEffects } from './effects.js';
+import { createMicrophone } from './microphone.js';
+import { sharedCamera } from './cameraStream.js';
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 import type { InstrumentBinding, InstrumentSignal } from '../../../core/instrumentSignals.js';
 
@@ -28,6 +31,11 @@ export function cameraPoint(x: number, y: number, sourceWidth: number, sourceHei
 export type Assets = { wasm: string; model: string; loader?: string; binary?: string };
 export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding: InstrumentBinding, assets: Assets): () => void {
   let disposed = false, enabled = true, volume = 0.7, mode: 'piano' | 'theremin' = 'piano';
+  const microphone = createMicrophone();
+  const cameraStream = sharedCamera(() => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }));
+  let cameraHeld = false, micActive = false, micPending = false, micGeneration = 0;
+  let chain: ReturnType<typeof createEffects> | null = null;
+  let micObserver: MutationObserver | undefined;
   let stream: MediaStream | null = null, video: HTMLVideoElement | null = null, tracker: HandLandmarker | null = null;
   let connection: MutationObserver | undefined;
   let restore: (() => void) | undefined;
@@ -51,20 +59,19 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   function audio() {
     if (disposed || !enabled) return false;
     void Tone.start().catch(() => { status.textContent = 'Sound could not start.'; });
+    if (!chain) chain = createEffects(binding.effects ?? [], enabled ? volume : 0);
     if (!piano) {
       const families = { synth: Tone.Synth, amsynth: Tone.AMSynth, fmsynth: Tone.FMSynth, membranesynth: Tone.MembraneSynth,
         metalsynth: Tone.MetalSynth, plucksynth: Tone.Synth, duosynth: Tone.DuoSynth };
       const voice = families[binding.instrument as keyof typeof families] ?? Tone.Synth;
-      piano = new Tone.PolySynth(voice as typeof Tone.Synth).toDestination();
-      theremin = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.08, release: 0.15 } }).toDestination();
+      piano = new Tone.PolySynth(voice as typeof Tone.Synth).connect(chain.input);
+      theremin = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.08, release: 0.15 } }).connect(chain.input);
       updateVolume();
     }
     return true;
   }
   function updateVolume() {
-    const db = enabled && volume > 0 ? Tone.gainToDb(volume) : -Infinity;
-    if (piano) piano.volume.value = db;
-    if (theremin) theremin.volume.value = db;
+    if (chain) chain.master.gain.rampTo(enabled ? volume : 0, 0.03);
   }
   function note(midi: number, on: boolean) {
     if (on && audio()) {
@@ -103,7 +110,12 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   function stopCamera() {
     generation++; cancelAnimationFrame(animation);
     connection?.disconnect(); connection = undefined;
-    stream?.getTracks().forEach(t => t.stop()); stream = null;
+    if (cameraHeld) {
+      cameraStream.release('view');
+      if (binding.hand) cameraStream.release('tracking');
+      cameraHeld = false;
+    }
+    stream = null;
     tracker?.close(); tracker = null;
     restore?.(); restore = undefined;
     if (video) { video.srcObject = null; video.remove(); video = null; }
@@ -117,8 +129,12 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     const current = ++generation;
     camera.disabled = true; status.textContent = '';
     try {
-      const acquired = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-      if (disposed || current !== generation) { acquired.getTracks().forEach(t => t.stop()); return; }
+      cameraHeld = true;
+      const requests = [cameraStream.acquire('view')];
+      if (binding.hand) requests.push(cameraStream.acquire('tracking'));
+      const [acquired] = await Promise.all(requests);
+      if (!acquired) throw new Error('Camera unavailable');
+      if (disposed || current !== generation) return;
       stream = acquired;
       video = document.createElement('video'); video.muted = true; video.playsInline = true; video.srcObject = stream;
       const frames = viewer.querySelectorAll('iframe'); const wrap = frames[frames.length - 1]?.parentElement;
@@ -174,9 +190,44 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     } catch { if (current === generation) { stopCamera(); status.textContent = 'Camera unavailable. Touch and keys still work.'; } }
     finally { camera.disabled = false; }
   }
+  let micButton: HTMLButtonElement | undefined, unmuteButton: HTMLButtonElement | undefined;
+  function stopMic() {
+    micGeneration++; micPending = false; micActive = false; microphone.stop();
+    micObserver?.disconnect(); micObserver = undefined;
+    if (micButton) { micButton.textContent = 'Start microphone'; micButton.disabled = false; }
+    if (unmuteButton) { unmuteButton.hidden = true; unmuteButton.textContent = 'Unmute microphone'; }
+  }
+  if (binding.mic) {
+    micButton = button('Start microphone', () => {
+      if (micActive || micPending) { stopMic(); return; }
+      if (!audio() || !chain) return;
+      const current = ++micGeneration;
+      micPending = true; status.textContent = '';
+      const frames = viewer.querySelectorAll('iframe');
+      const frame = frames[frames.length - 1];
+      micObserver = new MutationObserver(() => { if (!frame?.isConnected) stopMic(); });
+      micObserver.observe(document, { childList: true, subtree: true });
+      void microphone.start(chain.input).then(started => {
+        if (!started || current !== micGeneration || disposed) return;
+        micPending = false; micActive = true;
+        if (micButton) micButton.textContent = 'Stop microphone';
+        if (unmuteButton) unmuteButton.hidden = false;
+        status.textContent = 'Microphone is muted to prevent feedback. Use headphones before unmuting.';
+      }).catch(() => {
+        if (current === micGeneration) { stopMic(); status.textContent = 'Microphone unavailable. Other sound controls still work.'; }
+      });
+    });
+    unmuteButton = button('Unmute microphone', () => {
+      const unmute = unmuteButton?.textContent === 'Unmute microphone';
+      microphone.unmute(unmute);
+      if (unmuteButton) unmuteButton.textContent = unmute ? 'Mute microphone' : 'Unmute microphone';
+    });
+    unmuteButton.hidden = true;
+  }
   function stopAudio() {
-    if (piano || theremin) {
-      piano?.dispose(); theremin?.dispose(); piano = null; theremin = null;
+    stopMic();
+    if (piano || theremin || chain) {
+      piano?.dispose(); theremin?.dispose(); piano = null; theremin = null; chain?.dispose(); chain = null;
       void (Tone.getContext().rawContext as AudioContext).suspend().catch(() => {});
     }
   }

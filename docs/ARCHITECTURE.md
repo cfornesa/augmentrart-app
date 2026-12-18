@@ -1990,6 +1990,17 @@ explicit opt-in. The size shown before download covers the bundled script
 and base64 assets. The portable page uses local blob URLs for the model and
 WASM. The contents statement names the engine when included.
 
+### S9-04 sonic depth
+
+**CONFIRMED** The existing piece settings element stores the ordered
+`data-effects` list and `data-mic` switch. Immersive values inherit by default.
+The page-side instrument engine connects voices through one effects chain and
+master volume. The visitor starts microphone capture explicitly. Its output
+starts muted and passes through a limiter. Stopping or leaving releases the
+capture tracks. Camera view and tracking acquire the same stream, and one
+inference loop supplies hand motion and theremin. The last release stops the
+stream. The piece sandbox remains unchanged.
+
 ### S9-01 hand steering
 
 **CONFIRMED** The immersive 3D world frame consumes the hand signal through
