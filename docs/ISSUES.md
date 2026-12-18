@@ -12260,8 +12260,9 @@ The slice 5 to 9 rules for every issue apply, with these:
 - **Depends on:** slice 9 closed; the Dec 17, 2026 reconciliation (insert of slice 10) merged at `7277e2be`
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
-- **Status:** Open
+- **GitHub number:** 128
+- **Status:** Closed
+- **Record:** planning branch docs/slice-10-planning (f10a81e7) merged into main at 95edf5e927a5bed17bfb52396375e7b89e3d03ee. Muse created the slice 10 GitHub issues in milestone 10 in entry order: S10-00 #128, S10-04 #129, S10-05 #130, S10-06 #131, S10-07 #132, S10-08 #133, S10-09 #134, S10-10 #135, S10-11 #136, S10-12 #137, S10-13 #138; each read back open in milestone 10.
 - **Target user profiles:** all four
 - **Platform effect:** none (documents only); each later entry states its own.
 - **What changes for existing users and pieces:** Nothing.
@@ -12279,7 +12280,7 @@ The slice 5 to 9 rules for every issue apply, with these:
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/slice-10-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 This slice 10 section (S10-00 to S10-13) and the slice 10 design scope notes in `docs/DESIGN.md`, in one commit. Muse creates the new slice 10 GitHub issues (numbers from #128, milestone 10) from `main` after this plan merges, before any build starts. Issues #124 to #127 keep their numbers and map into S10-01, S10-02 and S10-03.
@@ -12303,7 +12304,7 @@ No claim contradicts the roadmap, the Dec 17, 2026 rulings or the thumbnail ruli
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-10-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-00 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -12529,7 +12530,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Depends on:** S10-03 (the room movement rule and controller)
 - **Creates:** `src/core/roomMove.ts` only if the first step proves the movement rule cannot hold a target move; tests
 - **Changes:** `src/web/features/rooms/` (room surface, movement, direction controls), the wall surface only if it shares the controls, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **GitHub number:** 129
 - **Status:** Open
 - **Target user profiles:** Curious Visitor and Tinkerer
 - **Platform effect:** Browser; pointer and touch; both desktop click and touchscreen tap. Checked at 375 and 1280.
@@ -12596,7 +12597,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Depends on:** S10-04 (the move rule reads the extent this issue supplies, and must keep working)
 - **Creates:** `src/core/roomLayout.ts` (the layout rule); tests
 - **Changes:** `src/web/features/rooms/` (room surface and its CSS), the movement rule's extent input, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **GitHub number:** 130
 - **Status:** Open
 - **Target user profiles:** Curious Visitor; Independent Interactive Artist (their work reads as a real gallery)
 - **Platform effect:** Browser; CSS 3D or the existing room technique, no new dependency. Checked at 375 and 1280.
@@ -12663,7 +12664,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Depends on:** S10-05 (staging: the room header and overlay it touches settle first); S10-01 (the overlay control surface)
 - **Creates:** tests; no new route expected
 - **Changes:** `src/web/features/rooms/` and `src/web/features/wall/` (a download control where the confirmation rules), the download feature's client only to expose existing routes, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **GitHub number:** 131
 - **Status:** Open
 - **Target user profiles:** Independent Interactive Artist (downloads their own work); Aspiring Creator; Tinkerer
 - **Platform effect:** Browser download of one file or one ZIP; files open from disk. Checked at 375 and 1280.
@@ -12754,7 +12755,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Depends on:** S10-06 (staging); S10-00 merged. No hard dependency on the room entries.
 - **Creates:** tests; one migration only if the cause record proves the one existing column cannot hold the case
 - **Changes:** `src/core/thumbnailCapture.ts` and `src/core/pieceDocument.ts` as the cause record names, `src/web/features/thumbnails/`, `src/server/features/thumbnails/` (the admin backfill), tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **GitHub number:** 132
 - **Status:** Open
 - **Target user profiles:** Curious Visitor (tells pieces apart); all four
 - **Platform effect:** Browser capture inside the piece, as slice 8. Checked at 375 and 1280. A later app shell shows the same pictures.
@@ -12849,7 +12850,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Depends on:** S10-07 (staging); S10-00 merged
 - **Creates:** tests; no table expected; one numbered migration only if the first step proves the existing registry cannot hold the setting
 - **Changes:** the room's piece read in the existing public route or its client, the editor's settings screen and publish flow as the ruling needs, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **GitHub number:** 133
 - **Status:** Open
 - **Target user profiles:** Independent Interactive Artist (controls where their work shows); Curious Visitor (sees only work that is meant to be there)
 - **Platform effect:** Browser; server-side filter, so a later app shell reads the same answer. Checked at 375 and 1280.
@@ -12954,7 +12955,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Depends on:** S10-08 (staging); S10-01 (hard: the piano must be reachable in the exhibit view before its range is tuned there)
 - **Creates:** `src/core/instrumentRange.ts` (range rule); tests
 - **Changes:** `src/web/features/instruments/InstrumentControls.tsx` (key drawing and range), the per-piece settings registry and its two doors for the two new values only if the first step proves none can hold them, the per-visitor override in the browser, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **GitHub number:** 134
 - **Status:** Open
 - **Target user profiles:** Tinkerer and Curious Visitor (play); Independent Interactive Artist (sets the range)
 - **Platform effect:** Browser; touch, pointer and computer keys. Checked at 375 and 1280 (the key row must fit or scroll at phone width).
@@ -13021,7 +13022,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Depends on:** S10-06 (staging: the room header and its download control settle first); S10-05
 - **Creates:** tests; the icon file only if the repo holds none and the owner supplies it
 - **Changes:** the site header and nav component, `src/web/App.tsx` where the header mounts, the room header in `src/web/features/rooms/`, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10) (F5 is a record item in the S9-08 deploy record, not a GitHub issue)
+- **GitHub number:** 135 (F5 is a record item in the S9-08 deploy record, not a GitHub issue)
 - **Status:** Open
 - **Target user profiles:** all four
 - **Platform effect:** Browser; touch and keys; the same header in a later app shell. Checked at 375, 500 and 1280 (the three widths where F5 was seen).
@@ -13088,7 +13089,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Depends on:** S10-05 (the geometry it styles); S10-10 (staging)
 - **Creates:** `src/core/roomLook.ts` (the look rule: validated colours and frame names); tests; one numbered migration only if the first step proves no platform-level setting store exists and none of the existing ones can hold it
 - **Changes:** `src/web/features/rooms/` (read the look), `src/web/features/admin/` and `src/server/features/admin/` (the owner's settings screen and save), the public read that carries the look to the room, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **GitHub number:** 136
 - **Status:** Open
 - **Target user profiles:** Independent Interactive Artist and Curious Visitor (see a considered room); the owner (sets it)
 - **Platform effect:** Browser; admin panel for the owner only; the look is plain data, so a later app shell reads the same values. Checked at 375 and 1280.
@@ -13157,7 +13158,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Depends on:** S10-11 (every build issue of the slice)
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md`
-- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **GitHub number:** 137
 - **Status:** Open
 - **Target user profiles:** all four
 - **Platform effect:** A read-only check of the slice at 375 and 1280, and of the platform line for a later app shell.
@@ -13248,7 +13249,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Depends on:** S10-12, with blocking findings settled
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
-- **GitHub number:** the number comes at creation, from #128, in entry order (Muse creates it in milestone 10)
+- **GitHub number:** 138
 - **Status:** Open
 - **Target user profiles:** all four
 - **Platform effect:** The walk runs at 375 and 1280 in exact-size frames; camera, microphone and sound states are walked as the platform requires.
