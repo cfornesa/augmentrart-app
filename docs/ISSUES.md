@@ -12581,7 +12581,7 @@ The owner’s real microphone and speaker check remains for S10-13 if not comple
 - **Creates:** tests; a hand-trace fixture file under `tests/` if the first step needs one
 - **Changes:** the silent room controller and the movement rule in `src/web/features/rooms/` and `src/core/handGrammar.ts` only if the first step proves the grammar itself is the cause, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
 - **GitHub number:** 127 (F4, room hand navigation is rough; rotation and turning do not follow the hand well)
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor and Tinkerer (walk the room by hand)
 - **Platform effect:** Browser; a real camera is needed for the owner check. Checked at 375 and 1280 (wiring), real hand at the owner's device.
 - **What changes for existing users and pieces:** Walking the room by hand follows the hand: turning and looking track the wrist smoothly, and release or hand loss still stops at once. Keys, buttons, drag and touch are unchanged.
@@ -12599,7 +12599,7 @@ The owner’s real microphone and speaker check remains for S10-13 if not comple
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-hand-navigation`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 (1) **Proving step first:** read the silent controller, the movement rule and the grammar, and record the cause of rough rotation and turning, each candidate graded: mapping hand displacement to angle instead of to turn rate (LIKELY), no dead zone or smoothing (LIKELY), mirror or axis sign (ASSUMPTION; S9-09 B1 fixed a direction), frame-rate coupling in the movement step (ASSUMPTION). (2) **Fix the named cause in the room's movement mapping:** rate-based turn and look with a dead zone, smoothing and a cap, frame-rate independent. (3) The pieces' grammar semantics stay as they are. **Stop line:** stop and report if the cause is in the S9-01 grammar rule itself, because pieces also use it, or if the fix needs a new tracking dependency.
@@ -12645,7 +12645,7 @@ CONFIRMED: Automated gates and simulated walks passed. ASSUMPTION: Real-camera f
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-hand-navigation`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-03 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -12661,6 +12661,12 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every S10-03 status line reads Closed.
+
+**Merge record, S10-03.2**
+
+CONFIRMED: Merge commit `5ded771c6526da857ef83e0351e41e346aa2ef25` was verified on remote main. The merged tree passed `git diff --check`, `npm test` (223/223, zero skipped) on fresh disposable database `augmentrart_s10_03_test_3`, and `npm run check`. Clerk test sign-in passed 2/2 at phone and desktop widths with `E2E_BASE_URL` unset. Chromium required an outside-sandbox launch after the macOS Mach-port permission denial. The merge contains only the five agreed files.
+
+ASSUMPTION: The owner's real-camera check of rotation, turning, stopping and hand loss stands for S10-13 if not completed earlier. If it fails, record the result as a finding. No owner pass is claimed.
 
 ---
 
