@@ -60,8 +60,7 @@ export function downloadContents(code: PieceCode, instruments = false, features?
     (model ? ', the model viewer' : '') + (instruments ? (features ? ', the selected interactive engine' : ', the instrument and camera engine') : '') +
     ' and any included media. ' +
     (features ? ['instruments', 'camera', 'hand movements'].map((feature) =>
-      `${feature[0]!.toUpperCase() + feature.slice(1)}: ${features.includes(feature as DownloadFeature) ? 'included when declared by the piece' : 'excluded'}.`).join(' ') +
-      ' Sound effects travel with instruments. Microphone access is excluded. ' : '') +
+      `${feature[0]!.toUpperCase() + feature.slice(1)}: ${features.includes(feature as DownloadFeature) ? 'included when declared by the piece' : 'excluded'}.`).join(' ') : '') + 'Sound effects travel with instruments when included. Microphone access is excluded. ' +
     (addresses.length ? 'These addresses remain on the internet: ' + addresses.join(', ') + '. ' : 'No external library addresses were found in the piece code. ') +
     'There is no Love or immersive room inside this file. Visit the piece page on AugmentrART for them, and for Download and Open on its own.';
 }
