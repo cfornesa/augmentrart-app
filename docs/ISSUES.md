@@ -11832,7 +11832,7 @@ Step 0: origin and both tips as reported; the diff holds only the S9-06 build fi
 - **Creates:** no files
 - **Changes:** `docs/ISSUES.md`
 - **GitHub number:** 121
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** all four
 - **Platform effect:** The platform check for the slice: list any new place that would block a web view, at 375 and 1280, with the microphone and camera named.
 - **What changes for existing users and pieces:** Nothing.
@@ -11912,7 +11912,7 @@ The report is complete against the lists above and carries blocking and non-bloc
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-9-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The review report recorded in this entry, with the blocking findings listed for S9-08.
@@ -11935,7 +11935,7 @@ The record is on the branch, pushed and verified with `git ls-remote`.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-9-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-07 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -11951,6 +11951,14 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+**Close-out record (S9-07.3)**
+
+Merge commit `1901a1be6ad4923b449ffc03410d8ef9a34ec161` was pushed and verified with `git ls-remote`. The merge diff names only `docs/ISSUES.md`. On the merged tree, `git diff --check` and `npm run check` passed. `npm test` passed 213 of 213, with zero skipped, against the fresh disposable database `augmentrart_s9_07_test`.
+
+The review found two blocking findings. B1 concerns the room hand navigation argument order. B2 concerns the room camera bypassing the shared stream and loop. The owner ruled on Dec 17, 2026 that B2 is fixed properly. The fixes for B1, B2 and the non-blocking items N1, N3 and N4 run as their own prompts before the S9-08 deploy. The remaining findings stand recorded for later slices.
+
+Two rulings remain open for the fixes prompt. N18 asks whether a deleted piece counts as omitted in a ZIP README. The other asks whether the room's MediaPipe fetch on press counts as an engine request without a binding.
 
 ---
 
