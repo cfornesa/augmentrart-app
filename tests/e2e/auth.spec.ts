@@ -27,27 +27,12 @@ async function expectNoSidewaysScroll(page: import('@playwright/test').Page) {
 }
 
 async function captureAccountLinkLayout(page: import('@playwright/test').Page, state: 'signed-out' | 'signed-in', project: string) {
-  const boxes = await page.evaluate(() => {
-    const bounds = (selector: string, text = false) => {
-      const element = document.querySelector(selector);
-      if (!element) throw new Error(`Missing layout element: ${selector}`);
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      const { left, right, top, bottom } = (text ? range : element).getBoundingClientRect();
-      return { left, right, top, bottom };
-    };
-    return {
-      account: bounds('.auth-controls'),
-      brand: ['.site-header .eyebrow', '.site-header h1', '.site-header .tagline'].map((selector) => bounds(selector, true)),
-      viewSwitch: bounds('.view-switch'),
-    };
-  });
-  const overlaps = (a: typeof boxes.account, b: typeof boxes.account) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  const header = await page.locator('.chrome-header').boundingBox();
+  const brand = await page.locator('.site-header').boundingBox();
+  expect(brand!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
   const screenshotDirectory = path.join(os.tmpdir(), 'augmentrart-app-issue21');
   await fs.mkdir(screenshotDirectory, { recursive: true });
   await page.screenshot({ path: path.join(screenshotDirectory, `${state}-${project}.png`), fullPage: true });
-  expect(boxes.brand.some((brandBox) => overlaps(boxes.account, brandBox))).toBe(false);
-  expect(overlaps(boxes.account, boxes.viewSwitch)).toBe(false);
 }
 
 test.describe('signed out', () => {
@@ -56,7 +41,8 @@ test.describe('signed out', () => {
 
   test('home shows the universe with one sign-in link', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists', 'Feed']);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: /Artists|Feed/ })).toHaveText(['Artists', 'Feed']);
     await expect(page.getByRole('heading', { name: 'AugmentrART' })).toBeVisible();
     for (const title of ['Tidal Orbit', 'Soft Signal', 'Glass Garden', 'Moss & Metric', 'Daybreak Machine', 'Blue Hour Choir']) {
       await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible();
@@ -64,7 +50,8 @@ test.describe('signed out', () => {
     await expect(page.getByRole('navigation', { name: 'Gallery view' }).getByRole('link', { name: 'Universe' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Gallery view' }).getByRole('link', { name: 'Grid' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(1);
-    await expect(page.locator('.auth-controls a')).toHaveText(['Sign in']);
+    await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Sign in' })).toBeVisible();
+    await page.keyboard.press('Escape');
     await expectNoSidewaysScroll(page);
     await captureAccountLinkLayout(page, 'signed-out', test.info().project.name);
   });
@@ -159,10 +146,13 @@ test.describe('signed in', () => {
     }
 
     await page.goto('/');
-    await expect(page.getByRole('navigation', { name: 'Directory' }).getByRole('link')).toHaveText(['Artists', 'Feed']);
-    await expect(page.locator('.auth-controls a')).toHaveText(['Workspace', 'Account']);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: /Artists|Feed/ })).toHaveText(['Artists', 'Feed']);
+    await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: /Workspace|Account/ })).toHaveText(['Workspace', 'Account']);
+    await page.keyboard.press('Escape');
     await captureAccountLinkLayout(page, 'signed-in', test.info().project.name);
     await clerk.signOut({ page });
+    await page.getByRole('button', { name: 'Menu' }).click();
     await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
   });
 });

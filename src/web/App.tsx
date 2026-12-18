@@ -1,3 +1,4 @@
+import SiteHeader from './components/SiteHeader';
 import ArtistWall from './features/wall/ArtistWall';
 import CollectionRoom from './features/rooms/CollectionRoom';
 import ImmersiveImage from './features/rooms/ImmersiveImage';
@@ -8,7 +9,7 @@ import { ThumbnailContext } from './components/GridView';
 import GalleryHome from './screens/GalleryHome';
 import PiecePage from './screens/PiecePage';
 import ArtistPage from './screens/ArtistPage';
-import AuthControls from './features/identity/AuthControls';
+import AuthControls, { RoomNotice } from './features/identity/AuthControls';
 import SignInPage from './features/identity/SignInPage';
 import SignUpPage from './features/identity/SignUpPage';
 import AccountPage from './features/identity/AccountPage';
@@ -87,8 +88,10 @@ export default function App() {
         <Route path="/room/image/:slug" element={null} />
         <Route path="/view/:slug" element={null} />
         <Route path="*" element={<>
-          <nav className="directory-corner" aria-label="Directory"><Link to="/artists">Artists</Link><Link to="/feed">Feed</Link></nav>
-          {clerkConfigured && <AuthControls />}
+          <SiteHeader>
+            {clerkConfigured && <AuthControls checkAdmin={async (token) => { await adminApi.check(token); }} />}
+          </SiteHeader>
+          {clerkConfigured && <RoomNotice />}
         </>} />
       </Routes>
       <Routes>

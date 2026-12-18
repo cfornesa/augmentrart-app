@@ -6,6 +6,7 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  --site-header-height: 64px;
   --muted: #aaa4b8;
   --panel: #171420;
   --line: rgba(235, 226, 255, .12);
@@ -230,13 +231,7 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .love__message:empty { margin: 0; }
 
 /* Identity feature */
-.auth-controls { position: fixed; z-index: 20; top: 8px; right: max(16px, calc((100vw - 1200px) / 2)); min-height: 44px; display: flex; align-items: center; gap: 14px; }
 .room-notice { position: fixed; z-index: 30; top: 64px; right: 16px; width: min(420px, calc(100vw - 32px)); display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid #7967a5; border-radius: 10px; background: #211b35; color: #fff; box-sizing: border-box; }
-.auth-controls > a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; font-size: .88rem; text-decoration-color: transparent; text-underline-offset: 4px; }
-.auth-controls > a:hover { text-decoration-color: currentColor; }
-.directory-corner { position: fixed; z-index: 20; top: 8px; left: max(16px, calc((100vw - 1200px) / 2)); min-height: 44px; display: flex; align-items: center; gap: 14px; }
-.directory-corner a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; font-size: .88rem; text-underline-offset: 4px; }
-.directory-corner a:focus-visible { outline: 2px solid #cdbfff; outline-offset: 3px; }
 .directory-page { padding-top: 24px; padding-bottom: 48px; }
 .directory-page__topline { min-height: 44px; display: flex; align-items: center; }
 .directory-page__topline a { min-height: 44px; display: inline-flex; align-items: center; color: #cdbfff; text-underline-offset: 4px; }
@@ -553,7 +548,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .account-delete-confirm { min-height: 44px; }
 .account-delete-keep { color: #cdbfff; }
 @media (max-width: 760px) {
-  .auth-controls { right: 16px; top: 6px; }
   .identity-page { padding-top: 64px; }
   .identity-brand { margin-bottom: 22px; }
   .account-page { padding-top: 66px; }
@@ -749,7 +743,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 @media (prefers-reduced-motion: reduce) {
   .artist-wall__track { scroll-behavior: auto; }
 }
-.artist-wall > .room-toolbar { padding-top: 4rem; }
+
 
 .exhibit-viewer { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .exhibit-frame { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #080710; }
@@ -765,7 +759,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 
 .room-download { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 
-.room-page > .room-toolbar:first-child { padding-top: 4rem; }
+
 
 .instrument-scroll { max-width: 100%; overflow-x: auto; padding: 4px 0; }
 .instrument-scroll[hidden], .instrument-axis[hidden] { display: none; }
@@ -778,3 +772,58 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .instrument-range select, .instrument-range button { min-height: 44px; }
 .instrument-axis { width: min(100%, 24rem); min-height: 44px; }
 .instrument-range[hidden] { display: none; }
+
+
+.chrome-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--site-header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 max(16px, calc((100vw - 1200px) / 2));
+  background: #252234;
+}
+.chrome-home, .chrome-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.chrome-home { background: #f4efff; border-radius: 4px; }
+.chrome-home img { width: 40px; height: 40px; object-fit: contain; }
+.chrome-toggle { color: inherit; background: transparent; border: 0; cursor: pointer; font-size: 1.5rem; }
+.chrome-menu {
+  position: absolute;
+  top: 100%;
+  right: max(16px, calc((100vw - 1200px) / 2));
+  width: min(280px, 100%);
+  padding: 8px;
+  background: #252234;
+  box-shadow: 0 8px 20px #0005;
+}
+.chrome-menu[hidden] { display: none; }
+.chrome-menu > a, .chrome-menu > button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.chrome-header :focus-visible { outline: 2px solid #cdbfff; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .chrome-menu { right: 0; width: 100%; }
+}
+.room-page { min-height: calc(100dvh - var(--site-header-height)); }
+.room-page > .room-toolbar:first-child, .artist-wall > .room-toolbar {
+  position: sticky;
+  top: var(--site-header-height);
+  z-index: 10;
+}
+.room-toolbar a { min-height: 44px; display: inline-flex; align-items: center; }
