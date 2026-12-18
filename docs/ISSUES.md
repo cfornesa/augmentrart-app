@@ -11494,7 +11494,7 @@ The owner's real hand navigation, real camera picture and audible room sound che
 - **Creates:** `src/web/features/wall/` (the wall surface); tests
 - **Changes:** the artist page link, `src/web/styles.css` as the wall needs, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
 - **GitHub number:** 117
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor (browses an artist's whole work); Independent Interactive Artist (shows it); Tinkerer
 - **Platform effect:** Browser; pointer, touch, keys. Checked at 375 and 1280 (one live piece at 375, three at 1280).
 - **What changes for existing users and pieces:** New: a wall for an artist's published pieces, reached by a link from the artist page. Nothing existing changes.
@@ -11512,7 +11512,7 @@ The owner's real hand navigation, real camera picture and audible room sound che
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/artist-wall`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The wall surface: all of one artist's published pieces at once; live budget one, two, three by screen width; the focused slot live and far slots resting as still surfaces; focus by position; the full-view overlay with previous and next (same behaviour as S9-02). **Where it mounts now:** a plain link from the artist page, to a route named at build. The wall's designed home on the artist gallery page is slice 10 work and is not built here. **Stop line:** stop if it needs a new route that exposes drafts, a new field, or a second copy of the slot rule.
@@ -11542,7 +11542,7 @@ The wall works at both widths and the live count never exceeds the budget; one s
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/artist-wall`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-03 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -11558,6 +11558,10 @@ Step 0: origin and both tips as reported; the diff holds only the S9-03 build fi
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+**Close-out record (S9-03.2).** CONFIRMED: merge commit `24d6b70bec20c84e0e69769d0559d2dc8019c54f` was pushed to `main` and verified with `git ls-remote`. On the merged tree, `git diff --check` passed, `npm test` passed 204 of 204 against fresh disposable database `augmentrart_s9_03_test_4`, and `npm run check` passed. No product AI calls were made.
+
+The wall route is `/artist/:slug/wall` and the read route is `/api/artists/:slug`. The room piece, overlay, kinds and sound were moved once into `src/web/components/` and are used by both the room and the wall.
 
 ---
 
