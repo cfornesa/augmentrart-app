@@ -11655,7 +11655,7 @@ Step 0: origin and both tips as reported; the diff holds only the S9-04 build fi
 - **Creates:** `src/core/sonicPresets.ts` (scale and genre data and the step rule); tests
 - **Changes:** the instruments engine (piano, theremin), the settings registry and its editor and AI controls, the bar, the browser-only override store inside the instruments feature, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
 - **GitHub number:** 119
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor (plays, overrides voice); Tinkerer; Aspiring Creator and Independent Interactive Artist (choose voice, scale, genre, mode)
 - **Platform effect:** Browser; touch, keys and camera. Audio permission. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** Pieces that declare nothing new sound as today. A piece that picks a voice, scale, genre or mode changes; visitors may override the voice for themselves.
@@ -11673,7 +11673,7 @@ Step 0: origin and both tips as reported; the diff holds only the S9-04 build fi
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/sonic-instruments`
-- **Status:** Open
+- **Status:** Closed
 
 **Build field proofs and sonification decision**
 
@@ -11712,7 +11712,7 @@ Instruments use the chosen voice, scale and genre work as data, overrides stay i
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/sonic-instruments`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips S9-05 to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -11728,6 +11728,14 @@ Step 0: origin and both tips as reported; the diff holds only the S9-05 build fi
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the issue reads Closed.
+
+**Close-out result (S9-05.2)**
+
+1. **Deliverables** — CONFIRMED: merged as `010c846d97067121f5993b0d463eaf4bcbc3c603`. The three S9-05 status lines are Closed.
+2. **Functionalities** — CONFIRMED: scale, genre and sonic-mode were added. No current field held the scale note set, genre bundle name or playback cadence respectively.
+3. **Data structures and algorithms** — ASSUMPTION: as recorded in the build record, hand-motion plus sonic-mode carries sonification. No new field or second stream is needed.
+4. **Testing** — CONFIRMED: merged-tree `npm test` passed 210/210 with zero skipped on fresh disposable `augmentrart_s9_05_test_4`. `npm run check` and `git diff --check` passed. The merge diff contained the 12 expected files and the merge was pushed and verified with `git ls-remote`.
+5. **Criteria and pass test** — CONFIRMED: merge gates passed. The owner's hand and device check (real hand movement through the sonification mapping, audible output) stands open and is recorded at the S9-08 walk. This check is not a gate on this merge and cannot be done before the build is live.
 
 ---
 
