@@ -13633,7 +13633,7 @@ The sandbox denied Chromium's Mach port access.
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md`
 - **GitHub number:** 137
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** all four
 - **Platform effect:** A read-only check of the slice at 375 and 1280, and of the platform line for a later app shell.
 - **What changes for existing users and pieces:** Nothing in the product; a record in this file.
@@ -13651,7 +13651,7 @@ The sandbox denied Chromium's Mach port access.
 - **Model:** Claude Haiku 5.5
 - **Mode:** read and report, no edits
 - **Branch:** `none (reads `main`)`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A findings report: each with file and line, a plain failure case, blocking or not. It includes the maintainability evidence report, the platform check, and a check of the standing rules: sandbox `allow-scripts` only in every view, no `allow-same-origin`; no CDN; microphone and camera visitor-activated only and every sample on the device; published-only visibility; the floor in every download; the thumbnail ruling and the limits it left in force; the exhibit controls rule; the inclusion setting; the slice 11 line in S10-11. It also checks that no entry's record and the built result disagree.
@@ -13707,7 +13707,7 @@ Read-only. No gates are changed; the reviewer reports the results of `npm test`,
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-10-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The review report recorded in this entry, with the blocking findings listed for S10-13. A fixes issue (the S9-09 pattern) is written by the next planning step only if blocking findings exist; none is pre-written here.
@@ -13733,7 +13733,7 @@ Documents only; `git diff --check` clean; the diff holds only `docs/ISSUES.md`; 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-10-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-12 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -13749,6 +13749,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every S10-12 status line reads Closed.
+
+**Merge close-out.** CONFIRMED — Owner signed off. Merge commit `6a0a3d190aa0c540ba41dea17b82e43f4f1f1fd8` merged `docs/slice-10-review` into `main`. The merge changed only `docs/ISSUES.md`. On the merged tree, `git diff --check` was clean, `npm test` passed 241/241 with 0 skipped using the fresh disposable database `augmentrart_s10_12_test_2`, and `npm run check` passed. The merge tip was verified with `git ls-remote origin refs/heads/main`. Finding 1 stands as the one blocking finding listed for S10-13. The next planning step writes the fixes issue.
 
 ---
 
