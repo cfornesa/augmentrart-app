@@ -13508,7 +13508,7 @@ CONFIRMED F5 is closed on the merged tree. The room header overlap is fixed. Bra
 - **Creates:** `src/core/roomLook.ts` (the look rule: validated colours and frame names); tests; one numbered migration only if the first step proves no platform-level setting store exists and none of the existing ones can hold it
 - **Changes:** `src/web/features/rooms/` (read the look), `src/web/features/admin/` and `src/server/features/admin/` (the owner's settings screen and save), the public read that carries the look to the room, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 136
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Independent Interactive Artist and Curious Visitor (see a considered room); the owner (sets it)
 - **Platform effect:** Browser; admin panel for the owner only; the look is plain data, so a later app shell reads the same values. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** The owner chooses the platform room's wall, floor and ceiling colours and one frame style for the whole room in the admin panel. With nothing set, the room looks as it does after S10-05.
@@ -13526,7 +13526,7 @@ CONFIRMED F5 is closed on the merged tree. The room header overlap is fixed. Bra
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/platform-room-look`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **The slice 11 line, stated here:** slice 10 builds the platform room's look only, set by the owner in the admin panel: wall, floor and ceiling colours and one frame style for the room, chosen from a short fixed list named at build. Kept in slice 11, with the reason: per-piece and per-collection frame choice, and the colours and frames of each user's collections and personal gallery wall in their own panel, because they need the artist-layer design system (tokens, scope, accessibility check on save) that slice 11 builds, and because user-built collections stay parked. No part of those is built here. This entry's scope note rules no named part of them into slice 10. The look rule is written so slice 11 can reuse it for the artist wall unchanged.
@@ -13595,7 +13595,7 @@ The issue and both prompt statuses remain Open for the merge close-out.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/platform-room-look`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-11 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -13611,6 +13611,19 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every S10-11 status line reads Closed.
+
+#### S10-11.2 merge result
+
+**CONFIRMED** Merge commit `1ca012a304ac26cb6d8dfed899664af7aeb352a8`
+was pushed to main and verified with `git ls-remote`. The merge changed
+the 17 scoped files. Migration 0014 adds the singleton
+`platform_room_look` record. The frames are classic, slim and dark.
+
+On the merged tree, `git diff --check` and `npm run check` passed.
+`npm test` passed 241/241 on fresh disposable database
+`augmentrart_s10_11_test_4`. The local Clerk sign-in setup passed
+at phone and desktop widths after running Chromium outside the sandbox.
+The sandbox denied Chromium's Mach port access.
 
 ---
 
