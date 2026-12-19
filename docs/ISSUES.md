@@ -14289,7 +14289,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Creates:** tests; a pure hold-to-move rule in core only if S11-01.1 proves `src/core/roomMove.ts` cannot hold it
 - **Changes:** `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/movement.ts`, the overlay controls mount in `src/web/components/WallOverlay.tsx`, `src/web/components/RoomPiece.tsx` (capture flag), `src/web/features/viewer/PieceViewer.tsx` (shared capture), `src/web/features/controls/` only to share the Take screenshot button, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 140
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor (walks the room by touch or cursor); Tinkerer and Independent Interactive Artist (use the camera and screenshot controls)
 - **Platform effect:** Browser. Pointer events cover touch, pen and cursor, so a web view and the later app shells behave the same. No hover-only control. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** The room's own buttons change from click-once to hold-to-move, and the control set sits inside the piece view as in the PHP version. Take screenshot is added to the room and the overlay if S11-01.1 confirms it is missing there. Pieces and their settings are unchanged.
@@ -14307,7 +14307,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; the record is the only document change
 - **Branch:** `docs/s11-01-surface-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **Surface inventory, by name, surface by surface, graded CONFIRMED, LIKELY or ASSUMPTION.** For each function: regular piece page, standalone view, room scene, room overlay, wall overlay, downloaded file. Functions: Forward, Back, Turn left, Turn right, hold-to-move, keyboard arrows, Start and Stop camera, hand control, camera opacity, sound on and off, volume, instrument and microphone controls (inventory only, built in S11-02 and S11-03), Reset view, Fullscreen, **Take screenshot**, Download piece, Close.
@@ -14416,7 +14416,7 @@ From the S8-12 repair record (line 10906; source read of `cfornesa/augment-human
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-control-surface`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The room control surface as the S11-01.1 shape record states it: (1) **hold-to-move:** Forward, Back, Turn left and Turn right keep acting while a pointer (touch, pen or cursor) is held on them, and stop on release, cancel, leave, blur or the wall margin; (2) the Forward and Back defect fixed at its recorded cause; (3) keyboard arrows work wherever the room is on screen without needing the container to hold focus, and never while the visitor types in a field; (4) the controls, from the direction buttons to the camera buttons, embedded inside the piece view in the room scene and in the overlay, not in a separate bar; (5) **Take screenshot** in the room and the exhibit overlay on the terms of the regular page (fresh capture from the piece frame, a PNG download, nothing stored, thumbnail untouched, a plain note and no file when the piece has no drawable surface), if S11-01.1 confirmed the gap. The build ends with: commit, push the named branch, verify the remote tip with `git ls-remote`, report all three.
@@ -14483,7 +14483,7 @@ The downloaded gallery and world view controls were left as inventoried.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-control-surface`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -14499,6 +14499,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**Record (S11-01.3, Dec 19, 2026).** CONFIRMED: merge `0474f4ec6d9c90c0c42826822f3f8e76728098e2` and this close-out close S11-01. On the merged tree, `npm test` passed 241/241 against fresh `augmentrart_s11_01_merge_test`, `npm run check` passed, and `git diff --check` passed. GitHub issue #140 closes on this merge.
 
 ---
 
