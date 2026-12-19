@@ -15741,7 +15741,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 ## Slice 12: Quality and defects
 
-(New slice, Dec 19, 2026, pass 4. It holds the defect findings from the S11-08 deployed walk and the slice 11 review. Nothing here is fixed yet, and none of it blocks the S11-08 merge.)
+(New slice, Dec 19, 2026, pass 4. It holds the defect findings from the S11-08 deployed walk and the slice 11 review. **Correction, Dec 19, 2026 (S12-00 planning pass, owner ruling).** The sentence "Nothing here is fixed yet" was stale: three of the six items (3, tracker error guard; 4, hold-release path tests; 5, looping audio mute-pause) were already closed by S11-09, merge `93450f114ab0e76fb4382f0ff08dd7c301eee8e9`, issue #149 closed, before this scope list was written; the remaining three items (1, 2 and 6) stand open and are planned in this slice. Two S11-08 walk findings are added as defects by the same owner ruling: finding 2 (fullscreen is not a true full screen and has no X exit) and finding 3 (Take screenshot in the room, outside an exhibit, captures the nearest piece, not the gallery view). Not added: finding 4 (embed copy button) is not a defect and goes to slice 13 as a pointer only; finding 10 (Blue Hour Garden microphone shows no reaction) is not a platform defect, since the piece declares no reaction and the check is untestable, not broken. None of it blocks the S11-08 merge.)
 
 **Purpose:** fix the defects that the S11-08 walk and the slice 11 review left open, on real hardware and in the keyboard path, with the tests the review found missing.
 
@@ -15761,6 +15761,696 @@ The design findings from the same walk sit in slice 13. The full planning entrie
 **Exit shape:** each defect item is fixed or closed by a recorded decision, and its test exists. ASSUMPTION; the slice 12 planning pass fixes the pass lines.
 
 **Planning point:** the slice 12 planning pass writes the full entries, from the then-current `main`, and creates the GitHub issues for the findings.
+
+### S12-00: Slice 12 planning pass
+
+- **Depends on:** slice 11 closed (0 Open / 37 Closed); the Dec 19, 2026 split reconciliation merged at `a11172f394c1ccf47051fddf5bb480a5cd09e178`
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the slice 12 scope-list correction and entries S12-00 to S12-06); `docs/DESIGN.md` and `docs/ARCHITECTURE.md` only if a forward pointer needs correcting (see the planning record)
+- **GitHub number:** at creation, from #150 (this entry is number 1 of 7 in entry order, so #150 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
+- **Milestone:** 12, "Slice 12: Quality and defects"
+- **Status:** Open
+- **Source anchor:** the slice 12 scope list (the section above), the S11-08 walk record (findings 1 to 10, Muse amendment), the S11-07 review record (F1), the S11-09 entry and its close-out; the owner's Dec 19, 2026 ruling on the scope conflict
+- **Target user profiles:** all four
+- **Platform effect:** none (documents only); each later entry states its own.
+- **What changes for existing users and pieces:** Nothing.
+- **What must not break:** nothing is edited but the named documents; slice 9 reads 0 Open / 32 Closed, slice 10 reads 0 Open / 49 Closed, slice 11 reads 0 Open / 37 Closed
+- **Maintainability criteria:** each slice 12 scope item sits in exactly one entry or one pointer (table below); the order and the parallel lanes are stated once
+- **Smallest space:** no code, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S12-00) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S12-00, part 5.
+
+
+#### Prompt S12-00: planning
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only
+- **Branch:** `docs/slice-12-planning`
+- **Status:** Open
+
+**1. Deliverables**
+This slice 12 planning set (S12-00 to S12-06) in `docs/ISSUES.md`, and the scope-list correction in the slice 12 section, in one commit. Muse creates the seven GitHub issues in milestone 12 ("Slice 12: Quality and defects"), in entry order, from `main` after this plan merges and before any build starts. No GitHub issue is created by this prompt.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-00 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-00; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+A reader can tell what slice 12 builds, in what order, what each entry proves, which rulings stay the owner's, and which findings are not slice 12's. No code.
+
+**3. Data structures and algorithms**
+None built. The plan works on the existing structures only: the shared hand-tracking path (`src/web/sharedTracking.ts` and its consumers), the room control surface and keyboard path (`src/web/features/rooms/CollectionRoom.tsx`), and the view fullscreen and frame capture hooks (`src/web/components/WallOverlay.tsx`). No database change, no migration, no stored field and no piece-format change is planned; if a record prompt proves one is needed, that need is a finding for its own ruling, not a planning assumption.
+
+**4. Testing**
+Documents only; no gates run. `git diff --check` is clean. The diff holds only the named document files. Region count, working tree of the branch: lines that begin with the bold Status label (`- **Status:** `), counted by line start, from the `### S12-00` heading to the `## Slice 13` heading. Slices 9, 10 and 11 read 32, 49 and 37 Closed and 0 Open over their regions. Every defect entry traces to a quoted source anchor.
+
+**5. Criteria and pass test**
+No claim contradicts the roadmap or the Dec 19, 2026 rulings. **Pass test:** pushed on `docs/slice-12-planning`, remote tip verified with `git ls-remote`. The merge is a separate later run, on the owner's word.
+
+
+#### Prompt S12-00.1: merge of `docs/slice-12-planning`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-12-planning`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-00.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-00; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s12_00_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+
+**Planning record (S12-00, run Dec 19, 2026).** Fresh clone `/private/tmp/augmentrart-slice12-planning`; origin `https://github.com/cfornesa/augmentrart-app.git` (no correction); `main` at `a11172f394c1ccf47051fddf5bb480a5cd09e178` as pinned; branch `docs/slice-12-planning` cut from it. Entries written: S12-00, S12-01, S12-02, S12-03, S12-04, S12-05, S12-06. Grouping decision: four defect entries, inside the owner's cap of five (grouping reasons below). Counts: see the Counts paragraph in this record. Grades: CONFIRMED = read in a named record or file and checked; LIKELY = read in code, not run; ASSUMPTION = neither.
+
+**How the scope was settled (CONFIRMED).** The scope list names six items and said "Nothing here is fixed yet". That sentence was stale: items 3, 4 and 5 are S11-07 F2, F3 and F4, built and closed by S11-09 (merge `93450f114ab0e76fb4382f0ff08dd7c301eee8e9`, GitHub issue #149 closed). The first planning run stopped on that conflict; the owner ruled on Dec 19, 2026: plan the three open items, and add S11-08 findings 2 and 3 as defects. The six-item stop is spent; the set below is the set.
+
+**The scope items and their source lines.**
+
+| Item | Source anchor (quoted) | State | Entry |
+|---|---|---|---|
+| 1. Hand lag and rotation on real hardware | S11-08 walk, Group 3: "Hand navigation works but is very laggy and does not turn or rotate the view properly. **FAIL in real use on the owner's machine**, against the lab pass in S11-05.2." Finding 1. | Open, CONFIRMED (the owner's result) | S12-01 |
+| 2. Keyboard failure after a wall click | S11-08 Muse amendment, item 2: "**W1 keyboard: FAIL in Muse's run only.** After clicking empty dark-blue wall, arrow keys produced no movement. The owner's own check passed and governs." Group 1: "The arrow keys work as expected with the proper arrow keys." | Open; CONFIRMED that both results stand; the fault is unproven and intermittent until a reproduction exists | S12-02 |
+| 3. Tracker error guard | S11-07 F2 "Tracker tick has no error guard (point 7). LIKELY." | Closed by S11-09.2, merge `93450f114ab0e76fb4382f0ff08dd7c301eee8e9` | none; not re-opened |
+| 4. Hold-release path tests | S11-07 F3 "Hold-to-move: every release path is in the code; only three are run by a test" | Closed by S11-09.2 | none; not re-opened |
+| 5. Looping audio mute-pause | S11-07 F4 "Looping audio: mute silences it but does not pause it" | Closed by S11-09.2 | none; not re-opened |
+| 6. Hand pipeline variance | S11-07 F1 "Hand pipeline: run-to-run variance is real and the margins are thin (point 7). CONFIRMED from the S11-05.2 record; not re-run here." | Open; CONFIRMED as a variance fact, the cold-run cause is an ASSUMPTION ("model and GPU warm-up on the first window") | S12-01 |
+| Added by ruling: S11-08 finding 2 | "Fullscreen is not a true full-screen room view and has no upper-right 'X' exit." | Open; the fault is CONFIRMED by the owner's result, its cause is LIKELY by read (see S12-03) | S12-03 |
+| Added by ruling: S11-08 finding 3 | "Take screenshot outside an exhibit captures the piece nearest the focus, not the visible gallery view." | Open; CONFIRMED by the owner's result and by read (`useFrameCapture(frame, focus)` in `CollectionRoom.tsx`) | S12-04 |
+
+**Grouping, one line per group.**
+- **S12-01 groups items 1 and 6.** One shared path (the hand model run and tick in `sharedTracking.ts`, the room loop in `CollectionRoom.tsx`, the controller) and one shared proof path (the S11-05.1 measurement record serves both the variance question and the real-hardware lag question).
+- **S12-02 stands alone (item 2).** The keyboard path shares no cause, surface or proof path with the hand; its first work is a reproduction.
+- **S12-03 stands alone (finding 2).** The fullscreen hook is its own surface and proof (on-screen exit paths).
+- **S12-04 stands alone (finding 3).** The frame capture target is its own surface and proof (what the PNG shows).
+- S12-05 (review) and S12-06 (deploy and walk) are the standard separate entries, as S11-07 and S11-08; they do not count against the five.
+
+**The ten S11-08 findings, and where each one goes.**
+
+| S11-08 finding | Home |
+|---|---|
+| 1. Hand lag and rotation | S12-01 |
+| 2. Fullscreen not true full screen, no X | S12-03 |
+| 3. Take screenshot captures the nearest piece | S12-04 |
+| 4. Embed field has no copy button | **Not a defect.** The field works; a copy button is a new small function. Pointer to slice 13 (Personal spaces and design). No slice 12 entry. |
+| 5. "View focused image" leaves the room | Design, slice 13 item 5 (image view in the room). Out of scope here. |
+| 6. Image room view needs Reset view and clearer orbit controls; "back to room" link squeezed; picture does not animate | Design, slice 13 first work. Out of scope here. |
+| 7. Overlay buttons organised on the PHP model | Design, slice 13 item 1. Out of scope here. |
+| 8. Mic icon and mute icon | Design, slice 13 item 3. Out of scope here. |
+| 9. Phone scrollbar, height cut-off, no download button on phone in room or exhibit view | Design, slice 13 item 4. Out of scope here. |
+| 10. Blue Hour Garden microphone shows no reaction | **Not a platform defect.** The piece declares no microphone reaction, so there is nothing for the platform to drive; the check is untestable, not broken. No entry. |
+
+Also out of scope, as recorded in S11-08: the checks it marked "not run" (touch holds on his screen, audible sound and instruments, mute pausing the loop, microphone refusal paths and release on leave, the offline open of a download). They stay as recorded there; slice 12 does not re-plan them. The three items S11-09 closed are not re-tested as slice 12 entries.
+
+**Order (sequencing choices, not dependencies).** S12-01 to S12-04 each start with a read-only record prompt that touches only `docs/ISSUES.md`, so the four record prompts may run in any order or in parallel on their own branches. The build prompts are each gated on their own record (a dependency). Two builds touch `CollectionRoom.tsx` (S12-01 the room loop, S12-04 the screenshot wiring, S12-02 and S12-03 possibly), so builds run one at a time, in the order S12-01, S12-02, S12-03, S12-04 (a sequencing choice: the largest owner-visible defect first). S12-05 reads after all four merge; S12-06 follows S12-05.
+
+**Rulings that stay the owner's.** Whether S12-02's build runs if no reproduction exists; whether a hand-pipeline fix that needs a worker or a new dependency may proceed; what the room's full screen shows (see S12-03); whether S12-04's honest fix is a design change (then it stops at its record and names slice 13).
+
+**Counts (fresh run on the branch tree before commit).** Pattern `^- \*\*Status:\*\* ` (grep -E, line start), regions as stated below. Slice 9: 0 Open / 32 Closed (unchanged). Slice 10: 0 Open / 49 Closed (unchanged). Slice 11: 0 Open / 37 Closed (unchanged). Slice 12 (`### S12-00: Slice 12 planning pass` to the line before `## Slice 13: Personal spaces and design`): 25 Open / 0 Closed. Per entry, issue Status line plus prompt Status lines: S12-00 3 (1 + 2), S12-01 4 (1 + 3), S12-02 4 (1 + 3), S12-03 4 (1 + 3), S12-04 4 (1 + 3), S12-05 3 (1 + 2), S12-06 3 (1 + 2); total 25.
+
+**Counting rule.** Counted by line start, pattern `^- \*\*Status:\*\* `, over three regions: slice 9 from `## S9-00: Slice 9 planning pass` to the line before `## S10-00`; slice 10 from `## S10-00` to the line before `### S11-00: Slice 11 planning pass`; slice 11 from `### S11-00: Slice 11 planning pass` to the line before `## Slice 12: Quality and defects`; slice 12 from `### S12-00: Slice 12 planning pass` to the line before `## Slice 13: Personal spaces and design`.
+
+
+### S12-01: Hand pipeline: lag, rotation and variance on real hardware
+
+- **Depends on:** S12-00 merged; GitHub issues created
+- **Creates:** tests; a measurement hook only if S12-01.2 names it
+- **Changes:** `src/web/sharedTracking.ts`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/SilentRoomController.ts`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/movement.ts`, only the ones S12-01.1 names as cause; tests; `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** at creation, from #150 (this entry is number 2 of 7 in entry order, so #151 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
+- **Milestone:** 12, "Slice 12: Quality and defects"
+- **Status:** Open
+- **Source anchor:** S11-08 walk, Group 3 and finding 1 (item 1, quoted in S12-00); S11-07 review F1 (item 6, quoted in S12-00); S11-05.1 measurement and cause record (method and targets)
+- **Target user profiles:** Curious Visitor (walks the room by hand); Tinkerer and Independent Interactive Artist (use the camera path in their pieces, which shares the tracking singleton)
+- **Platform effect:** Browser. The tracking path is web-only code and one page-wide singleton; a web view and the later app shells behave the same. No browser-only trick. Checked at 375 and 1280, and on the owner's real hardware at S12-06.
+- **What changes for existing users and pieces:** Hand navigation in the room turns and moves at the speed the hand asks for, on the owner's machine. Camera, hand and piece settings are unchanged; no stored data changes.
+- **What must not break:** the S11-05 measured targets (steady turn at least 27.8 deg/s; view changes on at least 95% of frames, commit sd at most 12 ms and p95 at most 34 ms; at least 55 fps with at most 2% frames over 33.4 ms; model share at most 0.35 s/s, repeats at most 5%); the S11-09.2 tracker guard and restart; neutral hold and stop on hand loss (`SilentRoomController.ts`); the singleton the instruments engine shares; camera visitor-activated only; hold-to-move release paths; the exhibit controls rule; slices 9, 10 and 11 at 0 Open / 32, 49 and 37 Closed
+- **Maintainability criteria:** one fix per confirmed cause, each the smallest change that closes it; no new module, setting or dependency unless S12-01.1 proves one is needed and the owner rules on it
+- **Smallest space:** no new field, setting or table; a Web Worker or other structural change is a ruling, not an assumption
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S12-01) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S12-01.2, part 5. **A lab pass is not the pass test for item 1.** Item 1 passes only at S12-06, on the owner's real hand, camera and room on the deployed build.
+
+
+#### Prompt S12-01.1: measurement and cause record (read-only)
+
+- **Kind:** confirmation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only; local measurement or reads only; the record is the only document change
+- **Branch:** `docs/s12-01-hand-record`
+- **Status:** Open
+
+**1. Deliverables**
+**Measurement and cause record covering items 1 and 6; the build waits for it.** (a) **Variance (item 6, CONFIRMED as a fact, cause ASSUMPTION).** Repeat the S11-05.1 method (same scratch harness idea: real room page, real model, Chromium headed, exact 1280 and 375, the same eight targets) on the built `main`: several cold runs, each in a fresh browser context, and warm repeats, and report window by window whether the first window differs from later ones. State the margin of each target in each run. Say whether the cold first run's misses (steady turn 26.1 deg/s, commit sd 21.2 ms and p95 68.8 ms, 40.4 fps with 20.2% slow frames, 18.8 samples/s) reproduce, and whether warm-up of the model or the GPU delegate explains them (graded; ASSUMPTION until measured). (b) **Real-hardware lag and rotation (item 1).** Read the built path end to end against the owner's report (laggy, does not turn properly) and name every place it can differ on his machine from the lab: the delegate actually in use (GPU first, CPU on startup failure, `sharedTracking.ts`), camera frame rate and size, the room loop's yaw ref, the controller's neutral reset, dead zone and rate cap. Name what each candidate cause would look like in numbers. (c) **An owner measurement protocol:** a short plain-language list of what the owner does in his Chrome, with the room open and the camera on, and what is read off (for example a page readout the record proposes, or a screen recording), so S12-06 can repeat it. The owner's real hand is the only thing the lab cannot supply; the record states that plainly. Candidate fixes, each with its expected effect, none chosen here. Grade every claim CONFIRMED, LIKELY or ASSUMPTION.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-01.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own. It tells S12-01.2 which cause to fix, or that none is confirmed, and tells S12-06 what the owner repeats.
+
+**3. Data structures and algorithms**
+None committed. A measurement script or test hook is a scratch tool outside the repo, not committed unless S12-01.2 names it. Works on the existing structures: `sharedTracking.ts`, `RoomCamera.tsx`, `SilentRoomController.ts`, `movement.ts`, `CollectionRoom.tsx`.
+
+**4. Testing**
+Read-only reads and local measurement only; no live write, no metered call, no key value read; no gate beyond `git diff --check`. The diff holds only `docs/ISSUES.md`. Every number is measured or marked ASSUMPTION; a lab run is never reported as the owner's result.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/s12-01-hand-record` and verified with `git ls-remote`. **Gate (a dependency):** S12-01.2 does not start until the record exists. If the record confirms no cause that code can fix (for example the cause is his device), S12-01.2 does not run and the issue closes by a recorded owner decision.
+
+
+#### Prompt S12-01.2: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/hand-pipeline-quality`
+- **Status:** Open
+
+**1. Deliverables**
+The fix or fixes S12-01.1 names as confirmed cause, in the files it names and no others. Each fix states its measured before and after in this entry's record. A fix needing a file outside the named set, a Web Worker, or a new dependency stops and returns to the owner. The S11-09.2 tracker guard and the restart behaviour stay as built.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-01.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+Hand navigation turns and moves at the speed the hand asks for within the measured margins, and run-to-run spread no longer leaves a target near its line in repeated cold and warm runs (the margin the record sets).
+
+**3. Data structures and algorithms**
+No new structure expected. Changes stay inside the existing tick, loop and controller as the record names.
+
+**4. Testing**
+A test for each cause the build fixes, where a test can reach it. The S11-05.1 eight targets re-measured with the S12-01.1 method, cold and warm, at 1280 and 375, results recorded as measured. `npm test` (fresh disposable database `augmentrart_s12_01_test`) and `npm run check` as separate commands; `git diff --check` clean; the diff holds only the named files, tests and `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Lab pass test:** the named causes are fixed, the S11-05 targets hold in repeated cold and warm runs with the margin the record sets, the existing suite passes, and the branch is pushed on `feat/hand-pipeline-quality` and verified with `git ls-remote`. **This is not a pass for item 1.** Item 1 passes only at S12-06 on the owner's real hand, camera and room; a failed owner check is a finding and returns to the owner for a ruling.
+
+
+#### Prompt S12-01.3: merge of `feat/hand-pipeline-quality`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/hand-pipeline-quality`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-01.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s12_01_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+
+### S12-02: Keyboard failure after a wall click
+
+- **Depends on:** S12-00 merged; GitHub issues created
+- **Creates:** tests only if S12-02.1 produces a reproduction
+- **Changes:** `docs/ISSUES.md` for S12-02.1; for S12-02.2 only the file or files S12-02.1 names (the keyboard path is in `src/web/features/rooms/CollectionRoom.tsx`); tests; `docs/ISSUES.md`, `docs/DESIGN.md`
+- **GitHub number:** at creation, from #150 (this entry is number 3 of 7 in entry order, so #152 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
+- **Milestone:** 12, "Slice 12: Quality and defects"
+- **Status:** Open
+- **Source anchor:** S11-08 Muse amendment, item 2 (Muse's run: FAIL after clicking empty dark-blue wall); S11-08 Group 1 (the owner: arrow keys work; owner's result governs, both stand in the record)
+- **Target user profiles:** Curious Visitor (walks the room by keyboard); Tinkerer and Independent Interactive Artist (keyboard reach)
+- **Platform effect:** Browser. Keyboard events and focus behave the same in a web view; no browser-only trick. Checked at 375 and 1280 where a keyboard exists.
+- **What changes for existing users and pieces:** If a fault is reproduced and fixed, arrow keys keep working after a click on the wall. If not reproduced, nothing changes.
+- **What must not break:** S10-04 click-to-move and the wall margin stop; keys never start inside input, textarea, select or contenteditable (`CollectionRoom.tsx:182-188`); Escape closes the overlay; hold-to-move release paths (blur, pointer leave, unmount); keyboard reach and 44-pixel targets; the owner's own result that arrow keys work (S11-08 Group 1) must keep working; slices 9, 10 and 11 at 0 Open / 32, 49 and 37 Closed
+- **Maintainability criteria:** no change without a reproduction; one change per confirmed cause
+- **Smallest space:** no new field, setting, handler layer or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S12-02) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S12-02.2, part 5. **The fault is unproven and intermittent until a reproduction exists.** Muse's automated run failed; the owner's check passed; both results stand. This entry does not treat either as the whole truth.
+
+
+#### Prompt S12-02.1: reproduction and cause record (read-only)
+
+- **Kind:** confirmation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only; local measurement or reads only; the record is the only document change
+- **Branch:** `docs/s12-02-keyboard-record`
+- **Status:** Open
+
+**1. Deliverables**
+**Reproduction and cause record; no fix is written here, and none is chosen.** Try to reproduce "arrow keys produce no movement after a click on the wall" on the built `main`, at 1280 and 375 where a keyboard can be driven: with real key events and with synthetic ones, in Chromium and, where available, in the owner's browser through the same driver Muse used (the difference between how Muse's run sent keys and how the owner pressed them is itself a finding). Read the path: the `keydown` and `keyup` listeners are on `window` and the effect depends on `[extent, overlay]`; keys are ignored for an input-like target and when `overlay` is not null; the scene is `tabIndex={0}` and its pointer and click handlers; a click on the wall starts a glide (`go`). Name each candidate cause (for example focus moving into a piece iframe so keys never reach `window`; the glide or a held state blocking `startMove`; the target element test; the driver sending keys to a different frame) with what each would look like, and test each one that can be tested. Record how many attempts, in what state, with what result. Grade each claim CONFIRMED, LIKELY or ASSUMPTION. State the record's own next step (a fix prompt with the named file, or no fix) in a line the build gate reads.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-02.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own. It tells the build whether a reproduction exists.
+
+**3. Data structures and algorithms**
+None committed. A reproduction script is a scratch tool outside the repo; it is committed as a test only if S12-02.2 names it. Works on the existing keyboard path in `CollectionRoom.tsx`.
+
+**4. Testing**
+Read-only reads and local runs only; no live write, no metered call, no key value read; no gate beyond `git diff --check`. The diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/s12-02-keyboard-record` and verified with `git ls-remote`, stating either a reproduction with the cause graded, or that no reproduction was found after the stated attempts. **Gate, written now:** S12-02.2 runs only if the record states a reproduction and names the file to change. If the record cannot reproduce the fault, S12-02.2 does not run on the record's word alone: it runs only on the record's own stated next step (for example a named further attempt or a named test to add) and the owner's ruling; otherwise the issue closes by a recorded decision, the intermittent fault stays recorded as unproven, and S12-06 carries the owner's keyboard check.
+
+
+#### Prompt S12-02.2: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/keyboard-after-click`
+- **Status:** Open
+
+**1. Deliverables**
+Only what S12-02.1 states as its next step, in the file it names. If the record found a confirmed cause: that fix and a test that reproduces the failure before the fix and passes after. If its next step is a test or a further attempt: that, and no behaviour change. No change to click-to-move or hold-to-move beyond the confirmed cause. Gated as written in S12-02.1 part 5 (a dependency).
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-02.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+Arrow keys move the view after a click on the wall in the reproduced state; no other key or click behaviour changes.
+
+**3. Data structures and algorithms**
+None new. The change, if any, is inside the existing key listeners or focus handling.
+
+**4. Testing**
+The reproduction from S12-02.1 as a test (fails on the old code, passes on the new) where a test can reach it. `npm test` (fresh disposable database `augmentrart_s12_02_test`) and `npm run check` as separate commands; `git diff --check` clean; the diff holds only the named file, its tests and `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the reproduced failure no longer occurs, the new test and the existing suite pass, and the branch is pushed on `feat/keyboard-after-click` and verified with `git ls-remote`. The owner's keyboard check after a wall click stands at S12-06; a pass in his hands is the real pass, and a failed one is a finding.
+
+
+#### Prompt S12-02.3: merge of `feat/keyboard-after-click`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/keyboard-after-click`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-02.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s12_02_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+
+### S12-03: Fullscreen: a true full screen and an X exit
+
+- **Depends on:** S12-00 merged; GitHub issues created
+- **Creates:** tests
+- **Changes:** `src/web/components/WallOverlay.tsx` (`useViewFullscreen`), `src/web/features/rooms/CollectionRoom.tsx`, `src/web/styles.css`, only as S12-03.1 names; tests; `docs/ISSUES.md`, `docs/DESIGN.md`
+- **GitHub number:** at creation, from #150 (this entry is number 4 of 7 in entry order, so #153 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
+- **Milestone:** 12, "Slice 12: Quality and defects"
+- **Status:** Open
+- **Source anchor:** S11-08 walk, Group 1 and finding 2: "Fullscreen here does not yield a real full-screen view: he should see only the Three.js room, with an 'X' button in the upper-right corner as an additional exit."
+- **Target user profiles:** Curious Visitor (views a room full screen); Independent Interactive Artist (shows a room)
+- **Platform effect:** Browser, using the standard Fullscreen API where the platform provides it. Where a web view or phone does not provide it, the entry states what the control does there. No browser-only trick. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** The Fullscreen control in the room gives a true full-screen view with an X exit. Pieces and settings are unchanged.
+- **What must not break:** the room scene and its controls as built (S11-01); the overlay's Fullscreen and Exit behaviour and the Escape that closes the overlay; keyboard reach; the 44-pixel targets; focus return after the overlay closes; slices 9, 10 and 11 at 0 Open / 32, 49 and 37 Closed
+- **Surface covered:** the Fullscreen control in the room scene (`CollectionRoom.tsx`), which is the surface the walk record names. The overlay shares the same hook (`WallOverlay.tsx`), so a hook fix reaches it; the walk record does not cover the overlay, the artist wall or the regular piece page, so no claim is made for them and they are out of scope for the pass test (S12-03.1 notes the effect on the overlay).
+- **Out of scope, to slice 13:** where the control bar sits and whether controls show in full screen (button layout is slice 13 item 1). This entry delivers true full screen and the X exit only.
+- **Maintainability criteria:** one hook serves the room and the overlay today (`useViewFullscreen`); a fix stays in that one hook; no second fullscreen path
+- **Smallest space:** no new setting, field or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S12-03) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S12-03.2, part 5.
+
+
+#### Prompt S12-03.1: cause record and ruling question (read-only)
+
+- **Kind:** confirmation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only; local measurement or reads only; the record is the only document change
+- **Branch:** `docs/s12-03-fullscreen-record`
+- **Status:** Open
+
+**1. Deliverables**
+**Cause record; the build waits for it.** Read `useViewFullscreen` (`WallOverlay.tsx:60-77`) and its use in the room scene (`CollectionRoom.tsx:81`, `:265`, the `room-view-fullscreen` class at `:225`, and `styles.css:874`). What is read (LIKELY, not run): toggling sets the `fullscreen` state first, calls `requestFullscreen` on the scene with its failure swallowed (`.catch(() => {})`), and the class gives a fixed full-viewport box; so if the browser refuses or a transformed ancestor changes what `position: fixed` covers, the page shows a large in-page box and calls it fullscreen; the control bar stays inside the scene; there is no X control, only the same button's text and the Escape key. Test each in a real browser: what the request does at 375 and 1280, what the state says when the request is refused, what a platform exit (Escape, the browser's own control) does to the state, and where the X would sit. Say what full screen means on each surface of the entry (the room scene; the overlay as a shared-hook effect) and name any surface the walk record does not cover as out of scope. **Ruling question for the owner (a question, not a build go):** in full screen, do the room's controls stay on screen with the X, or is only the room shown with the X? The answer is recorded; if it needs a layout design, that part goes to slice 13 and this entry delivers true full screen and the X exit. Grade every claim CONFIRMED, LIKELY or ASSUMPTION.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-03.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-03; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own. It tells S12-03.2 the cause and the exit paths to test.
+
+**3. Data structures and algorithms**
+None committed. Works on the existing hook and the `fullscreenchange` event.
+
+**4. Testing**
+Read-only reads and local browser runs only; no live write, no metered call; no gate beyond `git diff --check`. The diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/s12-03-fullscreen-record` and verified with `git ls-remote`. **Gate (a dependency):** S12-03.2 does not start until the record exists and the ruling question is answered or recorded as open with its default stated.
+
+
+#### Prompt S12-03.2: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-fullscreen`
+- **Status:** Open
+
+**1. Deliverables**
+True full screen for the room view and an X exit control, in the hook the record names. The exit paths are tested: the X, the Escape key and the platform's standard exit where one exists, and the state follows each one (no stuck full-screen state after a platform exit). If the platform cannot provide full screen (for example some web views), the control states that and does not claim full screen.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-03.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-03; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+Fullscreen gives the true full-screen room view; the X and the standard exits leave it; the control label and state match what the browser did.
+
+**3. Data structures and algorithms**
+None new. The change stays in the existing hook and its class and styles; the hook's state follows the browser's real fullscreen state.
+
+**4. Testing**
+Tests for the hook where a test can reach it (state after a refused request; state after a platform exit; the X). A browser walk at 375 and 1280 of the room: enter, X, Escape. `npm test` (fresh disposable database `augmentrart_s12_03_test`) and `npm run check` as separate commands; `git diff --check` clean; the diff holds only the named files, tests and `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the exit paths pass by test and by walk at both widths, the existing suite passes, and the branch is pushed on `feat/room-fullscreen` and verified with `git ls-remote`. The on-screen check on the deployed build stands at S12-06.
+
+
+#### Prompt S12-03.3: merge of `feat/room-fullscreen`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-fullscreen`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-03.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-03; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s12_03_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+
+### S12-04: Room Take screenshot target
+
+- **Depends on:** S12-00 merged; GitHub issues created
+- **Creates:** tests
+- **Changes:** `src/web/features/rooms/CollectionRoom.tsx` (the capture wiring at `useFrameCapture(frame, focus)`), `src/web/components/WallOverlay.tsx` (`useFrameCapture`, `ScreenshotButton`), `src/core/thumbnailCapture.ts` only if S12-04.1 names it; tests; `docs/ISSUES.md`, `docs/DESIGN.md`
+- **GitHub number:** at creation, from #150 (this entry is number 5 of 7 in entry order, so #154 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
+- **Milestone:** 12, "Slice 12: Quality and defects"
+- **Status:** Open
+- **Source anchor:** S11-08 walk, Group 1 and finding 3: "Take screenshot outside an exhibit should give the gallery view the user can see; it gives an image of the piece closest to its focus."
+- **Target user profiles:** Curious Visitor and Independent Interactive Artist (keep a picture of the room they see)
+- **Platform effect:** Browser. The capture must work in a web view; a browser-only trick (such as a screen-capture permission prompt) is a ruling, not an assumption. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** Take screenshot in the room, outside an exhibit, gives a picture of the gallery view the viewer sees. Pieces and settings are unchanged.
+- **What must not break:** Take screenshot inside an exhibit (the overlay) keeps its current behaviour: it captures that piece, answers with a PNG named `<slug>.png`, and shows "No picture could be taken." when nothing can be drawn; the regular piece page capture; the capture message types and the 12 s limit (`augmentrart:capture`, `augmentrart:thumbnail`); the sandbox; the S11-07 F7 behaviours; slices 9, 10 and 11 at 0 Open / 32, 49 and 37 Closed
+- **Maintainability criteria:** one capture hook stays; a second capture path enters only if S12-04.1 proves the hook cannot reach the gallery view, and the owner rules
+- **Smallest space:** no new field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S12-04) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S12-04.2, part 5.
+
+
+#### Prompt S12-04.1: feasibility and cause record (read-only)
+
+- **Kind:** confirmation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only; local measurement or reads only; the record is the only document change
+- **Branch:** `docs/s12-04-screenshot-record`
+- **Status:** Open
+
+**1. Deliverables**
+**Cause and feasibility record; the build waits for it.** CONFIRMED by read: the room wires capture to the focused slot's frame only (`useFrameCapture(frame, overlay === null ? focus : undefined)`, `CollectionRoom.tsx:147`), so by construction it returns the nearest piece. What is not known (ASSUMPTION): whether the gallery view the viewer sees can be captured without a new dependency or a permission prompt, because the room is a CSS 3D scene whose pieces are sandboxed iframes that the page cannot read. Test and record the candidate ways, each with what it shows, its limits and its cost: composing from the pieces' own captures or thumbnails in the view's layout; rasterising the room's own DOM; a platform screen-capture permission. For each, say what the user sees in the PNG, whether it works in a web view, and what it adds. State the smallest honest path, or that the only honest path is a design change or a new dependency; in that case this entry stops at this record, names slice 13 as the home for the design question with the reason, and S12-04.2 does not run without an owner ruling. Grade every claim CONFIRMED, LIKELY or ASSUMPTION.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-04.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-04; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own. It tells S12-04.2 whether and how the gallery view can be captured.
+
+**3. Data structures and algorithms**
+None committed. Works on the existing capture hook and message protocol.
+
+**4. Testing**
+Read-only reads and local browser runs only; no live write, no metered call; no gate beyond `git diff --check`. The diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/s12-04-screenshot-record` and verified with `git ls-remote`. **Gate (a dependency):** S12-04.2 does not start until the record exists and names a path inside this entry's bounds (no new dependency, no permission prompt) or the owner rules otherwise.
+
+
+#### Prompt S12-04.2: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-screenshot-target`
+- **Status:** Open
+
+**1. Deliverables**
+The path S12-04.1 names: a room Take screenshot, outside an exhibit, that captures the gallery view the viewer sees. The exhibit overlay capture is not changed. If the record's path reaches a file outside the named set, the build stops and returns to the owner.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-04.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-04; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+Take screenshot in the room gives the gallery view; in the exhibit overlay it gives that piece, as before.
+
+**3. Data structures and algorithms**
+None new beyond what the record names; the message protocol and its 12 s limit stay.
+
+**4. Testing**
+A test that the room capture no longer targets only the focused slot and that the overlay capture still does; a browser walk at 375 and 1280 (a PNG downloads and shows the gallery view). `npm test` (fresh disposable database `augmentrart_s12_04_test`) and `npm run check` as separate commands; `git diff --check` clean; the diff holds only the named files, tests and `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the room PNG shows the gallery view by test and walk at both widths, the exhibit capture is unchanged by test, the existing suite passes, and the branch is pushed on `feat/room-screenshot-target` and verified with `git ls-remote`. The owner's look at the deployed result stands at S12-06.
+
+
+#### Prompt S12-04.3: merge of `feat/room-screenshot-target`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-screenshot-target`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-04.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-04; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s12_04_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+
+### S12-05: Slice 12 review
+
+- **Depends on:** S12-01 to S12-04 merged (or closed by recorded decision)
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the review record) only
+- **GitHub number:** at creation, from #150 (this entry is number 6 of 7 in entry order, so #155 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
+- **Milestone:** 12, "Slice 12: Quality and defects"
+- **Status:** Open
+- **Source anchor:** the S12-01 to S12-04 build records and the S11-09 fixes they sit beside
+- **Target user profiles:** all four
+- **Platform effect:** none (read-only review of the merged code).
+- **What changes for existing users and pieces:** Nothing, unless the review finds a blocking issue; then the next planning step writes a fixes entry.
+- **What must not break:** nothing is edited but the review record
+- **Maintainability criteria:** one review record, findings graded and ranked
+- **Smallest space:** no code, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S12-05) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S12-05.1, part 5.
+
+
+#### Prompt S12-05.1: review
+
+- **Kind:** review
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read-only; the record is the only document change
+- **Branch:** `docs/slice-12-review`
+- **Status:** Open
+
+**1. Deliverables**
+A review of the slice 12 builds on `main`: the hand pipeline fix against its recorded cause and the S11-05 targets (S12-01); the keyboard path and any reproduction test (S12-02); the fullscreen hook's state against the browser's real state and every exit path (S12-03); the room capture target and the unchanged overlay capture (S12-04); that the S11-09 guard, release paths and mute pause are intact. Findings graded CONFIRMED, LIKELY or ASSUMPTION and ranked; each blocking finding named. **No build inside the review.** A fix the review finds gets its own entry, or joins a named defect entry only by an owner ruling recorded at that time. The lane (tool and model) is the S11-07 pattern; if the allowance is spent, the owner rules on a substitution at that time, and the record states what ran.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-05.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Read-only; fixed-string searches in a fresh clone of `main`; `npm test` and `npm run check` on the merged tree as separate commands, against a fresh disposable database `augmentrart_s12_05_test`; `git diff --check` clean; the diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/slice-12-review` and verified with `git ls-remote`; blocking findings, if any, are named. The record lists what it could not check (anything needing the owner's real hand, camera or room, which stands at S12-06).
+
+
+#### Prompt S12-05.2: merge of `docs/slice-12-review`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-12-review`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-05.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s12_05_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+
+### S12-06: Replit deploy and deployed walk (slice 12)
+
+- **Depends on:** S12-05 merged; blocking review findings settled
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the deploy and walk record) only
+- **GitHub number:** at creation, from #150 (this entry is number 7 of 7 in entry order, so #156 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
+- **Milestone:** 12, "Slice 12: Quality and defects"
+- **Status:** Open
+- **Source anchor:** S12-01 to S12-04 pass tests; the S11-08 walk record's method for an exact signed-in 375 frame
+- **Target user profiles:** all four
+- **Platform effect:** Live site on Replit at augmentrart.com; walked at exact 375 and 1280, signed out and signed in; the owner's real hand, camera and room.
+- **What changes for existing users and pieces:** The slice 12 builds go live. Any migration is stated and checked against both databases, read-only, before the publish (none is planned).
+- **What must not break:** the S10-13 and S11-08 passes (thumbnail coverage 8 of 8, inclusion, site chrome, platform room look, the bundle floor, the single-piece download with no `i.replit.com`); hosted sign-in; the live database
+- **Maintainability criteria:** one walk record with every owner check in his words
+- **Smallest space:** no code, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S12-06) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S12-06.1, part 5.
+
+
+#### Prompt S12-06.1: deploy and deployed walk
+
+- **Kind:** deploy and deployed walk
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/replit-deploy-slice12`
+- **Status:** Open
+
+**1. Deliverables**
+Slice 12 published on Replit from `main` after the publish gate (what changed since the published files; any migration stated and checked against both databases, read-only). Publishing is the owner's approval, as in S11-08. The deployed walk is recorded here. The method for an exact signed-in 375 frame is the S11-08 borderless-iframe method, stated before the walk.
+
+**Walk list.**
+1. **Owner step, S12-01 (item 1):** real hand navigation and rotation, on his hand, camera and room on the deployed build, using the S12-01.1 owner measurement protocol. The five-point readings, and his words on whether the view turns and moves as the hand asks, are recorded. **A lab pass is not this pass.** A failed owner check is a finding, not a pass.
+2. **Automated plus owner, S12-01 (item 6):** the S12-01.1 repeat on the live site where it can run, cold and warm; the cold first run is noted separately.
+3. **Owner step, S12-02 (item 2):** arrow keys after a click on the wall, on his machine; and Muse's automated repeat of the same step, both results recorded as they come. If they differ, both stand in the record and the difference is a finding, not a pass.
+4. **On-screen, S12-03 (finding 2):** at 375 and 1280, the room's Fullscreen gives a true full-screen view; the X exits; Escape exits; the label and state match. His look at it is recorded in his words.
+5. **On-screen, S12-04 (finding 3):** at 375 and 1280, Take screenshot in the room downloads a PNG of the gallery view; Take screenshot in the exhibit overlay downloads that piece, as before. His look at the PNG is recorded in his words.
+6. **Carried and standing:** the S11-08 passes named in this entry's must-not-break line, re-proved where cheap (thumbnail coverage, page health, hosted sign-in by the walk itself).
+
+No defect entry of slice 12 depends on sound or on the image view, so no sound or image check is carried. The owner's manual actions are only the hand, camera and look judgments only he can make; everything else is automated. No real test users exist, so no check here rests a public claim, a willingness-to-pay claim or a WCAG claim.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-06.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-06; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own. No metered AI call; no key value read into any record.
+
+**3. Data structures and algorithms**
+None. If the gate finds a migration, the walk stops after the ledger and schema check and the owner decides.
+
+**4. Testing**
+As the walk list. Hosted sign-in is proven by this deployed walk, not by a local `@clerk/testing` sign-in. File-content checks name their tree: the working tree of the branch, and `git show origin/<branch>:docs/ISSUES.md` for a branch tree in a fresh clone.
+
+**5. Criteria and pass test**
+Every check passes at both widths, or each failure is recorded as a finding with its own issue. **Pass test:** the record is committed on `feat/replit-deploy-slice12` and verified with `git ls-remote`; the owner's checks are recorded in his words. Item 1 and item 2 pass only on the owner's own check; if either fails, it is a finding and returns to its entry by an owner ruling.
+
+
+#### Prompt S12-06.2: merge of `feat/replit-deploy-slice12`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/replit-deploy-slice12`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-06.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-06; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s12_06_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+
+---
 
 ## Slice 13: Personal spaces and design
 
