@@ -15022,7 +15022,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Creates:** tests; a pure smoothing rule in core only if the record names it
 - **Changes:** `src/web/features/rooms/SilentRoomController.ts`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/movement.ts`, `src/core/handGrammar.ts` and the files the measurement names, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 143
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor and Tinkerer (move by hand); Independent Interactive Artist (hand-driven pieces)
 - **Platform effect:** Browser camera and the bundled hand model, on the device. Lighting and device speed vary, so the target is stated as a measured rate, not a feeling. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** Hand control of the room and of pieces is steadier and more consistent. The camera itself is unchanged and works. Pieces without hand control are untouched.
@@ -15040,7 +15040,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; the record is the only document change
 - **Branch:** `docs/s11-05-hand-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **Measurement and cause record, measured not estimated; the build waits for it.** The signal path, named end to end: camera frame, hand model run, landmark sample, grammar step, controller sample (`RoomCamera.tsx`, `SilentRoomController.sample`), movement rule, render. For each stage: the measured rate (frames per second, in a local run with a test camera clip and, if the owner allows it in the S11-08 walk, in his Chrome), the measured delay from a frame to its effect, and the jitter (the spread between consecutive samples). Name the slowest stage and whether it is the model run, the sampling interval, the smoothing, the movement rule's step, or render cost from the pieces and the room running at the same time (the owner also reports render lag with the camera off, which the S11-04 record covers; this record says whether the same cost is shared). Say whether lighting can matter: the model's loss of a hand in poor light would show as absent samples, which the record counts (ASSUMPTION; measured, not assumed). Grade each claim CONFIRMED, LIKELY or ASSUMPTION. The candidate fixes, each with its measured expected effect, none chosen here.
@@ -15155,7 +15155,7 @@ CONFIRMED: the measurement and cause record exists, in five parts, graded; the t
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/hand-smoothness`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -15201,7 +15201,7 @@ Before and after results follow the eight targets from S11-05.1. Desktop repeats
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/hand-smoothness`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -15213,10 +15213,12 @@ First commit: the verified merge into `main`, after owner sign-off. **Second com
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s11_05_test`) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s11_05_merge_test`) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**Record.** Merge `c412d42c5ac2e1a10759108a9bbab143d0379315` passed 247 tests, type check and diff check. The build record reports Clerk sign-in and screen walks passed at both widths. Both desktop repeats met the eight measured targets, with run variance recorded in S11-05.2. The owner’s real-hand judgement and five-point repeat measurement stand in S11-08.
 
 ---
 
