@@ -840,6 +840,35 @@ test('regular piece view follows exhibit control declarations', async ({ page })
 
 async function walkRoomControls(page: import('@playwright/test').Page) {
   test.setTimeout(60_000);
+  await page.addInitScript(() => {
+    const NativeAudio = window.Audio;
+    const state = window as unknown as { loops: HTMLAudioElement[] };
+    state.loops = [];
+    const cancel = window.cancelAnimationFrame.bind(window);
+    const frames = new Set<number>();
+    const request = window.requestAnimationFrame.bind(window);
+    const frameState = window as unknown as { cancelledFrames: number };
+    frameState.cancelledFrames = 0;
+    window.requestAnimationFrame = callback => {
+      const id = request(now => { frames.delete(id); callback(now); });
+      frames.add(id); return id;
+    };
+    window.cancelAnimationFrame = id => { if (frames.delete(id)) frameState.cancelledFrames++; cancel(id); };
+    window.Audio = function(src?: string) {
+      const audio = new NativeAudio(src);
+      state.loops.push(audio);
+      return audio;
+    } as unknown as typeof Audio;
+  });
+  await page.route('**/files/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', route => {
+    const wav = Buffer.alloc(8044);
+    wav.write('RIFF'); wav.writeUInt32LE(8036, 4); wav.write('WAVEfmt ', 8);
+    wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+    wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(8000, 28);
+    wav.writeUInt16LE(1, 32); wav.writeUInt16LE(8, 34);
+    wav.write('data', 36); wav.writeUInt32LE(8000, 40); wav.fill(128, 44);
+    return route.fulfill({ contentType: 'audio/wav', body: wav });
+  });
   const pieces = ['draw', 'empty'].map((slug, i) => ({
     slug: 'surface-' + slug, title: i ? 'Empty surface' : 'Draw surface',
     description: '', artist: { slug: 'artist', name: 'Artist' }, thumbnailUrl: null
@@ -848,7 +877,7 @@ async function walkRoomControls(page: import('@playwright/test').Page) {
   await page.route(/\/api\/pieces\/surface-(draw|empty)$/, route => {
     const piece = pieces[route.request().url().endsWith('draw') ? 0 : 1]!;
     const htmlCode = piece.slug.endsWith('draw')
-      ? '<canvas width="80" height="80"></canvas><script>document.querySelector("canvas").getContext("2d").fillRect(0,0,80,80)</script>'
+      ? '<div id="augmentrart-settings" data-recurring-audio="/files/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"></div><canvas width="80" height="80"></canvas><script>document.querySelector("canvas").getContext("2d").fillRect(0,0,80,80)</script>'
       : '<canvas width="0" height="0"></canvas>';
     return route.fulfill({ json: { piece: { ...piece, version: { htmlCode, cssCode: '', generatedCode: '' } } } });
   });
@@ -874,6 +903,27 @@ async function walkRoomControls(page: import('@playwright/test').Page) {
   await page.waitForTimeout(160);
   expect(await position()).not.toBe(one);
   await page.mouse.up();
+  for (const release of ['blur', 'pointerleave'] as const) {
+    await scene.getByRole('button', { name: 'Reset view' }).click();
+    const box = await forward.boundingBox();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.mouse.down();
+    if (release === 'blur') await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    else await forward.dispatchEvent('pointerout', { relatedTarget: null });
+    const stopped = await position();
+    await page.waitForTimeout(160);
+    expect(await position()).toBe(stopped);
+    await page.mouse.up();
+  }
+  await scene.getByRole('button', { name: 'Reset view' }).click();
+  await page.keyboard.down('ArrowUp');
+  const cancelledBefore = await page.evaluate(() => (window as unknown as { cancelledFrames: number }).cancelledFrames);
+  await page.getByRole('link', { name: 'AugmentrART home' }).evaluate((link: HTMLAnchorElement) => link.click());
+  await expect(scene).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { cancelledFrames: number }).cancelledFrames)).toBeGreaterThan(cancelledBefore);
+  await page.keyboard.up('ArrowUp');
+  await page.goto('/room');
+  await expect(scene).toBeVisible();
   const released = await position();
   await page.waitForTimeout(120);
   expect(await position()).toBe(released);
@@ -911,6 +961,13 @@ async function walkRoomControls(page: import('@playwright/test').Page) {
   await scene.getByRole('button', { name: 'Open focused piece' }).click();
   const overlay = page.getByRole('dialog', { name: 'Artwork full view' });
   await expect(overlay).toBeVisible();
+  const paused = () => page.evaluate(() => (window as unknown as { loops: HTMLAudioElement[] }).loops.at(-1)?.paused);
+  await overlay.getByRole('button', { name: 'Sound engine off' }).click();
+  await expect.poll(paused).toBe(false);
+  await overlay.getByRole('button', { name: 'Mute', exact: true }).click();
+  await expect.poll(paused).toBe(true);
+  await overlay.getByRole('button', { name: 'Unmute', exact: true }).click();
+  await expect.poll(paused).toBe(false);
   await expect(overlay.frameLocator('iframe').locator('canvas')).toBeAttached();
   const overlayDownload = page.waitForEvent('download', { timeout: 15_000 });
   await overlay.getByRole('button', { name: 'Take screenshot' }).click();

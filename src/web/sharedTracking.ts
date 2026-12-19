@@ -38,7 +38,9 @@ function createSharedTracking() {
         if (video.readyState >= 2 && video.currentTime !== last) {
           last = video.currentTime;
           const now = performance.now();
-          const points = tracker.detectForVideo(video, now).landmarks[0];
+          let points: Point[] | undefined;
+          try { points = tracker.detectForVideo(video, now).landmarks[0]; }
+          catch { stop(); console.warn('Hand tracking stopped. Start the camera again.'); return; }
           const distance = (a: number, b: number) => {
             const p = points?.[a], q = points?.[b];
             return p && q ? Math.hypot(p.x-q.x, p.y-q.y, p.z-q.z) : 0;
