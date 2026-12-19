@@ -610,12 +610,17 @@ test('exhibit controls follow declarations and share the room camera', async ({ 
     const code = slug === 'p5' ? '<script>function setup(){}</script>' : slug === 'svg' ? '<svg></svg>' : slug === 'broken' ? '<script>throw Error("broken")</script>' : '';
     return route.fulfill({ json: { piece: { ...piece, version: { htmlCode: settings + code, cssCode: '', generatedCode: '' } } } });
   });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/room');
   await page.getByRole('button', { name: 'Start camera' }).click();
   await expect(page.getByRole('button', { name: 'Stop camera' })).toBeVisible();
   for (const [slug] of cases) {
-    await page.getByRole('button', { name: 'Open ' + slug, exact: true }).dispatchEvent('click');
+    const slot = page.getByRole('button', { name: 'Open ' + slug, exact: true });
     const dialog = page.getByRole('dialog', { name: 'Artwork full view' });
+    // The first click moves to an unfocused slot. Opening requires focus.
+    await slot.dispatchEvent('click');
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    if (!(await dialog.isVisible())) await slot.dispatchEvent('click');
     await expect(dialog).toBeVisible();
     if (slug === 'broken') {
       await expect(dialog.getByRole('alert')).toContainText('This piece could not run');
@@ -691,4 +696,14 @@ test('S10-02 room microphone follows the selected piece and releases capture', a
   await expect(page.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
   await page.getByRole('link', { name: 'Back', exact: true }).dispatchEvent('click');
   await expect.poll(() => page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks[3]?.readyState)).toBe('ended');
+});
+
+test('regular piece view follows exhibit control declarations', async ({ page }) => {
+  await page.route('**/api/pieces/control-test', route => route.fulfill({ json: { piece: {
+    slug: 'control-test', title: 'Control test', description: '', artist: { slug: 'artist', name: 'Artist' },
+    version: { htmlCode: '<div id="augmentrart-settings" data-instrument="synth" data-exhibit-piano="hide"></div>', cssCode: '', generatedCode: '' }
+  } } }));
+  await page.goto('/piece/control-test');
+  await expect(page.getByRole('button', { name: 'Theremin', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Piano', exact: true })).toHaveCount(0);
 });

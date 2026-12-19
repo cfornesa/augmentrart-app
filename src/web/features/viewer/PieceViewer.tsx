@@ -5,6 +5,8 @@ import { pieceKind } from '../../../core/pieceKind';
 import PieceFrame from '../../components/PieceFrame';
 import { InstrumentControls } from '../../components/InstrumentControls';
 import { instrumentBinding } from '../../../core/instrumentSignals';
+import { exhibitControls } from '../../../core/exhibitControls';
+import { overlayKind } from '../../components/roomKinds';
 
 import type { ViewerProps } from '../../screens/PiecePage';
 
@@ -12,6 +14,7 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   const slug = piece.slug;
   const immersive = standalone && new URLSearchParams(window.location.search).get('form') === 'immersive';
   const binding = instrumentBinding(piece.version.htmlCode, immersive);
+  const controls = exhibitControls(piece.version.htmlCode, overlayKind(piece.version));
   const kind = immersive ? pieceKind(piece.version) : null;
   const [resetKey, setResetKey] = useState(0);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -91,7 +94,7 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
       : kind === '3d' ? <WorldForm piece={piece} frame={frame} resetKey={resetKey} />
       : <PieceFrame piece={piece} viewerFrame={frame} />}
     {binding?.hand && <p className="hand-steering-help">Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
-    <Controls {...{ instrumentControls: binding && <InstrumentControls viewer={viewer} binding={{ ...binding, slug }} /> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
+    <Controls {...{ instrumentControls: binding && <div className="exhibit-controls" style={{ display: 'contents' }}><InstrumentControls viewer={viewer} binding={{ ...binding, slug, controls }} /></div> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
       fullscreen={fullscreen} toggleFullscreen={() => void toggleFullscreen()} capture={capture}
       capturing={capturing} captureFailed={captureFailed}
       love={Love && <Love slug={piece.slug} />} download={OwnerAction && <OwnerAction slug={piece.slug} />} />
