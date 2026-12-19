@@ -4,10 +4,11 @@ import type { MouseEvent } from 'react';
 type PickableFile = { id: string; name: string; access: string };
 const words = {
   image: { heading: 'Your pictures', empty: 'You have no pictures yet.' },
+  audio: { heading: 'Your audio files', empty: 'You have no audio files yet.' },
   model: { heading: 'Your 3D models', empty: 'You have no 3D models yet.' },
 };
 type Props<T extends PickableFile> = {
-  role: 'image' | 'model';
+  role: 'image' | 'model' | 'audio';
   files: T[] | null;
   failed: boolean;
   disabled: boolean;

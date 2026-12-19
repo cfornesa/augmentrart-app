@@ -25,7 +25,7 @@ export function createUploadRoutes(store: FileStore | undefined, storage: FileSt
 
   router.post('/uploads', guard, raw({ type: '*/*', limit: MAX_UPLOAD_BYTES }), async (request, response) => {
     const role = request.query.role;
-    if (role !== 'image' && role !== 'model') return response.status(400).json({ error: 'invalid', field: 'role' });
+    if (role !== 'image' && role !== 'model' && role !== 'audio') return response.status(400).json({ error: 'invalid', field: 'role' });
     const bytes = request.body;
     if (!Buffer.isBuffer(bytes) || bytes.length === 0) return response.status(415).json({ error: 'wrong_type' });
     const inspected = inspectUploadBytes(bytes);

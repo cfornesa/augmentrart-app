@@ -10,7 +10,7 @@ import { hasClickHelper, readSetting, writeSetting, PIECE_SETTINGS, type ClickPl
 type EditorState = { htmlCode: string; cssCode: string; generatedCode: string };
 type EditorVersion = EditorState & { id: number; versionNumber: number; parentVersionId: number | null; createdAt: string };
 type EditorView = { piece: { slug: string; title: string; status: 'draft' | 'active' | 'archived' }; version: EditorState & { id: number; versionNumber: number; thumbnailFileId?: string | null }; versions: EditorVersion[] };
-type EditorFile = { id: string; name: string; role: 'image' | 'model'; access: string };
+type EditorFile = { id: string; name: string; role: 'image' | 'model' | 'audio'; access: string };
 type Api = {
   files(token: string): Promise<EditorFile[]>;
   read(token: string, slug: string): Promise<EditorView>;
@@ -189,7 +189,13 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
     try {
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
-      const next = await api.edit(token, slug, view.version.id, target, prompt);
+      let request = prompt;
+      if (target === 'settings' && /audio|sound|loop|music/i.test(prompt)) {
+        const uploads = await api.files(token);
+        const matches = uploads.filter(file => file.role === 'audio' && prompt.toLowerCase().includes(file.name.toLowerCase()));
+        if (matches.length === 1) request += ` (Uploaded audio reference /files/${matches[0]!.id})`;
+      }
+      const next = await api.edit(token, slug, view.version.id, target, request);
       setView(next); setState(next.version); setSaved(next.version); captureSaved(next, token);
       setPrompt(''); setMessage(`Changed. Saved as version ${next.version.versionNumber}. Undo takes it back.`);
     } catch (cause) {
@@ -286,14 +292,20 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
           {PIECE_SETTINGS.filter(item => item.key !== 'click-placement' && (!('publishedOnly' in item) || view?.piece.status === 'active')).map(item => (
             <div key={item.key}>
               <label htmlFor={`control-${item.key}`}>{'immersive' in item ? `Immersive · ${item.name}` : item.name}</label>
-              <select id={`control-${item.key}`} disabled={busy} value={readSetting(state.htmlCode, item.key)}
+              {item.key === 'recurring-audio' ? <select id="control-recurring-audio" disabled={busy}
+                value={readSetting(state.htmlCode, item.key)} onFocus={() => void loadFiles()}
+                onChange={event => { const value = event.target.value; setState(current => ({ ...current, htmlCode: writeSetting(current.htmlCode, value, 'recurring-audio') })); setMessage(''); }}>
+                <option value="">None</option>
+                {(files ?? []).filter(file => file.role === 'audio').map(file => <option key={file.id} value={`/files/${file.id}`}>{file.name}</option>)}
+                {readSetting(state.htmlCode, item.key) && !(files ?? []).some(file => `/files/${file.id}` === readSetting(state.htmlCode, item.key)) && <option value={readSetting(state.htmlCode, item.key)}>Current audio</option>}
+              </select> : <select id={`control-${item.key}`} disabled={busy} value={readSetting(state.htmlCode, item.key)}
                 onChange={event => {
                   const value = event.target.value;
                   setState(current => ({ ...current, htmlCode: writeSetting(current.htmlCode, value, item.key) }));
                   setMessage('');
                 }}>
                 {item.values.map(value => <option key={value} value={value}>{value === '' ? 'None' : value === 'same' ? 'Same as regular' : value.includes(',') ? value.split(',').join(' → ') : value === '2d' ? '2D' : value === '3d' ? '3D' : value[0].toUpperCase() + value.slice(1)}</option>)}
-              </select>
+              </select>}
             </div>
           ))}
         </section>

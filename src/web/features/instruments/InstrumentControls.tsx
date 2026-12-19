@@ -350,7 +350,8 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   }
   function roomSound(event: Event) {
     const state = (event as CustomEvent<import('../../components/roomSound.js').RoomSoundState>).detail;
-    enabled = !state.muted; volume = state.volume; updateVolume();
+    enabled = !state.muted && state.engineOn; volume = state.volume; updateVolume();
+    if (!state.engineOn) { releaseAxis(); stopAudio(); }
   }
   if (binding.controls) host.addEventListener('exhibit-sound', roomSound);
   if (binding.controls) {
@@ -365,6 +366,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     });
     handButton.hidden = !c.hand;
     if (!c.camera) opacityLabel.hidden = true;
+    keys.hidden = !c.piano;
     pianoButton.hidden = !c.piano;
     thereminButton.hidden = !c.theremin;
     sound.hidden = slider.hidden = true;

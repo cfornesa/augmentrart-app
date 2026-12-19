@@ -6,7 +6,7 @@ export type EditorView = {
   versions: EditorVersion[];
 };
 
-export type EditorFile = { id: string; name: string; role: 'image' | 'model'; access: string };
+export type EditorFile = { id: string; name: string; role: 'image' | 'model' | 'audio'; access: string };
 
 import { ApiError as EditorApiError, requestJson, apiFetch } from '../../request.js';
 export { EditorApiError };

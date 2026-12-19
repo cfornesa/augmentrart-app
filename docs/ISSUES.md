@@ -14639,6 +14639,30 @@ Gates: `npm test` against a fresh disposable database (`augmentrart_s11_NN_test`
 **5. Criteria and pass test**
 **Pass test:** gates and local walk pass at 375 and 1280; pushed on `feat/room-instruments`, verified with `git ls-remote`. Audible output, real speakers and the owner's play of piano, theremin and range, and recurring audio if built, stand in S11-08, in his words.
 
+**Build record, S11-02.2. Built and checked.** The issue remains Open for the owner’s merge.
+
+**1. Deliverables**
+
+**CONFIRMED** The room scene replaces the lettered row with the S10-09 controls. The room and wall overlays mount the controls in their instrument slot. The focused binding and exhibit visibility rule govern the controls. The room and piece page support an optional looping audio reference. Test fixtures contain the declaring piece and the audio setting.
+
+**Small-space proof, CONFIRMED by source read.** The upload page and API (`src/web/features/uploads/UploadsPage.tsx`, `uploadsApi.ts`) offered image and model only. `src/core/uploadRules.ts` and `src/server/features/uploads/routes.ts` accepted those roles only. `src/server/db/fileStore.ts` excluded audio in its role and content-type types. Applied migration `0009_files.sql` restricted both role and content type. The registry held no audio reference. The editor’s `EditorPage.tsx`, `editorApi.ts` and `FilePicker.tsx` excluded audio. The owner approved the RoomPiece and upload changes and the new migration in the first continuation, the store and editor types and both checks in the second, and the upload page and API in the third. The repo-wide source sweep found one further gate, FilePicker, approved in the final continuation. All upload gates are now covered. Image thumbnails and PNG capture retain their image checks.
+
+**2. Functionalities**
+
+**CONFIRMED** Piano, theremin and range use the existing runtime. The shared sound control enables looping playback and supplies mute and volume. Leaving the view releases the loop and instrument. The editor offers uploaded audio by name, and the settings AI door receives the matching file reference when the prompt names one unique upload. No recurring audio is included in downloaded pieces.
+
+**3. Data structures and algorithms**
+
+**CONFIRMED** One `data-recurring-audio` attribute names a file under `/files/`. The manual form and AI settings use the same registry. Upload inspection recognizes MP3, WAV and Ogg signatures. Migration 0015 replaces the two checks with widened checks and retains all existing rows and allowed values. No table was added. The looping element is owned by the displayed view and is released on change or unmount.
+
+**4. Testing**
+
+**CONFIRMED** `npm test` passed 244 tests with fresh `augmentrart_s11_02_test`. `npm run check` and `git diff --check` passed. The local Clerk setup and Playwright walks passed 10 tests at 375 and 1280 pixels, with signed-in and signed-out room walks and a wall overlay walk. Chromium required the authorized outside-sandbox launch. The test walk checks MIDI 48 after selecting octave 3, hide flags, loop activation, volume, mute and cleanup. The audio element is instrumented in the walk to prove wiring. Audible output and the owner’s playing remain S11-08.
+
+**5. Criteria and pass test**
+
+**CONFIRMED** Gates and local walks passed. The build report records the pushed branch and remote tip after publication. The merge and status close-out remain S11-02.3.
+
 #### Prompt S11-02.3: merge of `feat/room-instruments`
 
 - **Kind:** merge

@@ -2181,3 +2181,12 @@ viewer and room surfaces share the frame request, reply validation and PNG
 download path. No capture is stored. The exhibit controls rule continues to
 govern conditional controls. Instrument and microphone slots remain available
 for S11-02 and S11-03. Downloaded files are unchanged.
+
+### S11-02 instruments and recurring audio
+
+**CONFIRMED** The room scene and shared overlay mount the existing instrument
+runtime in the instrument slot. The binding and exhibit rule govern visibility.
+The registry stores an optional uploaded file path in the settings element.
+Migration 0015 widens the existing file role and content-type checks for audio.
+The displayed view owns the looping element and releases it on departure.
+Downloaded pieces have no platform audio owner and omit recurring audio.

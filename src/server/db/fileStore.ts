@@ -2,8 +2,8 @@ import { publicPieceSql } from './publicPiece.js';
 import { storePool } from './pool.js';
 import { Pool } from 'pg';
 
-export type StoredFileRole = 'image' | 'model';
-export type StoredFileContentType = 'image/png' | 'image/jpeg' | 'model/gltf-binary' | 'model/gltf+json';
+export type StoredFileRole = 'image' | 'model' | 'audio';
+export type StoredFileContentType = 'image/png' | 'image/jpeg' | 'model/gltf-binary' | 'model/gltf+json' | 'audio/mpeg' | 'audio/wav' | 'audio/ogg';
 
 export type FileRecord = {
   id: string;

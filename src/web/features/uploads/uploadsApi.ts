@@ -1,7 +1,7 @@
 export type UploadedFile = {
   id: string;
   name: string;
-  role: 'image' | 'model';
+  role: 'image' | 'model' | 'audio';
   contentType: string;
   sizeBytes: number;
   createdAt: string;
@@ -23,7 +23,7 @@ export async function fetchUploads(token: string, deleteId?: string): Promise<Up
   return result.files;
 }
 
-export async function uploadFile(token: string, file: File, role: 'image' | 'model'): Promise<void> {
+export async function uploadFile(token: string, file: File, role: 'image' | 'model' | 'audio'): Promise<void> {
   const query = new URLSearchParams({ role, name: file.name });
   const response = await fetch(`/api/uploads?${query}`, {
     method: 'POST',
