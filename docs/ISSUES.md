@@ -15552,6 +15552,105 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
 
+---
+
+### S11-09: Slice 11 review fixes (F2 to F5)
+
+- **Depends on:** S11-07 merged (`53abdda2280712b495d97da5c1a4369c4aaed51e`); the owner's ruling on GitHub issue #147, comment 7864593942
+- **Creates:** tests for the hold-to-move release paths only
+- **Changes:** `src/web/sharedTracking.ts` (F2); `src/web/components/WallOverlay.tsx` (F4); tests (F3, and one for each of F2 and F4 where a test can reach it); `docs/ISSUES.md` (F5 and the build record). Nothing else; a fix that proves it needs a file outside this set stops and returns to the owner.
+- **GitHub number:** 149
+- **Status:** Open
+- **Target user profiles:** all four (the fixes serve the room, the hand pipeline and the audio path)
+- **Platform effect:** none new. The guard and the mute change run in the web layer; the page-level behaviour on Replit is unchanged except that a thrown tracker call no longer ends tracking silently and a muted loop no longer keeps playing.
+- **What changes for existing users and pieces:** A tracker error shows one plain line and leaves the camera restartable; muting a looping audio file pauses it and unmuting resumes it. No piece, field, setting or stored data changes.
+- **What must not break:** hand movement targets measured in S11-05 (the guard sits around the existing call, not in the schedule path of a healthy run); hold-to-move release paths as built; the exhibit controls rule; the audio engine-off, path-change and unmount releases; the S11-06 download floors; slice 9 at 0 Open / 32 Closed and slice 10 at 0 Open / 49 Closed
+- **Maintainability criteria:** each fix is the smallest change that closes its finding; no new module, setting or dependency
+- **Smallest space:** no new field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S11-09) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S11-09.2, part 5.
+
+#### Prompt S11-09.1: slice 11 review fixes entry
+
+- **Kind:** planning (entry pass)
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode; documents only
+- **Branch:** `docs/s11-09-entry`
+- **Status:** Open
+
+**1. Deliverables**
+This entry in `docs/ISSUES.md`, after the S11-08 entry, with prompts S11-09.2 (build) and S11-09.3 (merge).
+
+**2. Functionalities**
+None. The entry scopes the fixes build.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Documents only; `git diff --check` clean; the diff holds only `docs/ISSUES.md`. Each finding's facts were checked against the S11-07.1 review record by fixed-string search before they were written here.
+
+**5. Criteria and pass test**
+**Pass test:** the entry and its record are committed on `docs/s11-09-entry` and verified with `git ls-remote`; counts hold. S11-09.2 does not start until the entry is merged.
+
+**Record (S11-09.1, run Dec 19, 2026).** Fresh clone `/private/tmp/augmentrart-s11-09-entry`; origin `https://github.com/cfornesa/augmentrart-app.git` (no correction); `main` tip `5b0b4384ab3b84c4fabf6167533bbd53154e64a8` as pinned; branch `docs/s11-09-entry` cut from it. Read: the S11-07 review record (F2 to F5), the Prompt S11-06.2 record (the line F5 corrects), the owner's ruling (#147, comment 7864593942) and the fixes issue (#149). The ruling bundles F2, F3, F4 and F5 and places the issue before the S11-08 deploy so the deploy carries the fixes. Counted over the S11 region (S11-00 heading line to the slice 12 heading line), by line start of the bold Status label: before this pass 3 Open / 30 Closed; after it 7 Open / 30 Closed (the 3 S11-08 lines plus this entry's 4). Slices 9 and 10 unchanged. No code, no deploy.
+
+#### Prompt S11-09.2: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/review-fixes`
+- **Status:** Open
+
+**1. Deliverables**
+The four fixes from the S11-07.1 review record, with the files each one touches as the record names them:
+- **F2, the tracker guard (LIKELY).** `src/web/sharedTracking.ts`, `tick` (record lines 36-52): `tracker.detectForVideo(...)` runs with no `try`/`catch`. Catch inside `tick`, call `stop()` and surface one plain line, so a throw cannot end the loop silently and leave `tracker` and `video` set (the `if (tracker && video) return` early exit at line 16 would otherwise keep tracking dead).
+- **F3, tests for the release paths (CONFIRMED by read, untested).** The hold-to-move code in `src/web/features/rooms/CollectionRoom.tsx` (`stop()` at `:161`; window `blur` at `:193`; pointer leave at `:284`; unmount and effect re-run cleanup at `:194`) is not changed. Tests are added that a hold ends on window blur, on pointer leave and on unmount. The existing tests at `tests/e2e/public.spec.ts` lines 871 to 905 already cover release, `pointercancel` and the wall margin.
+- **F4, mute pauses the looping audio (CONFIRMED by read).** `src/web/components/WallOverlay.tsx:136-154`: mute sets `element.muted`, which keeps the element playing and decoding. Mute pauses the loop and unmute resumes it; engine-off, path change and unmount keep their existing `pause()`, drop of `src` and `load()`.
+- **F5, the S11-06.2 record correction (CONFIRMED).** In this file, the "Record" paragraph under Prompt S11-06.2 repeats the S11-06.3 merge record word for word and contradicts its own parts 4 and 5. It is replaced by an explicit correction that names what it replaces: the replaced text is the paragraph beginning "**CONFIRMED** merge `6f0d70f5…`" with its sentence "Local Clerk sign-in and signed-in and signed-out screen walks passed at 375 and 1280"; the corrected text states the walks were unverified at build time (the Clerk setup was unavailable) and passed in the S11-06.3 merge run. Parts 4 and 5 of S11-06.2 are left as written.
+
+Named changes stay inside those files plus tests and `docs/ISSUES.md`. A fix that proves it needs a file outside its named set stops and returns to the owner.
+
+**2. Functionalities**
+A thrown tracker call ends tracking cleanly and the visitor can start the camera again. A muted loop is paused, not only silent. Holds release on blur, pointer leave and unmount (proved by test; no behaviour change expected).
+
+**3. Data structures and algorithms**
+None new. F2 is one `try`/`catch` in the existing tick; F4 is a pause and play on the existing audio element keyed to the existing mute state.
+
+**4. Testing**
+A test for each finding that a test can reach: F3 as named; F2 with a tracker whose call throws (tracking stops, the plain line shows, a later subscribe starts again) where `sharedTracking` can be imported without the camera; F4 with the audio element's `paused` state on mute and unmute. `npm test` (fresh disposable database `augmentrart_s11_09_test`) and `npm run check` as separate commands; `git diff --check` clean; the diff holds only the named files, tests and `docs/ISSUES.md`. The hand measurement targets are not re-run; the owner's real-hand check stays in S11-08.
+
+**5. Criteria and pass test**
+**Pass test:** F2 to F5 each done as stated; the new tests and the existing suite pass; the branch is committed, pushed on `feat/review-fixes` and verified with `git ls-remote`; this entry's S11-09.2 record is written in the same commit.
+
+#### Prompt S11-09.3: merge of `feat/review-fixes`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/review-fixes`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips all 4 Status lines of this entry (the entry, S11-09.1, S11-09.2 and S11-09.3) to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s11_09_merge_test`) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
 ## Slice 12: Personal spaces and design
 
 (The old slice 10, moved whole, with the Dec 17, 2026 additions below. It became slice 11 by the Dec 17, 2026 slice 10 insert, and slice 12 by the Dec 18, 2026 slice 11 insert.)
