@@ -15246,7 +15246,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; the record is the only document change
 - **Branch:** `docs/s11-06-download-record`
-- **Status:** Open
+- **Status:** Done. Record below, made against `main` at 6918de45579ae772550a130fcce70ccf823dfa75 in a fresh clone; read-only against code and the live site.
 
 **1. Deliverables**
 **Cause and route record.** Cause, CONFIRMED by the S10-13 record and the S8-11 deploy record: the host adds the tag to the HTML it serves; the single download is sent as HTML (`response.attachment('<slug>.html')` in `src/server/features/download/routes.ts`, the `/download/pieces/:slug` handler) and the ZIP is not. Confirm, read-only on the live site, with the owner's session not needed: whether the host rewrites by content type (LIKELY, not proven) and so would leave the same bytes alone if sent as a non-HTML type with an attachment name. **The fix route the plan chooses, stated with its reason, and the one it does not:** (1) chosen: **serve the single-piece download from the clean bundle copy**, the same builder bytes the ZIP carries, sent the way the ZIP is sent so the host does not touch it. Reason: the host adds the tag after the app answers, so a strip written in the app cannot reach it, and a strip that edits the received text on the client would depend on the exact host tag text, which the host may change. (2) not chosen: strip the host tag at download time. It is the fallback only if this record proves the host rewrites regardless of content type; then the strip runs on the client against a fixed pattern and is labelled a fallback. **What must not break, listed:** the floors in the entry; the bytes of the ZIP entries; the file name; the cache headers; the contents statement. Diffs the record checks: the single file is 18,650 bytes against 18,532 for the same piece in the ZIP, the 118-byte difference being the tag, ASSUMPTION until re-measured.
@@ -15262,6 +15262,46 @@ Documents and read-only reads only; no gates, no write to production. Fixed-stri
 
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s11-06-download-record` and verified with `git ls-remote`. S11-06.2 does not start until it exists.
+
+**Result: confirmation record (S11-06.1).** Grades are placed at the claim.
+
+1. **Cause: the host adds the tag after the app answers. CONFIRMED.** `grep -rnF -- 'i.replit.com' src` returns nothing (exit 1): no app code emits the tag. The S10-13 record and the S8-11 deploy record hold that Replit hosting adds it to served HTML. Re-observed live today (read-only): the app's own SPA shell for `/` is served with `<script src="https://i.replit.com/script.js" async="" data-website-id="…"></script>` appended before `</html>`; the tag is 118 bytes (counted). CONFIRMED that 118 bytes is exactly the recorded size difference, which makes the tag the whole of the live 18,650 vs 18,532 gap if both files were made with the same options (see item 4); the live pair itself is not re-measured here: ASSUMPTION, as the entry holds it.
+
+2. **Route code as it stands. CONFIRMED (quoted from `src/server/features/download/routes.ts` at the tip above).** `grep -nF -- 'response.attachment' src/server/features/download/routes.ts` returns two lines:
+   - line 75, single piece, handler `router.get('/download/pieces/:slug', …)`:
+     `response.attachment(`${view.piece.slug}.html`);` then `response.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });` then `return response.send(document);`. No `.type(...)` is called, so Express derives the content type from the `.html` name: `text/html; charset=utf-8`. Observed locally: `content-type: text/html; charset=utf-8`, `content-disposition: attachment; filename=plain.html`.
+   - line 114, ZIP (`/download/:kind.zip`): `response.attachment(`${request.params.kind}.zip`);` then the same `response.set({...})` then `return response.type('application/zip').send(zip);`. Observed locally: `application/zip`, `attachment; filename=wall.zip`, same two security and cache headers.
+   - The client (`src/web/features/download/downloadApi.ts` `fetchPieceFile`, and `DownloadButton.tsx` line 37, `link.download = `${slug}.html``) reads the body as a Blob and names the saved file itself. The file name does not come from the response content type.
+   - Both routes call the one builder `buildPieceDownload`. Two differences in how they call it: the single route passes `features` only when `?features=` is present, and passes no `shared` flag; the ZIP route always passes `features: choice` (default all three when no `?features=`) and `shared: true`.
+
+3. **Does the host rewrite by content type? LIKELY, not proven; the chosen route stands.** Live, no sign-in, GET only, https://augmentrart.com, 19 Dec 2026:
+
+   | Path | Status | Content type | Tag |
+   |---|---|---|---|
+   | `/`, `/gallery`, `/piece/blue-hour-garden` | 200 | text/html; charset=utf-8 | present |
+   | `/download/wall.zip`, `/download/pieces/nope`, `/robots.txt` (no such server route; SPA shell answers) | 200 | text/html; charset=utf-8 | present |
+   | `/assets/index-D-vlUyd9.js` | 200 | text/javascript | none |
+   | `/assets/index-CBB45N8f.css` | 200 | text/css | none |
+   | `/api/pieces`, `/api/pieces/blue-hour-garden` | 200 | application/json | none |
+   | `/files/<id>` (a PNG) | 200 | image/png | none |
+   | `/api/download/pieces/blue-hour-garden`, `/api/download/wall.zip` (signed out) | 401 | application/json | none |
+
+   **Proves:** every text/html response carries the tag and no non-HTML response (script, style, JSON, image) does, whatever the path. So the host's rewrite follows the content type, not the path or the app's code. **Does not prove:** that `application/octet-stream` (or an HTML body sent as another type with an attachment disposition) is left alone; that a response with `Content-Disposition: attachment` is exempt; or what the host does to an authenticated download. A signed-out download is refused by the floors (401), so the live single download itself is not fetched in this record and the live ZIP is not fetched either. Nothing here proves the host rewrites regardless of content type, so by the entry's rule the fallback is not forced.
+
+4. **Size pair re-measured locally. CONFIRMED for the local pair; the live 118-byte pair stays ASSUMPTION.** Method: on this clone, the real `createDownloadRoutes` mounted under `/api` on a local Express app, stub stores (one active piece `plain`, download default on, `<main><h1>Plain</h1></main>` plus one CSS and one JS line), stub signed-in reader; fetch the single route and the ZIP route and unzip. Script kept outside the diff. Results:
+   - default options: single (`?view=immersive`) 13,602 bytes; ZIP entry `pieces/plain.html` 13,749 bytes; **not equal**, difference 147 bytes. Cause, from a diff of the two files: only the contents statement. The ZIP route defaults `features` to instruments, camera, hand movements and the builder writes them into the statement; the single route does not.
+   - matching options: single with `?features=instruments,camera,hand%20movements` is 13,749 bytes and **equal byte for byte** to the ZIP entry; single `?features=` is 13,668 and equal to ZIP `?features=` entry. No tag in any local file (as the app never emits it).
+   - So: the builder bytes are one when the options are the same. "Same piece and options" must include the `features` option; S11-06.2 must not claim equality for default calls. Second limit, LIKELY from code (not run here): a piece that uses the model script or the instrument engine is built `shared: true` in the ZIP (refs to `../assets/…`) and not shared in the single file (inlined), so those two are not equal and are not meant to be. The equality test must use a plain piece (no model script, no instrument engine) or state the limit.
+
+5. **Route ruling for S11-06.2. The chosen route stands.** Do not strip anything: change how the single response is sent, so the host sees a non-HTML type, as it does for the ZIP.
+   - **Exact response change:** in the `/download/pieces/:slug` handler, after `response.attachment(...)` send the body as `application/octet-stream`: `return response.type('application/octet-stream').send(document);`. Disposition stays `attachment; filename=<slug>.html`; `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff` unchanged. No `charset`: the bytes are UTF-8 and the saved file is HTML by its name.
+   - **Files touched:** `src/server/features/download/routes.ts` (one line) and the test `tests/downloadRoutes.test.ts`. That test asserts `content-type` matches `/^text\/html/` at line 117; the build changes it to `application/octet-stream` and keeps line 116 (the disposition). `src/web/features/download/downloadApi.ts` and `RoomDownloads.tsx`: **no change needed.** The client reads a Blob, names the file with `link.download`, and sizes with the difference of two HEAD `content-length` values; none depends on the content type. `docs/ARCHITECTURE.md` gets one sentence where it describes `/api/download/pieces/:slug`.
+   - **What the build proves and what it cannot:** local tests prove type, disposition, headers and, for a plain piece with matching `features`, byte equality with the ZIP entry and no `i.replit.com`. Only the live site shows the host leaving the file alone for `application/octet-stream`; that is LIKELY and its check stands in S11-08 with the owner, as the entry says. If S11-08 shows the tag still present, the fallback below is built then.
+   - **Fallback shape, only if forced:** no server change. In `fetchPieceFile` in `src/web/features/download/downloadApi.ts`, read the body as text, remove the one tag with a fixed pattern (`<script src="https://i.replit.com/script.js"` through the next `</script>`, exactly the form observed above), return `new Blob([clean], { type: 'text/html' })`; label it a fallback in the code and in this entry. `downloadSize` is unaffected (it subtracts two HEADs, the tag cancels). Cost: it depends on the host's exact tag text, which the host may change.
+
+6. **What must not break (copied from the entry; each is a build test):** owner-only, published and download-on floors (signed out 401, no artist 404, draft or archived or download-off 403, as the route returns today); the instruments opt-in and per-feature choice (`?instruments=on`, `?features=`, and their 400 answers); the contents statement and the size shown before download; the `<slug>.html` file name; `Cache-Control: private, no-store`; `X-Content-Type-Options: nosniff`; the wall and collection ZIPs and their README (this change does not touch the ZIP route); the download from the regular page and the room overlay.
+
+**Testing record.** Fixed-string searches run and quoted above; live reads were GET only on public routes with no sign-in; no code changed, no production write, no deploy; the diff holds only `docs/ISSUES.md`. The local measurement used `npm ci` in the clone and an uncommitted script in an ignored folder.
 
 #### Prompt S11-06.2: build
 
