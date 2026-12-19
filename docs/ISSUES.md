@@ -14551,6 +14551,70 @@ Documents and read-only reads only; no gates, no write to production, no key val
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s11-02-instruments-record` and verified with `git ls-remote`. The recurring-audio part of S11-02.2 does not start until the owner answers Q1; the instrument part does not wait.
 
+**Record (S11-02.1, run Dec 19, 2026; Claude Code, Claude Sonnet 5.5, Plan Mode, documents only; this prompt stays Open, no status line flips in this run).** Setup, CONFIRMED: fresh clone `/private/tmp/augmentrart-s11-02-record`; origin `https://github.com/cfornesa/augmentrart-app.git` (no correction); `main` tip `a1c175e90f529fd4a438a2822cad4b4defba2e61`; the S11-02 heading (line 14507) and `- **GitHub number:** 141` (line 14512) each returned one line. Grades: C = CONFIRMED (read in a named source, run, or an owner ruling), L = LIKELY (read in code, not run), A = ASSUMPTION. Code reads are at the pinned tip. Public list and public code only; no write to production, no key value, no database, no local app, no `.env`, no metered call.
+
+**1. Deliverables: the record in five parts**
+
+**1a. How the overlay receives a piece's binding, and when sound and instruments render. C (read).**
+- **The one binding read.** `RoomPiece.tsx:38-40` calls `instrumentBinding(detail.version.htmlCode, true)` (`src/core/instrumentSignals.ts`) and hands the result to `onBinding`. `CollectionRoom.tsx:140` stores it in state (`setBinding`); `ArtistWall.tsx:82` keeps it in a ref. The room passes `onBinding` to the focused slot's `RoomPiece` only (`:271`) and to `WallOverlay` (`:326`); the wall passes it to `WallOverlay` (`:125`). **So the overlay does receive the binding, in the room and on the wall.**
+- **What the binding reads.** `instrumentBinding` returns `null` when `instrument === 'none'` and camera, hand and mic are all off. The instrument is `data-instrument` (or `data-immersive-instrument`), or the voice implied by a `data-genre`, inside the one `<div id="augmentrart-settings">` element in the piece's HTML. The range is `data-start-octave` and `data-octave-count`, defaults 4 and 1 (the range is only added to the binding when it differs from the default).
+- **Room scene (`CollectionRoom.tsx`).** `soundAvailable = binding && (binding.instrument !== 'none' || binding.mic)` (`:225`). When true, the sound slot shows `RoomSoundControls` (Mute, Volume, engine toggle), and the lettered note row (`room-notes`, `:310`) only when `sound.engineOn`. `note()` (`:147`) returns at once when the binding is null or `instrument` is `none`. The room scene row has **no theremin and no range control**. The `room-control-slot--instrument` div (`:321`) built by S11-01.2 is **empty**.
+- **Overlay (`RoomPiece.tsx:58-67`, `WallOverlay.tsx`).** In the overlay, `RoomPiece` mounts the full `InstrumentControls` (the S10-09 engine: piano, theremin, range, `engine.js`) inside `.exhibit-controls`, only when `binding` is non-null **and** `Object.values(exhibitControls(htmlCode, kind)).some(Boolean)`. `exhibitControls` (`src/core/exhibitControls.ts`) is true for `piano`, `theremin` and `sound` only when the binding's instrument is not `none` and the `exhibit-piano` or `exhibit-theremin` flag is not `hide`. So a piece with no instrument yields no controls by rule. The overlay's own `room-control-slot--instrument` (`WallOverlay.tsx`, last child) is also an **empty div**; the live engine mount sits in `.exhibit-viewer > .exhibit-controls`, not in that slot.
+- **Range carries.** The visitor's range choice is `rangeOverride(sessionStorage, slug)` (`rangeOverride.ts`), read by `mountInstrument` (`InstrumentControls.tsx:41`). It exists only where `mountInstrument` runs, so only the overlay's engine mount and the regular page, not the room scene's lettered row.
+
+**1b. The eight live pieces. C (public code read live, Dec 19, 2026).** `GET https://augmentrart.com/api/pieces` returned 8 pieces; `GET /api/pieces/<slug>` was read for each (public code only). The settings element and the binding that `instrumentBinding` returns, worked from the rules above:
+
+| # | Piece (slug, version) | Settings element in HTML | Instrument | Range | Binding | Overlay receives |
+|---|---|---|---|---|---|---|
+| 1 | Blue Hour Garden (`blue-hour-garden`, v5) | present: `data-click-placement="exact"`, `data-platform-room="on"` only | none | default | `null` | `null`; no controls |
+| 2 | 1st Three.js piece (`three-js-piece`, v1) | none | none | default | `null` | `null` |
+| 3 | Blue Hour Choir (`blue-hour-choir`, v1) | none | none | default | `null` | `null` |
+| 4 | Daybreak Machine (`daybreak-machine`, v1) | none | none | default | `null` | `null` |
+| 5 | Glass Garden (`glass-garden`, v1) | none | none | default | `null` | `null` |
+| 6 | Moss & Metric (`moss-and-metric`, v1) | none | none | default | `null` | `null` |
+| 7 | Soft Signal (`soft-signal`, v1) | none | none | default | `null` | `null` |
+| 8 | Tidal Orbit (`tidal-orbit`, v1) | none | none | default | `null` | `null` |
+
+- Seven of eight have no `augmentrart-settings` element at all; the eighth has one with no instrument, camera, hand or mic key. None of the eight mentions `getUserMedia`, `augmentrart:note`, `augmentrart:hand` or `Tone`. **No live piece declares an instrument binding or a range. C.** (The binding was derived by reading the rule above on the public code, not by running `instrumentBinding`; the rule is a short pure function. L for the derived `null`, C for the absent settings. Blue Hour Garden moved from v3 to v5 since the S10-13 walk; its settings still declare no instrument.)
+
+**1c. Which cause holds. Graded.**
+- **(a) The pieces declare none: HOLDS. C.** An artist action, not a platform defect. The binding and the engine were never at fault for these eight.
+- **(b) The binding is declared but the overlay does not read it: RULED OUT for the live pieces. C** (no piece declares one) **and L by code for a piece that does:** `RoomPiece` reads the binding and passes it up, and the overlay mounts the controls from the same read. Not proven by running a piece that declares an instrument, because none is live (the S11-02.2 walk needs a test piece).
+- **(c) The controls exist but the surface hides them: PARTLY, for a piece that declares an instrument. L.** The S11-01.2 `instrument` slot exists but is **empty** in the room scene and in the overlay: S11-01.2 built the slot, S11-02 fills it (the entry says so). Two real gaps hold for a piece that declares an instrument: (i) in the **room scene** the visitor gets only a lettered note row, no theremin and no range; (ii) in the **overlay** the full engine mounts, but inside `.exhibit-viewer > .exhibit-controls` and not in the `instrument` slot of the S11-01.1 shape, so it sits apart from the button menus the owner ruled on Dec 18. Neither gap shows for the eight live pieces, because they declare nothing.
+- **The entry's prior reading** ("LIKELY (a) or (b)") is **replaced: (a) holds for every live piece; (b) does not hold; (c) holds as a placement and reach gap that only a declaring piece shows.**
+
+**1d. Why the S10-09 piano and theremin are not in the room overlay in the owner's walks, and why Blue Hour Choir's ovals did not respond.**
+- **Piano and theremin.** They are in the overlay by code (`RoomPiece.tsx:62-66`), but they mount only when the piece declares an instrument. No live piece does (1b), so the overlay mounted none; the S10-13 inventory row for the overlay says "none appeared on any live piece" (C, the S11-01.1 table). In the **room scene** they are absent by code even for a declaring piece: only the lettered row exists (`CollectionRoom.tsx:310`), with no theremin and no range, so the owner's "neither the piano nor theremin can be played in the room" is true there regardless of what the artist declared. C by read.
+- **Blue Hour Choir's ovals.** The piece is HTML and CSS only: `htmlCode` 85 characters (`<main class="art"><div class="tones"><b></b>` times 5), `cssCode` 800, no JS, no settings element (C, read live). The five `<b>` ovals have no script to receive `augmentrart:note`, and the binding is `null`, so `note()` returns before it posts the message and `soundAvailable` is false, so no sound row shows. The silence is the piece's own code, not a defect in the overlay. C by read; the "oval" shape is the piece's CSS, not read for an animation response here.
+- **The "sound pretty useless" note** (S10-13, Group 5) is explained by the same cause: with no declared instrument the engine toggle never appears for any of the eight (`soundAvailable` null); the Mute, Volume and engine row seen in the overlay is `RoomSoundControls` in the overlay toolbar, shown always, with no instrument behind it. C by read.
+
+**1e. What S11-02.2 builds, by cause.**
+- **(a) holds:** no platform change for the live pieces. The build adds a seeded or test piece that declares an instrument and a range (a piece fixture in the tests and the local walk, not a live-site write) so the walk can prove the controls, and records that the eight live pieces stay as the artists set them. The owner or the artists add an instrument through the existing settings; the editor's own control for that is not changed here. A (no new editor path is named).
+- **(b):** nothing to build for the binding read.
+- **(c) holds:** mount the existing S10-09 engine controls (piano, theremin, range) in the `instrument` slot in the overlay and wall overlay (moving the existing `InstrumentControls` mount into that slot, one mount, no second instrument path), and give the **room scene** the same controls through the same mount for its focused piece rather than the lettered row alone, read through `exhibitControls` so hide flags hold. Sound stays visitor-activated; mute and volume stay shared with the room sound. Instruments are released on close, leave and overlay change (already the room's `useLayoutEffect` at `:135`). Whether the lettered row stays beside the engine mount in the room scene or is replaced is a question for the S11-02.2 prompt (A, no owner ruling on it). No change to `exhibitControls.ts` is named by this record.
+- **Recurring audio (Q1, ruled A):** in scope, section 1f.
+
+**1f. Ruling question Q1, in the owner's decision format, answered.**
+- **Question.** A recurring audio file for a piece, played consistently in the room and the exhibit view.
+- **Why it matters.** The PHP Augment Humankind galleries and worlds let the owner embed an audio file that played continuously; this iteration has no counterpart, and the owner called that absurd. The harm a gate stops here is an unexpected sound; browsers also block sound before a press.
+- **Options.** (A) one optional looping audio file per piece, set in the existing registry and uploads store through both doors, started by the visitor's sound press, sharing the room's mute and volume, in the room, the overlay and the piece page; (B) the same at the collection and wall level only, which needs the user-collection record that stays parked, and therefore moves to slice 12; (C) not built.
+- **Recommendation.** A, per piece only, because it is the smallest space that gives the owner back what the PHP version did, and it needs no collection record. ASSUMPTION.
+- **If unanswered.** The instrument build proceeds, the recurring-audio build does not start, and the owner is asked again at S11-02.2.
+- **Answer:** A. Owner ruling, Dec 19, 2026, in the slice 11 planning chat; recorded on GitHub issue #141, comment 7862020359. CONFIRMED (owner ruling, as stated in the S11-02.1 starter; the comment itself was not opened in this read-only run).
+- **What Option A puts into S11-02.2's scope.** One optional looping audio file per piece. It is set in the existing registry and uploads store through both doors (the editor and the AI path), so no new table; the entry's "Smallest space" rule still applies and S11-02.2 first proves that the existing uploads store and the registry hold it, and names a new setting and file reference only if they cannot (A until proved). It starts only on the visitor's sound press (nothing plays before a press), shares the room's mute and volume, and stops on leave, close and overlay change. It plays in the room, in the overlay and on the piece page. Option B's collection and wall level stays slice 12 and is not built here. The "recurring audio waits for Q1" lines in S11-02.2 part 1 and part 5 are therefore lifted by this ruling; S11-02.2's own prompt text is not edited in this run (the framing correction is this record).
+
+**2. Functionalities.** None of its own. It tells S11-02.2 what to build (1e) and that recurring audio is in (1f).
+
+**3. Data structures and algorithms.** None.
+
+**4. Testing: results.**
+- `git diff --check`: clean. The diff holds only `docs/ISSUES.md`.
+- `grep -nF -- '**Answer:**' docs/ISSUES.md`, under this prompt: returns the Q1 answer line (A).
+- The S11 section, counted from the S11-00 heading to the slice 12 heading by line start, still reads 26 Open and 7 Closed; no status line flipped in this run.
+- Live reads, read-only: `GET /api/pieces` and eight `GET /api/pieces/<slug>`; no write.
+
+**5. Criteria and pass test: results.** Cause (a) holds for all eight live pieces (C); (b) is ruled out for them (C) and L for a declaring piece; (c) holds as a gap in the room scene and in the overlay mount's placement for a piece that declares an instrument (L). Q1 is answered, Option A, CONFIRMED as the owner's ruling; no part of S11-02.2 waits on it. Pass test: the record is committed on `docs/s11-02-instruments-record` and verified with `git ls-remote` (commit and remote tip in the run report). Target profiles: Curious Visitor (plays); Tinkerer and Independent Interactive Artist (allow or hide instruments).
+
 #### Prompt S11-02.2: build
 
 - **Kind:** build
