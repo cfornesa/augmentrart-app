@@ -14510,7 +14510,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Creates:** tests; a stored recurring audio file only if the owner rules A in S11-02.1
 - **Changes:** the overlay and room instrument mounts in `src/web/features/rooms/`, `src/web/features/instruments/` only to mount existing controls, the exhibit controls rule in core if the cause record names it, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 141
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor (plays); Tinkerer and Independent Interactive Artist (allow or hide instruments)
 - **Platform effect:** Browser. Visitor-activated sound only, so a web view and later app shells match. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** Pieces that declare an instrument show a playable piano and theremin, with the S10-09 range control, in the room and the overlay. Pieces with no declared instrument show none, as the artist set. A recurring audio file is added only on the owner's ruling.
@@ -14528,7 +14528,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; the record is the only document change
 - **Branch:** `docs/s11-02-instruments-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **Cause record, graded.** Read how the room overlay receives a piece's binding and when `soundAvailable` and the room instrument render (`CollectionRoom.tsx`: `soundAvailable = binding && (binding.instrument !== 'none' || binding.mic)`, the `room-notes` group shown only when `sound.engineOn`). Answer, for each of the eight live pieces (public list `GET /api/pieces`, public code only): does it declare an instrument binding and range, and does the overlay receive it? Say which of three causes holds: (a) the pieces declare none (an artist action, not a platform defect); (b) the binding is declared but the overlay does not read it; (c) the controls exist but the surface hides them (the S11-01 surface). LIKELY (a) or (b); not proven. Also record why the piano and theremin of S10-09 are not in the room overlay, and why Blue Hour Choir's ovals gave no visible response. Say what S11-02.2 builds for each cause.
@@ -14622,7 +14622,7 @@ Documents and read-only reads only; no gates, no write to production, no key val
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-instruments`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Playable piano and theremin, with the range control, in the room and in the exhibit overlay for every piece whose binding declares them and whose artist allows them, at the cause S11-02.1 names, mounted in the slots the S11-01.1 shape record names. **Only if the owner ruled A in Q1:** the optional looping audio file, per piece, started by the visitor's sound press. The build ends with: commit, push the named branch, verify the remote tip with `git ls-remote`, report all three.
@@ -14670,7 +14670,7 @@ Gates: `npm test` against a fresh disposable database (`augmentrart_s11_NN_test`
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-instruments`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -14686,6 +14686,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**CONFIRMED** Record: Merge `e4b6fd4886998320aac9441edb4a154e9cbe36be` closes S11-02 in this close-out. On the merged tree, `npm test` passed 244 tests against fresh `augmentrart_s11_02_merge_test`, `npm run check` and `git diff --check` passed. GitHub issue #141 closes on this merge.
 
 ---
 
