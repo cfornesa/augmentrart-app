@@ -15502,7 +15502,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `feat/replit-deploy-slice11`
-- **Status:** Open
+- **Status:** Done on the branch: deployed and walked, record below; merge and close-out stand in S11-08.2.
 
 **1. Deliverables**
 Slice 11 published on Replit from `main` after the publish gate (what changed since the published files; any migration stated and checked against both databases, read-only). Publishing is the owner's approval, as in S10-13. The deployed walk is recorded here.
@@ -15527,6 +15527,58 @@ As the walk list. Hosted sign-in is proven by this deployed walk, not by a local
 
 **5. Criteria and pass test**
 Every check passes at both widths, or each failure is recorded as a finding with its own issue. **Pass test:** the record is committed on `feat/replit-deploy-slice11` and verified with `git ls-remote`; the owner's checks are recorded in his words.
+
+**Walk record (S11-08.1), Dec 19, 2026.** Grades: CONFIRMED means observed in this run; owner results are his words in substance and govern where they differ from an automated result.
+
+*Re-anchor.* The prompt pinned `main` at `9d3b6802`. The run stopped when `origin/main` read `9c33d51d649b428f6d072772737bcc4f07f608de`: one commit, "Published your App" by Replit Agent, with a tree identical to `9d3b6802` (the diff is empty). The owner ruled: continue against `9c33d51`. CONFIRMED. This record's branch `feat/replit-deploy-slice11` is cut from `9c33d51` in a fresh clone whose origin reads `https://github.com/cfornesa/augmentrart-app.git`. The workspace was clean and equal to `origin/main` (`git status -sb`: `main...origin/main`), so the sync step had nothing to change. A GitHub credentials prompt in the Replit Git pane was approved by the owner.
+
+*Publish gate.* CONFIRMED.
+- Changed since the published files: the slice 11 builds (S11-01 to S11-06), the S11-09 fixes, and one migration, `0015_audio_uploads.sql` (drops and re-adds `files_role_check` and `files_content_type_check` with wider value sets; nothing else).
+- Production, read-only, before: ledger last `0014_platform_room_look.sql` (14 entries); `files` 21 rows; both checks without audio. Development, read-only, before: ledger last `0013_thumbnails.sql`, `files` 0 rows, same checks. The ledger and the schema agree, so no stop.
+- Development run: the app was started in the workspace; startup applied `0014` and `0015`; afterward the ledger ends at `0015_audio_uploads.sql` and both checks contain audio (`files_content_type_check` and `files_role_check` true; `files_size_bytes_check` unchanged).
+- Publish proposal shown by Replit: exactly two statements, `DROP CONSTRAINT`/`ADD CONSTRAINT` on `files_content_type_check` (adds `audio/mpeg`, `audio/wav`, `audio/ogg`) and `files_role_check` (adds `audio`), with Replit's standard data warning (21 existing rows affected). No table or column dropped; migration validation passed. The owner approved the publish. Auto mode blocked my click on the final Approve and publish; the owner clicked it himself.
+- Production, read-back after: `files` 21 rows (unchanged); ledger last `0015_audio_uploads.sql`; both checks contain audio. Replit status Live.
+
+*Method for an exact signed-in 375 frame.* The page is loaded in a borderless iframe of 375 CSS pixels on the live origin inside the owner's signed-in Chrome (same origin, Clerk session kept). A first try with a 1 px border read 373, so the frame must have no border. Chrome's own window cannot reach 375. Used for the automated part only; 1280 is the normal window. The owner's phone checks (group 7) were on his own phone.
+
+*Automated checks (signed out unless stated).*
+- Pages healthy: `/`, `/gallery`, `/universe`, `/piece/blue-hour-garden`, `/api/pieces` all 200. `/api/download/pieces/<slug>` and `/api/download/wall.zip` answer 401. CONFIRMED.
+- Thumbnail coverage 8 of 8: all eight `thumbnailUrl` files answer 200, `image/png`. CONFIRMED.
+- W6, signed in as the owner: the single-piece download for the owner's two pieces (Blue Hour Garden, 1st Three.js piece) answers 200 `application/octet-stream`, carries no `i.replit.com` tag, and is byte-for-byte equal to its entry in `wall.zip?features=` (`view=immersive&features=`, 18,481 and 25,848 characters); no tag in any ZIP entry. The other six pieces answer 404 for him (not his). The tag finding from S10-13 does not stand: no fallback strip is needed. Limit: fetched through the API with his session token, not by pressing the overlay button.
+- S10-13 passes not re-run here: inclusion, site chrome, platform room look, the bundle floor. Not run by this run; thumbnail coverage is the only one re-proved. The owner's walk below did not report them either.
+- Declarations in the eight live pieces (settings element read from `htmlCode`): none declares a microphone, an instrument or an audio file. CONFIRMED. So W2's piano, theremin and recurring audio file, and W3, could not run on a live piece as they stand.
+- Not run: no metered AI call; no key value read.
+- Muse's automated keyboard result (FAIL after a wall click) is recorded as reported in the slice 11 chat; the rest of Muse's own walk results were not supplied to this run and are not restated here.
+
+*Owner's real checks, in his words in substance.*
+
+**Group 1 (room, movement, look).** Clicking on the wall works; he believed clicking the floor was the original process, and the wall makes sense. The arrow keys work as expected with the proper arrow keys. This settles the keyboard point against Muse's automated FAIL after a wall click: both recorded, owner's result governs, **PASS**. His screen does not take touch, so touch holds are **not run, by device**. The built-in direction buttons work as expected. The look overall is fine, though "still missing a lot": in the PHP version the download button was inside the piece, overlays were menu-based with controls such as settings and download inside menus, the direction buttons looked like game controls (icons) and were more accessible, and Fullscreen, start camera, take screenshot and download were icons without words. Fullscreen here does not yield a real full-screen view: he should see only the Three.js room, with an "X" button in the upper-right corner as an additional exit. Take screenshot outside an exhibit should give the gallery view the user can see; it gives an image of the piece closest to its focus. The embed field should have a button that copies the iframe code. Take screenshot in the exhibit overlay and the PNG download were not separately reported: not recorded as passed.
+
+**Group 2 (image view, lag).** Orbiting by drag works, as does orbiting by arrow buttons. **PASS** on render and orbit. He wants a Reset view button and intuitive orbit controls in the image room view. The "back to room" link is squeezed and barely visible. The photo appears clear and whole but does not animate, which he finds odd. "View focused image" leaves the room for a different link while "Open focused piece" stays in the room, a break in the experience: the image view should open inside the room. Camera-off lag: he turned the camera on (works), turned it off, and sees no lag this time, only a little that may be expected with the extra camera feed. **PASS**.
+
+**Group 3 (hand).** Hand navigation works but is very laggy and does not turn or rotate the view properly. **FAIL in real use on the owner's machine**, against the lab pass in S11-05.2. The five-point measurement (frame rate; model calls per second, ms per call, repeat share; absent samples in usual and dimmed light; degrees over 3 s; camera-off frame rate with and without live pieces) was not reported as numbers: **not run** as a measurement. A finding; no fix is part of this walk.
+
+**Group 4 (sound controls, wall overlay).** No sound plays, so he judges placement only (audible instruments and the recurring audio file are not run: no live piece declares them). His words: the overlay buttons' setup is "offputting" and "makes zero sense"; placement is "atrocious". His direction: a more organized setup like the original PHP Augment Humankind website, with the proper types of controls that version has; the added AugmentrART viewer features must fit that setup. Design finding with this direction, for the owner's later placement ruling (natural home slice 12). No build in this walk. Mute pausing the loop (the S11-09 F4 fix) and shared volume: **not run**.
+
+**Group 5 (microphone).** At the owner's direction the microphone was enabled on his piece Blue Hour Garden: the settings element gained `data-mic="on"` (now `<div id="augmentrart-settings" data-click-placement="exact" hidden data-platform-room="on" data-mic="on"></div>`), saved as version 6, live at once; the live piece page shows a Start microphone button. This is owner content, not a platform change. His test: the microphone turns on, but no sound is made even with his microphone on, and he cannot tell whether the piece will move. Start and permission: **PASS**. The piece carries no microphone reaction, so the reaction check is **not testable on this piece**. The three refusal paths (denied, no device, lost) were not reported and release on leave was not reported: **not run**. His design point: the mic button should use a mic icon and the mute button the proper sound icon.
+
+**Group 6 (offline open of a download).** **Not run.** The owner did not take it up. It is not recorded as declined. W6's download check stands in the automated part; the owner's confirmation that the downloaded file opens as expected was not reported separately.
+
+**Group 7 (wall and room at phone width, his phone).** Touch works on his phone. A scrollbar is present and the page height cuts off the bottom buttons from view, which makes navigation difficult. He sees no download button in room view or exhibit view in this phone context. Otherwise the view looks okay, except the buttons are not properly placed, and the lengthy words versus icons make placement far less than ideal. The signed-out wall overlay at 375 and per-kind overlay interactivity were not reported separately: not recorded as passed.
+
+*Findings.* Each stands for the owner's later rulings. None is fixed in this walk and none blocks the S11-08.2 merge. No GitHub issue number is assigned in this run.
+1. Hand movement is very laggy and does not turn the view properly in real use (W5; fails against the S11-05.2 lab pass).
+2. Fullscreen is not a true full-screen room view and has no upper-right "X" exit.
+3. Take screenshot outside an exhibit captures the piece nearest the focus, not the visible gallery view.
+4. The embed field has no copy button for the iframe code.
+5. "View focused image" leaves the room; the image view should open inside the room.
+6. The image room view needs a Reset view button and clearer orbit controls; the "back to room" link is squeezed and barely visible; the picture does not animate.
+7. The overlay buttons need an organization on the PHP Augment Humankind model (menus, game-style direction controls, labelled Fullscreen, camera, screenshot and download); the viewer features must fit it (natural home slice 12).
+8. The microphone button needs a mic icon and the mute button the proper sound icon.
+9. At phone width the page height cuts off the bottom buttons behind a scrollbar, and no download button appears in room or exhibit view.
+10. Blue Hour Garden's microphone declaration produces no visible reaction; a piece that reacts is needed to test W3's reaction.
+
+*Pass test result.* Hosted sign-in: CONFIRMED, the owner is signed in on the live site and the walk ran through it. Publish gate, publish and production read-back: CONFIRMED. W6, thumbnail coverage and page health: CONFIRMED. Owner checks that pass: keyboard arrows, wall click, direction buttons, image view render and orbit, camera-off lag, microphone start and permission, touch on his phone. Owner checks that fail or leave a finding: hand movement, fullscreen, screenshot scope, embed copy, image view inside the room, overlay organization, icons, phone height. Not run: touch holds on his screen (device), the five-point hand measurement, audible sound and instruments, mute pausing the loop, microphone refusal paths and release on leave, the offline open of a download, the S10-13 inclusion, site chrome, platform room look and bundle floor re-runs. What must not break: the S10-13 thumbnail pass, hosted sign-in and the live database held.
 
 #### Prompt S11-08.2: merge of `feat/replit-deploy-slice11`
 
