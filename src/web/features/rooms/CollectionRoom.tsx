@@ -204,13 +204,13 @@ export default function CollectionRoom() {
       if (overlay === null) {
         const look = controller.look();
         if (look.x || look.y) setAngle(a => ({ x: Math.max(-28, Math.min(28, a.x + look.y*elapsed*4)), y: Math.max(-55, Math.min(55, a.y + look.x*elapsed*4)) }));
-        setPosition(p => controller.step(p, angle.y, extent, elapsed));
+        setPosition(p => controller.step(p, angleRef.current.y, extent, elapsed));
       }
       animation = requestAnimationFrame(tick);
     }
     animation = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animation);
-  }, [controller, angle.y, extent, overlay]);
+  }, [controller, extent, overlay]);
   function open(index: number, button?: HTMLButtonElement) {
     cancelGlide(); stop(); opener.current = button ?? null; setBinding(null); setOverlay(index);
   }

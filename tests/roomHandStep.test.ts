@@ -50,3 +50,37 @@ test('mirrored right and down look right and down, locked movement follows yaw a
   assert.deepEqual(c.look(), { x: 0, y: 0 });
   assert.deepEqual(c.step(p, 0, { min: -1000, max: 1000 }, 3), p);
 });
+
+test('brief loss holds the neutral while stopping immediately, and long loss resets it', () => {
+  const c = createSilentRoomController();
+  const s = { present: true, x: .5, y: .5, palmScale: 1, pinch: false };
+  c.sample(s, 0);
+  c.sample({ ...s, x: .8 }, 50);
+  assert.ok(c.look().x > 0);
+  c.sample({ ...s, present: false }, 100);
+  assert.deepEqual(c.look(), { x: 0, y: 0 });
+  c.sample({ ...s, x: .8 }, 150);
+  c.sample({ ...s, x: .8 }, 200);
+  assert.ok(c.look().x > 0);
+  c.sample({ ...s, present: false }, 501);
+  assert.deepEqual(c.look(), { x: 0, y: 0 });
+  c.sample({ ...s, x: .8 }, 550);
+  c.sample({ ...s, x: .8 }, 600);
+  assert.deepEqual(c.look(), { x: 0, y: 0 });
+});
+
+test('held-offset traces retain turn through occasional missing samples', () => {
+  function meanRate(absentEvery: number) {
+    const c = createSilentRoomController();
+    const s = { present: true, x: .5, y: .5, palmScale: 1, pinch: false };
+    c.sample(s, 0);
+    let total = 0, count = 0;
+    for (let i = 1; i <= 10000; i++) {
+      c.sample({ ...s, x: .8, present: i % absentEvery !== 0 }, i * 24);
+      if (i > 100) { total += c.look().x * 720; count++; }
+    }
+    return total / count;
+  }
+  assert.ok(meanRate(250) >= 25);
+  assert.ok(meanRate(42) >= 22);
+});
