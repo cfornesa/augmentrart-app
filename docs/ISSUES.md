@@ -14869,7 +14869,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Creates:** tests
 - **Changes:** `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/styles.css` (named by the cause record) and the other files the cause record names, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 142
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Curious Visitor (looks at a piece's picture); Independent Interactive Artist (their picture shown)
 - **Platform effect:** Browser. Drag, arrows, fullscreen and embed code work by touch and cursor. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** The image view for a piece shows its picture, orbits by drag and arrow keys, and renders without the lag the owner saw. Pieces and thumbnails are unchanged.
@@ -14887,7 +14887,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; the record is the only document change
 - **Branch:** `docs/s11-04-image-cause`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **Cause record, graded CONFIRMED, LIKELY or ASSUMPTION; the build waits for it, on the S10-07 pattern.** In a fresh clone of `main` and through the public routes (`GET /api/pieces`, `GET /files/<id>`): (a) what `ImmersiveImage.tsx` renders from, and why the main area stayed a dark gradient for Blue Hour Garden with drag and arrows changing nothing visible, while the owner saw the animation render on click (read how the picture source is chosen: the focused piece's thumbnail, `thumbnailUrl`, and the gallery fetch loop, and whether the image view was opened before the S10-07 backfill saved the thumbnails: the walk ran the backfill after the image view check, so the blank view may be a missing thumbnail at that time, LIKELY, not proven); (b) whether the view renders now with a thumbnail present (a read-only look at the live page, nothing written); (c) the cause of the lag the owner reports after the camera is off: whether the room camera, the live frames or the image view's own loop keep running (name the loop, the frame source and whether it stops on camera off); (d) the candidate fixes, each with what it changes, none chosen here. Grade each claim. If the record shows a limit must change, it names the limit and the ruling needed.
@@ -14954,7 +14954,7 @@ Documents and read-only reads only; no gates, no write to production, no backfil
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/image-view`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The image view fix at the recorded cause: the picture shown for every published piece that has one, a plain note and a way back for one that has none, orbit by drag and arrow keys, no loop left running after the camera is off or the view is left. The build ends with: commit, push the named branch, verify the remote tip with `git ls-remote`, report all three.
@@ -14995,7 +14995,7 @@ Gates: `npm test` against a fresh disposable database (`augmentrart_s11_NN_test`
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/image-view`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -15007,10 +15007,12 @@ First commit: the verified merge into `main`, after owner sign-off. **Second com
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s11_04_test`) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s11_04_merge_test`) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**Record (S11-04.3). CONFIRMED** Merge `d7c0a7f340a2eb478b209c511dc59f9550f5d3b4` brought in the four expected files (+82/-1). On the merged tree, 245 tests passed against fresh `augmentrart_s11_04_merge_test`, TypeScript passed and `git diff --check` was clean. The S11-04.2 build recorded real-browser walks 8 of 8 at 375 and 1280, signed in and out, with the picture proven visible by browser hit testing. The owner’s own look at the live image view stands in S11-08.
 
 ---
 
