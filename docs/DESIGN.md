@@ -717,3 +717,11 @@ available for their later builds.
 or the overlay's own frame. An unavailable capture shows a plain note. Focused
 range sliders retain their native arrow controls. The piece thumbnail stays
 unchanged.
+
+### S11-02 room instruments
+
+**CONFIRMED** The focused piece’s instrument slot offers piano, theremin and
+range when the artist allows them. The room and wall overlays use the same
+controls. The artist can choose a recurring audio upload in the editor.
+The visitor’s sound switch starts the loop, with shared mute and volume.
+**ASSUMPTION** The owner’s audible play check remains in S11-08.

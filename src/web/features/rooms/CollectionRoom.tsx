@@ -11,14 +11,14 @@ import { createRoomMicrophone } from './roomMicrophone.js';
 import { microphoneMessage, type MicrophoneState } from '../../../core/microphoneState.js';
 import RoomCamera from './RoomCamera.js';
 import { RoomDownload } from './RoomDownloads.js';
-import WallOverlay, { RoomSoundControls, ScreenshotButton, useFrameCapture, useViewFullscreen } from '../../components/WallOverlay.js';
+import { InstrumentControls } from '../../components/InstrumentControls.js';
+import type { ExhibitControls } from '../../../core/exhibitControls.js';
+import WallOverlay, { useLoopingAudio, RoomSoundControls, ScreenshotButton, useFrameCapture, useViewFullscreen } from '../../components/WallOverlay.js';
 import { createSilentRoomController } from './SilentRoomController.js';
 import { directionStep, isRoomDirection, moveRoom, type RoomDirection } from './movement.js';
 import { createRoomSound, initialRoomSound, type RoomSoundState } from '../../components/roomSound.js';
 
 const start = { x: 0, z: 0 };
-const notes = 'asdfghjk';
-const pitches = [60,62,64,65,67,69,71,72];
 
 export default function CollectionRoom() {
   const [query] = useSearchParams();
@@ -42,13 +42,14 @@ export default function CollectionRoom() {
   const [width, setWidth] = useState(window.innerWidth);
   const [overlay, setOverlay] = useState<number | null>(null);
   const [sound, setSound] = useState(initialRoomSound);
+  const [audioPath, setAudioPath] = useState('');
+  const receiveAudio = useCallback((path: string) => setAudioPath(path), []);
   const [binding, setBinding] = useState<InstrumentBinding | null>(null);
   const [micState, setMicState] = useState<MicrophoneState>('idle');
   const [micUnmuted, setMicUnmuted] = useState(false);
   const microphone = useMemo(() => createRoomMicrophone(setMicState), []);
   const audio = useRef<ReturnType<typeof createRoomSound> | null>(null);
   const soundRef = useRef(sound); soundRef.current = sound;
-  const bindingRef = useRef(binding); bindingRef.current = binding;
   const frame = useRef<HTMLIFrameElement | null>(null);
   const controller = useMemo(createSilentRoomController, []);
   const glide = useRef<{ path: ExhibitPosition[]; frame: number } | null>(null);
@@ -79,6 +80,7 @@ export default function CollectionRoom() {
   const pointer = useRef<number | null>(null);
   const angleRef = useRef(angle); angleRef.current = angle;
   const scene = useRef<HTMLDivElement>(null);
+  const focusedViewer = useRef<HTMLDivElement>(null);
   const { fullscreen, toggle } = useViewFullscreen(scene);
   const close = useRef<HTMLButtonElement>(null);
   const [cameraWall, setCameraWall] = useState<HTMLDivElement | null>(null);
@@ -89,6 +91,7 @@ export default function CollectionRoom() {
   const selection = exhibitSlots(slots, position, width);
   const focus = selection.live[0];
   const current = overlay === null ? focus : pieces[overlay]?.slug;
+  useLoopingAudio(overlay === null ? audioPath : '', sound, focus);
 
   useEffect(() => {
     let live = true;
@@ -133,7 +136,8 @@ export default function CollectionRoom() {
     return () => { window.removeEventListener('resize', resize); audio.current?.dispose(); audio.current = null; };
   }, []);
   useLayoutEffect(() => {
-    setBinding(null); audio.current?.stop(); microphone.stop(); setMicUnmuted(false);
+    setBinding(null); setAudioPath(''); audio.current?.stop(); microphone.stop(); setMicUnmuted(false);
+    const next = { ...soundRef.current, engineOn: false }; soundRef.current = next; setSound(next);
     return () => microphone.stop();
   }, [current, overlay, microphone]);
   const register = useCallback((node: HTMLIFrameElement | null) => { frame.current = node; }, []);
@@ -142,12 +146,6 @@ export default function CollectionRoom() {
     soundRef.current = next; setSound(next);
     microphone.volume(next.muted || !next.engineOn ? 0 : next.volume);
     if (next.muted || !next.engineOn) audio.current?.stop();
-  }
-  function note(midi: number, on: boolean) {
-    const state = soundRef.current;
-    if (!bindingRef.current || bindingRef.current.instrument === 'none') return;
-    audio.current?.note(midi, on, state);
-    if (state.engineOn && !state.muted) frame.current?.contentWindow?.postMessage({ type: 'augmentrart:note', midi, on }, '*');
   }
   const shot = useFrameCapture(frame, overlay === null ? focus : undefined);
   function advanceMotion(key: Motion) {
@@ -191,12 +189,9 @@ export default function CollectionRoom() {
       if (overlay === null && isRoomDirection(e.key)) {
         e.preventDefault(); if (!e.repeat) startMove(e.key);
       }
-      const n = notes.indexOf(e.key.toLowerCase());
-      if (n >= 0 && !e.repeat) note(pitches[n]!, true);
     }
     function up(e: KeyboardEvent) {
       if (e.key === held.current && pointer.current === null) stop();
-      const n = notes.indexOf(e.key.toLowerCase()); if (n >= 0) note(pitches[n]!, false);
     }
     window.addEventListener('keydown', down); window.addEventListener('keyup', up); window.addEventListener('blur', stop);
     return () => { stop(); window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', stop); };
@@ -222,7 +217,8 @@ export default function CollectionRoom() {
   function open(index: number, button?: HTMLButtonElement) {
     cancelGlide(); stop(); opener.current = button ?? null; setBinding(null); setOverlay(index);
   }
-  const soundAvailable = binding && (binding.instrument !== 'none' || binding.mic);
+  const soundAvailable = Boolean(audioPath || (binding && (binding.instrument !== 'none' || binding.mic)));
+  const instrumentControls = (binding as (InstrumentBinding & { controls?: ExhibitControls }) | null)?.controls;
   const micControls = binding?.mic && <div className="room-microphone">
     <button onClick={() => {
       if (micState === 'starting' || micState === 'live') {
@@ -266,9 +262,9 @@ export default function CollectionRoom() {
           <div className="room-end room-end--left" /><div className="room-end room-end--right" />
           {pieces.map((piece, i) => <div key={piece.slug} className="room-slot" data-live={overlay === null && selection.live.includes(piece.slug)}
             style={{ transform: `translate3d(calc(-50% + ${slots[i]!.x}px), -50%, -500px)` }}>
-            <div className="room-slot__surface">
+            <div className="room-slot__surface" ref={piece.slug === focus && overlay === null ? focusedViewer : undefined}>
               {overlay === null && selection.live.includes(piece.slug)
-                ? <RoomPiece piece={piece} {...(piece.slug === focus ? { register, onBinding } : {})} />
+                ? <RoomPiece piece={piece} {...(piece.slug === focus ? { register, onBinding, onAudio: receiveAudio } : {})} />
                 : piece.thumbnailUrl ? <img src={piece.thumbnailUrl} alt="" /> : <span>No thumbnail</span>}
             </div>
             <button className="room-slot__open" onClick={e => { if (moveAction('piece', piece.slug === focus) === 'open') open(i, e.currentTarget); else go({ x: slots[i]!.x, z: -250 }); }} aria-label={`Open ${piece.title}`}>{piece.title} · {piece.artist.name}</button>
@@ -307,18 +303,17 @@ export default function CollectionRoom() {
           <span role="status">{selection.live.length} live slots</span>
           {focus && pieces.find(p => p.slug === focus)?.thumbnailUrl && <Link className="button--secondary" to={`/room/image/${encodeURIComponent(focus)}`}>View focused image</Link>}
           {soundAvailable && <><RoomSoundControls state={sound} change={changeSound} />
-            {sound.engineOn && <div className="room-notes" aria-label="Room instrument">
-              {pitches.map((pitch, i) => <button key={pitch} onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); note(pitch, true); }}
-                onPointerUp={() => note(pitch, false)} onPointerCancel={() => note(pitch, false)}
-                onClick={e => { if (e.detail === 0) { note(pitch, true); note(pitch, false); } }}>{notes[i]!.toUpperCase()}</button>)}
-            </div>}</>}
+            </>}
         </div>
         <div className="room-control-slot room-control-slot--piece">
           {focus && <button onClick={e => { const index = pieces.findIndex(p => p.slug === focus);
             if (index >= 0) open(index, e.currentTarget); }}>Open focused piece</button>}
         </div>
         </div>
-        <div className="room-control-slot--instrument" />
+        <div className="room-control-slot room-control-slot--instrument">
+          {overlay === null && binding && instrumentControls?.sound && <InstrumentControls viewer={focusedViewer} sound={sound}
+            binding={{ ...binding, mic: false, controls: { ...instrumentControls, camera: false, hand: false } }} />}
+        </div>
         <div className="room-control-slot room-control-slot--microphone">{micControls}</div>
       </div>
       </div>

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { MAX_UPLOAD_BYTES } from '../../../core/uploadRules.js';
 
-type UploadRole = 'image' | 'model';
+type UploadRole = 'image' | 'model' | 'audio';
 type UploadedFile = {
   id: string;
   name: string;
@@ -152,10 +152,11 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
       <fieldset className="uploads__roles">
         <legend>What are you uploading?</legend>
         <label className="uploads__choice"><input type="radio" name="upload-role" value="image" checked={role === 'image'} onChange={() => setRole('image')} />Picture (PNG or JPEG)</label>
+        <label className="uploads__choice"><input type="radio" name="upload-role" value="audio" checked={role === 'audio'} onChange={() => setRole('audio')} />Audio (MP3, WAV or Ogg)</label>
         <label className="uploads__choice"><input type="radio" name="upload-role" value="model" checked={role === 'model'} onChange={() => setRole('model')} />3D model (GLB or glTF)</label>
       </fieldset>
       <label className="uploads__file-label" htmlFor="uploads-file">Choose a file</label>
-      <input id="uploads-file" className="uploads__file" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg,.glb,.gltf,model/gltf-binary,model/gltf+json" onChange={(event) => setSelected(event.currentTarget.files?.[0] ?? null)} />
+      <input id="uploads-file" className="uploads__file" type="file" accept="audio/mpeg,audio/wav,audio/ogg,.mp3,.wav,.ogg,image/png,image/jpeg,.png,.jpg,.jpeg,.glb,.gltf,model/gltf-binary,model/gltf+json" onChange={(event) => setSelected(event.currentTarget.files?.[0] ?? null)} />
       <p className="uploads__limit">Up to {UPLOAD_SIZE_LABEL} per file.</p>
       <button className="button" type="submit" disabled={!role || !selected || uploading}>{uploading ? 'Uploading…' : 'Upload'}</button>
       {uploadMessage && <p className={uploadMessage.startsWith('Uploaded.') ? 'uploads__success' : 'uploads__error'} role={uploadMessage.startsWith('Uploaded.') ? 'status' : 'alert'}>{uploadMessage}</p>}
@@ -167,8 +168,8 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
       {loadError ? <div className="uploads__load-error" role="alert"><p>We could not load this. Try again.</p><button className="button--secondary" onClick={() => void load()}>Try again</button></div>
         : files.length === 0 ? <p className="uploads__empty">You have no files yet.</p>
           : <ul>{files.map((file) => <li className="uploads__row" key={file.id}>
-            {file.role === 'image' ? <img className="uploads__thumbnail" src={`/files/${encodeURIComponent(file.id)}?access=${encodeURIComponent(file.access)}`} alt="" /> : <span className="uploads__model" aria-label="3D model">3D model</span>}
-            <div className="uploads__details"><strong>{file.name}</strong><span>{file.role === 'image' ? 'Picture' : '3D model'}</span><span>{formatSize(file.sizeBytes)}</span><time dateTime={file.createdAt}>{new Date(file.createdAt).toLocaleDateString()}</time><p className="uploads__used">{file.usedIn.length === 0 ? 'Not used in any piece.' : `Used in: ${file.usedIn.map((piece) => piece.title).join(', ')}`}</p></div>
+            {file.role === 'image' ? <img className="uploads__thumbnail" src={`/files/${encodeURIComponent(file.id)}?access=${encodeURIComponent(file.access)}`} alt="" /> : <span className="uploads__model">{file.role === 'audio' ? 'Audio' : '3D model'}</span>}
+            <div className="uploads__details"><strong>{file.name}</strong><span>{file.role === 'image' ? 'Picture' : file.role === 'audio' ? 'Audio' : '3D model'}</span><span>{formatSize(file.sizeBytes)}</span><time dateTime={file.createdAt}>{new Date(file.createdAt).toLocaleDateString()}</time><p className="uploads__used">{file.usedIn.length === 0 ? 'Not used in any piece.' : `Used in: ${file.usedIn.map((piece) => piece.title).join(', ')}`}</p></div>
             {askingId === file.id ? (
               <div className="uploads__question" role="group" aria-labelledby={`delete-question-${file.id}`}>
                 <p id={`delete-question-${file.id}`}>{uploadDeleteWarning(file.usedIn)}</p>

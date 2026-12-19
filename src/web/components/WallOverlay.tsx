@@ -94,13 +94,23 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
   const view = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement | null>(null);
   const [reset, setReset] = useState(0);
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
+  const [audio, setAudio] = useState('');
+  const receiveAudio = useCallback((path: string) => setAudio(path), []);
+  const [armed, setArmed] = useState(false);
+  const activeSound = { ...sound, engineOn: armed && sound.engineOn };
+  function changeSound(next: RoomSoundState) { setArmed(next.engineOn); change(next); }
+  useLoopingAudio(audio, activeSound, piece?.slug);
   const setFrame = useCallback((node: HTMLIFrameElement | null) => { frame.current = node; register(node); }, [register]);
   const shot = useFrameCapture(frame, piece?.slug);
+  function stopSound() { setArmed(false); change({ ...sound, engineOn: false }); setAudio(''); }
+  function selectPiece(next: number) { if (next !== index) { stopSound(); select(next); } }
+  function closeOverlay() { stopSound(); close(); }
   const { fullscreen, toggle } = useViewFullscreen(view);
   if (!piece) return null;
   return <div ref={view} className={`room-overlay${fullscreen ? ' room-view-fullscreen' : ''}`} role="dialog" aria-modal="true" aria-label="Artwork full view">
     <div className="room-overlay__frame">
-      <RoomPiece key={`${piece.slug}:${reset}`} piece={piece} overlay sound={sound} register={setFrame} onBinding={onBinding} onEscape={close} />
+      <RoomPiece key={`${piece.slug}:${reset}`} piece={piece} overlay sound={activeSound} instrumentSlot={slot} onAudio={receiveAudio} register={setFrame} onBinding={onBinding} onEscape={closeOverlay} />
     </div>
     <div className="exhibit-controls room-control-menus" aria-label="Artwork controls">
       <div className="room-control-slot room-control-slot--view">
@@ -108,16 +118,37 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
         <button onClick={() => setReset(n => n + 1)}>Reset view</button>
         <ScreenshotButton {...shot} />
       </div>
-      <div className="room-control-slot room-control-slot--sound"><RoomSoundControls state={sound} change={change} /></div>
+      <div className="room-control-slot room-control-slot--sound"><RoomSoundControls state={activeSound} change={changeSound} /></div>
       <div className="room-control-slot room-control-slot--microphone">{microphone}</div>
       <div className="room-control-slot room-control-slot--piece">
-        <button onClick={() => select((index + pieces.length - 1) % pieces.length)}>Previous</button>
+        <button onClick={() => selectPiece((index + pieces.length - 1) % pieces.length)}>Previous</button>
         <strong>{piece.title}</strong>
-        <button onClick={() => select((index + 1) % pieces.length)}>Next</button>
+        <button onClick={() => selectPiece((index + 1) % pieces.length)}>Next</button>
         {piece.thumbnailUrl && <Link className="button--secondary" to={`/room/image/${encodeURIComponent(piece.slug)}`}>View image</Link>}
-        <button onClick={close}>Close</button>
+        <button onClick={closeOverlay}>Close</button>
       </div>
-      <div className="room-control-slot--instrument" />
+      <div className="room-control-slot room-control-slot--instrument" ref={setSlot} />
     </div>
   </div>;
+}
+
+// The owner changes with the displayed piece. A sound press enables playback.
+export function useLoopingAudio(path: string, sound: RoomSoundState, owner?: string) {
+  const audio = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => {
+    if (!path || !owner) return;
+    const element = new Audio(path);
+    element.loop = true;
+    element.preload = 'none';
+    audio.current = element;
+    return () => { element.pause(); element.removeAttribute('src'); element.load(); audio.current = null; };
+  }, [path, owner]);
+  useEffect(() => {
+    const element = audio.current;
+    if (!element) return;
+    element.volume = sound.volume;
+    element.muted = sound.muted;
+    if (sound.engineOn) void element.play().catch(() => {});
+    else element.pause();
+  }, [path, owner, sound.engineOn, sound.muted, sound.volume]);
 }

@@ -1,4 +1,6 @@
-import { useFrameCapture } from '../../components/WallOverlay.js';
+import { useFrameCapture, useLoopingAudio, RoomSoundControls } from '../../components/WallOverlay.js';
+import { initialRoomSound } from '../../components/roomSound.js';
+import { readSetting } from '../../../core/pieceRegistry.js';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { buildPieceDocument } from '../../../core/pieceDocument';
 import type { PieceDetail } from '../../api';
@@ -13,6 +15,10 @@ import type { ViewerProps } from '../../screens/PiecePage';
 
 export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone }: ViewerProps) {
   const slug = piece.slug;
+  const audioPath = readSetting(piece.version.htmlCode, 'recurring-audio');
+  const [sound, setSound] = useState(initialRoomSound);
+  useLoopingAudio(audioPath, sound, slug);
+  useEffect(() => { setSound(initialRoomSound()); }, [slug]);
   const immersive = standalone && new URLSearchParams(window.location.search).get('form') === 'immersive';
   const binding = instrumentBinding(piece.version.htmlCode, immersive);
   const controls = exhibitControls(piece.version.htmlCode, overlayKind(piece.version));
@@ -50,7 +56,8 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
       : kind === '3d' ? <WorldForm piece={piece} frame={frame} resetKey={resetKey} />
       : <PieceFrame piece={piece} viewerFrame={frame} />}
     {binding?.hand && <p className="hand-steering-help">Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
-    <Controls {...{ instrumentControls: binding && <div className="exhibit-controls" style={{ display: 'contents' }}><InstrumentControls viewer={viewer} binding={{ ...binding, slug, controls }} /></div> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
+    {audioPath && <RoomSoundControls state={sound} change={setSound} />}
+    <Controls {...{ instrumentControls: binding && <div className="exhibit-controls" style={{ display: 'contents' }}><InstrumentControls viewer={viewer} {...(audioPath ? { sound } : {})} binding={{ ...binding, slug, controls }} /></div> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
       fullscreen={fullscreen} toggleFullscreen={() => void toggleFullscreen()} capture={capture}
       capturing={capturing} captureFailed={captureFailed}
       love={Love && <Love slug={piece.slug} />} download={OwnerAction && <OwnerAction slug={piece.slug} />} />

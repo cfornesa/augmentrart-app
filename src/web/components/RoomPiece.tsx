@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { readSetting } from '../../core/pieceRegistry.js';
 import { buildPieceDocument } from '../../core/pieceDocument.js';
 import { pieceKind } from '../../core/pieceKind.js';
 import { instrumentBinding } from '../../core/instrumentSignals.js';
@@ -13,7 +15,9 @@ function roomDocument(piece: PieceDetail, steering: boolean, overlay: boolean) {
     .replace('<head>', '<head><script>window.addEventListener("error",function(){parent.postMessage({type:"augmentrart:piece-error"},"*")});window.addEventListener("unhandledrejection",function(){parent.postMessage({type:"augmentrart:piece-error"},"*")});</script>');
 }
 
-export function RoomPiece({ piece, overlay = false, passive = false, register, onBinding, onEscape, sound }: {
+export function RoomPiece({ piece, overlay = false, passive = false, register, onBinding, onEscape, sound, instrumentSlot, onAudio }: {
+  instrumentSlot?: HTMLElement | null;
+  onAudio?(path: string): void;
   sound?: import('./roomSound.js').RoomSoundState;
   piece: GalleryPiece; overlay?: boolean; passive?: boolean;
   register?(frame: HTMLIFrameElement | null): void;
@@ -36,8 +40,8 @@ export function RoomPiece({ piece, overlay = false, passive = false, register, o
     return () => { current = false; };
   }, [piece.slug, attempt]);
   useEffect(() => {
-    if (detail) { const binding = instrumentBinding(detail.version.htmlCode, true); onBinding?.(binding && { ...binding, slug: piece.slug }); }
-  }, [detail, onBinding, piece.slug]);
+    if (detail) { const binding = instrumentBinding(detail.version.htmlCode, true); onBinding?.(binding && { ...binding, slug: piece.slug, controls: exhibitControls(detail.version.htmlCode, overlayKind(detail.version)) } as typeof binding); onAudio?.(readSetting(detail.version.htmlCode, 'recurring-audio')); }
+  }, [detail, onBinding, onAudio, piece.slug]);
   useEffect(() => {
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow) return;
@@ -59,8 +63,7 @@ export function RoomPiece({ piece, overlay = false, passive = false, register, o
   if (!overlay) return iframe;
   return <div className="exhibit-viewer">
     <div className="exhibit-frame" ref={viewer}>{iframe}</div>
-    {binding && Object.values(controls).some(Boolean) && <div className="exhibit-controls">
-      <InstrumentControls viewer={viewer} {...(sound ? { sound } : {})} binding={{ ...binding, mic: false, slug: piece.slug, controls }} />
-    </div>}
+    {binding && Object.values(controls).some(Boolean) && instrumentSlot && createPortal(
+      <InstrumentControls viewer={viewer} {...(sound ? { sound } : {})} binding={{ ...binding, mic: false, slug: piece.slug, controls }} />, instrumentSlot)}
   </div>;
 }

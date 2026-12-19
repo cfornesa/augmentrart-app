@@ -1,9 +1,9 @@
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 export const UPLOAD_SIZE_LABEL = `${MAX_UPLOAD_BYTES / (1024 * 1024)} MB`;
 
-export type UploadRole = 'image' | 'model';
-export type UploadContentType = 'image/png' | 'image/jpeg' | 'model/gltf-binary' | 'model/gltf+json';
-export type UploadFileType = { contentType: UploadContentType; extension: 'png' | 'jpg' | 'glb' | 'gltf'; role: UploadRole };
+export type UploadRole = 'image' | 'model' | 'audio';
+export type UploadContentType = 'image/png' | 'image/jpeg' | 'model/gltf-binary' | 'model/gltf+json' | 'audio/mpeg' | 'audio/wav' | 'audio/ogg';
+export type UploadFileType = { contentType: UploadContentType; extension: 'png' | 'jpg' | 'glb' | 'gltf' | 'mp3' | 'wav' | 'ogg'; role: UploadRole };
 
 function isModelJson(json: unknown): json is { asset: { version: string }; buffers?: unknown; images?: unknown } {
   if (!json || typeof json !== 'object' || Array.isArray(json)) return false;
@@ -34,6 +34,12 @@ function parseJson(bytes: Buffer): unknown {
 export type UploadInspection = { file: UploadFileType } | { error: 'wrong_type' | 'model_not_single_file' };
 
 export function inspectUploadBytes(bytes: Buffer): UploadInspection {
+  if (bytes.length >= 12 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WAVE')
+    return { file: { contentType: 'audio/wav', extension: 'wav', role: 'audio' } };
+  if (bytes.length >= 27 && bytes.toString('ascii', 0, 4) === 'OggS')
+    return { file: { contentType: 'audio/ogg', extension: 'ogg', role: 'audio' } };
+  if (bytes.length >= 10 && (bytes.toString('ascii', 0, 3) === 'ID3' || (bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0 && (bytes[1]! & 0x06) === 0x02)))
+    return { file: { contentType: 'audio/mpeg', extension: 'mp3', role: 'audio' } };
   if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
     return { file: { contentType: 'image/png', extension: 'png', role: 'image' } };
   }

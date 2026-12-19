@@ -909,3 +909,27 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
   top: auto; bottom: 35vh; left: 0; max-height: 25vh;
   background: #252234;
 }
+
+.room-control-menus .room-control-slot--instrument {
+  grid-area: instrument;
+  max-width: 100%;
+}
+.room-scene > .room-control-menus {
+  grid-template-areas: "instrument instrument instrument" "view view view" "camera move sound";
+}
+.room-overlay > .room-control-menus {
+  grid-template-areas: "instrument instrument instrument" "view sound piece";
+}
+.room-control-menus .instrument-scroll { max-width: 100%; }
+.room-control-menus .instrument-range { display: flex; flex-wrap: wrap; gap: .35rem; }
+.room-control-menus .instrument-range[hidden] { display: none; }
+@media (max-width: 600px) {
+  .room-scene > .room-control-menus {
+    grid-template-areas: "instrument" "view" "camera" "sound" "piece" "move";
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .room-overlay > .room-control-menus {
+    grid-template-areas: "instrument" "view" "sound" "piece";
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
