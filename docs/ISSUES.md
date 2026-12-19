@@ -13838,7 +13838,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Creates:** none
 - **Changes:** `tests/e2e/public.spec.ts` (the Finding 1 test fix), `src/web/features/viewer/PieceViewer.tsx` (the Finding 2 fix: the regular view reads the one exhibit controls rule), tests, `docs/ISSUES.md`
 - **GitHub number:** 139
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Independent Interactive Artist and Aspiring Creator (set the hide flags); Curious Visitor (meets the piece as the artist set it)
 - **Platform effect:** Browser; the regular piece view and the room overlay read the same rule, so a later app shell reads the same answer.
 - **What changes for existing users and pieces:** a control an artist hid for a piece is now hidden on the piece's own page too, as it already is in the room overlay. Pieces with no hide flags set look and play as they do now. The public spec matches the S10-04 room behaviour.
@@ -13856,7 +13856,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/review-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 (1) The Finding 1 test fix: `tests/e2e/public.spec.ts`, the test at lines 583-636 ("exhibit controls follow declarations and share the room camera"), updated to the S10-04 behaviour — it moves to or focuses the piece before opening it — and passing at 375 and 1280. The product's click-to-move behaviour does not change. First step: run the test as it stands and record the failure; if the failure proves a product bug instead of a stale spec, stop and report (the entry's stop line). (2) The Finding 2 code fix: `src/web/features/viewer/PieceViewer.tsx` passes the piece's controls from the one rule, `src/core/exhibitControls.ts`, so an artist's hide flags apply on the piece's own page as they do in the overlay. (3) The real GitHub number for this issue, written into this entry (Muse creates the issue in milestone 10 after the planning merge and gives the number in the build starter).
@@ -13889,7 +13889,7 @@ The fixed spec passes at both widths; the regular view honours the hide flags; n
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/review-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-14 status line to **Closed** in this file and records the merge hash and the proof.
@@ -13905,6 +13905,13 @@ Step 0: origin and both tips as reported; the diff holds only the files this ent
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every S10-14 status line reads Closed.
+
+**Merge result**
+
+CONFIRMED: Merge `9c09303fdb330b7552362d88160da28f0084b937` passed the merged-tree gates. Origin and both tips matched the recorded anchors, the build was one commit, and the merge changed only the three named files. `git diff --check` passed. `npm test` passed 241 tests with zero skips on fresh disposable database `augmentrart_s10_14_test_3`. `npm run check` passed separately. The fixed public spec and automated Clerk sign-in setup passed at 375 and 1280 with `E2E_BASE_URL` unset. Chromium required outside-sandbox execution after a macOS Mach port permission denial. The merge tip was verified with `git ls-remote origin refs/heads/main`.
+
+CONFIRMED: Finding 1, the blocking S10-12 review finding, is fixed on the merged tree. The S10-13 deploy walk starts from a green public spec.
+
 
 ---
 
