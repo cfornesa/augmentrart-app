@@ -14697,7 +14697,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Creates:** tests
 - **Changes:** the microphone mount in `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/roomMicrophone.ts`, the exhibit controls rule in core if the cause record names it, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 144
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Tinkerer and Independent Interactive Artist (sound-reactive pieces); Curious Visitor (speaks to a piece)
 - **Platform effect:** Browser. The microphone is visitor-activated and needs a secure context, which augmentrart.com has; a web view that blocks the microphone shows the refusal text. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** A piece that declares a microphone binding shows the microphone control in the room and the overlay, and reacts. Pieces with no microphone binding show none. The refusal paths show plain words.
@@ -14715,7 +14715,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; the record is the only document change
 - **Branch:** `docs/s11-03-microphone-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **Cause record, graded.** In the working tree of a fresh clone of `main`, read `CollectionRoom.tsx` (`micControls = binding?.mic && …`, with the Start, Cancel, Stop, Mute and Unmute buttons and the `microphoneMessage` states) and `roomMicrophone.ts`. The S10-02 build proved a microphone path in its own walk scope, yet no live overlay showed a microphone control. State which holds: (a) the eight live pieces declare no `mic` binding (an artist action; the cause then is that no live piece offers it and the walk could not reach the control); (b) the binding is declared but the overlay does not receive it; (c) the control exists but is hidden by the surface. For each live piece say which. Say whether the control is mounted in the room scene as well as the overlay. Say what S11-03.2 builds and which of the walk's un-run checks (denied, no device, lost, release on leave) need a piece that declares a microphone, and which seeded or test piece S11-03.2 and S11-08 use for them. LIKELY (a) or (b); not proven.
@@ -14796,7 +14796,7 @@ Documents and read-only reads only; no gates, no microphone is opened, no key va
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-microphone`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The microphone control reachable in the room and the exhibit overlay for every piece that declares it and whose artist allows it, at the cause S11-03.1 names, mounted in the slot the S11-01.1 shape record names, with start, cancel, stop, mute and unmute, the three refusal paths (denied, no device, lost) in plain words, and release on close and on leave. If the cause is that live pieces declare no microphone, the build adds a seeded or test piece for the walk and records that the live pieces are an artist action. The build ends with: commit, push the named branch, verify the remote tip with `git ls-remote`, report all three.
@@ -14842,7 +14842,7 @@ Gates: `npm test` against a fresh disposable database (`augmentrart_s11_NN_test`
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-microphone`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -14858,6 +14858,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**Record (S11-03.3). CONFIRMED** Merge `72bc8493fbcdbfee51ee49b394c0aecb9e4c0aba` brought in the eight expected files (+249/-60). On the merged tree, 244 tests passed against fresh `augmentrart_s11_03_merge_test`, TypeScript passed and the diff check was clean. The S11-03.2 build recorded outside-sandbox walks 6 of 6 at 375 and 1280, including Clerk test sign-in. The owner’s real microphone, speakers and live refusal checks stand in S11-08.
 
 ---
 
