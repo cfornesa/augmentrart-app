@@ -644,6 +644,16 @@ Scope level only, inserted Dec 17, 2026 from the S9-08 deployed walk and the own
 
 Scope level only; the slice 11 planning pass sets screens and words. The piece experience in the room and the overlay works as the PHP version did. Six findings from the S10-13 deployed walk: W1 #140 control surface, W2 #141 instruments, W3 #144 microphone, W4 #142 image view, W5 #143 hand movement, W6 #145 host script tag. Listed in `docs/ISSUES.md`, "Future slices". No design is set here.
 
+**Slice 11 design scope notes (planning pass, Dec 18, 2026; full entries in `docs/ISSUES.md`, S11-00 to S11-08). Scope level only. Every part below is not yet built.**
+
+- **Room control surface (S11-01, W1):** the direction and camera controls sit inside the piece view, in the room scene and in the overlay, as in the PHP Augment Humankind version, not in a separate bar. A held press by touch or cursor keeps moving until release. Keyboard arrows work without the room holding focus. Slice 12's control bar organisation items stay slice 12. Not yet built.
+- **Take screenshot (S11-01, owner ruling Dec 18, 2026):** one named function of the control surface set. It stands on the regular piece page (S8-05) and is added to the room and the exhibit overlay on the same terms: a fresh capture from the piece frame, a PNG download, nothing stored, the thumbnail untouched, a plain note and no file for a piece with no drawable surface. Not yet built for the room and overlay.
+- **Instruments in the room (S11-02, W2):** playable piano and theremin with the range control in the room and the overlay, for pieces that declare them and whose artist allows them, mounted in the slots the control surface defines. A recurring audio file per piece is a ruling question for the owner, not yet ruled. Not yet built.
+- **Microphone in the room and exhibit views (S11-03, W3):** the microphone control, its plain refusal words (denied, no device, lost) and release on leave in the room and the overlay, for pieces that declare a microphone. Not yet built.
+- **Image view (S11-04, W4):** the picture renders, orbits by drag and arrow keys, and leaves no loop running after the camera is off. The cause is recorded before the build. Not yet built.
+- **Hand movement (S11-05, W5):** steadier hand control, with a measured rate and jitter target set from a read-only record before the build. Not yet built.
+- **Clean single-piece download (S11-06, W6):** the single piece file is the same bytes as its ZIP entry and carries no host script tag. Not yet built.
+
 ## Slice 12: personal spaces and design (not yet built)
 
 - **Site layer,** set by the owner: home, gallery, feed, posts, site chrome, default theme.
