@@ -15484,7 +15484,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the deploy and walk record) only
 - **GitHub number:** 148
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** all four
 - **Platform effect:** Live site on Replit at augmentrart.com; walked at exact 375 and 1280, signed out and signed in.
 - **What changes for existing users and pieces:** The slice 11 builds go live. Any migration is stated and checked against both databases, read-only, before the publish.
@@ -15502,7 +15502,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `feat/replit-deploy-slice11`
-- **Status:** Done on the branch: deployed and walked, record below; merge and close-out stand in S11-08.2.
+- **Status:** Closed
 
 **1. Deliverables**
 Slice 11 published on Replit from `main` after the publish gate (what changed since the published files; any migration stated and checked against both databases, read-only). Publishing is the owner's approval, as in S10-13. The deployed walk is recorded here.
@@ -15602,7 +15602,7 @@ Every check passes at both widths, or each failure is recorded as a finding with
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/replit-deploy-slice11`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -15614,10 +15614,12 @@ First commit: the verified merge into `main`, after owner sign-off. **Second com
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s11_08_test`) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompt name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s11_08_test_2`) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**Record (S11-08.2).** **CONFIRMED** merge `a33b0b81d4d6ef0561f580f8042c803f3d0b8bd4`, second parent `d23b176788033f9f749860f38fbb9c9f17eaeb81`. The pinned main and branch tips matched; the branch record occurred once and the merge diff held only `docs/ISSUES.md` (+68/−1). Diff and type checks passed. The first test run passed 247/248 with a download bundle HTTP status failure; that test passed in isolation and the full rerun passed 248/248 against fresh `augmentrart_s11_08_test_2`. The deployed walk and its limits remain recorded in S11-08.1. Status counts (Open/Closed) after close-out are slice 9 0/32, slice 10 0/49, slice 11 0/37, and S11-08 0/3.
 
 ---
 
