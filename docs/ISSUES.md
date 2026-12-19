@@ -13668,6 +13668,38 @@ Read-only. No gates are changed; the reviewer reports the results of `npm test`,
 **5. Criteria and pass test**
 **Pass test:** the report is delivered and recorded by S10-12.2; blocking findings are listed for S10-13.
 
+**Review result — OpenCode Go, Claude Haiku 5.5.** CONFIRMED — The review ran read-only on main `2cefcf8201edaff6b8bec410313a564663b28ebb`. No tracked file changed.
+
+**Gates.** CONFIRMED — `npm test` passed 241/241, 0 skipped, on the fresh database `augmentrart_s10_12_test`. `npm run check` passed and `git diff --check` was clean.
+
+**Platform check.** CONFIRMED — The slice 10 subset of `tests/e2e/public.spec.ts` ran at 375 and 1280. 10 passed and 2 failed, both instances of the test in Finding 1. `siteChrome.spec.ts` and the desktop pass of `room-download-auth.spec.ts` were not run. Layout at 375 and 1280 was not judged, as the review used automated assertions without screenshot inspection. A later app shell must grant camera and microphone permission (S10-01, S10-02). The inclusion filter is server-side so a later shell reads the same answer (S10-08).
+
+**Standing rules.** CONFIRMED — Sandbox `allow-scripts` only in every view, with no `allow-same-origin` anywhere, holds. Visitor-activated microphone and camera with every sample on the device holds. Published-only visibility and the floor in every download hold. The thumbnail ruling and its limits hold, with backfill coverage dependent on a manual run (Finding 4). The inclusion setting and the slice 11 line in S10-11 hold. The exhibit controls rule carries Finding 2 and the no-CDN rule as it touches piece templates carries Finding 15.
+
+**Findings**
+
+1. **BLOCKING.** `tests/e2e/public.spec.ts:583-636` fails on main at phone and desktop. The spec predates S10-04, clicking “Open all” and expecting the full-view dialog. Since S10-04, clicking a non-focused slot moves the room and only the focused piece opens. LIKELY — This explains the failure. The fix is in the test and is listed for S10-13.
+2. **Not blocking.** The regular view does not read the exhibit controls rule. `src/web/features/viewer/PieceViewer.tsx:94` passes no controls, so an artist's hide flags do not apply on the piece's own page. **OWNER RULING (Dec 18, 2026, accepted as recommended)** — The hide flags apply on the piece's own page too. The code fix joins the fixes issue.
+3. **Not blocking, record.** The regular-view microphone keeps its own lifecycle (`InstrumentControls.tsx`). S10-02's one-rule criterion stands only in part, as its own record already states.
+4. **Not blocking, LIKELY.** Thumbnail backfill passes no file-access map (`thumbnailApi.ts:85`), so a piece whose code references `/files/<id>` gets no thumbnail from backfill. The live eight pieces use no `/files/` addresses and are unaffected. Expect this in the S10-13 backfill walk.
+5. **Not blocking.** Click-to-move clamps z to a hard-coded ±900 (`src/core/roomMove.ts:5`, `CollectionRoom.tsx:228`) while the S10-04 records say “room extent”.
+6. **Not blocking, record.** The `sonic_params` record named at ISSUES.md:13328 does not exist in code. Storage is the `augmentrart-settings` element. Keys claimed at least 44px at :13346 include black keys of 28px. Files changed omit `rangeOverride.ts`, `instrumentSignals.ts`, `ai/routes.ts` and `piano.playwright.config.ts`. At :13357 the record requires owner recording while the entry is Closed, with the owner check deferred to S10-13.
+7. **Not blocking, record.** S10-03 at :12582 names a boundary test that stands in `tests/exhibitSlots.test.ts`, not `tests/boundaries.test.ts`. At :12635 it says 7/7 where `tests/roomHandStep.test.ts` holds 3 tests.
+8. **Not blocking, record.** S10-04's file list omits the placement screenshots `docs/room-s10-04-375.png` and `docs/room-s10-04-1280.png`.
+9. **Not blocking, record.** S10-05's build file list names 6 of the 13 files the merge changed.
+10. **Not blocking, record.** S10-06 Creates omits `RoomDownloads.tsx` and `WallDownload.tsx`. The planned reuse of the download client was not done. Both components call `apiFetch` directly.
+11. **Not blocking, record.** S10-07 Changes names `src/core/pieceDocument.ts` and `src/server/features/thumbnails/`, which the merge did not touch. S10-07.1 line citations point to pinned tree `e302b14`, not main. The owner's reading of the hand-written serialiser is not recorded in the entry, which stands in Muse's record of the owner's acceptance.
+12. **Not blocking, record; fix before S10-13 closes.** S10-08 touches sign-in but names no deployed-walk proof. The S10-13 entry is that walk and this record names it as the proof. The file list omits `src/core/roomInclusion.ts`, `pieceRegistry.ts:28`, the identity route, `AuthControls.tsx`, `styles.css:234` and `ai/routes.ts:141`. The one-time notice is stored per browser, not per artist.
+13. **Not blocking, record.** S10-10 names `src/web/features/rooms/` for the header fix, which is CSS only (`styles.css:823-827`). It omits `AuthControls.tsx`, changed in `b131fbc`. The icon's source path stands in Muse's record, copied unchanged from the old repo's `assets/brand` folder supplied by the owner.
+14. **Not blocking, record.** S10-11 Changes omits `src/server/db/adminStore.ts`, changed in `4cdbb97`.
+15. **Not blocking.** Piece templates load libraries from `cdn.jsdelivr.net` (`src/core/templates/threejs.ts:5`, `c2.ts:5`, `aframe.ts:5`, `p5.ts:5`). **OWNER RULING (Dec 18, 2026, accepted as recommended)** — The no-CDN rule binds platform surfaces. Piece templates stand as a recorded exception, as the earlier records state the limit.
+16. **Not blocking, maintainability.** The platform-room read loads every public piece and filters in memory with no LIMIT (`src/server/db/store.ts:86-89`).
+17. **Not a finding.** One broader `public.spec.ts` run stalled for over 10 minutes at a desktop test and was stopped. The slice 10 subset completed in 34s. This was not reproduced and is not classified.
+
+**Record versus build.** S10-01 to S10-11 each carry at least one record disagreement, listed in Findings 2, 3 and 5 to 14. No disagreement changes what the built code does, except Finding 2, which the owner's ruling sends to the fixes issue as code.
+
+**Blocking findings for S10-13:** Finding 1 only. A blocking finding exists, so the next planning step after this record merges writes a fixes issue in the S9-09 pattern. Its known contents are the Finding 1 test fix and Finding 2 code fix. None is written in this run.
+
 ### Prompt S10-12.2: documentation: review record
 
 - **Kind:** documentation
@@ -13691,6 +13723,8 @@ Documents only; `git diff --check` clean; the diff holds only `docs/ISSUES.md`; 
 
 **5. Criteria and pass test**
 **Pass test:** the record is pushed on `docs/slice-10-review` and verified with `git ls-remote`.
+
+**Record result.** The S10-12.1 review report, owner rulings and blocking list are recorded above. Only `docs/ISSUES.md` changes. `git diff --check` and the remote tip are verified at close-out. Status lines remain Open for S10-12.3.
 
 ### Prompt S10-12.3: merge of `docs/slice-10-review`
 
