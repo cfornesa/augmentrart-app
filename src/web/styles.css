@@ -837,3 +837,75 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .room-frame--dark .room-slot, .room-frame--dark .room-look-preview__frame { border: 9px solid #24212a; }
 .room-look-preview { margin: 1rem 0; width: min(100%, 320px); height: 160px; display: grid; place-items: center; background: linear-gradient(to bottom, var(--room-ceiling) 0 15%, var(--room-wall) 15% 80%, var(--room-floor) 80%); }
 .room-look-preview__frame { width: 35%; height: 45%; background: #191722; border: 9px ridge #a4815c; }
+
+/* Room controls sit over the view and remain reachable without hover. */
+.room-scene > .room-control-menus, .room-overlay > .room-control-menus {
+  position: absolute; z-index: 10; bottom: 0; left: 0; right: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "view view view" "camera move sound";
+  align-items: end; gap: .35rem; padding: .5rem;
+  max-height: 35vh; overflow: auto; overscroll-behavior: contain;
+  pointer-events: auto; background: transparent;
+}
+.room-control-slot { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; min-width: 0; }
+.room-control-slot--camera { grid-area: camera; }
+.room-control-slot--move { grid-area: move; justify-content: center; }
+.room-control-slot--sound { grid-area: sound; justify-content: flex-end; }
+.room-control-slot--view { grid-area: view; justify-content: center; }
+.room-control-slot--piece { grid-area: piece; }
+.room-control-slot--instrument, .room-control-slot--microphone { min-width: 0; }
+.room-control-menus button, .room-control-menus a, .room-control-menus input[type=range] {
+  min-height: 44px; min-width: 44px; max-width: 100%; box-sizing: border-box;
+}
+.room-control-menus button, .room-control-menus a {
+  background: #302a43; color: #f4efff; border: 1px solid #817795;
+  border-radius: 7px; padding: .45rem .7rem; cursor: pointer;
+}
+.room-control-menus a { display: inline-flex; align-items: center; }
+.room-directions.room-control-slot { padding: 0; background: transparent; }
+.room-directions button { touch-action: none; user-select: none; }
+.room-control-menus .room-camera-controls, .room-control-menus .room-sound {
+  padding: 0; background: transparent; display: flex; flex-wrap: wrap; gap: .35rem;
+}
+.room-control-menus label, .room-control-menus small, .room-control-menus [role=status], .room-control-menus strong {
+  overflow-wrap: anywhere; max-width: 100%;
+}
+.room-control-menus input[type=range] { width: min(110px, 100%); }
+.room-view-fullscreen { position: fixed !important; inset: 0; width: 100%; height: 100%; z-index: 1000; }
+.room-overlay > .room-control-menus { grid-template-columns: repeat(3, minmax(0,1fr)); grid-template-areas: "view sound piece"; }
+.room-overlay__frame .exhibit-viewer { position: relative; height: 100%; }
+.room-overlay__frame .exhibit-viewer > .exhibit-controls {
+  position: absolute; top: 0; left: 0; z-index: 2; pointer-events: auto;
+}
+@media (max-width: 767px) {
+  .room-scene > .room-control-menus, .room-overlay > .room-control-menus {
+    grid-template-columns: minmax(0,1fr); grid-template-areas: "view" "camera" "sound" "piece" "move";
+  }
+  .room-control-slot { justify-content: center; }
+}
+.room-control-slot--piece { grid-area: piece; justify-content: center; }
+.room-scene > .room-control-menus {
+  grid-template-areas: "view view view" "camera move sound" "piece piece piece";
+}
+@media (max-width: 767px) {
+  .room-scene > .room-control-menus {
+    grid-template-areas: "view" "camera" "sound" "piece" "move";
+  }
+}
+.room-scene { touch-action: pan-y; }
+.room-control-menus { touch-action: pan-y; }
+.room-control-side { display: flex; flex-wrap: wrap; align-items: end; gap: .35rem; min-width: 0; }
+.room-control-side--left { grid-area: camera; }
+.room-control-side--right { grid-area: sound; justify-content: flex-end; }
+.room-scene > .room-control-menus {
+  grid-template-areas: "camera move sound";
+}
+@media (max-width: 767px) {
+  .room-control-side { display: contents; }
+  .room-scene > .room-control-menus { grid-template-areas: "view" "camera" "sound" "piece" "move"; }
+}
+.room-overlay { z-index: 1000; }
+.room-overlay__frame .exhibit-viewer > .exhibit-controls {
+  top: auto; bottom: 35vh; left: 0; max-height: 25vh;
+  background: #252234;
+}

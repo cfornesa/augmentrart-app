@@ -1,3 +1,4 @@
+import { ScreenshotButton } from '../../components/WallOverlay.js';
 import { pieceControls } from '../../../core/pieceDownload';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -25,7 +26,6 @@ export default function ControlBar({ slug, standalone, fullscreen, toggleFullscr
     {controls.includes('download') && download}
     {controls.includes('fullscreen') && <button className="button--secondary" type="button" onClick={toggleFullscreen}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>}
     {controls.includes('love') && love}
-    {controls.includes('capture') && <button className="button--secondary" type="button" disabled={capturing} onClick={capture}>{capturing ? 'Taking picture…' : 'Take screenshot'}</button>}
-    {captureFailed && <span role="status">No picture could be taken.</span>}
+    {controls.includes('capture') && <ScreenshotButton capture={capture} capturing={capturing} captureFailed={captureFailed} />}
   </div>;
 }

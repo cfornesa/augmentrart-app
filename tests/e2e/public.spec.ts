@@ -412,15 +412,16 @@ test('S9-02 room walks, overlays, camera and image view', async ({ page }, info)
   const budget = info.project.name === 'phone' ? 1 : 3;
   await expect(wall.locator('iframe')).toHaveCount(budget);
   for (const frame of await wall.locator('iframe').all()) await expect(frame).toHaveAttribute('sandbox', 'allow-scripts');
-  const before = await wall.locator('iframe').first().getAttribute('title');
+  const world = wall.locator('.room-world');
+  const before = await world.getAttribute('style');
   await wall.focus();
-  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight');
-  await expect.poll(() => wall.locator('iframe').first().getAttribute('title')).not.toBe(before);
-  expect(await wall.locator('iframe').count()).toBeLessThanOrEqual(budget);
   const wallSound = page.getByRole('group', { name: 'Room sound' });
+  for (let i = 0; i < 55; i++) await page.keyboard.press('ArrowRight');
+  expect(await world.getAttribute('style')).not.toBe(before);
+  expect(await wall.locator('iframe').count()).toBeLessThanOrEqual(budget);
   await expect(wallSound).toBeVisible();
   await wallSound.getByRole('button', { name: 'Mute' }).click();
-  await wall.locator('.room-slot[data-live="true"] .room-slot__open').first().click();
+  await wall.getByRole('button', { name: 'Open focused piece' }).click();
   const overlay = page.getByRole('dialog', { name: 'Artwork full view' });
   await expect(overlay).toBeVisible();
   await expect(overlay.getByRole('button', { name: 'Unmute' })).toBeVisible();
@@ -441,7 +442,7 @@ test('S9-02 room walks, overlays, camera and image view', async ({ page }, info)
     }
     if (title === 'Room 4') {
       await overlay.getByRole('button', { name: 'Mute' }).click();
-      await overlay.getByLabel('Volume').fill('0.25');
+      await overlay.getByRole('slider', { name: 'Volume' }).fill('0.25');
       await overlay.getByRole('button', { name: 'Sound engine off' }).click();
     }
     await overlay.getByRole('button', { name: 'Next' }).click();
@@ -706,4 +707,116 @@ test('regular piece view follows exhibit control declarations', async ({ page })
   await page.goto('/piece/control-test');
   await expect(page.getByRole('button', { name: 'Theremin', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Piano', exact: true })).toHaveCount(0);
+});
+
+async function walkRoomControls(page: import('@playwright/test').Page) {
+  test.setTimeout(60_000);
+  const pieces = ['draw', 'empty'].map((slug, i) => ({
+    slug: 'surface-' + slug, title: i ? 'Empty surface' : 'Draw surface',
+    description: '', artist: { slug: 'artist', name: 'Artist' }, thumbnailUrl: null
+  }));
+  await page.route(/\/api\/pieces\?/, route => route.fulfill({ json: { pieces, total: 2, limit: 100, offset: 0 } }));
+  await page.route(/\/api\/pieces\/surface-(draw|empty)$/, route => {
+    const piece = pieces[route.request().url().endsWith('draw') ? 0 : 1]!;
+    const htmlCode = piece.slug.endsWith('draw')
+      ? '<canvas width="80" height="80"></canvas><script>document.querySelector("canvas").getContext("2d").fillRect(0,0,80,80)</script>'
+      : '<canvas width="0" height="0"></canvas>';
+    return route.fulfill({ json: { piece: { ...piece, version: { htmlCode, cssCode: '', generatedCode: '' } } } });
+  });
+  await page.goto('/room');
+  const scene = page.locator('.room-scene');
+  const world = scene.locator('.room-world');
+  await expect(scene).toBeVisible();
+  await expect(scene.locator('iframe').first()).toBeAttached();
+  const position = () => world.evaluate(el => (el as HTMLElement).style.transform);
+  const forward = scene.getByRole('button', { name: 'Forward', exact: true });
+  const back = scene.getByRole('button', { name: 'Back', exact: true });
+  await scene.getByRole('button', { name: 'Reset view' }).click();
+  const initial = await position();
+  await forward.click();
+  const one = await position();
+  expect(one).not.toBe(initial);
+  await back.click();
+  expect(await position()).toBe(initial);
+  const box = await forward.boundingBox();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await page.mouse.down();
+  await expect.poll(position).not.toBe(initial);
+  await page.waitForTimeout(160);
+  expect(await position()).not.toBe(one);
+  await page.mouse.up();
+  const released = await position();
+  await page.waitForTimeout(120);
+  expect(await position()).toBe(released);
+  await page.mouse.down();
+  await forward.dispatchEvent('pointercancel');
+  const cancelled = await position();
+  await page.waitForTimeout(120);
+  expect(await position()).toBe(cancelled);
+  await page.mouse.up();
+  await scene.getByRole('button', { name: 'Reset view' }).click();
+  await forward.focus();
+  await page.keyboard.press('ArrowUp');
+  expect(await position()).not.toBe(initial);
+  await scene.focus();
+  await page.keyboard.press('ArrowDown');
+  expect(await position()).toBe(initial);
+  await page.evaluate(() => { const input = document.createElement('input'); input.id = 'room-test-input'; document.body.append(input); input.focus(); });
+  await page.keyboard.press('ArrowUp');
+  expect(await position()).toBe(initial);
+  await page.locator('#room-test-input').evaluate(el => el.remove());
+  const forwardBox = await forward.boundingBox();
+  await page.mouse.move(forwardBox!.x + forwardBox!.width / 2, forwardBox!.y + forwardBox!.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(1800);
+  const wallPosition = await position();
+  await page.waitForTimeout(160);
+  expect(await position()).toBe(wallPosition);
+  await page.mouse.up();
+  await scene.getByRole('button', { name: 'Reset view' }).click();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(scene.frameLocator('iframe[title="Draw surface"]').locator('canvas')).toBeAttached();
+  const download = page.waitForEvent('download', { timeout: 15_000 });
+  await scene.getByRole('button', { name: 'Take screenshot' }).click();
+  expect((await download).suggestedFilename()).toBe('surface-draw.png');
+  await scene.getByRole('button', { name: 'Open focused piece' }).click();
+  const overlay = page.getByRole('dialog', { name: 'Artwork full view' });
+  await expect(overlay).toBeVisible();
+  await expect(overlay.frameLocator('iframe').locator('canvas')).toBeAttached();
+  const overlayDownload = page.waitForEvent('download', { timeout: 15_000 });
+  await overlay.getByRole('button', { name: 'Take screenshot' }).click();
+  expect((await overlayDownload).suggestedFilename()).toBe('surface-draw.png');
+  await overlay.getByRole('button', { name: 'Next' }).click();
+  await overlay.getByRole('button', { name: 'Take screenshot' }).click();
+  await expect(overlay.getByText('No picture could be taken.')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await overlay.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.route(/\/api\/artists\/artist\?/, route => route.fulfill({ json: {
+    artist: { slug: 'artist', name: 'Artist' }, pieces, hasMore: false
+  } }));
+  await page.goto('/artist/artist/wall');
+  await page.getByRole('button', { name: 'Open Draw surface' }).click();
+  const wallOverlay = page.getByRole('dialog', { name: 'Artwork full view' });
+  await expect(wallOverlay).toBeVisible();
+  await expect(wallOverlay.locator('.exhibit-viewer > .exhibit-controls')).toHaveCount(0);
+  await expect(wallOverlay.frameLocator('iframe').locator('canvas')).toBeAttached();
+  const wallDownload = page.waitForEvent('download', { timeout: 15_000 });
+  await wallOverlay.getByRole('button', { name: 'Take screenshot' }).click();
+  expect((await wallDownload).suggestedFilename()).toBe('surface-draw.png');
+  await wallOverlay.getByRole('button', { name: 'Reset view' }).click();
+  await expect(wallOverlay.locator('iframe')).toBeAttached();
+  await wallOverlay.getByRole('button', { name: 'Close', exact: true }).click();
+}
+
+test.describe('room controls signed out', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  test('hold, keyboard and screenshots', async ({ page }) => walkRoomControls(page));
+});
+
+test.describe('room controls signed in', () => {
+  test.skip(!process.env.VITE_CLERK_PUBLISHABLE_KEY || !process.env.CLERK_SECRET_KEY || !process.env.E2E_CLERK_USER_EMAIL, 'Clerk test configuration required');
+  test.use({ storageState: async ({}, use, info) => {
+    await use(path.join(os.tmpdir(), `augmentrart-app-e2e-auth-state-${info.project.name}.json`));
+  } });
+  test('hold, keyboard and screenshots', async ({ page }) => walkRoomControls(page));
 });

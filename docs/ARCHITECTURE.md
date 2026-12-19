@@ -2167,3 +2167,17 @@ rejects invalid complete requests. Migration 0014 creates a singleton JSONB
 record in `platform_room_look`. The public read returns the validated look.
 The platform room applies CSS variables and a frame class. Artist rooms retain
 the existing defaults.
+
+### S11-01 room controls
+
+**CONFIRMED** The room and shared wall overlay place controls over the view.
+Pointer and keyboard movement use the same room movement rule and 32-unit
+steps at 40 ms intervals. A held direction ends at the boundary or on release,
+cancellation, leave, window blur or view change. Reset restores the room's
+starting position and angle or reloads the overlay frame.
+
+**CONFIRMED** Room documents enable the existing capture responder. The regular
+viewer and room surfaces share the frame request, reply validation and PNG
+download path. No capture is stored. The exhibit controls rule continues to
+govern conditional controls. Instrument and microphone slots remain available
+for S11-02 and S11-03. Downloaded files are unchanged.

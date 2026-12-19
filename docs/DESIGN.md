@@ -700,6 +700,20 @@ see a dismissible notice on sign-in; the browser remembers the notice per accoun
 
 **CONFIRMED** The owner sets wall, floor and ceiling colours and chooses
 classic, slim or dark frames in the admin panel. A plain preview shows the
-selection before saving. Room controls and overlays remain outside the
-coloured surfaces. Collection and individual piece styling remain outside
+selection before saving. Room controls now overlay the piece view. Collection and individual piece styling remain outside
 this scope.
+
+### S11-01 controls over the view
+
+**CONFIRMED** Room direction, camera, view, sound and piece controls sit over
+the piece view. The overlay carries Previous, Next, Close, sound, Fullscreen,
+Reset view and Take screenshot. Buttons retain an opaque fill and 44-pixel
+minimum targets. The control area scrolls within 35% of the viewport height.
+At phone width the slots stack with movement at the bottom. At desktop width
+camera, movement and sound share a row. Instrument and microphone mounts remain
+available for their later builds.
+
+**CONFIRMED** A screenshot downloads a fresh PNG from the focused room piece
+or the overlay's own frame. An unavailable capture shows a plain note. Focused
+range sliders retain their native arrow controls. The piece thumbnail stays
+unchanged.

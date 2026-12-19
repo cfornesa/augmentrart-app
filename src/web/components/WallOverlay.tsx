@@ -1,8 +1,80 @@
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router';
 import type { GalleryPiece } from '../api.js';
 import { RoomPiece } from './RoomPiece.js';
 import type { RoomSoundState } from './roomSound.js';
+
+// Capture the displayed sandbox frame. Replies are accepted only from that frame
+// and for the outstanding request.
+export function useFrameCapture(frame: RefObject<HTMLIFrameElement | null>, slug: string | undefined) {
+  const [capturing, setCapturing] = useState(false);
+  const [captureFailed, setCaptureFailed] = useState(false);
+  const pending = useRef<{ request: string; timer: number; source: Window } | null>(null);
+  useEffect(() => {
+    setCapturing(false); setCaptureFailed(false);
+    function receive(event: MessageEvent) {
+      const current = pending.current;
+      if (!current || event.source !== current.source || event.source !== frame.current?.contentWindow ||
+        event.data?.type !== 'augmentrart:thumbnail' || event.data.request !== current.request) return;
+      const image = event.data.image;
+      if (image !== null && (typeof image !== 'string' || !image.startsWith('data:image/png;base64,') || image.length > 2_800_000)) return;
+      clearTimeout(current.timer); pending.current = null; setCapturing(false);
+      if (image === null) { setCaptureFailed(true); return; }
+      try {
+        const bytes = Uint8Array.from(atob(image.slice(22)), char => char.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+        const link = document.createElement('a');
+        link.href = url; link.download = `${slug}.png`;
+        document.body.append(link); link.click(); link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      } catch { setCaptureFailed(true); }
+    }
+    window.addEventListener('message', receive);
+    return () => {
+      window.removeEventListener('message', receive);
+      if (pending.current) clearTimeout(pending.current.timer);
+      pending.current = null;
+    };
+  }, [frame, slug]);
+  function capture() {
+    if (pending.current) return;
+    const source = frame.current?.contentWindow;
+    if (!slug || !source || !frame.current?.isConnected) { setCaptureFailed(true); return; }
+    const request = crypto.randomUUID();
+    setCaptureFailed(false); setCapturing(true);
+    const timer = window.setTimeout(() => {
+      pending.current = null; setCapturing(false); setCaptureFailed(true);
+    }, 12_000);
+    pending.current = { request, timer, source };
+    source.postMessage({ type: 'augmentrart:capture', request }, '*');
+  }
+  return { capture, capturing, captureFailed };
+}
+
+export function ScreenshotButton({ capture, capturing, captureFailed }: ReturnType<typeof useFrameCapture>) {
+  return <><button className="button--secondary" type="button" disabled={capturing} onClick={capture}>
+    {capturing ? 'Taking picture…' : 'Take screenshot'}</button>
+    {captureFailed && <span role="status">No picture could be taken.</span>}</>;
+}
+
+export function useViewFullscreen(view: RefObject<HTMLDivElement | null>) {
+  const [fullscreen, setFullscreen] = useState(false);
+  useEffect(() => {
+    const change = () => { if (!document.fullscreenElement) setFullscreen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.fullscreenElement) setFullscreen(false); };
+    document.addEventListener('fullscreenchange', change); window.addEventListener('keydown', key);
+    return () => { document.removeEventListener('fullscreenchange', change); window.removeEventListener('keydown', key); };
+  }, []);
+  function toggle() {
+    if (fullscreen) {
+      if (document.fullscreenElement === view.current) void document.exitFullscreen().catch(() => {});
+      setFullscreen(false);
+    } else {
+      setFullscreen(true); void view.current?.requestFullscreen?.().catch(() => {});
+    }
+  }
+  return { fullscreen, toggle };
+}
 
 export function RoomSoundControls({ state, change }: { state: RoomSoundState; change(next: RoomSoundState): void }) {
   return <div className="room-sound" role="group" aria-label="Room sound">
@@ -19,17 +91,33 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
   register(frame: HTMLIFrameElement | null): void; onBinding: (binding: import('../../core/instrumentSignals.js').InstrumentBinding | null) => void;
 }) {
   const piece = pieces[index];
+  const view = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement | null>(null);
+  const [reset, setReset] = useState(0);
+  const setFrame = useCallback((node: HTMLIFrameElement | null) => { frame.current = node; register(node); }, [register]);
+  const shot = useFrameCapture(frame, piece?.slug);
+  const { fullscreen, toggle } = useViewFullscreen(view);
   if (!piece) return null;
-  return <div className="room-overlay" role="dialog" aria-modal="true" aria-label="Artwork full view">
-    <div className="room-overlay__frame"><RoomPiece key={piece.slug} piece={piece} overlay sound={sound} register={register} onBinding={onBinding} onEscape={close} /></div>
-    <div className="room-toolbar">
-      <button onClick={() => select((index + pieces.length - 1) % pieces.length)}>Previous</button>
-      <strong>{piece.title}</strong>
-      <button onClick={() => select((index + 1) % pieces.length)}>Next</button>
-      {piece.thumbnailUrl && <Link to={`/room/image/${encodeURIComponent(piece.slug)}`}>View image</Link>}
-      <RoomSoundControls state={sound} change={change} />
-      {microphone}
-      <button onClick={close}>Close</button>
+  return <div ref={view} className={`room-overlay${fullscreen ? ' room-view-fullscreen' : ''}`} role="dialog" aria-modal="true" aria-label="Artwork full view">
+    <div className="room-overlay__frame">
+      <RoomPiece key={`${piece.slug}:${reset}`} piece={piece} overlay sound={sound} register={setFrame} onBinding={onBinding} onEscape={close} />
+    </div>
+    <div className="exhibit-controls room-control-menus" aria-label="Artwork controls">
+      <div className="room-control-slot room-control-slot--view">
+        <button onClick={toggle}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>
+        <button onClick={() => setReset(n => n + 1)}>Reset view</button>
+        <ScreenshotButton {...shot} />
+      </div>
+      <div className="room-control-slot room-control-slot--sound"><RoomSoundControls state={sound} change={change} /></div>
+      <div className="room-control-slot room-control-slot--microphone">{microphone}</div>
+      <div className="room-control-slot room-control-slot--piece">
+        <button onClick={() => select((index + pieces.length - 1) % pieces.length)}>Previous</button>
+        <strong>{piece.title}</strong>
+        <button onClick={() => select((index + 1) % pieces.length)}>Next</button>
+        {piece.thumbnailUrl && <Link className="button--secondary" to={`/room/image/${encodeURIComponent(piece.slug)}`}>View image</Link>}
+        <button onClick={close}>Close</button>
+      </div>
+      <div className="room-control-slot--instrument" />
     </div>
   </div>;
 }
