@@ -15560,7 +15560,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Creates:** tests for the hold-to-move release paths only
 - **Changes:** `src/web/sharedTracking.ts` (F2); `src/web/components/WallOverlay.tsx` (F4); tests (F3, and one for each of F2 and F4 where a test can reach it); `docs/ISSUES.md` (F5 and the build record). Nothing else; a fix that proves it needs a file outside this set stops and returns to the owner.
 - **GitHub number:** 149
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** all four (the fixes serve the room, the hand pipeline and the audio path)
 - **Platform effect:** none new. The guard and the mute change run in the web layer; the page-level behaviour on Replit is unchanged except that a thrown tracker call no longer ends tracking silently and a muted loop no longer keeps playing.
 - **What changes for existing users and pieces:** A tracker error shows one plain line and leaves the camera restartable; muting a looping audio file pauses it and unmuting resumes it. No piece, field, setting or stored data changes.
@@ -15578,7 +15578,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode; documents only
 - **Branch:** `docs/s11-09-entry`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 This entry in `docs/ISSUES.md`, after the S11-08 entry, with prompts S11-09.2 (build) and S11-09.3 (merge).
@@ -15604,7 +15604,7 @@ Documents only; `git diff --check` clean; the diff holds only `docs/ISSUES.md`. 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/review-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The four fixes from the S11-07.1 review record, with the files each one touches as the record names them:
@@ -15651,7 +15651,7 @@ No new structures. The guard surrounds the existing detection call. The existing
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/review-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips all 4 Status lines of this entry (the entry, S11-09.1, S11-09.2 and S11-09.3) to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -15667,6 +15667,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**Record (S11-09.3).** **CONFIRMED** merge `93450f114ab0e76fb4382f0ff08dd7c301eee8e9`. The merged tree passed 248 tests against fresh `augmentrart_s11_09_merge_test_2`, the type check and the diff check. The S11-09.2 build recorded six browser checks passed with Clerk configured, the tracker guard and restart test, release-path tests, mute pausing the loop, and the S11-06.2 record correction. A merge-time browser retry could not reproduce the walks without Clerk configuration.
 
 ## Slice 12: Personal spaces and design
 
