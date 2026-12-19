@@ -1,3 +1,4 @@
+import { useFrameCapture } from '../../components/WallOverlay.js';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { buildPieceDocument } from '../../../core/pieceDocument';
 import type { PieceDetail } from '../../api';
@@ -20,50 +21,19 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   const frame = useRef<HTMLIFrameElement>(null);
   const viewer = useRef<HTMLDivElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
-  const [capturing, setCapturing] = useState(false);
-  const [captureFailed, setCaptureFailed] = useState(false);
-  const pending = useRef<{ request: string; timer: number } | null>(null);
-
+  const { capture, capturing, captureFailed } = useFrameCapture(frame, slug);
   useEffect(() => {
-    function fullscreenChanged() {
-      if (!document.fullscreenElement) setFullscreen(false);
-    }
+    function fullscreenChanged() { if (!document.fullscreenElement) setFullscreen(false); }
     function keydown(event: KeyboardEvent) {
       if (event.key === 'Escape' && !document.fullscreenElement) setFullscreen(false);
     }
-    function receive(event: MessageEvent) {
-      const current = pending.current;
-      if (!current || event.source !== frame.current?.contentWindow ||
-        event.data?.type !== 'augmentrart:thumbnail' || event.data.request !== current.request) return;
-      const image = event.data.image;
-      if (image !== null && (typeof image !== 'string' || !image.startsWith('data:image/png;base64,') || image.length > 2_800_000)) return;
-      clearTimeout(current.timer);
-      pending.current = null;
-      setCapturing(false);
-      if (image === null) { setCaptureFailed(true); return; }
-      try {
-        const bytes = Uint8Array.from(atob(image.slice(22)), char => char.charCodeAt(0));
-        const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `${slug}.png`;
-        document.body.append(link);
-        link.click();
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      } catch { setCaptureFailed(true); }
-    }
     document.addEventListener('fullscreenchange', fullscreenChanged);
     window.addEventListener('keydown', keydown);
-    window.addEventListener('message', receive);
     return () => {
       document.removeEventListener('fullscreenchange', fullscreenChanged);
       window.removeEventListener('keydown', keydown);
-      window.removeEventListener('message', receive);
-      if (pending.current) clearTimeout(pending.current.timer);
-      pending.current = null;
     };
-  }, [slug]);
+  }, []);
 
   async function toggleFullscreen() {
     if (fullscreen) {
@@ -73,20 +43,6 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
       setFullscreen(true);
       if (viewer.current?.requestFullscreen) await viewer.current.requestFullscreen().catch(() => {});
     }
-  }
-
-  function capture() {
-    if (pending.current || !frame.current?.contentWindow) return;
-    const request = crypto.randomUUID();
-    setCaptureFailed(false);
-    setCapturing(true);
-    const timer = window.setTimeout(() => {
-      pending.current = null;
-      setCapturing(false);
-      setCaptureFailed(true);
-    }, 12_000);
-    pending.current = { request, timer };
-    frame.current.contentWindow.postMessage({ type: 'augmentrart:capture', request }, '*');
   }
 
   return <div ref={viewer} className={`piece-viewer${standalone ? ' piece-viewer--standalone' : ''}${fullscreen ? ' piece-viewer--fullscreen' : ''}`}>

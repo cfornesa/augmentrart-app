@@ -11,7 +11,7 @@ import { createRoomMicrophone } from './roomMicrophone.js';
 import { microphoneMessage, type MicrophoneState } from '../../../core/microphoneState.js';
 import RoomCamera from './RoomCamera.js';
 import { RoomDownload } from './RoomDownloads.js';
-import WallOverlay, { RoomSoundControls } from '../../components/WallOverlay.js';
+import WallOverlay, { RoomSoundControls, ScreenshotButton, useFrameCapture, useViewFullscreen } from '../../components/WallOverlay.js';
 import { createSilentRoomController } from './SilentRoomController.js';
 import { directionStep, isRoomDirection, moveRoom, type RoomDirection } from './movement.js';
 import { createRoomSound, initialRoomSound, type RoomSoundState } from '../../components/roomSound.js';
@@ -73,8 +73,13 @@ export default function CollectionRoom() {
   useEffect(() => () => cancelGlide(), []);
   const dragged = useRef(false);
   const drag = useRef<{ x: number; y: number } | null>(null);
-  const held = useRef<RoomDirection | null>(null);
-  const timer = useRef<number | null>(null);
+  type Motion = RoomDirection | 'TurnLeft' | 'TurnRight';
+  const held = useRef<Motion | null>(null);
+  const animation = useRef<number | null>(null);
+  const pointer = useRef<number | null>(null);
+  const angleRef = useRef(angle); angleRef.current = angle;
+  const scene = useRef<HTMLDivElement>(null);
+  const { fullscreen, toggle } = useViewFullscreen(scene);
   const close = useRef<HTMLButtonElement>(null);
   const [cameraWall, setCameraWall] = useState<HTMLDivElement | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -144,24 +149,45 @@ export default function CollectionRoom() {
     audio.current?.note(midi, on, state);
     if (state.engineOn && !state.muted) frame.current?.contentWindow?.postMessage({ type: 'augmentrart:note', midi, on }, '*');
   }
-  function step(key: RoomDirection, amount = 32) {
+  const shot = useFrameCapture(frame, overlay === null ? focus : undefined);
+  function advanceMotion(key: Motion) {
+    if (key === 'TurnLeft' || key === 'TurnRight') {
+      const previous = angleRef.current;
+      const y = Math.max(-55, Math.min(55, previous.y + (key === 'TurnLeft' ? -15 : 15)));
+      if (y === previous.y) return false;
+      angleRef.current = { ...previous, y }; setAngle(angleRef.current); return true;
+    }
     const d = directionStep(key);
-    setPosition(p => moveRoom(p, angle.y, d.sideways*amount, d.forward*amount, extent));
+    const previous = positionRef.current;
+    const next = moveRoom(previous, angleRef.current.y, d.sideways * 32, d.forward * 32, extent);
+    if (next.x === previous.x && next.z === previous.z) return false;
+    positionRef.current = next; setPosition(next); return true;
   }
   function stop() {
-    held.current = null;
-    if (timer.current !== null) clearInterval(timer.current);
-    timer.current = null;
+    held.current = null; pointer.current = null;
+    if (animation.current !== null) cancelAnimationFrame(animation.current);
+    animation.current = null;
   }
-  function startMove(key: RoomDirection) {
-    cancelGlide(); stop(); held.current = key; step(key);
-    timer.current = window.setInterval(() => step(key), 40);
+  function startMove(key: Motion) {
+    cancelGlide(); stop(); held.current = key;
+    if (!advanceMotion(key)) { stop(); return; }
+    let last = performance.now();
+    function tick(now: number) {
+      if (!held.current) return;
+      // Use the same 32-unit step every 40 ms for keys and pointers.
+      if (now - last >= 40) {
+        last = now - ((now - last) % 40);
+        if (!advanceMotion(key)) { stop(); return; }
+      }
+      animation.current = requestAnimationFrame(tick);
+    }
+    animation.current = requestAnimationFrame(tick);
   }
   useEffect(() => {
     function down(e: KeyboardEvent) {
-      cancelGlide();
       if (e.key === 'Escape' && overlay !== null) { setOverlay(null); return; }
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName ?? '') && e.target !== document.body) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName ?? '') ||
+        (e.target as HTMLElement)?.isContentEditable) return;
       if (overlay === null && isRoomDirection(e.key)) {
         e.preventDefault(); if (!e.repeat) startMove(e.key);
       }
@@ -169,12 +195,12 @@ export default function CollectionRoom() {
       if (n >= 0 && !e.repeat) note(pitches[n]!, true);
     }
     function up(e: KeyboardEvent) {
-      if (e.key === held.current) stop();
+      if (e.key === held.current && pointer.current === null) stop();
       const n = notes.indexOf(e.key.toLowerCase()); if (n >= 0) note(pitches[n]!, false);
     }
     window.addEventListener('keydown', down); window.addEventListener('keyup', up); window.addEventListener('blur', stop);
     return () => { stop(); window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', stop); };
-  }, [angle.y, extent, overlay]);
+  }, [extent, overlay]);
   useEffect(() => {
     if (overlay !== null) close.current?.focus();
     else if (opener.current) { opener.current.focus(); opener.current = null; }
@@ -214,7 +240,7 @@ export default function CollectionRoom() {
     {status === 'error' && <p role="alert">We could not load this room. <button onClick={() => setAttempt(n => n+1)}>Try again</button></p>}
     {status === 'ready' && !pieces.length && <p>This room has no pieces yet.</p>}
     {status === 'ready' && pieces.length > 0 && <>
-      <div className="room-scene" tabIndex={0} aria-label="Collection room. Drag to look or use arrow keys to walk."
+      <div ref={scene} className={`room-scene${fullscreen ? ' room-view-fullscreen' : ''}`} tabIndex={0} aria-label="Collection room. Drag to look or use arrow keys to walk."
         onPointerDown={e => { if ((e.target as HTMLElement).closest('button, a, iframe, input')) return;
           cancelGlide(); dragged.current = false; drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerMove={e => { const d = drag.current; if (!d) return;
@@ -248,26 +274,53 @@ export default function CollectionRoom() {
             <button className="room-slot__open" onClick={e => { if (moveAction('piece', piece.slug === focus) === 'open') open(i, e.currentTarget); else go({ x: slots[i]!.x, z: -250 }); }} aria-label={`Open ${piece.title}`}>{piece.title} · {piece.artist.name}</button>
           </div>)}
         </div>
+      <div className="exhibit-controls room-control-menus" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
+        <div className="room-control-side room-control-side--left">
+        <div className="room-control-slot room-control-slot--camera">
+          <RoomCamera wall={cameraWall} onSample={(sample, now) => { if (sample.present) cancelGlide(); controller.sample(sample, now); }} />
+        </div>
+        <div className="room-control-slot room-control-slot--view">
+          <button onClick={toggle}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>
+          <button onClick={() => { stop(); cancelGlide(); const home = { x: -(pieces.length - 1) * SLOT_PITCH / 2, z: 0 };
+            positionRef.current = home; setPosition(home);
+            angleRef.current = { x: 0, y: 0 }; setAngle(angleRef.current); }}>Reset view</button>
+          <ScreenshotButton {...shot} />
+        </div>
+        </div>
+        <div className="room-control-slot room-control-slot--move room-directions" role="group" aria-label="Move around room">
+          {([['Turn left', 'TurnLeft'], ['Forward', 'ArrowUp'], ['Back', 'ArrowDown'], ['Turn right', 'TurnRight']] as const).map(([label, key]) =>
+            <button key={label} type="button"
+              onPointerDown={e => {
+                if (e.button !== 0) return;
+                e.currentTarget.setPointerCapture(e.pointerId); startMove(key); pointer.current = e.pointerId;
+              }}
+              onPointerMove={e => {
+                if (pointer.current !== e.pointerId) return;
+                const r = e.currentTarget.getBoundingClientRect();
+                if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) stop();
+              }}
+              onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onPointerLeave={stop}
+              onClick={e => { if (e.detail === 0) { startMove(key); stop(); } }}>{label}</button>)}
+        </div>
+        <div className="room-control-side room-control-side--right">
+        <div className="room-control-slot room-control-slot--sound">
+          <span role="status">{selection.live.length} live slots</span>
+          {focus && pieces.find(p => p.slug === focus)?.thumbnailUrl && <Link className="button--secondary" to={`/room/image/${encodeURIComponent(focus)}`}>View focused image</Link>}
+          {soundAvailable && <><RoomSoundControls state={sound} change={changeSound} />
+            {sound.engineOn && <div className="room-notes" aria-label="Room instrument">
+              {pitches.map((pitch, i) => <button key={pitch} onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); note(pitch, true); }}
+                onPointerUp={() => note(pitch, false)} onPointerCancel={() => note(pitch, false)}
+                onClick={e => { if (e.detail === 0) { note(pitch, true); note(pitch, false); } }}>{notes[i]!.toUpperCase()}</button>)}
+            </div>}</>}
+        </div>
+        <div className="room-control-slot room-control-slot--piece">
+          {focus && <button onClick={e => { const index = pieces.findIndex(p => p.slug === focus);
+            if (index >= 0) open(index, e.currentTarget); }}>Open focused piece</button>}
+        </div>
+        </div>
+        <div className="room-control-slot--instrument" />
+        <div className="room-control-slot room-control-slot--microphone">{micControls}</div>
       </div>
-      <div className="room-directions" role="group" aria-label="Move around room" onPointerDown={cancelGlide}>
-        {(['Turn left','Forward','Back','Turn right'] as const).map((label, i) =>
-          <button key={label} onClick={() => {
-            cancelGlide();
-            if (i === 0 || i === 3) setAngle(a => ({ ...a, y: Math.max(-55, Math.min(55, a.y + (i === 0 ? -15 : 15))) }));
-            else step(i === 1 ? 'ArrowUp' : 'ArrowDown');
-          }}>{label}</button>)}
-      </div>
-      <RoomCamera wall={cameraWall} onSample={(sample, now) => { if (sample.present) cancelGlide(); controller.sample(sample, now); }} />
-      <div className="room-toolbar">
-        <span role="status">{overlay === null ? selection.live.length : 0} live slots</span>
-        {focus && pieces.find(p => p.slug === focus)?.thumbnailUrl && <Link to={`/room/image/${encodeURIComponent(focus)}`}>View focused image</Link>}
-        {overlay === null && soundAvailable && <><RoomSoundControls state={sound} change={changeSound} />
-          {micControls}
-          {sound.engineOn && <div className="room-notes" aria-label="Room instrument">
-            {pitches.map((pitch, i) => <button key={pitch} onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); note(pitch, true); }}
-              onPointerUp={() => note(pitch, false)} onPointerCancel={() => note(pitch, false)}
-              onClick={e => { if (e.detail === 0) { note(pitch, true); note(pitch, false); } }}>{notes[i]!.toUpperCase()}</button>)}
-          </div>}</>}
       </div>
       {overlay !== null && <><WallOverlay pieces={pieces} index={overlay} select={i => { setBinding(null); setOverlay(i); }}
         close={() => setOverlay(null)} microphone={<><RoomDownload slug={pieces[overlay]?.slug} />{micControls}</>} sound={sound} change={changeSound} register={register} onBinding={onBinding} />

@@ -14287,7 +14287,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 - **Depends on:** S11-00 merged
 - **Creates:** tests; a pure hold-to-move rule in core only if S11-01.1 proves `src/core/roomMove.ts` cannot hold it
-- **Changes:** `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/movement.ts`, the overlay controls mount in `src/web/features/rooms/`, `src/web/features/controls/` only to share the Take screenshot button, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **Changes:** `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/movement.ts`, the overlay controls mount in `src/web/components/WallOverlay.tsx`, `src/web/components/RoomPiece.tsx` (capture flag), `src/web/features/viewer/PieceViewer.tsx` (shared capture), `src/web/features/controls/` only to share the Take screenshot button, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 140
 - **Status:** Open
 - **Target user profiles:** Curious Visitor (walks the room by touch or cursor); Tinkerer and Independent Interactive Artist (use the camera and screenshot controls)
@@ -14432,6 +14432,49 @@ Gates: `npm test` against a fresh disposable database (`augmentrart_s11_NN_test`
 
 **5. Criteria and pass test**
 **Pass test:** gates and local walk pass at 375 and 1280, signed in as a test owner and signed out; pushed on `feat/room-control-surface`, verified with `git ls-remote`. The owner's touch and cursor hold, Take screenshot in the room and the overlay, and the look against the PHP version stand in S11-08, in his words.
+
+**Build record (S11-01.2, Dec 19, 2026).** Codex, GPT Luna 6.1, Medium.
+The starter named the wrong WallOverlay path, the runner stopped, and the
+owner-side ruling widened the changes by `src/web/components/WallOverlay.tsx`.
+The owner subsequently authorized `src/web/features/viewer/PieceViewer.tsx`
+to share its capture logic. Status stays Open for the separate merge.
+
+**1. Deliverables**
+**CONFIRMED** Room and shared overlay controls now sit over the view.
+Movement buttons hold, Reset view and Fullscreen work on both surfaces, and
+Take screenshot shares the regular viewer's request and PNG download path.
+The room document enables the existing responder. Download code stays
+unchanged. The instrument and microphone mounts remain available.
+
+**2. Functionalities**
+**CONFIRMED** Pointer holds stop on release, cancellation, leave, blur,
+view change and the movement boundary. Keys work from body and button focus
+and leave text fields and range sliders alone. The room resets to its starting
+position and angle. Overlay reset reloads the frame. Missing captures show
+a plain note and produce no file. Capture leaves thumbnails untouched.
+The existing exhibit rule governs conditional controls.
+
+**3. Data structures and algorithms**
+**CONFIRMED** Local pointer and key state advances on animation frames,
+using 32-unit movement steps at 40 ms intervals. Turn buttons retain turning.
+The capture hook validates the source frame and request before downloading.
+No new setting, table or message was added.
+
+**4. Testing**
+**CONFIRMED** `npm test` passed 241 tests with fresh disposable database
+`augmentrart_s11_01_test_2`. `npm run check` and `git diff --check` passed.
+Chromium ran outside the sandbox after macOS denied Mach port registration
+inside it. The local Clerk setup passed at 375 and 1280. The targeted browser
+run passed 10 tests, including signed-in and signed-out room walks, pointer
+release and cancellation, the wall margin, keyboard focus, room and wall
+PNG downloads, a failed capture, and existing room and microphone checks.
+Camera and microphone tests use test devices and prove wiring only.
+
+**5. Criteria and pass test**
+**CONFIRMED** Local gates and viewport walks passed. The commit and remote
+tip are reported with this branch's push. The owner's device checks remain
+in S11-08. Slice 12's download menu and control bar work remain deferred.
+The downloaded gallery and world view controls were left as inventoried.
 
 #### Prompt S11-01.3: merge of `feat/room-control-surface`
 
