@@ -15363,7 +15363,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the review record) only
 - **GitHub number:** 147
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** all four
 - **Platform effect:** none (read-only review of the merged code).
 - **What changes for existing users and pieces:** Nothing, unless the review finds a blocking issue; then the next planning step writes a fixes issue.
@@ -15381,7 +15381,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Haiku 5.5
 - **Mode:** read-only; the record is the only document change
 - **Branch:** `docs/slice-11-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A review of the slice 11 builds on `main`: correctness of hold-to-move release paths (no stuck movement), the one exhibit controls rule, the screenshot messages, the microphone release on leave, the instrument and audio stop paths, loop teardown in the image view, the hand pipeline rule against its measured target, and the download floors with the clean copy. Findings graded CONFIRMED, LIKELY or ASSUMPTION and ranked; each blocking finding named for the fixes issue.
@@ -15457,7 +15457,7 @@ The counts match the S11-06.3 merge record (247 tests).
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-11-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -15473,6 +15473,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**Record (S11-07.2).** Merge `53abdda2280712b495d97da5c1a4369c4aaed51e`. CONFIRMED. No blocking finding. F1 to F5 and F12 recorded. Under the owner's lane ruling, the review ran in Claude Code on Claude Sonnet 5.5. The entry named Claude Haiku 5.5. Origin and both pinned tips matched, and the branch diff was `docs/ISSUES.md` only at +52/-0. `npm test` passed 247 tests against fresh `augmentrart_s11_07_merge_test`; `npm run check` and `git diff --check` passed.
 
 ---
 
