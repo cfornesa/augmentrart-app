@@ -14971,6 +14971,23 @@ Gates: `npm test` against a fresh disposable database (`augmentrart_s11_NN_test`
 **5. Criteria and pass test**
 **Pass test:** gates and local walk pass at 375 and 1280, signed out and signed in; pushed on `feat/image-view`, verified with `git ls-remote`. The owner's look at the live image view and the lag check stand in S11-08, in his words.
 
+**Build record (S11-04.2).**
+
+**1. Deliverables**
+**CONFIRMED** F2 changes the art depth from -100px to 40px. The wall remains the background of the tilting scene. F1 would move the gradient unnecessarily, F3 would add a wall element, and F4 would remove the perspective effect. The art accepts pointer hit testing so the browser can verify its position. Pointer events still bubble to the scene.
+
+**2. Functionalities**
+**CONFIRMED** At 375 and 1280, signed out and signed in, Chromium hit testing at the center of the known test picture returned the image. Drag and arrow keys changed the computed wall transform and the picture remained hit-testable, including at 35° and 55°. The no-picture note and absent controls passed. Neither width overflowed. The existing room, fullscreen and embed walk also passed.
+
+**3. Data structures and algorithms**
+**CONFIRMED** No new data or algorithms. The image view retains its existing event-driven orbit.
+
+**4. Testing**
+**CONFIRMED** The lifecycle source test checks that the view contains no animation frame scheduling, timers, camera acquisition or video. Chromium required outside-sandbox execution after macOS denied Mach port registration. Clerk test sign-in passed at both widths. The browser proof uses a known SVG fixture served by the test.
+
+**5. Criteria and pass test**
+**CONFIRMED** `npm test` passed 245 tests against fresh `augmentrart_s11_04_test`; `npm run check` and `git diff --check` passed. The web build passed. The outside-sandbox browser run passed 8 of 8 tests, including both auth setups and the existing room walk. Owner live-device checks remain in S11-08. Status stays Open for S11-04.3.
+
 #### Prompt S11-04.3: merge of `feat/image-view`
 
 - **Kind:** merge
