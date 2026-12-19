@@ -13837,7 +13837,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Depends on:** S10-12 (the review that found both items; closed)
 - **Creates:** none
 - **Changes:** `tests/e2e/public.spec.ts` (the Finding 1 test fix), `src/web/features/viewer/PieceViewer.tsx` (the Finding 2 fix: the regular view reads the one exhibit controls rule), tests, `docs/ISSUES.md`
-- **GitHub number:** to be created after this planning entry merges; Muse creates it in milestone 10, and Prompt S10-14.1 writes the real number into this entry in its build commit.
+- **GitHub number:** 139
 - **Status:** Open
 - **Target user profiles:** Independent Interactive Artist and Aspiring Creator (set the hide flags); Curious Visitor (meets the piece as the artist set it)
 - **Platform effect:** Browser; the regular piece view and the room overlay read the same rule, so a later app shell reads the same answer.
@@ -13873,6 +13873,14 @@ Unit: the rule's existing tests stand; a test proves the regular view receives t
 **5. Criteria and pass test**
 The fixed spec passes at both widths; the regular view honours the hide flags; no other behaviour changes. **Pass test:** gates and walks pass, pushed on `feat/review-fixes`, verified with `git ls-remote`.
 **Stop line:** stop if the spec failure proves a product bug instead of a stale spec, or if the regular-view fix needs a second controls rule, a new stored value, or a new dependency.
+
+**Build result**
+
+1. **Deliverables.** CONFIRMED: Updated the public spec to move to a slot before opening it, added a regular-view regression test, and passed the core exhibit controls to the viewer. The existing hidden-control CSS is applied through the exhibit-controls wrapper without changing its layout.
+2. **Functionalities.** CONFIRMED: The regular page hides Piano when declared hidden and shows Theremin when unhidden. Room click-to-move and shared camera checks pass.
+3. **Data structures and algorithms.** CONFIRMED: No new storage, dependencies, or rules. The viewer uses the same exhibitControls and overlayKind as the room.
+4. **Testing.** CONFIRMED: The original public spec failed at the dialog assertion at 375 and 1280 because the first click moved the room. The new regular-view test failed at both widths before the fix because Piano remained visible. After the fix, both tests passed at both widths. The first viewer attempt still exposed Piano because the existing hidden-control CSS requires the exhibit-controls wrapper; applying it fixed the regression. The fresh database was `augmentrart_s10_14_test_2` because the base name existed. `npm test` passed 241, failed 0. `npm run check` and `git diff --check` passed. The Clerk test sign-in walks passed at both widths with E2E_BASE_URL unset. Chromium required outside-sandbox execution after a Mach port permission denial.
+5. **Criteria and pass test.** CONFIRMED: Six Playwright tests passed, including both sign-in setups. The build is on `feat/review-fixes`. Remote verification is recorded in the build report.
 
 ### Prompt S10-14.2: merge of `feat/review-fixes`
 
