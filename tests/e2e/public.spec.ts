@@ -949,3 +949,59 @@ test.describe('room controls signed in', () => {
   } });
   test('hold, keyboard and screenshots', async ({ page }) => walkRoomControls(page));
 });
+
+async function walkImageView(page: import('@playwright/test').Page) {
+  const picture = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="teal"/><circle cx="320" cy="240" r="90" fill="gold"/></svg>';
+  await page.route('**/api/pieces?*', route => route.fulfill({ json: {
+    pieces: [
+      { slug: 'image-proof', title: 'Image proof', thumbnailUrl: '/image-proof.svg' },
+      { slug: 'no-image-proof', title: 'No image proof', thumbnailUrl: null },
+    ], total: 2,
+  } }));
+  await page.route('**/image-proof.svg', route => route.fulfill({ contentType: 'image/svg+xml', body: picture }));
+  await page.goto('/room/image/image-proof');
+  const scene = page.locator('.image-room__scene');
+  const image = page.locator('.image-room__art img');
+  await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  const hitPicture = () => image.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === el;
+  });
+  await expect.poll(hitPicture).toBe(true);
+  const walls = page.locator('.image-room__walls');
+  const before = await walls.evaluate(el => getComputedStyle(el).transform);
+  const box = await scene.boundingBox();
+  if (!box) throw new Error('Scene has no box');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2 + 20, { steps: 4 });
+  await page.mouse.up();
+  expect(await walls.evaluate(el => getComputedStyle(el).transform)).not.toBe(before);
+  await expect.poll(hitPicture).toBe(true);
+  await scene.focus();
+  const dragged = await walls.evaluate(el => getComputedStyle(el).transform);
+  await page.keyboard.press('ArrowLeft');
+  expect(await walls.evaluate(el => getComputedStyle(el).transform)).not.toBe(dragged);
+  await expect.poll(hitPicture).toBe(true);
+  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight');
+  for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowDown');
+  await expect(walls).toHaveAttribute('style', /rotateX\(35deg\) rotateY\(55deg\)/);
+  await expect.poll(hitPicture).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.goto('/room/image/no-image-proof');
+  await expect(page.getByText('Image unavailable.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Fullscreen|Embed code/ })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+}
+
+test.describe('image view signed out', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  test('paints and orbits the picture', async ({ page }) => walkImageView(page));
+});
+
+test.describe('image view signed in', () => {
+  test.use({ storageState: async ({}, use, info) => {
+    await use(path.join(os.tmpdir(), `augmentrart-app-e2e-auth-state-${info.project.name}.json`));
+  } });
+  test('paints and orbits the picture', async ({ page }) => walkImageView(page));
+});
