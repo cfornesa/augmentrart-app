@@ -74,7 +74,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
         contentsCode: view.version, view: form, pieceUrl: pieceUrl(request, view.piece.slug), instrumentAssets: assets, binding: bundle.binding, features: request.query.features !== undefined ? choice : undefined });
       response.attachment(`${view.piece.slug}.html`);
       response.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
-      return response.send(document);
+      return response.type('application/octet-stream').send(Buffer.from(document, 'utf8'));
     } catch { return response.status(503).json({ error: 'storage_unavailable' }); }
   });
 
