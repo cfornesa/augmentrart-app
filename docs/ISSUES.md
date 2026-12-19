@@ -15313,19 +15313,19 @@ Documents and read-only reads only; no gates, no write to production. Fixed-stri
 - **Status:** Open
 
 **1. Deliverables**
-The single-piece download served from the clean bundle copy on the route S11-06.1 records, with a test that the downloaded bytes equal the ZIP entry for the same piece and options and contain no `i.replit.com`. The build ends with: commit, push the named branch, verify the remote tip with `git ls-remote`, report all three.
+Implemented the binary single-file attachment and updated route tests and architecture. Added byte comparisons against the ZIP for a plain piece with matching features. Browser verification remains open.
 
 **2. Functionalities**
-The download button gives the same file as the ZIP entry. Nothing else about the download changes.
+**CONFIRMED** by route tests: the response retains the HTML filename, private cache policy and nosniff header. The client and ZIP routes are unchanged.
 
 **3. Data structures and algorithms**
-None new: the existing builder (`buildPieceDownload`) feeds both the route and the ZIP; the response type and disposition change as the record states.
+The existing builder supplies both files. **CONFIRMED** for plain pieces with matching options and view, including empty and full feature selections, the bytes match and contain no `i.replit.com`. Model scripts and instrument engines use shared assets in ZIPs and inline assets in single files. Default feature choices differ. Express adds a charset when sending a string, so the route sends a UTF-8 Buffer to preserve the requested content type without a charset.
 
 **4. Testing**
-Gates: `npm test` against a fresh disposable database (`augmentrart_s11_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at exact 375 and 1280 frames, signed in as a test owner and signed out. A test camera or microphone proves wiring only. Hosted sign-in and the owner's real hand, microphone, speakers and device checks stand in S11-08 only, never as a gate on this merge. Specific tests: the single download equals the ZIP entry byte for byte for the same piece and options; no `i.replit.com` in either; floors hold (signed out, non-owner, draft, archived, download-off all refused as before); the instruments opt-in and per-feature choices produce the same files as before this change, tag aside; the file name and headers are as before.
+**CONFIRMED**: `npm test` passed 247 tests against fresh `augmentrart_s11_06_test_2`; `npm run check` and `git diff --check` passed. The first database was reused for a retry and a stateful room-look test failed; the fresh run passed. Chromium failed to launch inside the sandbox due to macOS Mach port permissions. An outside-sandbox launch succeeded. The Clerk setup was unavailable because the publishable key, secret key and test email environment variables were unset. The signed-in and signed-out download screen walks at 375 and 1280 remain unverified.
 
 **5. Criteria and pass test**
-**Pass test:** gates and local walk pass; pushed on `feat/clean-download`, verified with `git ls-remote`. The check that the live download has no host tag stands in S11-08, with the owner.
+Local automated unit and integration gates passed. The full pass test remains open pending the Clerk and screen walks and verified branch push. Live host behavior remains LIKELY until the owner checks S11-08.
 
 #### Prompt S11-06.3: merge of `feat/clean-download`
 

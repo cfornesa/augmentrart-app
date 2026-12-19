@@ -1110,6 +1110,7 @@ src/web/features/editor/                the live prompt box and picker
 ## Piece download (S5-11)
 
 - `GET /api/download/pieces/:slug`, signed in, owner only: 200 with `<slug>.html` as an attachment, built by `buildPieceDownload` from the current saved version, published only. 401 with no session; 403 for drafts, archived pieces or downloads switched off; 404 for a piece that is unknown, deleted or another artist's; 503 `storage_unavailable` when a file it needs cannot be read.
+- **CONFIRMED [S11-06.2 implementation]** The single-file attachment uses `application/octet-stream` with the HTML filename, `private, no-store` and `nosniff`. Whether the live host leaves the file unchanged remains LIKELY pending S11-08.
 - In the downloaded copy only, `src/core/pieceDownload.ts` turns each app-relative `/files/<id>` of the owner's own live files into a `data:` address and puts the model-viewer script inside. Any other address stays as written. The saved piece, the files route and visibility do not change.
 - Feature folders: `src/server/features/download/`, `src/web/features/download/`.
 - A downloaded file with a picture and a model runs from disk with no network: CONFIRMED in Chromium [S5-11.1]; other browsers ASSUMPTION. Template libraries still load from their outside address.

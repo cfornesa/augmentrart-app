@@ -7,6 +7,8 @@ import express from 'express';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import { Pool } from 'pg';
+import { unzipSync } from 'fflate';
+import { PostgresDownloadStore } from '../src/server/db/downloadStore.js';
 import { inlinePieceMedia, referencedFileIds } from '../src/core/pieceDownload.js';
 import { escapeHtml } from '../src/core/pieceDocument.js';
 import { insertModel, insertPicture } from '../src/core/pieceInsert.js';
@@ -86,10 +88,14 @@ test('only the owner downloads published permitted pieces with own live media in
     await addPiece('disabled', 'active');
     await pool.query(`UPDATE piece_versions SET html_code = html_code || '<div id="augmentrart-settings" data-download="off"></div>' WHERE piece_id = (SELECT id FROM pieces WHERE slug = 'disabled')`);
     await addPiece('a-deleted', 'active', true);
+    const mediaCode = code;
+    code = { htmlCode: '<main><h1>Plain</h1></main>', cssCode: 'h1{color:red}', generatedCode: 'window.ready = 1;' };
+    await addPiece('plain', 'active');
+    code = mediaCode;
 
     const lookup: OwnerLookup = { async findArtistByClerkUserId(id) { return id === 'owner' ? { id: owner, deleted: false } : id === 'other' ? { id: other, deleted: false } : null; } };
     const app = express();
-    app.use('/api', createDownloadRoutes({ pieces: new PostgresEditorStore(pool), files: fileStore, storage, modelScriptPath }, {
+    app.use('/api', createDownloadRoutes({ pieces: new PostgresEditorStore(pool), downloads: new PostgresDownloadStore(pool), files: fileStore, storage, modelScriptPath }, {
       lookup, configured: true,
       readUserId: (request) => (request as express.Request).headers.authorization?.slice(7) || null,
     }));
@@ -114,7 +120,8 @@ test('only the owner downloads published permitted pieces with own live media in
       const response = await get(slug, 'owner');
       assert.equal(response.status, 200);
       assert.equal(response.headers.get('content-disposition'), `attachment; filename=${slug}.html`);
-      assert.match(response.headers.get('content-type')!, /^text\/html/);
+      assert.equal(response.headers.get('content-type'), 'application/octet-stream');
+      assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
       assert.equal(response.headers.get('cache-control'), 'private, no-store');
       const body = await response.text();
       for (const part of ['<h1>Mine</h1>', 'h1{color:red}', 'window.ready = 1;']) assert.ok(body.includes(escapeHtml(part)));
@@ -126,6 +133,19 @@ test('only the owner downloads published permitted pieces with own live media in
       assert.ok(body.includes(escapeHtml(`src="/files/${gone}"`)));
       assert.equal(body.includes(foreignPixels.toString('base64')), false);
       assert.equal(body.includes(gonePixels.toString('base64')), false);
+    }
+    const headers = { authorization: 'Bearer owner' };
+    for (const features of ['', 'instruments,camera,hand%20movements']) {
+      const single = await fetch(url + '/plain?view=immersive&features=' + features, { headers });
+      const zip = await fetch(url.replace('/pieces', '/wall.zip') + '?features=' + features, { headers });
+      assert.equal(single.status, 200);
+      assert.equal(zip.status, 200);
+      const bytes = Buffer.from(await single.arrayBuffer());
+      const entry = unzipSync(new Uint8Array(await zip.arrayBuffer()))['pieces/plain.html'];
+      assert.ok(entry);
+      assert.deepEqual(bytes, Buffer.from(entry));
+      assert.equal(bytes.includes('i.replit.com'), false);
+      assert.equal(Buffer.from(entry).includes('i.replit.com'), false);
     }
     const unbound = await fetch(url + '/a-published?instruments=on', { headers: { authorization: 'Bearer owner' } });
     assert.equal(unbound.status, 400);
