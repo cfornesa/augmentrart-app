@@ -1,5 +1,8 @@
 import * as Tone from 'tone';
-import { microphoneStep, type MicrophoneState, type MicrophoneEvent } from '../../../core/microphoneState.js';
+import { createElement, useMemo, useState } from 'react';
+import type { InstrumentBinding } from '../../../core/instrumentSignals.js';
+import type { RoomSoundState } from '../../components/roomSound.js';
+import { microphoneStep, microphoneMessage, type MicrophoneState, type MicrophoneEvent } from '../../../core/microphoneState.js';
 
 // One instance belongs to the room, including its overlay.
 type MicrophoneDependencies = {
@@ -71,6 +74,7 @@ export function createRoomMicrophone(notify: (state: MicrophoneState) => void, d
     async press(effects: string[], volume: number) {
       const previous = state;
       if (previous === 'starting' || previous === 'live') { stop(); return; }
+      if (previous !== 'idle') transition('stop');
       transition('press');
       if (state !== 'starting') return;
       const current = ++generation;
@@ -103,4 +107,27 @@ export function createRoomMicrophone(notify: (state: MicrophoneState) => void, d
       }
     }
   };
+}
+
+// Each surface owns one controller, shared by its scene and overlay.
+export function useRoomMicrophone(binding: InstrumentBinding | null, sound: RoomSoundState) {
+  const [state, setState] = useState<MicrophoneState>('idle');
+  const [unmuted, setUnmuted] = useState(false);
+  const owner = useMemo(() => createRoomMicrophone(next => {
+    setState(next);
+    if (next !== 'live') setUnmuted(false);
+  }), []);
+  const controls = binding?.mic ? createElement('div', { className: 'room-microphone',
+    style: { background: '#29263b', color: '#fff', padding: '.5rem', borderRadius: '.5rem', maxWidth: '100%', boxSizing: 'border-box' }
+  },
+    createElement('button', { onClick: () => {
+      if (state === 'starting' || state === 'live') owner.stop();
+      else void owner.press(binding.effects ?? [], sound.muted || !sound.engineOn ? 0 : sound.volume);
+    } }, state === 'starting' ? 'Cancel microphone' : state === 'live' ? 'Stop microphone' : 'Start microphone'),
+    state === 'live' && createElement('button', { onClick: () => {
+      owner.unmute(!unmuted); setUnmuted(!unmuted);
+    } }, unmuted ? 'Mute microphone' : 'Unmute microphone'),
+    createElement('span', { role: 'status' }, state === 'starting' ? 'Waiting for microphone permission.' : microphoneMessage[state])
+  ) : null;
+  return { owner, controls };
 }

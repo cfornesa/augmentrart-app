@@ -640,63 +640,192 @@ test('exhibit controls follow declarations and share the room camera', async ({ 
   await expect(page.getByRole('heading', { name: 'Collection room' })).toBeVisible();
 });
 
-test('S10-02 room microphone follows the selected piece and releases capture', async ({ page }) => {
+async function walkRoomMicrophone(page: import('@playwright/test').Page) {
+  test.setTimeout(120_000);
+  const artist = { slug: 'artist', name: 'Artist', bio: '' };
   const pieces = ['voice', 'plain'].map(slug => ({
-    slug, title: slug, description: '', artist: { slug: 'artist', name: 'Artist' }, thumbnailUrl: null
+    slug, title: slug, description: '', artist, thumbnailUrl: '/image-placeholder.png'
   }));
   await page.addInitScript(() => {
-    const state = window as unknown as { tracks: MediaStreamTrack[]; failure: string };
-    state.tracks = []; state.failure = '';
+    const state = window as unknown as {
+      tracks: MediaStreamTrack[]; failure: string; pending: boolean;
+      grant?: () => void; analysers: AnalyserNode[]; outputs: AnalyserNode[];
+    };
+    state.tracks = []; state.failure = ''; state.pending = false; state.analysers = []; state.outputs = [];
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function(this: AudioNode, destination: AudioNode | AudioParam, ...args: number[]) {
+      if (destination === this.context.destination) {
+        const analyser = this.context.createAnalyser();
+        Reflect.apply(connect, this, [analyser]); state.outputs.push(analyser);
+      }
+      return Reflect.apply(connect, this, [destination, ...args]);
+    } as typeof connect;
     const query = navigator.permissions.query.bind(navigator.permissions);
     navigator.permissions.query = async descriptor => descriptor.name === 'microphone' && state.failure === 'NotAllowedError'
       ? { state: 'denied' } as PermissionStatus : query(descriptor);
+    const source = AudioContext.prototype.createMediaStreamSource;
+    AudioContext.prototype.createMediaStreamSource = function(stream) {
+      const node = source.call(this, stream);
+      const analyser = this.createAnalyser();
+      node.connect(analyser); state.analysers.push(analyser);
+      return node;
+    };
     navigator.mediaDevices.getUserMedia = async () => {
       if (state.failure) throw new DOMException('Test refusal', state.failure);
+      if (state.pending) await new Promise<void>(resolve => { state.grant = resolve; });
       const context = new AudioContext();
-      const stream = context.createMediaStreamDestination().stream;
-      state.tracks.push(...stream.getTracks());
+      const oscillator = context.createOscillator();
+      const destination = context.createMediaStreamDestination();
+      oscillator.connect(destination); oscillator.start();
+      void context.resume();
+      const stream = destination.stream;
+      const track = stream.getAudioTracks()[0]!;
+      track.addEventListener('ended', () => { oscillator.stop(); void context.close(); }, { once: true });
+      const stop = track.stop.bind(track);
+      track.stop = () => { stop(); oscillator.stop(); void context.close(); };
+      state.tracks.push(track);
       return stream;
     };
   });
   await page.route('**/api/pieces?*', route => route.fulfill({ json: { pieces, total: 2, limit: 100, offset: 0 } }));
+  await page.route('**/api/artists/artist?*', route => route.fulfill({ json: { artist, pieces, hasMore: false } }));
   await page.route('**/api/pieces/*', route => {
     const slug = new URL(route.request().url()).pathname.split('/').pop();
     const piece = pieces.find(p => p.slug === slug)!;
     const htmlCode = slug === 'voice' ? '<div id="augmentrart-settings" data-mic="on" data-effects="flanger"></div>' : '';
     return route.fulfill({ json: { piece: { ...piece, version: { htmlCode, cssCode: '', generatedCode: '' } } } });
   });
-  await page.goto('/room');
-  const start = page.getByRole('button', { name: 'Start microphone' });
-  await expect(start).toBeVisible();
-  for (const [failure, message] of [['NotAllowedError', /permission was denied/], ['NotFoundError', /No microphone was found/]] as const) {
-    await page.evaluate(value => { (window as unknown as { failure: string }).failure = value; }, failure);
-    await start.click();
-    await expect(page.getByText(message)).toBeVisible();
-    await start.click();
-    await expect(start).toBeVisible();
+  const state = () => page.evaluate(() => (window as unknown as {
+    tracks: MediaStreamTrack[]; failure: string; pending: boolean; grant?: () => void;
+  }).tracks.map(track => track.readyState));
+  async function legible(surface: import('@playwright/test').Locator) {
+    const control = surface.locator('.room-microphone');
+    const button = control.getByRole('button', { name: 'Start microphone' });
+    await button.scrollIntoViewIfNeeded();
+    await expect(button).toBeInViewport({ ratio: .99 });
+    await expectNoSidewaysScroll(page);
   }
-  await page.evaluate(() => { (window as unknown as { failure: string }).failure = ''; });
-  await start.click();
-  await expect(page.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
-  await expect(page.getByText(/Use headphones to prevent speaker feedback/)).toBeVisible();
+  async function legibleMessage(surface: import('@playwright/test').Locator) {
+    const message = surface.locator('.room-microphone').getByRole('status');
+    await message.scrollIntoViewIfNeeded();
+    await expect(message).toBeVisible();
+    const box = await message.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.width).toBeGreaterThan(0);
+    await expect(message).toBeInViewport({ ratio: .99 });
+    await expectNoSidewaysScroll(page);
+  }
+  async function exercise(surface: import('@playwright/test').Locator) {
+    const start = surface.getByRole('button', { name: 'Start microphone' });
+    await legible(surface);
+    await surface.getByRole('button', { name: 'Sound engine off' }).click();
+    for (const [failure, message] of [
+      ['NotAllowedError', 'Microphone permission was denied. Check your browser permissions.'],
+      ['NotFoundError', 'No microphone was found.']
+    ] as const) {
+      await page.evaluate(value => { (window as unknown as { failure: string }).failure = value; }, failure);
+      await start.click();
+      await expect(surface.getByRole('status').filter({ hasText: message })).toBeVisible();
+      await legibleMessage(surface);
+      await expect(start).toBeEnabled();
+    }
+    await page.evaluate(() => { const s = window as unknown as { failure: string; pending: boolean }; s.failure = ''; s.pending = true; });
+    await start.click();
+    await expect(surface.getByText('Waiting for microphone permission.')).toBeVisible();
+    await surface.getByRole('button', { name: 'Cancel microphone' }).click();
+    await page.evaluate(() => {
+      const s = window as unknown as { pending: boolean; grant?: () => void };
+      s.pending = false; s.grant?.();
+    });
+    await expect.poll(async () => (await state()).at(-1)).toBe('ended');
+    await start.click();
+    await expect(surface.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => {
+      const a = (window as unknown as { analysers: AnalyserNode[] }).analysers.at(-1);
+      if (!a) return 0;
+      const samples = new Float32Array(a.fftSize);
+      a.getFloatTimeDomainData(samples);
+      return Math.max(...samples.map(Math.abs));
+    })).toBeGreaterThan(0.01);
+    await surface.getByRole('button', { name: 'Unmute microphone' }).click();
+    await expect.poll(() => page.evaluate(() => {
+      const outputs = (window as unknown as { outputs: AnalyserNode[] }).outputs;
+      return Math.max(0, ...outputs.map(a => {
+        const samples = new Float32Array(a.fftSize); a.getFloatTimeDomainData(samples);
+        return Math.max(...samples.map(Math.abs));
+      }));
+    })).toBeGreaterThan(0.01);
+    await surface.getByRole('button', { name: 'Mute microphone' }).click();
+    await surface.getByRole('button', { name: 'Stop microphone' }).click();
+    await expect.poll(async () => (await state()).at(-1)).toBe('ended');
+    await start.click();
+    await expect(surface.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
+    await page.evaluate(() => {
+      const track = (window as unknown as { tracks: MediaStreamTrack[] }).tracks.at(-1)!;
+      track.dispatchEvent(new Event('ended'));
+    });
+    await expect(surface.getByText('The microphone was disconnected or stopped.')).toBeVisible();
+    await expect.poll(async () => (await state()).at(-1)).toBe('ended');
+  }
+  const dialog = page.getByRole('dialog', { name: 'Artwork full view' });
+  await page.goto('/room');
+  const scene = page.locator('.room-scene');
+  await exercise(scene);
+  await scene.getByRole('button', { name: 'Start microphone' }).click();
+  await expect(scene.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
   await page.getByRole('button', { name: 'Open voice' }).dispatchEvent('click');
-  const overlay = page.getByRole('dialog', { name: 'Artwork full view' });
-  await expect(overlay.getByRole('button', { name: 'Start microphone' })).toBeVisible();
-  expect(await page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks[0]?.readyState)).toBe('ended');
-  await overlay.getByRole('button', { name: 'Start microphone' }).click();
-  await expect(overlay.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
-  await overlay.getByRole('button', { name: 'Next' }).click();
-  await expect(overlay.getByRole('button', { name: 'Start microphone' })).toHaveCount(0);
-  expect(await page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks[1]?.readyState)).toBe('ended');
-  await overlay.getByRole('button', { name: 'Previous' }).click();
-  await overlay.getByRole('button', { name: 'Start microphone' }).click();
-  await expect(overlay.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
-  await overlay.getByRole('button', { name: 'Close', exact: true }).click();
-  expect(await page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks[2]?.readyState)).toBe('ended');
-  await start.click();
-  await expect(page.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
-  await page.getByRole('link', { name: 'Back', exact: true }).dispatchEvent('click');
-  await expect.poll(() => page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks[3]?.readyState)).toBe('ended');
+  await expect(dialog).toBeVisible();
+  await expect.poll(async () => (await state()).at(-1)).toBe('ended');
+  await expect(scene.getByRole('button', { name: /microphone/i })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Start microphone' })).toHaveCount(1);
+  await exercise(dialog);
+  await dialog.getByRole('button', { name: 'Start microphone' }).click();
+  await expect(dialog.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Next' }).click();
+  await expect(dialog.getByRole('button', { name: /microphone/i })).toHaveCount(0);
+  await expect.poll(async () => (await state()).at(-1)).toBe('ended');
+  await dialog.getByRole('button', { name: 'Previous' }).click();
+  await dialog.getByRole('button', { name: 'Start microphone' }).click();
+  await expect(dialog.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect.poll(async () => (await state()).at(-1)).toBe('ended');
+  await scene.getByRole('button', { name: 'Start microphone' }).click();
+  await expect(scene.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await expect.poll(async () => (await state()).at(-1)).toBe('ended');
+
+  await page.goto('/artist/artist/wall');
+  await page.getByRole('button', { name: 'Open voice' }).click();
+  await exercise(dialog);
+  await dialog.getByRole('button', { name: 'Start microphone' }).click();
+  await expect(dialog.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Next' }).click();
+  await expect(dialog.getByRole('button', { name: /microphone/i })).toHaveCount(0);
+  await expect.poll(async () => (await state()).at(-1)).toBe('ended');
+  await dialog.getByRole('button', { name: 'Previous' }).click();
+  await dialog.getByRole('button', { name: 'Start microphone' }).click();
+  await expect(dialog.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect.poll(async () => (await state()).at(-1)).toBe('ended');
+  await page.getByRole('button', { name: 'Open plain' }).click();
+  await expect(dialog.getByRole('button', { name: /microphone/i })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Previous' }).click();
+  await dialog.getByRole('button', { name: 'Start microphone' }).click();
+  await expect(dialog.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
+  await dialog.getByRole('link', { name: 'View image' }).click();
+  await expect.poll(async () => (await state()).at(-1)).toBe('ended');
+}
+
+test.describe('microphone signed out', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  test('S11-03 room and wall microphone', async ({ page }) => { await walkRoomMicrophone(page); });
+});
+
+test.describe('microphone signed in', () => {
+  test.use({ storageState: async ({}, use, info) => {
+    await use(path.join(os.tmpdir(), 'augmentrart-app-e2e-auth-state-' + info.project.name + '.json'));
+  } });
+  test('S11-03 room and wall microphone', async ({ page }) => { await walkRoomMicrophone(page); });
 });
 
 test('regular piece view follows exhibit control declarations', async ({ page }) => {
