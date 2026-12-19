@@ -15228,7 +15228,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Creates:** tests
 - **Changes:** `src/server/features/download/routes.ts`, `src/web/features/download/downloadApi.ts` and `RoomDownloads.tsx` only if the route change needs the client to change, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
 - **GitHub number:** 145
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** Independent Interactive Artist (keeps and shares their piece); Tinkerer
 - **Platform effect:** Browser download of one HTML file. The file is the same for any later app shell. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** The single-piece file no longer carries `<script async src="https://i.replit.com/script.js" data-website-id=…>`. It is byte-for-byte what the ZIP carries for the same piece and options.
@@ -15246,7 +15246,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; the record is the only document change
 - **Branch:** `docs/s11-06-download-record`
-- **Status:** Done. Record below, made against `main` at 6918de45579ae772550a130fcce70ccf823dfa75 in a fresh clone; read-only against code and the live site.
+- **Status:** Closed. Confirmation record below, made against `main` at 6918de45579ae772550a130fcce70ccf823dfa75 in a fresh clone; read-only against code and the live site.
 
 **1. Deliverables**
 **Cause and route record.** Cause, CONFIRMED by the S10-13 record and the S8-11 deploy record: the host adds the tag to the HTML it serves; the single download is sent as HTML (`response.attachment('<slug>.html')` in `src/server/features/download/routes.ts`, the `/download/pieces/:slug` handler) and the ZIP is not. Confirm, read-only on the live site, with the owner's session not needed: whether the host rewrites by content type (LIKELY, not proven) and so would leave the same bytes alone if sent as a non-HTML type with an attachment name. **The fix route the plan chooses, stated with its reason, and the one it does not:** (1) chosen: **serve the single-piece download from the clean bundle copy**, the same builder bytes the ZIP carries, sent the way the ZIP is sent so the host does not touch it. Reason: the host adds the tag after the app answers, so a strip written in the app cannot reach it, and a strip that edits the received text on the client would depend on the exact host tag text, which the host may change. (2) not chosen: strip the host tag at download time. It is the fallback only if this record proves the host rewrites regardless of content type; then the strip runs on the client against a fixed pattern and is labelled a fallback. **What must not break, listed:** the floors in the entry; the bytes of the ZIP entries; the file name; the cache headers; the contents statement. Diffs the record checks: the single file is 18,650 bytes against 18,532 for the same piece in the ZIP, the 118-byte difference being the tag, ASSUMPTION until re-measured.
@@ -15310,7 +15310,9 @@ Documents and read-only reads only; no gates, no write to production. Fixed-stri
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/clean-download`
-- **Status:** Open
+- **Status:** Closed
+
+**Record.** **CONFIRMED** merge `6f0d70f5db151de40f887fa8f281eb6113f74199`. The branch diff held the four named files at +29/−8. On the merged tree, 247 tests passed, type checking and diff checking passed. Plain-piece downloads with matching options were byte-equal to ZIP entries. The route sends a UTF-8 Buffer so Express adds no charset. Local Clerk sign-in and signed-in and signed-out screen walks passed at 375 and 1280. Plain-piece downloads from the regular page and room overlay had the `<slug>.html` filename and no `i.replit.com` bytes. The phone room walk needed the movement animation to finish before opening the overlay. Live host no-tag verification stands in S11-08.
 
 **1. Deliverables**
 Implemented the binary single-file attachment and updated route tests and architecture. Added byte comparisons against the ZIP for a plain piece with matching features. Browser verification remains open.
@@ -15334,7 +15336,9 @@ Local automated unit and integration gates passed. The full pass test remains op
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/clean-download`
-- **Status:** Open
+- **Status:** Closed
+
+**Record.** **CONFIRMED** merge `6f0d70f5db151de40f887fa8f281eb6113f74199`. The branch diff held the four named files at +29/−8. On the merged tree, 247 tests passed, type checking and diff checking passed. Plain-piece downloads with matching options were byte-equal to ZIP entries. The route sends a UTF-8 Buffer so Express adds no charset. Local Clerk sign-in and signed-in and signed-out screen walks passed at 375 and 1280. Plain-piece downloads from the regular page and room overlay had the `<slug>.html` filename and no `i.replit.com` bytes. The phone room walk needed the movement animation to finish before opening the overlay. Live host no-tag verification stands in S11-08.
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
