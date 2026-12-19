@@ -13760,7 +13760,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Creates:** none
 - **Changes:** `docs/ARCHITECTURE.md`, `docs/ISSUES.md`
 - **GitHub number:** 138
-- **Status:** Open
+- **Status:** Closed
 - **Target user profiles:** all four
 - **Platform effect:** The walk runs at 375 and 1280 in exact-size frames; camera, microphone and sound states are walked as the platform requires.
 - **What changes for existing users and pieces:** Slice 10 reaches the live site.
@@ -13778,7 +13778,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `feat/replit-deploy-slice10`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Slice 10 published on Replit from `main` after the publish gate (what changed since the published files; any migration is stated and checked against both databases, read-only), and the deployed walk recorded here. Publishing is the owner's approval, as in S9-08. The thumbnail backfill runs only on the owner's word.
@@ -13895,22 +13895,22 @@ Every check passes at both widths, or each failure is recorded as a finding with
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/replit-deploy-slice10`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
-First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-13 status line to **Closed** in this file and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+Merged `feat/replit-deploy-slice10` into `main` as `b35dfa76f9fa12b9bb1ccf9d54b6f9d338d79f0a`. The deploy record is now on main. This documentation close-out is the next commit and closes the three S10-13 status lines.
 
 **2. Functionalities**
-`main` holds the branch's work and documents that match it. No behaviour of its own.
+No application behavior changed. The walk pass test remains not met: W1 to W6 are filed as issues #140, #141, #144, #142, #143 and #145 respectively. W7 remains an observation.
 
 **3. Data structures and algorithms**
-None of its own.
+No code, migration or database schema changes. The branch diff was solely `docs/ISSUES.md` (+82/-0).
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files the S10-13 entry and Prompt S10-13.1 name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-13 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+CONFIRMED: origin and both pins matched; the merge was clean. On the merged tree, `DATABASE_URL` pointed to the fresh disposable database `augmentrart_s10_13_test`: `npm test` passed 241/241; `npm run check` passed; `git diff --check` passed. The merge push was verified with `git ls-remote` at the merge hash.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the verified remote `main` tip and every S10-13 status line reads Closed.
+The deploy record is on main and all three S10-13 status lines are Closed. The close-out commit carries this record; verify its remote main tip after pushing.
 
 ---
 
