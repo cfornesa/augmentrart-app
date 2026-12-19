@@ -7,8 +7,7 @@ import { exhibitSlots, type ExhibitPosition } from '../../../core/exhibitSlots.j
 import type { InstrumentBinding } from '../../../core/instrumentSignals.js';
 import { fetchArtist, fetchGallery, type GalleryPiece } from '../../api.js';
 import { RoomPiece } from '../../components/RoomPiece.js';
-import { createRoomMicrophone } from './roomMicrophone.js';
-import { microphoneMessage, type MicrophoneState } from '../../../core/microphoneState.js';
+import { useRoomMicrophone } from './roomMicrophone.js';
 import RoomCamera from './RoomCamera.js';
 import { RoomDownload } from './RoomDownloads.js';
 import { InstrumentControls } from '../../components/InstrumentControls.js';
@@ -45,9 +44,7 @@ export default function CollectionRoom() {
   const [audioPath, setAudioPath] = useState('');
   const receiveAudio = useCallback((path: string) => setAudioPath(path), []);
   const [binding, setBinding] = useState<InstrumentBinding | null>(null);
-  const [micState, setMicState] = useState<MicrophoneState>('idle');
-  const [micUnmuted, setMicUnmuted] = useState(false);
-  const microphone = useMemo(() => createRoomMicrophone(setMicState), []);
+  const { owner: microphone, controls: micControls } = useRoomMicrophone(binding, sound);
   const audio = useRef<ReturnType<typeof createRoomSound> | null>(null);
   const soundRef = useRef(sound); soundRef.current = sound;
   const frame = useRef<HTMLIFrameElement | null>(null);
@@ -136,7 +133,7 @@ export default function CollectionRoom() {
     return () => { window.removeEventListener('resize', resize); audio.current?.dispose(); audio.current = null; };
   }, []);
   useLayoutEffect(() => {
-    setBinding(null); setAudioPath(''); audio.current?.stop(); microphone.stop(); setMicUnmuted(false);
+    setBinding(null); setAudioPath(''); audio.current?.stop(); microphone.stop();
     const next = { ...soundRef.current, engineOn: false }; soundRef.current = next; setSound(next);
     return () => microphone.stop();
   }, [current, overlay, microphone]);
@@ -219,17 +216,6 @@ export default function CollectionRoom() {
   }
   const soundAvailable = Boolean(audioPath || (binding && (binding.instrument !== 'none' || binding.mic)));
   const instrumentControls = (binding as (InstrumentBinding & { controls?: ExhibitControls }) | null)?.controls;
-  const micControls = binding?.mic && <div className="room-microphone">
-    <button onClick={() => {
-      if (micState === 'starting' || micState === 'live') {
-        microphone.stop(); setMicUnmuted(false);
-      } else void microphone.press(binding.effects ?? [], sound.muted || !sound.engineOn ? 0 : sound.volume);
-    }}>{micState === 'starting' ? 'Cancel microphone' : micState === 'live' ? 'Stop microphone' : 'Start microphone'}</button>
-    {micState === 'live' && <button onClick={() => {
-      microphone.unmute(!micUnmuted); setMicUnmuted(!micUnmuted);
-    }}>{micUnmuted ? 'Mute microphone' : 'Unmute microphone'}</button>}
-    <span role="status">{micState === 'starting' ? 'Waiting for microphone permission.' : microphoneMessage[micState]}</span>
-  </div>;
   return <main className="room-page">
     <header className="room-toolbar"><Link to={artist ? '/artist/' + encodeURIComponent(artist) : '/'}>Back</Link><h1>{title}</h1><RoomDownload /></header>
     {status === 'loading' && <p role="status">Loading room</p>}
@@ -314,7 +300,7 @@ export default function CollectionRoom() {
           {overlay === null && binding && instrumentControls?.sound && <InstrumentControls viewer={focusedViewer} sound={sound}
             binding={{ ...binding, mic: false, controls: { ...instrumentControls, camera: false, hand: false } }} />}
         </div>
-        <div className="room-control-slot room-control-slot--microphone">{micControls}</div>
+        <div className="room-control-slot room-control-slot--microphone">{overlay === null && micControls}</div>
       </div>
       </div>
       {overlay !== null && <><WallOverlay pieces={pieces} index={overlay} select={i => { setBinding(null); setOverlay(i); }}

@@ -14813,6 +14813,28 @@ Gates: `npm test` against a fresh disposable database (`augmentrart_s11_NN_test`
 **5. Criteria and pass test**
 **Pass test:** gates and local walk pass at 375 and 1280; pushed on `feat/room-microphone`, verified with `git ls-remote`. The owner's real microphone, speakers and the live refusal paths stand in S11-08, in his words.
 
+**Build result (Dec 19, 2026).** This prompt and issue remain Open until S11-03.3.
+
+**1. Deliverables**
+- **CONFIRMED** The artist wall passes the shared microphone control to the existing `WallOverlay` microphone slot. `ArtistWall` releases its controller on selection, overlay change and unmount. `App.tsx` injects the shared hook at the composition root because the wall and rooms features cannot import each other. Each page owns one controller.
+- **CONFIRMED** The existing `voice` test piece now walks the room scene, room overlay and artist wall overlay, alongside a piece with no binding. The walk checks start, sample input and processed output, mute, unmute, stop, cancellation and the three refusal paths.
+- **CONFIRMED** The original room scene kept its copy behind the overlay without making it inert. The scene now omits its control while the overlay is open. The screen walk checks that the scene has no microphone buttons and the page has exactly one Start button.
+- **CONFIRMED** Screens at 375 and 1280 showed poor contrast over the light room wall and test artwork. The shared control now has a dark backing. The revised screens show readable buttons and refusal words on all three surfaces.
+
+**2. Functionalities**
+**CONFIRMED** Capture starts on a visitor press. Cancel discards a late grant. Denied, missing device and lost track show plain words and permit retry. A retry starts on the first press after a refusal. Closing, switching pieces and leaving stop the track and dispose the graph. The regular viewer and downloaded files retain their existing behavior.
+
+**3. Data structures and algorithms**
+**CONFIRMED** The existing state rule and controller remain in use. The shared hook holds the control's display state. No new domain field, setting, table or exhibit key was added. The owner ruling for `exhibitControls.ts` stands.
+
+**4. Testing**
+**CONFIRMED** `DATABASE_URL=postgresql:///augmentrart_s11_03_test_2 npm test` passed 244 tests on a fresh disposable database. `npm run check` and `git diff --check` passed separately. The web build used the main checkout's environment for the Clerk publishable key.
+
+**CONFIRMED** Outside-sandbox Chromium passed both Clerk test sign-in setups and four walks, signed in and out at 375 and 1280. The walk checked track release on stop, close, selection and departure, and no control on the plain piece. It checked signal at the input and audio output, and checked refusal text within the viewport. Screenshots of denied permission were inspected on each surface at both widths. The fake microphone proves wiring only.
+
+**5. Criteria and pass test**
+**CONFIRMED** Local gates and the screen walk passed. The branch is `feat/room-microphone`. Commit, push and remote-tip verification are reported with the build. The owner's real microphone, speakers and live refusal paths remain in S11-08.
+
 #### Prompt S11-03.3: merge of `feat/room-microphone`
 
 - **Kind:** merge

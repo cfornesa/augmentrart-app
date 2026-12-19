@@ -1,15 +1,19 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { exhibitSlots } from '../../../core/exhibitSlots.js';
 import type { InstrumentBinding } from '../../../core/instrumentSignals.js';
 import type { GalleryPiece } from '../../api.js';
 import { RoomPiece } from '../../components/RoomPiece.js';
 import WallOverlay from '../../components/WallOverlay.js';
-import { createRoomSound, initialRoomSound } from '../../components/roomSound.js';
+import { createRoomSound, initialRoomSound, type RoomSoundState } from '../../components/roomSound.js';
 import { loadArtistWall } from './wallData.js';
 import WallDownload from './WallDownload.js';
 
-export default function ArtistWall() {
+export default function ArtistWall({ useMicrophone }: {
+  useMicrophone(binding: InstrumentBinding | null, sound: RoomSoundState): {
+    owner: { stop(): void; volume(value: number): void }; controls: ReactNode;
+  };
+}) {
   const { slug = '' } = useParams();
   const [pieces, setPieces] = useState<GalleryPiece[]>([]);
   const [name, setName] = useState('');
@@ -20,6 +24,8 @@ export default function ArtistWall() {
   const [overlay, setOverlay] = useState<number | null>(null);
   const [sound, setSound] = useState(initialRoomSound);
   const binding = useRef<InstrumentBinding | null>(null);
+  const [overlayBinding, setOverlayBinding] = useState<InstrumentBinding | null>(null);
+  const { owner: microphone, controls: micControls } = useMicrophone(overlayBinding, sound);
   const track = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const closeFocus = useRef<HTMLButtonElement>(null);
@@ -56,6 +62,10 @@ export default function ArtistWall() {
     if (gap) setPosition(Math.max(0, Math.min(pieces.length - 1, (el.scrollLeft + el.clientWidth / 2 - center) / gap)));
   }, [pieces.length]);
   useLayoutEffect(() => { measure(); }, [measure, width, status]);
+  useLayoutEffect(() => {
+    binding.current = null; setOverlayBinding(null); microphone.stop();
+    return () => microphone.stop();
+  }, [overlay, slug, microphone]);
   useEffect(() => {
     if (overlay !== null) closeFocus.current?.focus();
     else if (opener.current) { opener.current.focus(); opener.current = null; }
@@ -79,7 +89,7 @@ export default function ArtistWall() {
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
   }, [overlay, sound]);
   const register = useCallback((node: HTMLIFrameElement | null) => { frame.current = node; }, []);
-  const onBinding = useCallback((value: InstrumentBinding | null) => { binding.current = value; }, []);
+  const onBinding = useCallback((value: InstrumentBinding | null) => { binding.current = value; setOverlayBinding(value); }, []);
   function move(index: number) {
     const el = track.current;
     const child = el?.children[Math.max(0, Math.min(pieces.length - 1, index))] as HTMLElement | undefined;
@@ -122,7 +132,10 @@ export default function ArtistWall() {
       {overlay !== null && <>
         <WallOverlay pieces={pieces} index={overlay} select={i => { binding.current = null; setOverlay(i); }}
           close={() => { binding.current = null; setOverlay(null); }} sound={sound}
-          change={next => { if (next.muted || !next.engineOn) audio.current?.stop(); setSound(next); }} register={register} onBinding={onBinding} />
+          change={next => {
+            microphone.volume(next.muted || !next.engineOn ? 0 : next.volume);
+            if (next.muted || !next.engineOn) audio.current?.stop(); setSound(next);
+          }} register={register} onBinding={onBinding} microphone={micControls} />
         <button ref={closeFocus} className="room-overlay-close-focus" tabIndex={-1} onClick={() => setOverlay(null)}>Close wall overlay</button>
       </>}
     </>}

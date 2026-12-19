@@ -1,6 +1,7 @@
 import SiteHeader from './components/SiteHeader';
 import ArtistWall from './features/wall/ArtistWall';
 import CollectionRoom from './features/rooms/CollectionRoom';
+import { useRoomMicrophone } from './features/rooms/roomMicrophone';
 import ImmersiveImage from './features/rooms/ImmersiveImage';
 import { thumbnailApi } from './features/thumbnails/thumbnailApi';
 import ThumbnailTile from './features/thumbnails/ThumbnailTile';
@@ -116,7 +117,7 @@ export default function App() {
         <Route path="/piece/:slug" element={<PiecePage Viewer={PieceViewer} Controls={ControlBar} Embed={clerkConfigured ? PieceOwnerEmbed : undefined} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
         <Route path="/view/:slug" element={<PiecePage standalone Viewer={PieceViewer} Controls={ControlBar} Embed={clerkConfigured ? PieceOwnerEmbed : undefined} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
         <Route path="/embed/:slug" element={<EmbedPage />} />
-        <Route path="/artist/:slug/wall" element={<ArtistWall />} />
+        <Route path="/artist/:slug/wall" element={<ArtistWall useMicrophone={useRoomMicrophone} />} />
         <Route path="/artist/:slug" element={<ArtistPage />} />
         <Route path="/post/:slug" element={<PostPage api={postsApi} Love={clerkConfigured ? PostLove : undefined} />} />
         <Route path="/feed" element={<FeedPage api={{ fetchFeed }} Love={clerkConfigured ? { piece: PieceLove, post: PostLove } : undefined} />} />

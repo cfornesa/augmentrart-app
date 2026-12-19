@@ -2190,3 +2190,14 @@ The registry stores an optional uploaded file path in the settings element.
 Migration 0015 widens the existing file role and content-type checks for audio.
 The displayed view owns the looping element and releases it on departure.
 Downloaded pieces have no platform audio owner and omit recurring audio.
+
+### S11-03 room and wall microphone
+
+**CONFIRMED** The room and artist wall each own one `createRoomMicrophone`
+controller for their lifetime. The shared `useRoomMicrophone` hook reads the
+existing piece binding and supplies the control to the room scene or the
+overlay. The scene copy is absent while the overlay is open. The composition
+root supplies the hook to the artist wall to preserve feature boundaries.
+Selection, overlay changes and departure release the stream and audio graph.
+The regular viewer keeps its existing lifecycle. No microphone exhibit key
+or download path is added.
