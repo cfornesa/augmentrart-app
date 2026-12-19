@@ -587,6 +587,8 @@ The piece with the same bar, less Download, Love and Open on its own, and a shor
 
 # Future slices design scope
 
+Slice map after the Dec 19, 2026 split: slice 12 is Quality and defects; slice 13 is Personal spaces and design; slice 14 is Sharing and AI; slice 15 is the platform shells proof; slice 16 is the store and standalone release. Sizing rule: a slice holds about eight entries at most, and a split happens at planning, not mid-build.
+
 Scope level only, from the owner's rulings of Dec 16, 2026. **Nothing in this section is built.** Screens, words and pass lines are set by each slice's own planning pass. CONFIRMED (owner rulings, Dec 16, 2026) unless marked. Source facts are from the Dec 16, 2026 reference study (repositories and tips in `docs/ISSUES.md`, "Future slices"), not re-read here.
 
 ## Slice 8: piece experience parity (not yet built)
@@ -607,14 +609,14 @@ Scope level only, from the owner's rulings of Dec 16, 2026. **Nothing in this se
 
 Scope level only; the slice 9 planning pass sets screens and words. Rooms, sonic depth, the gesture grammar, the wall and the download engine parts are listed in `docs/ISSUES.md`, "Future slices".
 
-- The wall's designed home on the artist gallery page is slice 12 work; slice 9 builds the wall itself.
+- The wall's designed home on the artist gallery page is slice 13 work; slice 9 builds the wall itself.
 
 **Slice 9 design scope notes (ruled Dec 17, 2026; full entries in `docs/ISSUES.md`, S9-00 to S9-08):**
 
 - **Room surface (S9-02):** a gallery room reached by a plain link, with pieces on its walls, the piece nearest the viewer running and the rest resting as still thumbnails. Walking is by keys, buttons, touch or hand. Pieces open in a full-view overlay with previous and next. The visitor's camera shows on the back wall with the shared opacity control. A single image opens in an immersive image view with orbit, fullscreen and embed code. The room has one sound control, shared by wall and overlay. CONFIRMED: S9-02 provides the linked room and thumbnail image view. Real hand, camera and sound checks remain with the owner.
 - **Wall surface (S9-03):** all of one artist's published pieces on one wall, the same slot and overlay behaviour as the room, one, two or three running pieces by screen width. It is reached by a plain link from the artist page for now; its designed home on the artist gallery page is slice 12. CONFIRMED: the linked wall scrolls horizontally and opens the shared full-view overlay.
 - **Sound and microphone controls in the bar (S9-04, S9-05):** the microphone is a visitor-pressed control beside the sound controls, never on by itself, with a plain note about speaker feedback. Voice, scale, genre and mode are chosen by the artist in the settings; a visitor may pick their own voice for themselves, kept in their browser, with one control to clear it. No effects panel for visitors. Ruled, not yet built.
-- **Download bundle choice (S9-06):** the choice of what a download includes (instruments, camera, hand movements) is built as data the download route accepts. The menu that asks it (a full download, or one checkbox per feature, shown only when download is permitted) is the slice 12 download menu. A downloaded file never carries the microphone; its contents statement names what is and is not included, and the added size is shown before download. Ruled, not yet built.
+- **Download bundle choice (S9-06):** the choice of what a download includes (instruments, camera, hand movements) is built as data the download route accepts. The menu that asks it (a full download, or one checkbox per feature, shown only when download is permitted) is the slice 13 download menu. A downloaded file never carries the microphone; its contents statement names what is and is not included, and the added size is shown before download. Ruled, not yet built.
 
 ## Slice 10: room and gallery completion (not yet built)
 
@@ -626,7 +628,7 @@ Scope level only, inserted Dec 17, 2026 from the S9-08 deployed walk and the own
 - **Site chrome in the room:** the AugmentrART icon at the upper left, a hamburger at the upper right that toggles the menu, and no overlap of the room header with the site nav.
 - **Piano and theremin:** keys render as keys; a user-set octave range and count, carrying to the theremin range. Scope to be confirmed by planning.
 - **Downloads in the room:** planning first confirms whether a download control exists in the room view and why the owner could not find one.
-- **Room customisation:** floor, ceiling and wall colours and frame choice, by the owner for the platform room (admin panel) and by each user for their collections and personal wall. The line against slice 12 is drawn by slice 10 planning: room geometry and platform-room settings here, the artist-layer design system in slice 12.
+- **Room customisation:** floor, ceiling and wall colours and frame choice, by the owner for the platform room (admin panel) and by each user for their collections and personal wall. The line against slice 13 is drawn by slice 10 planning: room geometry and platform-room settings here, the artist-layer design system in slice 13.
 - **Inclusion notice:** whether an artist can allow or block inclusion of a public piece in a room or collection, and what notice stands, is a planning ruling.
 
 **Slice 10 design scope notes (planning pass, Dec 17, 2026; full entries in `docs/ISSUES.md`, S10-00 to S10-13). Scope level only. Every part below is not yet built.**
@@ -654,12 +656,16 @@ Scope level only; the slice 11 planning pass sets screens and words. The piece e
 - **Hand movement (S11-05, W5):** **CONFIRMED** The room keeps its turning clock and briefly retains the neutral after a lost sample. Movement stops immediately on loss. The shared tracker uses new camera frames and requests GPU inference with CPU fallback. Desktop performance varied across measured runs. The owner’s real-hand judgement remains for S11-08.
 - **Clean single-piece download (S11-06, W6):** the single piece file is the same bytes as its ZIP entry and carries no host script tag. Not yet built.
 
-## Slice 12: personal spaces and design (not yet built)
+## Slice 12: quality and defects (not yet built)
+
+No design scope. These are fixes to built behaviour; the design findings from the S11-08 walk sit in slice 13.
+
+## Slice 13: personal spaces and design (not yet built)
 
 - **Site layer,** set by the owner: home, gallery, feed, posts, site chrome, default theme.
 - **Artist layer,** set by each artist at the Creatrweb profile-customisation level: their profile page, gallery page, individual piece pages and blog (post) pages.
 - **Site chrome** (nav, footer) keeps the site theme on artist pages, per the Creatrweb `UserThemeScope` pattern. Reaching gallery, piece and post pages is new work.
-- **Tokens first:** colour, theme, palette, logo, page copy. Free custom CSS is a later, separate door and new work. Token storage is a slice 12 planning decision.
+- **Tokens first:** colour, theme, palette, logo, page copy. Free custom CSS is a later, separate door and new work. Token storage is a slice 13 planning decision.
 - **Saves and AI help:** design saves are versioned like pieces. AI design help follows the react-node generate, draft, snapshot, accept flow; artist scope is new work.
 - **Accessibility floor:** contrast is checked on save; the platform focus order is unchanged; a design cannot hide safety or admin controls.
 - **Walk-feedback design items:** artist-first home; visibility levels Public, Community and Private; real toggles; admin link; link styling; brand header; an editor button where publish implies save.
@@ -667,13 +673,17 @@ Scope level only; the slice 11 planning pass sets screens and words. The piece e
 - **Download menu (owner walk, Dec 17, 2026):** Download opens a menu (a full download, or checkboxes per feature), shown only when download is permitted. The engine part is slice 9 work.
 - **Artist gallery page:** the designed home of the gallery wall. The wall itself is built in slice 9.
 
-## Slice 13: platform shells proof (not yet built)
+## Slice 14: sharing and AI (not yet built)
+
+Scope level only: AI profiles and BYOK, refine-with-AI, private publishing mode and group profiles, as set in `docs/ISSUES.md`, slice 14. No design is set here.
+
+## Slice 15: platform shells proof (not yet built)
 
 Scope level only. One mobile wrapper and one desktop wrapper around the same web app. The walk covers sign-in, piece view, upload, AI creation, both immersive forms, the gallery wall, the room, the artist wall and the exhibit view. No wrapper tool is chosen. No design is set here.
 
-## Slice 14: store and standalone release (not yet built)
+## Slice 16: store and standalone release (not yet built)
 
-Scope level only. Store listings, signing, privacy text, moderation and report flow, update path and the standalone PC installer. Starts only after slice 13 passes. No design is set here.
+Scope level only. Store listings, signing, privacy text, moderation and report flow, update path and the standalone PC installer. Starts only after slice 15 passes. No design is set here.
 
 ### S10-02 room microphone
 
