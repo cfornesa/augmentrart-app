@@ -7,18 +7,23 @@ export function createSilentRoomController() {
   let neutral: HandSample | null = null;
   let output: ReturnType<typeof roomHandStep> | null = null;
   let sampledAt: number | null = null;
+  let neutralAt: number | null = null;
   function sample(hand: HandSample, now: number) {
     const prior = last?.state;
     last = grammar(hand, now);
     if (!hand.present || last.state === 'idle') {
-      neutral = null; output = null; sampledAt = null; return;
+      if (neutralAt === null || now < neutralAt || now - neutralAt > 300) {
+        neutral = null; neutralAt = null;
+      }
+      output = null; sampledAt = null; return;
     }
     if (last.state !== 'look') {
-      neutral = null; output = null; sampledAt = null; return;
+      neutral = null; neutralAt = null; output = null; sampledAt = null; return;
     }
-    if (prior !== 'look' || !neutral) {
-      neutral = { ...hand }; output = null; sampledAt = now; return;
+    if (!neutral || (prior !== 'look' && (neutralAt === null || now < neutralAt || now - neutralAt > 300))) {
+      neutral = { ...hand }; neutralAt = now; output = null; sampledAt = now; return;
     }
+    neutralAt = now;
     const dt = sampledAt === null ? 0 : Math.min(.1, Math.max(0, (now - sampledAt) / 1000));
     sampledAt = now;
     output = roomHandStep({ present: true, turn: hand.x - neutral.x, look: hand.y - neutral.y,

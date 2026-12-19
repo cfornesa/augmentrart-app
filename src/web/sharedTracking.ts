@@ -9,7 +9,7 @@ function createSharedTracking() {
   const listeners = new Set<(sample: Observation) => void>();
   let video: HTMLVideoElement | null = null;
   let tracker: import('@mediapipe/tasks-vision').HandLandmarker | null = null;
-  let animation = 0, generation = 0, last = -1;
+  let animation = 0, videoFrame = 0, generation = 0, last = -1;
   let pending: Promise<void> | null = null;
   async function start(stream: MediaStream, assets: Assets) {
     if (pending) return pending;
@@ -18,12 +18,21 @@ function createSharedTracking() {
     pending = (async () => {
       const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision');
       const files = assets.loader && assets.binary ? { wasmLoaderPath: assets.loader, wasmBinaryPath: assets.binary } : await FilesetResolver.forVisionTasks(assets.wasm);
-      const hand = await HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: assets.model, delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 1 });
+      const createHand = (delegate: 'GPU' | 'CPU') => HandLandmarker.createFromOptions(files, {
+        baseOptions: { modelAssetPath: assets.model, delegate }, runningMode: 'VIDEO', numHands: 1
+      });
+      let hand: Awaited<ReturnType<typeof createHand>>;
+      try { hand = await createHand('GPU'); } catch { hand = await createHand('CPU'); }
       if (current !== generation) { hand.close(); return; }
       tracker = hand;
       video = document.createElement('video'); video.muted = true; video.playsInline = true; video.srcObject = stream;
       await video.play();
       if (current !== generation) return;
+      const schedule = () => {
+        if (!video || !tracker) return;
+        if (typeof video.requestVideoFrameCallback === 'function') videoFrame = video.requestVideoFrameCallback(tick);
+        else animation = requestAnimationFrame(tick);
+      };
       const tick = () => {
         if (!video || !tracker) return;
         if (video.readyState >= 2 && video.currentTime !== last) {
@@ -38,14 +47,16 @@ function createSharedTracking() {
           const sample = { points, palmScale, pinch: palmScale > 0 && distance(4, 8) / palmScale < .3, now };
           listeners.forEach(listener => listener(sample));
         }
-        animation = requestAnimationFrame(tick);
+        schedule();
       };
-      animation = requestAnimationFrame(tick);
+      schedule();
     })();
     try { await pending; } finally { pending = null; }
   }
   function stop() {
     generation++; cancelAnimationFrame(animation);
+    if (videoFrame && video?.cancelVideoFrameCallback) video.cancelVideoFrameCallback(videoFrame);
+    videoFrame = 0;
     tracker?.close(); tracker = null;
     if (video) { video.srcObject = null; video = null; }
     last = -1; pending = null;

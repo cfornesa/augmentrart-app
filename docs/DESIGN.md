@@ -651,7 +651,7 @@ Scope level only; the slice 11 planning pass sets screens and words. The piece e
 - **Instruments in the room (S11-02, W2):** playable piano and theremin with the range control in the room and the overlay, for pieces that declare them and whose artist allows them, mounted in the slots the control surface defines. A recurring audio file per piece is a ruling question for the owner, not yet ruled. Not yet built.
 - **Microphone in the room and exhibit views (S11-03, W3):** **CONFIRMED** Declaring pieces show one reachable control in the room or its overlay and in the artist wall overlay. A dark backing keeps the button and plain refusal words readable over light artwork and walls. Capture starts on a press, and closing, changing pieces or leaving releases it.
 - **Image view (S11-04, W4):** the picture renders, orbits by drag and arrow keys, and leaves no loop running after the camera is off. The cause is recorded before the build. Not yet built.
-- **Hand movement (S11-05, W5):** steadier hand control, with a measured rate and jitter target set from a read-only record before the build. Not yet built.
+- **Hand movement (S11-05, W5):** **CONFIRMED** The room keeps its turning clock and briefly retains the neutral after a lost sample. Movement stops immediately on loss. The shared tracker uses new camera frames and requests GPU inference with CPU fallback. Desktop performance varied across measured runs. The owner’s real-hand judgement remains for S11-08.
 - **Clean single-piece download (S11-06, W6):** the single piece file is the same bytes as its ZIP entry and carries no host script tag. Not yet built.
 
 ## Slice 12: personal spaces and design (not yet built)

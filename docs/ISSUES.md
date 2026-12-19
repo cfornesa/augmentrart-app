@@ -15158,19 +15158,41 @@ CONFIRMED: the measurement and cause record exists, in five parts, graded; the t
 - **Status:** Open
 
 **1. Deliverables**
-The hand pipeline fix at the recorded cause, with a stated measured target (rate and jitter) taken from the record, and a before and after measurement in the build record. The build ends with: commit, push the named branch, verify the remote tip with `git ls-remote`, report all three.
+
+**CONFIRMED** The room loop reads the current yaw through its ref and keeps its animation clock across turns. The shared tracker schedules on new video frames where supported, requests GPU inference and retries startup on CPU. The room controller retains its neutral for up to 300 ms after loss and clears its output immediately. The movement rule and its .12 s constant are unchanged.
 
 **2. Functionalities**
-Steadier movement from the same hand model and camera; hand loss still stops movement; no new control.
+
+**CONFIRMED** The room and instrument controls share one camera and tracker. A piece iframe received hand signals while the room was tracking and continued receiving them after the room camera stopped. The same check passed with a forced GPU startup failure. The camera remains visitor-activated and frames stay on the device.
 
 **3. Data structures and algorithms**
-As the record names: a sampling or smoothing rule, kept pure and testable, replacing the cause and not added beside it.
+
+**CONFIRMED** The neutral timestamp bounds the hold. Missing samples clear the rate and sample clock immediately. The existing grammar, rate rule and singleton remain in use. No setting, table or dependency was added.
 
 **4. Testing**
-Gates: `npm test` against a fresh disposable database (`augmentrart_s11_NN_test`, `_2` as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset); a screen walk at exact 375 and 1280 frames, signed in as a test owner and signed out. A test camera or microphone proves wiring only. Hosted sign-in and the owner's real hand, microphone, speakers and device checks stand in S11-08 only, never as a gate on this merge. Specific tests: recorded sample traces run through the controller before and after, with the measured jitter and delay inside the target; hand loss still stops movement; the S10-03 traces still pass.
+
+**CONFIRMED** `npm test` passed 247 tests against the newly created disposable `augmentrart_s11_05_test` database. `npm run check` and `git diff --check` passed. The local Clerk setup passed at both widths with E2E_BASE_URL unset on port 3197. The room walk at 375 and 1280 passed signed out and signed in, with no horizontal overflow.
+
+**CONFIRMED** Headed Chromium 159 ran on Apple M1 with the ANGLE Metal M1 renderer. Scratch instrumentation served the real room with eight Blue Hour Garden fixtures, the real model and a 20 fps test camera. Synthetic wrist offsets alternated with neutral every 1.5 s after inference. Windows were 20 s, with 1280 × 800, 375 × 812 and 4× CPU slowdown at 1280. Clerk was stubbed only in the measurement server. Browser frame callbacks, animation timestamps, DOM transform commits and inference timings supplied the measurements. Arrival latency uses the latest video callback timestamp. Repeat calls use that callback's timestamp as the frame identifier. The turning frame ratio is an estimate from separate commit and animation clocks and can slightly exceed 100%.
+
+Before and after results follow the eight targets from S11-05.1. Desktop repeats are included alongside the first run. Values are rounded.
+
+| Target | Before | After |
+|---|---|---|
+| 1. Steady turn, deg/s | 1280 13.2–14.1, 375 15.0, 4× 7.5 | 1280 26.1 first, 29.0 and 28.9 on repeats, 375 29.5, 4× 29.1 |
+| 2. Turning frames, commit sd and p95 in ms | 1280 51%, sd 29–31, p95 89–99 | 1280 100%, first sd 21.2 and p95 68.8, repeats sd 10.3 and p95 32.5–32.9 |
+| 3. FPS and frames over 33.4 ms | 1280 35.4–38.7 fps and 15.4–17.3%, 375 40.2 and 13.8%, 4× 9.7 and 100% | 1280 40.4 first and 20.2%, repeats 55.2–56.9 and 1.2–1.5%, 375 59.9 and 0.1%, 4× 46.0 |
+| 4. Model share and repeat calls | 1280 0.93 s/s and 40–46%, 375 0.93 and 47%, 4× 0.91 and 0% | 1280 0.27–0.28 and 0%, 375 0.29 and 0%, 4× 0.32 and 0% |
+| 5. Samples/s, interval sd and p95 in ms | 1280 35.4–38.8, sd 2.6–4.4, p95 30.3–36.5, 375 40.3, sd 2.1, p95 28.5, 4× 9.7, sd 10.2, p95 117.8 | 1280 18.8 first, repeats 19.8–20.0, sd 4.9–9.0, p95 51.0–67.2; 375 20.0, sd 0.5, p95 51.0; 4× 19.9, sd 9.2, p95 66.8 |
+| 6. Arrival to view change, median ms | 1280 45.2–45.4, 375 42.1, 4× 137.4 | 1280 22.2–23.1, 375 21.6, 4× 46.3 |
+| 7. Rules | Loss gives zero in the same step. A neutral return after a recentered loss can produce a nonzero rate. | Loss gives zero in the same step. Neutral gives zero. The largest observed stop delay was 47.8 ms in a separate 20 s desktop run. The 24 ms rule trace reached half rate at 96 ms and 90% at 288 ms. S10-03 tests pass. One camera and the unchanged grammar are verified. |
+| 8. Held offset, deg/s at 0.4% and 2.4% loss | 0.005 and 0.0 in the 100,000-sample seeded trace | 28.5 and 25.1 in the same trace, with zero nonzero outputs on lost samples |
+
+**CONFIRMED** The first desktop run missed targets 1, 2, 3 and 5. Both desktop repeats met those targets. A separate stop-delay run returned 53.4 fps, 2.1% slow frames, commit sd 11.4 ms and p95 36.1 ms. Its turn rate was 29.8 deg/s. These runs show variability and the desktop thresholds were not met consistently. The seeded loss trace uses 24 ms samples and a held .3 offset. The camera pattern has no real hand. Real-hand feel and lighting remain for S11-08.
 
 **5. Criteria and pass test**
-**Pass test:** gates and local walk pass; the measured target is met in the build record; pushed on `feat/hand-smoothness`, verified with `git ls-remote`. The owner's real-hand judgement stands in S11-08, in his words.
+
+**CONFIRMED** Both desktop repeats met the eight targets, and the phone, 4× turn and frame-rate checks met their applicable targets. The initial desktop run and the separate stop-delay run did not meet all desktop performance thresholds. The local gates and sign-in walk passed. The branch and remote tip are reported with the build. This prompt and the issue remain Open for S11-05.3.
 
 #### Prompt S11-05.3: merge of `feat/hand-smoothness`
 
