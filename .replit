@@ -14,3 +14,7 @@ expertMode = true
 
 [objectStorage]
 defaultBucketID = "replit-objstore-570e8cf6-d9b0-4b5a-a125-55824f559bd0"
+
+[[ports]]
+localPort = 3000
+externalPort = 80
