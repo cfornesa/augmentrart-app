@@ -15769,7 +15769,7 @@ The design findings from the same walk sit in slice 13. The full planning entrie
 - **Changes:** `docs/ISSUES.md` (the slice 12 scope-list correction and entries S12-00 to S12-06); `docs/DESIGN.md` and `docs/ARCHITECTURE.md` only if a forward pointer needs correcting (see the planning record)
 - **GitHub number:** at creation, from #150 (this entry is number 1 of 7 in entry order, so #150 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
 - **Milestone:** 12, "Slice 12: Quality and defects"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the slice 12 scope list (the section above), the S11-08 walk record (findings 1 to 10, Muse amendment), the S11-07 review record (F1), the S11-09 entry and its close-out; the owner's Dec 19, 2026 ruling on the scope conflict
 - **Target user profiles:** all four
 - **Platform effect:** none (documents only); each later entry states its own.
@@ -15789,7 +15789,7 @@ The design findings from the same walk sit in slice 13. The full planning entrie
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/slice-12-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 This slice 12 planning set (S12-00 to S12-06) in `docs/ISSUES.md`, and the scope-list correction in the slice 12 section, in one commit. Muse creates the seven GitHub issues in milestone 12 ("Slice 12: Quality and defects"), in entry order, from `main` after this plan merges and before any build starts. No GitHub issue is created by this prompt.
@@ -15816,7 +15816,7 @@ No claim contradicts the roadmap or the Dec 19, 2026 rulings. **Pass test:** pus
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-12-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
