@@ -14220,8 +14220,9 @@ Grades: **CONFIRMED** (read in a named source, or an owner ruling), **LIKELY**, 
 - **Depends on:** slice 10 closed (0 Open / 49 Closed); the Dec 18, 2026 reconciliation merged at `427b168c`
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** at creation, from #146
-- **Status:** Open
+- **GitHub number:** 146
+- **Status:** Closed
+- **Record:** planning branch docs/slice-11-planning (7b240ba0) merged into main at 3c93dfd5f192d66a6e291a3ca680a30e0adfe4be. Muse created the new slice 11 GitHub issues in milestone 11 in entry order: S11-00 #146, S11-07 #147, S11-08 #148; #140 to #145 already stood in S11-01 to S11-06. Muse posted the planning proof on #146 (comment 7861292960) and closed #146 as completed.
 - **Target user profiles:** all four
 - **Platform effect:** none (documents only); each later entry states its own.
 - **What changes for existing users and pieces:** Nothing.
@@ -14239,7 +14240,7 @@ Grades: **CONFIRMED** (read in a named source, or an owner ruling), **LIKELY**, 
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/slice-11-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 This slice 11 planning set (S11-00 to S11-08) in `docs/ISSUES.md`, and the slice 11 design scope notes in `docs/DESIGN.md`, in one commit. Muse creates the new GitHub issues for S11-00, S11-07 and S11-08 (numbers from #146, milestone 11) from `main` after this plan merges, before any build starts. Issues #140 to #145 keep their numbers.
@@ -14263,7 +14264,7 @@ No claim contradicts the roadmap or the Dec 18, 2026 rulings. **Pass test:** pus
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-11-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -14847,7 +14848,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** S11-01 to S11-06 merged
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the review record) only
-- **GitHub number:** at creation, from #146
+- **GitHub number:** 147
 - **Status:** Open
 - **Target user profiles:** all four
 - **Platform effect:** none (read-only review of the merged code).
@@ -14914,7 +14915,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** S11-07 merged; blocking review findings settled
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the deploy and walk record) only
-- **GitHub number:** at creation, from #146
+- **GitHub number:** 148
 - **Status:** Open
 - **Target user profiles:** all four
 - **Platform effect:** Live site on Replit at augmentrart.com; walked at exact 375 and 1280, signed out and signed in.
