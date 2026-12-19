@@ -13832,6 +13832,74 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 
 ---
 
+## S10-14: Slice 10 review fixes: public spec and regular-view exhibit controls
+
+- **Depends on:** S10-12 (the review that found both items; closed)
+- **Creates:** none
+- **Changes:** `tests/e2e/public.spec.ts` (the Finding 1 test fix), `src/web/features/viewer/PieceViewer.tsx` (the Finding 2 fix: the regular view reads the one exhibit controls rule), tests, `docs/ISSUES.md`
+- **GitHub number:** to be created after this planning entry merges; Muse creates it in milestone 10, and Prompt S10-14.1 writes the real number into this entry in its build commit.
+- **Status:** Open
+- **Target user profiles:** Independent Interactive Artist and Aspiring Creator (set the hide flags); Curious Visitor (meets the piece as the artist set it)
+- **Platform effect:** Browser; the regular piece view and the room overlay read the same rule, so a later app shell reads the same answer.
+- **What changes for existing users and pieces:** a control an artist hid for a piece is now hidden on the piece's own page too, as it already is in the room overlay. Pieces with no hide flags set look and play as they do now. The public spec matches the S10-04 room behaviour.
+- **What must not break:** the S10-04 click-to-move behaviour (a click on a non-focused slot moves the room; only the focused piece opens); the overlay's behaviour; the exhibit rule stays one rule in core; downloads and instrument play.
+- **Maintainability criteria:** one exhibit controls rule in core serves both views; no second rule and no parallel path; the spec states the S10-04 behaviour in its steps, so the next room change updates one named place.
+- **Smallest space:** one test fix and one view change; no new field, table, setting or dependency.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-14) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S10-14.1, part 5.
+
+### Prompt S10-14.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/review-fixes`
+- **Status:** Open
+
+**1. Deliverables**
+(1) The Finding 1 test fix: `tests/e2e/public.spec.ts`, the test at lines 583-636 ("exhibit controls follow declarations and share the room camera"), updated to the S10-04 behaviour — it moves to or focuses the piece before opening it — and passing at 375 and 1280. The product's click-to-move behaviour does not change. First step: run the test as it stands and record the failure; if the failure proves a product bug instead of a stale spec, stop and report (the entry's stop line). (2) The Finding 2 code fix: `src/web/features/viewer/PieceViewer.tsx` passes the piece's controls from the one rule, `src/core/exhibitControls.ts`, so an artist's hide flags apply on the piece's own page as they do in the overlay. (3) The real GitHub number for this issue, written into this entry (Muse creates the issue in milestone 10 after the planning merge and gives the number in the build starter).
+
+**2. Functionalities**
+An artist's hidden control stays hidden on every view of the piece. The public spec proves the exhibit controls against the current room behaviour.
+
+**3. Data structures and algorithms**
+None new. The regular view reads the same `exhibitControls` rule the overlay reads; no second rule, no new stored value.
+
+**4. Testing**
+Unit: the rule's existing tests stand; a test proves the regular view receives the controls (a hidden control is absent in the regular view; a control with no hide flag is present). Browser: the fixed public spec passes at 375 and 1280, and a regular-view check at both widths shows a hidden control absent and an unhidden control present. Gates: `npm test` against a fresh disposable database (`augmentrart_s10_14_test`, next free suffix as fallback; never drop or reuse), `npm run check` and `git diff --check`, as separate commands; the automated Clerk test sign-in walk (`tests/e2e/auth.setup.ts`, `E2E_BASE_URL` unset). Each change lands with a test that fails before it and passes after it; where a test already exists, record that it failed on the pre-change code.
+
+**5. Criteria and pass test**
+The fixed spec passes at both widths; the regular view honours the hide flags; no other behaviour changes. **Pass test:** gates and walks pass, pushed on `feat/review-fixes`, verified with `git ls-remote`.
+**Stop line:** stop if the spec failure proves a product bug instead of a stale spec, or if the regular-view fix needs a second controls rule, a new stored value, or a new dependency.
+
+### Prompt S10-14.2: merge of `feat/review-fixes`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/review-fixes`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every S10-14 status line to **Closed** in this file and records the merge hash and the proof.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this entry names, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database) and `npm run check` pass, as separate commands, and the fixed public spec passes at 375 and 1280; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under S10-14 reads Open (counted by line start, so text that merely quotes a status line is not counted).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S10-14 status line reads Closed.
+
+---
+
 
 # Future slices
 
