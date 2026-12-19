@@ -15312,7 +15312,7 @@ Documents and read-only reads only; no gates, no write to production. Fixed-stri
 - **Branch:** `feat/clean-download`
 - **Status:** Closed
 
-**Record.** **CONFIRMED** merge `6f0d70f5db151de40f887fa8f281eb6113f74199`. The branch diff held the four named files at +29/−8. On the merged tree, 247 tests passed, type checking and diff checking passed. Plain-piece downloads with matching options were byte-equal to ZIP entries. The route sends a UTF-8 Buffer so Express adds no charset. Local Clerk sign-in and signed-in and signed-out screen walks passed at 375 and 1280. Plain-piece downloads from the regular page and room overlay had the `<slug>.html` filename and no `i.replit.com` bytes. The phone room walk needed the movement animation to finish before opening the overlay. Live host no-tag verification stands in S11-08.
+**Correction (S11-09.2, CONFIRMED).** Replaces the Record paragraph beginning “**CONFIRMED** merge `6f0d70f5…`” and its sentence “Local Clerk sign-in and signed-in and signed-out screen walks passed at 375 and 1280”. That paragraph belonged to the S11-06.3 merge. At build time the Clerk setup was unavailable and the walks remained unverified. The S11-06.3 merge run passed the local Clerk sign-in and signed-in and signed-out walks at 375 and 1280. Parts 4 and 5 below retain the build-time result.
 
 **1. Deliverables**
 Implemented the binary single-file attachment and updated route tests and architecture. Added byte comparisons against the ZIP for a plain piece with matching features. Browser verification remains open.
@@ -15626,6 +15626,23 @@ A test for each finding that a test can reach: F3 as named; F2 with a tracker wh
 
 **5. Criteria and pass test**
 **Pass test:** F2 to F5 each done as stated; the new tests and the existing suite pass; the branch is committed, pushed on `feat/review-fixes` and verified with `git ls-remote`; this entry's S11-09.2 record is written in the same commit.
+
+**Record (S11-09.2).**
+
+**1. Deliverables**
+**CONFIRMED** tracker exceptions now stop tracking and log one plain line. Looping audio pauses on mute and resumes on unmute. Added tracker restart and room release and audio tests. Corrected the S11-06.2 record above.
+
+**2. Functionalities**
+**CONFIRMED** by tests: a later subscription starts a new tracker after failure. Room holds stop on blur, pointer leave and unmount. Audio paused state follows mute and unmute.
+
+**3. Data structures and algorithms**
+No new structures. The guard surrounds the existing detection call. The existing audio effect uses the mute state.
+
+**4. Testing**
+**CONFIRMED** `npm test` passed 248 tests against fresh `augmentrart_s11_09_test`; `npm run check` passed. Chromium could not launch in the sandbox due to macOS Mach-port permission. Outside the sandbox, Clerk setup and the signed-in and signed-out room walks passed at 375 and 1280 against fresh `augmentrart_s11_09_walk_3`. An earlier desktop run exposed a pointer-event simulation issue, corrected before the passing run. Hand measurement targets were not re-run.
+
+**5. Criteria and pass test**
+**CONFIRMED** the named tests and browser walks passed and `git diff --check` was clean. Branch push and remote tip verification are reported with the build commit.
 
 #### Prompt S11-09.3: merge of `feat/review-fixes`
 

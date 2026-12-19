@@ -148,7 +148,7 @@ export function useLoopingAudio(path: string, sound: RoomSoundState, owner?: str
     if (!element) return;
     element.volume = sound.volume;
     element.muted = sound.muted;
-    if (sound.engineOn) void element.play().catch(() => {});
+    if (sound.engineOn && !sound.muted) void element.play().catch(() => {});
     else element.pause();
   }, [path, owner, sound.engineOn, sound.muted, sound.volume]);
 }
