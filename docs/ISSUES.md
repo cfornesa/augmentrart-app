@@ -8325,7 +8325,7 @@ The hard dependencies are: S7-01 before S7-06 (its evidence feeds the lane), and
 - **Status:** Closed
 
 **1. Deliverables**
-This slice 7 section (S7-00 to S7-08) in `docs/ISSUES.md`, one commit, and two record corrections: the GitHub numbering record in "Future slices" now gives the numbers from 86 to slice 7, and the walk-feedback set stays unnumbered inside slice 11; the slice 7 roadmap entry points here. Muse creates the GitHub issues for slice 7 from `main` after this plan merges, before any build starts.
+This slice 7 section (S7-00 to S7-08) in `docs/ISSUES.md`, one commit, and two record corrections: the GitHub numbering record in "Future slices" now gives the numbers from 86 to slice 7, and the walk-feedback set stays unnumbered inside slice 12; the slice 7 roadmap entry points here. Muse creates the GitHub issues for slice 7 from `main` after this plan merges, before any build starts.
 
 **2. Functionalities**
 A reader can tell what slice 7 builds, in what order, what each issue proves, and which lines every issue carries. No code.
@@ -8573,10 +8573,10 @@ The diff contained only `docs/ARCHITECTURE.md`, `docs/ISSUES.md`, `tests/migrate
 - **Version creation all-or-nothing**, proven by test for create, save, restore and post save.
 - **Reaction add and remove safe to repeat**, proven by test, including two requests at once.
 - **`ai_runs` recording proven or repaired**, as the S7-01 audit decides. An AI change that saved is answered as a success even if closing the run row fails (slice 5 finding A), and a failure after the provider answered keeps its token counts.
-**Stop line:** the editor button where publish implies save is slice 11 walk-feedback work. It is cross-named here and **not built**. Stop and report if a new column or a change to the run limits seems needed.
+**Stop line:** the editor button where publish implies save is slice 12 walk-feedback work. It is cross-named here and **not built**. Stop and report if a new column or a change to the run limits seems needed.
 
 **2. Functionalities**
-The server can save and publish in one step that cannot half happen. It has no screen caller until slice 11; until then it is proven by tests. This is not a second path for an old one: save and publish stay in use on their own.
+The server can save and publish in one step that cannot half happen. It has no screen caller until slice 12; until then it is proven by tests. This is not a second path for an old one: save and publish stay in use on their own.
 
 **3. Data structures and algorithms**
 Data change: none planned. The `ai_runs` writer changes only if the S7-01 audit proves values are not recorded. The reading below already shows one such path, a `catch` after the provider answered; the audit confirms it or drops it. The finding A fix is in the route's answer, not in what is recorded.
@@ -9070,7 +9070,7 @@ S7-07.2 checked each finding by reading the code at the same commit. For B1 it a
 
 - **Paths added (code):** `src/server/db/pool.ts`, `src/server/db/publicPiece.ts`, `src/web/request.ts`, `src/web/aiSentences.ts` (the four shared homes, matching the S7-06 record). **Test files added:** `tests/atomicity.test.ts`, `tests/efficiency.test.ts`, `tests/securityHardening.test.ts` (carried by the S7-03, S7-05 and S7-04 records, not the S7-06 record).
 - **Paths removed:** none. **Migrations:** no file added; `0002` to `0008`, `0011` and `0012` edited for guards only; no column or table added. **Database fields:** none added or removed; `ai_runs` columns unchanged.
-- **Response codes and states:** new `invalid_json` (400, `src/server/app.ts:125`); new `role_mismatch` (415, `src/server/features/uploads/routes.ts:33`); new route `POST /api/publishing/pieces/:slug/save-and-publish` (`src/server/features/publishing/routes.ts:38`), with no screen caller until slice 11.
+- **Response codes and states:** new `invalid_json` (400, `src/server/app.ts:125`); new `role_mismatch` (415, `src/server/features/uploads/routes.ts:33`); new route `POST /api/publishing/pieces/:slug/save-and-publish` (`src/server/features/publishing/routes.ts:38`), with no screen caller until slice 12.
 - **Headers:** global `nosniff` added (`src/server/app.ts:62-65`); `X-Powered-By` disabled (`:61`); file cache headers changed (`src/server/features/uploads/routes.ts:83`).
 - **Symbols removed (S7-06):** `PIECE_STATUSES`, `isPublicPiece`, the local `escapeAttribute`, the local `deleteWarning`, the pre-0005 `to_jsonb` reads.
 - **Settings:** none added; `AI_PROVIDER` and `AI_MODEL` fall back on empty values through `||` (`src/server/ai/generate.ts:28-29`, `src/server/index.ts:37-38`). **Dependencies:** none added or removed; `package.json` and the lock file unchanged in the slice; `three` kept (C1).
@@ -11169,7 +11169,7 @@ The slice 5 to 8 rules for every issue apply, with these:
 1. **Splits and merges against the expected grouping (reasons):** none merged, none split. The nine expected items stand as S9-00 to S9-08 (planning, steering and grammar, room, wall, effects and microphone, instruments, downloads, review, deploy). The dependency order does not invert.
 2. **Room hand navigation is scoped in S9-02 (the room entry), not S9-01.** Reason: the dedicated silent controller is a room concern that needs the room to exist; S9-01 delivers the grammar as a reusable core rule, and S9-02 consumes it through a controller that never loads the sound engine's settings. CONFIRMED (this plan's choice; the audit fact it serves is the silent controller).
 3. **The "collection" in the collection room and the collection ZIP is a set of published pieces read through the existing public routes** (one artist's published pieces, or one page of the public gallery). It is not a user-built collection: no collection record, no items list, no order, no editor. User-built collections stay parked and appear in no entry. ASSUMPTION; the S9-02 first step confirms the existing read routes can supply the set, and stops if a new route or field is needed.
-4. **Where the room and the wall mount now:** each is reached by a plain link from the existing artist page (and the room also from the public gallery); their designed home on the artist gallery page is slice 11 work. The exact addresses are named at build. ASSUMPTION.
+4. **Where the room and the wall mount now:** each is reached by a plain link from the existing artist page (and the room also from the public gallery); their designed home on the artist gallery page is slice 12 work. The exact addresses are named at build. ASSUMPTION.
 5. **Where the sonic voice lives:** the roadmap and the brief call it the S8-04 `sonic_params` record; the architecture table read for this plan lists the instrument attribute (`data-instrument`) and does not show a `sonic_params` row. S9-04's first step reads the registry and records the real name; the new sonic fields extend that one record or element, never a second store. LIKELY.
 6. **Download shape:** parity of purpose, not of shape. The S8-08 exception (the file drops Love, Download, Open on its own and the immersive rooms, and names its limits inside the file) stands; slice 9 adds a bundle choice as data and the ZIP, nothing about PHP's file layout.
 
@@ -11515,7 +11515,7 @@ The owner's real hand navigation, real camera picture and audible room sound che
 - **Status:** Closed
 
 **1. Deliverables**
-The wall surface: all of one artist's published pieces at once; live budget one, two, three by screen width; the focused slot live and far slots resting as still surfaces; focus by position; the full-view overlay with previous and next (same behaviour as S9-02). **Where it mounts now:** a plain link from the artist page, to a route named at build. The wall's designed home on the artist gallery page is slice 11 work and is not built here. **Stop line:** stop if it needs a new route that exposes drafts, a new field, or a second copy of the slot rule.
+The wall surface: all of one artist's published pieces at once; live budget one, two, three by screen width; the focused slot live and far slots resting as still surfaces; focus by position; the full-view overlay with previous and next (same behaviour as S9-02). **Where it mounts now:** a plain link from the artist page, to a route named at build. The wall's designed home on the artist gallery page is slice 12 work and is not built here. **Stop line:** stop if it needs a new route that exposes drafts, a new field, or a second copy of the slot rule.
 
 **Build record (S9-03.1).** CONFIRMED: built `/artist/:slug/wall`, linked from the artist page. The read route is `/api/artists/:slug`. Extracted the shared room piece and overlay components.
 
@@ -11751,7 +11751,7 @@ Step 0: origin and both tips as reported; the diff holds only the S9-05 build fi
 - **What changes for existing users and pieces:** Existing single-piece download keeps its shape and its permission. New: a collection or wall ZIP and a bundle choice that decides which features a download includes.
 - **What must not break:** the S8-08 per-piece download permission and its 403s; the S8-08 portable file and its stated limits; the S8-09 engine-only-on-opt-in rule and stated size; the sandbox in the downloaded file; no draft or archived piece in any download; downloads for owners only as today unless S9-06.1's first step records otherwise
 - **Maintainability criteria:** one bundle rule in core decides the contents for single, wall and collection downloads; no second builder
-- **Smallest space:** no table or setting. The bundle choice is request data (a list of features), not stored. A ZIP writer dependency enters only if none is present, named with its size first. The menu that asks the choice is slice 11 work; this issue builds what the bundle includes and accepts the choice as input.
+- **Smallest space:** no table or setting. The bundle choice is request data (a list of features), not stored. A ZIP writer dependency enters only if none is present, named with its size first. The menu that asks the choice is slice 12 work; this issue builds what the bundle includes and accepts the choice as input.
 - **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S9-06) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code; the close-out commit flips it to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
 - **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
 - **Acceptance criteria and pass test:** in Prompt S9-06.1, part 5.
@@ -11775,7 +11775,7 @@ Step 0: origin and both tips as reported; the diff holds only the S9-05 build fi
 (1) **Collection and wall ZIP:** one ZIP of an artist's wall or a room's collection, under the published-only floor: only published pieces download at all, and a ZIP takes only public pieces whose per-piece download permission is on; the others are left out and listed by name in a plain `README` in the ZIP, never silently. (2) **Per-feature bundle choice:** `instruments`, `camera`, `hand movements` decide what a download includes, following the PHP shapes (a non-camera bundle removes camera rendering, camera theremin, visual hand motion, camera UI and MediaPipe and keeps non-camera sound). Parity of purpose, not of shape. (3) **The open line:** a downloaded piece **never opens the microphone and carries no microphone control**; the microphone is visitor-activated on the site only, so a file that cannot be vetted offline does not ask for it (ruling, recorded for the owner to confirm at merge). **Effects** travel with the instruments feature: a bundle with instruments carries the effects chain and the piece's declared effects; a bundle without instruments carries neither. The file's contents statement names what is and is not included, and the added size is stated before download. **Stop line:** stop if a ZIP could include a draft, an archived piece, a piece with download off, or a private file.
 
 **2. Functionalities**
-An owner picks a download (full, or by feature, through whatever menu slice 11 builds; until then the route takes the list), and gets one HTML file or one ZIP. A ZIP never contains what the floor forbids, and says what it left out.
+An owner picks a download (full, or by feature, through whatever menu slice 12 builds; until then the route takes the list), and gets one HTML file or one ZIP. A ZIP never contains what the floor forbids, and says what it left out.
 
 **3. Data structures and algorithms**
 `downloadBundle(features, pieceSettings) -> {engine, camera, instruments, effects, hand}`: `instruments` off removes sound engine, piano, theremin, effects; `camera` off removes camera rendering, camera UI and MediaPipe (and so `hand movements` that need it); `hand movements` off removes visual hand motion and its tracking; microphone is always false in a download. ZIP route: pieces = the wall or collection set filtered by `status = active` and download permission on and artist living; each piece built by the one single-piece builder with the same bundle; shared runtime assets named once in the ZIP, not repeated per piece (ASSUMPTION; the first step reads the S8-08 size rules and records whether a per-piece copy is unavoidable for a file that runs alone, and states the size). No stored data.
@@ -12201,10 +12201,10 @@ The slice 5 to 9 rules for every issue apply, with these:
 1. **Regrouping against the proposed set: none.** The thirteen proposed entries stand as S10-00 to S10-13. F1 and F3 share S10-01 (F3 depends on F1). Reason for keeping click-to-move and direction placement together in S10-04: both change the same room controls and the same movement rule. CONFIRMED (this plan's choice).
 2. **Thumbnail ruling recorded in full (CONFIRMED, owner, Dec 17, 2026):** a thumbnail must exist for every published piece, on the home page and the artist page, for 2D and 3D pieces. It supersedes the slice 8 allowance (S8-02, S8-03) that styled-HTML-only pieces keep the neutral tile. The slice 8 limits (capture inside the piece only; no capture library; no server rendering; no background job; no `allow-same-origin`) stay in force until S10-07.1's cause and limits record names a limit that must change and the owner rules it. Nothing in this plan drops a limit.
 3. **Hard dependency order** (no entry depends on a later one): S10-01 before S10-02, S10-09 (the exhibit surface hosts microphone and instruments); S10-03 before S10-04 (the movement rule and controller); S10-04 before S10-05 (the extent is an input to the move rule, which S10-05 supplies); S10-05 before S10-06, S10-11 (room header and surface); S10-06 before S10-10 (header and download control settle first). The remaining line is a **staging choice** so no two issues edit the same files at once.
-4. **Download:** LIKELY no download control exists in the room or wall views and the ZIP routes have no visible control; S10-06.1 confirms this before any build. The floor (owner-only, published, download on) does not change. The bundle menu stays slice 11. The owner room download walk S9-08 did not run is written in S10-06 and run on the live site in S10-13, because it needs the deployed room.
+4. **Download:** LIKELY no download control exists in the room or wall views and the ZIP routes have no visible control; S10-06.1 confirms this before any build. The floor (owner-only, published, download on) does not change. The bundle menu stays slice 12. The owner room download walk S9-08 did not run is written in S10-06 and run on the live site in S10-13, because it needs the deployed room.
 5. **Inclusion (S10-08):** only the platform room at /room is ruled. User-built named collections stay parked. The six questions stand in the owner's decision format with recommendations that are ASSUMPTION. The format is stated in the entry because the repo defines none.
-6. **The slice 11 line (S10-11):** slice 10 builds the platform room's look only, owner-set in the admin panel. Per-piece frame choice, and user collection and personal wall colours and frames, stay slice 11 with the artist-layer design system; the look rule is written for reuse. Parts of that are not ruled in here.
-7. **Site chrome versus slice 11 "brand header":** S10-10 builds the working structure (icon, hamburger, no overlap). Brand styling and site-layer design of the header stay slice 11. The slice 11 control bar items (duplicate Stop, direction buttons reachable at full camera opacity) stay slice 11; S10-04 only places the room's own arrows.
+6. **The slice 12 line (S10-11):** slice 10 builds the platform room's look only, owner-set in the admin panel. Per-piece frame choice, and user collection and personal wall colours and frames, stay slice 12 with the artist-layer design system; the look rule is written for reuse. Parts of that are not ruled in here.
+7. **Site chrome versus slice 12 "brand header":** S10-10 builds the working structure (icon, hamburger, no overlap). Brand styling and site-layer design of the header stay slice 12. The slice 12 control bar items (duplicate Stop, direction buttons reachable at full camera opacity) stay slice 12; S10-04 only places the room's own arrows.
 8. **No icon file found:** a file-name search of the clone found no icon or logo asset. LIKELY. S10-10 stops and asks for the file if it is missing; no stand-in is drawn.
 9. **Who sets the piano range** (artist, visitor or both) is not ruled. ASSUMPTION: artist default through both doors, visitor override in the browser only. S10-09 asks the owner first.
 10. **The room's piece set** is one page of the public gallery (S9 ruling 3), so "as many as exist" may need the room to extend as pages load. S10-05 confirms.
@@ -12697,7 +12697,7 @@ ASSUMPTION: The owner's real-camera check of rotation, turning, stopping and han
 - **Status:** Closed
 
 **1. Deliverables**
-(1) **Proving step first:** read the room surface and record (a) what a click or tap on the floor, the wall and a piece frame does today, (b) where the direction arrows stand at 375 and 1280, with a screenshot of each, and (c) why the placement confuses the owner (LIKELY: the arrows overlap the viewing area or the camera picture and do not read as forward, back, turn left, turn right). (2) **Click-to-move:** a click or tap on the floor or on a resting piece's place glides the visitor to stand in front of that place; a click or tap on the piece already in front opens the overlay as it does today (ASSUMPTION, confirmed at the owner's check, because the current click meaning must not be lost). Reduced motion jumps instead of gliding. A move stops at once on any key, drag, button or hand input. (3) **Direction controls:** one labelled cluster in one fixed place (ASSUMPTION: bottom centre, clear of the camera picture and of the exhibit bar), with plain names (Turn left, Forward, Back, Turn right). The camera-picture and control-bar reachability item in slice 11 (item 9) stays slice 11 and is not built here. **Stop line:** stop if it needs a new dependency, if click-to-move changes what a click on the focused piece does, or if the extent of the room has to change (that is S10-05).
+(1) **Proving step first:** read the room surface and record (a) what a click or tap on the floor, the wall and a piece frame does today, (b) where the direction arrows stand at 375 and 1280, with a screenshot of each, and (c) why the placement confuses the owner (LIKELY: the arrows overlap the viewing area or the camera picture and do not read as forward, back, turn left, turn right). (2) **Click-to-move:** a click or tap on the floor or on a resting piece's place glides the visitor to stand in front of that place; a click or tap on the piece already in front opens the overlay as it does today (ASSUMPTION, confirmed at the owner's check, because the current click meaning must not be lost). Reduced motion jumps instead of gliding. A move stops at once on any key, drag, button or hand input. (3) **Direction controls:** one labelled cluster in one fixed place (ASSUMPTION: bottom centre, clear of the camera picture and of the exhibit bar), with plain names (Turn left, Forward, Back, Turn right). The camera-picture and control-bar reachability item in slice 12 (item 9) stays slice 12 and is not built here. **Stop line:** stop if it needs a new dependency, if click-to-move changes what a click on the focused piece does, or if the extent of the room has to change (that is S10-05).
 
 **2. Functionalities**
 A visitor clicks or taps a place in the room and arrives in front of it. The arrows are in one place the visitor can name at a glance.
@@ -12843,7 +12843,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **What changes for existing users and pieces:** The owner can find and use download from the room view and the wall. The floor does not change: only the signed-in owner of a piece downloads it, only published pieces with download on, as in S9-06.
 - **What must not break:** the S8-08 per-piece permission and its 403s; the S9-06 published-only floor; the ZIP omissions list in its README; no draft, archived or private piece in any download; the microphone never in a download; the S8-05 control bar on the piece page
 - **Maintainability criteria:** the room asks the existing download routes and rules, and builds no second builder
-- **Smallest space:** no new field, setting or route. The bundle menu stays slice 11 work (S9 ruling); this control calls the routes with the full bundle.
+- **Smallest space:** no new field, setting or route. The bundle menu stays slice 12 work (S9 ruling); this control calls the routes with the full bundle.
 - **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-06) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
 - **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
 - **Acceptance criteria and pass test:** in Prompts S10-06.1 and S10-06.2, part 5.
@@ -12888,7 +12888,7 @@ Documents only; no gates. Fixed-string searches with the separator form, in the 
    - **(c) Why the owner could not find one.**
      - CONFIRMED by code: in the room and on the wall the owner opens a piece into the `WallOverlay`, which holds sound and navigation controls only (`WallOverlay.tsx:9-32`). Nothing in `rooms` or `wall` knows who the viewer is or calls the download client. The room does not link to the piece page; the only Download is a piece-page, standalone-view or workspace control, one page away.
      - CONFIRMED by the S9-08 walk (as recorded at the planning pass): the owner opened pieces in the room and saw sound controls only.
-     - CONFIRMED by the docs: `docs/ARCHITECTURE.md:1140` states "Love, Download, Open on its own and immersive rooms stay on the site", and `docs/DESIGN.md:617` rules the bundle menu as slice 11 work. `docs/DESIGN.md:628` lists this confirmation as the planning step. S9-06 built the routes with no interface for the ZIPs by design.
+     - CONFIRMED by the docs: `docs/ARCHITECTURE.md:1140` states "Love, Download, Open on its own and immersive rooms stay on the site", and `docs/DESIGN.md:617` rules the bundle menu as slice 12 work. `docs/DESIGN.md:628` lists this confirmation as the planning step. S9-06 built the routes with no interface for the ZIPs by design.
      - LIKELY: even on the piece page the control is easy to miss, because it appears only after two owner and permission calls resolve, and shows nothing when download is off.
 
 2. **Functionalities: what S10-06.2 should take from this (a decision for the owner, not a build).**
@@ -13426,7 +13426,7 @@ The automated gates passed. The owner check for keys reading as keys, range feel
 - **Target user profiles:** all four
 - **Platform effect:** Browser; touch and keys; the same header in a later app shell. Checked at 375, 500 and 1280 (the three widths where F5 was seen).
 - **What changes for existing users and pieces:** The heading shows the actual AugmentrART icon at the upper left and a hamburger at the upper right that opens and closes the menu: full width on a phone, a sized panel on a desktop. The room header no longer overlaps the site nav. The links in the menu are the links the nav has today.
-- **What must not break:** the nav links, sign-in and sign-out, the admin link for the owner; the focus order (the slice 11 accessibility floor starts here); the room's "Back" link; every page's layout under the header; keyboard reach and 44-pixel targets
+- **What must not break:** the nav links, sign-in and sign-out, the admin link for the owner; the focus order (the slice 12 accessibility floor starts here); the room's "Back" link; every page's layout under the header; keyboard reach and 44-pixel targets
 - **Maintainability criteria:** one header component, one menu state, one place the room header sits under it
 - **Smallest space:** no new field or setting. The icon is a static file.
 - **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-10) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
@@ -13443,7 +13443,7 @@ The automated gates passed. The owner check for keys reading as keys, range feel
 - **Status:** Closed
 
 **1. Deliverables**
-(1) **Proving step first:** read the header, the nav and the room header and record, with screenshots at 375, 500 and 1280, why the room header overlaps the nav (LIKELY: the room header is positioned at the top of the viewport instead of below the site header). Record whether the repo holds the actual AugmentrART icon file (a search found none at the planning pass; LIKELY none). **If it holds none, stop and ask the owner for the file; no stand-in drawing is made.** (2) The icon at the upper left, linking home. (3) The hamburger at the upper right, a real button with a plain name, an open state announced to screen readers, closing on Escape, on choosing a link and on outside press, focus returning to the button. (4) The room header sits below the site header at every width. **Boundary with slice 11:** this issue builds the working structure of the header and menu. The brand styling and the site-layer design of the header (slice 11 item 6, "brand header", "admin link", "link styling") stay slice 11. **Stop line:** stop if it needs a new dependency or if the icon file is missing.
+(1) **Proving step first:** read the header, the nav and the room header and record, with screenshots at 375, 500 and 1280, why the room header overlaps the nav (LIKELY: the room header is positioned at the top of the viewport instead of below the site header). Record whether the repo holds the actual AugmentrART icon file (a search found none at the planning pass; LIKELY none). **If it holds none, stop and ask the owner for the file; no stand-in drawing is made.** (2) The icon at the upper left, linking home. (3) The hamburger at the upper right, a real button with a plain name, an open state announced to screen readers, closing on Escape, on choosing a link and on outside press, focus returning to the button. (4) The room header sits below the site header at every width. **Boundary with slice 12:** this issue builds the working structure of the header and menu. The brand styling and the site-layer design of the header (slice 12 item 6, "brand header", "admin link", "link styling") stay slice 12. **Stop line:** stop if it needs a new dependency or if the icon file is missing.
 
 **2. Functionalities**
 A visitor sees the AugmentrART icon, opens and closes a menu with one control, reaches every link, and sees no overlap in the room.
@@ -13498,7 +13498,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 
 CONFIRMED Merge `fbacadd72ee69772cbded9afccbedaa97f8983f0` passed `git diff --check`, `npm test` (238/238 on fresh `augmentrart_s10_10_test_3`) and `npm run check`. Clerk setup passed 2/2 on phone and desktop with `E2E_BASE_URL` unset, using `augmentrart_s10_10_e2e`. Chromium required an outside-sandbox launch for its macOS Mach port. The merge was pushed and the remote tip verified.
 
-CONFIRMED F5 is closed on the merged tree. The room header overlap is fixed. Brand styling of the header stays in slice 11.
+CONFIRMED F5 is closed on the merged tree. The room header overlap is fixed. Brand styling of the header stays in slice 12.
 
 ---
 
@@ -13529,7 +13529,7 @@ CONFIRMED F5 is closed on the merged tree. The room header overlap is fixed. Bra
 - **Status:** Closed
 
 **1. Deliverables**
-**The slice 11 line, stated here:** slice 10 builds the platform room's look only, set by the owner in the admin panel: wall, floor and ceiling colours and one frame style for the room, chosen from a short fixed list named at build. Kept in slice 11, with the reason: per-piece and per-collection frame choice, and the colours and frames of each user's collections and personal gallery wall in their own panel, because they need the artist-layer design system (tokens, scope, accessibility check on save) that slice 11 builds, and because user-built collections stay parked. No part of those is built here. This entry's scope note rules no named part of them into slice 10. The look rule is written so slice 11 can reuse it for the artist wall unchanged.
+**The slice 12 line, stated here:** slice 10 builds the platform room's look only, set by the owner in the admin panel: wall, floor and ceiling colours and one frame style for the room, chosen from a short fixed list named at build. Kept in slice 12, with the reason: per-piece and per-collection frame choice, and the colours and frames of each user's collections and personal gallery wall in their own panel, because they need the artist-layer design system (tokens, scope, accessibility check on save) that slice 12 builds, and because user-built collections stay parked. No part of those is built here. This entry's scope note rules no named part of them into slice 10. The look rule is written so slice 12 can reuse it for the artist wall unchanged.
 
 (1) **Proving step first:** read how the site stores platform-level settings, if it does, and record it; if there is none, state the smallest place (one row or one key-value record) and the one numbered migration (safe to run twice, one transaction, ledger true after a failed run) it needs. (2) The look rule: colours accepted only as six-digit hex values, frame only from the fixed list, anything else refused and the default used. (3) The admin screen: three colour inputs, one frame choice, a plain preview, and Save. (4) The room reads the look and applies it; unset values use the S10-05 defaults. **Stop line:** stop if it needs a free CSS door, user-scoped values, a per-piece frame, or a new dependency.
 
@@ -13654,7 +13654,7 @@ The sandbox denied Chromium's Mach port access.
 - **Status:** Closed
 
 **1. Deliverables**
-A findings report: each with file and line, a plain failure case, blocking or not. It includes the maintainability evidence report, the platform check, and a check of the standing rules: sandbox `allow-scripts` only in every view, no `allow-same-origin`; no CDN; microphone and camera visitor-activated only and every sample on the device; published-only visibility; the floor in every download; the thumbnail ruling and the limits it left in force; the exhibit controls rule; the inclusion setting; the slice 11 line in S10-11. It also checks that no entry's record and the built result disagree.
+A findings report: each with file and line, a plain failure case, blocking or not. It includes the maintainability evidence report, the platform check, and a check of the standing rules: sandbox `allow-scripts` only in every view, no `allow-same-origin`; no CDN; microphone and camera visitor-activated only and every sample on the device; published-only visibility; the floor in every download; the thumbnail ruling and the limits it left in force; the exhibit controls rule; the inclusion setting; the slice 12 line in S10-11. It also checks that no entry's record and the built result disagree.
 
 **2. Functionalities**
 A reader can tell what is right, what is wrong and what must be fixed before the deploy.
@@ -13674,7 +13674,7 @@ Read-only. No gates are changed; the reviewer reports the results of `npm test`,
 
 **Platform check.** CONFIRMED — The slice 10 subset of `tests/e2e/public.spec.ts` ran at 375 and 1280. 10 passed and 2 failed, both instances of the test in Finding 1. `siteChrome.spec.ts` and the desktop pass of `room-download-auth.spec.ts` were not run. Layout at 375 and 1280 was not judged, as the review used automated assertions without screenshot inspection. A later app shell must grant camera and microphone permission (S10-01, S10-02). The inclusion filter is server-side so a later shell reads the same answer (S10-08).
 
-**Standing rules.** CONFIRMED — Sandbox `allow-scripts` only in every view, with no `allow-same-origin` anywhere, holds. Visitor-activated microphone and camera with every sample on the device holds. Published-only visibility and the floor in every download hold. The thumbnail ruling and its limits hold, with backfill coverage dependent on a manual run (Finding 4). The inclusion setting and the slice 11 line in S10-11 hold. The exhibit controls rule carries Finding 2 and the no-CDN rule as it touches piece templates carries Finding 15.
+**Standing rules.** CONFIRMED — Sandbox `allow-scripts` only in every view, with no `allow-same-origin` anywhere, holds. Visitor-activated microphone and camera with every sample on the device holds. Published-only visibility and the floor in every download hold. The thumbnail ruling and its limits hold, with backfill coverage dependent on a manual run (Finding 4). The inclusion setting and the slice 12 line in S10-11 hold. The exhibit controls rule carries Finding 2 and the no-CDN rule as it touches piece templates carries Finding 15.
 
 **Findings**
 
@@ -14000,11 +14000,11 @@ CONFIRMED: Finding 1, the blocking S10-12 review finding, is fixed on the merged
 
 # Future slices
 
-Roadmap for slices 7 to 13: scope lines, entry conditions and exit shapes. It holds no issue entries. Each slice's full entries are written by that slice's own planning pass, from the then-current `main`, after the prior slice closes.
+Roadmap for slices 7 to 14: scope lines, entry conditions and exit shapes. It holds no issue entries. Each slice's full entries are written by that slice's own planning pass, from the then-current `main`, after the prior slice closes.
 
-Grades as in `docs/ARCHITECTURE.md`. Unless marked otherwise, every line here is CONFIRMED (owner rulings, Dec 16, 2026, planning conversation "Plan future slices for AugmentrART"), cited below as [roadmap16]. Slices 7 to 9 are built and live; **nothing in slices 10 to 13 is built.** The slice map was reconciled on Dec 17, 2026 (Option A, owner ruling): the parity slice became slice 9, and the old slices 9, 10, 11 moved whole to 10, 11, 12. It was reconciled again the same day (pass 2): a new slice 10, room and gallery completion, was inserted after the S9-08 walk, and personal spaces and design, the shells proof and the store release moved whole to slices 11, 12 and 13.
+Grades as in `docs/ARCHITECTURE.md`. Unless marked otherwise, every line here is CONFIRMED (owner rulings, Dec 16, 2026, planning conversation "Plan future slices for AugmentrART"), cited below as [roadmap16]. Slices 7 to 9 are built and live; **nothing in slices 10 to 14 is built.** The slice map was reconciled on Dec 17, 2026 (Option A, owner ruling): the parity slice became slice 9, and the old slices 9, 10, 11 moved whole to 10, 11, 12. It was reconciled again the same day (pass 2): a new slice 10, room and gallery completion, was inserted after the S9-08 walk, and personal spaces and design, the shells proof and the store release moved whole to slices 11, 12 and 13. It was reconciled a third time on Dec 18, 2026 (pass 3, owner ruling): a new slice 11, the piece experience findings from the S10-13 deployed walk, was inserted, and personal spaces and design, the shells proof and the store release moved whole to slices 12, 13 and 14.
 
-The standing rules that bind all slices (maintainability as the goal, the smallest space test, safe removal, layer guards) are in `docs/ARCHITECTURE.md`, "Future work standing rules". Design scope for slices 8 to 11 is in `docs/DESIGN.md`, "Future slices design scope".
+The standing rules that bind all slices (maintainability as the goal, the smallest space test, safe removal, layer guards) are in `docs/ARCHITECTURE.md`, "Future work standing rules". Design scope for slices 8 to 12 is in `docs/DESIGN.md`, "Future slices design scope".
 
 **Owner total-set rulings, Dec 17, 2026 (CONFIRMED):** A parity slice follows slice 8 for the immersive room system and sonic depth, from the full PHP feature audit of Dec 17. Ruled Option A the same day: it is slice 9. The artist gallery wall is the gallery home, with all published pieces and a progressive live budget of 1/2/3 by viewport width. User-built named collections remain a later candidate. Platform/CMS and publishing clusters are not ported. Collection and gallery-wall ZIP downloads belong to the parity slice and include only public, download-approved pieces.
 
@@ -14012,7 +14012,7 @@ The standing rules that bind all slices (maintainability as the goal, the smalle
 
 Slices 1 to 6 are built, deployed, closed and live at augmentrart.com (slice 4, Dec 13, 2026; slice 5, Dec 15, 2026; slice 6, Dec 16, 2026). augmentrart.com has been the canonical live address since Dec 12, 2026. `main` stood at `86b3a578` when this was written, with 155 unit tests, and the browser suite at 90 passed, 0 failed, 4 designed skips [roadmap16; the tests were not run for this pass].
 
-**GitHub numbers (record):** slice 6 took 71 to 85. Slice 7 issues are created next and take the numbers from 86. The walk-feedback set stands unnumbered, inside slice 11 scope (slice 10 before the Dec 17, 2026 pass 2 insert), and takes its numbers when the slice 11 issues are created (owner ruling, Dec 16, 2026). This roadmap assigns no GitHub numbers.
+**GitHub numbers (record):** slice 6 took 71 to 85. Slice 7 issues are created next and take the numbers from 86. The walk-feedback set stands unnumbered, inside slice 12 scope (slice 11 before the Dec 18, 2026 pass 3 insert; slice 10 before the Dec 17, 2026 pass 2 insert), and takes its numbers when the slice 12 issues are created (owner ruling, Dec 16, 2026). This roadmap assigns no GitHub numbers.
 
 ## Planning inputs: the reference study
 
@@ -14089,8 +14089,8 @@ The study's "neither source has built" list binds planning. All of these are **n
    - ambient and automatic step modes;
    - movement sonification as a system.
 3. **The hand steering gesture grammar:** open palm looks; a dwell-confirmed pinch locks a pose; wrist displacement orbits or travels; palm scale zooms; release or hand loss stops at once. Planning first confirms the open cause question: whether module-only three.js pieces sit outside the current steering hook (the S8-11.5 record carries this as unconfirmed). It then scopes steering coverage plus the grammar.
-4. **The artist gallery wall:** all of an artist's published pieces at once; live budget one, two, three running pieces by screen width; the focused slot live and far slots resting as still surfaces. Its designed home on the artist gallery page is slice 11 work; this slice builds the wall itself.
-5. **Downloads, engine part:** collection and wall ZIP download under the published-only floor (only published pieces, only pieces whose per-piece download permission is on); the per-feature download choice (which features a download bundle includes: instruments, camera, hand movements), following the PHP camera and non-camera download shapes. The menu design for that choice is slice 11 work; this slice builds what the bundle includes.
+4. **The artist gallery wall:** all of an artist's published pieces at once; live budget one, two, three running pieces by screen width; the focused slot live and far slots resting as still surfaces. Its designed home on the artist gallery page is slice 12 work; this slice builds the wall itself.
+5. **Downloads, engine part:** collection and wall ZIP download under the published-only floor (only published pieces, only pieces whose per-piece download permission is on); the per-feature download choice (which features a download bundle includes: instruments, camera, hand movements), following the PHP camera and non-camera download shapes. The menu design for that choice is slice 12 work; this slice builds what the bundle includes.
 6. **The shared camera stream rule** from the audit: one camera stream and inference loop may serve camera view, theremin and hand motion together.
 7. **Open line carried into planning:** what a downloaded piece does with the microphone and the effects.
 
@@ -14124,7 +14124,7 @@ The study's "neither source has built" list binds planning. All of these are **n
 12. **Collective room permission question:** the platform room at /room shows all public published pieces. No notice and no permission scheme exists for inclusion of a public piece in a room or a collection. Planning must rule whether an artist can allow or block inclusion, and what notice stands. This question does not un-park user-built named collections; that parked item stays parked and needs its own ruling.
 13. **Piano keys and ranges:** planning checks whether piano keys render as keys or as letters, and scopes the owner's ask: a user-set octave range and octave count for the piano, carrying to the theremin range.
 14. **Site chrome for the room:** the heading must show the actual AugmentrART icon at the upper left and a hamburger icon at the upper right that toggles a full-width or otherwise sized menu, and the room header must not overlap the site nav (F5).
-15. **Room customisation boundary:** the owner wants floor, ceiling and wall colours and per-piece or per-collection frame choice, set by the owner for the platform room in the admin panel, and by each user for their collections and their personal gallery wall. Planning must draw the line between this slice and slice 11: the room geometry and the platform-room settings belong here; the artist-layer design system belongs to slice 11. Planning states that line in the entries. No part of this item is pre-ruled.
+15. **Room customisation boundary:** the owner wants floor, ceiling and wall colours and per-piece or per-collection frame choice, set by the owner for the platform room in the admin panel, and by each user for their collections and their personal gallery wall. Planning must draw the line between this slice and slice 12: the room geometry and the platform-room settings belong here; the artist-layer design system belongs to slice 12. Planning states that line in the entries. No part of this item is pre-ruled.
 
 **GitHub record:** issues #124 to #127 (F1 to F4) are open today, in milestone 9, as audit records. Muse moves the milestones outside the documents, after this reconciliation merges.
 
@@ -14136,9 +14136,32 @@ The study's "neither source has built" list binds planning. All of these are **n
 
 **Full entries:** "AugmentrART issues, slice 10 (room and gallery completion)", above in this file (S10-00 to S10-13; #124 to #127 map into S10-01 to S10-03, the rest take numbers from #128 at creation). Written Dec 17, 2026; planned, not built. The Dec 17, 2026 thumbnail ruling (every published piece gets a thumbnail) is recorded in S10-07.
 
-## Slice 11: Personal spaces and design
+## Slice 11: Piece experience findings (new slice)
 
-(The old slice 10, moved whole, with the Dec 17, 2026 additions below. Slice numbers moved by the slice 10 insert.)
+(Inserted Dec 18, 2026 by owner ruling, after the S10-13 deployed walk did not pass in full. Source: the S10-13 deployed walk record. CONFIRMED that the owner directed this work to become its own slice. W7 stays an observation in the S10-13 record and has no entry here. Nothing here is built.)
+
+**Purpose:** the piece experience in the room and the overlay works as the PHP version did.
+
+**Scope items** (one per finding, each an open GitHub issue created in milestone 10; Muse moves them into milestone 11 outside the documents):
+
+1. **W1, GitHub #140:** control surface versus the PHP version.
+2. **W2, GitHub #141:** instruments not playable, recurring audio missing.
+3. **W3, GitHub #144:** microphone unreachable in the room and exhibit views.
+4. **W4, GitHub #142:** image view blank, lag after camera off.
+5. **W5, GitHub #143:** hand movement laggy.
+6. **W6, GitHub #145:** single-piece download carries the Replit host script tag.
+
+**Entry condition:** slice 10 closed (0 Open / 49 Closed).
+
+**Exit shape:** the six findings stand built or ruled out, reviewed and live, shown by a deployed walk. ASSUMPTION; the slice 11 planning pass fixes the pass lines.
+
+**Planning point:** the slice 11 planning pass writes the full entries, from the then-current `main`, after this documentation pass merges. Every entry it writes carries the ISSUES.md constant-update note in full, grouped by issue under slice 11, with the merge close-out commit flipping each status to Closed.
+
+## Slice 12: Personal spaces and design
+
+(The old slice 10, moved whole, with the Dec 17, 2026 additions below. It became slice 11 by the Dec 17, 2026 slice 10 insert, and slice 12 by the Dec 18, 2026 slice 11 insert.)
+
+**Planning content moved (Dec 18, 2026):** the planning content recorded on Dec 18, 2026 for the old slice 11 (two-layer design, AI profiles and BYOK, refine-with-AI, the walk-feedback set, control-bar and download-menu design, the save-and-publish button, the embed toggle, owner-view completeness, private publishing mode, group profiles) now belongs to slice 12 planning. No ruling wording changes.
 
 **Purpose:** let the owner design the site and each artist design their own pages.
 
@@ -14146,11 +14169,11 @@ The study's "neither source has built" list binds planning. All of these are **n
 
 1. **Two design layers.** A site layer set by the owner (home, gallery, feed, posts, site chrome, default theme). An artist layer set by each artist, at the Creatrweb profile-customisation level, applied to that artist's profile page, gallery page, individual piece pages and blog (post) pages.
 2. **Site chrome** (nav, footer) keeps the site theme on artist pages, per the Creatrweb `UserThemeScope` pattern (`artifacts/microblog/src/components/layout/UserThemeScope.tsx`). Extending it from the profile page to gallery, piece and post pages is new work.
-3. **Tokens first** (colour, theme, palette, logo, page copy). Free custom CSS is a later, separate door and new work: no source has an artist-scoped CSS path or any CSS sanitiser. How tokens are stored is a slice 11 planning decision.
+3. **Tokens first** (colour, theme, palette, logo, page copy). Free custom CSS is a later, separate door and new work: no source has an artist-scoped CSS path or any CSS sanitiser. How tokens are stored is a slice 12 planning decision.
 4. **Versions and AI help:** design saves are versioned like pieces; AI design help follows the react-node generate, draft, snapshot, accept flow, with artist scope added (new work).
 5. **Accessibility floor:** contrast is checked on save; the platform focus order is unchanged; safety and admin controls cannot be hidden by a design.
-6. **Walk-feedback design items** not placed elsewhere, named here as slice 11 items: artist-first home; visibility levels Public, Community and Private; real toggles; admin link; link styling; brand header; an editor button where publish implies save.
-7. **BYOK and AI profiles** (`docs/ARCHITECTURE.md`, "AI call path and key"). One app key stays the default; an artist may run on their own saved AI profile and key only after meeting their allocation. Profiles follow the Creatrweb pattern; the react-node profile pattern is not used. Slice 11 planning must state the BYOK run-counting rule and name the new server encryption secret, by name only.
+6. **Walk-feedback design items** not placed elsewhere, named here as slice 12 items: artist-first home; visibility levels Public, Community and Private; real toggles; admin link; link styling; brand header; an editor button where publish implies save.
+7. **BYOK and AI profiles** (`docs/ARCHITECTURE.md`, "AI call path and key"). One app key stays the default; an artist may run on their own saved AI profile and key only after meeting their allocation. Profiles follow the Creatrweb pattern; the react-node profile pattern is not used. Slice 12 planning must state the BYOK run-counting rule and name the new server encryption secret, by name only.
 8. **Refine-with-AI** for post body text and piece descriptions, with user infusions.
 
 **Added by the owner's Dec 17, 2026 walk findings, recorded for this slice:**
@@ -14160,39 +14183,39 @@ The study's "neither source has built" list binds planning. All of these are **n
 
 **Boundary with slice 10:** the room geometry and the platform-room settings belong to slice 10; the artist-layer design system belongs here. Slice 10 planning states the exact line.
 
-**Entry condition:** slice 10 closed.
+**Entry condition:** slice 11 closed.
 
-**Exit shape:** both design layers and the listed items work on augmentrart.com, the accessibility floor holds, and BYOK follows the stated counting rule, shown by review and a deployed walk. ASSUMPTION; the slice 11 planning pass fixes the pass lines.
+**Exit shape:** both design layers and the listed items work on augmentrart.com, the accessibility floor holds, and BYOK follows the stated counting rule, shown by review and a deployed walk. ASSUMPTION; the slice 12 planning pass fixes the pass lines.
 
-**Planning point:** the slice 11 planning pass writes the full entries, from the then-current `main`, after slice 10 closes.
+**Planning point:** the slice 12 planning pass writes the full entries, from the then-current `main`, after slice 11 closes.
 
-## Slice 12: Platform shells proof
+## Slice 13: Platform shells proof
 
-(The old slice 11, moved whole.)
+(The old slice 11, moved whole to slice 12 by the Dec 17, 2026 insert and to slice 13 by the Dec 18, 2026 insert.)
 
 **Purpose:** prove the same web app works inside one mobile wrapper and one desktop wrapper.
 
 **Scope:** one mobile wrapper and one desktop wrapper around the same web app. Walk sign-in, piece view, upload and AI creation on a real phone and a real PC, and now also both immersive forms, the gallery wall and the room system. The walk list also names the room, the artist wall and the exhibit view. No wrapper tool is chosen. No ports named.
 
-**Entry condition:** slice 11 closed.
+**Entry condition:** slice 12 closed.
 
 **Exit shape:** the flows above are walked on a real phone and a real PC, and pass.
 
-**Planning point:** the slice 12 planning pass writes the full entries, from the then-current `main`, after slice 11 closes.
+**Planning point:** the slice 13 planning pass writes the full entries, from the then-current `main`, after slice 12 closes.
 
-## Slice 13: Store and standalone release
+## Slice 14: Store and standalone release
 
-(The old slice 12, moved whole.)
+(The old slice 12, moved whole to slice 13 by the Dec 17, 2026 insert and to slice 14 by the Dec 18, 2026 insert.)
 
 **Purpose:** release the app through stores and as a standalone PC program.
 
 **Scope:** store listings, signing, privacy text, moderation and report flow, update path, standalone PC installer. No ports named.
 
-**Entry condition:** slice 12 passed. Slice 13 starts only after that.
+**Entry condition:** slice 13 passed. Slice 14 starts only after that.
 
-**Exit shape:** each scope item is in place for the released app. ASSUMPTION; the slice 13 planning pass fixes the pass lines.
+**Exit shape:** each scope item is in place for the released app. ASSUMPTION; the slice 14 planning pass fixes the pass lines.
 
-**Planning point:** the slice 13 planning pass writes the full entries, from the then-current `main`, after slice 12 passes.
+**Planning point:** the slice 14 planning pass writes the full entries, from the then-current `main`, after slice 13 passes.
 
 ## Parked, no home slice yet
 
@@ -14206,4 +14229,4 @@ None of these is dropped, and none has an issue. A parked item gets a home only 
 | Camera input beyond slice 8 item 7 and slice 9 | Only the parts placed in slice 8 item 7 and slice 9 are placed. | An owner ruling naming the further camera use. |
 | User-built named collections | Parked as a later candidate by the Dec 17, 2026 total set. PHP collections were curated, not user-built. A user-facing gallery builder needs its own data model (a collection record, an items list, an order, an editor). The collective room permission question in slice 10 (item 12) does not change this line. | Its own owner ruling. |
 
-**Record:** this roadmap was written Dec 16, 2026, from the owner's rulings in the planning conversation, before any slice 7-12 issue prompt. It was reconciled Dec 17, 2026 to the Option A map, and reconciled again Dec 17, 2026 (reconciliation pass 2) to insert the new slice 10 after the S9-08 walk, moving the old slices 10, 11, 12 to 11, 12, 13 (documents only; no issue entries written or changed).
+**Record:** this roadmap was written Dec 16, 2026, from the owner's rulings in the planning conversation, before any slice 7-12 issue prompt. It was reconciled Dec 17, 2026 to the Option A map, and reconciled again Dec 17, 2026 (reconciliation pass 2) to insert the new slice 10 after the S9-08 walk, moving the old slices 10, 11, 12 to 11, 12, 13 (documents only; no issue entries written or changed). It was reconciled a third time on Dec 18, 2026 (pass 3) to insert the new slice 11, the piece experience findings, after the S10-13 deployed walk, moving personal spaces and design, the shells proof and the store release to slices 12, 13 and 14 (documents only; no issue entries written or changed).
