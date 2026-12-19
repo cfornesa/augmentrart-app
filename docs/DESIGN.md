@@ -681,3 +681,11 @@ with a message. Switching pieces or closing the exhibit releases capture.
 screen and editor explain how to turn off “Show in the platform room.”
 Blocking leaves the gallery, artist page and wall in place. Existing artists
 see a dismissible notice on sign-in; the browser remembers the notice per account.
+
+### S10-11 platform room look
+
+**CONFIRMED** The owner sets wall, floor and ceiling colours and chooses
+classic, slim or dark frames in the admin panel. A plain preview shows the
+selection before saving. Room controls and overlays remain outside the
+coloured surfaces. Collection and individual piece styling remain outside
+this scope.

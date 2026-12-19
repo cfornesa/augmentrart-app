@@ -1,3 +1,4 @@
+import { roomLook, ROOM_LOOK_DEFAULTS, type RoomLook } from '../../../core/roomLook.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { moveTo, moveAction } from '../../../core/roomMove.js';
@@ -22,6 +23,16 @@ const pitches = [60,62,64,65,67,69,71,72];
 export default function CollectionRoom() {
   const [query] = useSearchParams();
   const artist = query.get('artist');
+  const [look, setLook] = useState<RoomLook>(ROOM_LOOK_DEFAULTS);
+  useEffect(() => {
+    let live = true;
+    setLook(ROOM_LOOK_DEFAULTS);
+    if (!artist) void fetch('/api/platform-room-look').then(response => {
+      if (!response.ok) throw new Error('Room look unavailable');
+      return response.json() as Promise<{ look: unknown }>;
+    }).then(result => { if (live) setLook(roomLook(result.look)); }).catch(() => {});
+    return () => { live = false; };
+  }, [artist]);
   const [pieces, setPieces] = useState<GalleryPiece[]>([]);
   const [title, setTitle] = useState('Collection room');
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -219,7 +230,11 @@ export default function CollectionRoom() {
           go({ x: position.x + x * Math.cos(a) - z * Math.sin(a), z: position.z + x * Math.sin(a) + z * Math.cos(a) });
         }}
         onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
-        <div className="room-world" style={{ "--wall-length": `${layout.wallLength}px`, transform: `rotateX(${angle.x}deg) rotateY(${angle.y}deg) translate3d(${-position.x}px,0,${-position.z}px)` } as React.CSSProperties}>
+        <div className={`room-world room-frame--${look.frame}`} style={{
+          '--room-wall': look.wall === ROOM_LOOK_DEFAULTS.wall ? undefined : look.wall,
+          '--room-floor': look.floor === ROOM_LOOK_DEFAULTS.floor ? undefined : look.floor,
+          '--room-ceiling': look.ceiling === ROOM_LOOK_DEFAULTS.ceiling ? undefined : look.ceiling,
+          "--wall-length": `${layout.wallLength}px`, transform: `rotateX(${angle.x}deg) rotateY(${angle.y}deg) translate3d(${-position.x}px,0,${-position.z}px)` } as React.CSSProperties}>
           <div className="room-back-wall" ref={setCameraWall} />
           <div className="room-floor" /><div className="room-ceiling" />
           <div className="room-end room-end--left" /><div className="room-end room-end--right" />

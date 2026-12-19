@@ -1,3 +1,4 @@
+import { roomLook, type RoomLook } from '../../core/roomLook.js';
 import { storePool } from './pool.js';
 import { Pool } from 'pg';
 import type { PieceStatus } from '../../core/piece.js';
@@ -9,6 +10,8 @@ export type AdminPiece = {
 };
 export type AdminPost = { slug: string; title: string; artist: { slug: string; name: string; deleted: boolean }; status: string; deleted: boolean };
 export type AdminStore = {
+  getRoomLook(): Promise<RoomLook>;
+  saveRoomLook(look: RoomLook): Promise<void>;
   listPosts(): Promise<AdminPost[]>;
   setPostDeleted(slug: string, deleted: boolean): Promise<AdminPost | null>;
   listArtists(): Promise<AdminArtist[]>;
@@ -40,6 +43,16 @@ const PIECE_SELECT = `SELECT p.slug, p.title, a.slug AS artist_slug, a.name AS a
 
 export class PostgresAdminStore implements AdminStore {
   constructor(private readonly pool: Pool) {}
+
+  async getRoomLook(): Promise<RoomLook> {
+    const result = await this.pool.query('SELECT look FROM platform_room_look WHERE id = 1');
+    return roomLook(result.rows[0]?.look);
+  }
+
+  async saveRoomLook(look: RoomLook): Promise<void> {
+    await this.pool.query(`INSERT INTO platform_room_look (id, look) VALUES (1, $1::jsonb)
+      ON CONFLICT (id) DO UPDATE SET look = EXCLUDED.look`, [JSON.stringify(roomLook(look))]);
+  }
 
   async listPosts(): Promise<AdminPost[]> {
     const r = await this.pool.query(`SELECT p.slug,v.title,p.status,p.deleted_at IS NOT NULL AS deleted,

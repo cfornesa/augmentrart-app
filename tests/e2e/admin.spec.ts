@@ -1,3 +1,5 @@
+import os from 'node:os';
+import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { clerk } from '@clerk/testing/playwright';
 
@@ -134,4 +136,53 @@ test('admin backfills a published piece without changing its version', async ({ 
   } finally {
     await page.request.delete(`/api/workspace/pieces/${slug}`, { headers });
   }
+});
+
+test.describe('platform room look', () => {
+  test.use({ storageState: async ({}, use, info) => {
+    await use(path.join(os.tmpdir(), `augmentrart-app-e2e-auth-state-${info.project.name}.json`));
+  } });
+  test('platform room look walk', async ({ page, browser }) => {
+  test.setTimeout(45000);
+  page.setDefaultTimeout(6000);
+  if (signedInReason) throw new Error(signedInReason);
+  const authRequest = page.waitForRequest(request => request.url().endsWith('/api/admin/me') && Boolean(request.headers().authorization));
+  await page.goto('/admin');
+  const authorization = (await authRequest).headers().authorization!;
+  await expect(page.getByRole('heading', { name: 'Platform room look' })).toBeVisible();
+  const original = (await (await page.request.get('/api/platform-room-look')).json()).look;
+  try {
+    for (const [wall, frame] of [['#ffffff', 'slim'], ['#000000', 'dark']] as const) {
+      await page.goto('/admin');
+      await expect(page.getByRole('heading', { name: 'Platform room look' })).toBeVisible();
+      await page.getByLabel('Wall', { exact: true }).evaluate((element, value) => {
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+        setter.call(element, value);
+        element.dispatchEvent(new Event('input', { bubbles: true }));
+        element.dispatchEvent(new Event('change', { bubbles: true }));
+      }, wall);
+      await page.getByRole('combobox', { name: 'Frame' }).selectOption(frame);
+      await page.getByRole('button', { name: 'Save room look' }).click();
+      await expect(page.getByText('Room look saved.')).toBeVisible();
+      await page.goto('/room');
+      await expect(page.locator('.room-world')).toHaveClass(new RegExp('room-frame--' + frame));
+      await expect(page.locator('.room-world')).toHaveCSS('--room-wall', wall);
+      await expect(page.getByRole('group', { name: 'Move around room' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Turn left' })).toBeVisible();
+    }
+    const visitor = await browser.newContext({ viewport: page.viewportSize() ?? undefined, storageState: { cookies: [], origins: [] } });
+    try {
+      const publicPage = await visitor.newPage();
+      await publicPage.goto('/admin');
+      await expect(publicPage.getByText('We could not find that.')).toBeVisible();
+    } finally { await visitor.close(); }
+  } catch (error) {
+    console.error('Room look walk error:', error);
+    throw error;
+  } finally {
+    const response = await page.request.put('/api/admin/room-look', { headers: { Authorization: authorization }, data: original, timeout: 5000 });
+    expect(response.status()).toBe(200);
+  }
+});
+
 });

@@ -1,3 +1,4 @@
+import { ROOM_FRAMES, ROOM_LOOK_DEFAULTS, validRoomLook, type RoomLook } from '../../../core/roomLook.js';
 import { useAuth } from '@clerk/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -10,6 +11,8 @@ function isAdminApiError(error: unknown): error is Error & { status: number } {
 }
 
 type AdminApi = {
+  getRoomLook(token: string): Promise<RoomLook>;
+  saveRoomLook(token: string, look: RoomLook): Promise<RoomLook>;
   check(token?: string): Promise<{ admin: true }>;
   lists(token: string): Promise<{ artists: AdminArtist[]; pieces: AdminPiece[]; posts: AdminPost[] }>;
   setPostDeleted(token: string, slug: string, deleted: boolean): Promise<AdminPost>;
@@ -24,6 +27,8 @@ function NotFound() {
 
 export default function AdminPage({ api, backfill }: { api: AdminApi; backfill: (token: string) => Promise<{ saved: number; skipped: number; failures: { title: string; cause: string }[] }> }) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
+  const [look, setLook] = useState<RoomLook>(ROOM_LOOK_DEFAULTS);
+  const [lookStatus, setLookStatus] = useState('');
   const [authorized, setAuthorized] = useState(false);
   const [checked, setChecked] = useState(false);
   const [artists, setArtists] = useState<AdminArtist[]>([]);
@@ -46,8 +51,8 @@ export default function AdminPage({ api, backfill }: { api: AdminApi; backfill: 
         const token = isSignedIn ? await getToken() : undefined;
         await api.check(token ?? undefined);
         if (!token) throw Object.assign(new Error('unauthorized'), { status: 401 });
-        const result = await api.lists(token);
-        if (live) { setArtists(result.artists); setPieces(result.pieces); setPosts(result.posts); setAuthorized(true); }
+        const [result, savedLook] = await Promise.all([api.lists(token), api.getRoomLook(token)]);
+        if (live) { setLook(savedLook); setArtists(result.artists); setPieces(result.pieces); setPosts(result.posts); setAuthorized(true); }
       } catch (error) {
         if (live) {
           if (!isAdminApiError(error) || ![401, 403, 503].includes(error.status)) setFailed(true);
@@ -57,6 +62,18 @@ export default function AdminPage({ api, backfill }: { api: AdminApi; backfill: 
     })();
     return () => { live = false; };
   }, [api, getToken, isLoaded, isSignedIn]);
+
+  async function saveLook() {
+    if (!validRoomLook(look)) return;
+    setBusy(true); setLookStatus('');
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('unauthorized');
+      setLook(await api.saveRoomLook(token, look));
+      setLookStatus('Room look saved.');
+    } catch { setLookStatus('Could not save the room look. Try again.'); }
+    finally { setBusy(false); }
+  }
 
   async function fillThumbnails() {
     setBusy(true); setFailed(false); setBackfillResult(''); setBackfillFailures([]);
@@ -105,6 +122,28 @@ export default function AdminPage({ api, backfill }: { api: AdminApi; backfill: 
 
   return <main className="admin page-shell">
     <h1>Admin</h1>
+    <section className="admin__section" aria-labelledby="room-look-heading">
+      <h2 id="room-look-heading">Platform room look</h2>
+      <form onSubmit={event => { event.preventDefault(); void saveLook(); }}>
+        {(['wall', 'floor', 'ceiling'] as const).map(surface => <label className="admin__filter" key={surface}>
+          {surface[0]!.toUpperCase() + surface.slice(1)}
+          <input type="color" value={look[surface]} onChange={event => { setLook({ ...look, [surface]: event.target.value }); setLookStatus(''); }} />
+        </label>)}
+        <label className="admin__filter">Frame
+          <select value={look.frame} onChange={event => {
+            const frame = ROOM_FRAMES.find(value => value === event.target.value);
+            if (frame) setLook({ ...look, frame });
+            setLookStatus('');
+          }}>{ROOM_FRAMES.map(frame => <option key={frame} value={frame}>{frame}</option>)}</select>
+        </label>
+        <div className={`room-look-preview room-frame--${look.frame}`} aria-label="Room look preview"
+          style={{ '--room-wall': look.wall, '--room-floor': look.floor, '--room-ceiling': look.ceiling } as React.CSSProperties}>
+          <div className="room-look-preview__frame" />
+        </div>
+        <button className="button" disabled={busy || !validRoomLook(look)}>Save room look</button>
+        {lookStatus && <p role="status">{lookStatus}</p>}
+      </form>
+    </section>
     <section className="admin__section"><h2>Thumbnails</h2>
       <button className="button--secondary" disabled={busy} onClick={() => void fillThumbnails()}>{busy ? 'Working…' : 'Fill missing thumbnails'}</button>
       {backfillResult && <p role="status">{backfillResult}</p>}

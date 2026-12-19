@@ -11,6 +11,7 @@ const pieces: AdminPiece[] = [{ slug: 'piece-one', title: 'Piece One', artist: {
 let deletedPost = false;
 const adminPost = () => ({slug:'post-one',title:'Post',status:'published',deleted:deletedPost,artist:{slug:'artist-one',name:'Artist One',deleted:false}});
 const store: AdminStore = {
+  async getRoomLook() { throw new Error('unused'); }, async saveRoomLook() { throw new Error('unused'); },
   async listPosts() { return [adminPost()]; },
   async setPostDeleted(slug,deleted) { if (slug !== 'post-one') return null; deletedPost=deleted; return adminPost(); },
   async listArtists() { return artists; }, async listPieces() { return pieces; },
