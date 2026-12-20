@@ -69,7 +69,7 @@ export function captureSceneFrame(frame: HTMLIFrameElement): Promise<string | nu
     }
     const timer = window.setTimeout(() => finish(null), 12_000);
     window.addEventListener('message', receive);
-    source.postMessage({ type: 'augmentrart:capture', request }, '*');
+    source.postMessage({ type: 'augmentrart:capture', request, room: true }, '*');
   });
 }
 
@@ -114,21 +114,26 @@ async function renderRoomScene(scene: HTMLElement): Promise<Blob | null> {
   if (controls) { controls.style.overflow = 'visible'; controls.style.maxHeight = 'none'; }
   const captures = Promise.all(frames.map(captureSceneFrame));
   const originalImages = Array.from(scene.querySelectorAll('img'));
-  await Promise.all(Array.from(copy.querySelectorAll('img')).map(async (image, index) => {
+  const inlined = await Promise.all(Array.from(copy.querySelectorAll('img')).map(async (image, index) => {
     const original = originalImages[index];
-    if (!original) return;
+    if (!original) return false;
     try {
       const response = await fetch(original.currentSrc || original.src);
-      if (!response.ok) return;
+      if (!response.ok) return false;
       const blob = await response.blob();
       image.src = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result)); reader.onerror = reject;
         reader.readAsDataURL(blob);
       });
-    } catch { /* Keep the page image URL when it cannot be inlined. */ }
+      image.removeAttribute('srcset');
+      return true;
+    } catch { return false; }
   }));
-  replaceSceneFrames(copy, await captures);
+  const images = await captures;
+  // SVG images cannot load external resources. Never download empty slots.
+  if (inlined.includes(false) || images.includes(null)) return null;
+  replaceSceneFrames(copy, images);
   copy.querySelectorAll('script,link,style').forEach(node => node.remove());
   copy.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height +
