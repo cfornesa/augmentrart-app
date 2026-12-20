@@ -19,6 +19,12 @@ export function directionStep(key: RoomDirection) {
     forward: key === 'ArrowUp' ? -1 : key === 'ArrowDown' ? 1 : 0 };
 }
 
+// A tap is one step; the room repeats this same step while a control is held.
+export function roomDirectionStep(position: ExhibitPosition, yaw: number, key: RoomDirection, extent: RoomExtent) {
+  const direction = directionStep(key);
+  return moveRoom(position, yaw, direction.sideways * 32, direction.forward * 32, extent);
+}
+
 type RoomHandState = { present: boolean; turn: number; look: number; sideways: number; forward: number };
 type RoomHandOutput = {
   turn: number; look: number;

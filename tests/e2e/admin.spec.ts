@@ -167,7 +167,8 @@ test.describe('platform room look', () => {
       await page.goto('/room');
       await expect(page.locator('.room-world')).toHaveClass(new RegExp('room-frame--' + frame));
       await expect(page.locator('.room-world')).toHaveCSS('--room-wall', wall);
-      await expect(page.getByRole('group', { name: 'Move around room' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Forward', exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Piece controls' }).click();
       await expect(page.getByRole('button', { name: 'Turn left' })).toBeVisible();
     }
     const visitor = await browser.newContext({ viewport: page.viewportSize() ?? undefined, storageState: { cookies: [], origins: [] } });

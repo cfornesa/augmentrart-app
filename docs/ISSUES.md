@@ -17334,6 +17334,53 @@ The existing movement rule (`movement.ts`, `src/core/roomMove.ts`) stays the one
 **5. Criteria and pass test**
 **Pass test:** at 375, 1280 and 1920 the room shows the scheme, every function in the table is reachable, the carried keyboard case no longer fails in the automated run (or the record states honestly that it could not be reproduced and the owner's retest stands at S13-07), no dead button stands, and the branch is pushed on `feat/room-scheme` and verified with `git ls-remote`. The owner's look and the held-key retest stand at S13-07.
 
+**Record (S13-02.3, Dec 20, 2026; status unchanged).**
+
+*1. Deliverables.* On `feat/s13-02-room-scheme`, the room mounts the
+shared groups, cross, slider and panel. Camera, sound, instruments,
+microphone, downloads, screenshot, fullscreen and the exhibit overlay retain
+their existing paths. Float controls stay out: the room has no vertical range.
+
+*2. Functionalities.* A tap steps once and a hold repeats until release,
+leave, cancellation, blur or unmount. Drag turns; scroll changes zoom.
+The panel retains keyboard turning and reset. Keys skip editable targets.
+Expanded view keeps the scene controls. The hand grammar and capture path
+are unchanged.
+
+*3. Data structures and algorithms.* **CONFIRMED (automated proof):** at
+1920 × 1073 on pinned `78fc2d7`, the room scene held DIV focus.
+ArrowUp keydown and keyup moved z from 0 to −32; a 400 ms hold moved
+−32 to −352. Forward pointerdown, focus, pointerup and click moved
+−352 to −384 with the button focused. No fault reproduced: movement works
+as the code reads. The cross and keys use `roomDirectionStep` in
+`movement.ts`, then `moveRoom` and the `roomMove.ts` clamp; click
+targets use the same clamp. The 220 wall margin and ±900 z clamp remain.
+Zoom is view state only.
+
+*4. Testing.* `npm run check`, 259 unit tests and `npm run build` passed.
+The full browser suite reported 165 passed, 5 skipped and 24 failed.
+Four room test failures used old assertions; the corrected room checks
+passed separately (22 at phone and desktop projects). The other failures
+covered gallery movement, viewer capture, sign-in, AI and thumbnails.
+The scheme check passed at 375, 1280 and 1920: keyboard, cross, zoom,
+panel and expanded view, target sizes and page width. These are simulated
+checks. The owner's real view and held-key retest remain at S13-07.
+
+**Failure attribution.** Baseline `78fc2d748125654f9c77f020d96c4dd46451be36`
+reported 156 passed, 5 skipped and 31 failed. The build run reported 165
+passed, 5 skipped and 24 failed. By test name and viewport, 23 failures
+overlapped, 8 occurred only on baseline, and 1 occurred only in the build
+run. The latter was the phone “hidden and absent instruments” assertion
+before it opened Piece controls. The corrected assertion in this build
+passed on both viewports. The affected instrument and thumbnail runs passed
+12 of 12, and the full unit suite passed 259 of 259. The full runs used
+different room assertions as the build tests were updated during the run.
+
+*5. Criteria and pass test.* The Curious Visitor can walk by cross, keys or
+click; the Tinkerer and Independent Interactive Artist can reach the panel,
+camera, instruments, screenshot and permitted downloads. Verify the pushed
+branch tip with `git ls-remote`.
+
 
 #### Prompt S13-02.4: build the room capture fix (black frames)
 

@@ -24,10 +24,11 @@ async function log(page: Page) {
 async function walk(page: Page) {
   await fixture(page, 'data-instrument="synth" data-recurring-audio="' + file + '"');
   await page.goto('/room');
+  await page.getByRole('button', { name: 'Piece controls' }).click();
   await expect(page.getByRole('button', { name: 'Piano', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Theremin', exact: true })).toBeVisible();
   expect((await log(page)).filter(entry => entry.startsWith('play:'))).toEqual([]);
-  await page.getByRole('button', { name: 'Sound engine off' }).click();
+  await page.getByRole('checkbox', { name: 'Sound engine' }).check();
   await expect.poll(() => log(page)).toContain('play:true:false:0.7');
   await page.getByRole('button', { name: 'Piano', exact: true }).click();
   await expect(page.locator('.instrument-key').first()).toBeVisible();
@@ -37,9 +38,9 @@ async function walk(page: Page) {
   await expect(page.frameLocator('.room-slot iframe').locator('body')).toHaveAttribute('data-midi', '48');
   await page.getByRole('slider', { name: 'Volume' }).fill('0.3');
   await expect.poll(() => log(page)).toContain('play:true:false:0.3');
-  await page.getByRole('button', { name: 'Mute', exact: true }).click();
-  await expect.poll(() => log(page)).toContain('play:true:true:0.3');
-  await page.getByRole('button', { name: 'Open focused piece' }).click();
+  await page.getByRole('checkbox', { name: 'Mute', exact: true }).check();
+  await expect.poll(async () => (await log(page)).at(-1)).toBe('pause');
+  await page.getByRole('button', { name: 'View slideshow' }).click();
   const dialog = page.getByRole('dialog', { name: 'Artwork full view' });
   await expect(dialog.getByRole('button', { name: 'Theremin', exact: true })).toBeVisible();
   await expect(dialog.getByLabel('Starting octave')).toHaveValue('3');
@@ -54,12 +55,14 @@ test.describe('signed out room instruments', () => {
   test('hidden and absent instruments', async ({ page }) => {
     await fixture(page, 'data-instrument="synth" data-exhibit-piano="hide"');
     await page.goto('/room');
+    await page.getByRole('button', { name: 'Piece controls' }).click();
     await expect(page.getByRole('button', { name: 'Theremin', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Piano', exact: true })).toHaveCount(0);
     await page.unroute('**/api/pieces/' + slug);
     await page.route('**/api/pieces/' + slug, route => route.fulfill({ json: { piece: { ...base, version: { htmlCode: '<p>Art</p>', cssCode: '', generatedCode: '' } } } }));
     await page.reload();
     await expect(page.frameLocator('.room-slot iframe').getByText('Art')).toBeVisible();
+    await page.getByRole('button', { name: 'Piece controls' }).click();
     await expect(page.getByRole('button', { name: 'Theremin', exact: true })).toHaveCount(0);
     expect((await log(page)).filter(entry => entry.startsWith('play:'))).toEqual([]);
   });

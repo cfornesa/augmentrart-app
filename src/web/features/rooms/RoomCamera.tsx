@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { HandSample } from '../../../core/handGrammar.js';
 import { sharedTracking } from '../../sharedTracking.js';
 
-export default function RoomCamera({ wall, onSample, onTrackingChange }: { wall: HTMLDivElement | null; onSample(sample: HandSample, now: number): void; onTrackingChange(active: boolean): void }) {
+export default function RoomCamera({ wall, controlsHost, onSample, onTrackingChange }: { wall: HTMLDivElement | null; controlsHost: HTMLDivElement | null; onSample(sample: HandSample, now: number): void; onTrackingChange(active: boolean): void }) {
   const video = useRef<HTMLVideoElement>(null);
   const callback = useRef(onSample); callback.current = onSample;
   const [active, setActive] = useState(false);
@@ -53,11 +53,11 @@ export default function RoomCamera({ wall, onSample, onTrackingChange }: { wall:
     {wall && createPortal(<div className="room-camera-wall" aria-hidden="true">
       {active && <video ref={video} muted playsInline style={{ opacity: opacity / 100 }} />}
     </div>, wall)}
-    <div className="room-camera-controls">
+    {controlsHost && createPortal(<div className="room-camera-controls">
       <button type="button" disabled={starting} onClick={() => { setError(''); if (active) { setHand(false); setActive(false); } else { setStarting(true); setActive(true); } }}>{active ? 'Stop camera' : 'Start camera'}</button>
       {active && <><label>Camera opacity <input type="range" min="0" max="100" value={opacity} onChange={e => setOpacity(Number(e.target.value))} /></label>
         <button type="button" aria-pressed={hand} onClick={() => setHand(!hand)}>{hand ? 'Stop hand navigation' : 'Start hand navigation'}</button></>}
       <small>Your camera stays on this device.</small><span role="status">{error}</span>
-    </div>
+    </div>, controlsHost)}
   </>;
 }

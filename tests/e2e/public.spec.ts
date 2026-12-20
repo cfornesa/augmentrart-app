@@ -415,13 +415,13 @@ test('S9-02 room walks, overlays, camera and image view', async ({ page }, info)
   const world = wall.locator('.room-world');
   const before = await world.getAttribute('style');
   await wall.focus();
-  const wallSound = page.getByRole('group', { name: 'Room sound' });
   for (let i = 0; i < 55; i++) await page.keyboard.press('ArrowRight');
   expect(await world.getAttribute('style')).not.toBe(before);
   expect(await wall.locator('iframe').count()).toBeLessThanOrEqual(budget);
-  await expect(wallSound).toBeVisible();
-  await wallSound.getByRole('button', { name: 'Mute' }).click();
-  await wall.getByRole('button', { name: 'Open focused piece' }).click();
+  await wall.getByRole('button', { name: 'Piece controls' }).click();
+  await wall.getByRole('checkbox', { name: 'Mute' }).check();
+  await wall.getByRole('button', { name: 'Piece controls' }).click();
+  await wall.getByRole('button', { name: 'View slideshow' }).click();
   const overlay = page.getByRole('dialog', { name: 'Artwork full view' });
   await expect(overlay).toBeVisible();
   await expect(overlay.getByRole('button', { name: 'Unmute' })).toBeVisible();
@@ -452,6 +452,7 @@ test('S9-02 room walks, overlays, camera and image view', async ({ page }, info)
   await wall.focus();
   for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight');
   await expect(wall.getByText('This piece could not run.').first()).toBeVisible();
+  await wall.getByRole('button', { name: 'Piece controls' }).click();
   await page.getByRole('button', { name: 'Start camera' }).click();
   await expect(page.locator('.room-camera-wall video')).toBeAttached();
   await page.getByLabel('Camera opacity').fill('35');
@@ -613,8 +614,10 @@ test('exhibit controls follow declarations and share the room camera', async ({ 
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/room');
+  await page.getByRole('button', { name: 'Piece controls' }).click();
   await page.getByRole('button', { name: 'Start camera' }).click();
   await expect(page.getByRole('button', { name: 'Stop camera' })).toBeVisible();
+  await page.getByRole('button', { name: 'Piece controls' }).click();
   for (const [slug] of cases) {
     const slot = page.getByRole('button', { name: 'Open ' + slug, exact: true });
     const dialog = page.getByRole('dialog', { name: 'Artwork full view' });
@@ -626,7 +629,9 @@ test('exhibit controls follow declarations and share the room camera', async ({ 
     if (slug === 'broken') {
       await expect(dialog.getByRole('alert')).toContainText('This piece could not run');
     } else if (slug === 'none') {
-      await expect(dialog.locator('.exhibit-controls')).toHaveCount(0);
+      await expect(dialog.getByRole('button', { name: 'Piano', exact: true })).toHaveCount(0);
+      await expect(dialog.getByRole('button', { name: 'Theremin', exact: true })).toHaveCount(0);
+      await expect(dialog.getByRole('button', { name: 'Start camera' })).toHaveCount(0);
     } else {
       await expect(dialog.getByRole('button', { name: 'Theremin', exact: true })).toBeVisible();
       await expect(dialog.getByRole('button', { name: 'Piano', exact: true })).toHaveCount(slug === 'hidden' ? 0 : 1);
@@ -718,7 +723,11 @@ async function walkRoomMicrophone(page: import('@playwright/test').Page) {
   async function exercise(surface: import('@playwright/test').Locator) {
     const start = surface.getByRole('button', { name: 'Start microphone' });
     await legible(surface);
-    await surface.getByRole('button', { name: 'Sound engine off' }).click();
+    if (await surface.locator('.scheme-settings').count()) {
+      await surface.getByRole('checkbox', { name: 'Sound engine' }).check();
+    } else {
+      await surface.getByRole('button', { name: 'Sound engine off' }).click();
+    }
     for (const [failure, message] of [
       ['NotAllowedError', 'Microphone permission was denied. Check your browser permissions.'],
       ['NotFoundError', 'No microphone was found.']
@@ -770,6 +779,7 @@ async function walkRoomMicrophone(page: import('@playwright/test').Page) {
   const dialog = page.getByRole('dialog', { name: 'Artwork full view' });
   await page.goto('/room');
   const scene = page.locator('.room-scene');
+  await scene.getByRole('button', { name: 'Piece controls' }).click();
   await exercise(scene);
   await scene.getByRole('button', { name: 'Start microphone' }).click();
   await expect(scene.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
@@ -789,6 +799,7 @@ async function walkRoomMicrophone(page: import('@playwright/test').Page) {
   await expect(dialog.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await expect.poll(async () => (await state()).at(-1)).toBe('ended');
+  await scene.getByRole('button', { name: 'Piece controls' }).click();
   await scene.getByRole('button', { name: 'Start microphone' }).click();
   await expect(scene.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
   await page.getByRole('link', { name: 'Back', exact: true }).click();
@@ -887,9 +898,15 @@ async function walkRoomControls(page: import('@playwright/test').Page) {
   await expect(scene).toBeVisible();
   await expect(scene.locator('iframe').first()).toBeAttached();
   const position = () => world.evaluate(el => (el as HTMLElement).style.transform);
+  const reset = async () => {
+    const toggle = scene.getByRole('button', { name: 'Piece controls' });
+    await toggle.click();
+    await scene.getByRole('button', { name: 'Reset view' }).click();
+    await toggle.click();
+  };
   const forward = scene.getByRole('button', { name: 'Forward', exact: true });
   const back = scene.getByRole('button', { name: 'Back', exact: true });
-  await scene.getByRole('button', { name: 'Reset view' }).click();
+  await reset();
   const initial = await position();
   await forward.click();
   const one = await position();
@@ -904,18 +921,18 @@ async function walkRoomControls(page: import('@playwright/test').Page) {
   expect(await position()).not.toBe(one);
   await page.mouse.up();
   for (const release of ['blur', 'pointerleave'] as const) {
-    await scene.getByRole('button', { name: 'Reset view' }).click();
+    await reset();
     const box = await forward.boundingBox();
     await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
     await page.mouse.down();
     if (release === 'blur') await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-    else await forward.dispatchEvent('pointerout', { relatedTarget: null });
+    else await page.mouse.move(box!.x - 5, box!.y + box!.height / 2);
     const stopped = await position();
     await page.waitForTimeout(160);
     expect(await position()).toBe(stopped);
     await page.mouse.up();
   }
-  await scene.getByRole('button', { name: 'Reset view' }).click();
+  await reset();
   await page.keyboard.down('ArrowUp');
   const cancelledBefore = await page.evaluate(() => (window as unknown as { cancelledFrames: number }).cancelledFrames);
   await page.getByRole('link', { name: 'AugmentrART home' }).evaluate((link: HTMLAnchorElement) => link.click());
@@ -927,13 +944,15 @@ async function walkRoomControls(page: import('@playwright/test').Page) {
   const released = await position();
   await page.waitForTimeout(120);
   expect(await position()).toBe(released);
+  const cancelBox = await forward.boundingBox();
+  await page.mouse.move(cancelBox!.x + cancelBox!.width / 2, cancelBox!.y + cancelBox!.height / 2);
   await page.mouse.down();
-  await forward.dispatchEvent('pointercancel');
+  await forward.dispatchEvent('pointercancel', { pointerId: 1 });
   const cancelled = await position();
   await page.waitForTimeout(120);
   expect(await position()).toBe(cancelled);
   await page.mouse.up();
-  await scene.getByRole('button', { name: 'Reset view' }).click();
+  await reset();
   await forward.focus();
   await page.keyboard.press('ArrowUp');
   expect(await position()).not.toBe(initial);
@@ -952,13 +971,13 @@ async function walkRoomControls(page: import('@playwright/test').Page) {
   await page.waitForTimeout(160);
   expect(await position()).toBe(wallPosition);
   await page.mouse.up();
-  await scene.getByRole('button', { name: 'Reset view' }).click();
+  await reset();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(scene.frameLocator('iframe[title="Draw surface"]').locator('canvas')).toBeAttached();
   const download = page.waitForEvent('download', { timeout: 15_000 });
   await scene.getByRole('button', { name: 'Take screenshot' }).click();
-  expect((await download).suggestedFilename()).toBe('surface-draw.png');
-  await scene.getByRole('button', { name: 'Open focused piece' }).click();
+  expect((await download).suggestedFilename()).toBe('room-view.png');
+  await scene.getByRole('button', { name: 'View slideshow' }).click();
   const overlay = page.getByRole('dialog', { name: 'Artwork full view' });
   await expect(overlay).toBeVisible();
   const paused = () => page.evaluate(() => (window as unknown as { loops: HTMLAudioElement[] }).loops.at(-1)?.paused);
@@ -1061,4 +1080,87 @@ test.describe('image view signed in', () => {
     await use(path.join(os.tmpdir(), `augmentrart-app-e2e-auth-state-${info.project.name}.json`));
   } });
   test('paints and orbits the picture', async ({ page }) => walkImageView(page));
+});
+
+test('room scheme controls at phone and desktop widths', async ({ page }) => {
+  test.setTimeout(60000);
+  const piece = { slug: 'scheme-proof', title: 'Scheme proof', description: '',
+    artist: { slug: 'artist', name: 'Artist' }, thumbnailUrl: null };
+  await page.route(/\/api\/pieces\?/, route => route.fulfill({ json: { pieces: [piece], total: 1 } }));
+  await page.route(/\/api\/pieces\/scheme-proof$/, route => route.fulfill({ json: {
+    piece: { ...piece, version: { htmlCode: '<p>Proof</p>', cssCode: '', generatedCode: '' } }
+  } }));
+  for (const width of [375, 1280, 1920]) {
+    await page.setViewportSize({ width, height: width === 375 ? 812 : 1073 });
+    await page.goto('/room');
+    const scene = page.locator('.room-scene');
+    const world = scene.locator('.room-world');
+    const position = () => world.evaluate(el => (el as HTMLElement).style.transform);
+    await expect(world).toBeAttached();
+    await scene.focus();
+    const initial = await position();
+    await page.keyboard.press('ArrowUp');
+    await expect.poll(position).not.toBe(initial);
+    await page.keyboard.down('ArrowUp');
+    const held = await position();
+    await expect.poll(position).not.toBe(held);
+    await page.keyboard.up('ArrowUp');
+    const released = await position();
+    await page.waitForTimeout(100);
+    expect(await position()).toBe(released);
+    const cross = scene.locator('.scheme-cross');
+    const zoom = scene.getByRole('slider', { name: 'Zoom' });
+    const controls = scene.getByRole('button').filter({ visible: true });
+    for (const control of await controls.all()) {
+      const box = await control.boundingBox();
+      if (box && await control.evaluate(el => Boolean(el.closest('.scheme-button-group, .scheme-cross')))) {
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+      }
+    }
+    for (const name of ['Forward', 'Back', 'Left', 'Right']) {
+      const button = cross.getByRole('button', { name, exact: true });
+      await button.focus();
+      await expect(button).toBeFocused();
+    }
+    const beforeCross = await position();
+    await cross.getByRole('button', { name: 'Forward' }).click();
+    await expect.poll(position).not.toBe(beforeCross);
+    await zoom.focus();
+    const beforeZoom = await position();
+    await page.keyboard.press('ArrowUp');
+    await expect.poll(position).not.toBe(beforeZoom);
+    const zoomBox = await zoom.boundingBox();
+    expect(zoomBox!.width).toBeGreaterThanOrEqual(44);
+    await page.mouse.click(zoomBox!.x + zoomBox!.width / 2, zoomBox!.y + 10);
+    const jumped = await position();
+    await page.mouse.move(zoomBox!.x + zoomBox!.width / 2, zoomBox!.y + zoomBox!.height / 2);
+    await page.mouse.wheel(0, 120);
+    // Wheel over the slider remains a panel control; use the scene edge for room zoom.
+    await page.mouse.move(2, 150);
+    await page.mouse.wheel(0, 120);
+    await expect.poll(position).not.toBe(jumped);
+    const panel = scene.getByRole('button', { name: 'Piece controls' });
+    await panel.focus();
+    await page.keyboard.press('Enter');
+    await expect(scene.getByLabel('Piece controls', { exact: true }).last()).toBeVisible();
+    for (const control of await scene.locator('.scheme-settings :is(button, input, select, a)').all()) {
+      await control.focus();
+      await expect(control).toBeFocused();
+      const box = await control.boundingBox();
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+    }
+    await scene.getByRole('button', { name: 'Turn left' }).click();
+    await scene.getByRole('button', { name: 'Turn right' }).click();
+    await scene.getByRole('button', { name: 'Reset view' }).click();
+    expect(await position()).toBe(initial);
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeFocused();
+    await scene.getByRole('button', { name: 'Expand view' }).click();
+    await expect(page.locator('.room-toolbar')).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.room-toolbar')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
 });

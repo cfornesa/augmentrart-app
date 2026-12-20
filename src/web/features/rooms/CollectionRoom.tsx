@@ -1,5 +1,6 @@
 import { roomLook, ROOM_LOOK_DEFAULTS, type RoomLook } from '../../../core/roomLook.js';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router';
 import { moveTo, moveAction } from '../../../core/roomMove.js';
 import { roomLayout, SLOT_PITCH, ROOM_MARGIN } from '../../../core/roomLayout.js';
@@ -12,13 +13,26 @@ import RoomCamera from './RoomCamera.js';
 import { RoomDownload } from './RoomDownloads.js';
 import { InstrumentControls } from '../../components/InstrumentControls.js';
 import type { ExhibitControls } from '../../../core/exhibitControls.js';
-import WallOverlay, { useLoopingAudio, RoomSoundControls, ScreenshotButton, useRoomCapture, roomCaptureRoute, useViewFullscreen, FullscreenExit, FullscreenNotice } from '../../components/WallOverlay.js';
+import WallOverlay, { useLoopingAudio, useRoomCapture, roomCaptureRoute, useViewFullscreen, FullscreenExit, FullscreenNotice } from '../../components/WallOverlay.js';
+import { ButtonGroup, IconButton, MovementCross, ZoomSlider, SettingsPanel, PanelSection, PanelRow, type Direction } from '../../components/scheme/index.js';
 import { createSilentRoomController } from './SilentRoomController.js';
-import { directionStep, isRoomDirection, moveRoom, type RoomDirection } from './movement.js';
+import { isRoomDirection, moveRoom, roomDirectionStep, type RoomDirection } from './movement.js';
 import { createRoomSound, initialRoomSound, type RoomSoundState } from '../../components/roomSound.js';
 import { sharedTracking } from '../../sharedTracking.js';
 
 const start = { x: 0, z: 0 };
+const directionKeys: Record<Direction, RoomDirection> = { forward: 'ArrowUp', back: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+const icons = {
+  view: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+  shot: 'M3 7h4l2-3h6l2 3h4v13H3Zm9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
+  sound: 'M3 9h4l5-5v16l-5-5H3Zm12-1q5 4 0 8m3-12q9 8 0 16',
+  settings: 'M4 7h16M4 12h16M4 17h16M8 4v6m8-1v6m-6-1v6',
+  expand: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',
+};
+function roomIcon(path: string) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>;
+}
 
 const HandReadout = memo(function HandReadout({ readout, controller }: { readout: ReturnType<typeof sharedTracking.createReadout>; controller: ReturnType<typeof createSilentRoomController> }) {
   const [snapshot, setSnapshot] = useState(() => readout.snapshot(0, 0));
@@ -58,6 +72,12 @@ export default function CollectionRoom() {
   const [attempt, setAttempt] = useState(0);
   const [position, setPosition] = useState<ExhibitPosition>(start);
   const [angle, setAngle] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(.5);
+  const [expanded, setExpanded] = useState(false);
+  const [panel, setPanel] = useState(false);
+  const panelToggle = useRef<HTMLButtonElement>(null);
+  const [cameraControls, setCameraControls] = useState<HTMLDivElement | null>(null);
+  const [instrumentHost] = useState(() => document.createElement('div'));
   const [width, setWidth] = useState(window.innerWidth);
   const [overlay, setOverlay] = useState<number | null>(null);
   const [sound, setSound] = useState(initialRoomSound);
@@ -160,6 +180,17 @@ export default function CollectionRoom() {
     audio.current = createRoomSound();
     return () => { window.removeEventListener('resize', resize); audio.current?.dispose(); audio.current = null; };
   }, []);
+  useEffect(() => {
+    const node = scene.current;
+    if (!node) return;
+    function wheel(event: WheelEvent) {
+      if ((event.target as HTMLElement).closest('.scheme-settings, .scheme-zoom, .scheme-button-group')) return;
+      event.preventDefault();
+      if (event.deltaY) setZoom(value => Math.max(0, Math.min(1, value - Math.sign(event.deltaY) * .1)));
+    }
+    node.addEventListener('wheel', wheel, { passive: false });
+    return () => node.removeEventListener('wheel', wheel);
+  }, [status, pieces.length]);
   useLayoutEffect(() => {
     setBinding(null); setAudioPath(''); audio.current?.stop(); microphone.stop();
     const next = { ...soundRef.current, engineOn: false }; soundRef.current = next; setSound(next);
@@ -180,9 +211,8 @@ export default function CollectionRoom() {
       if (y === previous.y) return false;
       angleRef.current = { ...previous, y }; setAngle(angleRef.current); return true;
     }
-    const d = directionStep(key);
     const previous = positionRef.current;
-    const next = moveRoom(previous, angleRef.current.y, d.sideways * 32, d.forward * 32, extent);
+    const next = roomDirectionStep(previous, angleRef.current.y, key, extent);
     if (next.x === previous.x && next.z === previous.z) return false;
     positionRef.current = next; setPosition(next); return true;
   }
@@ -209,6 +239,7 @@ export default function CollectionRoom() {
   useEffect(() => {
     function down(e: KeyboardEvent) {
       if (e.key === 'Escape' && overlay !== null) { if (!document.fullscreenElement) setOverlay(null); return; }
+      if (e.key === 'Escape' && expanded && !document.fullscreenElement) { setExpanded(false); setPanel(false); return; }
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName ?? '') ||
         (e.target as HTMLElement)?.isContentEditable) return;
       if (overlay === null && isRoomDirection(e.key)) {
@@ -220,7 +251,7 @@ export default function CollectionRoom() {
     }
     window.addEventListener('keydown', down); window.addEventListener('keyup', up); window.addEventListener('blur', stop);
     return () => { stop(); window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', stop); };
-  }, [extent, overlay]);
+  }, [extent, overlay, expanded]);
   useEffect(() => {
     if (overlay !== null) close.current?.focus();
     else if (opener.current) { opener.current.focus(); opener.current = null; }
@@ -242,37 +273,45 @@ export default function CollectionRoom() {
   }, [controller, extent, overlay, readout]);
   async function open(index: number, button?: HTMLButtonElement) {
     if (document.fullscreenElement === scene.current && !await exit()) return;
-    cancelGlide(); stop(); opener.current = button ?? null; setBinding(null); setOverlay(index);
+    cancelGlide(); stop(); setPanel(false);
+    opener.current = button ?? (document.activeElement instanceof HTMLButtonElement ? document.activeElement : null);
+    setBinding(null); setOverlay(index);
   }
   const soundAvailable = Boolean(audioPath || (binding && (binding.instrument !== 'none' || binding.mic)));
   const instrumentControls = (binding as (InstrumentBinding & { controls?: ExhibitControls }) | null)?.controls;
-  return <main className="room-page">
-    <header className="room-toolbar"><Link to={artist ? '/artist/' + encodeURIComponent(artist) : '/'}>Back</Link><h1>{title}</h1><RoomDownload /></header>
+  function resetView() {
+    stop(); cancelGlide();
+    const home = { x: -(pieces.length - 1) * SLOT_PITCH / 2, z: 0 };
+    positionRef.current = home; setPosition(home);
+    angleRef.current = { x: 0, y: 0 }; setAngle(angleRef.current); setZoom(.5);
+  }
+  function closePanel() { setPanel(false); panelToggle.current?.focus(); }
+  return <main className={`room-page${expanded ? ' room-page--expanded' : ''}`}>
+    <header className="room-toolbar"><Link to={artist ? '/artist/' + encodeURIComponent(artist) : '/'}>Back</Link><h1>{title}</h1></header>
     {status === 'loading' && <p role="status">Loading room</p>}
     {status === 'error' && <p role="alert">We could not load this room. <button onClick={() => setAttempt(n => n+1)}>Try again</button></p>}
     {status === 'ready' && !pieces.length && <p>This room has no pieces yet.</p>}
     {status === 'ready' && pieces.length > 0 && <>
       <div ref={scene} className={`room-scene${fullscreen ? ' room-view-fullscreen' : ''}`} tabIndex={0} aria-label="Collection room. Drag to look or use arrow keys to walk."
-        onPointerDown={e => { if ((e.target as HTMLElement).closest('button, a, iframe, input')) return;
+        onPointerDown={e => { if ((e.target as HTMLElement).closest('button, a, iframe, input, select, .scheme-settings, .scheme-zoom')) return;
           cancelGlide(); dragged.current = false; drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerMove={e => { const d = drag.current; if (!d) return;
           if (Math.abs(e.clientX-d.x) + Math.abs(e.clientY-d.y) > 2) dragged.current = true;
           setAngle(a => ({ x: Math.max(-28, Math.min(28, a.x + (e.clientY-d.y)*.18)), y: Math.max(-55, Math.min(55, a.y + (e.clientX-d.x)*.18)) }));
           drag.current = { x: e.clientX, y: e.clientY }; }}
         onClick={e => {
-          if (dragged.current || (e.target as HTMLElement).closest('button, a, iframe, input')) return;
+          if (dragged.current || (e.target as HTMLElement).closest('button, a, iframe, input, select, .scheme-settings, .scheme-zoom')) return;
           const rect = e.currentTarget.getBoundingClientRect();
           const x = (e.clientX - rect.left - rect.width / 2) * 1.6;
           const z = Math.max(-900, Math.min(900, (rect.top + rect.height * .5 - e.clientY) * 4));
-          const a = angle.y * Math.PI / 180;
-          go({ x: position.x + x * Math.cos(a) - z * Math.sin(a), z: position.z + x * Math.sin(a) + z * Math.cos(a) });
+          go(moveRoom(positionRef.current, angleRef.current.y, x, z, extent));
         }}
         onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
         <div className={`room-world room-frame--${look.frame}`} style={{
           '--room-wall': look.wall === ROOM_LOOK_DEFAULTS.wall ? undefined : look.wall,
           '--room-floor': look.floor === ROOM_LOOK_DEFAULTS.floor ? undefined : look.floor,
           '--room-ceiling': look.ceiling === ROOM_LOOK_DEFAULTS.ceiling ? undefined : look.ceiling,
-          "--wall-length": `${layout.wallLength}px`, transform: `rotateX(${angle.x}deg) rotateY(${angle.y}deg) translate3d(${-position.x}px,0,${-position.z}px)` } as React.CSSProperties}>
+          "--wall-length": `${layout.wallLength}px`, transform: `translateZ(${(zoom - .5) * 400}px) rotateX(${angle.x}deg) rotateY(${angle.y}deg) translate3d(${-position.x}px,0,${-position.z}px)` } as React.CSSProperties}>
           <div className="room-back-wall" ref={setCameraWall} />
           <div className="room-floor" /><div className="room-ceiling" />
           <div className="room-end room-end--left" /><div className="room-end room-end--right" />
@@ -287,61 +326,68 @@ export default function CollectionRoom() {
           </div>)}
         </div>
       {fullscreen && <FullscreenExit exit={toggle} />}
-      <div className="exhibit-controls room-control-menus" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
-        <div className="room-control-side room-control-side--left">
-        <div className="room-control-slot room-control-slot--camera">
-          <RoomCamera wall={cameraWall} onTrackingChange={onTrackingChange} onSample={(sample, now) => {
-            if (tracking.current) readout.sample(sample.present);
-            if (sample.present) cancelGlide(); controller.sample(sample, now);
-          }} />
-          {handActive && overlay === null && <HandReadout readout={readout} controller={controller} />}
-        </div>
-        <div className="room-control-slot room-control-slot--view">
+      <ButtonGroup side="left">
+        <IconButton name="View slideshow" icon={roomIcon(icons.view)} onClick={focus ? () => {
+          const index = pieces.findIndex(p => p.slug === focus);
+          if (index >= 0) void open(index);
+        } : undefined} />
+        <IconButton name="Take screenshot" icon={roomIcon(icons.shot)} onClick={shot.capturing ? undefined : () => void shot.capture()} />
+        <RoomDownload icon={roomIcon(icons.download)} />
+      </ButtonGroup>
+      {shot.captureFailed && <span className="room-shot-status" role="status">No picture could be taken.</span>}
+      {shot.capturing && <span className="room-shot-status" role="status">Taking picture…</span>}
+      <ButtonGroup side="right">
+        <IconButton name="Sound" icon={roomIcon(icons.sound)} pressed={sound.engineOn} onClick={soundAvailable ? () =>
+          changeSound({ ...sound, engineOn: !sound.engineOn }) : undefined} />
+        <IconButton name="Piece controls" icon={roomIcon(icons.settings)} buttonRef={panelToggle}
+          pressed={panel} onClick={() => setPanel(value => !value)} />
+        <IconButton name="Expand view" icon={roomIcon(icons.expand)} pressed={expanded}
+          onClick={() => { setExpanded(value => !value); setPanel(false); }} />
+      </ButtonGroup>
+      <MovementCross onPressStart={direction => startMove(directionKeys[direction])} onPressEnd={stop} />
+      <ZoomSlider value={zoom} onChange={setZoom} />
+      <SettingsPanel open={panel} onClose={closePanel} toggleRef={panelToggle}>
+        <PanelSection title="Sound">
+          <PanelRow name="Sound engine"><input type="checkbox" checked={sound.engineOn}
+            onChange={e => changeSound({ ...sound, engineOn: e.target.checked })} /></PanelRow>
+          <PanelRow name="Mute"><input type="checkbox" checked={sound.muted}
+            onChange={e => changeSound({ ...sound, muted: e.target.checked })} /></PanelRow>
+          <PanelRow name="Volume"><input type="range" min="0" max="1" step=".01" value={sound.volume}
+            onChange={e => changeSound({ ...sound, volume: Number(e.target.value) })} /></PanelRow>
+        </PanelSection>
+        <PanelSection title="Room view">
+          <button onClick={() => { startMove('TurnLeft'); stop(); }}>Turn left</button>
+          <button onClick={() => { startMove('TurnRight'); stop(); }}>Turn right</button>
+          <button onClick={resetView}>Reset view</button>
           <button onClick={toggle}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>
           {refused && <FullscreenNotice />}
-          <button onClick={() => { stop(); cancelGlide(); const home = { x: -(pieces.length - 1) * SLOT_PITCH / 2, z: 0 };
-            positionRef.current = home; setPosition(home);
-            angleRef.current = { x: 0, y: 0 }; setAngle(angleRef.current); }}>Reset view</button>
-          <ScreenshotButton {...shot} />
-        </div>
-        </div>
-        <div className="room-control-slot room-control-slot--move room-directions" role="group" aria-label="Move around room">
-          {([['Turn left', 'TurnLeft'], ['Forward', 'ArrowUp'], ['Back', 'ArrowDown'], ['Turn right', 'TurnRight']] as const).map(([label, key]) =>
-            <button key={label} type="button"
-              onPointerDown={e => {
-                if (e.button !== 0) return;
-                e.currentTarget.setPointerCapture(e.pointerId); startMove(key); pointer.current = e.pointerId;
-              }}
-              onPointerMove={e => {
-                if (pointer.current !== e.pointerId) return;
-                const r = e.currentTarget.getBoundingClientRect();
-                if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) stop();
-              }}
-              onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onPointerLeave={stop}
-              onClick={e => { if (e.detail === 0) { startMove(key); stop(); } }}>{label}</button>)}
-        </div>
-        <div className="room-control-side room-control-side--right">
-        <div className="room-control-slot room-control-slot--sound">
-          <span role="status">{selection.live.length} live slots</span>
-          {focus && pieces.find(p => p.slug === focus)?.thumbnailUrl && <Link className="button--secondary" to={`/room/image/${encodeURIComponent(focus)}`}>View focused image</Link>}
-          {soundAvailable && <><RoomSoundControls state={sound} change={changeSound} />
-            </>}
-        </div>
-        <div className="room-control-slot room-control-slot--piece">
-          {focus && <button onClick={e => { const index = pieces.findIndex(p => p.slug === focus);
-            if (index >= 0) open(index, e.currentTarget); }}>Open focused piece</button>}
-        </div>
-        </div>
-        <div className="room-control-slot room-control-slot--instrument">
-          {overlay === null && binding && instrumentControls?.sound && <InstrumentControls viewer={focusedViewer} sound={sound}
-            binding={{ ...binding, mic: false, controls: { ...instrumentControls, camera: false, hand: false } }} />}
-        </div>
-        <div className="room-control-slot room-control-slot--microphone">{overlay === null && micControls}</div>
-      </div>
+          {focus && pieces.find(p => p.slug === focus)?.thumbnailUrl &&
+            <Link to={`/room/image/${encodeURIComponent(focus)}`}>View focused image</Link>}
+        </PanelSection>
+        <PanelSection title="Camera and hand control">
+          <div ref={setCameraControls} />
+          {handActive && overlay === null && <HandReadout readout={readout} controller={controller} />}
+        </PanelSection>
+        {overlay === null && micControls && <PanelSection title="Microphone">{micControls}</PanelSection>}
+        {overlay === null && binding && instrumentControls?.sound && <PanelSection title="Instruments">
+          <div ref={node => { if (node) node.append(instrumentHost); }} />
+        </PanelSection>}
+        <p role="status">{selection.live.length} live slots</p>
+      </SettingsPanel>
+      {overlay === null && binding && instrumentControls?.sound && createPortal(
+        <InstrumentControls viewer={focusedViewer} sound={sound}
+          binding={{ ...binding, mic: false, controls: { ...instrumentControls, camera: false, hand: false } }} />,
+        instrumentHost
+      )}
+      <RoomCamera wall={cameraWall} controlsHost={cameraControls} onTrackingChange={onTrackingChange} onSample={(sample, now) => {
+        if (tracking.current) readout.sample(sample.present);
+        if (sample.present) cancelGlide(); controller.sample(sample, now);
+      }} />
       </div>
       {overlay !== null && <><WallOverlay pieces={pieces} index={overlay} select={i => { setBinding(null); setOverlay(i); }}
         close={() => setOverlay(null)} microphone={<><RoomDownload slug={pieces[overlay]?.slug} />{micControls}</>} sound={sound} change={changeSound} register={register} onBinding={onBinding} />
         <button ref={close} className="room-overlay-close-focus" tabIndex={-1} onClick={() => setOverlay(null)}>Close room overlay</button></>}
+      <p className="room-help">Drag to turn, scroll to zoom, use arrow keys or the cross to walk, or click the floor to move.</p>
     </>}
   </main>;
 }

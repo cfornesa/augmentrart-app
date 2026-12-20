@@ -1101,3 +1101,26 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
   transform: translateY(-50%);
   z-index: 1;
 }
+
+/* The collection mounts the shared scheme inside the capture scene. */
+.room-scene { min-height: max(500px, calc(100dvh - 160px)); touch-action: none; }
+.room-scene .scheme-icon-button { width: 48px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: #303034; }
+.room-scene .scheme-icon-button[aria-pressed="true"] { background: #49434f; }
+.room-scene .scheme-press-button { width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(235,226,255,.28); }
+.room-scene .scheme-settings { z-index: 4; touch-action: pan-y; }
+.room-scene .scheme-settings :is(button, select, input) { min-height: 44px; min-width: 44px; }
+.room-scene .scheme-settings [hidden] { display: none !important; }
+.room-scene .room-slot__open, .room-scene .scheme-settings a { min-height: 44px; min-width: 44px; }
+.room-scene .room-camera-controls { display: grid; background: transparent; padding: 0; }
+.room-scene .scheme-settings :is(button, a) { overflow-wrap: anywhere; }
+.room-shot-status { position: absolute; bottom: 16px; left: 16px; z-index: 3; background: #171420; padding: 8px; }
+.room-help { margin: 0; padding: 12px 16px; color: #d1c9df; }
+body:has(.room-page--expanded) .chrome-header { display: none; }
+.room-page--expanded { position: fixed; inset: 0; z-index: 900; min-height: 0; }
+.room-page--expanded > :is(.room-toolbar, .room-help) { display: none; }
+.room-page--expanded .room-scene, .room-scene:fullscreen { width: 100%; height: 100%; min-height: 0; }
+.room-scene:fullscreen .view-fullscreen-exit { bottom: 16px; top: auto; }
+@media (max-width: 600px) {
+  .room-scene { min-height: max(480px, calc(100dvh - 140px)); }
+  .room-scene .scheme-button-group { max-width: calc(50% - 20px); }
+}
