@@ -569,11 +569,11 @@ The piece fills the window with the bar under it and no header or corner links. 
 
 ## Immersive gallery view (2D pieces)
 
-A dim room with a floor and walls; the running piece hangs framed on the facing wall, with its title and artist on a small plate below. Drag or arrow keys look around within a narrow range so the piece cannot be lost. **Back** returns. With reduced motion there is no entry movement. The bar stays at the bottom, and Fullscreen applies to the room.
+A dim room with a floor and walls; the running piece hangs framed on the facing wall. Drag looks around within a narrow range. Arrow keys and the movement cross take 12 unit steps every 90 ms while held. The top groups hold navigation and actions; the zoom slider scales the view. Reset view in the panel restores framing and zoom. Fullscreen applies to the room. With reduced motion there is no entry movement.
 
 ## Immersive world view (3D pieces)
 
-The piece fills the view and the viewer moves inside it. Steering is always on: drag or swipe to look, arrow keys or W A S D to move, and on touch screens a small move pad. A one-line hint shows the first time. The bar stays at the bottom, clear of the move pad, and Fullscreen applies to the view.
+The piece fills the view and the viewer moves inside it. Drag or swipe looks around; arrow keys, W A S D and the movement cross steer the world. The top groups hold navigation and actions, with one settings panel and a slider for view scale. Reset view restores framing and zoom. There are no float controls. Fullscreen applies to the view.
 
 ## Camera and instruments
 
@@ -779,3 +779,5 @@ The visitor’s sound switch starts the loop, with shared mute and volume.
 **ASSUMPTION** The owner’s audible play check remains in S11-08.
 
 **CONFIRMED (S13-03.2)** The regular piece page and its fullscreen view use the shared top groups and a single piece controls panel. The full-size button opens the standalone view in a new tab. Fullscreen retains its exit button and Escape. The sound icon toggles the engine, with Mute and Volume in the panel. The download menu appears for eligible owners and retains the existing instrument choice and size. The dark card below the viewer shows the title, artist, description, kind, instrument, microphone and current version. Love and the immersive link sit with the card. Owners can read earlier versions and open the editor. The standalone bar, embedded view and downloaded file retain their existing forms. No explanation row is added. Reset view appears only in immersive forms. These are implementation claims, with simulated browser proof recorded in S13-03.2.
+
+**CONFIRMED (S13-04.2, implementation):** The image view uses the shared groups, orbit cross, zoom and panel. Its image remains unchanged. The back link has a 44 px minimum target and is hidden in embeds. Embed code remains in the panel. The image view offers screenshot and fullscreen in the groups.

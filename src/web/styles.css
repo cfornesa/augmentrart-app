@@ -1155,3 +1155,27 @@ body:has(.room-page--expanded) .chrome-header { display: none; }
 .piece-viewer .scheme-button-group .piece-details__actions { display: contents; }
 .piece-viewer:not(.piece-viewer--standalone).piece-viewer--fullscreen { position: fixed; }
 .piece-viewer--fullscreen > .view-fullscreen-exit { top: auto; bottom: 16px; right: 16px; }
+
+/* Immersive forms share the viewer's groups and keep steering on the surface. */
+.piece-viewer--standalone { position: relative; }
+.immersive-world__scale { position: absolute; inset: 0; transform-origin: center; }
+.immersive-world__scale .piece-frame-wrap { height: 100%; }
+.immersive-tools { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.immersive-tools > * { pointer-events: auto; }
+.scheme-back {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 12px; border-radius: 12px;
+  color: #fff; background: #303034; text-decoration: none;
+}
+.scheme-back:focus-visible { outline: 2px solid #cdbfff; outline-offset: 2px; }
+.immersive-surface .scheme-settings { z-index: 4; touch-action: pan-y; }
+.immersive-surface .scheme-settings :is(button, textarea) { min-height: 44px; }
+.immersive-surface .scheme-button-group { z-index: 3; }
+.immersive-gallery .gallery-overlay { z-index: 5; }
+@media (max-width: 600px) {
+  .immersive-tools .scheme-movement { left: 8px; }
+  .immersive-tools .scheme-zoom { right: 8px; }
+  .immersive-surface .scheme-button-group { top: 8px; gap: 4px; }
+  .immersive-surface .scheme-button-group--left { left: 8px; }
+  .immersive-surface .scheme-button-group--right { right: 8px; }
+}

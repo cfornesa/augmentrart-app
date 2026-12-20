@@ -17823,6 +17823,18 @@ Reuse of the S13-01 shell and the movement meaning from S13-02.1; no new field.
 **Pass test:** at 375 and 1280 the three forms show the scheme, every control in the S13-04.1 mapping works, no VR or headset control exists, and the branch is pushed on `feat/immersive-scheme` and verified with `git ls-remote`. The owner's look stands at S13-07.
 
 
+**Record (S13-04.2, run Dec 20, 2026; status stays Open until S13-04.3).**
+
+*Part 1, Deliverables.* CONFIRMED: the gallery, world and image views mount the shared groups, cross, zoom and panel. Back to piece or room is in the left group. The image view also offers screenshot and fullscreen. The regular link now reads Immersive.
+
+*Part 2, Functionalities.* CONFIRMED by code and simulated checks: gallery keys and cross step 12 units per 90 ms while held; image orbit uses 5 degree steps within the existing clamps. World keys and cross send the existing steering messages. Reset restores framing and zoom. Existing instrument controls remain in the panel, with the existing hide flags and settings bindings. Q1: no floats. Q2: tap steps and hold continues until release. Q3: gallery uses the timed rule. Q4: Immersive replaces VR. Q5: each form has a view scale slider, reset with framing. Q6: back has a 44 px minimum target; screenshot and fullscreen are in the groups. Q7: the world container focuses on entry and accepts movement keys, while the frame retains its own keys.
+
+*Part 3, Data structures and algorithms.* CONFIRMED: no fields, tables or dependencies added. The sandbox remains allow-scripts only; the hand grammar and piece format are unchanged.
+
+*Part 4, Testing.* CONFIRMED: npm run check passed; npm test passed 264 / 264 with a fresh disposable database (augmentrart_s13_04_test_2); npm run build passed with the main checkout environment. The imageRoom and boundaries tests and shared component tests passed. Chromium required the outside sandbox route. Simulated Playwright: 3 / 3 at 375 and 3 / 3 at 1280. Checks cover navigation, cross, zoom, reset, gallery dialog, world steering, image screenshot download and embed code. Real camera, microphone and hand hardware were not exercised. The full e2e suite was not run.
+
+*Part 5, Criteria and pass test.* CONFIRMED: the targeted simulated checks passed and git diff --check was clean. The branch and remote tip are verified in the delivery report. The owner's look remains S13-07. Slice 14 items 4 and 5 remain open.
+
 #### Prompt S13-04.3: merge of `feat/immersive-scheme`
 
 - **Kind:** merge

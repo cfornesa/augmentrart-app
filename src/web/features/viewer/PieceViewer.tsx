@@ -11,6 +11,7 @@ import { instrumentBinding } from '../../../core/instrumentSignals';
 import { exhibitControls } from '../../../core/exhibitControls';
 import { overlayKind } from '../../components/roomKinds';
 
+import { MovementCross, ZoomSlider, type Direction as CrossDirection } from '../../components/scheme/index.js';
 import type { ViewerProps } from '../../screens/PiecePage';
 
 export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone }: ViewerProps) {
@@ -56,9 +57,9 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
       : kind === '3d' ? <WorldForm piece={piece} frame={frame} resetKey={resetKey} />
       : <PieceFrame piece={piece} viewerFrame={frame} />}
     {standalone && binding?.hand && <p className="hand-steering-help">Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
-    {standalone && audioPath && <RoomSoundControls state={sound} change={setSound} />}
+    {standalone && !immersive && audioPath && <RoomSoundControls state={sound} change={setSound} />}
     {!standalone && fullscreen && <FullscreenExit exit={() => void toggleFullscreen()} />}
-    <Controls {...(!standalone ? { scheme: { controls, binding, sound: audioPath || controls.sound ? sound : undefined, changeSound: setSound } } : {})} {...{ instrumentControls: binding && <div className="exhibit-controls" style={{ display: 'contents' }}><InstrumentControls viewer={viewer} {...(audioPath || controls.sound ? { sound } : {})} binding={{ ...binding, slug, controls }} /></div> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
+    <Controls {...(!standalone || immersive ? { scheme: { controls, binding, sound: audioPath || controls.sound ? sound : undefined, changeSound: setSound } } : {})} {...{ instrumentControls: binding && <div className="exhibit-controls" style={{ display: 'contents' }}><InstrumentControls viewer={viewer} {...(audioPath || controls.sound ? { sound } : {})} binding={{ ...binding, slug, controls }} /></div> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
       fullscreen={fullscreen} toggleFullscreen={() => void toggleFullscreen()} capture={capture}
       capturing={capturing} captureFailed={captureFailed}
       love={Love && <Love slug={piece.slug} />} download={OwnerAction && <OwnerAction slug={piece.slug} />} />
@@ -113,22 +114,17 @@ export function moveGallery(position: GalleryPosition, yaw: number, key: Directi
 const isDirection = (key: string): key is Direction =>
   ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key);
 
-function DirectionButtons({ start, stop }: { start: (key: Direction) => void; stop: () => void }) {
-  return <div className="direction-buttons" role="group" aria-label="Direction controls">
-    {([['ArrowUp', 'Up', '↑'], ['ArrowLeft', 'Left', '←'], ['ArrowDown', 'Down', '↓'], ['ArrowRight', 'Right', '→']] as const).map(([key, label, icon]) =>
-      <button key={key} type="button" aria-label={'Move ' + label} className={'direction-' + label.toLowerCase()}
-        onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); start(key); }}
-        onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}
-        onClick={e => { if (e.detail === 0) { start(key); stop(); } }}>
-        {icon}
-      </button>)}
-  </div>;
-}
+const crossKeys: Record<CrossDirection, Direction> = {
+  forward: 'ArrowUp', back: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight',
+};
 
 function GalleryForm({ piece, frame, resetKey }: Props) {
   const [angle, setAngle] = useState({ x: 0, y: 0 });
   const [position, setPosition] = useState(galleryStart);
+  const [zoom, setZoom] = useState(.5);
   const [open, setOpen] = useState(false);
+  const angleRef = useRef(angle.y);
+  angleRef.current = angle.y;
   const drag = useRef<{ x: number; y: number } | null>(null);
   const repeat = useRef<number | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
@@ -144,7 +140,7 @@ function GalleryForm({ piece, frame, resetKey }: Props) {
   function stop() { if (repeat.current !== null) clearInterval(repeat.current); repeat.current = null; }
   function start(key: Direction) {
     stop();
-    const step = () => setPosition(p => moveGallery(p, angle.y, key, 12));
+    const step = () => setPosition(p => moveGallery(p, angleRef.current, key, 12));
     step(); repeat.current = window.setInterval(step, 90);
   }
   useLayoutEffect(() => {
@@ -160,34 +156,28 @@ function GalleryForm({ piece, frame, resetKey }: Props) {
   useEffect(() => {
     setAngle({ x: 0, y: 0 });
     setPosition(galleryStart);
+    setZoom(.5);
     if (repeat.current !== null) clearInterval(repeat.current);
     repeat.current = null;
   }, [resetKey]);
   useEffect(() => {
     if (open) return;
     let held: Direction | null = null;
-    let animation = 0;
-    let last = 0;
-    function tick(time: number) {
-      if (!held) return;
-      if (last && time - last >= 1000 / 60) {
-        const key = held;
-        const frames = Math.min((time - last) / (1000 / 60), 3);
-        setPosition(p => moveGallery(p, angle.y, key, 2 * frames));
-        last = time;
-      } else if (!last) last = time;
-      animation = requestAnimationFrame(tick);
+    let timer: number | null = null;
+    function stopKeys() {
+      held = null;
+      if (timer !== null) window.clearInterval(timer);
+      timer = null;
     }
     function down(e: KeyboardEvent) {
-      if (!isDirection(e.key) || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (!isDirection(e.key) || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLButtonElement || e.target instanceof HTMLSelectElement) return;
       e.preventDefault();
-      if (e.repeat || held) return;
+      if (held) return;
       held = e.key;
       const key = held;
-      setPosition(p => moveGallery(p, angle.y, key, 2));
-      animation = requestAnimationFrame(tick);
+      const step = () => setPosition(p => moveGallery(p, angleRef.current, key, 12));
+      step(); timer = window.setInterval(step, 90);
     }
-    function stopKeys() { held = null; last = 0; cancelAnimationFrame(animation); }
     function up(e: KeyboardEvent) { if (e.key === held) stopKeys(); }
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
@@ -198,7 +188,7 @@ function GalleryForm({ piece, frame, resetKey }: Props) {
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', stopKeys);
     };
-  }, [angle.y, open]);
+  }, [open]);
   useEffect(() => () => { if (repeat.current !== null) clearInterval(repeat.current); }, []);
   useEffect(() => {
     if (!open) return;
@@ -220,7 +210,7 @@ function GalleryForm({ piece, frame, resetKey }: Props) {
     onPointerUp={() => { drag.current = null; }}
     onPointerCancel={() => { drag.current = null; }}
     >
-    <div className="gallery-room" style={{ transform: `rotateX(${angle.x}deg) rotateY(${angle.y}deg) translate3d(${-position.x}px, 0px, ${-position.z}px)` }}>
+    <div className="gallery-room" style={{ transform: `scale(${.5 + zoom}) rotateX(${angle.x}deg) rotateY(${angle.y}deg) translate3d(${-position.x}px, 0px, ${-position.z}px)` }}>
       <div className="gallery-wall" /><div className="gallery-floor" /><div className="gallery-ceiling" />
       <div ref={art} className="gallery-art">
         <ImmersiveFrame piece={piece} frame={frame} />
@@ -228,7 +218,10 @@ function GalleryForm({ piece, frame, resetKey }: Props) {
     </div>
     <button ref={opener} className="gallery-open" type="button" aria-label="Open artwork full view" style={artBounds}
       onPointerDown={e => e.stopPropagation()} onClick={() => { stop(); setOpen(true); }} />
-    <div onPointerDown={e => e.stopPropagation()}><DirectionButtons start={start} stop={stop} /></div>
+    <div className="immersive-tools" onPointerDown={e => e.stopPropagation()}>
+      <MovementCross onPressStart={d => start(crossKeys[d])} onPressEnd={stop} />
+      <ZoomSlider value={zoom} onChange={setZoom} />
+    </div>
     {open && <div className="gallery-overlay" role="dialog" aria-modal="true" aria-label="Artwork full view"
       onPointerDown={e => e.stopPropagation()}>
       <ImmersiveFrame piece={piece} frame={overlayFrame} onEscape={() => setOpen(false)} />
@@ -238,14 +231,43 @@ function GalleryForm({ piece, frame, resetKey }: Props) {
 }
 
 function WorldForm({ piece, frame, resetKey }: Props) {
-  useEffect(() => {
-    if (resetKey) frame.current?.contentWindow?.postMessage({ type: 'augmentrart:reset-view' }, '*');
-  }, [frame, resetKey]);
+  const world = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(.5);
   function send(key: Direction | null) {
     frame.current?.contentWindow?.postMessage({ type: 'augmentrart:steer', key }, '*');
   }
-  useEffect(() => () => { frame.current?.contentWindow?.postMessage({ type: 'augmentrart:steer', key: null }, '*'); }, [frame]);
-  return <div className="immersive-world"><ImmersiveFrame piece={piece} frame={frame} world />
-    <DirectionButtons start={send} stop={() => send(null)} />
+  useEffect(() => {
+    if (resetKey) {
+      frame.current?.contentWindow?.postMessage({ type: 'augmentrart:reset-view' }, '*');
+      setZoom(.5);
+    }
+  }, [frame, resetKey]);
+  useEffect(() => {
+    world.current?.focus();
+    return () => { frame.current?.contentWindow?.postMessage({ type: 'augmentrart:steer', key: null }, '*'); };
+  }, [frame]);
+  const held = useRef<string | null>(null);
+  function keyDirection(key: string): Direction | null {
+    const mapped: Record<string, Direction> = { w: 'ArrowUp', s: 'ArrowDown', a: 'ArrowLeft', d: 'ArrowRight' };
+    return isDirection(key) ? key : mapped[key.toLowerCase()] ?? null;
+  }
+  return <div className="immersive-world" ref={world} tabIndex={0} aria-label="World view"
+    onClick={e => { if (e.target === e.currentTarget) world.current?.focus(); }}
+    onKeyDown={e => {
+      if (e.target !== e.currentTarget) return;
+      const key = keyDirection(e.key);
+      if (!key) return;
+      e.preventDefault();
+      if (!held.current) { held.current = e.key; send(key); }
+    }}
+    onKeyUp={e => { if (held.current === e.key) { held.current = null; send(null); } }}
+    onBlur={() => { if (held.current) { held.current = null; send(null); } }}>
+    <div className="immersive-world__scale" style={{ transform: `scale(${.5 + zoom})` }}>
+      <ImmersiveFrame piece={piece} frame={frame} world />
+    </div>
+    <div className="immersive-tools">
+      <MovementCross onPressStart={d => send(crossKeys[d])} onPressEnd={() => send(null)} />
+      <ZoomSlider value={zoom} onChange={setZoom} />
+    </div>
   </div>;
 }

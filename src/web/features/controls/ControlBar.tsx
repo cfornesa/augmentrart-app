@@ -26,7 +26,7 @@ export default function ControlBar({ slug, standalone, fullscreen, toggleFullscr
   return <div className="control-bar" aria-label="Piece controls">
     {controls.includes('back') && <Link className="button--secondary" to={`/piece/${encodeURIComponent(slug)}`}>Back to piece</Link>}
     {controls.includes('open') && <Link className="button--secondary" to={`/view/${encodeURIComponent(slug)}`} target="_blank" rel="noreferrer">Open on its own ↗</Link>}
-    {controls.includes('vr') && <Link className="button--secondary" to={`/view/${encodeURIComponent(slug)}?form=immersive`}>VR</Link>}
+    {controls.includes('vr') && <Link className="button--secondary" to={`/view/${encodeURIComponent(slug)}?form=immersive`}>Immersive</Link>}
     {controls.includes('reset') && resetView && <button className="button--secondary" type="button" onClick={resetView}>Reset view</button>}
     {instrumentControls}
     {controls.includes('download') && download}
@@ -65,7 +65,9 @@ function PieceScheme({ slug, fullscreen, toggleFullscreen, capture, capturing, c
   }, [open]);
   return <>
     <ButtonGroup side="left">
-      <IconButton name="View piece full size" icon={icon(paths.view)} onClick={() => window.open(`/view/${encodeURIComponent(slug)}`, '_blank', 'noopener,noreferrer')} />
+      {resetView
+        ? <Link className="scheme-back" to={`/piece/${encodeURIComponent(slug)}`}>Back to piece</Link>
+        : <IconButton name="View piece full size" icon={icon(paths.view)} onClick={() => window.open(`/view/${encodeURIComponent(slug)}`, '_blank', 'noopener,noreferrer')} />}
       {download}
       <IconButton name="Take screenshot" icon={icon(paths.shot)} onClick={capturing ? undefined : capture} />
     </ButtonGroup>
