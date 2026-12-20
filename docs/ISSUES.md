@@ -16518,7 +16518,7 @@ Read-only reads and local browser runs only; no live write, no metered call; no 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-screenshot-target`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
