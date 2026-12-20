@@ -2202,3 +2202,12 @@ root supplies the hook to the artist wall to preserve feature boundaries.
 Selection, overlay changes and departure release the stream and audio graph.
 The regular viewer keeps its existing lifecycle. No microphone exhibit key
 or download path is added.
+
+### S12-01 room hand readout
+
+**CONFIRMED** The room reads an ephemeral snapshot from the shared tracking
+module while hand navigation is active. The room frame clock supplies a rolling
+second of timestamps; room samples supply the session absence count. The
+tracking delegate and the controller's shared turn target supply the other
+values. The panel refreshes every 250 ms and clears its counters on stop.
+The snapshot has no storage or network path.

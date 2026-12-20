@@ -33,11 +33,15 @@ const handMaxRate = 108; // degrees per second
 const handSmoothingSeconds = .12;
 const movementUnitsPerSecond = 180;
 
+export function handTurnTarget(value: number): number {
+  return !Number.isFinite(value) || Math.abs(value) <= handDeadZone ? 0 :
+    Math.sign(value) * Math.min(1, (Math.abs(value) - handDeadZone) * handGain / (1 - handDeadZone)) * handMaxRate;
+}
+
 export function roomHandStep(handState: RoomHandState, previous: RoomHandOutput | null, dt: number): RoomHandOutput {
   const zero = (): RoomHandOutput => ({ turn: 0, look: 0, rate: { turn: 0, look: 0 }, move: { sideways: 0, forward: 0 } });
   if (!handState.present || !Number.isFinite(dt) || dt <= 0) return zero();
-  const target = (value: number) => !Number.isFinite(value) || Math.abs(value) <= handDeadZone ? 0 :
-    Math.sign(value) * Math.min(1, (Math.abs(value) - handDeadZone) * handGain / (1 - handDeadZone)) * handMaxRate;
+  const target = handTurnTarget;
   const integrate = (value: number, old: number) => {
     const goal = target(value);
     if (goal === 0) return { rate: 0, delta: 0 };

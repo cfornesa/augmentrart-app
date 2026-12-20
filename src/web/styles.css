@@ -849,6 +849,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 }
 .room-control-slot { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; min-width: 0; }
 .room-control-slot--camera { grid-area: camera; }
+.room-hand-readout {
+  display: grid; gap: .15rem; padding: .5rem .7rem; border-radius: .4rem;
+  background: #171421; color: #fff; font-size: .85rem; line-height: 1.4;
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}
 .room-control-slot--move { grid-area: move; justify-content: center; }
 .room-control-slot--sound { grid-area: sound; justify-content: flex-end; }
 .room-control-slot--view { grid-area: view; justify-content: center; }

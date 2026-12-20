@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { HandSample } from '../../../core/handGrammar.js';
 import { sharedTracking } from '../../sharedTracking.js';
 
-export default function RoomCamera({ wall, onSample }: { wall: HTMLDivElement | null; onSample(sample: HandSample, now: number): void }) {
+export default function RoomCamera({ wall, onSample, onTrackingChange }: { wall: HTMLDivElement | null; onSample(sample: HandSample, now: number): void; onTrackingChange(active: boolean): void }) {
   const video = useRef<HTMLVideoElement>(null);
   const callback = useRef(onSample); callback.current = onSample;
   const [active, setActive] = useState(false);
@@ -12,6 +12,10 @@ export default function RoomCamera({ wall, onSample }: { wall: HTMLDivElement | 
   const [error, setError] = useState('');
   const [starting, setStarting] = useState(false);
   const stream = useRef<MediaStream | null>(null);
+  useEffect(() => {
+    onTrackingChange(active && hand);
+    return () => onTrackingChange(false);
+  }, [active, hand, onTrackingChange]);
   useEffect(() => {
     if (!active) return;
     let cancelled = false;

@@ -1,5 +1,5 @@
 import { roomLook, ROOM_LOOK_DEFAULTS, type RoomLook } from '../../../core/roomLook.js';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { moveTo, moveAction } from '../../../core/roomMove.js';
 import { roomLayout, SLOT_PITCH, ROOM_MARGIN } from '../../../core/roomLayout.js';
@@ -16,8 +16,28 @@ import WallOverlay, { useLoopingAudio, RoomSoundControls, ScreenshotButton, useF
 import { createSilentRoomController } from './SilentRoomController.js';
 import { directionStep, isRoomDirection, moveRoom, type RoomDirection } from './movement.js';
 import { createRoomSound, initialRoomSound, type RoomSoundState } from '../../components/roomSound.js';
+import { sharedTracking } from '../../sharedTracking.js';
 
 const start = { x: 0, z: 0 };
+
+const HandReadout = memo(function HandReadout({ readout, controller }: { readout: ReturnType<typeof sharedTracking.createReadout>; controller: ReturnType<typeof createSilentRoomController> }) {
+  const [snapshot, setSnapshot] = useState(() => readout.snapshot(0, 0));
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const { offset, turnRate } = controller.readout();
+      setSnapshot(readout.snapshot(offset, turnRate));
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [readout, controller]);
+  return <aside className="room-hand-readout" aria-label="Hand readout" aria-live="off">
+    <strong>Hand readout</strong>
+    <span>Delegate: {snapshot.delegate ?? 'Starting'}</span>
+    <span>Frame rate: {snapshot.fps ? snapshot.fps.toFixed(1) + ' fps' : 'Measuring'}</span>
+    <span>Absent samples: {snapshot.absentPercent.toFixed(1)}%</span>
+    <span>Wrist offset: {snapshot.offset.toFixed(3)}</span>
+    <span>Implied turn: {snapshot.turnRate.toFixed(1)} deg/s</span>
+  </aside>;
+});
 
 export default function CollectionRoom() {
   const [query] = useSearchParams();
@@ -49,6 +69,14 @@ export default function CollectionRoom() {
   const soundRef = useRef(sound); soundRef.current = sound;
   const frame = useRef<HTMLIFrameElement | null>(null);
   const controller = useMemo(createSilentRoomController, []);
+  const readout = useMemo(() => sharedTracking.createReadout(), []);
+  const tracking = useRef(false);
+  const [handActive, setHandActive] = useState(false);
+  const onTrackingChange = useCallback((active: boolean) => {
+    tracking.current = active;
+    if (!active) readout.reset();
+    setHandActive(active);
+  }, [readout]);
   const glide = useRef<{ path: ExhibitPosition[]; frame: number } | null>(null);
   const positionRef = useRef(position); positionRef.current = position;
   function cancelGlide() {
@@ -200,6 +228,7 @@ export default function CollectionRoom() {
   useEffect(() => {
     let last = 0, animation = 0;
     function tick(now: number) {
+      if (tracking.current && overlay === null) readout.frame(now);
       const elapsed = last ? Math.min(3, (now-last)/16.67)*3 : 0; last = now;
       if (overlay === null) {
         const look = controller.look();
@@ -210,7 +239,7 @@ export default function CollectionRoom() {
     }
     animation = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animation);
-  }, [controller, extent, overlay]);
+  }, [controller, extent, overlay, readout]);
   function open(index: number, button?: HTMLButtonElement) {
     cancelGlide(); stop(); opener.current = button ?? null; setBinding(null); setOverlay(index);
   }
@@ -259,7 +288,11 @@ export default function CollectionRoom() {
       <div className="exhibit-controls room-control-menus" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
         <div className="room-control-side room-control-side--left">
         <div className="room-control-slot room-control-slot--camera">
-          <RoomCamera wall={cameraWall} onSample={(sample, now) => { if (sample.present) cancelGlide(); controller.sample(sample, now); }} />
+          <RoomCamera wall={cameraWall} onTrackingChange={onTrackingChange} onSample={(sample, now) => {
+            if (tracking.current) readout.sample(sample.present);
+            if (sample.present) cancelGlide(); controller.sample(sample, now);
+          }} />
+          {handActive && overlay === null && <HandReadout readout={readout} controller={controller} />}
         </div>
         <div className="room-control-slot room-control-slot--view">
           <button onClick={toggle}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>
