@@ -57,23 +57,58 @@ export function ScreenshotButton({ capture, capturing, captureFailed }: ReturnTy
     {captureFailed && <span role="status">No picture could be taken.</span>}</>;
 }
 
+export function isViewFullscreen(element: Element | null, view: Element | null) {
+  return view !== null && element === view;
+}
+
+// A missing method and a rejected request have the same visible result.
+export async function requestViewFullscreen(view: Pick<Element, 'requestFullscreen'> | null) {
+  try {
+    if (!view?.requestFullscreen) return false;
+    await view.requestFullscreen();
+    return true;
+  } catch { return false; }
+}
+
 export function useViewFullscreen(view: RefObject<HTMLDivElement | null>) {
   const [fullscreen, setFullscreen] = useState(false);
+  const [refused, setRefused] = useState(false);
   useEffect(() => {
-    const change = () => { if (!document.fullscreenElement) setFullscreen(false); };
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.fullscreenElement) setFullscreen(false); };
-    document.addEventListener('fullscreenchange', change); window.addEventListener('keydown', key);
-    return () => { document.removeEventListener('fullscreenchange', change); window.removeEventListener('keydown', key); };
-  }, []);
-  function toggle() {
-    if (fullscreen) {
-      if (document.fullscreenElement === view.current) void document.exitFullscreen().catch(() => {});
-      setFullscreen(false);
-    } else {
-      setFullscreen(true); void view.current?.requestFullscreen?.().catch(() => {});
-    }
+    const change = () => {
+      const active = isViewFullscreen(document.fullscreenElement, view.current);
+      setFullscreen(active);
+      if (active) setRefused(false);
+    };
+    const error = (event: Event) => {
+      if (event.target === view.current) setRefused(true);
+    };
+    change();
+    document.addEventListener('fullscreenchange', change);
+    document.addEventListener('fullscreenerror', error);
+    return () => {
+      document.removeEventListener('fullscreenchange', change);
+      document.removeEventListener('fullscreenerror', error);
+    };
+  }, [view]);
+  async function exit() {
+    if (!isViewFullscreen(document.fullscreenElement, view.current)) return true;
+    try { await document.exitFullscreen(); return !isViewFullscreen(document.fullscreenElement, view.current); }
+    catch { return false; }
   }
-  return { fullscreen, toggle };
+  async function toggle() {
+    setRefused(false);
+    if (isViewFullscreen(document.fullscreenElement, view.current)) { await exit(); return; }
+    if (!await requestViewFullscreen(view.current)) setRefused(true);
+  }
+  return { fullscreen, refused, toggle, exit };
+}
+
+export function FullscreenExit({ exit }: { exit(): void }) {
+  return <button type="button" className="view-fullscreen-exit" aria-label="Exit fullscreen" onClick={exit}>×</button>;
+}
+
+export function FullscreenNotice() {
+  return <span role="status">Fullscreen was refused or is unavailable here.</span>;
 }
 
 export function RoomSoundControls({ state, change }: { state: RoomSoundState; change(next: RoomSoundState): void }) {
@@ -106,15 +141,17 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
   function stopSound() { setArmed(false); change({ ...sound, engineOn: false }); setAudio(''); }
   function selectPiece(next: number) { if (next !== index) { stopSound(); select(next); } }
   function closeOverlay() { stopSound(); close(); }
-  const { fullscreen, toggle } = useViewFullscreen(view);
+  const { fullscreen, refused, toggle } = useViewFullscreen(view);
   if (!piece) return null;
   return <div ref={view} className={`room-overlay${fullscreen ? ' room-view-fullscreen' : ''}`} role="dialog" aria-modal="true" aria-label="Artwork full view">
+    {fullscreen && <FullscreenExit exit={toggle} />}
     <div className="room-overlay__frame">
-      <RoomPiece key={`${piece.slug}:${reset}`} piece={piece} overlay sound={activeSound} instrumentSlot={slot} onAudio={receiveAudio} register={setFrame} onBinding={onBinding} onEscape={closeOverlay} />
+      <RoomPiece key={`${piece.slug}:${reset}`} piece={piece} overlay sound={activeSound} instrumentSlot={slot} onAudio={receiveAudio} register={setFrame} onBinding={onBinding} onEscape={() => { if (!document.fullscreenElement) closeOverlay(); }} />
     </div>
     <div className="exhibit-controls room-control-menus" aria-label="Artwork controls">
       <div className="room-control-slot room-control-slot--view">
         <button onClick={toggle}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>
+        {refused && <FullscreenNotice />}
         <button onClick={() => setReset(n => n + 1)}>Reset view</button>
         <ScreenshotButton {...shot} />
       </div>

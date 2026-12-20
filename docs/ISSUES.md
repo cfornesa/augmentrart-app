@@ -16372,6 +16372,18 @@ Tests for the hook where a test can reach it (state after a refused request; sta
 **Pass test:** the exit paths pass by test and by walk at both widths, the existing suite passes, and the branch is pushed on `feat/room-fullscreen` and verified with `git ls-remote`. The on-screen check on the deployed build stands at S12-06.
 
 
+**Build result, S12-03.2.** Codex implementation, Medium mode. Requested model GPT Luna 6.1. Runtime model identity was not independently verified.
+
+1. **Deliverables.** CONFIRMED by code and local checks. The shared hook follows the browser element, the room hides its controls in fullscreen, and room and overlay share an upper-right exit. Opening a piece exits room fullscreen first. The overlay retains its controls.
+
+2. **Functionalities.** A refused or unsupported request keeps the Fullscreen label and shows a polite notice. Browser fullscreen changes restore the controls. Keyboard movement was observed in fullscreen at both widths.
+
+3. **Data structures and algorithms.** The hook holds a derived boolean and a refusal flag in memory. No stored data or settings changed. The shared hook has two consumers, WallOverlay and CollectionRoom.
+
+4. **Testing.** CONFIRMED: 252 tests passed with a fresh disposable database, typecheck and diff check passed. Pure helper tests cover element identity and rejected or missing requests. Signed-in Chromium at 1280 and 375 showed the room and X, hid and restored menus, and showed the overlay and its fullscreen controls. A simulated refusal displayed the notice at both widths. Headless Escape did not cause native exit. A programmatic platform exit restored the controls at both widths.
+
+5. **Criteria and pass test.** Local granted, X, overlay, movement and refusal checks passed. UNVERIFIED: native Escape in a visible browser and the owner's deployed walk at S12-06. The merge lane retains the status close-out.
+
 #### Prompt S12-03.3: merge of `feat/room-fullscreen`
 
 - **Kind:** merge

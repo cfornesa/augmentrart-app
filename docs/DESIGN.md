@@ -718,7 +718,7 @@ this scope.
 ### S11-01 controls over the view
 
 **CONFIRMED** Room direction, camera, view, sound and piece controls sit over
-the piece view. The overlay carries Previous, Next, Close, sound, Fullscreen,
+the piece view outside room fullscreen. In room fullscreen only the room and an upper-right exit are shown. The overlay carries Previous, Next, Close, sound, Fullscreen,
 Reset view and Take screenshot. Buttons retain an opaque fill and 44-pixel
 minimum targets. The control area scrolls within 35% of the viewport height.
 At phone width the slots stack with movement at the bottom. At desktop width
