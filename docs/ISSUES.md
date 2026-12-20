@@ -17515,6 +17515,96 @@ Read-only reads only; no gate beyond `git diff --check`. The diff holds only `do
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s13-03-piece-record` and verified with `git ls-remote`; every control has one named scheme home. **Gate, written now:** S13-03.2 builds only from this record's mapping.
 
+**Record (S13-03.1, run Dec 20, 2026).** Read-only; documents only. Fresh clone `/private/tmp/augmentrart-s13-03-piece-record`, branch `docs/s13-03-piece-record` from `origin/main` at `ebd33f4996d5a09ac9cbda30d1fbc94fe4dcf69e` (CONFIRMED by `git rev-parse origin/main`). Origin read as `https://github.com/cfornesa/augmentrart-app.git` (no correction). The three entry checks matched: line 17492 (this prompt), line 17519 (S13-03.2), line 17477 (`GitHub number: 160`). All line numbers below are at that tree. No suite, build, browser run or reproduction was made. Grades: CONFIRMED = read in the cited file; LIKELY = inferred from a read, not run; ASSUMPTION = neither. Status lines are unchanged by this run.
+
+*1. Deliverables.* **Finding 1: every control, and the rule that shows it.**
+
+| Control | Regular page | Standalone view | Fullscreen view | Downloaded file | Rule (grade) |
+|---|---|---|---|---|---|
+| Back to piece | no | yes | yes, if opened from standalone | yes, standalone / immersive downloads (to the online piece URL) | `pieceControls(view)` (`src/core/pieceDownload.ts` 36-41); `ControlBar.tsx` 19, 21. The bar picks `regular` when not standalone, `gallery` when standalone with `resetView` (immersive), else `standalone`. CONFIRMED |
+| Open on its own ↗ | yes (new tab to `/view/:slug`) | no | on the regular page's fullscreen: yes | no | regular list only; `ControlBar.tsx` 22. CONFIRMED |
+| VR link (to `/view/:slug?form=immersive`, same tab; not a headset control) | yes | no | yes when on regular | no | regular list only; `ControlBar.tsx` 23. CONFIRMED |
+| Reset view | no | immersive forms only | immersive forms only | immersive downloads only (world: a reset-view message, gallery: reloads the frame) | list holds `reset` for gallery/world; the button also needs `resetView`, which `PieceViewer.tsx` 60 passes only when `immersive`. `buildPieceDownload` 76, 98. CONFIRMED |
+| Instrument, camera, piano, theremin, hand, microphone (the engine's own DOM, mounted in the bar) | when `instrumentBinding(html, false)` is non-null; each part hidden by the `exhibit-<key>=hide` flags through `exhibitControls` (`exhibitControls.ts` 4-15) | same, with `instrumentBinding(html, true)` for `?form=immersive` | same as its page | engine script inlined only when the download bundle holds the engine (`buildPieceDownload` 71, 111) | `PieceViewer.tsx` 23-24, 60; `ControlBar.tsx` 25 (always rendered, not in the list). `exhibitControls` has no microphone flag: the microphone shows whenever `mic` is declared (LIKELY; the engine DOM was not read) |
+| Hand steering note ("Hand steering works in 3D world views...") | when `binding.hand` | same | same | no | `PieceViewer.tsx` 58. CONFIRMED |
+| Room sound (Mute/Unmute, Volume, Sound engine on/off) | when the piece declares `recurring-audio` | same | same | no | `PieceViewer.tsx` 18, 59. CONFIRMED |
+| Download (+ "Include instruments" checkbox) | owner only, rule in finding 4 | same | same | no (`downloadControls` removes `download`, `love`, `open`, `vr`, `pieceDownload.ts` 43-45) | `ControlBar.tsx` 26; mounted only when `OwnerAction` exists, i.e. Clerk configured (`App.tsx` 117-118). CONFIRMED |
+| Fullscreen / Exit fullscreen (word button) | yes | yes | the same button, "Exit fullscreen" | yes (`#fullscreen`, own in-page toggle) | list; `ControlBar.tsx` 27; state `PieceViewer.tsx` 29-52. CONFIRMED |
+| Love, with its count | when `Love` exists (Clerk configured); the component returns nothing until its read answers; signed out it is a "Sign in to love" link with the count | same | same | no | `ControlBar.tsx` 28; `LoveButton.tsx` 39, 61-73. CONFIRMED |
+| Take screenshot (+ failure note) | yes | yes | yes | yes (`#capture`, notice line) | list; `ScreenshotButton`, `WallOverlay.tsx` 187-191. CONFIRMED |
+| Gallery form: drag-to-look, four direction buttons, "Open artwork full view" button and dialog with X and Escape | no | 2D immersive only | same | no (immersive downloads draw their frame only) | `PieceViewer.tsx` 115-125, 127-237 (open 228, dialog 231-235, close 234, Escape 205). CONFIRMED |
+| World form: four direction buttons sending steer messages | no | 3D immersive only | same | no | `PieceViewer.tsx` 239-250. CONFIRMED |
+| Title, artist link, description | yes (`piece-details`) | no | no | title and a contents note in the page `aside` | `PiecePage.tsx` 85-90 (regular only; the standalone branch 75-77 mounts the viewer alone); `buildPieceDownload` 86. CONFIRMED |
+| Embed code (textarea, Copy code) | owner only | no | no | no | `PiecePage.tsx` 89; `App.tsx` 60-62 (`OwnerDownload` around `EmbedCode`). CONFIRMED |
+| Piece-failure "Try again" and "Back to the universe" | on a failed frame | same | same | no | `PieceFrame.tsx` 46-52; `ImmersiveFrame` `PieceViewer.tsx` 88-92. CONFIRMED |
+
+The page's fullscreen is an in-page flag (`piece-viewer--fullscreen`, `styles.css` 609-611) set before the browser request (`PieceViewer.tsx` 49-50); Escape clears it when browser fullscreen is not active (34). **No on-screen X exists in the piece viewer:** `FullscreenExit` is imported only by `CollectionRoom.tsx` and `WallOverlay.tsx`. The entry's "S12-03 fullscreen X" therefore holds for the room and the wall, not the piece page (CONFIRMED by `grep -rn FullscreenExit src`). Owner question Q3.
+
+**Finding 2: the mapping to the scheme (each control has one home).** The groups are the S13-01 `ButtonGroup side="left"` and `side="right"`, mounted as `CollectionRoom.tsx` 329-346 mounts them. Controls with no function for a piece are not mounted.
+
+| Control | Home | Mount rule |
+|---|---|---|
+| View piece full size | top-left group | always on the regular page; the existing "Open on its own" function (finding 5, Q1) |
+| Download menu button | top-left group, opens the black panel | the permission gate in finding 4; the button and panel do not mount when the gate is closed |
+| Take screenshot | top-left group | always (`ScreenshotButton`) |
+| Sound | top-right group | when `recurring-audio` is declared or `exhibitControls().sound`; icon = the Sound engine toggle, Mute and Volume as panel rows, as S13-01 Q4's default (ASSUMPTION: this run does not read whether Q4 was ruled) |
+| Piece controls | top-right group, opens the single-piece panel | when the panel holds at least one row (a piece that declares nothing mounts no panel button) |
+| Hand gesture guide | top-right group | only when its S13-05 target exists and `exhibitControls().hand` |
+| Expand | top-right group | always; it is the existing Fullscreen toggle (both in-page flag and browser request stay, S13-01 ruling A2) |
+| Hand control | single-piece panel | `exhibitControls().hand`; the hand note (`PieceViewer.tsx` 58) goes under it |
+| Reset view | single-piece panel | immersive forms only (no function on the regular page, Q8) |
+| Show camera, camera placement | single-piece panel | `exhibitControls().camera` |
+| Instrument, piano, theremin, voice, octave selects, microphone | single-piece panel, through a mount slot that takes the engine's node (the engine builds DOM into a host; S13-01 C18) | `binding` non-null; hide flags through `exhibitControls`; microphone when `mic` is declared |
+| Room sound rows (Mute, Volume) | single-piece panel, "Sound" section | `recurring-audio` declared |
+| Love and its count | info card | where `Love` exists; the one `LoveButton` unchanged (S13-01 Q5 default; Q4 below) |
+| Open on its own | the top-left "View piece full size" control (one function, one control; no second link) | see Q1 |
+| VR link | info card area, a plain link "Immersive view" with its word | regular page only (S13-01 Q5 default; the scheme has no VR control, and the link must stay so the immersive forms stay reachable) |
+| Back to piece | unchanged, in the standalone bar | standalone view keeps its own bar (Q2) |
+| Embed code | below the card, owner only, unchanged (S13-05 builds the pills) | `OwnerDownload` |
+| Title, artist, description | info card | always |
+
+The standalone view, its immersive forms and the downloaded file keep their own bar (entry "Platform effect" and "What must not break"). `ControlBar.tsx` therefore keeps a branch for them and S13-03.2 does not change `pieceControls`, `downloadControls` or `buildPieceDownload` (none is in S13-03's Changes list). The per-piece rule stays `exhibitControls(settings, kind)` for both branches (CONFIRMED by read; the standalone-keeps-the-bar reading is LIKELY, Q2).
+
+**Finding 3: the info card rows, from data the piece already has, and the versions region.** The public read `GET /api/pieces/:slug` returns `slug, title, description, artist, version, loveCount` (`src/server/routes.ts` 42-50), and `version` carries `versionNumber, htmlCode, cssCode, generatedCode` (`store.ts` 70-80). Rows:
+
+- **Title, description, artist (linked to `/artist/:slug`):** `PieceDetail` fields; today in `piece-details` (`PiecePage.tsx` 86-88). CONFIRMED.
+- **Kind (2D or 3D):** `pieceKind(version)`, computed in core (`src/core/pieceKind.ts`). No field. CONFIRMED.
+- **Version:** the current version's `versionNumber`. The server sends it but the web type `PieceDetail.version` omits it (`src/web/api.ts` 17-23), and `api.ts` is not in S13-03's Changes list. CONFIRMED; Q5.
+- **Instrument and microphone declaration:** `instrumentBinding(htmlCode, false)` gives `instrument` (or `'none'`) and `mic`; camera and hand are on the same value. A piece with a null binding reads as "None" for both. Immersive settings (`immersive-*`) are a separate reading the card does not show unless the owner asks. CONFIRMED.
+- **Recurring audio:** `readSetting(htmlCode, 'recurring-audio')` (`PieceViewer.tsx` 18); optional row. LIKELY that the card should show it; not asked for by the entry.
+- **"How this piece works": not derivable.** No string `this piece works`, `Instrument: ` or `Microphone: ` exists in `src`, `tests` or `docs/DESIGN.md` (CONFIRMED by grep; the only hits are the S11-08.1 observation at `docs/ISSUES.md` line 15594 and the prompt text). That observation saw a section with "Instrument: None" and "Microphone: None" appear once on a live piece. Where it came from is LIKELY the piece's own HTML (artist content inside the frame), ASSUMPTION otherwise. Q6.
+- **Love, with its count:** the one `LoveButton` (see finding 2).
+
+**Versions region.** `src/core/versionRules.ts` (1-27) holds `VERSION_CODE_LIMIT`, `invalidVersionField` and `undoTarget` only; it holds no list or ordering rule. The list is built in the server: non-deleted rows, `ORDER BY version_number DESC`, as `{ id, versionNumber, parentVersionId, createdAt }` with the current version separate (`src/server/db/editorStore.ts` 8-9, 20-24, 38-40), and it is served only by the owner-only `GET /api/editor/pieces/:slug` (`editor/routes.ts` 16-22). The public read carries the current number alone. So, with no new field: a visitor's region shows "Version N" (the current); the owner's region adds "Earlier versions" as `Version N · date` read-only rows from the editor read the page already makes for the download gate (`DownloadButton.tsx` 56-63, `OwnerDownload.tsx` 14), and Restore and Remove stay in the editor (`EditorPage.tsx` 345, route `/workspace/piece/:slug`). `undoTarget` names which version Undo would reach; showing it is not asked and not proposed. CONFIRMED by read; Q7.
+
+**Info card component.** None exists. The page's "card" is the inline `piece-details` section in `PiecePage.tsx` 85-90 (title, artist, description, embed); no `InfoCard` or `info-card` string exists in `src` or `tests` (CONFIRMED by grep), and `src/web/components/scheme/` holds six parts, none a card (`ButtonGroup`, `IconButton`, `MovementCross`, `SettingsPanel`, `Toast`, `ZoomSlider`). **S13-03.2 creates one.** Because features may not import each other and the page screen mounts it, it lives with the page's screen or in `src/web/components/` (ASSUMPTION on the exact file; the entry's Creates line already allows "a piece info card component"). It is presentational: it takes the piece, the binding result and the versions it is handed.
+
+**Finding 4: download choices, size statement and the permission floor (all from code, none run).**
+
+- **Choices today:** one button "Download" ("Downloading…" while busy) and, only when the piece has an instrument binding and both size reads succeed, one checkbox "Include instruments (about N.N MB extra)" (`DownloadButton.tsx` 50-51; size = the `Content-Length` difference of two `HEAD` reads, with and without `instruments=on`, `downloadApi.ts` 8-13; one decimal, so a very small difference may read "0.0 MB", LIKELY). With no binding there is no checkbox and no size statement: one Download row. The client sends `view=regular|standalone|immersive` from the address (1-6) and `instruments=on` only; it never sends `features`, so opting in includes instruments, camera and hand movements together (`download/routes.ts` 46-50: the server's legacy default when `instruments` is set). The file name is `<slug>.html`. Failure shows "We could not download this. Try again." The per-feature checkboxes stay slice 14 item 13.
+- **The panel, then:** a black panel with a "Download" row, the instruments row and its size statement when present, and the failure line. The existing rule moves; the wording and the logic do not.
+- **Permission floor, three layers:** (1) `OwnerDownload` renders its children for a signed-in user whose `GET /api/editor/pieces/:slug` answers ok, i.e. the owner (`OwnerDownload.tsx` 12-20, `downloadApi.ts` 23-26); (2) `DownloadButton` returns nothing unless `piece.status === 'active'` and `readSetting(html, 'download') === 'on'` (47, 56-63; the registry default is `on`, publishedOnly, `pieceRegistry.ts` 28); (3) the server `GET /api/download/pieces/:slug` requires an artist (`requireArtist`, 401, 404 no_artist, 410), reads the piece under that artist's id (404 for anyone else) and answers 403 `download_disabled` unless active and `on`; bad `view`, `instruments` or `features` answer 400 (`download/routes.ts` 52-70). A non-owner sees no control and gets no file. CONFIRMED by read; not run.
+- **Mount wrinkle for the build:** `OwnerDownload` wraps its children in `div.piece-details__actions` (a flex row, `styles.css` 198), and `DownloadButton` returns a fragment. A group button cannot sit inside that wrapper, so the gate must hold the group's icon button and the panel together. The entry already limits the change to "the menu button and panel frame only". LIKELY.
+
+**Finding 5: what "view full size" is in AugmentrART terms.** Two things fit, and the scheme's wording ("view piece full size in place of slideshow") names the room's overlay: (a) the standalone view, today's "Open on its own": a full-viewport page, no site chrome (`App.tsx` 90, 118), the piece with its own bar, a new tab; (b) the S13-05 overlay without Prev and Next ("Prev and Next shown only where there is a next piece", S13-05 maintainability), which does not exist yet. S13-03 does not depend on S13-05 (S13-05's header calls it a sequencing choice). **Reading:** the build maps the top-left "View piece full size" control to the standalone view now, because it is the one existing function with that meaning and S13-03's "What must not break" keeps it; when S13-05 merges, the same control opens the overlay. The gallery form's own "Artwork full view" dialog (`PieceViewer.tsx` 231-235) is a third, narrower thing: it stays inside the immersive form and is not this control. LIKELY; Q1.
+
+*2. Functionalities.* None of its own. The mapping in finding 2 is the S13-03.2 build list: every control has one home, and nothing is removed.
+
+*3. Data structures and algorithms.* None committed. S13-03.2 reads only existing data: `PieceDetail` fields, `pieceKind`, `instrumentBinding`, `exhibitControls`, the public `versionNumber`, and (owner) the editor read's `versions`. No new field, table or dependency.
+
+*4. Testing.* Reads only: `git diff --check` clean, and the diff holds only `docs/ISSUES.md`. No suite, build, browser run or reproduction. Every row above stands as CONFIRMED or LIKELY by read only.
+
+*5. Criteria and pass test.* **Pass test:** the record is committed on `docs/s13-03-piece-record` and verified with `git ls-remote origin docs/s13-03-piece-record`; every control in finding 1 has one named home in finding 2. Profiles served: the Curious Visitor (views and plays: groups, panel, Love, Open) and the Aspiring Creator and Independent Interactive Artist (download, versions and the info their piece shows). **Gate, unchanged:** S13-03.2 builds only from this mapping. **Named owner questions** (each with its default; none chosen silently, none an implementation go):
+
+- **Q1. View piece full size.** Standalone view now and the S13-05 overlay later, or wait for S13-05? Default: the standalone view now (new tab, as today), no second "Open on its own" link.
+- **Q2. Standalone and immersive-standalone bar.** Keep today's bar there, with Back, Reset view, Love and the rest? Default: yes, as the entry's "keep their own bar" reads.
+- **Q3. Fullscreen X on the piece page.** The piece viewer has none. Default: mount the shared `FullscreenExit` in the piece viewer's fullscreen (Escape stays), so the "X" the entry names exists there too.
+- **Q4. Love and the VR link in fullscreen.** The card sits below the viewer, so Love is not on screen in the fullscreen view (today it is). Default: accept that; Love stays on the page; the VR link sits with the card.
+- **Q5. `PieceDetail` type.** Add `versionNumber` to the web type in `src/web/api.ts` (a type line, no new field) and name that file in S13-03.2's Changes. Default: yes.
+- **Q6. "How this piece works".** Not in the code. Default: not a card row; a piece that prints its own section keeps it inside its frame. Where it came from needs the owner (it is not readable here).
+- **Q7. Versions region.** Visitors see "Version N" only; the owner sees a read-only earlier-versions list with a link to the editor, which keeps Restore and Remove. Default: this.
+- **Q8. Reset view on the regular page.** No function exists there. Default: not mounted on the regular page; mounted in the immersive forms only.
+- **Q9. Sound icon.** Engine toggle or Mute (S13-01 Q4)? Not read whether ruled. Default: the engine toggle, Mute and Volume as panel rows.
 
 #### Prompt S13-03.2: build the piece views on the scheme
 
