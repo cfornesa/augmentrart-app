@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Children, Fragment, isValidElement, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router';
+import { createPortal } from 'react-dom';
+import { useDialogFocus } from './HandGuide.js';
 import type { GalleryPiece } from '../api.js';
 import { RoomPiece } from './RoomPiece.js';
 import type { RoomSoundState } from './roomSound.js';
@@ -253,10 +255,15 @@ export function RoomSoundControls({ state, change }: { state: RoomSoundState; ch
   </div>;
 }
 
-export default function WallOverlay({ pieces, index, select, close, sound, change, register, onBinding, microphone }: {
-  microphone?: ReactNode; pieces: GalleryPiece[]; index: number; select(index: number): void; close(): void;
+export function adjacentPiece(index: number, delta: number, count: number) {
+  return Math.max(0, Math.min(count - 1, index + delta));
+}
+
+export default function WallOverlay({ pieces, index, select, close, sound, change, register, onBinding, microphone, renderFrame, download }: {
+  microphone?: ReactNode; download?: ReactNode; pieces: GalleryPiece[]; index: number; select(index: number): void; close(): void;
   sound: RoomSoundState; change(state: RoomSoundState): void;
-  register(frame: HTMLIFrameElement | null): void; onBinding: (binding: import('../../core/instrumentSignals.js').InstrumentBinding | null) => void;
+  register?(frame: HTMLIFrameElement | null): void; onBinding?: (binding: import('../../core/instrumentSignals.js').InstrumentBinding | null) => void;
+  renderFrame?: (escape: () => void) => ReactNode;
 }) {
   const piece = pieces[index];
   const view = useRef<HTMLDivElement>(null);
@@ -266,40 +273,53 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
   const [audio, setAudio] = useState('');
   const receiveAudio = useCallback((path: string) => setAudio(path), []);
   const [armed, setArmed] = useState(false);
-  const activeSound = { ...sound, engineOn: armed && sound.engineOn };
+  const activeSound = renderFrame ? sound : { ...sound, engineOn: armed && sound.engineOn };
   function changeSound(next: RoomSoundState) { setArmed(next.engineOn); change(next); }
-  useLoopingAudio(audio, activeSound, piece?.slug);
-  const setFrame = useCallback((node: HTMLIFrameElement | null) => { frame.current = node; register(node); }, [register]);
+  useLoopingAudio(audio, renderFrame ? { ...activeSound, engineOn: false } : activeSound, piece?.slug);
+  const setFrame = useCallback((node: HTMLIFrameElement | null) => { frame.current = node; register?.(node); }, [register]);
   const shot = useFrameCapture(frame, piece?.slug);
   function stopSound() { setArmed(false); change({ ...sound, engineOn: false }); setAudio(''); }
   function selectPiece(next: number) { if (next !== index) { stopSound(); select(next); } }
-  function closeOverlay() { stopSound(); close(); }
+  function closeOverlay() { if (!renderFrame) stopSound(); close(); }
   const { fullscreen, refused, toggle } = useViewFullscreen(view);
+  useDialogFocus(view, closeOverlay);
+  const parts = isValidElement<{ children: ReactNode }>(microphone) && microphone.type === Fragment
+    ? Children.toArray(microphone.props.children) : [];
+  const headerDownload = download ?? (parts.length ? parts[0] : null);
+  const mic = parts.length ? parts.slice(1) : microphone;
   if (!piece) return null;
-  return <div ref={view} className={`room-overlay${fullscreen ? ' room-view-fullscreen' : ''}`} role="dialog" aria-modal="true" aria-label="Artwork full view">
-    {fullscreen && <FullscreenExit exit={toggle} />}
+  return createPortal(<div ref={view} className="room-overlay full-art-overlay" role="dialog" aria-modal="true" aria-label="Artwork full view" tabIndex={-1} onPointerDown={event => event.stopPropagation()}>
+    <span data-focus-start tabIndex={0} aria-hidden="true" />
+    <header className="full-art-header">
+      <strong>{piece.title}</strong>
+      <button type="button" aria-pressed={activeSound.engineOn} onClick={() => changeSound({ ...activeSound, engineOn: !activeSound.engineOn })}>{activeSound.engineOn ? 'Sound on' : 'Sound off'}</button>
+      {headerDownload}
+    {!renderFrame && <div className="full-art-tools">
+      {activeSound.engineOn && <div className="room-sound">
+        <button onClick={() => changeSound({ ...activeSound, muted: !activeSound.muted })}>{activeSound.muted ? 'Unmute' : 'Mute'}</button>
+        <label>Volume <input type="range" min="0" max="1" step=".01" value={activeSound.volume}
+          onChange={event => changeSound({ ...activeSound, volume: Number(event.target.value) })} /></label>
+      </div>}
+      <button onClick={toggle}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>
+      {refused && <FullscreenNotice />}
+      <button onClick={() => setReset(n => n + 1)}>Reset view</button>
+      <ScreenshotButton {...shot} />
+      {piece.thumbnailUrl && <Link className="button--secondary" to={`/room/image/${encodeURIComponent(piece.slug)}`}>View image</Link>}
+    </div>}
+      <button type="button" aria-label="Close artwork" data-dialog-initial onClick={closeOverlay}>Close</button>
+    </header>
     <div className="room-overlay__frame">
-      <RoomPiece key={`${piece.slug}:${reset}`} piece={piece} overlay sound={activeSound} instrumentSlot={slot} onAudio={receiveAudio} register={setFrame} onBinding={onBinding} onEscape={() => { if (!document.fullscreenElement) closeOverlay(); }} />
+      {renderFrame ? renderFrame(closeOverlay) :
+        <RoomPiece key={`${piece.slug}:${reset}`} piece={piece} overlay sound={activeSound} instrumentSlot={slot} onAudio={receiveAudio} register={setFrame} {...(onBinding ? { onBinding } : {})} onEscape={closeOverlay} />}
     </div>
-    <div className="exhibit-controls room-control-menus" aria-label="Artwork controls">
-      <div className="room-control-slot room-control-slot--view">
-        <button onClick={toggle}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>
-        {refused && <FullscreenNotice />}
-        <button onClick={() => setReset(n => n + 1)}>Reset view</button>
-        <ScreenshotButton {...shot} />
-      </div>
-      <div className="room-control-slot room-control-slot--sound"><RoomSoundControls state={activeSound} change={changeSound} /></div>
-      <div className="room-control-slot room-control-slot--microphone">{microphone}</div>
-      <div className="room-control-slot room-control-slot--piece">
-        <button onClick={() => selectPiece((index + pieces.length - 1) % pieces.length)}>Previous</button>
-        <strong>{piece.title}</strong>
-        <button onClick={() => selectPiece((index + 1) % pieces.length)}>Next</button>
-        {piece.thumbnailUrl && <Link className="button--secondary" to={`/room/image/${encodeURIComponent(piece.slug)}`}>View image</Link>}
-        <button onClick={closeOverlay}>Close</button>
-      </div>
-      <div className="room-control-slot room-control-slot--instrument" ref={setSlot} />
-    </div>
-  </div>;
+    <div className="room-control-slot room-control-slot--microphone">{mic}</div>
+    <div className="room-control-slot room-control-slot--instrument" ref={setSlot} />
+    {pieces.length > 1 && <nav className="full-art-nav" aria-label="Exhibit navigation">
+      <button disabled={index === 0} onClick={() => selectPiece(adjacentPiece(index, -1, pieces.length))}>Previous</button>
+      <button disabled={index === pieces.length - 1} onClick={() => selectPiece(adjacentPiece(index, 1, pieces.length))}>Next</button>
+    </nav>}
+    <span data-focus-end tabIndex={0} aria-hidden="true" />
+  </div>, document.fullscreenElement ?? document.body);
 }
 
 // The owner changes with the displayed piece. A sound press enables playback.

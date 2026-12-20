@@ -18022,6 +18022,18 @@ Reuse of the S13-01 shell. The guide is an ordered list of five static steps; th
 **Pass test:** at 375 and 1280 the overlay, embed pills and guide work as stated, the camera never opens from the guide, and the branch is pushed on `feat/overlay-guide` and verified with `git ls-remote`. The owner's look stands at S13-07.
 
 
+**Record (S13-05.2, run Dec 20, 2026).** CONFIRMED: the owner widened the scope for the three guide entry points and room toast in issue #162 comment 7896929422. The nine rulings in comment 7896874675 govern. Status remains Open until the merge close-out.
+
+*Part 1, Deliverables.* CONFIRMED: one full-view overlay serves the room, wall and single gallery piece. The owner’s embed buttons copy the iframe and page link. One guide and one toast component serve the new prompts.
+
+*Part 2, Functionalities.* CONFIRMED: navigation stops at the ends in gallery order. The overlay traps focus, handles Escape and returns focus. Existing microphone and instrument slots remain. The guide opens from the top-right groups and never starts the camera. The room alone shows the hand-ready toast.
+
+*Part 3, Data structures and algorithms.* CONFIRMED: five static guide steps use a local index. Navigation clamps the index to the available pieces. No field, table, dependency or hand grammar changed.
+
+*Part 4, Testing.* CONFIRMED: npm run check, npm test (266 passed on fresh augmentrart_s13_05_test_2), npm run build and git diff --check passed. The named tests/e2e/embed.spec.ts passed at 375 and 1280, 8 tests per viewport plus 2 auth setup tests. Simulated checks covered guide steps, camera inactivity, clipboard refusal, overlay navigation and focus. The full e2e suite was not run. An earlier repeat against the first disposable database hit the room-look singleton assertion after browser tests had changed it. The fresh database passed.
+
+*Part 5, Criteria and pass test.* CONFIRMED: the named browser spec passed at both widths. These simulated checks make no real-user or WCAG claim. The owner’s visual review remains S13-07. The delivery report records the commit, push and verified remote tip.
+
 #### Prompt S13-05.3: merge of `feat/overlay-guide`
 
 - **Kind:** merge
