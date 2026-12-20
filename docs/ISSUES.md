@@ -17476,7 +17476,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Changes:** `src/web/features/viewer/PieceViewer.tsx`, `src/web/features/controls/ControlBar.tsx`, `src/web/features/download/DownloadButton.tsx` and `OwnerDownload.tsx` (the menu button and panel frame only), `src/web/screens/PiecePage.tsx`, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
 - **GitHub number:** 160
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** scope list item 1 (piece views in VR, fullscreen and regular forms) and item 2; scheme facts, quoted: "Single piece: view piece full size in place of slideshow, and a download menu button opening a black panel with download choices and sizes"; "Single piece panel: hand control, reset view, show camera only"; "below that, a dark info card: collection title, description, labelled rows ... The single-piece card carries its own rows and a versions region"
 - **Target user profiles:** Curious Visitor (views and plays a piece); Aspiring Creator and Independent Interactive Artist (download, versions and the info their piece shows)
 - **Platform effect:** Browser. The viewer is a sandboxed iframe, unchanged; the control layer sits over it. Standalone view and the downloaded file keep their own bar (see must-not-break). Checked at 375 and 1280.
@@ -17613,7 +17613,7 @@ The standalone view, its immersive forms and the downloaded file keep their own 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/piece-scheme`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 On the regular piece page and the fullscreen piece view: the S13-01 groups over the viewer (top-left: view piece full size, download menu button, Take screenshot; top-right: sound, piece controls opening the single-piece panel, hand gesture guide, expand), the download menu button opening the black panel with today's choices and the size statement and shown only where the viewer may download, the single-piece panel, and the dark info card below the viewer. The fullscreen piece view keeps the groups and the S12-03 X and Escape. Where a control has no function for a piece (no camera declared), it is not mounted.
@@ -17653,7 +17653,7 @@ Reuse of the S13-01 shell and the existing `exhibitControls(settings, kind)` rul
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/piece-scheme`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -17671,6 +17671,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**Record (S13-03.3, run Dec 20, 2026).** CONFIRMED locally. Merge commit `be5825729dccc3aa90ca6f1de2af560188b63521` joins `feat/piece-scheme` to main. `npm run check` passed, `npm test` passed 262/262 against fresh `augmentrart_s13_03_merge_test`, and `npm run build` passed with the main checkout environment. `git diff --check` passed. All three previously open status lines are Closed. Remote verification follows the close-out commit.
 
 ### S13-04: Immersive views: the immersive forms on the scheme
 
