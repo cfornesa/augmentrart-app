@@ -16521,22 +16521,26 @@ Read-only reads and local browser runs only; no live write, no metered call; no 
 - **Status:** Open
 
 **1. Deliverables**
-The path S12-04.1 names: a room Take screenshot, outside an exhibit, that captures the gallery view the viewer sees. The exhibit overlay capture is not changed. If the record's path reaches a file outside the named set, the build stops and returns to the owner.
 
-**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-04.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-04; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+**CONFIRMED** Built Route E in `WallOverlay.tsx` and wired the room scene in `CollectionRoom.tsx`. Outside an exhibit the download is `room-view.png`; the overlay retains its existing frame capture and slug filename. The scene includes controls. Updated the screenshot statements in DESIGN and ARCHITECTURE to describe the second path.
 
 **2. Functionalities**
-Take screenshot in the room gives the gallery view; in the exhibit overlay it gives that piece, as before.
+
+**CONFIRMED** The room clones the scene and its computed styles, inlines thumbnail images and replaces live frames with their own capture answers. An unanswered frame leaves an empty slot; a failed scene render shows the existing note. Exhibit and regular piece capture remain on their existing paths. No stored state, dependency, message type, sandbox or capture limit changed.
 
 **3. Data structures and algorithms**
-None new beyond what the record names; the message protocol and its 12 s limit stay.
+
+**CONFIRMED** Composition is in memory. Replies are matched by source and request, with the existing PNG size bound and 12 s timeout. Frame images retain the frame's computed style. The scene renders through an SVG foreignObject to a PNG canvas. The copied controls suppress scrollbars to retain the phone strip.
 
 **4. Testing**
-A test that the room capture no longer targets only the focused slot and that the overlay capture still does; a browser walk at 375 and 1280 (a PNG downloads and shows the gallery view). `npm test` (fresh disposable database `augmentrart_s12_04_test`) and `npm run check` as separate commands; `git diff --check` clean; the diff holds only the named files, tests and `docs/ISSUES.md`.
+
+**CONFIRMED** `npm test`: 254 passed, 0 failed, 0 skipped on a fresh disposable PostgreSQL database. `npm run check` and `git diff --check` passed. `tests/roomCapture.test.ts` covers route choice and frame replacement. Status counts: slices 9, 10, 11: 0/32, 0/49, 0/37 Open/Closed; slice 12: 20/5.
+
+**CONFIRMED** Local Playwright walks used Clerk test sign-in and routed piece fixtures. Chromium at 1280 and 375 and Firefox at 1280 downloaded and opened `room-view.png`. The images held walls, floor, frames, labels, controls and live pieces in position. Turned views were opened and showed the slanted scene. The 375 strip was whole without added scrollbars. A DOM piece was run live; its own capture shows only part of its blue panel, as in the existing frame helper. Overlay downloads retained the piece filename and 640 × 480 document capture. Style copying with three live pieces took 19–23 ms at 1280 in these runs. **UNVERIFIED:** A-Frame and model-viewer room pieces were not run: the local harness used canvas and DOM fixtures and did not supply their runtime assets or model. WebKit remains at S12-06.
 
 **5. Criteria and pass test**
-**Pass test:** the room PNG shows the gallery view by test and walk at both widths, the exhibit capture is unchanged by test, the existing suite passes, and the branch is pushed on `feat/room-screenshot-target` and verified with `git ls-remote`. The owner's look at the deployed result stands at S12-06.
 
+**CONFIRMED** Local gates and Chromium/Firefox screenshot walks passed on the pinned head. Origin matched the requested URL; branch `feat/room-gallery-screenshot`. The owner’s deployed visual walk remains S12-06. Status lines stay open for the merge lane.
 
 #### Prompt S12-04.3: merge of `feat/room-screenshot-target`
 

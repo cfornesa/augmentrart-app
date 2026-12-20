@@ -725,8 +725,9 @@ At phone width the slots stack with movement at the bottom. At desktop width
 camera, movement and sound share a row. Instrument and microphone mounts remain
 available for their later builds.
 
-**CONFIRMED** A screenshot downloads a fresh PNG from the focused room piece
-or the overlay's own frame. An unavailable capture shows a plain note. Focused
+**CONFIRMED** Outside an exhibit, a screenshot downloads the visible room scene
+as room-view.png, including controls and live pieces. The overlay downloads its
+own frame. An unavailable scene or exhibit capture shows a plain note. Focused
 range sliders retain their native arrow controls. The piece thumbnail stays
 unchanged.
 
