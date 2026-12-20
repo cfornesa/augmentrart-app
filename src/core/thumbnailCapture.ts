@@ -7,6 +7,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
   let loadingDocument = false;
   let documentFailed = false;
   let sceneReady = false;
+  let roomCapture = false;
   let captureCause = 'No readable image';
   addEventListener('augmentrart:thumbnail-ready', function () { sceneReady = true; if (pending) draw(); });
   for (const event of ['load', 'loaded', 'model-loaded']) {
@@ -44,7 +45,9 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       const style = document.createElement('style');
       style.textContent = rules.join('\\n');
       copy.querySelector('head')?.appendChild(style);
-      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><foreignObject width="640" height="480">' +
+      const width = roomCapture ? Math.max(1, window.innerWidth) : 640;
+      const height = roomCapture ? Math.max(1, window.innerHeight) : 480;
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '"><foreignObject width="' + width + '" height="' + height + '">' +
         new XMLSerializer().serializeToString(copy) + '</foreignObject></svg>';
       const image = new Image();
       image.onload = function () {
@@ -52,11 +55,11 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
         if (!pending || failed) return;
         try {
           const canvas = document.createElement('canvas');
-          canvas.width = 640; canvas.height = 480;
+          canvas.width = width; canvas.height = height;
           const ctx = canvas.getContext('2d');
           if (!ctx) { documentFailed = true; return; }
           ctx.drawImage(image, 0, 0);
-          const pixels = ctx.getImageData(0, 0, 640, 480).data;
+          const pixels = ctx.getImageData(0, 0, width, height).data;
           for (let i = 3; i < pixels.length; i += 4) {
             if (pixels[i]) { send(canvas.toDataURL('image/png')); return; }
           }
@@ -84,6 +87,8 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       if (scene && Array.from(scene.querySelectorAll('[gltf-model]')).some(function (item) {
         return !item.getObject3D || !item.getObject3D('mesh');
       })) return;
+      // A room image must include the entire DOM at the frame's actual viewport.
+      if (roomCapture && !scene && !document.querySelector('canvas')) { drawDocument(); return; }
       const element = document.querySelector('canvas') || document.querySelector('svg') || document.querySelector('img');
       if (!element) { drawDocument(); return; }
       const rect = element.getBoundingClientRect();
@@ -141,6 +146,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
   addEventListener('message', function (event) {
     if (event.source !== parent || event.data?.type !== 'augmentrart:capture' || typeof event.data.request !== 'string') return;
     pending = event.data.request;
+    roomCapture = event.data.room === true;
     if (failed) { send(null, 'Piece encountered an error'); return; }
     draw();
     // WebGL buffers can be cleared between frames. The RAF wrapper also draws after render.

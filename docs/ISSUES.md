@@ -17409,6 +17409,28 @@ The failing reproduction as a test (fails on the old code, passes on the new). `
 **Pass test:** the reproduced black-frame failure no longer occurs in the lab with live-like pieces, the existing suite passes, and the branch is pushed on `feat/room-capture-live-pieces` and verified with `git ls-remote`. The retest with the live site's pieces stands at S13-07; a failed retest is a finding, not a pass.
 
 
+**Record (S13-02.4, Dec 20, 2026, build on `feat/s13-02-room-capture`).** Tool Codex, model GPT Luna 6.1, Medium. Status lines remain as written for the merge close-out. Origin matched `https://github.com/cfornesa/augmentrart-app.git` and main matched `78fc2d748125654f9c77f020d96c4dd46451be36`. Entry checks matched lines 17338, 17258 and the GitHub number 159 at line 17190 in the pinned tree. The last pipeline also matched the earlier record's text.
+
+*1. Deliverables.* CONFIRMED in the local automated room proof, all five classes returned PNGs at 1280 and 375. The owner's black-frame finding did not reproduce. Opening the pictures showed the plain DOM panel occupying only part of its frame, as the capture used a fixed 640 × 480 document image. The room now uses the frame viewport for DOM capture. Labels have larger, high-contrast targets. The existing hook now refuses a picture when a live frame or resting image cannot be inlined. The production cause of the reported black frames remains UNPROVEN. Live-site retest stands at S13-07.
+
+*2. Functionalities.* The Curious Visitor receives `room-view.png` with the scene, controls, piece images and labels. A missing image gives the existing plain failure note and no file. The Tinkerer and Independent Interactive Artist retain the existing control and download paths. CONFIRMED in the simulated checks, the three widths fit the page and visible menu buttons and the tested room labels accept focus and measure at least 44 px. No real-user or WCAG claim is made.
+
+*3. Data structures and algorithms.* One room hook and the existing capture messages remain. A room flag on the existing request selects viewport-sized DOM rendering in the in-frame script. The regular piece and exhibit requests keep their previous path. No new dependency, stored field, table or capture library was added. The hand readout is still removed from the clone.
+
+*4. Testing.* CONFIRMED by Playwright, the pinned code returned PNGs for the following live frames at both widths. Successful replies sent no cause. The PNG base64 lengths were Canvas 3450, Three.js 3462, DOM 17758 (before the fix), A-Frame 10130 and model-viewer 6998. The ten downloads took 131–575 ms each including the download event. Other slots were resting and supplied fixture PNGs. Opening the downloads confirmed the live shapes and exposed the partial DOM panel. The follow-up frame log below gives elapsed milliseconds from the screenshot press and PNG base64 length, with all entries live and no cause sent on success.
+
+| Frame | 1280 ms / length | 375 ms / length |
+|---|---|---|
+| Canvas | 73–77 / 3450 | 70 / 3450 |
+| Three.js | 74–92 / 3462 | 103 / 3462 |
+| DOM | 76–93 / 9646 | 65 / 8394 |
+| A-Frame | 82–102 / 10130 | 73 / 10130 |
+| model-viewer | 76–85 / 6998 | 70 / 6998 |
+
+CONFIRMED in the follow-up, each resting image inlined as a 68-byte PNG, and the scene SVG received the data URLs. The DOM pixel comparison measured 20% magenta at baseline and 99% after the fix. The new browser regression checks piece pixels, label contrast and focus, projected label size, menu target sizes and page width at 375, 1280 and 1920. `npm run check`, 258 of 258 unit tests and `npm run build` passed. The final full e2e run reported 156 passed, 6 skipped and 32 failed. The pinned baseline rerun reported 156 passed, 5 skipped and 31 failed. All 31 baseline failures matched by name and viewport. The additional phone c2.js template failure reported an external request `net::ERR_ABORTED` and passed on an isolated retry. The new capture regression and existing capture and thumbnail pixel walks passed. The thumbnail public presentation walk still failed in both baseline and build. Disposable databases were created for the runs and retries. `git diff --check` passed.
+
+*5. Criteria and pass test.* The local capture and viewport checks pass, with the full-suite exception and retry recorded above. The live-site real-piece retest remains at S13-07. Commit and remote verification are reported with this build's handoff.
+
 #### Prompt S13-02.5: merge of `feat/room-scheme` then `feat/room-capture-live-pieces`, in that order
 
 - **Kind:** merge
