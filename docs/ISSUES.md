@@ -16658,7 +16658,7 @@ Verdict per build: S12-01.2 sound with notes; S12-03.2 sound with notes; S12-04.
 
 **Closing line.** No blocking finding. A fix prompt is needed before S12-06 for one item: the readout in `room-view.png` (part 1, important), either removed from the picture or confirmed by an owner ruling, with the `docs/DESIGN.md` readout line corrected in the same pass. The other notes are optional and can wait for slice 13 or a later fixes entry.
 
-#### Prompt S12-05.2: merge of `docs/slice-12-review`
+#### Prompt S12-05.2: merge of `docs/slice-12-review` and readout fix
 
 - **Kind:** merge
 - **Tool:** Codex
@@ -16683,6 +16683,31 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+
+**Fix record (S12-05.2, Codex, GPT-6, medium, branch `fix/readout-out-of-room-capture`).** The planned merge remains separate and status lines remain Open.
+
+**1. Deliverables**
+
+CONFIRMED by code and tests. On pinned head `88e18f72aa245b125c09fc91c9fa8d08c53d69bd`, origin was `https://github.com/cfornesa/augmentrart-app.git`. The gallery composition is in `src/web/components/WallOverlay.tsx`; the live marker is in `src/web/features/rooms/CollectionRoom.tsx`. Only the former, `tests/roomCapture.test.ts` and this record changed. The existing DESIGN statement remains accurate.
+
+**2. Functionalities**
+
+The capture clone excludes `.room-hand-readout`. The live panel remains mounted and retains its refresh and fullscreen behavior. The exhibit capture, messages, limits and sandbox are unchanged.
+
+**3. Data structures and algorithms**
+
+Copy computed styles in the original node order, then remove the readout from the clone before rendering. Frame and image ordering remain intact. No stored data or dependencies changed.
+
+**4. Testing**
+
+CONFIRMED: `npm test` passed 255 tests with zero failures or skips against a fresh disposable local database; `npm run check` and `git diff --check` passed. The composition test checks the remaining scene and live readout. Outside-sandbox Chromium checked the actual clone function against a synthetic DOM: live readout present, clone readout absent, wall, button and iframe retained. A signed-in room with active hand navigation was not exercised. The room-view.png picture proof was not run. No AI provider calls were made.
+
+Status counts using the planning line pattern remain slice 9 and 10 at 0/0 each, with no matching status lines in those regions; their standing counts are 0/32 and 0/49. Slice 11 is 0/37 and slice 12 is 19/6.
+
+**5. Criteria and pass test**
+
+CONFIRMED for composition and local gates. The owner’s on-screen picture check remains for S12-06. The merge and status close-out remain a separate lane.
 
 
 ### S12-06: Replit deploy and deployed walk (slice 12)

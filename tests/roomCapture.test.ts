@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { roomCaptureRoute, replaceSceneFrames } from '../src/web/components/WallOverlay.js';
+import { roomCaptureRoute, replaceSceneFrames, cloneRoomScene } from '../src/web/components/WallOverlay.js';
 
 test('room and exhibit screenshots follow the open view', () => {
   assert.equal(roomCaptureRoute(null), 'room');
@@ -27,5 +27,35 @@ test('scene replaces each frame in order, retaining its style and empty slots', 
   } finally {
     if (previous === undefined) Reflect.deleteProperty(globalThis, 'document');
     else Object.defineProperty(globalThis, 'document', { configurable: true, value: previous });
+  }
+});
+
+test('capture composition excludes the readout while preserving the live scene and its controls', () => {
+  class SceneNode {
+    style = { setProperty() {} };
+    constructor(public name: string, public children: SceneNode[] = []) {}
+    cloneNode(): SceneNode { return new SceneNode(this.name, this.children.map(child => child.cloneNode())); }
+    querySelectorAll(selector: string): SceneNode[] {
+      return this.children.flatMap(child => [
+        ...(selector === '*' || child.name === selector ? [child] : []),
+        ...child.querySelectorAll(selector)
+      ]);
+    }
+    remove(): void { this.removed = true; }
+    removed = false;
+  }
+  // Model removal from the cloned tree, as the DOM does.
+  const originalStyle = globalThis.getComputedStyle;
+  Object.defineProperty(globalThis, 'getComputedStyle', { configurable: true, value: () => ({ length: 0 }) });
+  const scene = new SceneNode('scene', [new SceneNode('wall'), new SceneNode('controls'),
+    new SceneNode('.room-hand-readout'), new SceneNode('iframe')]);
+  try {
+    const copy = cloneRoomScene(scene as unknown as HTMLElement) as unknown as SceneNode;
+    assert.deepEqual(copy.children.filter(node => !node.removed).map(node => node.name), ['wall', 'controls', 'iframe']);
+    assert.equal(scene.children[2]?.removed, false);
+    assert.notEqual(copy.children[0], scene.children[0]);
+  } finally {
+    if (originalStyle === undefined) Reflect.deleteProperty(globalThis, 'getComputedStyle');
+    else Object.defineProperty(globalThis, 'getComputedStyle', { configurable: true, value: originalStyle });
   }
 });
