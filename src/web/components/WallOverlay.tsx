@@ -83,11 +83,7 @@ export function replaceSceneFrames(copy: HTMLElement, images: (string | null)[])
   });
 }
 
-async function renderRoomScene(scene: HTMLElement): Promise<Blob | null> {
-  const bounds = scene.getBoundingClientRect();
-  const width = Math.round(bounds.width), height = Math.round(bounds.height);
-  if (!width || !height) return null;
-  const frames = Array.from(scene.querySelectorAll('iframe'));
+export function cloneRoomScene(scene: HTMLElement): HTMLElement {
   const copy = scene.cloneNode(true) as HTMLElement;
   const originals = [scene, ...scene.querySelectorAll('*')];
   const copies = [copy, ...copy.querySelectorAll('*')];
@@ -102,6 +98,16 @@ async function renderRoomScene(scene: HTMLElement): Promise<Blob | null> {
     target.style.setProperty('animation', 'none');
     target.style.setProperty('transition', 'none');
   });
+  copy.querySelectorAll('.room-hand-readout').forEach(node => node.remove());
+  return copy;
+}
+
+async function renderRoomScene(scene: HTMLElement): Promise<Blob | null> {
+  const bounds = scene.getBoundingClientRect();
+  const width = Math.round(bounds.width), height = Math.round(bounds.height);
+  if (!width || !height) return null;
+  const frames = Array.from(scene.querySelectorAll('iframe'));
+  const copy = cloneRoomScene(scene);
   // The live controls use overlay scrollbars. SVG rendering otherwise reserves
   // scrollbar space and wraps or clips the strip at phone widths.
   const controls = copy.querySelector<HTMLElement>('.room-control-menus');
