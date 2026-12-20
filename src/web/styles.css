@@ -1125,3 +1125,33 @@ body:has(.room-page--expanded) .chrome-header { display: none; }
   .room-scene { min-height: max(480px, calc(100dvh - 140px)); }
   .room-scene .scheme-button-group { max-width: calc(50% - 20px); }
 }
+
+/* Piece page scheme */
+.piece-viewer:not(.piece-viewer--standalone) { position: relative; }
+.piece-viewer:not(.piece-viewer--standalone) .scheme-button-group { max-width: calc(50% - 20px); }
+.piece-viewer .scheme-button-group .scheme-icon-button { width: 48px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: #303034; }
+.piece-viewer .scheme-icon-button[aria-pressed="true"] { background: #49434f; }
+.piece-settings { top: 128px; max-height: calc(100% - 144px); }
+.piece-settings[hidden] { display: none; }
+.piece-settings :is(button, input, select) { min-height: 44px; }
+.piece-download-menu { display: contents; }
+.piece-download-panel { top: 72px; left: 0; right: auto; width: min(290px, 85vw); }
+.piece-shot-status { position: absolute; bottom: 12px; left: 16px; background: #000; padding: 8px; z-index: 3; }
+.piece-info-card { margin-top: 20px; padding: clamp(16px, 3vw, 28px); border-radius: 16px; background: #17151e; color: #f5f2ff; }
+.piece-info-card h1 { margin: 0; }
+.piece-info-card dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; }
+.piece-info-card dd { margin: 0; }
+.piece-info-card section { border-top: 1px solid var(--line); margin-top: 16px; }
+.piece-info-card a { display: inline-block; }
+@media (max-width: 600px) {
+  .piece-viewer:not(.piece-viewer--standalone) .scheme-button-group { top: 8px; gap: 2px; max-width: calc(50% - 12px); }
+  .piece-viewer .scheme-button-group--left { left: 8px; }
+  .piece-viewer .scheme-button-group--right { right: 8px; }
+  .piece-viewer .scheme-button-group .scheme-icon-button { width: 44px; height: 44px; }
+  .piece-settings { top: 110px; max-height: calc(100% - 122px); right: 8px; }
+  .piece-download-panel { top: 100px; }
+  .piece-viewer--fullscreen { padding: 0; }
+}
+.piece-viewer .scheme-button-group .piece-details__actions { display: contents; }
+.piece-viewer:not(.piece-viewer--standalone).piece-viewer--fullscreen { position: fixed; }
+.piece-viewer--fullscreen > .view-fullscreen-exit { top: auto; bottom: 16px; right: 16px; }

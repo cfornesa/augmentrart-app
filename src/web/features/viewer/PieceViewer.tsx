@@ -1,4 +1,4 @@
-import { useFrameCapture, useLoopingAudio, RoomSoundControls } from '../../components/WallOverlay.js';
+import { useFrameCapture, useLoopingAudio, RoomSoundControls, FullscreenExit } from '../../components/WallOverlay.js';
 import { initialRoomSound } from '../../components/roomSound.js';
 import { readSetting } from '../../../core/pieceRegistry.js';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
@@ -55,9 +55,10 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
     {kind === '2d' ? <GalleryForm piece={piece} frame={frame} resetKey={resetKey} />
       : kind === '3d' ? <WorldForm piece={piece} frame={frame} resetKey={resetKey} />
       : <PieceFrame piece={piece} viewerFrame={frame} />}
-    {binding?.hand && <p className="hand-steering-help">Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
-    {audioPath && <RoomSoundControls state={sound} change={setSound} />}
-    <Controls {...{ instrumentControls: binding && <div className="exhibit-controls" style={{ display: 'contents' }}><InstrumentControls viewer={viewer} {...(audioPath ? { sound } : {})} binding={{ ...binding, slug, controls }} /></div> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
+    {standalone && binding?.hand && <p className="hand-steering-help">Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
+    {standalone && audioPath && <RoomSoundControls state={sound} change={setSound} />}
+    {!standalone && fullscreen && <FullscreenExit exit={() => void toggleFullscreen()} />}
+    <Controls {...(!standalone ? { scheme: { controls, binding, sound: audioPath || controls.sound ? sound : undefined, changeSound: setSound } } : {})} {...{ instrumentControls: binding && <div className="exhibit-controls" style={{ display: 'contents' }}><InstrumentControls viewer={viewer} {...(audioPath || controls.sound ? { sound } : {})} binding={{ ...binding, slug, controls }} /></div> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
       fullscreen={fullscreen} toggleFullscreen={() => void toggleFullscreen()} capture={capture}
       capturing={capturing} captureFailed={captureFailed}
       love={Love && <Love slug={piece.slug} />} download={OwnerAction && <OwnerAction slug={piece.slug} />} />

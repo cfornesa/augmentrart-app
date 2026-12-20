@@ -1,5 +1,5 @@
 import { useAuth } from '@clerk/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { instrumentBinding } from '../../../core/instrumentSignals';
 import { readSetting } from '../../../core/pieceRegistry';
 import { apiFetch } from '../../request';
@@ -22,6 +22,25 @@ export default function DownloadButton({ slug, fetchFile }: { slug: string; fetc
       }).catch(() => {});
     return () => { current = false; };
   }, [getToken, slug]);
+  const scheme = window.location.pathname.startsWith('/piece/');
+  const [menu, setMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    function key(event: KeyboardEvent) {
+      if (event.key === 'Escape') { event.stopPropagation(); setMenu(false); toggle.current?.focus(); }
+    }
+    function outside(event: PointerEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) setMenu(false);
+    }
+    document.addEventListener('keydown', key, true);
+    document.addEventListener('pointerdown', outside);
+    return () => {
+      document.removeEventListener('keydown', key, true);
+      document.removeEventListener('pointerdown', outside);
+    };
+  }, [menu]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -46,6 +65,19 @@ export default function DownloadButton({ slug, fetchFile }: { slug: string; fetc
 
   if (!allowed) return null;
 
+  if (scheme) return <div ref={menuRef} className="piece-download-menu">
+    <button ref={toggle} type="button" className="scheme-icon-button" aria-label="Download menu" title="Download menu"
+      aria-expanded={menu} onClick={() => setMenu(v => !v)}>
+      <span className="scheme-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4" /></svg></span>
+      <span className="scheme-icon-label" aria-hidden="true">Download menu</span>
+    </button>
+    {menu && <div className="scheme-settings piece-download-panel" aria-label="Download options">
+      {size !== null && <label className="scheme-panel-row"><span>Include instruments (about {(size / 1_000_000).toFixed(1)} MB extra)</span>
+        <input type="checkbox" checked={optIn} onChange={e => setOptIn(e.target.checked)} /></label>}
+      <button type="button" onClick={() => void download()} disabled={busy}>{busy ? 'Downloading…' : 'Download'}</button>
+      {failed && <p role="alert">We could not download this. Try again.</p>}
+    </div>}
+  </div>;
   return <>
     {size !== null && <label><input type="checkbox" checked={optIn} onChange={e => setOptIn(e.target.checked)} /> Include instruments (about {(size / 1_000_000).toFixed(1)} MB extra)</label>}
     <button className="button--secondary download-button" type="button" onClick={() => void download()} disabled={busy}>{busy ? 'Downloading…' : 'Download'}</button>

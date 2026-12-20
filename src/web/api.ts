@@ -16,6 +16,7 @@ export interface GalleryPage {
 
 export interface PieceDetail extends Omit<GalleryPiece, 'updatedAt' | 'thumbnailUrl'> {
   version: {
+    versionNumber: number;
     htmlCode: string;
     cssCode: string;
     generatedCode: string;
