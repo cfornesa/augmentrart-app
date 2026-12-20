@@ -16814,6 +16814,33 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
 
+**Walk record (S12-06.2), Dec 19, 2026.** This record is the S12-06.2 deliverable. The merge prompt text above is planning-time text and stands unchanged. Grades: CONFIRMED means observed in the walk below; UNPROVEN and NOT RUN are stated at the claim. No status line changes in this commit; the slice close-out follows in its own commit.
+
+*Setup.* Fresh clone `/private/tmp/augmentrart-s12-06-walk-record`; origin `https://github.com/cfornesa/augmentrart-app.git` (no correction); `main` at `7837826259c0cb77d8e7c3a826dfa5b68c686e4a` as pinned; branch `docs/s12-06-walk-record`. The walk ran earlier the same day on the live site (augmentrart.com, build `35e429b6`) and is recorded here from its evidence; no part of it was re-run in this record run.
+
+*Owner ruling on the walk.* The walk ran in two parts: an automated part, with Muse driving the owner's Chrome at 1920 wide, and the owner's own part. The owner's part did not run. The owner ruled the current button scheme unsatisfactory, skipped his part, accepted Muse's automated read as the walk evidence, and deferred his own read to the end of slice 13, after the Augment Humankind scheme redesign lands there.
+
+**1. Deliverables.** (D1) this record, with the seven checks, the owner's ruling and the entry dispositions. (D2) the slice close-out in the second commit. Neither commit touches a file other than `docs/ISSUES.md`.
+
+**2. Functionalities (the seven checks).**
+- *Room loads (S12-01 to S12-04 surface).* Ran on build `35e429b6`. **PASS (CONFIRMED).** The live room loaded signed in; three pieces stood full on the back wall and a fourth part cut at the right edge; no camera or microphone prompt appeared; hand navigation stayed off.
+- *Keyboard protocol (S12-02).* Ran on build `35e429b6` at 1920 wide, automated single taps. **FAULT CONFIRMED.** After a click on an empty wall, each of the four arrow keys was pressed singly, then all four again after 3 seconds: 0 of 8 presses moved the view, and the view stood central, so no press was a key into a room edge. A single click on the on-screen Forward button also produced no movement. Dragging the wall moved the view, and Reset view restored the start. Held-key behaviour was not tested; the presses were single taps. Disposition: the fault is confirmed on the live build under automated single taps; the fix is routed to slice 13, whose directional controls are rebuilt under the Augment Humankind scheme; the retest stands at the end of slice 13 with the owner's read.
+- *Room screenshot (S12-04).* Ran on build `35e429b6`. The Take screenshot control downloaded `room-view.png`, and Muse opened the file. The picture holds the walls, the floor, the ceiling, the room controls and the label bars. It holds no readout text (the readout was off in this pass). **FINDING, CONFIRMED as a picture result:** every piece frame in the picture is black and empty, and the label text is not readable, while the live room showed the pieces. The cause is **UNPROVEN**; the named candidates are canvas-piece capture and capture timing. The pre-merge proofs used fixture pieces and passed; the live-piece capture fails on the production build. Disposition: the fix is routed to slice 13 with the scheme work; the retest stands at the end of slice 13.
+- *Fullscreen (S12-03).* **NOT RUN** in this walk part. The automated refusal at the deploy smoke already stands in the S12-06.1 record: the refusal message showed and nothing broke. The owner's real click and real Escape press are deferred to the end of slice 13 with his read. No fullscreen pass is claimed.
+- *Hand pass (S12-01).* **NOT RUN.** It needs the owner's hand and camera. Deferred to the end of slice 13 with his read, against the thresholds he ruled on Dec 19, 2026 (comment 7877575550 on issue #151). No hand pass is claimed.
+- *Readout picture proof (S12-05.2).* **NOT RUN.** The signed-in room PNG proof with the readout on screen needs hand navigation on, which needs the owner's camera step. The plain picture above holds no readout text, and the synthetic-DOM proof stands in the S12-05.2 record. Deferred to the end of slice 13.
+- *WebKit proof (S12-04).* **NOT RUN.** Deferred to the end of slice 13, on the owner's iPhone in Safari, with his read.
+
+**Entry dispositions.** S12-01 closes on its record and readout, with the owner-hand pass deferred as above. S12-02 closes with the fault confirmed and its fix routed to slice 13. S12-03 closes with the real-press checks deferred as above. S12-04 closes with the live-capture finding routed to slice 13 and the WebKit proof deferred. S12-05 closes on the review and the readout fix. S12-06 closes on the deploy and this walk record.
+
+**Slice 13 duties carried by this record.** Slice 13 planning carries: the owner's full read at the end of slice 13 (hand pass against the Dec 19, 2026 thresholds, fullscreen real click and real Escape, keyboard retest including held keys, screenshot retest with live pieces, readout picture proof, WebKit proof on the owner's iPhone in Safari); the keyboard and on-screen direction fix under the Augment Humankind scheme; and the live-piece screenshot capture fix with its cause still to be proven.
+
+**3. Data structures and algorithms.** None. Documents only; no code, database, migration, stored field or piece-format change.
+
+**4. Testing.** No browser walk and no test suite ran in this record run, and none is claimed. File checks run on the branch tree: `git diff --check`, and the tree diff against `7837826259c0cb77d8e7c3a826dfa5b68c686e4a` showing `docs/ISSUES.md` only. Counts (pattern `^- \*\*Status:\*\* `, regions from the S9-00, S10-00, S11-00 and S12-00 entry headings), main tree before this record: slice 9: 0 Open / 32 Closed; slice 10: 0 / 49; slice 11: 0 / 37; slice 12: 18 / 7.
+
+**5. Criteria and pass test (result).** CONFIRMED: the keyboard fault on the live build under automated single taps at 1920; the live-piece capture finding as a picture result. UNPROVEN: the capture cause. NOT RUN, with no pass claimed: fullscreen real presses, hand pass, readout picture proof, WebKit proof. The record is committed on `docs/s12-06-walk-record`; the remote tip is verified with `git ls-remote` at the close-out. Status lines are flipped only in the next commit.
+
 
 ---
 
