@@ -1110,7 +1110,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .room-scene .scheme-settings { z-index: 4; touch-action: pan-y; }
 .room-scene .scheme-settings :is(button, select, input) { min-height: 44px; min-width: 44px; }
 .room-scene .scheme-settings [hidden] { display: none !important; }
-.room-scene .room-slot__open, .room-scene .scheme-settings a { min-height: 44px; min-width: 44px; }
+.room-scene .room-slot__open { min-height: 72px; min-width: 72px; }
+.room-scene .scheme-settings a { min-height: 44px; min-width: 44px; }
 .room-scene .room-camera-controls { display: grid; background: transparent; padding: 0; }
 .room-scene .scheme-settings :is(button, a) { overflow-wrap: anywhere; }
 .room-shot-status { position: absolute; bottom: 16px; left: 16px; z-index: 3; background: #171420; padding: 8px; }

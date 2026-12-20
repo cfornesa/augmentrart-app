@@ -17457,6 +17457,18 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
 
+**Merge fix (S13-02.5).** Tool Codex, model GPT Luna 6.1, Medium.
+
+*1. Deliverables.* The room label's 44 px minimum projected to 27.70 px. Its 72 px minimum projects to 45.33 px at 375, 1280 and 1920. Room capture now represents a zero-size canvas by its transparent document.
+
+*2. Functionalities.* The desktop screenshot walks waited for a download after Take screenshot. The drawn frame replied successfully and the zero-size frame returned “No readable image”, showing the no-picture status. Both walks now download.
+
+*3. Data structures and algorithms.* The existing room capture path handles an explicitly zero-size canvas. Other unreadable frames retain the failure path.
+
+*4. Testing.* The capture regression passed on desktop and exercised all three widths. Its phone project intentionally skips. Both desktop room-control walks passed. TypeScript, build and 259 unit tests passed with a fresh disposable database. An earlier full unit run had two workspace authentication failures that passed in isolation and on the fresh-database rerun.
+
+*5. Criteria and pass test.* CONFIRMED in the focused browser runs, the label meets the tested size threshold and room downloads complete.
+
 ### S13-03: Piece views: regular and fullscreen piece views, the download menu panel, the info card
 
 - **Depends on:** S13-01 merged. S13-03.1 is read-only and may start after S13-00 merges (a sequencing choice, not a dependency)

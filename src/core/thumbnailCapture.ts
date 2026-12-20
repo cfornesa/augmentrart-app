@@ -63,6 +63,11 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
           for (let i = 3; i < pixels.length; i += 4) {
             if (pixels[i]) { send(canvas.toDataURL('image/png')); return; }
           }
+          // An explicitly zero-size canvas has a valid transparent document.
+          const emptyCanvas = document.querySelector('canvas');
+          if (roomCapture && emptyCanvas && (!emptyCanvas.width || !emptyCanvas.height)) {
+            send(canvas.toDataURL('image/png')); return;
+          }
           documentFailed = true;
         } catch { documentFailed = true; captureCause = 'Document image could not be read'; }
       };
@@ -89,6 +94,11 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       })) return;
       // A room image must include the entire DOM at the frame's actual viewport.
       if (roomCapture && !scene && !document.querySelector('canvas')) { drawDocument(); return; }
+      // A zero-size canvas paints nothing. Capture its surrounding document.
+      const canvasElement = document.querySelector('canvas');
+      if (roomCapture && !scene && canvasElement && (!canvasElement.width || !canvasElement.height)) {
+        drawDocument(); return;
+      }
       const element = document.querySelector('canvas') || document.querySelector('svg') || document.querySelector('img');
       if (!element) { drawDocument(); return; }
       const rect = element.getBoundingClientRect();
