@@ -51,6 +51,128 @@ export function useFrameCapture(frame: RefObject<HTMLIFrameElement | null>, slug
   return { capture, capturing, captureFailed };
 }
 
+// Each reply belongs to one live frame and one request. A missing reply leaves
+// that frame's visible fallback in the scene.
+export function captureSceneFrame(frame: HTMLIFrameElement): Promise<string | null> {
+  return new Promise(resolve => {
+    const source = frame.contentWindow;
+    if (!source) { resolve(null); return; }
+    const request = crypto.randomUUID();
+    function finish(image: string | null) {
+      clearTimeout(timer); window.removeEventListener('message', receive); resolve(image);
+    }
+    function receive(event: MessageEvent) {
+      if (event.source !== source || event.data?.type !== 'augmentrart:thumbnail' || event.data.request !== request) return;
+      const image = event.data.image;
+      if (image === null) { finish(null); return; }
+      if (typeof image === 'string' && image.startsWith('data:image/png;base64,') && image.length <= 2_800_000) finish(image);
+    }
+    const timer = window.setTimeout(() => finish(null), 12_000);
+    window.addEventListener('message', receive);
+    source.postMessage({ type: 'augmentrart:capture', request }, '*');
+  });
+}
+
+export function replaceSceneFrames(copy: HTMLElement, images: (string | null)[]) {
+  copy.querySelectorAll('iframe').forEach((frame, index) => {
+    const image = images[index];
+    const replacement = document.createElement(image ? 'img' : 'div');
+    replacement.style.cssText = frame.style.cssText;
+    if (image) { replacement.setAttribute('src', image); replacement.setAttribute('alt', ''); }
+    frame.replaceWith(replacement);
+  });
+}
+
+async function renderRoomScene(scene: HTMLElement): Promise<Blob | null> {
+  const bounds = scene.getBoundingClientRect();
+  const width = Math.round(bounds.width), height = Math.round(bounds.height);
+  if (!width || !height) return null;
+  const frames = Array.from(scene.querySelectorAll('iframe'));
+  const copy = scene.cloneNode(true) as HTMLElement;
+  const originals = [scene, ...scene.querySelectorAll('*')];
+  const copies = [copy, ...copy.querySelectorAll('*')];
+  originals.forEach((element, index) => {
+    const target = copies[index] as HTMLElement | SVGElement;
+    if (!target.style) return;
+    const style = getComputedStyle(element);
+    for (let i = 0; i < style.length; i++) {
+      const key = style[i]!;
+      target.style.setProperty(key, style.getPropertyValue(key));
+    }
+    target.style.setProperty('animation', 'none');
+    target.style.setProperty('transition', 'none');
+  });
+  // The live controls use overlay scrollbars. SVG rendering otherwise reserves
+  // scrollbar space and wraps or clips the strip at phone widths.
+  const controls = copy.querySelector<HTMLElement>('.room-control-menus');
+  if (controls) { controls.style.overflow = 'visible'; controls.style.maxHeight = 'none'; }
+  const captures = Promise.all(frames.map(captureSceneFrame));
+  const originalImages = Array.from(scene.querySelectorAll('img'));
+  await Promise.all(Array.from(copy.querySelectorAll('img')).map(async (image, index) => {
+    const original = originalImages[index];
+    if (!original) return;
+    try {
+      const response = await fetch(original.currentSrc || original.src);
+      if (!response.ok) return;
+      const blob = await response.blob();
+      image.src = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result)); reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    } catch { /* Keep the page image URL when it cannot be inlined. */ }
+  }));
+  replaceSceneFrames(copy, await captures);
+  copy.querySelectorAll('script,link,style').forEach(node => node.remove());
+  copy.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height +
+    '"><foreignObject width="' + width + '" height="' + height + '">' +
+    new XMLSerializer().serializeToString(copy) + '</foreignObject></svg>';
+  return new Promise(resolve => {
+    const image = new Image();
+    image.onerror = () => resolve(null);
+    image.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (!context) { resolve(null); return; }
+        context.drawImage(image, 0, 0);
+        const pixels = context.getImageData(0, 0, width, height).data;
+        if (!pixels.some((value, index) => index % 4 === 3 && value !== 0)) { resolve(null); return; }
+        canvas.toBlob(resolve, 'image/png');
+      } catch { resolve(null); }
+    };
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+
+export function roomCaptureRoute(overlay: number | null): 'room' | 'exhibit' {
+  return overlay === null ? 'room' : 'exhibit';
+}
+
+export function useRoomCapture(scene: RefObject<HTMLDivElement | null>, route: 'room' | 'exhibit') {
+  const [capturing, setCapturing] = useState(false);
+  const [captureFailed, setCaptureFailed] = useState(false);
+  const pending = useRef(false);
+  async function capture() {
+    if (pending.current) return;
+    if (route !== 'room' || !scene.current) { setCaptureFailed(true); return; }
+    pending.current = true; setCapturing(true); setCaptureFailed(false);
+    try {
+      const blob = await renderRoomScene(scene.current);
+      if (!blob) { setCaptureFailed(true); return; }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = 'room-view.png';
+      document.body.append(link); link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch { setCaptureFailed(true); }
+    finally { pending.current = false; setCapturing(false); }
+  }
+  return { capture, capturing, captureFailed };
+}
+
 export function ScreenshotButton({ capture, capturing, captureFailed }: ReturnType<typeof useFrameCapture>) {
   return <><button className="button--secondary" type="button" disabled={capturing} onClick={capture}>
     {capturing ? 'Taking picture…' : 'Take screenshot'}</button>

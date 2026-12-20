@@ -12,7 +12,7 @@ import RoomCamera from './RoomCamera.js';
 import { RoomDownload } from './RoomDownloads.js';
 import { InstrumentControls } from '../../components/InstrumentControls.js';
 import type { ExhibitControls } from '../../../core/exhibitControls.js';
-import WallOverlay, { useLoopingAudio, RoomSoundControls, ScreenshotButton, useFrameCapture, useViewFullscreen, FullscreenExit, FullscreenNotice } from '../../components/WallOverlay.js';
+import WallOverlay, { useLoopingAudio, RoomSoundControls, ScreenshotButton, useRoomCapture, roomCaptureRoute, useViewFullscreen, FullscreenExit, FullscreenNotice } from '../../components/WallOverlay.js';
 import { createSilentRoomController } from './SilentRoomController.js';
 import { directionStep, isRoomDirection, moveRoom, type RoomDirection } from './movement.js';
 import { createRoomSound, initialRoomSound, type RoomSoundState } from '../../components/roomSound.js';
@@ -172,7 +172,7 @@ export default function CollectionRoom() {
     microphone.volume(next.muted || !next.engineOn ? 0 : next.volume);
     if (next.muted || !next.engineOn) audio.current?.stop();
   }
-  const shot = useFrameCapture(frame, overlay === null ? focus : undefined);
+  const shot = useRoomCapture(scene, roomCaptureRoute(overlay));
   function advanceMotion(key: Motion) {
     if (key === 'TurnLeft' || key === 'TurnRight') {
       const previous = angleRef.current;

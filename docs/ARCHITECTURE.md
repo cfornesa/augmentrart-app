@@ -2178,8 +2178,9 @@ cancellation, leave, window blur or view change. Reset restores the room's
 starting position and angle or reloads the overlay frame.
 
 **CONFIRMED** Room documents enable the existing capture responder. The regular
-viewer and room surfaces share the frame request, reply validation and PNG
-download path. No capture is stored. The exhibit controls rule continues to
+viewer and exhibit overlay use the frame capture hook. Outside an exhibit, the
+room composes the scene through a foreignObject, replacing live frames with
+their capture replies. Downloads are local; no capture is stored. The exhibit controls rule continues to
 govern conditional controls. Instrument and microphone slots remain available
 for S11-02 and S11-03. Downloaded files are unchanged.
 
