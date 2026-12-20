@@ -16295,6 +16295,55 @@ Read-only reads and local browser runs only; no live write, no metered call; no 
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s12-03-fullscreen-record` and verified with `git ls-remote`. **Gate (a dependency):** S12-03.2 does not start until the record exists and the ruling question is answered or recorded as open with its default stated.
 
+**Record (S12-03.1, run Dec 19, 2026; code-read pass).** Fresh clone `/private/tmp/augmentrart-s12-03-record`; origin `https://github.com/cfornesa/augmentrart-app.git` (no correction); `main` at `d575ffbf9c81a47c0218137953b604953a14d324` as pinned; branch `docs/s12-03-fullscreen-record` cut from it. Grades: CONFIRMED = read in the named file and line at this head; LIKELY = read in code or a platform rule, not run; ASSUMPTION = neither. **Every claim below rests on code reading alone. No browser check was run** (no app build, database or outside-sandbox Chromium route was set up in this pass); those checks are reported as not run, neither passed nor failed, and are the first job of S12-03.2's walk.
+
+**Scope note (entry vs starter).** The entry governs: the room scene is the surface the walk names; the overlay is a shared-hook effect only. Other surfaces are inventoried in one line and not graded. The entry's line cites for `CollectionRoom.tsx` (`:81`, `:265`, `:225`) have drifted at this head; the same code stands at `:109` (hook call), `:298` (button) and `:254` (class). Not a contradiction of substance; no stop.
+
+**Definition (F1).** True full screen = the named element fills the screen through the browser Fullscreen API, page chrome outside that element is not shown, and the state the surface reports equals `document.fullscreenElement === that element`. Every surface is judged against this one line.
+
+**D2. Surface inventory (5 code surfaces carry a fullscreen control; computed from the greps `fullscreen` / `requestFullscreen` over `src/`).**
+
+| # | Surface | Element requested | Seen in the state | Exit paths today | Scope |
+|---|---|---|---|---|---|
+| 1 | Room scene, `CollectionRoom.tsx:109,254,298` via `useViewFullscreen` (`WallOverlay.tsx:60-77`), class `styles.css:879` | `div.room-scene` (`:254`) | If granted: the scene only, which holds the CSS-3D room and its whole control menu (`.room-control-menus`, bottom, up to 35vh, scrolls); room header, Back and page header are outside it. If refused or missing: the same box as `position: fixed` over the window, browser chrome still on (z-index 1000 over the header's 40, `styles.css:781,879`) | Same toggle button, label "Exit fullscreen" (inside the control menu); Escape (native exit if granted; `window` keydown only in the fallback); **no X** | **In scope** |
+| 2 | Overlay, `WallOverlay.tsx:109-117`, hosted by `CollectionRoom.tsx:~340` and `ArtistWall.tsx` | `div.room-overlay` | Already `position: fixed; inset: 0; z-index: 1000` (`styles.css:688,912`), so granted and fallback look alike; the control menu is inside it | Toggle button; Escape closes the overlay via `onEscape`; no X in the hook | Shared-hook effect only |
+| 3 | Regular piece page and standalone view, `PieceViewer.tsx:29-52`, `ControlBar.tsx:27`, `styles.css:609-611` | `div.piece-viewer` | Piece plus its control bar | Control-bar toggle; Escape; no X. Its own copy of the same pattern (state first, request swallowed) | Out of scope (entry: no claim) |
+| 4 | Image view `/room/image/:slug`, `ImmersiveImage.tsx:48`, `styles.css:699` | `div.image-room__scene` | The image scene only | Native exit only; the button is static ("Fullscreen"), no state; no X | Out of scope |
+| 5 | Downloaded file, `core/pieceDownload.ts:77-96` | `#viewer` | Piece plus nav | Toggle; Escape; same state-first pattern | Out of scope; S11-01 stands; not graded |
+
+State count: 4 surfaces hold a React or script state flag that claims fullscreen (1, 2, 3, 5); 1 holds none (4). Copies of the request path: 4 (hook, `PieceViewer.tsx`, `ImmersiveImage.tsx`, the download script). The entry's "one hook, no second path" holds for surfaces 1 and 2 only.
+
+**D3. Graded causes.**
+- **C1. Refusal is swallowed and the state claims fullscreen (planning hypothesis).** `toggle` sets `setFullscreen(true)` first, then calls `requestFullscreen?.().catch(() => {})` (`WallOverlay.tsx:72-73`). The only reset is `fullscreenchange` with no `fullscreenElement` (`:63`) and Escape with none (`:64`). There is no `fullscreenerror` listener (grep, zero hits in `src/web`). A request that is refused or absent fires neither `fullscreenchange` nor a catch the viewer can see, so the state stays true, the class applies the fixed box, and the label reads "Exit fullscreen". **Mechanism: CONFIRMED (read).** **That it is what the owner saw: ASSUMPTION.** The walk record says his screen takes no touch (desktop), where element fullscreen is normally granted; no refusal on his device is on record.
+- **C2. Even when granted, it is not "only the room".** The control menu is a child of `div.room-scene` (`CollectionRoom.tsx:254-340`), so the requested element contains the controls, bottom-anchored. **CONFIRMED (read).** This matches the owner's words ("only the room") better than C1 and is the owner question below.
+- **C3. No X exit exists.** The only fullscreen controls in the hook, room and overlay are the one toggle button and the Escape keydown; no element is rendered for an X. **CONFIRMED (read).** The toggle sits in the "view" slot of a bottom menu capped at 35vh with scroll (`styles.css:842-850`), so in the stacked 375 layout it is the first row but can scroll out of reach: **LIKELY (read, not run).**
+- **C4. Transformed ancestor changing what `fixed` covers (planning hypothesis).** No ancestor of `.room-scene` carries `transform`, `filter` or `perspective` in `styles.css` (transforms sit on `.planet`, `.piece-card` and the room's own children, `:78-148`, `.room-world`); inline ancestor styles not searched. **Not supported: LIKELY (CSS read).**
+- **C5. Found by the read: the overlay is a sibling of the scene** (`CollectionRoom.tsx:~340`, outside `div.room-scene`). While the scene is the browser's fullscreen element, only it and its children render, so "Open focused piece" inside the scene sets `overlay` but the overlay (and its close-focus button) would not show. **LIKELY (platform rule plus read, not run).** The fix must handle it.
+- **C6. Other platform exits.** In a granted fullscreen the browser consumes Escape and fires `fullscreenchange`, which resets the state (`:63`): **LIKELY, no stuck state on that path.** In a fallback, the `window` Escape handler resets it (`:64`): **CONFIRMED (read).**
+
+**D4. Refusal case (from code).** Refused, blocked or unsupported (for example phone web views where element fullscreen is missing, `requestFullscreen?.` skips silently): the state is already true; the room becomes a fixed full-window box above the site header; the label says "Exit fullscreen"; **no message is shown and the viewer is not told** the browser said no. Leaving is by the same button or by Escape (the fallback handler). A rejected promise is swallowed. **Read only; not run in a browser.** On the image view (surface 4) a missing method would throw in the click handler because only `scene.current` is optional-chained: LIKELY, out of scope.
+
+**D5. Owner question (decision format; a question, not a build go; answered at the record merge).**
+- **Context:** In true full screen the room's own controls (look, move, sound, Reset view, screenshot) sit inside the requested element. The walk asked for "only the room, with an X".
+- **Choices:** (a) the room view only, plus the X (controls hidden; the X and Escape are the way out); (b) the room view with its control surface, plus the X.
+- **Recommendation:** none made by this record. Reason: the record cannot judge from reads whether the room is usable at 375 without its controls, and the control layout inside full screen is slice 13 item 1, not this entry.
+- **Why not (a) by default:** hidden controls remove movement, sound and Reset for phone users, who cannot use arrow keys.
+- **Changes if (a):** the build hides the control menu while `fullscreen` is true and shows the X and the exit label only; if the user then needs controls, that is slice 13. **If (b):** the build keeps the menu and adds the X; the 35vh cap stays as built.
+- **Entry pointer, recorded:** control layout inside full screen is slice 13; this entry delivers true full screen and the X exit and does not decide layout. **Default if the owner leaves it open:** (b), the smaller change, because it changes nothing the room shows today (ASSUMPTION that this is acceptable to the owner).
+
+**D6. Build list proved for S12-03.2 (smallest change set; all in the one hook plus its class and styles).**
+1. `useViewFullscreen` (`WallOverlay.tsx:60-77`): derive `fullscreen` from `document.fullscreenElement === view.current` (set it on `fullscreenchange`, not before the request); add a `fullscreenerror` listener and handle a rejected request by leaving the window-fill fallback with a plain status line ("Full screen is not available here"), or by not claiming fullscreen. Decide fallback vs plain refusal in S12-03.2; the entry says the control states it and does not claim fullscreen.
+2. Render one X button (word label "Exit fullscreen" or "X" with an accessible name, 44-pixel target, upper right) only while fullscreen, in the room scene and the overlay through the same hook output; it calls the same exit.
+3. Handle C5: either the overlay renders inside the fullscreen element, or opening the overlay exits room fullscreen first. Pick one in the build; test it.
+4. Apply the owner's ruling (D5) in `styles.css` only.
+5. Tests: hook state after a refused request, after a platform exit, and the X (`tests/` has no fullscreen test today; `grep requestFullscreen tests` is empty). Still missing and to be measured by the build: the real 375 and 1280 browser results for C1, C3 and C6.
+
+**F4. Must not break, per surface.** *Room:* Reset view, Take screenshot, the movement buttons, arrow keys, the live-slot and focus logic, the 44-pixel targets, `touch-action`. *Overlay:* its Fullscreen and Exit button, Escape that closes it, focus return to the opened card, the Previous/Next and sound controls, the screenshot target, the capture of the unchanged overlay. *Shared hook:* surfaces 3, 4 and 5 keep their own paths untouched (no claim, no edit).
+
+**F5. S12-06 check (one line per surface in scope).** *Room scene:* at 375 and 1280, enter by the Fullscreen control; the scene fills the screen (`document.fullscreenElement` is the scene); exit by the X; the label and state match at each step; Escape also exits. *Overlay:* the same enter, X and exit on the shared hook, with the overlay still closing on Escape.
+
+**F3.** Downloaded file (surface 5): its own Fullscreen stands as S11-01 left it; inventoried, not graded.
+
 
 #### Prompt S12-03.2: build
 
