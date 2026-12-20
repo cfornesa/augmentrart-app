@@ -15896,7 +15896,7 @@ Also out of scope, as recorded in S11-08: the checks it marked "not run" (touch 
 - **Changes:** `src/web/sharedTracking.ts`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/SilentRoomController.ts`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/movement.ts`, only the ones S12-01.1 names as cause; tests; `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** #151
 - **Milestone:** 12, "Slice 12: Quality and defects"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S11-08 walk, Group 3 and finding 1 (item 1, quoted in S12-00); S11-07 review F1 (item 6, quoted in S12-00); S11-05.1 measurement and cause record (method and targets)
 - **Target user profiles:** Curious Visitor (walks the room by hand); Tinkerer and Independent Interactive Artist (use the camera path in their pieces, which shares the tracking singleton)
 - **Platform effect:** Browser. The tracking path is web-only code and one page-wide singleton; a web view and the later app shells behave the same. No browser-only trick. Checked at 375 and 1280, and on the owner's real hardware at S12-06.
@@ -15916,7 +15916,7 @@ Also out of scope, as recorded in S11-08: the checks it marked "not run" (touch 
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; local measurement or reads only; the record is the only document change
 - **Branch:** `docs/s12-01-hand-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **Measurement and cause record covering items 1 and 6; the build waits for it.** (a) **Variance (item 6, CONFIRMED as a fact, cause ASSUMPTION).** Repeat the S11-05.1 method (same scratch harness idea: real room page, real model, Chromium headed, exact 1280 and 375, the same eight targets) on the built `main`: several cold runs, each in a fresh browser context, and warm repeats, and report window by window whether the first window differs from later ones. State the margin of each target in each run. Say whether the cold first run's misses (steady turn 26.1 deg/s, commit sd 21.2 ms and p95 68.8 ms, 40.4 fps with 20.2% slow frames, 18.8 samples/s) reproduce, and whether warm-up of the model or the GPU delegate explains them (graded; ASSUMPTION until measured). (b) **Real-hardware lag and rotation (item 1).** Read the built path end to end against the owner's report (laggy, does not turn properly) and name every place it can differ on his machine from the lab: the delegate actually in use (GPU first, CPU on startup failure, `sharedTracking.ts`), camera frame rate and size, the room loop's yaw ref, the controller's neutral reset, dead zone and rate cap. Name what each candidate cause would look like in numbers. (c) **An owner measurement protocol:** a short plain-language list of what the owner does in his Chrome, with the room open and the camera on, and what is read off (for example a page readout the record proposes, or a screen recording), so S12-06 can repeat it. The owner's real hand is the only thing the lab cannot supply; the record states that plainly. Candidate fixes, each with its expected effect, none chosen here. Grade every claim CONFIRMED, LIKELY or ASSUMPTION.
@@ -16076,7 +16076,7 @@ Read-only reads and local measurement only; no live write, no metered call, no k
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/hand-pipeline-quality`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -16103,7 +16103,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Changes:** `docs/ISSUES.md` for S12-02.1; for S12-02.2 only the file or files S12-02.1 names (the keyboard path is in `src/web/features/rooms/CollectionRoom.tsx`); tests; `docs/ISSUES.md`, `docs/DESIGN.md`
 - **GitHub number:** #152
 - **Milestone:** 12, "Slice 12: Quality and defects"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S11-08 Muse amendment, item 2 (Muse's run: FAIL after clicking empty dark-blue wall); S11-08 Group 1 (the owner: arrow keys work; owner's result governs, both stand in the record)
 - **Target user profiles:** Curious Visitor (walks the room by keyboard); Tinkerer and Independent Interactive Artist (keyboard reach)
 - **Platform effect:** Browser. Keyboard events and focus behave the same in a web view; no browser-only trick. Checked at 375 and 1280 where a keyboard exists.
@@ -16123,7 +16123,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; local measurement or reads only; the record is the only document change
 - **Branch:** `docs/s12-02-keyboard-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **Reproduction and cause record; no fix is written here, and none is chosen.** Try to reproduce "arrow keys produce no movement after a click on the wall" on the built `main`, at 1280 and 375 where a keyboard can be driven: with real key events and with synthetic ones, in Chromium and, where available, in the owner's browser through the same driver Muse used (the difference between how Muse's run sent keys and how the owner pressed them is itself a finding). Read the path: the `keydown` and `keyup` listeners are on `window` and the effect depends on `[extent, overlay]`; keys are ignored for an input-like target and when `overlay` is not null; the scene is `tabIndex={0}` and its pointer and click handlers; a click on the wall starts a glide (`go`). Name each candidate cause (for example focus moving into a piece iframe so keys never reach `window`; the glide or a held state blocking `startMove`; the target element test; the driver sending keys to a different frame) with what each would look like, and test each one that can be tested. Record how many attempts, in what state, with what result. Grade each claim CONFIRMED, LIKELY or ASSUMPTION. State the record's own next step (a fix prompt with the named file, or no fix) in a line the build gate reads.
@@ -16200,7 +16200,7 @@ Read-only reads and local runs only; no live write, no metered call, no key valu
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/keyboard-after-click`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Only what S12-02.1 states as its next step, in the file it names. If the record found a confirmed cause: that fix and a test that reproduces the failure before the fix and passes after. If its next step is a test or a further attempt: that, and no behaviour change. No change to click-to-move or hold-to-move beyond the confirmed cause. Gated as written in S12-02.1 part 5 (a dependency).
@@ -16227,7 +16227,7 @@ The reproduction from S12-02.1 as a test (fails on the old code, passes on the n
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/keyboard-after-click`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -16254,7 +16254,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Changes:** `src/web/components/WallOverlay.tsx` (`useViewFullscreen`), `src/web/features/rooms/CollectionRoom.tsx`, `src/web/styles.css`, only as S12-03.1 names; tests; `docs/ISSUES.md`, `docs/DESIGN.md`
 - **GitHub number:** #153
 - **Milestone:** 12, "Slice 12: Quality and defects"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S11-08 walk, Group 1 and finding 2: "Fullscreen here does not yield a real full-screen view: he should see only the Three.js room, with an 'X' button in the upper-right corner as an additional exit."
 - **Target user profiles:** Curious Visitor (views a room full screen); Independent Interactive Artist (shows a room)
 - **Platform effect:** Browser, using the standard Fullscreen API where the platform provides it. Where a web view or phone does not provide it, the entry states what the control does there. No browser-only trick. Checked at 375 and 1280.
@@ -16276,7 +16276,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; local measurement or reads only; the record is the only document change
 - **Branch:** `docs/s12-03-fullscreen-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **Cause record; the build waits for it.** Read `useViewFullscreen` (`WallOverlay.tsx:60-77`) and its use in the room scene (`CollectionRoom.tsx:81`, `:265`, the `room-view-fullscreen` class at `:225`, and `styles.css:874`). What is read (LIKELY, not run): toggling sets the `fullscreen` state first, calls `requestFullscreen` on the scene with its failure swallowed (`.catch(() => {})`), and the class gives a fixed full-viewport box; so if the browser refuses or a transformed ancestor changes what `position: fixed` covers, the page shows a large in-page box and calls it fullscreen; the control bar stays inside the scene; there is no X control, only the same button's text and the Escape key. Test each in a real browser: what the request does at 375 and 1280, what the state says when the request is refused, what a platform exit (Escape, the browser's own control) does to the state, and where the X would sit. Say what full screen means on each surface of the entry (the room scene; the overlay as a shared-hook effect) and name any surface the walk record does not cover as out of scope. **Ruling question for the owner (a question, not a build go):** in full screen, do the room's controls stay on screen with the X, or is only the room shown with the X? The answer is recorded; if it needs a layout design, that part goes to slice 13 and this entry delivers true full screen and the X exit. Grade every claim CONFIRMED, LIKELY or ASSUMPTION.
@@ -16391,7 +16391,7 @@ Tests for the hook where a test can reach it (state after a refused request; sta
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-fullscreen`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -16418,7 +16418,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Changes:** `src/web/features/rooms/CollectionRoom.tsx` (the capture wiring at `useFrameCapture(frame, focus)`), `src/web/components/WallOverlay.tsx` (`useFrameCapture`, `ScreenshotButton`), `src/core/thumbnailCapture.ts` only if S12-04.1 names it; tests; `docs/ISSUES.md`, `docs/DESIGN.md`
 - **GitHub number:** #154
 - **Milestone:** 12, "Slice 12: Quality and defects"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S11-08 walk, Group 1 and finding 3: "Take screenshot outside an exhibit should give the gallery view the user can see; it gives an image of the piece closest to its focus."
 - **Target user profiles:** Curious Visitor and Independent Interactive Artist (keep a picture of the room they see)
 - **Platform effect:** Browser. The capture must work in a web view; a browser-only trick (such as a screen-capture permission prompt) is a ruling, not an assumption. Checked at 375 and 1280.
@@ -16438,7 +16438,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; local measurement or reads only; the record is the only document change
 - **Branch:** `docs/s12-04-screenshot-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **Cause and feasibility record; the build waits for it.** CONFIRMED by read: the room wires capture to the focused slot's frame only (`useFrameCapture(frame, overlay === null ? focus : undefined)`, `CollectionRoom.tsx:147`), so by construction it returns the nearest piece. What is not known (ASSUMPTION): whether the gallery view the viewer sees can be captured without a new dependency or a permission prompt, because the room is a CSS 3D scene whose pieces are sandboxed iframes that the page cannot read. Test and record the candidate ways, each with what it shows, its limits and its cost: composing from the pieces' own captures or thumbnails in the view's layout; rasterising the room's own DOM; a platform screen-capture permission. For each, say what the user sees in the PNG, whether it works in a web view, and what it adds. State the smallest honest path, or that the only honest path is a design change or a new dependency; in that case this entry stops at this record, names slice 13 as the home for the design question with the reason, and S12-04.2 does not run without an owner ruling. Grade every claim CONFIRMED, LIKELY or ASSUMPTION.
@@ -16549,7 +16549,7 @@ Read-only reads and local browser runs only; no live write, no metered call; no 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-screenshot-target`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -16576,7 +16576,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Changes:** `docs/ISSUES.md` (the review record) only
 - **GitHub number:** #155
 - **Milestone:** 12, "Slice 12: Quality and defects"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the S12-01 to S12-04 build records and the S11-09 fixes they sit beside
 - **Target user profiles:** all four
 - **Platform effect:** none (read-only review of the merged code).
@@ -16596,7 +16596,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Haiku 5.5
 - **Mode:** read-only; the record is the only document change
 - **Branch:** `docs/slice-12-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A review of the slice 12 builds on `main`: the hand pipeline fix against its recorded cause and the S11-05 targets (S12-01); the keyboard path and any reproduction test (S12-02); the fullscreen hook's state against the browser's real state and every exit path (S12-03); the room capture target and the unchanged overlay capture (S12-04); that the S11-09 guard, release paths and mute pause are intact. Findings graded CONFIRMED, LIKELY or ASSUMPTION and ranked; each blocking finding named. **No build inside the review.** A fix the review finds gets its own entry, or joins a named defect entry only by an owner ruling recorded at that time. The lane (tool and model) is the S11-07 pattern; if the allowance is spent, the owner rules on a substitution at that time, and the record states what ran.
@@ -16717,7 +16717,7 @@ CONFIRMED for composition and local gates. The owner’s on-screen picture check
 - **Changes:** `docs/ISSUES.md` (the deploy and walk record) only
 - **GitHub number:** #156
 - **Milestone:** 12, "Slice 12: Quality and defects"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S12-01 to S12-04 pass tests; the S11-08 walk record's method for an exact signed-in 375 frame
 - **Target user profiles:** all four
 - **Platform effect:** Live site on Replit at augmentrart.com; walked at exact 375 and 1280, signed out and signed in; the owner's real hand, camera and room.
@@ -16737,7 +16737,7 @@ CONFIRMED for composition and local gates. The owner’s on-screen picture check
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `feat/replit-deploy-slice12`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Slice 12 published on Replit from `main` after the publish gate (what changed since the published files; any migration stated and checked against both databases, read-only). Publishing is the owner's approval, as in S11-08. The deployed walk is recorded here. The method for an exact signed-in 375 frame is the S11-08 borderless-iframe method, stated before the walk.
@@ -16795,7 +16795,7 @@ Every check passes at both widths, or each failure is recorded as a finding with
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/replit-deploy-slice12`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
