@@ -17881,7 +17881,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Changes:** `src/web/components/WallOverlay.tsx`, `src/web/components/RoomPiece.tsx`, `src/web/features/embed/EmbedCode.tsx`, `src/web/features/wall/ArtistWall.tsx` (the wall overlay opens the same overlay), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
 - **GitHub number:** 162
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** scope list item 2 ("the hand gesture guide dialog; the full-view overlay with Prev and Next; embed buttons and the dark info card below the viewer"); scheme facts, quoted: "The hand gesture guide is a centred black rounded card, about 640 px wide ... five steps with progress dots, Previous and Next. The five steps are Look, Move, Orbit, Zoom, Stop safely"; "The guide holds no camera-enable button; a note states the camera is optional, off by default, and on only while in use"; "one dark pill with Prev and Next stepping through the pieces in exhibits order"; "Embed sits below the viewer as two outlined pills; each copies its code and shows a confirmation toast"
 - **Target user profiles:** Curious Visitor (steps through pieces, learns the hand control); Aspiring Creator and Independent Interactive Artist (copy embed code, share)
 - **Platform effect:** Browser. The guide and overlay are plain React and CSS; the clipboard write is the one browser call and has a plain failure note. The camera stays visitor-activated only. Checked at 375 and 1280.
@@ -18002,7 +18002,7 @@ Other facts the guide must not contradict: float up and down have no gesture; th
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/overlay-guide`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The full-view overlay on the scheme (black, full viewport; header with the piece title, a sound button, download pills where permitted and a close button; the dark Prev and Next pill at the bottom centre; the same without Prev and Next for a single piece), with the focus trap and Escape as built; two outlined embed pills below the viewer that copy their code and show a toast, with a plain note if the clipboard is refused; the hand gesture guide dialog (a centred black rounded card, about 640 px wide, a close button, five steps with progress dots, Previous and Next, the note that the camera is optional, off by default and on only while in use, no camera-enable button) opened from the top-right group; the dark pill toast "hand steering ready" at the bottom centre when hand steering starts.
@@ -18041,7 +18041,7 @@ Reuse of the S13-01 shell. The guide is an ordered list of five static steps; th
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/overlay-guide`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -18059,6 +18059,28 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**Record (S13-05.3, run Dec 20, 2026).** CONFIRMED: merge `99970059c880a38d4d8b220ff2fdd04f24be0e29` joins the named branch to main.
+
+**1. Deliverables**
+
+Merge commit and this close-out record.
+
+**2. Functionalities**
+
+The merged overlay, embed pills and guide are retained.
+
+**3. Data structures and algorithms**
+
+No additional changes.
+
+**4. Testing**
+
+CONFIRMED: origin and both tips matched the requested anchors. The tree diff contained 12 files, +340/-72, within the named scope. Both content checks matched. `npm run check`, `npm test` (266 passed, zero skipped, fresh `augmentrart_s13_05_merge_test`), `npm run build` and `git diff --check` passed.
+
+**5. Criteria and pass test**
+
+CONFIRMED: all four S13-05 status lines read Closed. The delivery report verifies the remote main tip with `git ls-remote origin refs/heads/main`.
 
 ### S13-06: Slice 13 review
 
