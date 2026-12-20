@@ -17701,7 +17701,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; reads and local measurement only; the record is the only document change
 - **Branch:** `docs/s13-04-immersive-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **Read-only.** For the 2D gallery form, the 3D world form and the image view (`ImmersiveImage.tsx`): (1) list each control and each input path (drag, key, touch pad, hand) by file and line, from the code and, for the world form's real movement, from the S13-02.1 record (the react-node behaviour for tap versus hold stays as that record names it; this record does not restate it as settled); (2) say which immersive forms have a vertical range for float up and float down and which do not, so no float button is mounted without a function; (3) map each existing control to its scheme home (groups, cross, slider, panel, Reset view) and name what leaves; (4) list what the image view needs for Reset view and a clear orbit control, and why the back link is squeezed (by the CSS, with the rule named); (5) confirm that no VR or headset control exists today and none is added. Grade each claim.
