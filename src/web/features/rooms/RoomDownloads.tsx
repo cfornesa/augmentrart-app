@@ -1,9 +1,11 @@
 import { useAuth } from '@clerk/react';
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { IconButton } from '../../components/scheme/index.js';
 import { readSetting } from '../../../core/pieceRegistry.js';
 import { apiFetch } from '../../request.js';
 
-export function RoomDownload({ slug }: { slug?: string }) {
+export function RoomDownload({ slug, icon }: { slug?: string; icon?: ReactNode }) {
   const { getToken, isSignedIn } = useAuth();
   const [state, setState] = useState<{ path: string; bytes: number; extra?: number; disabled?: boolean } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -54,6 +56,9 @@ export function RoomDownload({ slug }: { slug?: string }) {
   }
   if (!isSignedIn || state?.path !== path) return null;
   if (state.disabled) return <span>Download is off for this piece.</span>;
+  if (icon) return <><IconButton name="Download collection ZIP" icon={icon}
+    onClick={busy ? undefined : () => void download()} />
+    {failed && <span role="alert">Download failed. Try again.</span>}</>;
   return <span className="room-download">
     <button type="button" disabled={busy} onClick={() => void download()}>{busy ? 'Downloading…' : slug ? 'Download piece' : 'Download collection ZIP'}</button>
     <span>{state.extra === undefined ? `${state.bytes} bytes` : `${state.extra} bytes extra`}</span>

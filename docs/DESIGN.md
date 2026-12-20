@@ -729,7 +729,14 @@ with a message. Switching pieces or closing the exhibit releases capture.
 
 ### S10-04 room movement
 
-**CONFIRMED** The room places labelled Turn left, Forward, Back and Turn right buttons in a centred row between the scene and camera controls. Clicking a resting piece moves toward it. Clicking the focused piece opens its overlay. Floor and wall clicks move the visitor. Reduced motion jumps to the destination. Other input cancels a glide.
+**CONFIRMED (S13-02.3)** The room uses the shared scheme: two top groups,
+a movement cross on the left, a zoom slider on the right and one settings
+panel. A tap steps once; holding repeats until release. Drag turns the view,
+scroll changes zoom, and Reset view restores the front framing and zoom.
+Turn left and Turn right remain keyboard reachable in the panel. The room
+has no vertical movement range, so it has no float controls.
+
+**CONFIRMED** Clicking a resting piece moves toward it. Clicking the focused piece opens its overlay. Floor and wall clicks move the visitor. Reduced motion jumps to the destination. Other input cancels a glide.
 
 **ASSUMPTION** The owner will assess the movement against Augment Humankind and the clarity of control placement at the owner check.
 
@@ -749,8 +756,8 @@ this scope.
 
 ### S11-01 controls over the view
 
-**CONFIRMED** Room direction, camera, view, sound and piece controls sit over
-the piece view outside room fullscreen. In room fullscreen only the room and an upper-right exit are shown. The overlay carries Previous, Next, Close, sound, Fullscreen,
+**CONFIRMED** Room controls sit over the view, including in fullscreen with
+an exit button. The overlay carries Previous, Next, Close, sound, Fullscreen,
 Reset view and Take screenshot. Buttons retain an opaque fill and 44-pixel
 minimum targets. The control area scrolls within 35% of the viewport height.
 At phone width the slots stack with movement at the bottom. At desktop width

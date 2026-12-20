@@ -2171,6 +2171,13 @@ the existing defaults.
 
 ### S11-01 room controls
 
+**CONFIRMED (S13-02.3)** The room mounts the shared button groups, movement
+cross, zoom slider and settings panel. The room's direction step in
+`movement.ts` uses `moveRoom` and the `roomMove.ts` clamp; keys and the
+cross share the step and repeat clock. Click targets use the same clamp
+before the glide. Zoom is transient view state applied to the scene depth.
+The room keeps its capture target and the hand readout class.
+
 **CONFIRMED** The room and shared wall overlay place controls over the view.
 Pointer and keyboard movement use the same room movement rule and 32-unit
 steps at 40 ms intervals. A held direction ends at the boundary or on release,
