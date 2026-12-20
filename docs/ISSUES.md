@@ -17681,7 +17681,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Changes:** `src/web/features/rooms/ImmersiveImage.tsx`, the immersive forms mounted by `src/web/features/viewer/PieceViewer.tsx` (the 2D gallery form and the 3D world form), `src/web/features/controls/ControlBar.tsx` only for what it hands over, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
 - **GitHub number:** 161
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** scope list item 1 (immersive VR views) and item 2; `docs/DESIGN.md` "Immersive gallery view (2D pieces)" and "Immersive world view (3D pieces)" (steering by drag or swipe, arrow keys or W A S D, a small move pad on touch); S11-08 walk finding 6 as routed by S12-00: "Image room view needs Reset view and clearer orbit controls; back to room link squeezed; picture does not animate" (design, slice 13 first work); scheme fact, quoted: "No VR or headset control exists on those pages"
 - **Target user profiles:** Curious Visitor (looks around a piece); Independent Interactive Artist (their immersive piece keeps its steering)
 - **Platform effect:** Browser. No headset control and no browser-only trick: the scheme source has no VR or headset control and neither does this entry. The 2D gallery form, the 3D world form and the image view stay web views. Checked at 375 and 1280.
@@ -17803,7 +17803,7 @@ Read-only reads only, with fixed-string searches and counts; no gate beyond `git
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/immersive-scheme`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Mount the S13-01 shell on the 2D gallery form, the 3D world form and the image view: the two groups, the movement cross with float up and float down only where S13-04.1 names a vertical range, the zoom slider, the one panel (with the form's existing rows only), Reset view in the panel and the way back placed in the group or header so it is readable at 375. The move pad of the world form is replaced by the cross.
@@ -17842,7 +17842,7 @@ Reuse of the S13-01 shell and the movement meaning from S13-02.1; no new field.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/immersive-scheme`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -17860,6 +17860,19 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**Record (S13-04.3, run Dec 20, 2026).**
+
+*Part 1, Deliverables.* CONFIRMED: merge commit `dcbefdf331fa209ea98e328ad8c9a2fbc25566c2` joins the verified immersive branch to main. This close-out records the proof.
+
+*Part 2, Functionalities.* CONFIRMED: main includes the three immersive forms from S13-04.2. The merge adds no separate behaviour.
+
+*Part 3, Data structures and algorithms.* No additional changes.
+
+*Part 4, Testing.* CONFIRMED: origin and both tips matched the requested anchors. The tree diff held 10 files, +314/-57. Both required content checks matched. npm run check, npm test (264/264, fresh augmentrart_s13_04_merge_test), npm run build and git diff --check passed. The build used the main checkout environment.
+
+*Part 5, Criteria and pass test.* CONFIRMED: all three status lines in this section are Closed. The close-out is a separate commit. The remote main tip is verified with git ls-remote in the delivery report.
+
 
 ### S13-05: Overlay and guide: the full-view overlay, embed pills and the hand gesture guide
 
