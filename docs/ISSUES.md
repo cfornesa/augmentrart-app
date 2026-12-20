@@ -16767,6 +16767,27 @@ As the walk list. Hosted sign-in is proven by this deployed walk, not by a local
 Every check passes at both widths, or each failure is recorded as a finding with its own issue. **Pass test:** the record is committed on `feat/replit-deploy-slice12` and verified with `git ls-remote`; the owner's checks are recorded in his words. Item 1 and item 2 pass only on the owner's own check; if either fails, it is a finding and returns to its entry by an owner ruling.
 
 
+**Deploy record (S12-06.1, deploy pass only), Dec 19, 2026.** Grades: CONFIRMED means observed in this run. The owner walk is S12-06.2's work and is not claimed here. No status line changes in this record; the slice close-out stands after the walk.
+
+*Setup.* Fresh clone `/private/tmp/augmentrart-s12-06-deploy`; origin `https://github.com/cfornesa/augmentrart-app.git` (no correction); `main` at `d30738460688956648d1e4436c18a2151b1a1e6c` as pinned (the S12-05.3 close-out). CONFIRMED. Record branch `docs/s12-06-deploy-record` is cut from `35e429b6ccbe7064351b9e4da1f74170da0efef5` (see Deployed head).
+
+*Gates at `d3073846`.* `npm test` 255 passed, 0 failed, against fresh disposable `augmentrart_s12_06_deploy_test` (inline `DATABASE_URL`, no .env); `npm run check` clean. CONFIRMED. The exception commit below touches no code and no test surface, so the gates were not re-run for it.
+
+*Deployed head and exceptions.* After the owner's workspace sync, `origin/main` read `35e429b6` ("Published your App", Replit Agent), parent `d3073846`, two files, +4/-30: `.replit` (a `[[ports]]` block, `localPort = 3000` to `externalPort = 80`) and `package-lock.json` (30 lines of `libc` platform entries removed). No code, migration or schema change. The run stopped on the head mismatch and the owner ruled on Dec 19, 2026: `35e429b6` is the deployed head; the two files are accepted exceptions to the merged build scope. CONFIRMED.
+
+*Publish gate, as it appeared.* Replit showed no migration or file-row proposal screen. After the owner authorized the Republish click on screen, the flow ran Provision, Security checks, Build, Bundle and Promote straight through, with no "Approve and publish" stop and no data warning. The log ended "Deployment successful"; status Live, publish history gained a new entry (top entry `dc29bbe3` before this run). **Not done:** the production ledger and schema were not read before the publish (no read-only database check was run), so "no migration" rests on the code scope (no slice 12 build adds a migration) and on Replit showing no schema step. Healthcheck 500 lines during start-up are in the log before "Waiting for service to be ready" and clear after. CONFIRMED as observed; the missing ledger read is a gap in this run, not a pass.
+
+*Served build.* The live shell `https://augmentrart.com/` serves `assets/index-DqptjFCS.js` and `assets/index-CJWEDKXW.css`. A local Vite build of `35e429b6` gives the same CSS file name (`index-CJWEDKXW.css`); the JS name differs (live 819,453 bytes, local 730,816), which is expected because the live build bakes the hosted Clerk key and the local build has none. Both JS files contain `room-view.png`. CONFIRMED that the slice 12 code is live; LIKELY (not byte-equal) that the build is `35e429b6`.
+
+*Smoke pass, as seen (signed-in context of the owner's Chrome, desktop width).*
+- Room loads at `/room`: **PASS** (three framed pieces, controls row, 13341-byte collection ZIP label).
+- Fullscreen: **FINDING.** The button showed "Fullscreen was refused or is unavailable here." under an automated click. The refusal message is the designed refusal path (no crash). Whether a real click enters fullscreen with the X and a real Escape exits is the owner's check in S12-06.2.
+- Take screenshot in the room: **PASS as far as the page.** The click created a download named `room-view.png` (a blob link); the saved file's bytes were not opened here.
+- Hand readout with hand navigation on: **NOT RUN.** It needs Start camera and the camera permission, which belongs to the owner; it stays in S12-06.2.
+
+*Counts (status lines, `^- \*\*Status:\*\* `, over each slice's entry region).* Slice 9: 0 Open / 32 Closed; slice 10: 0 / 49; slice 11: 0 / 37; slice 12: 18 / 7. Unchanged by this record.
+
+
 #### Prompt S12-06.2: merge of `feat/replit-deploy-slice12`
 
 - **Kind:** merge
