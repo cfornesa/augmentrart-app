@@ -17262,7 +17262,7 @@ Read-only reads and local runs only; no live write, no metered call, no key valu
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; reads and local measurement only; the record is the only document change
 - **Branch:** `docs/s13-02-capture-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **Names the cause of the black frames, or states that it cannot be named.** The S12-06.2 walk found that `room-view.png` shows every piece frame black and empty with unreadable labels on the live build `35e429b6`, while pre-merge proofs with fixture pieces passed. Candidates named in that record: canvas-piece capture and capture timing. Test each that can be tested: how `renderRoomScene` in `src/web/components/WallOverlay.tsx` clones the scene (`scene.cloneNode(true)`), what an iframe, a canvas and a WebGL canvas become in the cloned SVG-foreignObject picture, whether a live piece (not a fixture) paints into a tainted or cross-origin surface, the 12-second limit and the `augmentrart:capture` message path, and whether the new scheme (the groups and panel inside the scene) changes what is cloned. Run against a local server with live-like pieces (a canvas piece, a Three.js piece, a plain DOM piece) and, read-only, against the live room. State the cheapest fix path for each confirmed cause. A fix that needs a second capture path, a library or a browser permission prompt is a ruling for the owner, not an assumption. Grade each claim.
