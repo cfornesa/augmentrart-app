@@ -16057,7 +16057,7 @@ Read-only reads and local measurement only; no live write, no metered call, no k
 - **Model:** GPT Luna 6.1 (requested routing)
 - **Mode:** Medium
 - **Branch:** `feat/hand-readout`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables (result).** CONFIRMED: the room shows the hand readout during navigation and hides it on stop or in the exhibit overlay. The panel is plain text in room chrome. Architecture and design describe its lifecycle. The build stays on the named branch; merge and status close-out remain for the merge lane.
 
