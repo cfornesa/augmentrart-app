@@ -16867,6 +16867,844 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **Planning point:** the slice 13 planning pass writes the full entries, from the then-current `main`, after slice 12 closes. Sizing rule: a slice holds about eight entries at most, and a split happens at planning, not mid-build.
 
+**Planning record:** the slice 13 planning pass (S13-00, Dec 19, 2026) wrote the eight entries S13-00 to S13-07 below, from `main` at `957cbba846e72a0e83dc5f0816caa33a796dd317`. The exit-shape pass lines stand in S13-07.
+
+### S13-00: Slice 13 planning pass
+
+- **Depends on:** slice 12 closed (0 Open / 25 Closed); the Dec 19, 2026 pass 5 reconciliation merged at `957cbba846e72a0e83dc5f0816caa33a796dd317`
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the slice 13 entries S13-00 to S13-07 and one planning-record line in the slice 13 scope section); `docs/DESIGN.md` (the adopted scheme summary under "Slice 13")
+- **GitHub number:** at creation, from #157 (slot 1 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **Milestone:** 13, "Slice 13: Viewing surface redesign"
+- **Status:** Open
+- **Source anchor:** the slice 13 scope list (the section above, written by the reconciliation commit `9f4b47e75f6eb7e80e8dca7b83bd0573773860fb`: "rebuild the whole viewing surface on the scheme of the PHP Augment Humankind site, adapted to AugmentrART"); the S12-06.2 walk record (the owner ruling that deferred his read to the end of slice 13); the Dec 19, 2026 design record summary in the S13-00 starter
+- **Target user profiles:** all four
+- **Platform effect:** none (documents only); each later entry states its own.
+- **What changes for existing users and pieces:** Nothing.
+- **What must not break:** nothing is edited but the two named documents; slice 9 reads 0 Open / 32 Closed, slice 10 reads 0 Open / 49 Closed, slice 11 reads 0 Open / 37 Closed, slice 12 reads 0 Open / 25 Closed
+- **Maintainability criteria:** each slice 13 scope item sits in exactly one entry (table in the planning record); the order and the parallel lanes are stated once
+- **Smallest space:** no code, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S13-00) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S13-00, part 5.
+
+
+#### Prompt S13-00: planning
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only
+- **Branch:** `docs/slice-13-planning`
+- **Status:** Open
+
+**1. Deliverables**
+This slice 13 planning set (S13-00 to S13-07) in `docs/ISSUES.md`, the one-line planning pointer in the slice 13 scope section, and the adopted scheme summary in `docs/DESIGN.md`, in one commit. Muse creates the eight GitHub issues in milestone 13 ("Slice 13: Viewing surface redesign"), in entry order, from `main` after this plan merges and before any build starts. No GitHub issue is created by this prompt.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-00 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-00; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+A reader can tell what slice 13 builds, in what order, which scheme control maps to which AugmentrART function (or is left out, with the reason), which rulings stay the owner's, and which findings are not slice 13's. No code.
+
+**3. Data structures and algorithms**
+None built. The plan works on the existing structures only: the room (`src/web/features/rooms/CollectionRoom.tsx`, `movement.ts`, `RoomCamera.tsx`, `ImmersiveImage.tsx`), the overlays (`src/web/components/WallOverlay.tsx`, `RoomPiece.tsx`), the piece viewer (`src/web/features/viewer/PieceViewer.tsx`, `src/web/features/controls/ControlBar.tsx`), the settings registry and the capture path (`src/core/thumbnailCapture.ts`, `useFrameCapture` in `WallOverlay.tsx`). No database change, no migration, no stored field and no piece-format change is planned; if a record prompt proves one is needed (for example a persisted zoom default), that need is a finding for its own ruling, not a planning assumption.
+
+**4. Testing**
+Documents only; no gates run. `git diff --check` is clean. The diff holds only `docs/ISSUES.md` and `docs/DESIGN.md`. Region counts by line start, pattern `^- \*\*Status:\*\* `, are in the planning record below. Every build entry traces to a quoted source anchor.
+
+**5. Criteria and pass test**
+No claim contradicts the slice 13 scope list or the Dec 19, 2026 rulings. **Pass test:** pushed on `docs/slice-13-planning`, remote tip verified with `git ls-remote`. The merge is a separate later run, on the owner's word.
+
+
+#### Prompt S13-00.1: merge of `docs/slice-13-planning`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-13-planning`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep the documents matching the result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-00.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-00; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the plan. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` and `docs/DESIGN.md`; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s13_00_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check: after the close-out no status line under S13-00 reads Open.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of S13-00 reads Closed.
+
+**Planning record (S13-00, run Dec 19, 2026).** Fresh clone `/private/tmp/augmentrart-slice13-planning`; origin `https://github.com/cfornesa/augmentrart-app.git` (no correction needed); `main` at `957cbba846e72a0e83dc5f0816caa33a796dd317` as pinned (the slice 13 insert reconciliation merge); branch `docs/slice-13-planning` cut from it. Entries written: S13-00, S13-01, S13-02, S13-03, S13-04, S13-05, S13-06, S13-07 (eight, at the cap, planning, review and deploy and walk included). Grades: CONFIRMED = read in a named record or file at the pinned head, or run; LIKELY = read in code, not run; ASSUMPTION = neither. The scope list (written by `9f4b47e75f6eb7e80e8dca7b83bd0573773860fb`) and the S13-00 starter agree on what slice 13 is; no stop condition was met. Every file path cited in the entries was checked to exist at that path on the pinned tree (CONFIRMED).
+
+**Grouping decision, one line per group (the suggested grouping adopted with one adjustment, stated).**
+- **S13-01 scheme shell:** the shared presentational components (icon button, group, movement cross, zoom slider, settings panel frame, toast). Stands first because every surface entry mounts it. Lives in `src/web/components/scheme/` (ASSUMPTION on the name) because `tests/boundaries.test.ts` forbids one feature importing another, and the rooms and viewer features both need it.
+- **S13-02 room and collection:** the scheme in the room, the directional rebuild (carried keyboard finding) and the room capture (carried black-frames finding). It opens with the read-only react-node movement inventory (S13-02.1). **The adjustment:** the room capture cause record (S13-02.2) and the capture fix (S13-02.4) sit in this entry, not a separate one, because the cap leaves no room for a ninth entry and the capture clones the room scene the new scheme changes.
+- **S13-03 piece views:** regular and fullscreen piece views, the download menu panel, the info card.
+- **S13-04 immersive:** the 2D gallery form, the 3D world form and the image view. Float up and float down are built here, and in S13-02 only where a vertical range exists.
+- **S13-05 overlay and guide:** the full-view overlay, the embed pills, the hand gesture guide dialog.
+- **S13-06 review and S13-07 deploy and walk:** the standard separate entries; S13-07 carries the owner's deferred read.
+
+**The scope list items and their entries (no item without a home).**
+
+| Scope item | Entry |
+|---|---|
+| 1. The scheme across rooms, immersive views, piece views | S13-02 (rooms), S13-04 (immersive), S13-03 (piece views); the control bar organisation items in S13-03 and S13-01 |
+| 2. The scheme parts by name | S13-01 (the parts), mounted by S13-02 to S13-05; the guide, overlay and embed pills in S13-05; the info card in S13-03 |
+| 3. Extras fit inside | the S13-01 disposition table, mounted per surface |
+| 4. Carried finding, keyboard fault at 1920 | S13-02 (S13-02.1 reproduces, S13-02.3 builds) |
+| 5. Carried finding, black frames in the room picture | S13-02 (S13-02.2 cause, S13-02.4 fix) |
+| 6. The owner's own walk read | S13-07 (seven owner steps) |
+
+**Overlaps with slice 14, stated so no double home stands.** (1) **Icons in place of long words** (slice 14 item 2): slice 13 builds the icon buttons inside the new groups and panels, because the scheme is icon-based; slice 14 item 2 keeps anything outside the viewing surface. (2) **Mic and mute icons** (item 3): slice 13 places the microphone and mute controls in the panel and group by the scheme's logic with the words as built; the icon art for them stays slice 14. (3) **Phone layout** (item 4): slice 13 builds the scheme to wrap at 375 and mounts the download button where download is permitted, but claims no close of the scrollbar or height cut-off; slice 14 keeps item 4. (4) **Image view in the room** (item 5): stays slice 14; S13-04 builds only the image view's own controls (S11-08 finding 6, which S12-00 routed to "slice 13 first work"). (5) **Embed copy** (S11-08 finding 4): S12-00 pointed it to slice 14; the scheme's embed pills copy and confirm, so slice 13 (S13-05) builds the copy pills; the embed visibility toggle (slice 14 item 14) is a different thing and stays. (6) **Download menu** (slice 14 item 13): slice 13 builds the button and the black panel with today's choices; the per-feature checkboxes stay slice 14.
+
+**Order (sequencing choices, labelled).** Dependency: S13-01 stands before S13-02 to S13-05; S13-02.1 stands before S13-02.3 and before S13-04.2 (the movement behaviour); S13-06 after S13-02 to S13-05; S13-07 last. Sequencing choices, not dependencies: the read-only record prompts S13-01.1, S13-02.1, S13-02.2, S13-03.1, S13-04.1 and S13-05.1 each change only `docs/ISSUES.md` and may run in parallel on their own branches after this plan merges; build prompts run one at a time, in the order S13-01, S13-02, S13-03, S13-04, S13-05, because they share `src/web/styles.css` and `WallOverlay.tsx`.
+
+**Owner rulings the plan leaves open (named, with the default each entry builds on).** (a) Icon-only buttons against the DESIGN.md "a word, not an icon alone" rule: default is an accessible name and a word on focus and tooltip. (b) Expand against Fullscreen: default is both, Fullscreen as a panel row. (c) The three synth dropdowns: default is the existing sonic settings only. (d) Gyroscope toggle: default is left out. (e) Float up and down in the room: default is out unless S13-02.1 shows a vertical range. (f) Whether the room's capture fix may use a second capture path (only if S13-02.2 proves the hook cannot). Each is a ruling to record at its record prompt, not an implementation go.
+
+**Grades of load-bearing claims.** CONFIRMED: the scope list text; the carried findings in their recorded words (S12-06.2 walk record); the file paths; the absence of any `gyro` or `deviceorientation` string in `src`; the room's movement keys are the four arrows only; hand zoom exists in `src/core/handGrammar.ts`; the three sonic modes are `manual`, `ambient`, `step`. LIKELY: that drag turns the room today; that the two embed codes are the iframe and the link; that the guide's five steps map to the grammar. ASSUMPTION: the GitHub numbers (#157 onward), the `src/web/components/scheme/` name, the room zoom technique, a vertical range in the room. **UNPROVEN, carried verbatim from the starter:** tap versus hold of the cross and the keys in the PHP source; the cause of the black frames. Neither is stated as settled in any entry. The scheme facts rest on the Dec 19, 2026 design record summary in the S13-00 starter; the full map file `augment-humankind-immersive-scheme-map-2026-12-19.md` was not found on this machine and was not read (UNVERIFIED).
+
+**Counts (fresh run on the branch tree before commit).** Pattern `^- \*\*Status:\*\* ` (grep -E, line start). Regions: slice 9 from `## S9-00: Slice 9 planning pass` to the line before `## S10-00`; slice 10 from `## S10-00` to the line before `### S11-00: Slice 11 planning pass`; slice 11 from `### S11-00: Slice 11 planning pass` to the line before `## Slice 12: Quality and defects`; slice 12 from `### S12-00: Slice 12 planning pass` to the line before `## Slice 13: Viewing surface redesign`; slice 13 from `### S13-00: Slice 13 planning pass` to the line before `## Slice 14: Personal spaces and design`. Slice 9: 0 Open / 32 Closed; slice 10: 0 / 49; slice 11: 0 / 37; slice 12: 0 / 25 (all unchanged). Slice 13: 31 Open / 0 Closed. Per entry, issue Status line plus prompt Status lines: S13-00 3 (1 + 2), S13-01 4 (1 + 3), S13-02 6 (1 + 5), S13-03 4 (1 + 3), S13-04 4 (1 + 3), S13-05 4 (1 + 3), S13-06 3 (1 + 2), S13-07 3 (1 + 2); total 31. Prompts: 23, each with five parts (115 part headings, pattern `^\*\*[1-5]\. `).
+
+**Record (S13-00, run Dec 19, 2026).** Documents only; no suite run is claimed. The commit hash, push and remote tip are reported with the run, not restated here (they cannot stand inside the commit they describe). The planning merge, the close-out and the creation of the eight GitHub issues are Muse's step after this pass.
+
+
+### S13-01: Scheme shell: the shared control components
+
+- **Depends on:** S13-00 merged; GitHub issues created
+- **Creates:** a shared set of presentational components under `src/web/components/scheme/` (name is an ASSUMPTION; features may not import each other, so the shell lives in the shared components folder both the rooms feature and the viewer feature already import from): the button group, the icon button, the movement cross, the zoom slider, the settings panel frame, the toast; tests
+- **Changes:** `src/web/components/scheme/` (new), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`. No surface file is changed here: the surfaces adopt the shell in S13-02 to S13-05.
+- **GitHub number:** at creation, from #157 (slot 2 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **Milestone:** 13, "Slice 13: Viewing surface redesign"
+- **Status:** Open
+- **Source anchor:** scheme facts in the S13-00 starter, quoted: "Overlay buttons are dark charcoal-grey rounded squares, about 48 px, white icons, in two tight groups inset about 16 px from the viewer edges"; "Movement sits mid-left: a cross of four round pale translucent buttons (forward, left, right, backward), with float up and float down round buttons below the cross. No turn buttons"; "Zoom sits mid-right: a vertical slider, thin pale track, white round knob, magnifier icon above it"; "The settings panel is one black opaque rounded panel under the top-right group"; "A dark pill toast announces hand steering ready at the bottom centre". Scope list item 2 (the scheme parts, by name) and item 3 (extras fit inside)
+- **Target user profiles:** Curious Visitor (reaches every control at once); Tinkerer and Aspiring Creator (settings in one panel); Independent Interactive Artist (their piece keeps every function)
+- **Platform effect:** Browser, web only; the components are plain React and CSS with pointer events (touch, pen and cursor alike), so a web view and the later app shells behave the same. No hover-only control. Piece format unchanged. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** Nothing changes on a live surface in this entry; it builds the parts that S13-02 to S13-05 mount. A piece, its settings and every download are untouched.
+- **What must not break:** every current function keeps working under the new scheme: camera and its placements, microphone, instruments and their settings, hand steering with its grammar unchanged (`src/core/handGrammar.ts`), downloads with their permission floors, Take screenshot, the exhibit control hide flags (`src/core/exhibitControls.ts`), the settings registry and its two doors. The redesign moves and restyles controls and removes no function. Piece format unchanged. The sandbox stays allow-scripts only. Slices 9, 10, 11 and 12 stay at 0 Open / 32, 49, 37 and 25 Closed; the 44-pixel touch-target and keyboard-reach floor in `docs/DESIGN.md` ("Rules for every screen") holds for every new control (the scheme's 48 px buttons meet it); the shell holds no business rule, per the three-layer rule
+- **Maintainability criteria:** one icon button, one group, one panel frame, one toast: each surface mounts these and adds no parallel button style; no new dependency
+- **Smallest space:** no field, setting, table or dependency; presentational only, with press-start and press-end callbacks and no movement meaning (the meaning is S13-02 after its inventory)
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S13-01) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S13-01.2, part 5. **The icon-versus-word question is an owner ruling point, stated below.**
+
+**Scheme control disposition (decided now, so no silent invention and no silent drop; each row is for the owner to overrule at the S13-01.1 record).** Grades: CONFIRMED = read in the named file at the pinned head or in the S13-00 starter scheme summary; LIKELY = read, not run; ASSUMPTION = neither.
+
+| Scheme control | AugmentrART function today | Disposition | Reason and grade |
+|---|---|---|---|
+| Gyroscope camera toggle (top-left, collection) | none: no `gyro` or `deviceorientation` string in `src` | **Left out** | No function behind it; it would be a new function and an iOS permission prompt, which is a browser trick the project rules keep out. CONFIRMED by search (zero matches); the owner may rule a build later |
+| View slideshow (opens the full-view overlay) | the exhibit overlay with Previous and Next (`WallOverlay.tsx`) | **Build as the scheme control** opening that overlay (S13-05) | CONFIRMED by read (S11-01 inventory) |
+| View piece full size (single piece, replaces slideshow) | the piece page and standalone view | **Build**, opens the single-piece full-size overlay (S13-05) | LIKELY |
+| Take screenshot | present (S11-01, S12-04) | **Move** into the top-left group | CONFIRMED |
+| Download ZIP (collection) | "Download collection ZIP" (`RoomDownloads.tsx`) | **Move** into the top-left group, shown only when permitted | CONFIRMED |
+| Download menu (single piece) with choices and sizes | owner-only Download button; choice of what a file includes is built as data (S9-06) | **Build the button and the black panel with today's choices and the size statement**; the per-feature checkbox menu stays slice 14 item 13 | CONFIRMED by `docs/DESIGN.md` ("the slice 14 download menu") |
+| Collection sound (top-right) | sound switch, volume and engine toggle (`roomSound.ts`, S11-02) | **Move** into the top-right group and the panel | CONFIRMED |
+| Piece controls (opens the settings panel) | scattered camera, sound, instrument and microphone controls in `room-control-menus` | **Build** the one panel | the scope list item 2 |
+| Hand gesture guide | none; hand steering exists (`handGrammar.ts`) | **Build the dialog** (S13-05); its text must match the unchanged grammar | CONFIRMED that steering exists |
+| Expand immersive view | Fullscreen (S12-03: browser full screen with an X and Escape) | **Both stay.** The expand position toggles the in-page expanded view (header and lower page hide, all overlay controls stay); Fullscreen becomes one row in the settings panel. The source shows no browser fullscreen prompt on expand; the owner's walk read still asks for the real click and real Escape, so the browser fullscreen function is kept, not dropped. **ASSUMPTION; named owner question at S13-01.1** | the scheme source and scope list item 6 pull in different directions |
+| Three synth dropdowns (Ambient, Movement, Melodic) | sonic modes `manual`, `ambient`, `step` and presets (`src/core/sonicPresets.ts`) | **Map to the existing sonic settings only**; no dropdown is built that has no setting behind it. The record names which existing values each dropdown shows, or leaves a dropdown out with the reason | LIKELY; `sonicPresets.ts` does not use the three scheme names |
+| Keyboard play-notes switch | lettered note row A to K when the engine is on (S11-02); the room's movement keys are the four arrows only (`isRoomDirection`), so no letter collides today | **Build only if the record shows a collision** with WASD, which the scheme adds for walking; if W, A, S, D movement is built, the switch is needed and is built | LIKELY by read |
+| Hand control button, Reset view, Show camera | Start or Stop camera, Camera opacity, hand control, Reset view (S11-01, S10-03) | **Move** into the panel; "Show camera" is the existing camera picture and its opacity, no new function | CONFIRMED |
+| Zoom slider and magnifier | no room zoom control; hand zoom exists in the grammar (palm scale, `handGrammar.ts`) | **Build** (scope list item 2); a new view function for the room, with the hand grammar unchanged | feasible technique is ASSUMPTION; S13-02.1 settles it |
+| Float up and float down | none in the room | **Build where the surface has height to float in** (immersive world view, S13-04); in the room, only if S13-02.1 shows a real vertical range (the room has a flat floor and ceiling); otherwise **left out of the room with the reason, never a dead button** | ASSUMPTION |
+| Turn left and Turn right | present today as buttons (a 15-degree step, `CollectionRoom.tsx`) | **Leave the buttons out; keep the function.** The scheme turns by drag; S13-02.1 confirms drag rotation exists, and S13-02.3 adds it if it does not, so no function is lost | LIKELY |
+| Microphone (not in the source) | Start or Stop microphone, Mute, status text (`roomMicrophone.ts`, S11-03) | **A row in the settings panel**, same placement logic as sound; icon art stays slice 14 item 3 | CONFIRMED |
+| Instruments (piano, theremin, range; not in the source) | S11-02 | **A section of the panel**, shown through the one rule `exhibitControls.ts` | CONFIRMED |
+
+**The icon-versus-word question (owner ruling point).** `docs/DESIGN.md` says "Each button has a word, not an icon alone" (Control bar) and "Plain words on every button" (Feel). The scheme uses icon-only buttons. **Default adopted until the owner rules (ASSUMPTION):** every icon button carries an accessible name and a visible word on keyboard focus and in its tooltip, and every panel row carries its word. The owner's S11-08 words ("lengthy words versus icons make placement far less than ideal") support icons in the groups. DESIGN.md is amended when the owner rules.
+
+
+#### Prompt S13-01.1: existing-surface inventory and disposition record (read-only)
+
+- **Kind:** confirmation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only; reads and local measurement only; the record is the only document change
+- **Branch:** `docs/s13-01-shell-record`
+- **Status:** Open
+
+**1. Deliverables**
+**A read-only record that settles the disposition table above.** In a fresh clone of the then-current `main`: (1) list every control now on each surface (regular piece page, standalone view, room scene, room overlay, wall overlay, downloaded file, image view) by file and line, from `CollectionRoom.tsx`, `RoomCamera.tsx`, `RoomDownloads.tsx`, `ImmersiveImage.tsx`, `WallOverlay.tsx`, `RoomPiece.tsx`, `PieceViewer.tsx`, `ControlBar.tsx`, `DownloadButton.tsx` and `EmbedCode.tsx`; (2) for each scheme control in the table, confirm or correct the disposition with the file evidence, grading each CONFIRMED, LIKELY or ASSUMPTION; (3) read `docs/DESIGN.md` for tokens and the accessibility floor and state which design tokens (colours, radii, focus ring) the dark chrome reuses and which it adds; (4) put each point the table marks "owner question" to the owner as a named question with a default (the expand-versus-Fullscreen split, the icon-versus-word rule, the three synth dropdowns). Nothing is built or chosen silently.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-01.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own. It tells S13-01.2 which components to build and S13-02 to S13-05 which controls to mount.
+
+**3. Data structures and algorithms**
+None committed. Fixed-string searches in the fresh clone, with counts, for example `grep -nF -- 'room-directions' src/web/features/rooms/CollectionRoom.tsx` and `grep -rniE 'gyro|deviceorientation' src`.
+
+**4. Testing**
+Read-only; no gate beyond `git diff --check`. The diff holds only `docs/ISSUES.md`. No suite run is claimed.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/s13-01-shell-record` and verified with `git ls-remote`; every row of the disposition table is confirmed, corrected or put to the owner as a named question. **Gate, written now:** S13-01.2 runs only on this record's stated component list and the owner's rulings on its questions.
+
+
+#### Prompt S13-01.2: build the shell components
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/scheme-shell`
+- **Status:** Open
+
+**1. Deliverables**
+The components the record names, under `src/web/components/scheme/`: **IconButton** (a dark charcoal-grey rounded square, about 48 px, a white icon, an accessible name, a word shown on focus); **ButtonGroup** (a tight group inset about 16 px from the viewer edge, top-left or top-right, wrapping safely at 375); **MovementCross** (four round pale translucent buttons in a cross, plus float up and float down below it, reporting press-start and press-end per direction, with no turn buttons and no movement meaning); **ZoomSlider** (a vertical thin pale track, a white round knob, a magnifier icon above it; a click on the track jumps to that point; one value out); **SettingsPanel** (one black opaque rounded panel under the top-right group, sectioned rows, closes on its toggle and on Escape, scrolls within the viewer); **Toast** (a dark pill at the bottom centre, polite live region). Styles in `src/web/styles.css` on the existing tokens. Tests for each.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-01.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+Each component renders from props alone, is keyboard reachable with a visible focus ring, meets the 44-pixel floor, and works at 375 and 1280. The cross and the slider report values and presses; they do not move a view. A float button is mounted only when the surface passes it a handler (no dead button).
+
+**3. Data structures and algorithms**
+Presentational React components with controlled props and callbacks. Zoom value: a number between 0 and 1 in, a number out; a click on the track maps the pointer offset to a value; the knob is also a native range input underneath so keyboard arrows work. No store, no storage, no new field.
+
+**4. Testing**
+`npm test` (fresh disposable database `augmentrart_s13_01_test`) and `npm run check` as separate commands; new component tests (render, keyboard, focus order, accessible names, no handler means no button); `tests/boundaries.test.ts` passes; `git diff --check` clean; the diff holds only the folder, the stylesheet, the tests and `docs/ISSUES.md`. Browser check at 375 and 1280 by automated run (simulated; no real user claim, no WCAG claim).
+
+**5. Criteria and pass test**
+**Pass test:** the components exist, are covered by tests, mount nowhere yet, and the branch is pushed on `feat/scheme-shell` and verified with `git ls-remote`. No surface changes.
+
+
+#### Prompt S13-01.3: merge of `feat/scheme-shell`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/scheme-shell`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-01.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompts name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s13_01_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+### S13-02: Room and collection: the scheme in the room, directional rebuild and room capture
+
+- **Depends on:** S13-01 merged (the shell). S13-02.1 and S13-02.2 are read-only and may start as soon as S13-00 merges (a sequencing choice, not a dependency); S13-02.3 depends on S13-01 and on S13-02.1
+- **Creates:** tests; the room mount of the scheme
+- **Changes:** `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/movement.ts`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/RoomDownloads.tsx`, `src/core/roomMove.ts` only if S13-02.1 names it, the capture path (`src/web/components/WallOverlay.tsx` `renderRoomScene` and `useFrameCapture`, `src/core/thumbnailCapture.ts` only if S13-02.2 names it), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** at creation, from #157 (slot 3 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **Milestone:** 13, "Slice 13: Viewing surface redesign"
+- **Status:** Open
+- **Source anchor:** scope list item 1 (rooms), item 2 (the two groups, the movement cross, the zoom slider, the settings panel), item 4 (carried finding, keyboard fault at 1920 wide, S12-02: "0 of 8 presses moved the view, and the view stood central, so no press was a key into a room edge. A single click on the on-screen Forward button also produced no movement. Dragging the wall moved the view") and item 5 (carried finding, black frames: "every piece frame in the picture is black and empty, and the label text is not readable, while the live room showed the pieces. The cause is UNPROVEN")
+- **Target user profiles:** Curious Visitor (walks the room by key, touch, cursor or hand); Tinkerer and Independent Interactive Artist (camera, instruments, screenshot and download reach)
+- **Platform effect:** Browser. Pointer events cover touch, pen and cursor. No browser-only trick; expanded view is in-page and browser Fullscreen stays as the S12-03 function. Checked at 375, 1280 and 1920. Piece format unchanged.
+- **What changes for existing users and pieces:** The room's scattered buttons (the direction strip, the camera row, the toolbar) are replaced by the two groups, the movement cross, the zoom slider and the one panel. Turn left and Turn right buttons go; turning stays by drag and by hand. Every function stays reachable (see the disposition table in S13-01). Pieces and settings are unchanged.
+- **What must not break:** every current function keeps working under the new scheme: camera and its placements, microphone, instruments and their settings, hand steering with its grammar unchanged (`src/core/handGrammar.ts`), downloads with their permission floors, Take screenshot, the exhibit control hide flags (`src/core/exhibitControls.ts`), the settings registry and its two doors. The redesign moves and restyles controls and removes no function. Piece format unchanged. The sandbox stays allow-scripts only. Slices 9, 10, 11 and 12 stay at 0 Open / 32, 49, 37 and 25 Closed; S10-04 click-to-move and the wall margin stop; hold-to-move release paths (blur, pointer leave, unmount); keys never start inside input, textarea, select or contenteditable; Escape closes the overlay; the S12-03 true full screen with its X and Escape; the S12-04 room capture target; the S12-01 hand readout stays out of downloads
+- **Maintainability criteria:** one movement rule serves cross, keys and click; one capture hook stays; the room mounts the shell and adds no parallel button style
+- **Smallest space:** no new field, table or dependency; a zoom value is view state only and is not stored (a stored default would be a finding for its own ruling)
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S13-02) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompts S13-02.3 and S13-02.4, part 5. **Tap versus hold of the cross and the keys is UNPROVEN in the source and is nowhere stated as settled here; S13-02.1 names it.**
+
+
+#### Prompt S13-02.1: react-node movement inventory and keyboard record (read-only)
+
+- **Kind:** confirmation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only; reads and local measurement only; the record is the only document change
+- **Branch:** `docs/s13-02-movement-record`
+- **Status:** Open
+
+**1. Deliverables**
+**Starts the entry, before any build prompt.** (1) **Read-only inventory of the react-node code** (`cfornesa/augment-humankind-react-node`, `apps/web`; the repo's local copy is `/Users/Fornesus/Code/augment-humankind-react-node` if present, else a fresh read of the remote): the D-pad buttons, the arrow keys and WASD, floor click, drag orbit and pan, scroll zoom, the zoom slider click-to-jump, float up and float down, Reset view and the hand gesture guide wiring. For each, name the **real behaviour** in the code: tap versus hold (does a press step once, repeat while held, or glide), speed, clamps, what the camera does, and what stops it. The Dec 19, 2026 source read observed no visible camera change from a tap, a 1.5-second hold, one ArrowUp press or a floor click, and observed that dragging moved the camera; that observation is **UNPROVEN as to cause** (a headless or unfocused read, a key bound to a focused element, or a real no-op), and this record settles it from the code. (2) **Keyboard fault at 1920 wide (carried finding):** reproduce on the then-current `main` at 1920 x 1073 with real and synthetic keys, single taps and held keys, with and without a prior wall click, and with a click on the on-screen Forward button; record the key, timing, focus owner and result for each. The S12-02.1 record bounds the fault at 1280 and 375 (0 of 50 sequences) and did not run 1920; name any difference at 1920 (a layout, an extent or a pointer-capture effect). (3) **Rotation by drag:** confirm whether dragging the room view turns it today, since the scheme removes the Turn buttons. (4) **Room zoom and float:** state the cheapest honest technique for a zoom value in the room (the room is a CSS 3D scene, `src/core/roomMove.ts` clamps x and z) and whether a vertical range exists for float up and float down. Grade each claim CONFIRMED, LIKELY or ASSUMPTION. End with the record's own next step in a line the build gate reads.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-02.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own. It tells S13-02.3 what the cross, the keys and the slider must do, and S13-04 what the world view's movement is.
+
+**3. Data structures and algorithms**
+None committed; scratch scripts stay outside the repo. Works on `CollectionRoom.tsx`, `movement.ts`, `src/core/roomMove.ts` and the react-node `apps/web` files named by the record.
+
+**4. Testing**
+Read-only reads and local runs only; no live write, no metered call, no key value read; no gate beyond `git diff --check`. Counts of attempts and results stated with the run table. The diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/s13-02-movement-record` and verified with `git ls-remote`, naming the react-node behaviour for each control with its grade, the 1920 keyboard result with its attempt count, and the next step. **Gate, written now:** S13-02.3 builds the cross, key and slider behaviour only from this record's named behaviour; where the record cannot settle tap versus hold, S13-02.3 builds hold-to-move (the S11-01 rule already in the room) and states that choice as a choice, not as the source's behaviour.
+
+
+#### Prompt S13-02.2: room capture cause record (read-only)
+
+- **Kind:** confirmation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only; reads and local measurement only; the record is the only document change
+- **Branch:** `docs/s13-02-capture-record`
+- **Status:** Open
+
+**1. Deliverables**
+**Names the cause of the black frames, or states that it cannot be named.** The S12-06.2 walk found that `room-view.png` shows every piece frame black and empty with unreadable labels on the live build `35e429b6`, while pre-merge proofs with fixture pieces passed. Candidates named in that record: canvas-piece capture and capture timing. Test each that can be tested: how `renderRoomScene` in `src/web/components/WallOverlay.tsx` clones the scene (`scene.cloneNode(true)`), what an iframe, a canvas and a WebGL canvas become in the cloned SVG-foreignObject picture, whether a live piece (not a fixture) paints into a tainted or cross-origin surface, the 12-second limit and the `augmentrart:capture` message path, and whether the new scheme (the groups and panel inside the scene) changes what is cloned. Run against a local server with live-like pieces (a canvas piece, a Three.js piece, a plain DOM piece) and, read-only, against the live room. State the cheapest fix path for each confirmed cause. A fix that needs a second capture path, a library or a browser permission prompt is a ruling for the owner, not an assumption. Grade each claim.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-02.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own. It tells S13-02.4 what to fix.
+
+**3. Data structures and algorithms**
+None committed. Works on the existing capture hook and `src/core/thumbnailCapture.ts`; no stored field.
+
+**4. Testing**
+Read-only reads and local runs only; no live write; no gate beyond `git diff --check`. The diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/s13-02-capture-record` and verified with `git ls-remote`, stating each cause graded, or that no cause could be shown after the stated attempts. **Gate, written now:** S13-02.4 runs only on the record's named cause and file; with no cause shown it does not build on a guess, it returns to the owner.
+
+
+#### Prompt S13-02.3: build the room on the scheme (directional rebuild, zoom, panel, groups)
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-scheme`
+- **Status:** Open
+
+**1. Deliverables**
+In `CollectionRoom.tsx` and its neighbours, mount the S13-01 shell: the top-left group (gyroscope left out; view slideshow opening the exhibit overlay; Take screenshot; Download collection ZIP when permitted) and the top-right group (sound, piece controls opening the one panel, hand gesture guide opening the S13-05 dialog once it lands and otherwise omitted, expand); the movement cross wired to the room movement rule exactly as S13-02.1 names it, **with the keyboard fault answered** (the cause S13-02.1 shows, or, if it shows none, a held-key test and the owner's retest at S13-07); the zoom slider (and scroll zoom in steps) and Reset view restoring the default zoom and front framing; float up and float down only if S13-02.1 found a vertical range, else left out with the reason in this record; drag rotation (kept or added); the settings panel with the room rows: sound switch, volume, the sonic settings mapped as S13-01.1 records, keyboard play-notes if needed, hand control, Reset view, Show camera (existing camera and opacity), the microphone row, the instrument section, Fullscreen. A short page text beside the viewer states the controls (drag to orbit or pan, scroll to zoom, arrow keys or WASD, or click the floor to walk). The old direction strip, camera row and toolbar leave the room. In expanded view the header and lower page hide and every overlay control stays.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-02.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+Every function in the S13-01 disposition table reaches the same result as before or better, from the new place. Pointer events only. Hand steering grammar unchanged. At 375 the groups wrap and the cross and slider stay clear of the groups and of each other.
+
+**3. Data structures and algorithms**
+The existing movement rule (`movement.ts`, `src/core/roomMove.ts`) stays the one rule; the cross, the keys and the click all call it. Zoom: one view-state number mapped to the room scene's depth or field (the technique S13-02.1 names), clamped and reset by Reset view; not stored. No new field.
+
+**4. Testing**
+`npm test` (fresh disposable database `augmentrart_s13_02_test`) and `npm run check` as separate commands; component and rule tests for the cross, the keys (single tap, hold, release paths, blur), the slider (click jump, scroll step, Reset view) and the panel rows; `tests/roomMove.test.ts`, `tests/galleryMovement.test.ts`, `tests/exhibitControls.test.ts` and `tests/boundaries.test.ts` pass; a Playwright run at 375, 1280 and 1920 (automated, simulated) covering key, cross and click movement, the retest of the 1920 single-tap case from the carried finding, and expanded view; `git diff --check` clean; the diff holds only the files the entry names, their tests and `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** at 375, 1280 and 1920 the room shows the scheme, every function in the table is reachable, the carried keyboard case no longer fails in the automated run (or the record states honestly that it could not be reproduced and the owner's retest stands at S13-07), no dead button stands, and the branch is pushed on `feat/room-scheme` and verified with `git ls-remote`. The owner's look and the held-key retest stand at S13-07.
+
+
+#### Prompt S13-02.4: build the room capture fix (black frames)
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-capture-live-pieces`
+- **Status:** Open
+
+**1. Deliverables**
+Only what S13-02.2 names as the cause, in the file it names, with the room mounted on the scheme (the groups and panel inside the scene must not break the picture). A test that reproduces the failure before the fix and passes after, using a live-like piece (canvas, Three.js, plain DOM), not only a fixture. If the cause cannot be fixed within the existing hook, the work stops at the record and goes to the owner.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-02.4 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+Take screenshot in the room, outside an exhibit, downloads a picture of the room the viewer sees, with the piece frames showing their pieces and the labels readable, or shows the plain note "No picture could be taken." and no file. The overlay capture and the regular piece page capture are unchanged.
+
+**3. Data structures and algorithms**
+The existing capture hook and message types (`augmentrart:capture`, `augmentrart:thumbnail`, the 12-second limit); no second capture path unless the owner rules.
+
+**4. Testing**
+The failing reproduction as a test (fails on the old code, passes on the new). `npm test` (fresh disposable database `augmentrart_s13_02_capture_test`) and `npm run check` as separate commands; `tests/roomCapture.test.ts` and `tests/cameraOverlay.test.ts` pass; `git diff --check` clean; the diff holds only the named file, its tests and `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the reproduced black-frame failure no longer occurs in the lab with live-like pieces, the existing suite passes, and the branch is pushed on `feat/room-capture-live-pieces` and verified with `git ls-remote`. The retest with the live site's pieces stands at S13-07; a failed retest is a finding, not a pass.
+
+
+#### Prompt S13-02.5: merge of `feat/room-scheme` then `feat/room-capture-live-pieces`, in that order
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/room-scheme` then `feat/room-capture-live-pieces`, in that order
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-02.5 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompts name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s13_02_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+### S13-03: Piece views: regular and fullscreen piece views, the download menu panel, the info card
+
+- **Depends on:** S13-01 merged. S13-03.1 is read-only and may start after S13-00 merges (a sequencing choice, not a dependency)
+- **Creates:** tests; a piece info card component if S13-03.1 shows the page has none to reuse
+- **Changes:** `src/web/features/viewer/PieceViewer.tsx`, `src/web/features/controls/ControlBar.tsx`, `src/web/features/download/DownloadButton.tsx` and `OwnerDownload.tsx` (the menu button and panel frame only), `src/web/screens/PiecePage.tsx`, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
+- **GitHub number:** at creation, from #157 (slot 4 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **Milestone:** 13, "Slice 13: Viewing surface redesign"
+- **Status:** Open
+- **Source anchor:** scope list item 1 (piece views in VR, fullscreen and regular forms) and item 2; scheme facts, quoted: "Single piece: view piece full size in place of slideshow, and a download menu button opening a black panel with download choices and sizes"; "Single piece panel: hand control, reset view, show camera only"; "below that, a dark info card: collection title, description, labelled rows ... The single-piece card carries its own rows and a versions region"
+- **Target user profiles:** Curious Visitor (views and plays a piece); Aspiring Creator and Independent Interactive Artist (download, versions and the info their piece shows)
+- **Platform effect:** Browser. The viewer is a sandboxed iframe, unchanged; the control layer sits over it. Standalone view and the downloaded file keep their own bar (see must-not-break). Checked at 375 and 1280.
+- **What changes for existing users and pieces:** The one row of word buttons under the piece (Open on its own, Download, Fullscreen, Love, the declared controls, Immersive view) is replaced by the two groups over the piece, the single-piece panel (hand control, Reset view, Show camera, plus the piece's own camera, instrument and microphone rows through `exhibitControls`) and the info card below. Love and its count and Open on its own find their place in the card and the groups, named by the S13-03.1 record. Pieces and settings are unchanged.
+- **What must not break:** every current function keeps working under the new scheme: camera and its placements, microphone, instruments and their settings, hand steering with its grammar unchanged (`src/core/handGrammar.ts`), downloads with their permission floors, Take screenshot, the exhibit control hide flags (`src/core/exhibitControls.ts`), the settings registry and its two doors. The redesign moves and restyles controls and removes no function. Piece format unchanged. The sandbox stays allow-scripts only. Slices 9, 10, 11 and 12 stay at 0 Open / 32, 49, 37 and 25 Closed; Download is owner-only and permission-gated as built (S11-06 single-piece download, no `i.replit.com` tag); the standalone view, the embed page and the downloaded file are not redesigned here and keep working; the S12-03 fullscreen X and Escape; the S12-04 capture; the thumbnail capture is unchanged
+- **Maintainability criteria:** the piece page mounts the S13-01 shell; the control bar's per-piece logic (`exhibitControls`) is the one rule for what shows; no second bar
+- **Smallest space:** no new field, table or dependency. The per-feature download checkboxes stay slice 14 item 13; this entry builds the button and the black panel with today's choices and the size statement only
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S13-03) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S13-03.2, part 5.
+
+
+#### Prompt S13-03.1: piece-view control and info-card record (read-only)
+
+- **Kind:** confirmation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only; reads and local measurement only; the record is the only document change
+- **Branch:** `docs/s13-03-piece-record`
+- **Status:** Open
+
+**1. Deliverables**
+**Read-only.** From `PieceViewer.tsx`, `ControlBar.tsx`, `DownloadButton.tsx`, `OwnerDownload.tsx`, `PiecePage.tsx`, the standalone route and `buildPieceDownload`: (1) list every control on the regular page, standalone view, fullscreen and downloaded file, with the rule that shows or hides it; (2) map each to the scheme: which sit in the top-left group, which in the top-right group, which in the single-piece panel, which in the info card, and where Love, its count and Open on its own go; (3) name the rows the single-piece info card holds from data the piece already has (title, description, artist, kind, version, instrument and microphone declaration, "How this piece works"), and what the versions region lists from `src/core/versionRules.ts`, without a new field; (4) name the download choices and size statement the panel shows today and confirm the permission floor; (5) state what the scheme's piece 'view full size' overlay is in AugmentrART terms (the standalone view, or the S13-05 overlay without Prev and Next). Mark every point not readable from the record as a named owner question. Grade each claim.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-03.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-03; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own.
+
+**3. Data structures and algorithms**
+None committed.
+
+**4. Testing**
+Read-only reads only; no gate beyond `git diff --check`. The diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/s13-03-piece-record` and verified with `git ls-remote`; every control has one named scheme home. **Gate, written now:** S13-03.2 builds only from this record's mapping.
+
+
+#### Prompt S13-03.2: build the piece views on the scheme
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/piece-scheme`
+- **Status:** Open
+
+**1. Deliverables**
+On the regular piece page and the fullscreen piece view: the S13-01 groups over the viewer (top-left: view piece full size, download menu button, Take screenshot; top-right: sound, piece controls opening the single-piece panel, hand gesture guide, expand), the download menu button opening the black panel with today's choices and the size statement and shown only where the viewer may download, the single-piece panel, and the dark info card below the viewer. The fullscreen piece view keeps the groups and the S12-03 X and Escape. Where a control has no function for a piece (no camera declared), it is not mounted.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-03.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-03; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+Every control in the S13-03.1 mapping works from its new home. A piece that declares nothing shows only the groups' always-present controls. At 375 the groups and the panel fit without a page scrollbar caused by the controls (finding 9 itself stays slice 14 item 4; this build does not claim it closed).
+
+**3. Data structures and algorithms**
+Reuse of the S13-01 shell and the existing `exhibitControls(settings, kind)` rule. The info card reads existing piece data; the versions region reads existing version rows. No new field.
+
+**4. Testing**
+`npm test` (fresh disposable database `augmentrart_s13_03_test`) and `npm run check` as separate commands; component tests for the mapping, the permission-gated download menu, hide flags through `exhibitControls`, and the card rows; `tests/exhibitControls.test.ts`, `tests/cameraOverlay.test.ts` and `tests/boundaries.test.ts` pass; a Playwright run at 375 and 1280 (automated, simulated); `git diff --check` clean; the diff holds only the named files, tests and `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** at 375 and 1280 the regular and fullscreen piece views show the scheme, every control in the mapping works, a non-owner sees no download control, and the branch is pushed on `feat/piece-scheme` and verified with `git ls-remote`. The owner's look stands at S13-07.
+
+
+#### Prompt S13-03.3: merge of `feat/piece-scheme`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/piece-scheme`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-03.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-03; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompts name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s13_03_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+### S13-04: Immersive views: the immersive forms on the scheme
+
+- **Depends on:** S13-01 merged and S13-02.1 closed (its react-node record names the world view's movement); S13-04.1 is read-only and may start after S13-00 merges (a sequencing choice)
+- **Creates:** tests
+- **Changes:** `src/web/features/rooms/ImmersiveImage.tsx`, the immersive forms mounted by `src/web/features/viewer/PieceViewer.tsx` (the 2D gallery form and the 3D world form), `src/web/features/controls/ControlBar.tsx` only for what it hands over, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
+- **GitHub number:** at creation, from #157 (slot 5 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **Milestone:** 13, "Slice 13: Viewing surface redesign"
+- **Status:** Open
+- **Source anchor:** scope list item 1 (immersive VR views) and item 2; `docs/DESIGN.md` "Immersive gallery view (2D pieces)" and "Immersive world view (3D pieces)" (steering by drag or swipe, arrow keys or W A S D, a small move pad on touch); S11-08 walk finding 6 as routed by S12-00: "Image room view needs Reset view and clearer orbit controls; back to room link squeezed; picture does not animate" (design, slice 13 first work); scheme fact, quoted: "No VR or headset control exists on those pages"
+- **Target user profiles:** Curious Visitor (looks around a piece); Independent Interactive Artist (their immersive piece keeps its steering)
+- **Platform effect:** Browser. No headset control and no browser-only trick: the scheme source has no VR or headset control and neither does this entry. The 2D gallery form, the 3D world form and the image view stay web views. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** The immersive forms' own move pad, bar and back link give way to the scheme: the groups, the movement cross with float up and float down (the world form has height), the zoom slider, Reset view and the one panel. The image view gains Reset view and a clear orbit control and an unsqueezed way back, from the scheme. Pieces are unchanged.
+- **What must not break:** every current function keeps working under the new scheme: camera and its placements, microphone, instruments and their settings, hand steering with its grammar unchanged (`src/core/handGrammar.ts`), downloads with their permission floors, Take screenshot, the exhibit control hide flags (`src/core/exhibitControls.ts`), the settings registry and its two doors. The redesign moves and restyles controls and removes no function. Piece format unchanged. The sandbox stays allow-scripts only. Slices 9, 10, 11 and 12 stay at 0 Open / 32, 49, 37 and 25 Closed; steering by drag, keys and touch in both forms; reduced-motion behaviour (no entry movement); the gallery room's narrow look range; the image view's render and orbit (S11-04, passed in S11-08); the piece's own keys inside the frame
+- **Maintainability criteria:** immersive forms mount the same shell as the room; one movement meaning per form, from the S13-02.1 record
+- **Smallest space:** no new field, table or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S13-04) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S13-04.2, part 5. **Overlap, stated once:** S11-08 finding 5 ("View focused image" leaves the room) stays slice 14 item 5; this entry builds only the image view's own controls (finding 6) and does not move the image view inside the room. Slice 14 item 4 (phone height) is not claimed closed here.
+
+
+#### Prompt S13-04.1: immersive forms inventory and scheme mapping (read-only)
+
+- **Kind:** confirmation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only; reads and local measurement only; the record is the only document change
+- **Branch:** `docs/s13-04-immersive-record`
+- **Status:** Open
+
+**1. Deliverables**
+**Read-only.** For the 2D gallery form, the 3D world form and the image view (`ImmersiveImage.tsx`): (1) list each control and each input path (drag, key, touch pad, hand) by file and line, from the code and, for the world form's real movement, from the S13-02.1 record (the react-node behaviour for tap versus hold stays as that record names it; this record does not restate it as settled); (2) say which immersive forms have a vertical range for float up and float down and which do not, so no float button is mounted without a function; (3) map each existing control to its scheme home (groups, cross, slider, panel, Reset view) and name what leaves; (4) list what the image view needs for Reset view and a clear orbit control, and why the back link is squeezed (by the CSS, with the rule named); (5) confirm that no VR or headset control exists today and none is added. Grade each claim.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-04.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-04; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own.
+
+**3. Data structures and algorithms**
+None committed.
+
+**4. Testing**
+Read-only reads only, with fixed-string searches and counts; no gate beyond `git diff --check`. The diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/s13-04-immersive-record` and verified with `git ls-remote`; every immersive control has one named scheme home or a stated reason to leave. **Gate, written now:** S13-04.2 builds only from this record.
+
+
+#### Prompt S13-04.2: build the immersive forms on the scheme
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/immersive-scheme`
+- **Status:** Open
+
+**1. Deliverables**
+Mount the S13-01 shell on the 2D gallery form, the 3D world form and the image view: the two groups, the movement cross with float up and float down only where S13-04.1 names a vertical range, the zoom slider, the one panel (with the form's existing rows only), Reset view in the panel and the way back placed in the group or header so it is readable at 375. The move pad of the world form is replaced by the cross.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-04.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-04; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+Each form steers by every path it had before (drag, keys, touch, hand), now also from the cross; Reset view returns the default framing and zoom; the image view orbits by drag and by the cross, and its picture is unchanged.
+
+**3. Data structures and algorithms**
+Reuse of the S13-01 shell and the movement meaning from S13-02.1; no new field.
+
+**4. Testing**
+`npm test` (fresh disposable database `augmentrart_s13_04_test`) and `npm run check` as separate commands; `tests/imageRoom.test.ts` and `tests/boundaries.test.ts` pass; component tests for the mapping and for no dead button; a Playwright run at 375 and 1280 (automated, simulated); `git diff --check` clean; the diff holds only the named files, tests and `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** at 375 and 1280 the three forms show the scheme, every control in the S13-04.1 mapping works, no VR or headset control exists, and the branch is pushed on `feat/immersive-scheme` and verified with `git ls-remote`. The owner's look stands at S13-07.
+
+
+#### Prompt S13-04.3: merge of `feat/immersive-scheme`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/immersive-scheme`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-04.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-04; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompts name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s13_04_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+### S13-05: Overlay and guide: the full-view overlay, embed pills and the hand gesture guide
+
+- **Depends on:** S13-01 merged. S13-05.1 is read-only and may start after S13-00 merges (a sequencing choice). S13-02 and S13-03 are sequencing choices, not dependencies: the groups open the guide and the overlay, and a group button is mounted only when its target exists
+- **Creates:** tests; a guide dialog component and its text
+- **Changes:** `src/web/components/WallOverlay.tsx`, `src/web/components/RoomPiece.tsx`, `src/web/features/embed/EmbedCode.tsx`, `src/web/features/wall/ArtistWall.tsx` (the wall overlay opens the same overlay), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
+- **GitHub number:** at creation, from #157 (slot 6 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **Milestone:** 13, "Slice 13: Viewing surface redesign"
+- **Status:** Open
+- **Source anchor:** scope list item 2 ("the hand gesture guide dialog; the full-view overlay with Prev and Next; embed buttons and the dark info card below the viewer"); scheme facts, quoted: "The hand gesture guide is a centred black rounded card, about 640 px wide ... five steps with progress dots, Previous and Next. The five steps are Look, Move, Orbit, Zoom, Stop safely"; "The guide holds no camera-enable button; a note states the camera is optional, off by default, and on only while in use"; "one dark pill with Prev and Next stepping through the pieces in exhibits order"; "Embed sits below the viewer as two outlined pills; each copies its code and shows a confirmation toast"
+- **Target user profiles:** Curious Visitor (steps through pieces, learns the hand control); Aspiring Creator and Independent Interactive Artist (copy embed code, share)
+- **Platform effect:** Browser. The guide and overlay are plain React and CSS; the clipboard write is the one browser call and has a plain failure note. The camera stays visitor-activated only. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** The exhibit overlay's own toolbar is replaced by the scheme's full-view overlay: a black full-viewport overlay with the title, a sound button, download pills where permitted and a close button, and one dark Prev and Next pill at the bottom centre. The embed field gains two pills that copy and confirm; this answers S11-08 finding 4 (embed copy button), which S12-00 had pointed to slice 14 (the embed visibility toggle, slice 14 item 14, is a different thing and stays there). The guide is new.
+- **What must not break:** every current function keeps working under the new scheme: camera and its placements, microphone, instruments and their settings, hand steering with its grammar unchanged (`src/core/handGrammar.ts`), downloads with their permission floors, Take screenshot, the exhibit control hide flags (`src/core/exhibitControls.ts`), the settings registry and its two doors. The redesign moves and restyles controls and removes no function. Piece format unchanged. The sandbox stays allow-scripts only. Slices 9, 10, 11 and 12 stay at 0 Open / 32, 49, 37 and 25 Closed; the exhibit control rule in the overlay (the S10-01 one rule for both views); Escape and focus return to the opener; the overlay focus trap; the camera never opens from the guide; the guide text names only gestures that `handGrammar.ts` actually has
+- **Maintainability criteria:** one overlay component serves the room, the wall and the single piece (Prev and Next shown only where there is a next piece); one guide component; one toast
+- **Smallest space:** no new field, table or dependency; the guide text is static copy in the components, not stored
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S13-05) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S13-05.2, part 5.
+
+
+#### Prompt S13-05.1: hand grammar, overlay and embed record (read-only)
+
+- **Kind:** confirmation
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only; reads and local measurement only; the record is the only document change
+- **Branch:** `docs/s13-05-overlay-record`
+- **Status:** Open
+
+**1. Deliverables**
+**Read-only.** (1) From `src/core/handGrammar.ts`, `src/web/features/rooms/SilentRoomController.ts` and `src/web/sharedTracking.ts`: the gestures the hand grammar actually has (its states, the dead zone, the palm-scale zoom), so the five guide steps Look, Move, Orbit, Zoom and Stop safely each name a real function with real wording, and any step with no matching gesture is stated and left out or reworded, never invented; the grammar itself is not changed. (2) From `WallOverlay.tsx`, `RoomPiece.tsx` and `ArtistWall.tsx`: what the overlay mounts today (Previous, Next, Close, sound, Fullscreen, Reset view, Take screenshot, the owner's Download, the microphone and instrument slots) and where each goes in the full-view overlay (header: title, sound, download pills, close; bottom: Prev and Next); the order of "exhibits order"; the single-piece overlay as the same minus Prev and Next. (3) From `EmbedCode.tsx` and the embed page: what the two embed codes are (ASSUMPTION: the iframe code and the page link), whether the field already copies, and the confirmation wording. (4) Where the guide opens from and how it behaves with the camera (no enable button; the note text). Grade each claim; put open points to the owner as named questions.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-05.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own.
+
+**3. Data structures and algorithms**
+None committed.
+
+**4. Testing**
+Read-only reads only; no gate beyond `git diff --check`. The diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/s13-05-overlay-record` and verified with `git ls-remote`; the five steps each name a real gesture or are stated otherwise. **Gate, written now:** S13-05.2 builds only from this record.
+
+
+#### Prompt S13-05.2: build the overlay, embed pills and guide dialog
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/overlay-guide`
+- **Status:** Open
+
+**1. Deliverables**
+The full-view overlay on the scheme (black, full viewport; header with the piece title, a sound button, download pills where permitted and a close button; the dark Prev and Next pill at the bottom centre; the same without Prev and Next for a single piece), with the focus trap and Escape as built; two outlined embed pills below the viewer that copy their code and show a toast, with a plain note if the clipboard is refused; the hand gesture guide dialog (a centred black rounded card, about 640 px wide, a close button, five steps with progress dots, Previous and Next, the note that the camera is optional, off by default and on only while in use, no camera-enable button) opened from the top-right group; the dark pill toast "hand steering ready" at the bottom centre when hand steering starts.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-05.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+Prev and Next step through the pieces in exhibits order and stop at the ends; the guide steps and closes by button, key and Escape; embed pills copy and confirm; the overlay shows only the controls the piece's `exhibitControls` allows.
+
+**3. Data structures and algorithms**
+Reuse of the S13-01 shell. The guide is an ordered list of five static steps; the step index is local state. No new field.
+
+**4. Testing**
+`npm test` (fresh disposable database `augmentrart_s13_05_test`) and `npm run check` as separate commands; component tests for stepping, the ends, the focus trap, Escape and focus return, the guide steps, the clipboard failure note, and that the guide mounts no camera control; `tests/exhibitControls.test.ts` and `tests/boundaries.test.ts` pass; `tests/e2e/embed.spec.ts` runs and passes or is updated by name; a Playwright run at 375 and 1280 (automated, simulated); `git diff --check` clean; the diff holds only the named files, tests and `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** at 375 and 1280 the overlay, embed pills and guide work as stated, the camera never opens from the guide, and the branch is pushed on `feat/overlay-guide` and verified with `git ls-remote`. The owner's look stands at S13-07.
+
+
+#### Prompt S13-05.3: merge of `feat/overlay-guide`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/overlay-guide`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-05.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompts name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s13_05_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+### S13-06: Slice 13 review
+
+- **Depends on:** S13-02 to S13-05 merged (or closed by recorded decision)
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the review record) only
+- **GitHub number:** at creation, from #157 (slot 7 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **Milestone:** 13, "Slice 13: Viewing surface redesign"
+- **Status:** Open
+- **Source anchor:** the S13-02 to S13-05 build records and the scheme facts in S13-01
+- **Target user profiles:** all four
+- **Platform effect:** none (read-only review of the merged code).
+- **What changes for existing users and pieces:** Nothing, unless the review finds a blocking issue; then the next planning step writes a fixes entry, or a named build entry takes the fix only by an owner ruling recorded at that time.
+- **What must not break:** nothing is edited but the review record
+- **Maintainability criteria:** one review record, findings graded and ranked
+- **Smallest space:** no code, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S13-06) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S13-06.1, part 5.
+
+
+#### Prompt S13-06.1: review
+
+- **Kind:** review
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read-only; the record is the only document change
+- **Branch:** `docs/slice-13-review`
+- **Status:** Open
+
+**1. Deliverables**
+A review of the slice 13 builds on `main`: that every function in the S13-01 disposition table is reachable from its scheme home on every surface (a function lost or a dead button is a finding); that tap and hold behaviour is built as S13-02.1 recorded it and stated as a choice where the record could not settle it; the keyboard path against the carried finding; the capture fix against its recorded cause; the guide text against `handGrammar.ts` (no gesture named that the grammar lacks); the overlay Prev and Next order against the exhibits order; that no stored field, migration, dependency or piece-format change entered; the icon-versus-word default and the accessible names; the 44-pixel and keyboard floor on every new control; the sandbox attribute unchanged. Findings graded CONFIRMED, LIKELY or ASSUMPTION and ranked; each blocking finding named. **No build inside the review.** A fix the review finds gets its own entry, or joins a named build entry only by an owner ruling recorded at that time. The lane (tool and model) is the S12-05 pattern; if the allowance is spent, the owner rules on a substitution at that time, and the record states what ran.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-06.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-06; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Read-only; fixed-string searches in a fresh clone of `main`; `npm test` and `npm run check` on the merged tree as separate commands, against a fresh disposable database `augmentrart_s13_06_test`; `git diff --check` clean; the diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/slice-13-review` and verified with `git ls-remote`; blocking findings, if any, are named. The record lists what it could not check (anything needing the owner's real hand, camera, room or phone, which stands at S13-07). No real user, willingness-to-pay or WCAG claim rests on the review.
+
+
+#### Prompt S13-06.2: merge of `docs/slice-13-review`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-13-review`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-06.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-06; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompts name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s13_06_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+### S13-07: Replit deploy and deployed walk (slice 13), with the owner's deferred read
+
+- **Depends on:** S13-06 merged; blocking review findings settled
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the deploy and walk record) only
+- **GitHub number:** at creation, from #157 (slot 8 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **Milestone:** 13, "Slice 13: Viewing surface redesign"
+- **Status:** Open
+- **Source anchor:** S13-02 to S13-05 pass tests; the S12-06.2 walk record ("the owner ruled the current button scheme unsatisfactory, skipped his part ... and deferred his own read to the end of slice 13"); the S11-08 walk record's method for an exact signed-in 375 frame; scope list item 6
+- **Target user profiles:** all four
+- **Platform effect:** Live site on Replit at augmentrart.com; walked at exact 375, 1280 and 1920, signed out and signed in; the owner's real hand, camera, keyboard, room, screen and iPhone in Safari.
+- **What changes for existing users and pieces:** The slice 13 builds go live. Any migration is stated and checked against both databases, read-only, before the publish (none is planned).
+- **What must not break:** the S10-13, S11-08 and S12-06 passes (thumbnail coverage 8 of 8, inclusion, site chrome, platform room look, the bundle floor, the single-piece download with no `i.replit.com`); hosted sign-in (proved by this deployed walk, not by a local `@clerk/testing` sign-in); the live database
+- **Maintainability criteria:** one walk record with every owner check in his words
+- **Smallest space:** no code, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S13-07) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S13-07.1, part 5.
+
+
+#### Prompt S13-07.1: deploy and deployed walk
+
+- **Kind:** deploy and deployed walk
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/replit-deploy-slice13`
+- **Status:** Open
+
+**1. Deliverables**
+Slice 13 published on Replit from `main` after the publish gate (what changed since the published files; any migration stated and checked against both databases, read-only, before the publish; the ledger read is not skipped this time). Publishing is the owner's approval. The deployed walk is recorded here, the method for an exact signed-in 375 frame stated before the walk.
+
+**Automated walk (simulated; no public, willingness-to-pay or WCAG claim rests on it):** the scheme on the room, the three immersive forms, the regular, fullscreen and standalone piece views, the overlay, the embed pills and the guide at 375, 1280 and 1920, signed in and signed out; every function in the S13-01 disposition table reached from its new home; the S12-02 keyboard case at 1920 retested with single taps (the carried finding) and with held keys; the room screenshot downloaded and opened, the piece frames showing their pieces (the carried finding); no dead button; thumbnail coverage and page health.
+
+**Owner steps, the owner's deferred read from slice 12 (his words recorded; a failed owner check is a finding, not a pass):** (1) his look and feel judgment on the new scheme across the room, the immersive views and the piece views; (2) hand pass against the Dec 19, 2026 thresholds (comment 7877575550 on issue #151), on his hand, camera and room; (3) fullscreen, a real click and a real Escape; (4) keyboard retest including held keys, at 1920, on his machine; (5) screenshot retest with live pieces, his look at the PNG; (6) the readout picture proof with the readout on screen; (7) the WebKit proof on his iPhone in Safari. The owner's only manual actions are the judgments only he can make; everything else is automated.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-07.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-07; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own. No metered AI call; no key value read into any record.
+
+**3. Data structures and algorithms**
+None. If the gate finds a migration, the walk stops after the ledger and schema check and the owner decides.
+
+**4. Testing**
+As the walk list. Hosted sign-in is proven by this deployed walk. File-content checks name their tree: the working tree of the branch, and `git show origin/<branch>:docs/ISSUES.md` for a branch tree in a fresh clone.
+
+**5. Criteria and pass test**
+Every automated check passes at all three widths, or each failure is recorded as a finding with its own issue. **Pass test:** the record is committed on `feat/replit-deploy-slice13` and verified with `git ls-remote`; the owner's seven steps are recorded in his words. The two carried findings pass only on the retest on the deployed build (keyboard at 1920 wide; room capture frames); if either fails it is a finding and returns to its entry by an owner ruling.
+
+
+#### Prompt S13-07.2: merge of `feat/replit-deploy-slice13`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/replit-deploy-slice13`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-07.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-07; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompts name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s13_07_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
 ## Slice 14: Personal spaces and design
 
 (The old slice 10, moved whole, with the Dec 17, 2026 additions below. It became slice 11 by the Dec 17, 2026 slice 10 insert, slice 12 by the Dec 18, 2026 slice 11 insert, slice 13 by the Dec 19, 2026 split, and slice 14 by the Dec 19, 2026 pass 5 insert. Its AI, sharing and profile items moved to slice 15 by the split. Its overlay button layout and control bar organisation items (old items 1 and 12) moved to slice 13 by the pass 5 insert; item numbers here are kept so that pointers hold, and items 1 and 12 are marked below.)
