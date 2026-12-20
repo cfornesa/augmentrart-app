@@ -17901,7 +17901,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; reads and local measurement only; the record is the only document change
 - **Branch:** `docs/s13-05-overlay-record`
-- **Status:** Open
+- **Status:** Closed (merge `880f1b3714d7b30165055f386bf3c28503f8703f`; `npm run check`, `npm test` 264/264, `npm run build` and `git diff --check` passed)
 
 **1. Deliverables**
 **Read-only.** (1) From `src/core/handGrammar.ts`, `src/web/features/rooms/SilentRoomController.ts` and `src/web/sharedTracking.ts`: the gestures the hand grammar actually has (its states, the dead zone, the palm-scale zoom), so the five guide steps Look, Move, Orbit, Zoom and Stop safely each name a real function with real wording, and any step with no matching gesture is stated and left out or reworded, never invented; the grammar itself is not changed. (2) From `WallOverlay.tsx`, `RoomPiece.tsx` and `ArtistWall.tsx`: what the overlay mounts today (Previous, Next, Close, sound, Fullscreen, Reset view, Take screenshot, the owner's Download, the microphone and instrument slots) and where each goes in the full-view overlay (header: title, sound, download pills, close; bottom: Prev and Next); the order of "exhibits order"; the single-piece overlay as the same minus Prev and Next. (3) From `EmbedCode.tsx` and the embed page: what the two embed codes are (ASSUMPTION: the iframe code and the page link), whether the field already copies, and the confirmation wording. (4) Where the guide opens from and how it behaves with the camera (no enable button; the note text). Grade each claim; put open points to the owner as named questions.
