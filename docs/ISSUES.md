@@ -16985,7 +16985,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 - **Changes:** `src/web/components/scheme/` (new), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`. No surface file is changed here: the surfaces adopt the shell in S13-02 to S13-05.
 - **GitHub number:** 158
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** scheme facts in the S13-00 starter, quoted: "Overlay buttons are dark charcoal-grey rounded squares, about 48 px, white icons, in two tight groups inset about 16 px from the viewer edges"; "Movement sits mid-left: a cross of four round pale translucent buttons (forward, left, right, backward), with float up and float down round buttons below the cross. No turn buttons"; "Zoom sits mid-right: a vertical slider, thin pale track, white round knob, magnifier icon above it"; "The settings panel is one black opaque rounded panel under the top-right group"; "A dark pill toast announces hand steering ready at the bottom centre". Scope list item 2 (the scheme parts, by name) and item 3 (extras fit inside)
 - **Target user profiles:** Curious Visitor (reaches every control at once); Tinkerer and Aspiring Creator (settings in one panel); Independent Interactive Artist (their piece keeps every function)
 - **Platform effect:** Browser, web only; the components are plain React and CSS with pointer events (touch, pen and cursor alike), so a web view and the later app shells behave the same. No hover-only control. Piece format unchanged. Checked at 375 and 1280.
@@ -17118,7 +17118,7 @@ Not built in S13-01.2 (named so nothing is lost): the hand gesture guide dialog 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/scheme-shell`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The components the record names, under `src/web/components/scheme/`: **IconButton** (a dark charcoal-grey rounded square, about 48 px, a white icon, an accessible name, a word shown on focus); **ButtonGroup** (a tight group inset about 16 px from the viewer edge, top-left or top-right, wrapping safely at 375); **MovementCross** (four round pale translucent buttons in a cross, plus float up and float down below it, reporting press-start and press-end per direction, with no turn buttons and no movement meaning); **ZoomSlider** (a vertical thin pale track, a white round knob, a magnifier icon above it; a click on the track jumps to that point; one value out); **SettingsPanel** (one black opaque rounded panel under the top-right group, sectioned rows, closes on its toggle and on Escape, scrolls within the viewer); **Toast** (a dark pill at the bottom centre, polite live region). Styles in `src/web/styles.css` on the existing tokens. Tests for each.
@@ -17163,7 +17163,7 @@ CONFIRMED: the components have render, accessible-name, keyboard, focus-order an
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/scheme-shell`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
