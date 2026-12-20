@@ -17366,6 +17366,16 @@ The scheme check passed at 375, 1280 and 1920: keyboard, cross, zoom,
 panel and expanded view, target sizes and page width. These are simulated
 checks. The owner's real view and held-key retest remain at S13-07.
 
+**Failure attribution.** Baseline `78fc2d748125654f9c77f020d96c4dd46451be36`
+reported 156 passed, 5 skipped and 31 failed. The build run reported 165
+passed, 5 skipped and 24 failed. By test name and viewport, 23 failures
+overlapped, 8 occurred only on baseline, and 1 occurred only in the build
+run. The latter was the phone “hidden and absent instruments” assertion
+before it opened Piece controls. The corrected assertion in this build
+passed on both viewports. The affected instrument and thumbnail runs passed
+12 of 12, and the full unit suite passed 259 of 259. The full runs used
+different room assertions as the build tests were updated during the run.
+
 *5. Criteria and pass test.* The Curious Visitor can walk by cross, keys or
 click; the Tinkerer and Independent Interactive Artist can reach the panel,
 camera, instruments, screenshot and permitted downloads. Verify the pushed
