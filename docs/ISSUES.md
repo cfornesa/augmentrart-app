@@ -11169,7 +11169,7 @@ The slice 5 to 8 rules for every issue apply, with these:
 1. **Splits and merges against the expected grouping (reasons):** none merged, none split. The nine expected items stand as S9-00 to S9-08 (planning, steering and grammar, room, wall, effects and microphone, instruments, downloads, review, deploy). The dependency order does not invert.
 2. **Room hand navigation is scoped in S9-02 (the room entry), not S9-01.** Reason: the dedicated silent controller is a room concern that needs the room to exist; S9-01 delivers the grammar as a reusable core rule, and S9-02 consumes it through a controller that never loads the sound engine's settings. CONFIRMED (this plan's choice; the audit fact it serves is the silent controller).
 3. **The "collection" in the collection room and the collection ZIP is a set of published pieces read through the existing public routes** (one artist's published pieces, or one page of the public gallery). It is not a user-built collection: no collection record, no items list, no order, no editor. User-built collections stay parked and appear in no entry. ASSUMPTION; the S9-02 first step confirms the existing read routes can supply the set, and stops if a new route or field is needed.
-4. **Where the room and the wall mount now:** each is reached by a plain link from the existing artist page (and the room also from the public gallery); their designed home on the artist gallery page is slice 13 work. The exact addresses are named at build. ASSUMPTION.
+4. **Where the room and the wall mount now:** each is reached by a plain link from the existing artist page (and the room also from the public gallery); their designed home on the artist gallery page is slice 14 work. The exact addresses are named at build. ASSUMPTION.
 5. **Where the sonic voice lives:** the roadmap and the brief call it the S8-04 `sonic_params` record; the architecture table read for this plan lists the instrument attribute (`data-instrument`) and does not show a `sonic_params` row. S9-04's first step reads the registry and records the real name; the new sonic fields extend that one record or element, never a second store. LIKELY.
 6. **Download shape:** parity of purpose, not of shape. The S8-08 exception (the file drops Love, Download, Open on its own and the immersive rooms, and names its limits inside the file) stands; slice 9 adds a bundle choice as data and the ZIP, nothing about PHP's file layout.
 
@@ -11751,7 +11751,7 @@ Step 0: origin and both tips as reported; the diff holds only the S9-05 build fi
 - **What changes for existing users and pieces:** Existing single-piece download keeps its shape and its permission. New: a collection or wall ZIP and a bundle choice that decides which features a download includes.
 - **What must not break:** the S8-08 per-piece download permission and its 403s; the S8-08 portable file and its stated limits; the S8-09 engine-only-on-opt-in rule and stated size; the sandbox in the downloaded file; no draft or archived piece in any download; downloads for owners only as today unless S9-06.1's first step records otherwise
 - **Maintainability criteria:** one bundle rule in core decides the contents for single, wall and collection downloads; no second builder
-- **Smallest space:** no table or setting. The bundle choice is request data (a list of features), not stored. A ZIP writer dependency enters only if none is present, named with its size first. The menu that asks the choice is slice 13 work; this issue builds what the bundle includes and accepts the choice as input.
+- **Smallest space:** no table or setting. The bundle choice is request data (a list of features), not stored. A ZIP writer dependency enters only if none is present, named with its size first. The menu that asks the choice is slice 14 work; this issue builds what the bundle includes and accepts the choice as input.
 - **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S9-06) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code; the close-out commit flips it to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
 - **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
 - **Acceptance criteria and pass test:** in Prompt S9-06.1, part 5.
@@ -12201,10 +12201,10 @@ The slice 5 to 9 rules for every issue apply, with these:
 1. **Regrouping against the proposed set: none.** The thirteen proposed entries stand as S10-00 to S10-13. F1 and F3 share S10-01 (F3 depends on F1). Reason for keeping click-to-move and direction placement together in S10-04: both change the same room controls and the same movement rule. CONFIRMED (this plan's choice).
 2. **Thumbnail ruling recorded in full (CONFIRMED, owner, Dec 17, 2026):** a thumbnail must exist for every published piece, on the home page and the artist page, for 2D and 3D pieces. It supersedes the slice 8 allowance (S8-02, S8-03) that styled-HTML-only pieces keep the neutral tile. The slice 8 limits (capture inside the piece only; no capture library; no server rendering; no background job; no `allow-same-origin`) stay in force until S10-07.1's cause and limits record names a limit that must change and the owner rules it. Nothing in this plan drops a limit.
 3. **Hard dependency order** (no entry depends on a later one): S10-01 before S10-02, S10-09 (the exhibit surface hosts microphone and instruments); S10-03 before S10-04 (the movement rule and controller); S10-04 before S10-05 (the extent is an input to the move rule, which S10-05 supplies); S10-05 before S10-06, S10-11 (room header and surface); S10-06 before S10-10 (header and download control settle first). The remaining line is a **staging choice** so no two issues edit the same files at once.
-4. **Download:** LIKELY no download control exists in the room or wall views and the ZIP routes have no visible control; S10-06.1 confirms this before any build. The floor (owner-only, published, download on) does not change. The bundle menu stays slice 13. The owner room download walk S9-08 did not run is written in S10-06 and run on the live site in S10-13, because it needs the deployed room.
+4. **Download:** LIKELY no download control exists in the room or wall views and the ZIP routes have no visible control; S10-06.1 confirms this before any build. The floor (owner-only, published, download on) does not change. The bundle menu stays slice 14. The owner room download walk S9-08 did not run is written in S10-06 and run on the live site in S10-13, because it needs the deployed room.
 5. **Inclusion (S10-08):** only the platform room at /room is ruled. User-built named collections stay parked. The six questions stand in the owner's decision format with recommendations that are ASSUMPTION. The format is stated in the entry because the repo defines none.
-6. **The slice 13 line (S10-11):** slice 10 builds the platform room's look only, owner-set in the admin panel. Per-piece frame choice, and user collection and personal wall colours and frames, stay slice 13 with the artist-layer design system; the look rule is written for reuse. Parts of that are not ruled in here.
-7. **Site chrome versus slice 13 "brand header":** S10-10 builds the working structure (icon, hamburger, no overlap). Brand styling and site-layer design of the header stay slice 13. The slice 13 control bar items (duplicate Stop, direction buttons reachable at full camera opacity) stay slice 13; S10-04 only places the room's own arrows.
+6. **The slice 14 line (S10-11):** slice 10 builds the platform room's look only, owner-set in the admin panel. Per-piece frame choice, and user collection and personal wall colours and frames, stay slice 14 with the artist-layer design system; the look rule is written for reuse. Parts of that are not ruled in here.
+7. **Site chrome versus slice 14 "brand header":** S10-10 builds the working structure (icon, hamburger, no overlap). Brand styling and site-layer design of the header stay slice 14. The slice 13 control bar items (duplicate Stop, direction buttons reachable at full camera opacity) stay slice 13; S10-04 only places the room's own arrows.
 8. **No icon file found:** a file-name search of the clone found no icon or logo asset. LIKELY. S10-10 stops and asks for the file if it is missing; no stand-in is drawn.
 9. **Who sets the piano range** (artist, visitor or both) is not ruled. ASSUMPTION: artist default through both doors, visitor override in the browser only. S10-09 asks the owner first.
 10. **The room's piece set** is one page of the public gallery (S9 ruling 3), so "as many as exist" may need the room to extend as pages load. S10-05 confirms.
@@ -12843,7 +12843,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the S10-
 - **What changes for existing users and pieces:** The owner can find and use download from the room view and the wall. The floor does not change: only the signed-in owner of a piece downloads it, only published pieces with download on, as in S9-06.
 - **What must not break:** the S8-08 per-piece permission and its 403s; the S9-06 published-only floor; the ZIP omissions list in its README; no draft, archived or private piece in any download; the microphone never in a download; the S8-05 control bar on the piece page
 - **Maintainability criteria:** the room asks the existing download routes and rules, and builds no second builder
-- **Smallest space:** no new field, setting or route. The bundle menu stays slice 13 work (S9 ruling); this control calls the routes with the full bundle.
+- **Smallest space:** no new field, setting or route. The bundle menu stays slice 14 work (S9 ruling); this control calls the routes with the full bundle.
 - **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-06) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
 - **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
 - **Acceptance criteria and pass test:** in Prompts S10-06.1 and S10-06.2, part 5.
@@ -13426,7 +13426,7 @@ The automated gates passed. The owner check for keys reading as keys, range feel
 - **Target user profiles:** all four
 - **Platform effect:** Browser; touch and keys; the same header in a later app shell. Checked at 375, 500 and 1280 (the three widths where F5 was seen).
 - **What changes for existing users and pieces:** The heading shows the actual AugmentrART icon at the upper left and a hamburger at the upper right that opens and closes the menu: full width on a phone, a sized panel on a desktop. The room header no longer overlaps the site nav. The links in the menu are the links the nav has today.
-- **What must not break:** the nav links, sign-in and sign-out, the admin link for the owner; the focus order (the slice 13 accessibility floor starts here); the room's "Back" link; every page's layout under the header; keyboard reach and 44-pixel targets
+- **What must not break:** the nav links, sign-in and sign-out, the admin link for the owner; the focus order (the slice 14 accessibility floor starts here); the room's "Back" link; every page's layout under the header; keyboard reach and 44-pixel targets
 - **Maintainability criteria:** one header component, one menu state, one place the room header sits under it
 - **Smallest space:** no new field or setting. The icon is a static file.
 - **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S10-10) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
@@ -14000,11 +14000,11 @@ CONFIRMED: Finding 1, the blocking S10-12 review finding, is fixed on the merged
 
 # Future slices
 
-Roadmap for slices 7 to 16: scope lines, entry conditions and exit shapes. It holds no issue entries. Each slice's full entries are written by that slice's own planning pass, from the then-current `main`, after the prior slice closes.
+Roadmap for slices 7 to 17: scope lines, entry conditions and exit shapes. It holds no issue entries. Each slice's full entries are written by that slice's own planning pass, from the then-current `main`, after the prior slice closes.
 
-Grades as in `docs/ARCHITECTURE.md`. Unless marked otherwise, every line here is CONFIRMED (owner rulings, Dec 16, 2026, planning conversation "Plan future slices for AugmentrART"), cited below as [roadmap16]. Slices 7 to 9 are built and live; **nothing in slices 10 to 16 is built.** The slice map was reconciled on Dec 17, 2026 (Option A, owner ruling): the parity slice became slice 9, and the old slices 9, 10, 11 moved whole to 10, 11, 12. It was reconciled again the same day (pass 2): a new slice 10, room and gallery completion, was inserted after the S9-08 walk, and personal spaces and design, the shells proof and the store release moved whole to slices 11, 12 and 13. It was reconciled a third time on Dec 18, 2026 (pass 3, owner ruling): a new slice 11, the piece experience findings from the S10-13 deployed walk, was inserted, and personal spaces and design, the shells proof and the store release moved whole to slices 12, 13 and 14. It was reconciled a fourth time on Dec 19, 2026 (pass 4, owner ruling): the old slice 12 was split in two. Quality and defects became slice 12, personal spaces and design became slice 13, and sharing and AI became slice 14; the platform shells proof moved to slice 15 and the store and standalone release to slice 16. Slice map after the Dec 19, 2026 split: slice 12 is Quality and defects; slice 13 is Personal spaces and design; slice 14 is Sharing and AI; slice 15 is the platform shells proof; slice 16 is the store and standalone release. Sizing rule: a slice holds about eight entries at most, and a split happens at planning, not mid-build.
+Grades as in `docs/ARCHITECTURE.md`. Unless marked otherwise, every line here is CONFIRMED (owner rulings, Dec 16, 2026, planning conversation "Plan future slices for AugmentrART"), cited below as [roadmap16]. Slices 7 to 9 are built and live; **nothing in slices 10 to 17 is built.** The slice map was reconciled on Dec 17, 2026 (Option A, owner ruling): the parity slice became slice 9, and the old slices 9, 10, 11 moved whole to 10, 11, 12. It was reconciled again the same day (pass 2): a new slice 10, room and gallery completion, was inserted after the S9-08 walk, and personal spaces and design, the shells proof and the store release moved whole to slices 11, 12 and 13. It was reconciled a third time on Dec 18, 2026 (pass 3, owner ruling): a new slice 11, the piece experience findings from the S10-13 deployed walk, was inserted, and personal spaces and design, the shells proof and the store release moved whole to slices 12, 13 and 14. It was reconciled a fourth time on Dec 19, 2026 (pass 4, owner ruling): the old slice 12 was split in two. Quality and defects became slice 12, personal spaces and design became slice 13, and sharing and AI became slice 14; the platform shells proof moved to slice 15 and the store and standalone release to slice 16. It was reconciled a fifth time on Dec 19, 2026 (pass 5, owner ruling): a new slice 13, Viewing surface redesign, was inserted, and personal spaces and design, sharing and AI, the platform shells proof and the store and standalone release moved whole to slices 14, 15, 16 and 17. Slice map after the Dec 19, 2026 pass 5 insert: slice 12 is Quality and defects; slice 13 is Viewing surface redesign; slice 14 is Personal spaces and design; slice 15 is Sharing and AI; slice 16 is the platform shells proof; slice 17 is the store and standalone release. Sizing rule: a slice holds about eight entries at most, and a split happens at planning, not mid-build.
 
-The standing rules that bind all slices (maintainability as the goal, the smallest space test, safe removal, layer guards) are in `docs/ARCHITECTURE.md`, "Future work standing rules". Design scope for slices 8 to 16 is in `docs/DESIGN.md`, "Future slices design scope".
+The standing rules that bind all slices (maintainability as the goal, the smallest space test, safe removal, layer guards) are in `docs/ARCHITECTURE.md`, "Future work standing rules". Design scope for slices 8 to 17 is in `docs/DESIGN.md`, "Future slices design scope".
 
 **Owner total-set rulings, Dec 17, 2026 (CONFIRMED):** A parity slice follows slice 8 for the immersive room system and sonic depth, from the full PHP feature audit of Dec 17. Ruled Option A the same day: it is slice 9. The artist gallery wall is the gallery home, with all published pieces and a progressive live budget of 1/2/3 by viewport width. User-built named collections remain a later candidate. Platform/CMS and publishing clusters are not ported. Collection and gallery-wall ZIP downloads belong to the parity slice and include only public, download-approved pieces.
 
@@ -14012,7 +14012,7 @@ The standing rules that bind all slices (maintainability as the goal, the smalle
 
 Slices 1 to 6 are built, deployed, closed and live at augmentrart.com (slice 4, Dec 13, 2026; slice 5, Dec 15, 2026; slice 6, Dec 16, 2026). augmentrart.com has been the canonical live address since Dec 12, 2026. `main` stood at `86b3a578` when this was written, with 155 unit tests, and the browser suite at 90 passed, 0 failed, 4 designed skips [roadmap16; the tests were not run for this pass].
 
-**GitHub numbers (record):** slice 6 took 71 to 85. Slice 7 issues are created next and take the numbers from 86. The walk-feedback set stands unnumbered, inside slice 13 scope (slice 12 before the Dec 19, 2026 pass 4 split; slice 11 before the Dec 18, 2026 pass 3 insert; slice 10 before the Dec 17, 2026 pass 2 insert), and takes its numbers when the slice 13 issues are created (owner ruling, Dec 16, 2026). This roadmap assigns no GitHub numbers.
+**GitHub numbers (record):** slice 6 took 71 to 85. Slice 7 issues are created next and take the numbers from 86. The walk-feedback set stands unnumbered, inside slice 14 scope (slice 13 before the Dec 19, 2026 pass 5 insert; slice 12 between the Dec 19, 2026 pass 4 split and that insert; slice 11 before the Dec 18, 2026 pass 3 insert; slice 10 before the Dec 17, 2026 pass 2 insert), and takes its numbers when the slice 14 issues are created (owner ruling, Dec 16, 2026). This roadmap assigns no GitHub numbers.
 
 ## Planning inputs: the reference study
 
@@ -14089,8 +14089,8 @@ The study's "neither source has built" list binds planning. All of these are **n
    - ambient and automatic step modes;
    - movement sonification as a system.
 3. **The hand steering gesture grammar:** open palm looks; a dwell-confirmed pinch locks a pose; wrist displacement orbits or travels; palm scale zooms; release or hand loss stops at once. Planning first confirms the open cause question: whether module-only three.js pieces sit outside the current steering hook (the S8-11.5 record carries this as unconfirmed). It then scopes steering coverage plus the grammar.
-4. **The artist gallery wall:** all of an artist's published pieces at once; live budget one, two, three running pieces by screen width; the focused slot live and far slots resting as still surfaces. Its designed home on the artist gallery page is slice 13 work; this slice builds the wall itself.
-5. **Downloads, engine part:** collection and wall ZIP download under the published-only floor (only published pieces, only pieces whose per-piece download permission is on); the per-feature download choice (which features a download bundle includes: instruments, camera, hand movements), following the PHP camera and non-camera download shapes. The menu design for that choice is slice 13 work; this slice builds what the bundle includes.
+4. **The artist gallery wall:** all of an artist's published pieces at once; live budget one, two, three running pieces by screen width; the focused slot live and far slots resting as still surfaces. Its designed home on the artist gallery page is slice 14 work; this slice builds the wall itself.
+5. **Downloads, engine part:** collection and wall ZIP download under the published-only floor (only published pieces, only pieces whose per-piece download permission is on); the per-feature download choice (which features a download bundle includes: instruments, camera, hand movements), following the PHP camera and non-camera download shapes. The menu design for that choice is slice 14 work; this slice builds what the bundle includes.
 6. **The shared camera stream rule** from the audit: one camera stream and inference loop may serve camera view, theremin and hand motion together.
 7. **Open line carried into planning:** what a downloaded piece does with the microphone and the effects.
 
@@ -14124,7 +14124,7 @@ The study's "neither source has built" list binds planning. All of these are **n
 12. **Collective room permission question:** the platform room at /room shows all public published pieces. No notice and no permission scheme exists for inclusion of a public piece in a room or a collection. Planning must rule whether an artist can allow or block inclusion, and what notice stands. This question does not un-park user-built named collections; that parked item stays parked and needs its own ruling.
 13. **Piano keys and ranges:** planning checks whether piano keys render as keys or as letters, and scopes the owner's ask: a user-set octave range and octave count for the piano, carrying to the theremin range.
 14. **Site chrome for the room:** the heading must show the actual AugmentrART icon at the upper left and a hamburger icon at the upper right that toggles a full-width or otherwise sized menu, and the room header must not overlap the site nav (F5).
-15. **Room customisation boundary:** the owner wants floor, ceiling and wall colours and per-piece or per-collection frame choice, set by the owner for the platform room in the admin panel, and by each user for their collections and their personal gallery wall. Planning must draw the line between this slice and slice 13: the room geometry and the platform-room settings belong here; the artist-layer design system belongs to slice 13. Planning states that line in the entries. No part of this item is pre-ruled.
+15. **Room customisation boundary:** the owner wants floor, ceiling and wall colours and per-piece or per-collection frame choice, set by the owner for the platform room in the admin panel, and by each user for their collections and their personal gallery wall. Planning must draw the line between this slice and slice 14: the room geometry and the platform-room settings belong here; the artist-layer design system belongs to slice 14. Planning states that line in the entries. No part of this item is pre-ruled.
 
 **GitHub record:** issues #124 to #127 (F1 to F4) are open today, in milestone 9, as audit records. Muse moves the milestones outside the documents, after this reconciliation merges.
 
@@ -14183,7 +14183,7 @@ Grades: **CONFIRMED** (read in a named source, or an owner ruling), **LIKELY**, 
 7. **Cause of W2 and W3 (LIKELY, not proven):** `src/web/features/rooms/CollectionRoom.tsx` shows the microphone control only when `binding?.mic` and the room instrument only when `binding` declares an instrument and the sound engine is on (`soundAvailable`). A live piece with no declared binding therefore shows neither. ASSUMPTION that the eight live pieces declare no binding, or that the overlay never receives it. S11-02.1 and S11-03.1 record the cause before any build, and say whether the fix is the control surface, the binding read, or the pieces' own settings (an artist action, not a platform defect).
 8. **W4 and W5 causes are not proven** (owner and automated pass only). Both builds wait for their read-only records, on the S10-07 pattern. Lighting is not assumed to be a cause of W5 until measured.
 9. **The PHP reference.** The PHP Augment Humankind control set is the target of S11-01. ASSUMPTION: its source is not in this repo; the reference study in "Planning inputs" names it only at study level. S11-01.1 lists the PHP functions it can read from the record, and puts what it cannot read to the owner as named questions before any build. It does not invent a control list.
-10. **Scope line against slice 13:** slice 11 fixes function and position of the control surface and instrument and microphone reach. The control bar organisation items already named for slice 13 (the duplicate Stop, button overlay accessibility review, direction buttons reachable at full camera opacity as a design item, the download menu) stay slice 13. Where S11-01 touches the same control it must keep slice 13's items out of scope and note the overlap. LIKELY a narrow seam; S11-01.1 states the exact line.
+10. **Scope line against slices 13 and 14:** slice 11 fixes function and position of the control surface and instrument and microphone reach. The control bar organisation items already named for slice 13 (the duplicate Stop, button overlay accessibility review, direction buttons reachable at full camera opacity as a design item) stay slice 13, and the download menu stays slice 14. Where S11-01 touches the same control it must keep slice 13's items out of scope and note the overlap. LIKELY a narrow seam; S11-01.1 states the exact line.
 11. **No fixes issue is pre-written.** If the review finds blocking issues, the next planning step writes one (the S9-09 and S10-14 pattern).
 
 **Scope coverage (each slice 11 scope item in exactly one entry).**
@@ -15741,7 +15741,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 ## Slice 12: Quality and defects
 
-(New slice, Dec 19, 2026, pass 4. It holds the defect findings from the S11-08 deployed walk and the slice 11 review. **Correction, Dec 19, 2026 (S12-00 planning pass, owner ruling).** The sentence "Nothing here is fixed yet" was stale: three of the six items (3, tracker error guard; 4, hold-release path tests; 5, looping audio mute-pause) were already closed by S11-09, merge `93450f114ab0e76fb4382f0ff08dd7c301eee8e9`, issue #149 closed, before this scope list was written; the remaining three items (1, 2 and 6) stand open and are planned in this slice. Two S11-08 walk findings are added as defects by the same owner ruling: finding 2 (fullscreen is not a true full screen and has no X exit) and finding 3 (Take screenshot in the room, outside an exhibit, captures the nearest piece, not the gallery view). Not added: finding 4 (embed copy button) is not a defect and goes to slice 13 as a pointer only; finding 10 (Blue Hour Garden microphone shows no reaction) is not a platform defect, since the piece declares no reaction and the check is untestable, not broken. None of it blocks the S11-08 merge.)
+(New slice, Dec 19, 2026, pass 4. It holds the defect findings from the S11-08 deployed walk and the slice 11 review. **Correction, Dec 19, 2026 (S12-00 planning pass, owner ruling).** The sentence "Nothing here is fixed yet" was stale: three of the six items (3, tracker error guard; 4, hold-release path tests; 5, looping audio mute-pause) were already closed by S11-09, merge `93450f114ab0e76fb4382f0ff08dd7c301eee8e9`, issue #149 closed, before this scope list was written; the remaining three items (1, 2 and 6) stand open and are planned in this slice. Two S11-08 walk findings are added as defects by the same owner ruling: finding 2 (fullscreen is not a true full screen and has no X exit) and finding 3 (Take screenshot in the room, outside an exhibit, captures the nearest piece, not the gallery view). Not added: finding 4 (embed copy button) is not a defect and goes to slice 14 as a pointer only; finding 10 (Blue Hour Garden microphone shows no reaction) is not a platform defect, since the piece declares no reaction and the check is untestable, not broken. None of it blocks the S11-08 merge.)
 
 **Purpose:** fix the defects that the S11-08 walk and the slice 11 review left open, on real hardware and in the keyboard path, with the tests the review found missing.
 
@@ -15754,7 +15754,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 5. **Looping audio mute-pause:** the looping audio mutes but does not pause (slice 11 review defect item).
 6. **Hand pipeline variance:** the hand pipeline varies on cold runs (slice 11 review defect item).
 
-The design findings from the same walk sit in slice 13. The full planning entries come in the slice 12 planning pass, and the GitHub issues for the findings are created at that pass.
+The design findings from the same walk sit in slices 13 and 14. The full planning entries come in the slice 12 planning pass, and the GitHub issues for the findings are created at that pass.
 
 **Entry condition:** slice 11 closed (met on Dec 19, 2026).
 
@@ -15867,12 +15867,12 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 | 1. Hand lag and rotation | S12-01 |
 | 2. Fullscreen not true full screen, no X | S12-03 |
 | 3. Take screenshot captures the nearest piece | S12-04 |
-| 4. Embed field has no copy button | **Not a defect.** The field works; a copy button is a new small function. Pointer to slice 13 (Personal spaces and design). No slice 12 entry. |
-| 5. "View focused image" leaves the room | Design, slice 13 item 5 (image view in the room). Out of scope here. |
+| 4. Embed field has no copy button | **Not a defect.** The field works; a copy button is a new small function. Pointer to slice 14 (Personal spaces and design). No slice 12 entry. |
+| 5. "View focused image" leaves the room | Design, slice 14 item 5 (image view in the room). Out of scope here. |
 | 6. Image room view needs Reset view and clearer orbit controls; "back to room" link squeezed; picture does not animate | Design, slice 13 first work. Out of scope here. |
 | 7. Overlay buttons organised on the PHP model | Design, slice 13 item 1. Out of scope here. |
-| 8. Mic icon and mute icon | Design, slice 13 item 3. Out of scope here. |
-| 9. Phone scrollbar, height cut-off, no download button on phone in room or exhibit view | Design, slice 13 item 4. Out of scope here. |
+| 8. Mic icon and mute icon | Design, slice 14 item 3. Out of scope here. |
+| 9. Phone scrollbar, height cut-off, no download button on phone in room or exhibit view | Design, slice 14 item 4. Out of scope here. |
 | 10. Blue Hour Garden microphone shows no reaction | **Not a platform defect.** The piece declares no microphone reaction, so there is nothing for the platform to drive; the check is untestable, not broken. No entry. |
 
 Also out of scope, as recorded in S11-08: the checks it marked "not run" (touch holds on his screen, audible sound and instruments, mute pausing the loop, microphone refusal paths and release on leave, the offline open of a download). They stay as recorded there; slice 12 does not re-plan them. The three items S11-09 closed are not re-tested as slice 12 entries.
@@ -16844,89 +16844,112 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 ---
 
-## Slice 13: Personal spaces and design
+## Slice 13: Viewing surface redesign
 
-(The old slice 10, moved whole, with the Dec 17, 2026 additions below. It became slice 11 by the Dec 17, 2026 slice 10 insert, slice 12 by the Dec 18, 2026 slice 11 insert, and slice 13 by the Dec 19, 2026 split. Its AI, sharing and profile items moved to slice 14 by that split.)
+(New slice, Dec 19, 2026, pass 5, owner ruling. The owner ruled the current button scheme unsatisfactory at the S12-06 walk and ruled the redesign its own slice. Personal spaces and design, sharing and AI, the platform shells proof and the store and standalone release moved whole to slices 14, 15, 16 and 17.)
 
-**Planning content moved (Dec 18, 2026):** the planning content recorded on Dec 18, 2026 for the old slice 11 now belongs to slice 13 planning, except the AI, sharing and profile items, which the Dec 19, 2026 split moved to slice 14. No ruling wording changes.
+**Purpose:** rebuild the whole viewing surface on the scheme of the PHP Augment Humankind site, adapted to AugmentrART.
+
+**Design record:** the read of the PHP site stands in the planning files as `augment-humankind-immersive-scheme-map-2026-12-19.md`. Full planning entries come in the slice 13 planning pass, from the then-current `main`. This section is scope level only.
+
+**Scope:**
+
+1. **The scheme, across the whole viewing surface:** rooms, immersive VR views, and piece views in VR, fullscreen and regular forms follow the PHP Augment Humankind scheme, adapted to AugmentrART. This holds the overlay button layout against the PHP form (old slice 13 item 1, now item 1 of this slice) and the control bar organisation items (old slice 13 item 12).
+2. **The scheme parts, by name:** the two top button groups (dark square icon buttons: view tools top left; sound, settings, help and expand top right); the movement cross at the middle left (four directions plus float up and float down); the zoom slider at the middle right; the one black settings panel; the hand gesture guide dialog; the full-view overlay with Prev and Next; embed buttons and the dark info card below the viewer.
+3. **AugmentrART's extra functions fit inside the scheme.**
+4. **Carried finding, keyboard fault at 1920 wide** (S12-02): answered by the directional rebuild.
+5. **Carried finding, black frames in the room picture** (S12-04): answered by the capture work in the new scheme.
+6. **The owner's own walk read,** deferred from slice 12, stands at the end of this slice: hand pass against the Dec 19, 2026 thresholds, fullscreen real click and real Escape, keyboard retest including held keys, screenshot retest with live pieces, readout picture proof, and the WebKit proof on the owner's iPhone in Safari.
+
+**Entry condition:** slice 12 closed.
+
+**Exit shape:** the scheme is in place on the surfaces above on augmentrart.com, the two carried findings are answered, and the owner's read is made. ASSUMPTION; the slice 13 planning pass fixes the pass lines.
+
+**Planning point:** the slice 13 planning pass writes the full entries, from the then-current `main`, after slice 12 closes. Sizing rule: a slice holds about eight entries at most, and a split happens at planning, not mid-build.
+
+## Slice 14: Personal spaces and design
+
+(The old slice 10, moved whole, with the Dec 17, 2026 additions below. It became slice 11 by the Dec 17, 2026 slice 10 insert, slice 12 by the Dec 18, 2026 slice 11 insert, slice 13 by the Dec 19, 2026 split, and slice 14 by the Dec 19, 2026 pass 5 insert. Its AI, sharing and profile items moved to slice 15 by the split. Its overlay button layout and control bar organisation items (old items 1 and 12) moved to slice 13 by the pass 5 insert; item numbers here are kept so that pointers hold, and items 1 and 12 are marked below.)
+
+**Planning content moved (Dec 18, 2026):** the planning content recorded on Dec 18, 2026 for the old slice 11 now belongs to slice 14 planning, except the AI, sharing and profile items, which the Dec 19, 2026 split moved to slice 15. No ruling wording changes.
 
 **Purpose:** let the owner design the site and each artist design their own pages.
 
 **Scope:**
 
-1. **Overlay button layout:** the overlay buttons are organised against the PHP Augment Humankind form (menus, game-style direction controls, labelled Fullscreen, camera, screenshot and download). A finding from the S11-08 deployed walk.
+1. **Moved to slice 13:** the overlay button layout against the PHP Augment Humankind form.
 2. **Icons in place of long words:** the overlay and control buttons use icons where a long word now stands. A finding from the S11-08 deployed walk.
 3. **Mic and mute icons:** the microphone and mute controls use icons. A finding from the S11-08 deployed walk.
 4. **Phone layout:** no phone scrollbar, no height cut-off, and a download button present on the phone in the room and exhibit views. Findings from the S11-08 deployed walk.
 5. **Image view in the room:** the image view leaves the room when opened. A finding from the S11-08 deployed walk.
 6. **Two design layers.** A site layer set by the owner (home, gallery, feed, posts, site chrome, default theme). An artist layer set by each artist, at the Creatrweb profile-customisation level, applied to that artist's profile page, gallery page, individual piece pages and blog (post) pages.
 7. **Site chrome** (nav, footer) keeps the site theme on artist pages, per the Creatrweb `UserThemeScope` pattern (`artifacts/microblog/src/components/layout/UserThemeScope.tsx`). Extending it from the profile page to gallery, piece and post pages is new work.
-8. **Tokens first** (colour, theme, palette, logo, page copy). Free custom CSS is a later, separate door and new work: no source has an artist-scoped CSS path or any CSS sanitiser. How tokens are stored is a slice 12 planning decision.
+8. **Tokens first** (colour, theme, palette, logo, page copy). Free custom CSS is a later, separate door and new work: no source has an artist-scoped CSS path or any CSS sanitiser. How tokens are stored is a slice 14 planning decision.
 9. **Versions and AI help:** design saves are versioned like pieces; AI design help follows the react-node generate, draft, snapshot, accept flow, with artist scope added (new work).
 10. **Accessibility floor:** contrast is checked on save; the platform focus order is unchanged; safety and admin controls cannot be hidden by a design.
-11. **Walk-feedback design items** not placed elsewhere, named here as slice 13 items: artist-first home; visibility levels Public, Community and Private; real toggles; admin link; link styling; brand header; an editor button where publish implies save.
+11. **Walk-feedback design items** not placed elsewhere, named here as slice 14 items: artist-first home; visibility levels Public, Community and Private; real toggles; admin link; link styling; brand header; an editor button where publish implies save.
 
 **Added by the owner's Dec 17, 2026 walk findings, recorded for this slice:**
 
-12. **Control bar organisation:** one organised pattern for the per-piece bar; the duplicate Stop problem (the camera button toggles, so a separate instrument Stop reads as needless); button overlays reviewed against the accessibility floor; the direction buttons must stay reachable when the camera picture stands at full opacity.
+12. **Moved to slice 13:** the control bar organisation items (the duplicate Stop problem, button overlays reviewed against the accessibility floor, direction buttons reachable at full camera opacity).
 13. **The download menu design:** Download opens a menu (a full download, or checkboxes per feature), shown only when download is permitted. The engine part is slice 9 work.
-14. **Embed toggle:** recorded for the old slice 12 planning. Its ruled wording is not in this repository at the pinned head (9ca967f944e8fae6fef0d5f4a3017ffd470892cb); it is named here by name only, and the slice 13 planning pass takes its wording from the owner's ruling.
-15. **Owner-view completeness:** recorded for the old slice 12 planning. Its ruled wording is not in this repository at the pinned head (9ca967f944e8fae6fef0d5f4a3017ffd470892cb); it is named here by name only, and the slice 13 planning pass takes its wording from the owner's ruling.
+14. **Embed toggle:** recorded for the old slice 12 planning. Its ruled wording is not in this repository at the pinned head (9ca967f944e8fae6fef0d5f4a3017ffd470892cb); it is named here by name only, and the slice 14 planning pass takes its wording from the owner's ruling.
+15. **Owner-view completeness:** recorded for the old slice 12 planning. Its ruled wording is not in this repository at the pinned head (9ca967f944e8fae6fef0d5f4a3017ffd470892cb); it is named here by name only, and the slice 14 planning pass takes its wording from the owner's ruling.
 
 **Boundary with slice 10:** the room geometry and the platform-room settings belong to slice 10; the artist-layer design system belongs here. Slice 10 planning states the exact line.
 
-**Entry condition:** slice 12 closed.
+**Entry condition:** slice 13 closed.
 
-**Exit shape:** both design layers and the listed items work on augmentrart.com, and the accessibility floor holds, shown by review and a deployed walk. ASSUMPTION; the slice 13 planning pass fixes the pass lines.
+**Exit shape:** both design layers and the listed items work on augmentrart.com, and the accessibility floor holds, shown by review and a deployed walk. ASSUMPTION; the slice 14 planning pass fixes the pass lines.
 
-**Planning point:** the slice 13 planning pass writes the full entries, from the then-current `main`, after slice 12 closes.
+**Planning point:** the slice 14 planning pass writes the full entries, from the then-current `main`, after slice 13 closes.
 
-## Slice 14: Sharing and AI
+## Slice 15: Sharing and AI
 
-(The old slice 12, scope items 7 and 8 moved whole to this slice by the Dec 19, 2026 split. The private publishing mode and group profiles were recorded for the old slice 12 planning; see items 3 and 4.)
+(The old slice 12, scope items 7 and 8 moved whole to this slice (then numbered 14) by the Dec 19, 2026 split, and it became slice 15 by the Dec 19, 2026 pass 5 insert. The private publishing mode and group profiles were recorded for the old slice 12 planning; see items 3 and 4.)
 
 **Purpose:** let artists run AI on their own saved profiles and keys, and set how their work is shared, as ruled.
 
 **Scope:**
 
-1. **BYOK and AI profiles** (`docs/ARCHITECTURE.md`, "AI call path and key"). One app key stays the default; an artist may run on their own saved AI profile and key only after meeting their allocation. Profiles follow the Creatrweb pattern; the react-node profile pattern is not used. Slice 14 planning must state the BYOK run-counting rule and name the new server encryption secret, by name only.
+1. **BYOK and AI profiles** (`docs/ARCHITECTURE.md`, "AI call path and key"). One app key stays the default; an artist may run on their own saved AI profile and key only after meeting their allocation. Profiles follow the Creatrweb pattern; the react-node profile pattern is not used. Slice 15 planning must state the BYOK run-counting rule and name the new server encryption secret, by name only.
 2. **Refine-with-AI** for post body text and piece descriptions, with user infusions.
-3. **Private publishing mode, in its ruled form:** the ruled wording is not in this repository at the pinned head (9ca967f944e8fae6fef0d5f4a3017ffd470892cb); it was named in the Dec 18, 2026 planning record only. The slice 14 planning pass takes the form from the owner's ruling.
-4. **Group profiles, with their ruled role table:** the ruled wording and role table are not in this repository at the pinned head (9ca967f944e8fae6fef0d5f4a3017ffd470892cb); they were named in the Dec 18, 2026 planning record only. The slice 14 planning pass takes them from the owner's ruling.
+3. **Private publishing mode, in its ruled form:** the ruled wording is not in this repository at the pinned head (9ca967f944e8fae6fef0d5f4a3017ffd470892cb); it was named in the Dec 18, 2026 planning record only. The slice 15 planning pass takes the form from the owner's ruling.
+4. **Group profiles, with their ruled role table:** the ruled wording and role table are not in this repository at the pinned head (9ca967f944e8fae6fef0d5f4a3017ffd470892cb); they were named in the Dec 18, 2026 planning record only. The slice 15 planning pass takes them from the owner's ruling.
 
-**Entry condition:** slice 13 closed.
+**Entry condition:** slice 14 closed.
 
-**Exit shape:** BYOK follows the stated counting rule, and the sharing items work on augmentrart.com, shown by review and a deployed walk. ASSUMPTION; the slice 14 planning pass fixes the pass lines.
+**Exit shape:** BYOK follows the stated counting rule, and the sharing items work on augmentrart.com, shown by review and a deployed walk. ASSUMPTION; the slice 15 planning pass fixes the pass lines.
 
-**Planning point:** the slice 14 planning pass writes the full entries, from the then-current `main`, after slice 13 closes.
+**Planning point:** the slice 15 planning pass writes the full entries, from the then-current `main`, after slice 14 closes.
 
-## Slice 15: Platform shells proof
+## Slice 16: Platform shells proof
 
-(The old slice 11, moved whole to slice 12 by the Dec 17, 2026 insert and to slice 13 by the Dec 18, 2026 insert, and to slice 15 by the Dec 19, 2026 split.)
+(The old slice 11, moved whole to slice 12 by the Dec 17, 2026 insert and to slice 13 by the Dec 18, 2026 insert, to slice 15 by the Dec 19, 2026 split, and to slice 16 by the Dec 19, 2026 pass 5 insert.)
 
 **Purpose:** prove the same web app works inside one mobile wrapper and one desktop wrapper.
 
 **Scope:** one mobile wrapper and one desktop wrapper around the same web app. Walk sign-in, piece view, upload and AI creation on a real phone and a real PC, and now also both immersive forms, the gallery wall and the room system. The walk list also names the room, the artist wall and the exhibit view. No wrapper tool is chosen. No ports named.
 
-**Entry condition:** slice 14 closed.
+**Entry condition:** slice 15 closed.
 
 **Exit shape:** the flows above are walked on a real phone and a real PC, and pass.
 
-**Planning point:** the slice 15 planning pass writes the full entries, from the then-current `main`, after slice 14 closes.
+**Planning point:** the slice 16 planning pass writes the full entries, from the then-current `main`, after slice 15 closes.
 
-## Slice 16: Store and standalone release
+## Slice 17: Store and standalone release
 
-(The old slice 12, moved whole to slice 13 by the Dec 17, 2026 insert and to slice 14 by the Dec 18, 2026 insert, and to slice 16 by the Dec 19, 2026 split.)
+(The old slice 12, moved whole to slice 13 by the Dec 17, 2026 insert and to slice 14 by the Dec 18, 2026 insert, to slice 16 by the Dec 19, 2026 split, and to slice 17 by the Dec 19, 2026 pass 5 insert.)
 
 **Purpose:** release the app through stores and as a standalone PC program.
 
 **Scope:** store listings, signing, privacy text, moderation and report flow, update path, standalone PC installer. No ports named.
 
-**Entry condition:** slice 15 passed. Slice 16 starts only after that.
+**Entry condition:** slice 16 passed. Slice 17 starts only after that.
 
-**Exit shape:** each scope item is in place for the released app. ASSUMPTION; the slice 16 planning pass fixes the pass lines.
+**Exit shape:** each scope item is in place for the released app. ASSUMPTION; the slice 17 planning pass fixes the pass lines.
 
-**Planning point:** the slice 16 planning pass writes the full entries, from the then-current `main`, after slice 15 passes.
+**Planning point:** the slice 17 planning pass writes the full entries, from the then-current `main`, after slice 16 passes.
 
 ## Parked, no home slice yet
 
