@@ -17920,6 +17920,80 @@ Read-only reads only; no gate beyond `git diff --check`. The diff holds only `do
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s13-05-overlay-record` and verified with `git ls-remote`; the five steps each name a real gesture or are stated otherwise. **Gate, written now:** S13-05.2 builds only from this record.
 
+**Record (S13-05.1, run Dec 20, 2026; read at main `eb517a3b316775566f63ebde9633ca4fcab04848`, files and lines as at that head; nothing run).** Grades: CONFIRMED = read in the named file and line; LIKELY = read, behaviour not run; ASSUMPTION = neither. No code, field, setting or status line changes in this run.
+
+*Part 1, Deliverables: the hand grammar and the five guide steps.*
+
+*What the grammar has.*
+- CONFIRMED: four states, `idle`, `look`, `candidate`, `locked` (`src/core/handGrammar.ts:2`). One hand only (`src/web/sharedTracking.ts:41`, `numHands: 1`).
+- CONFIRMED: no hand, a non-finite value or `palmScale <= 0` gives `idle` and zero output (`handGrammar.ts:13-15`).
+- CONFIRMED, **look**: a present hand with no pinch is `look` (`handGrammar.ts:16-20`). The output is the change since the previous sample, with a dead zone of .003 (`handGrammar.ts:22`). The first look sample returns zero (`handGrammar.ts:21`). Releasing a pinch passes through one `idle` sample, then `look` (`handGrammar.ts:19`).
+- CONFIRMED, **pinch**: a pinch starts `candidate` (`handGrammar.ts:24-26`). It becomes `locked` only after 400 ms held (`handGrammar.ts:29-30`).
+- CONFIRMED, **locked**: output is the hand's distance from where it locked, doubled, with a dead zone of .04 on x and y (`handGrammar.ts:33`). Zoom is the palm-scale ratio against the locked palm scale, minus 1, doubled, with a dead zone of .05 (`handGrammar.ts:34`). Each axis is clamped to ±1 (`handGrammar.ts:10`).
+- CONFIRMED, **pinch and palm measures**: pinch is thumb tip to index tip, under .3 of the palm scale (`sharedTracking.ts:68`). Palm scale is the wrist to middle-knuckle distance (`sharedTracking.ts:67`). The hand position fed to the grammar is the wrist, mirrored in x (`src/web/features/rooms/RoomCamera.tsx:42`).
+- CONFIRMED, **in the room** (`SilentRoomController.ts`): `look` turns and tilts the view from the hand's offset against a neutral point taken at the first look sample, kept for 300 ms of gap (`SilentRoomController.ts:17,25-26,31-32`). The turn rate has its own .04 dead zone and a 108 degrees per second cap (`src/web/features/rooms/movement.ts:36-38`). `locked` walks: sideways is x, forward is minus y minus zoom (`SilentRoomController.ts:41`).
+- CONFIRMED, **in a piece** (`src/core/pieceDocument.ts`): the grammar is copied into the sandbox (`pieceDocument.ts:64`). `look` calls `move(x*250, y*250)` (`pieceDocument.ts:155,190`). `locked` calls `travel(-y, x, zoom)` (`pieceDocument.ts:191`). With no hand message for 250 ms the grammar resets to `idle` (`pieceDocument.ts:189`). A `<model-viewer>` piece orbits for `move` (`pieceDocument.ts:124-130`), orbits for `travel` as well (`pieceDocument.ts:166-168`), and zoom changes its orbit radius (`pieceDocument.ts:172`). Other pieces move their object or camera.
+
+*The five steps against the real gestures.*
+
+| Step | Real gesture? | Wording the code supports | Grade |
+|---|---|---|---|
+| Look | Yes | "Hold your hand open in front of the camera and move it to look around." | CONFIRMED (`handGrammar.ts:16-22`) |
+| Move | Yes | "Pinch your thumb and index finger and hold for half a second until it locks, then move your hand: sideways to step sideways, up to go forward, down to go back." The 400 ms is the real hold. The up-is-forward feel comes from the sign in `SilentRoomController.ts:41` and `pieceDocument.ts:191` and is not run. | CONFIRMED the hold, sideways and forward map; LIKELY the on-screen feel |
+| Orbit | **No gesture of its own** | There is no separate orbit pose. In a `<model-viewer>` piece the look and move gestures above orbit the model (`pieceDocument.ts:124-130,166-168`). In the room and in other pieces they turn the view or move through it. A step named Orbit would invent a gesture. | CONFIRMED no distinct gesture; the model-piece orbit is CONFIRMED by read |
+| Zoom | Yes, only while pinched | "While pinched and locked, bring your hand closer to the camera or move it away." The measure is palm size, not distance (`handGrammar.ts:34`). In the room it walks forward (`SilentRoomController.ts:41`), in a model piece it dollies the orbit radius (`pieceDocument.ts:172`), in other pieces it adds to forward travel (`pieceDocument.ts:166-170`). Closer meaning in is read from the ratio sign, not run. | CONFIRMED function; LIKELY direction |
+| Stop safely | Yes, as a release | "Open your pinch, or lower your hand out of view, and movement stops." Releasing returns `idle` with zero output on that sample (`handGrammar.ts:16-21`); no hand returns zero (`handGrammar.ts:13-15`); a piece also stops after 250 ms without a hand message (`pieceDocument.ts:189`). There is no stop pose (no fist or palm-out). The camera and hand buttons also stop it (`RoomCamera.tsx:57-59`), but those are controls, not gestures, and stay out of the guide text. | CONFIRMED |
+
+Other facts the guide must not contradict: float up and down have no gesture; there is no two-hand or pinch-to-zoom gesture; the dead zones mean small tremor does nothing (CONFIRMED, above). The grammar is not changed.
+
+*Part 2, Functionalities: the overlay.*
+
+*What `WallOverlay` mounts today* (`src/web/components/WallOverlay.tsx:256-303`; one component, used by the room at `src/web/features/rooms/CollectionRoom.tsx:387` and by the wall at `src/web/features/wall/ArtistWall.tsx:133`). CONFIRMED:
+- Fullscreen toggle (`WallOverlay.tsx:286`), with its refused notice (`:287`) and an Exit-fullscreen × (`:280`).
+- Reset view (`:288`), which remounts the piece (`:282`).
+- Take screenshot (`:289`, `ScreenshotButton`, `useFrameCapture` `:9-52`).
+- The sound group: Mute or Unmute, Volume, Sound engine on or off (`RoomSoundControls`, `:247-254`; mounted `:291`).
+- The microphone slot (`:292`). The room fills it with the owner's `RoomDownload` and the microphone controls (`CollectionRoom.tsx:388`). The wall fills it with the microphone controls only (`ArtistWall.tsx:138`). **The wall overlay has no Download today**; the wall's download sits in the page header (`ArtistWall.tsx:102`).
+- Previous, the title, Next (`WallOverlay.tsx:294-296`), a View image link when the piece has a thumbnail (`:297`), and Close (`:298`).
+- The instrument slot (`:300`), filled by `RoomPiece` through a portal only when the piece has an instrument binding and an exhibit control is allowed (`src/web/components/RoomPiece.tsx:66-67`; the flags are `exhibitControls`, `RoomPiece.tsx:58`).
+
+*Where each goes in the full-view overlay* (the entry's header and bottom are the stated targets; the rest follows the S13-01 disposition table):
+- Header: title (`:295`), sound (`:291`, becomes the sound button), download pills (the owner's Download, room only today), Close (`:298`).
+- Bottom centre: Previous and Next (`:294,296`).
+- Not named by the entry's two zones: Fullscreen, Reset view, Take screenshot, View image, the microphone and the instrument slot. The S13-01 table places Fullscreen as a panel row, Reset view and the camera in the panel, Take screenshot in the top-left group, the microphone as a panel row and instruments as a panel section (`docs/ISSUES.md` S13-01 table). Whether the overlay carries those is Question 1.
+
+*Exhibits order.* CONFIRMED: there is no "exhibits order" name in the code. The order is the order of the `pieces` array each surface passes in, which is gallery order: most recently updated first, then slug (`src/server/db/store.ts:87,92` for the gallery and the room, `:111` for one artist). The room pages through `fetchGallery(100, offset, true)` or `fetchArtist` and keeps that order (`CollectionRoom.tsx:152-157`); the wall reads the artist pages in order (`src/web/features/wall/wallData.ts:3-14`). The room's slot order is the same array (`CollectionRoom.tsx:134`).
+
+*Prev and Next wrap today.* CONFIRMED: both use modulo (`WallOverlay.tsx:294,296`), so Next on the last piece goes to the first. The S13-05.2 functionalities say "stop at the ends". These disagree (Question 2).
+
+*The single-piece overlay.* CONFIRMED: it is **not** `WallOverlay` today. `PieceViewer` has its own overlay, a frame and a × (`src/web/features/viewer/PieceViewer.tsx:225-229`), with no Prev, Next, sound or download. Reusing `WallOverlay` with one piece would still show Prev and Next (the modulo returns the same index; `selectPiece` ignores it, `WallOverlay.tsx:275`), so "the same minus Prev and Next" needs a condition on piece count (Question 3). No focus-trap code exists: a search of `src` and `tests` for "focus trap" and "trapFocus" has zero matches. Escape and focus return exist (`ArtistWall.tsx:70-71,79`; `CollectionRoom.tsx:241`; `RoomPiece.tsx:49`; `PieceViewer.tsx:196-198`). The entry's "overlay focus trap" and "as built" therefore name something that is not built (Question 4).
+
+*Part 3, Data structures and algorithms: the embed codes.*
+- CONFIRMED, **one code, not two.** `EmbedCode.tsx` builds one iframe snippet, `<iframe src="{origin}/embed/{slug}" title="AugmentrART piece" width="100%" height="480" style="border:0" loading="lazy">` (`src/web/features/embed/EmbedCode.tsx:7-8`), in one read-only textarea (`:23`).
+- CONFIRMED, **the field already copies.** A Copy code button writes the snippet with `navigator.clipboard.writeText` (`:10-13,24`). It shows "Copied." on success (`:13`). On refusal it selects the text and shows "Select the code and copy it." (`:15-16`). The note is a `role="status"` span, not a toast (`:25`).
+- CONFIRMED, **the page link does not exist as a copy.** The ASSUMPTION "iframe code and page link" is half confirmed: the iframe code is real; there is no page-link field or copy. The addresses that exist are `/embed/{slug}` (the frame source, a public page that frames one piece, `src/web/features/embed/EmbedPage.tsx`), `/piece/{slug}` (the piece page; linked from the embed as "View on AugmentrART", `EmbedPage.tsx:41`) and `/view/{slug}` (standalone, `src/web/features/controls/ControlBar.tsx:69`). Which one is the second pill is Question 5.
+- CONFIRMED, **who sees it.** The field shows to the signed-in owner of the piece alone (`src/web/features/download/OwnerDownload.tsx:19`; `src/web/App.tsx:60-61,117-118`). The scheme says embed pills sit below the viewer; today there is no visitor-facing embed (Question 6). The embed visibility toggle stays slice 14 item 14.
+- CONFIRMED, **toast.** A `Toast` exists (`src/web/components/scheme/Toast.tsx`, `role="status"`, `aria-live="polite"`); the embed field does not use it. `tests/e2e/embed.spec.ts` covers the embed page and framing (`:27,62-67`), not the copy button, so no test names the "Copied." wording.
+
+*Part 4, Testing: the guide.*
+- CONFIRMED: no guide exists in `src` today. The only gesture copy is the line "Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically." (`ControlBar.tsx:90`, `PieceViewer.tsx:59`), which does not match the room, where hand navigation also works (`SilentRoomController.ts`).
+- CONFIRMED: the top-right groups today hold Sound, Piece controls and Expand view in the room and the piece view (`CollectionRoom.tsx:339-346`; `ControlBar.tsx:75-81`), and Image controls and Fullscreen in the image view (`src/web/features/rooms/ImmersiveImage.tsx:116-120`). The design record puts the guide in that top-right group (`docs/DESIGN.md:675,679`). It opens from a new fourth button there; the group is a plain component (`src/web/components/scheme/ButtonGroup.tsx`).
+- CONFIRMED, **the camera.** The camera is off by default (`RoomCamera.tsx:9-10`: `active` and `hand` start false; `InstrumentControls.tsx:238-242`: "Start camera" is a button). It starts only on that press (`RoomCamera.tsx:57`) and is released on Stop or unmount (`:31,48`). Hand navigation is a second press (`:59`). The existing note is "Your camera stays on this device." (`:60`). So the guide's note ("optional, off by default and on only while in use") is true of the code, with "in use" meaning until the visitor stops it: the camera stays on after the hand leaves the view. The guide holds no camera or hand button; the camera controls stay in the panel (S13-02).
+- LIKELY: the "hand steering ready" toast has a source in the room, `onTrackingChange(active && hand)` (`CollectionRoom.tsx:95-100`, `RoomCamera.tsx:16`). Pieces start hand steering from `InstrumentControls.tsx` (`:277-284`), which has no such hook (Question 7).
+
+*Part 5, Criteria and pass test.*
+- Open points to the owner, named. None decided here.
+  - **Q1, overlay panel.** Does the full-view overlay carry the settings panel (Fullscreen, Reset view, microphone, instruments, camera), or only the header and bottom pill, with those controls left out of the overlay? Taking Take screenshot, Fullscreen and View image out of the overlay would lose a function it has today.
+  - **Q2, ends of Prev and Next.** Wrap around as built (Next on the last goes to the first), or stop at the ends as S13-05.2 states?
+  - **Q3, single-piece overlay.** The piece view has its own small overlay today. Does S13-05.2 move it onto the one overlay component (with Prev and Next hidden at one piece), or leave it and restyle only?
+  - **Q4, focus trap.** The entry says the overlay focus trap "as built", but none exists. Build one in S13-05.2, or drop the claim and keep Escape and focus return?
+  - **Q5, the second embed pill.** The page link: `/piece/{slug}`, `/embed/{slug}`, or `/view/{slug}`? And the two pills' words: for example "Embed code" and "Link".
+  - **Q6, who sees the embed pills.** Owner only as today, or every visitor? Visitors would widen what slice 14 item 14 (embed visibility toggle) decides.
+  - **Q7, the "hand steering ready" toast.** Room only (the one real hook), or also in the piece views? The piece views would need a new signal.
+  - **Q8, the Orbit step.** Reword it as the model-piece effect of Look and Move, merge it into Look, or leave it out and run four steps? The grammar has no separate orbit gesture, and the guide may not name one.
+  - **Q9, Move wording.** The 0.5 second hold is real and may surprise a first-time visitor; keep "hold for half a second" in the text?
+- **Pass check for this record.** CONFIRMED: every one of the five steps names a real gesture or is stated otherwise (Orbit); the two embed codes are one real iframe code and an unbuilt page link; the guide has no camera button and its note matches the code. The record is committed on `docs/s13-05-overlay-record` and verified with `git ls-remote` in the delivery report. **Gate, written now:** S13-05.2 builds only from this record and the owner's rulings on Q1 to Q9.
+
 
 #### Prompt S13-05.2: build the overlay, embed pills and guide dialog
 
