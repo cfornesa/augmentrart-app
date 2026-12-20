@@ -17496,7 +17496,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; reads and local measurement only; the record is the only document change
 - **Branch:** `docs/s13-03-piece-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **Read-only.** From `PieceViewer.tsx`, `ControlBar.tsx`, `DownloadButton.tsx`, `OwnerDownload.tsx`, `PiecePage.tsx`, the standalone route and `buildPieceDownload`: (1) list every control on the regular page, standalone view, fullscreen and downloaded file, with the rule that shows or hides it; (2) map each to the scheme: which sit in the top-left group, which in the top-right group, which in the single-piece panel, which in the info card, and where Love, its count and Open on its own go; (3) name the rows the single-piece info card holds from data the piece already has (title, description, artist, kind, version, instrument and microphone declaration, "How this piece works"), and what the versions region lists from `src/core/versionRules.ts`, without a new field; (4) name the download choices and size statement the panel shows today and confirm the permission floor; (5) state what the scheme's piece 'view full size' overlay is in AugmentrART terms (the standalone view, or the S13-05 overlay without Prev and Next). Mark every point not readable from the record as a named owner question. Grade each claim.
