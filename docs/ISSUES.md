@@ -16352,7 +16352,7 @@ State count: 4 surfaces hold a React or script state flag that claims fullscreen
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-fullscreen`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 True full screen for the room view and an X exit control, in the hook the record names. The exit paths are tested: the X, the Escape key and the platform's standard exit where one exists, and the state follows each one (no stuck full-screen state after a platform exit). If the platform cannot provide full screen (for example some web views), the control states that and does not claim full screen.
