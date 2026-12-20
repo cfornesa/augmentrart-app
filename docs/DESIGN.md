@@ -18,7 +18,7 @@ The model is the original Augment Humankind app: the art is the main thing, with
 
 - Dark space background, light text, one accent colour. ASSUMPTION.
 - Each piece has its own colour, used for its planet and its card, worked out from its address name so it stays the same on every visit. ASSUMPTION.
-- Plain words on every button. Visitors read "piece", "artist", "universe" and "grid".
+- Plain words on buttons, or an accessible name and a word on keyboard focus for scheme icons. Panel rows carry words. CONFIRMED (owner ruling, Dec 19, 2026).
 
 ## Rules for every screen
 
@@ -551,7 +551,7 @@ The tile is one flat, quiet dark grey-violet shape with no words, letters or pie
 
 ## Control bar
 
-One row directly under the piece: **Open on its own**, **Download** (owner only), **Fullscreen**, **Love** and its count, then the controls the piece declares (**Camera**, **Instrument**, **Move with your hand**), then **Immersive view**. A control that the piece does not declare, or the viewer may not use, is not shown. Each button has a word, not an icon alone.
+One row directly under the piece: **Open on its own**, **Download** (owner only), **Fullscreen**, **Love** and its count, then the controls the piece declares (**Camera**, **Instrument**, **Move with your hand**), then **Immersive view**. A control that the piece does not declare, or the viewer may not use, is not shown. Scheme icon buttons have an accessible name and show a word on keyboard focus. Panel rows carry words. CONFIRMED (owner ruling, Dec 19, 2026).
 
 | Phone | Desktop |
 |---|---|
@@ -662,7 +662,7 @@ Scope level only; the slice 11 planning pass sets screens and words. The piece e
 
 No design scope. These are fixes to built behaviour; the design findings from the S11-08 walk sit in slices 13 and 14.
 
-## Slice 13: viewing surface redesign (not yet built)
+## Slice 13: viewing surface redesign (shell built, surfaces pending)
 
 Scope level only. Rooms, immersive VR views and piece views (VR, fullscreen and regular) follow the PHP Augment Humankind scheme, adapted to AugmentrART, with AugmentrART's extra functions fitted inside it: the two top button groups, the movement cross with float up and float down, the zoom slider, the one black settings panel, the hand gesture guide dialog, the full-view overlay with Prev and Next, and embed buttons with the dark info card below the viewer. The design record stands in the planning files (`augment-humankind-immersive-scheme-map-2026-12-19.md`); screens, words and pass lines are set by the slice 13 planning pass, as set in `docs/ISSUES.md`, slice 13.
 
@@ -679,7 +679,21 @@ Scope level plus what the plan settles. **ASSUMPTION** until built; the scheme f
 - **Hand gesture guide.** A centred black rounded card, about 640 pixels wide, opened from the top-right group: a close button, five steps (Look, Move, Orbit, Zoom, Stop safely) with progress dots, Previous and Next. Each step names only a gesture the hand grammar has. It holds no camera button; a note says the camera is optional, off by default and on only while in use. A dark pill toast announces hand steering ready at the bottom centre.
 - **Full-view overlay.** A full-viewport black overlay: the piece title, a sound button, download pills where permitted and a close button on top; one dark Prev and Next pill at the bottom centre, stepping through the pieces in exhibits order. The single-piece full-size overlay is the same without Prev and Next.
 - **Below the viewer.** Two outlined embed pills, each copying its code and showing a confirmation toast; then a dark info card with the title, description, labelled rows and, for a collection, the exhibits list with a View control per piece; the single-piece card carries its own rows and a versions region.
-- **Adaptation rules.** AugmentrART's extra functions fit inside the scheme by the same group and panel logic; none is dropped and none is left as a stray pill. A scheme control with no AugmentrART function behind it is not built as a dead button: it is named, and either built as a function or left out with the reason. Every icon button has an accessible name and a word on focus; whether icon-only buttons replace the "a word, not an icon alone" rule is the owner's ruling. The 44-pixel and keyboard floor holds for every control. No VR or headset control is added. The piece format and the sandbox are unchanged.
+- **Adaptation rules.** AugmentrART's extra functions fit inside the scheme by the same group and panel logic; none is dropped and none is left as a stray pill. A scheme control with no AugmentrART function behind it is not built as a dead button: it is named, and either built as a function or left out with the reason. Every icon button has an accessible name and a word on focus; icon-only buttons replace the "a word, not an icon alone" rule for scheme controls. CONFIRMED (owner ruling, Dec 19, 2026). The 44-pixel and keyboard floor holds for every control. No VR or headset control is added. The piece format and the sandbox are unchanged.
+
+**Shell and disposition (S13-01.2).** CONFIRMED: shared presentational controls live in `src/web/components/scheme/`. Surfaces adopt them in S13-02 to S13-05. Icon buttons show their words on keyboard focus and in tooltips. Expand and browser Fullscreen remain separate functions. The shell has no gyroscope, visitor Sound mode, WASD movement or play-notes switch. Tap versus hold remains UNPROVEN.
+
+The S13-01.1 record corrects the planned placements. CONFIRMED from the record, with adoption pending
+
+- View piece full size uses the existing 2D gallery dialog. The 3D overlay decision belongs to S13-04 (row 3).
+- Single-piece downloads retain each surface's choices and size statement where available (row 6).
+- The sound icon toggles the engine. Mute and Volume are panel rows (row 7).
+- Visitor synth controls retain voice, Starting octave and Octave count. Piece sonic modes remain piece settings (row 11).
+- Arrows remain the movement keys. WASD remains available for piano notes (row 12).
+- Turn left and Turn right remain keyboard-reachable panel rows, with the existing 15-degree step (row 16).
+- The panel provides a host for the instrument controls' imperative DOM mount (row 18).
+
+CONFIRMED (owner rulings, Dec 20, 2026): Love, Open on its own, VR link, Back, embed pills and the info card belong below or around the viewer as recorded. Image links belong in the full-view overlay and panel. The hand readout and live slots status belong in the panel. Float controls appear only where vertical movement is supported. Surface placement remains pending.
 
 ## Slice 14: personal spaces and design (not yet built)
 
