@@ -98,13 +98,20 @@ test('the owner alone gets the embed code, and unpublishing empties the embed pa
     await expect(page.getByRole('status')).toContainText('Published.');
 
     await page.goto(`/piece/${slug}`);
-    const code = page.getByLabel('Embed this piece on your site');
+    const code = page.getByRole('button', { name: 'Embed code' });
     await expect(code).toBeVisible();
-    await expect(code).toHaveValue(new RegExp(`^<iframe src="${baseURL}/embed/${slug}" .*</iframe>$`));
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.getByRole('button', { name: 'Copy code' }).click();
-    await expect(page.getByText('Copied.')).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await code.inputValue());
+    await code.click();
+    await expect(page.getByText('Embed code copied.')).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`/embed/${slug}`);
+    await page.getByRole('button', { name: 'Page link' }).click();
+    await expect(page.getByText('Page link copied.')).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${baseURL}/piece/${slug}`);
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async () => { throw new Error('Clipboard refused'); };
+    });
+    await code.click();
+    await expect(page.getByText('Clipboard unavailable. Please try again.')).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: testInfo.outputPath('owner.png'), fullPage: true });
 
@@ -121,4 +128,78 @@ test('the owner alone gets the embed code, and unpublishing empties the embed pa
     await visitor.close();
     await page.request.delete(`/api/workspace/pieces/${slug}`, { headers: { Authorization: authorization } }).catch(() => {});
   }
+});
+
+test('hand guide steps, traps focus and returns focus without opening the camera', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { cameraRequests: number }).cameraRequests = 0;
+    if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = async () => {
+      (window as unknown as { cameraRequests: number }).cameraRequests++;
+      throw new Error('Camera must stay off');
+    };
+  });
+  await page.route('**/api/pieces?*', async route => {
+    const response = await route.fetch();
+    const data = await response.json() as { pieces: { thumbnailUrl: string | null }[] };
+    data.pieces.forEach(piece => { piece.thumbnailUrl = '/favicon.ico'; });
+    await route.fulfill({ response, json: data });
+  });
+  for (const path of ['/room', '/piece/tidal-orbit', '/room/image/tidal-orbit']) {
+    await page.goto(path);
+    const opener = page.getByRole('button', { name: 'Hand gesture guide' });
+    await opener.click();
+    const dialog = page.getByRole('dialog', { name: 'Hand gesture guide' });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Shift+Tab');
+    await expect.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest('.hand-guide')))).toBe(true);
+    await expect(dialog.getByRole('button', { name: /camera/i })).toHaveCount(0);
+    for (const title of ['Look', 'Move', 'Orbit', 'Zoom', 'Stop safely']) {
+      await expect(dialog.getByRole('heading', { name: title, exact: true })).toBeVisible();
+      if (title !== 'Stop safely') await dialog.getByRole('button', { name: 'Next' }).click();
+    }
+    await expect(dialog.getByRole('button', { name: 'Next' })).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    expect(await page.evaluate(() => (window as unknown as { cameraRequests: number }).cameraRequests)).toBe(0);
+  }
+});
+
+test('wall overlay stops at ends and returns focus', async ({ page }) => {
+  await page.goto('/artist/mira-sol/wall');
+  const opener = page.getByRole('button', { name: /Open Tidal Orbit/ });
+  await opener.click();
+  const dialog = page.getByRole('dialog', { name: 'Artwork full view' });
+  await expect(dialog).toBeVisible();
+  const close = dialog.getByRole('button', { name: 'Close artwork' });
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest('.full-art-overlay')))).toBe(true);
+  const previous = dialog.getByRole('button', { name: 'Previous' });
+  while (await previous.isEnabled()) await previous.click();
+  await expect(previous).toBeDisabled();
+  const next = dialog.getByRole('button', { name: 'Next' });
+  while (await next.isEnabled()) await next.click();
+  await expect(next).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+test('single gallery piece uses the full view without exhibit navigation', async ({ page }) => {
+  await page.route('**/api/pieces/tidal-orbit', async route => {
+    const response = await route.fetch();
+    const data = await response.json() as { piece: { version: { htmlCode: string } } };
+    data.piece.version.htmlCode = '<div id="augmentrart-settings" data-piece-kind="2d"></div>';
+    await route.fulfill({ response, json: data });
+  });
+  await page.goto('/view/tidal-orbit?form=immersive');
+  const opener = page.getByRole('button', { name: 'Open artwork full view' });
+  await opener.click();
+  const dialog = page.getByRole('dialog', { name: 'Artwork full view' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('navigation', { name: 'Exhibit navigation' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
 });

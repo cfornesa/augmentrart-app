@@ -1,3 +1,4 @@
+import { HandGuideButton } from '../../components/HandGuide.js';
 import { ScreenshotButton } from '../../components/WallOverlay.js';
 import { pieceControls } from '../../../core/pieceDownload';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -77,7 +78,8 @@ function PieceScheme({ slug, fullscreen, toggleFullscreen, capture, capturing, c
         onClick={sound ? () => changeSound({ ...sound, engineOn: !sound.engineOn }) : undefined} />
       <IconButton name="Piece controls" icon={icon(paths.settings)} buttonRef={toggle}
         pressed={open} onClick={hasPanel ? () => setOpen(v => !v) : undefined} />
-      <IconButton name="Expand view" icon={icon(paths.expand)} pressed={fullscreen}
+      <HandGuideButton />
+        <IconButton name="Expand view" icon={icon(paths.expand)} pressed={fullscreen}
         onClick={() => { setOpen(false); toggleFullscreen(); }} />
     </ButtonGroup>
     <aside className="scheme-settings piece-settings" aria-label="Piece controls" hidden={!open}>

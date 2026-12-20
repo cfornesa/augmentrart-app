@@ -1,3 +1,6 @@
+import WallOverlay from '../../components/WallOverlay.js';
+import type { RoomSoundState } from '../../components/roomSound.js';
+import type { ReactNode } from 'react';
 import { useFrameCapture, useLoopingAudio, RoomSoundControls, FullscreenExit } from '../../components/WallOverlay.js';
 import { initialRoomSound } from '../../components/roomSound.js';
 import { readSetting } from '../../../core/pieceRegistry.js';
@@ -53,7 +56,7 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   }
 
   return <div ref={viewer} className={`piece-viewer${standalone ? ' piece-viewer--standalone' : ''}${fullscreen ? ' piece-viewer--fullscreen' : ''}`}>
-    {kind === '2d' ? <GalleryForm piece={piece} frame={frame} resetKey={resetKey} />
+    {kind === '2d' ? <GalleryForm piece={piece} frame={frame} resetKey={resetKey} sound={sound} changeSound={setSound} download={OwnerAction && <OwnerAction slug={piece.slug} />} />
       : kind === '3d' ? <WorldForm piece={piece} frame={frame} resetKey={resetKey} />
       : <PieceFrame piece={piece} viewerFrame={frame} />}
     {standalone && binding?.hand && <p className="hand-steering-help">Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
@@ -118,7 +121,7 @@ const crossKeys: Record<CrossDirection, Direction> = {
   forward: 'ArrowUp', back: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight',
 };
 
-function GalleryForm({ piece, frame, resetKey }: Props) {
+function GalleryForm({ piece, frame, resetKey, sound, changeSound, download }: Props & { sound: RoomSoundState; changeSound(sound: RoomSoundState): void; download?: ReactNode }) {
   const [angle, setAngle] = useState({ x: 0, y: 0 });
   const [position, setPosition] = useState(galleryStart);
   const [zoom, setZoom] = useState(.5);
@@ -128,11 +131,10 @@ function GalleryForm({ piece, frame, resetKey }: Props) {
   const drag = useRef<{ x: number; y: number } | null>(null);
   const repeat = useRef<number | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
+  const overlayFrame = useRef<HTMLIFrameElement>(null);
   const art = useRef<HTMLDivElement>(null);
   const roomView = useRef<HTMLDivElement>(null);
   const [artBounds, setArtBounds] = useState<{ left: number; top: number; width: number; height: number }>();
-  const closeButton = useRef<HTMLButtonElement>(null);
-  const overlayFrame = useRef<HTMLIFrameElement>(null);
   const turn = (x: number, y: number) => setAngle(a => ({
     x: Math.max(-28, Math.min(28, a.x + x)),
     y: Math.max(-45, Math.min(45, a.y + y)),
@@ -190,13 +192,6 @@ function GalleryForm({ piece, frame, resetKey }: Props) {
     };
   }, [open]);
   useEffect(() => () => { if (repeat.current !== null) clearInterval(repeat.current); }, []);
-  useEffect(() => {
-    if (!open) return;
-    closeButton.current?.focus();
-    function keydown(e: KeyboardEvent) { if (e.key === 'Escape') setOpen(false); }
-    window.addEventListener('keydown', keydown);
-    return () => { window.removeEventListener('keydown', keydown); opener.current?.focus(); };
-  }, [open]);
   return <div ref={roomView} className="immersive-gallery" tabIndex={0} aria-label="Gallery. Drag to look around or use arrow keys to move."
     onPointerDown={e => {
       drag.current = { x: e.clientX, y: e.clientY };
@@ -222,11 +217,9 @@ function GalleryForm({ piece, frame, resetKey }: Props) {
       <MovementCross onPressStart={d => start(crossKeys[d])} onPressEnd={stop} />
       <ZoomSlider value={zoom} onChange={setZoom} />
     </div>
-    {open && <div className="gallery-overlay" role="dialog" aria-modal="true" aria-label="Artwork full view"
-      onPointerDown={e => e.stopPropagation()}>
-      <ImmersiveFrame piece={piece} frame={overlayFrame} onEscape={() => setOpen(false)} />
-      <button ref={closeButton} className="gallery-close" type="button" aria-label="Close artwork" onClick={() => setOpen(false)}>×</button>
-    </div>}
+    {open && <WallOverlay pieces={[{ ...piece, updatedAt: '', thumbnailUrl: null }]} index={0}
+      select={() => {}} close={() => setOpen(false)} sound={sound} change={changeSound} download={download}
+      renderFrame={escape => <ImmersiveFrame piece={piece} frame={overlayFrame} onEscape={escape} />} />}
   </div>;
 }
 

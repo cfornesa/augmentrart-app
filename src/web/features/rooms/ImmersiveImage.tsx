@@ -1,3 +1,4 @@
+import { HandGuideButton } from '../../components/HandGuide.js';
 import { useEffect, useRef, useState } from 'react';
 import { fetchGallery, type GalleryPiece } from '../../api.js';
 import { Link, useParams } from 'react-router';
@@ -115,6 +116,7 @@ export default function ImmersiveImage() {
       {shotFailed && <span className="piece-shot-status" role="status">No picture could be taken.</span>}
       <ButtonGroup side="right">
         <IconButton name="Image controls" icon={<span>⚙</span>} buttonRef={toggle} pressed={panel} onClick={() => setPanel(v => !v)} />
+        <HandGuideButton />
         <IconButton name="Fullscreen" icon={<span>⛶</span>} onClick={() => {
           if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
           else void scene.current?.requestFullscreen().catch(() => {});

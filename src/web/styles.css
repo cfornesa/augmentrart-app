@@ -1179,3 +1179,35 @@ body:has(.room-page--expanded) .chrome-header { display: none; }
   .immersive-surface .scheme-button-group--left { left: 8px; }
   .immersive-surface .scheme-button-group--right { right: 8px; }
 }
+
+/* Shared artwork view and hand guide */
+.full-art-overlay { background: #000; }
+.full-art-header, .full-art-tools, .full-art-nav, .full-art-overlay > .room-control-slot {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 16px;
+  background: #101014; color: white;
+}
+.full-art-header strong { margin-right: auto; overflow-wrap: anywhere; }
+.full-art-overlay button, .hand-guide button, .embed-pill {
+  min-height: 44px; border: 1px solid #62626c; border-radius: 24px;
+  background: #25252b; color: white; padding: 8px 16px; cursor: pointer;
+}
+.full-art-overlay button:disabled, .hand-guide button:disabled { opacity: .45; cursor: default; }
+.full-art-nav { align-self: center; border-radius: 30px; margin: 6px auto 16px; padding: 4px; }
+.full-art-overlay .room-overlay__frame { min-height: 0; flex: 1; }
+.full-art-overlay .exhibit-viewer, .full-art-overlay .exhibit-frame { height: 100%; }
+.full-art-overlay .room-control-slot:empty { display: none; }
+[data-focus-start], [data-focus-end] { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.guide-backdrop { position: fixed; inset: 0; z-index: 1100; background: #000a; display: grid; place-items: center; padding: 16px; }
+.hand-guide { position: relative; width: min(640px, 100%); max-height: 95vh; overflow: auto; background: #101014; color: white; border: 1px solid #42424a; border-radius: 20px; padding: 24px; }
+.hand-guide .guide-close { float: right; }
+.guide-actions, .guide-dots { display: flex; gap: 10px; align-items: center; margin: 16px 0; }
+.guide-dots span { width: 9px; height: 9px; border-radius: 50%; background: #62626c; }
+.guide-dots span[data-current=true] { background: white; }
+.embed-code { position: relative; }
+.embed-pill { background: transparent; border-color: currentColor; }
+.embed-code .scheme-toast-region { z-index: 4; bottom: -44px; }
+.room-scene > .scheme-toast-region { z-index: 5; }
+@media (max-width: 500px) {
+  .full-art-header, .full-art-tools, .full-art-overlay > .room-control-slot { padding: 4px 8px; gap: 4px; }
+  .full-art-tools .room-sound { flex-wrap: wrap; }
+}

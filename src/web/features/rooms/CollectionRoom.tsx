@@ -1,3 +1,5 @@
+import { Toast } from '../../components/scheme/Toast.js';
+import { HandGuideButton } from '../../components/HandGuide.js';
 import { roomLook, ROOM_LOOK_DEFAULTS, type RoomLook } from '../../../core/roomLook.js';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -92,6 +94,13 @@ export default function CollectionRoom() {
   const readout = useMemo(() => sharedTracking.createReadout(), []);
   const tracking = useRef(false);
   const [handActive, setHandActive] = useState(false);
+  const [handToast, setHandToast] = useState(false);
+  useEffect(() => {
+    if (!handActive) { setHandToast(false); return; }
+    setHandToast(true);
+    const timer = window.setTimeout(() => setHandToast(false), 2500);
+    return () => clearTimeout(timer);
+  }, [handActive]);
   const onTrackingChange = useCallback((active: boolean) => {
     tracking.current = active;
     if (!active) readout.reset();
@@ -326,6 +335,7 @@ export default function CollectionRoom() {
           </div>)}
         </div>
       {fullscreen && <FullscreenExit exit={toggle} />}
+      <Toast message={handToast && overlay === null ? "hand steering ready" : ""} />
       <ButtonGroup side="left">
         <IconButton name="View slideshow" icon={roomIcon(icons.view)} onClick={focus ? () => {
           const index = pieces.findIndex(p => p.slug === focus);
@@ -341,6 +351,7 @@ export default function CollectionRoom() {
           changeSound({ ...sound, engineOn: !sound.engineOn }) : undefined} />
         <IconButton name="Piece controls" icon={roomIcon(icons.settings)} buttonRef={panelToggle}
           pressed={panel} onClick={() => setPanel(value => !value)} />
+        <HandGuideButton />
         <IconButton name="Expand view" icon={roomIcon(icons.expand)} pressed={expanded}
           onClick={() => { setExpanded(value => !value); setPanel(false); }} />
       </ButtonGroup>
