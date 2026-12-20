@@ -16876,7 +16876,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Changes:** `docs/ISSUES.md` (the slice 13 entries S13-00 to S13-07 and one planning-record line in the slice 13 scope section); `docs/DESIGN.md` (the adopted scheme summary under "Slice 13")
 - **GitHub number:** at creation, from #157 (slot 1 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the slice 13 scope list (the section above, written by the reconciliation commit `9f4b47e75f6eb7e80e8dca7b83bd0573773860fb`: "rebuild the whole viewing surface on the scheme of the PHP Augment Humankind site, adapted to AugmentrART"); the S12-06.2 walk record (the owner ruling that deferred his read to the end of slice 13); the Dec 19, 2026 design record summary in the S13-00 starter
 - **Target user profiles:** all four
 - **Platform effect:** none (documents only); each later entry states its own.
@@ -16896,7 +16896,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/slice-13-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 This slice 13 planning set (S13-00 to S13-07) in `docs/ISSUES.md`, the one-line planning pointer in the slice 13 scope section, and the adopted scheme summary in `docs/DESIGN.md`, in one commit. Muse creates the eight GitHub issues in milestone 13 ("Slice 13: Viewing surface redesign"), in entry order, from `main` after this plan merges and before any build starts. No GitHub issue is created by this prompt.
@@ -16923,7 +16923,7 @@ No claim contradicts the slice 13 scope list or the Dec 19, 2026 rulings. **Pass
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-13-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep the documents matching the result.
