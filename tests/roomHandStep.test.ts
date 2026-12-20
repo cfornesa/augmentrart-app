@@ -1,9 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { roomHandStep } from '../src/web/features/rooms/movement.js';
+import { handTurnTarget, roomHandStep } from '../src/web/features/rooms/movement.js';
 import { createSilentRoomController } from '../src/web/features/rooms/SilentRoomController.js';
 
 const neutral = { present: true, turn: 0, look: 0, sideways: 0, forward: 0 };
+test('readout target matches the controller steady turn', () => {
+  for (const offset of [-2, -.15, 0, .04, .15, 2]) {
+    let output: ReturnType<typeof roomHandStep> | null = null;
+    for (let i = 0; i < 100; i++) output = roomHandStep({ ...neutral, turn: offset }, output, .1);
+    assert.ok(Math.abs(output!.rate.turn - handTurnTarget(offset)) < 1e-9);
+  }
+  assert.ok(Math.abs(handTurnTarget(.15) - 12.375) < 1e-9);
+});
 test('room hand rates have a dead zone, bounded smoothing and immediate loss', () => {
   const zero = roomHandStep(neutral, null, 1/60);
   assert.equal(zero.turn, 0); assert.equal(zero.look, 0);

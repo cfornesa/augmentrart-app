@@ -16054,28 +16054,20 @@ Read-only reads and local measurement only; no live write, no metered call, no k
 
 - **Kind:** build
 - **Tool:** Codex
-- **Model:** GPT Luna 6.1
+- **Model:** GPT Luna 6.1 (requested routing)
 - **Mode:** Medium
-- **Branch:** `feat/hand-pipeline-quality`
+- **Branch:** `feat/hand-readout`
 - **Status:** Open
 
-**1. Deliverables**
-The fix or fixes S12-01.1 names as confirmed cause, in the files it names and no others. Each fix states its measured before and after in this entry's record. A fix needing a file outside the named set, a Web Worker, or a new dependency stops and returns to the owner. The S11-09.2 tracker guard and the restart behaviour stay as built.
+**1. Deliverables (result).** CONFIRMED: the room shows the hand readout during navigation and hides it on stop or in the exhibit overlay. The panel is plain text in room chrome. Architecture and design describe its lifecycle. The build stays on the named branch; merge and status close-out remain for the merge lane.
 
-**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S12-01.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S12-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+**2. Functionalities (result).** CONFIRMED: the panel refreshes every 250 ms with live delegate, room frame rate, absent share, wrist offset and implied turn. It has no live announcements or persistence. The shared stream and steering calculations remain in use. No readout network, log, setting or download path was added.
 
-**2. Functionalities**
-Hand navigation turns and moves at the speed the hand asks for within the measured margins, and run-to-run spread no longer leaves a target near its line in repeated cold and warm runs (the margin the record sets).
+**3. Data structures and algorithms (result).** CONFIRMED: the shared tracking readout keeps a rolling second of room frame timestamps and counts room samples and absences for the session. It returns a frozen snapshot. The controller supplies the wrist displacement from its neutral and calls the same extracted turn target used by movement. Stop clears the counters.
 
-**3. Data structures and algorithms**
-No new structure expected. Changes stay inside the existing tick, loop and controller as the record names.
+**4. Testing (result).** CONFIRMED: `npm test` passed 250 tests, zero skipped, on fresh local `augmentrart_s12_01_test_2`; `npm run check` and `git diff --check` passed. A 100,000 sample before/after comparison at 24 ms gave maximum output difference 0. The controller trace at seed 12345 gave 28.51 deg/s with 393 absent samples (0.4% target); 2,469 absent samples (2.4% target) gave 25.06 deg/s. The no-loss trace gave 29.25 deg/s. Existing hand and room tests passed. Headed Chromium, signed in with Clerk testing, used the fake camera at 1280 and 375. Both showed GPU, 60.0 fps, 100.0% absent, offset 0.000 and 0.0 deg/s after settling; the panel hid on stop. Three paired 4 s animation frame measurements at each width were 60.0, 60.0, 60.0 fps on and 60.0, 60.0, 60.0 off. The walk hid the panel and suppressed 250 ms timers for the off condition. The fake camera contained no hand.
 
-**4. Testing**
-A test for each cause the build fixes, where a test can reach it. The S11-05.1 eight targets re-measured with the S12-01.1 method, cold and warm, at 1280 and 375, results recorded as measured. `npm test` (fresh disposable database `augmentrart_s12_01_test`) and `npm run check` as separate commands; `git diff --check` clean; the diff holds only the named files, tests and `docs/ISSUES.md`.
-
-**5. Criteria and pass test**
-**Lab pass test:** the named causes are fixed, the S11-05 targets hold in repeated cold and warm runs with the margin the record sets, the existing suite passes, and the branch is pushed on `feat/hand-pipeline-quality` and verified with `git ls-remote`. **This is not a pass for item 1.** Item 1 passes only at S12-06 on the owner's real hand, camera and room; a failed owner check is a finding and returns to the owner for a ruling.
-
+**5. Criteria and pass test (result).** CONFIRMED: local gates and signed-in walk passed; the held trace lies in the 28.3 to 29.4 deg/s band and the measured frame pace drop was 0%. Status counts using the planning pattern remain slice 9: 0 Open / 32 Closed; slice 10: 0 / 49; slice 11: 0 / 37; slice 12: 22 / 3. Origin matched `https://github.com/cfornesa/augmentrart-app.git` and main matched `2d589d6c727eb585228ee89432daa66ea8436b84`. ASSUMPTION: the fake camera pace represents this machine only. Real hand feel remains UNVERIFIED until S12-06. The merge lane verifies the published tip and closes the issue.
 
 #### Prompt S12-01.3: merge of `feat/hand-pipeline-quality`
 

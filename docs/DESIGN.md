@@ -654,6 +654,8 @@ Scope level only; the slice 11 planning pass sets screens and words. The piece e
 - **Microphone in the room and exhibit views (S11-03, W3):** **CONFIRMED** Declaring pieces show one reachable control in the room or its overlay and in the artist wall overlay. A dark backing keeps the button and plain refusal words readable over light artwork and walls. Capture starts on a press, and closing, changing pieces or leaving releases it.
 - **Image view (S11-04, W4):** the picture renders, orbits by drag and arrow keys, and leaves no loop running after the camera is off. The cause is recorded before the build. Not yet built.
 - **Hand movement (S11-05, W5):** **CONFIRMED** The room keeps its turning clock and briefly retains the neutral after a lost sample. Movement stops immediately on loss. The shared tracker uses new camera frames and requests GPU inference with CPU fallback. Desktop performance varied across measured runs. The owner’s real-hand judgement remains for S11-08.
+
+**Room hand readout (S12-01): CONFIRMED** While hand navigation is active, the room shows a plain text panel with delegate, frame rate, absent samples, wrist offset and implied turn rate. It refreshes at most four times per second, without live announcements. It disappears on stop or when the exhibit overlay opens. No download includes it.
 - **Clean single-piece download (S11-06, W6):** the single piece file is the same bytes as its ZIP entry and carries no host script tag. Not yet built.
 
 ## Slice 12: quality and defects (not yet built)

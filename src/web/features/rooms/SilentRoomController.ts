@@ -1,5 +1,5 @@
 import { createHandGrammar, type HandSample } from '../../../core/handGrammar.js';
-import { moveRoom, roomHandStep } from './movement.js';
+import { handTurnTarget, moveRoom, roomHandStep } from './movement.js';
 
 export function createSilentRoomController() {
   const grammar = createHandGrammar();
@@ -8,7 +8,9 @@ export function createSilentRoomController() {
   let output: ReturnType<typeof roomHandStep> | null = null;
   let sampledAt: number | null = null;
   let neutralAt: number | null = null;
+  let offset = 0;
   function sample(hand: HandSample, now: number) {
+    offset = 0;
     const prior = last?.state;
     last = grammar(hand, now);
     if (!hand.present || last.state === 'idle') {
@@ -26,11 +28,13 @@ export function createSilentRoomController() {
     neutralAt = now;
     const dt = sampledAt === null ? 0 : Math.min(.1, Math.max(0, (now - sampledAt) / 1000));
     sampledAt = now;
-    output = roomHandStep({ present: true, turn: hand.x - neutral.x, look: hand.y - neutral.y,
+    offset = hand.x - neutral.x;
+    output = roomHandStep({ present: true, turn: offset, look: hand.y - neutral.y,
       sideways: 0, forward: 0 }, output, dt);
   }
   return {
     sample,
+    readout() { return { offset, turnRate: handTurnTarget(offset) }; },
     step(position: Parameters<typeof moveRoom>[0], yaw: number, extent: Parameters<typeof moveRoom>[4], elapsed: number) {
       if (last?.state !== 'locked') return position;
       const { move } = roomHandStep({ present: true, turn: 0, look: 0,

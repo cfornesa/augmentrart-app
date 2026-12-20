@@ -1,7 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HandLandmarker } from '@mediapipe/tasks-vision';
-import { sharedTracking } from '../src/web/sharedTracking.js';
+import { createHandReadout, sharedTracking } from '../src/web/sharedTracking.js';
+
+test('readout uses a rolling second of frames and session sample counts', () => {
+  const readout = createHandReadout(() => 'CPU');
+  for (let i = 0; i <= 120; i++) readout.frame(i * 1000 / 60);
+  readout.sample(true); readout.sample(false); readout.sample(true);
+  const snapshot = readout.snapshot(.15, 12.375);
+  assert.equal(snapshot.fps, 60);
+  assert.equal(snapshot.absentPercent, 100 / 3);
+  assert.equal(snapshot.delegate, 'CPU');
+  assert.ok(Object.isFrozen(snapshot));
+  readout.reset();
+  assert.equal(readout.snapshot(0, 0).absentPercent, 0);
+  assert.equal(readout.snapshot(0, 0).fps, 0);
+});
 
 test('a failed tracking tick stops and a later subscription restarts', async () => {
   const originalCreate = HandLandmarker.createFromOptions;
