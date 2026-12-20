@@ -15767,7 +15767,7 @@ The design findings from the same walk sit in slice 13. The full planning entrie
 - **Depends on:** slice 11 closed (0 Open / 37 Closed); the Dec 19, 2026 split reconciliation merged at `a11172f394c1ccf47051fddf5bb480a5cd09e178`
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the slice 12 scope-list correction and entries S12-00 to S12-06); `docs/DESIGN.md` and `docs/ARCHITECTURE.md` only if a forward pointer needs correcting (see the planning record)
-- **GitHub number:** at creation, from #150 (this entry is number 1 of 7 in entry order, so #150 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
+- **GitHub number:** #150
 - **Milestone:** 12, "Slice 12: Quality and defects"
 - **Status:** Closed
 - **Source anchor:** the slice 12 scope list (the section above), the S11-08 walk record (findings 1 to 10, Muse amendment), the S11-07 review record (F1), the S11-09 entry and its close-out; the owner's Dec 19, 2026 ruling on the scope conflict
@@ -15886,12 +15886,15 @@ Also out of scope, as recorded in S11-08: the checks it marked "not run" (touch 
 **Counting rule.** Counted by line start, pattern `^- \*\*Status:\*\* `, over three regions: slice 9 from `## S9-00: Slice 9 planning pass` to the line before `## S10-00`; slice 10 from `## S10-00` to the line before `### S11-00: Slice 11 planning pass`; slice 11 from `### S11-00: Slice 11 planning pass` to the line before `## Slice 12: Quality and defects`; slice 12 from `### S12-00: Slice 12 planning pass` to the line before `## Slice 13: Personal spaces and design`.
 
 
+**Record (S12-00, run Dec 19, 2026).** Planning merge `c0d7d3e16edf10d9dfca5beb3b8b893308df0d40` and close-out `0d0a5a3adfb4906e4c12d2974332d7e024f840af`; gates 248/248. Seven issues created in order, #150, #151, #152, #153, #154, #155, #156. #150 closed as completed with planning proof comment 7877023120. Milestone 8 closed.
+
+
 ### S12-01: Hand pipeline: lag, rotation and variance on real hardware
 
 - **Depends on:** S12-00 merged; GitHub issues created
 - **Creates:** tests; a measurement hook only if S12-01.2 names it
 - **Changes:** `src/web/sharedTracking.ts`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/SilentRoomController.ts`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/movement.ts`, only the ones S12-01.1 names as cause; tests; `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** at creation, from #150 (this entry is number 2 of 7 in entry order, so #151 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
+- **GitHub number:** #151
 - **Milestone:** 12, "Slice 12: Quality and defects"
 - **Status:** Open
 - **Source anchor:** S11-08 walk, Group 3 and finding 1 (item 1, quoted in S12-00); S11-07 review F1 (item 6, quoted in S12-00); S11-05.1 measurement and cause record (method and targets)
@@ -15992,7 +15995,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** S12-00 merged; GitHub issues created
 - **Creates:** tests only if S12-02.1 produces a reproduction
 - **Changes:** `docs/ISSUES.md` for S12-02.1; for S12-02.2 only the file or files S12-02.1 names (the keyboard path is in `src/web/features/rooms/CollectionRoom.tsx`); tests; `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** at creation, from #150 (this entry is number 3 of 7 in entry order, so #152 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
+- **GitHub number:** #152
 - **Milestone:** 12, "Slice 12: Quality and defects"
 - **Status:** Open
 - **Source anchor:** S11-08 Muse amendment, item 2 (Muse's run: FAIL after clicking empty dark-blue wall); S11-08 Group 1 (the owner: arrow keys work; owner's result governs, both stand in the record)
@@ -16093,7 +16096,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** S12-00 merged; GitHub issues created
 - **Creates:** tests
 - **Changes:** `src/web/components/WallOverlay.tsx` (`useViewFullscreen`), `src/web/features/rooms/CollectionRoom.tsx`, `src/web/styles.css`, only as S12-03.1 names; tests; `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** at creation, from #150 (this entry is number 4 of 7 in entry order, so #153 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
+- **GitHub number:** #153
 - **Milestone:** 12, "Slice 12: Quality and defects"
 - **Status:** Open
 - **Source anchor:** S11-08 walk, Group 1 and finding 2: "Fullscreen here does not yield a real full-screen view: he should see only the Three.js room, with an 'X' button in the upper-right corner as an additional exit."
@@ -16196,7 +16199,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** S12-00 merged; GitHub issues created
 - **Creates:** tests
 - **Changes:** `src/web/features/rooms/CollectionRoom.tsx` (the capture wiring at `useFrameCapture(frame, focus)`), `src/web/components/WallOverlay.tsx` (`useFrameCapture`, `ScreenshotButton`), `src/core/thumbnailCapture.ts` only if S12-04.1 names it; tests; `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** at creation, from #150 (this entry is number 5 of 7 in entry order, so #154 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
+- **GitHub number:** #154
 - **Milestone:** 12, "Slice 12: Quality and defects"
 - **Status:** Open
 - **Source anchor:** S11-08 walk, Group 1 and finding 3: "Take screenshot outside an exhibit should give the gallery view the user can see; it gives an image of the piece closest to its focus."
@@ -16297,7 +16300,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** S12-01 to S12-04 merged (or closed by recorded decision)
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the review record) only
-- **GitHub number:** at creation, from #150 (this entry is number 6 of 7 in entry order, so #155 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
+- **GitHub number:** #155
 - **Milestone:** 12, "Slice 12: Quality and defects"
 - **Status:** Open
 - **Source anchor:** the S12-01 to S12-04 build records and the S11-09 fixes they sit beside
@@ -16371,7 +16374,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** S12-05 merged; blocking review findings settled
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the deploy and walk record) only
-- **GitHub number:** at creation, from #150 (this entry is number 7 of 7 in entry order, so #156 if Muse creates the seven in order; ASSUMPTION until the issues exist; the record step after creation fills the real number without restructuring this entry)
+- **GitHub number:** #156
 - **Milestone:** 12, "Slice 12: Quality and defects"
 - **Status:** Open
 - **Source anchor:** S12-01 to S12-04 pass tests; the S11-08 walk record's method for an exact signed-in 375 frame
