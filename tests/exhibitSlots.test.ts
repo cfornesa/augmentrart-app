@@ -37,7 +37,7 @@ test('silent hand controller uses the grammar without sound imports', async () =
 });
 test('room sound starts independently and overlay kinds preserve interactivity', () => {
   assert.notEqual(initialRoomSound(), initialRoomSound());
-  const kind = (htmlCode: string) => overlayKind({ htmlCode, cssCode: '', generatedCode: '' });
+  const kind = (htmlCode: string) => overlayKind({ versionNumber: 1, htmlCode, cssCode: '', generatedCode: '' });
   assert.equal(kind('<svg></svg>'), 'preview');
   assert.equal(kind('function setup() { createCanvas(100, 100) }'), 'preview');
   assert.equal(kind('<a-scene></a-scene>'), 'interactive');

@@ -777,3 +777,5 @@ range when the artist allows them. The room and wall overlays use the same
 controls. The artist can choose a recurring audio upload in the editor.
 The visitor’s sound switch starts the loop, with shared mute and volume.
 **ASSUMPTION** The owner’s audible play check remains in S11-08.
+
+**CONFIRMED (S13-03.2)** The regular piece page and its fullscreen view use the shared top groups and a single piece controls panel. The full-size button opens the standalone view in a new tab. Fullscreen retains its exit button and Escape. The sound icon toggles the engine, with Mute and Volume in the panel. The download menu appears for eligible owners and retains the existing instrument choice and size. The dark card below the viewer shows the title, artist, description, kind, instrument, microphone and current version. Love and the immersive link sit with the card. Owners can read earlier versions and open the editor. The standalone bar, embedded view and downloaded file retain their existing forms. No explanation row is added. Reset view appears only in immersive forms. These are implementation claims, with simulated browser proof recorded in S13-03.2.

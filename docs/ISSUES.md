@@ -17633,6 +17633,19 @@ Reuse of the S13-01 shell and the existing `exhibitControls(settings, kind)` rul
 **Pass test:** at 375 and 1280 the regular and fullscreen piece views show the scheme, every control in the mapping works, a non-owner sees no download control, and the branch is pushed on `feat/piece-scheme` and verified with `git ls-remote`. The owner's look stands at S13-07.
 
 
+**Record (S13-03.2, run Dec 20, 2026).** Build on `feat/piece-scheme` from `7533536973d51611b599a53b96eeb92156404b29`. Status lines remain unchanged pending merge.
+
+*1. Deliverables.* CONFIRMED by implementation read, the regular and fullscreen views use the shared groups, the existing owner download gate, a single controls panel and one dark info card. Standalone retains its bar. The web version type gains the existing server field.
+
+*2. Functionalities.* CONFIRMED by read, full size opens standalone, fullscreen has X and Escape, and Love and the immersive link remain with the card. The owner sees earlier versions. Reset remains immersive-only. Sound uses the engine toggle with Mute and Volume in the panel. The explanation row is omitted. The guide awaits its S13-05 target.
+
+*3. Data structures and algorithms.* CONFIRMED by read, the panel uses `exhibitControls` and the existing instrument binding. The card uses public metadata and the owner editor read. No table or dependency was added.
+
+*4. Testing.* CONFIRMED, TypeScript check, 262 unit tests and the web build passed. The fresh disposable database for the final run was `augmentrart_s13_03_test_3`. Simulated Chromium checks passed at 375 and 1280 for regular and fullscreen groups, panel, Escape, card and absence of the visitor download menu. Eligibility and hide flags have unit coverage. These checks make no real-user or WCAG claim. Full e2e was not run.
+
+*5. Criteria and pass test.* CONFIRMED for the simulated paths above. The owner’s visual review remains at S13-07. Finding 9 remains slice 14 item 4. The branch and remote tip are verified in the build report.
+
+
 #### Prompt S13-03.3: merge of `feat/piece-scheme`
 
 - **Kind:** merge
