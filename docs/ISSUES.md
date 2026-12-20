@@ -17138,6 +17138,24 @@ Presentational React components with controlled props and callbacks. Zoom value:
 **Pass test:** the components exist, are covered by tests, mount nowhere yet, and the branch is pushed on `feat/scheme-shell` and verified with `git ls-remote`. No surface changes.
 
 
+**Record (S13-01.2, run Dec 20, 2026).** Build on `feat/scheme-shell`; status remains Open until the merge close-out.
+
+**1. Deliverables**
+CONFIRMED: six shared components and panel section and row helpers in `src/web/components/scheme/`, with styles in `src/web/styles.css`. DESIGN.md updates the icon rule and records the disposition corrections. No surface mounts the shell yet.
+
+**2. Functionalities**
+CONFIRMED: icon names and focus words, wrapping groups, directional press start and end, optional float handlers, a controlled zoom range, an Escape and toggle-dismissed panel with an instrument host, and a polite toast. No movement meaning or tap-versus-hold rule is supplied.
+
+**3. Data structures and algorithms**
+CONFIRMED: controlled props and callbacks only. Pointer position maps to a clamped 0–1 zoom value. Pointer capture ends on release, cancellation, leaving or blur. Native range keys remain available. The panel follows the measured group height when given its toggle ref.
+
+**4. Testing**
+CONFIRMED: `DATABASE_URL=postgresql:///augmentrart_s13_01_test_2 npm test` passed 258/258 on a fresh disposable database. An intervening rerun against the first test database failed one state-dependent test; the final run used the fresh `_2` database. `npm run check` passed. The suite includes `tests/boundaries.test.ts` and component render tests. `npx tsx tests/scheme.browser.ts` passed at 375 and 1280 pixels in simulated Chromium with a test-only mount. This establishes no real-user or WCAG claim.
+
+**5. Criteria and pass test**
+CONFIRMED: the components have render, accessible-name, keyboard, focus-order and omitted-handler coverage. Browser checks cover wrapped groups, panel dismissal, press release and range jumps. Tap versus hold remains UNPROVEN. The branch commit, push and remote tip are reported with the run.
+
+
 #### Prompt S13-01.3: merge of `feat/scheme-shell`
 
 - **Kind:** merge

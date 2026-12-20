@@ -945,3 +945,159 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Shared controls positioned within a relatively positioned viewer. */
+.scheme-icon-button, .scheme-press-button {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  padding: 0;
+  border: 0;
+  color: white;
+  cursor: pointer;
+}
+.scheme-icon-button {
+  position: relative;
+  background: #303034;
+  border-radius: 12px;
+}
+.scheme-icon-button[aria-pressed="true"] { background: #49434f; }
+.scheme-icon, .scheme-icon svg, .scheme-press-button svg, .scheme-zoom svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+.scheme-icon-label {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #171420;
+  color: #f5f2ff;
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 14px;
+}
+.scheme-icon-button:focus-visible .scheme-icon-label { display: block; }
+.scheme-button-group {
+  position: absolute;
+  top: 16px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: calc(50% - 20px);
+}
+.scheme-button-group--left { left: 16px; }
+.scheme-button-group--right { right: 16px; justify-content: flex-end; }
+.scheme-movement, .scheme-cross, .scheme-float {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.scheme-cross {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(3, 48px);
+}
+.scheme-cross--forward { grid-area: 1 / 2; }
+.scheme-cross--left { grid-area: 2 / 1; }
+.scheme-cross--right { grid-area: 2 / 3; }
+.scheme-cross--back { grid-area: 3 / 2; }
+.scheme-float { flex-direction: row; }
+.scheme-press-button {
+  border-radius: 50%;
+  background: rgba(235, 226, 255, .28);
+  touch-action: none;
+}
+.scheme-zoom { display: flex; flex-direction: column; align-items: center; color: #ece5ff; }
+.scheme-zoom input {
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 44px;
+  height: 144px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.scheme-zoom input::-webkit-slider-runnable-track {
+  width: 4px;
+  background: #ece5ff;
+  border-radius: 4px;
+}
+.scheme-zoom input::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: white;
+}
+.scheme-zoom input::-moz-range-track { width: 4px; background: #ece5ff; border-radius: 4px; }
+.scheme-zoom input::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: white; }
+.scheme-settings {
+  position: absolute;
+  z-index: 2;
+  top: 72px;
+  right: 16px;
+  width: min(320px, calc(100% - 32px));
+  max-height: calc(100% - 88px);
+  overflow: auto;
+  padding: 16px;
+  border-radius: 14px;
+  background: #000;
+  color: #f5f2ff;
+}
+.scheme-panel-section + .scheme-panel-section { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.scheme-panel-section h3 { margin: 0 0 8px; font-size: 16px; }
+.scheme-panel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+.scheme-panel-row :is(input, select, button) { min-height: 44px; max-width: 100%; }
+.scheme-toast-region {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+  text-align: center;
+}
+.scheme-toast {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #303034;
+  color: #f5f2ff;
+}
+:is(.scheme-icon-button, .scheme-press-button, .scheme-zoom input, .scheme-settings :is(button, input, select, a)):focus-visible {
+  outline: 2px solid #cdbfff;
+  outline-offset: 3px;
+}
+.scheme-movement {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+.scheme-zoom {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  z-index: 1;
+}
