@@ -17030,7 +17030,7 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only; reads and local measurement only; the record is the only document change
 - **Branch:** `docs/s13-01-shell-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **A read-only record that settles the disposition table above.** In a fresh clone of the then-current `main`: (1) list every control now on each surface (regular piece page, standalone view, room scene, room overlay, wall overlay, downloaded file, image view) by file and line, from `CollectionRoom.tsx`, `RoomCamera.tsx`, `RoomDownloads.tsx`, `ImmersiveImage.tsx`, `WallOverlay.tsx`, `RoomPiece.tsx`, `PieceViewer.tsx`, `ControlBar.tsx`, `DownloadButton.tsx` and `EmbedCode.tsx`; (2) for each scheme control in the table, confirm or correct the disposition with the file evidence, grading each CONFIRMED, LIKELY or ASSUMPTION; (3) read `docs/DESIGN.md` for tokens and the accessibility floor and state which design tokens (colours, radii, focus ring) the dark chrome reuses and which it adds; (4) put each point the table marks "owner question" to the owner as a named question with a default (the expand-versus-Fullscreen split, the icon-versus-word rule, the three synth dropdowns). Nothing is built or chosen silently.
