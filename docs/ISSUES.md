@@ -16874,7 +16874,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** slice 12 closed (0 Open / 25 Closed); the Dec 19, 2026 pass 5 reconciliation merged at `957cbba846e72a0e83dc5f0816caa33a796dd317`
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the slice 13 entries S13-00 to S13-07 and one planning-record line in the slice 13 scope section); `docs/DESIGN.md` (the adopted scheme summary under "Slice 13")
-- **GitHub number:** at creation, from #157 (slot 1 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **GitHub number:** 157
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Closed
 - **Source anchor:** the slice 13 scope list (the section above, written by the reconciliation commit `9f4b47e75f6eb7e80e8dca7b83bd0573773860fb`: "rebuild the whole viewing surface on the scheme of the PHP Augment Humankind site, adapted to AugmentrART"); the S12-06.2 walk record (the owner ruling that deferred his read to the end of slice 13); the Dec 19, 2026 design record summary in the S13-00 starter
@@ -16975,13 +16975,15 @@ Step 0: origin and both tips as reported; the diff holds only `docs/ISSUES.md` a
 
 **Record (S13-00, run Dec 19, 2026).** Documents only; no suite run is claimed. The commit hash, push and remote tip are reported with the run, not restated here (they cannot stand inside the commit they describe). The planning merge, the close-out and the creation of the eight GitHub issues are Muse's step after this pass.
 
+**Record (S13-00, run Dec 19, 2026).** Planning written on `docs/slice-13-planning` at `237d3415`, merged `65278eb0` and closed out at `8647d8ce`; gates 255/255. Counts: S13 28 Open / 3 Closed. Eight issues created in milestone 13, #157 to #164. #157 closed with proof comment 7881305372. The owner approved five defaults on Dec 19, 2026: icon-only buttons with an accessible name and a word on focus; Expand and Fullscreen both stay; gyroscope toggle out; synth dropdowns map to existing sonic modes only; float up/down out of the room unless the S13-02 record finds a vertical range.
+
 
 ### S13-01: Scheme shell: the shared control components
 
 - **Depends on:** S13-00 merged; GitHub issues created
 - **Creates:** a shared set of presentational components under `src/web/components/scheme/` (name is an ASSUMPTION; features may not import each other, so the shell lives in the shared components folder both the rooms feature and the viewer feature already import from): the button group, the icon button, the movement cross, the zoom slider, the settings panel frame, the toast; tests
 - **Changes:** `src/web/components/scheme/` (new), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`. No surface file is changed here: the surfaces adopt the shell in S13-02 to S13-05.
-- **GitHub number:** at creation, from #157 (slot 2 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **GitHub number:** 158
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** scheme facts in the S13-00 starter, quoted: "Overlay buttons are dark charcoal-grey rounded squares, about 48 px, white icons, in two tight groups inset about 16 px from the viewer edges"; "Movement sits mid-left: a cross of four round pale translucent buttons (forward, left, right, backward), with float up and float down round buttons below the cross. No turn buttons"; "Zoom sits mid-right: a vertical slider, thin pale track, white round knob, magnifier icon above it"; "The settings panel is one black opaque rounded panel under the top-right group"; "A dark pill toast announces hand steering ready at the bottom centre". Scope list item 2 (the scheme parts, by name) and item 3 (extras fit inside)
@@ -17106,7 +17108,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** S13-01 merged (the shell). S13-02.1 and S13-02.2 are read-only and may start as soon as S13-00 merges (a sequencing choice, not a dependency); S13-02.3 depends on S13-01 and on S13-02.1
 - **Creates:** tests; the room mount of the scheme
 - **Changes:** `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/movement.ts`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/RoomDownloads.tsx`, `src/core/roomMove.ts` only if S13-02.1 names it, the capture path (`src/web/components/WallOverlay.tsx` `renderRoomScene` and `useFrameCapture`, `src/core/thumbnailCapture.ts` only if S13-02.2 names it), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** at creation, from #157 (slot 3 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **GitHub number:** 159
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** scope list item 1 (rooms), item 2 (the two groups, the movement cross, the zoom slider, the settings panel), item 4 (carried finding, keyboard fault at 1920 wide, S12-02: "0 of 8 presses moved the view, and the view stood central, so no press was a key into a room edge. A single click on the on-screen Forward button also produced no movement. Dragging the wall moved the view") and item 5 (carried finding, black frames: "every piece frame in the picture is black and empty, and the label text is not readable, while the live room showed the pieces. The cause is UNPROVEN")
@@ -17260,7 +17262,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** S13-01 merged. S13-03.1 is read-only and may start after S13-00 merges (a sequencing choice, not a dependency)
 - **Creates:** tests; a piece info card component if S13-03.1 shows the page has none to reuse
 - **Changes:** `src/web/features/viewer/PieceViewer.tsx`, `src/web/features/controls/ControlBar.tsx`, `src/web/features/download/DownloadButton.tsx` and `OwnerDownload.tsx` (the menu button and panel frame only), `src/web/screens/PiecePage.tsx`, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** at creation, from #157 (slot 4 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **GitHub number:** 160
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** scope list item 1 (piece views in VR, fullscreen and regular forms) and item 2; scheme facts, quoted: "Single piece: view piece full size in place of slideshow, and a download menu button opening a black panel with download choices and sizes"; "Single piece panel: hand control, reset view, show camera only"; "below that, a dark info card: collection title, description, labelled rows ... The single-piece card carries its own rows and a versions region"
@@ -17360,7 +17362,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** S13-01 merged and S13-02.1 closed (its react-node record names the world view's movement); S13-04.1 is read-only and may start after S13-00 merges (a sequencing choice)
 - **Creates:** tests
 - **Changes:** `src/web/features/rooms/ImmersiveImage.tsx`, the immersive forms mounted by `src/web/features/viewer/PieceViewer.tsx` (the 2D gallery form and the 3D world form), `src/web/features/controls/ControlBar.tsx` only for what it hands over, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** at creation, from #157 (slot 5 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **GitHub number:** 161
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** scope list item 1 (immersive VR views) and item 2; `docs/DESIGN.md` "Immersive gallery view (2D pieces)" and "Immersive world view (3D pieces)" (steering by drag or swipe, arrow keys or W A S D, a small move pad on touch); S11-08 walk finding 6 as routed by S12-00: "Image room view needs Reset view and clearer orbit controls; back to room link squeezed; picture does not animate" (design, slice 13 first work); scheme fact, quoted: "No VR or headset control exists on those pages"
@@ -17460,7 +17462,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** S13-01 merged. S13-05.1 is read-only and may start after S13-00 merges (a sequencing choice). S13-02 and S13-03 are sequencing choices, not dependencies: the groups open the guide and the overlay, and a group button is mounted only when its target exists
 - **Creates:** tests; a guide dialog component and its text
 - **Changes:** `src/web/components/WallOverlay.tsx`, `src/web/components/RoomPiece.tsx`, `src/web/features/embed/EmbedCode.tsx`, `src/web/features/wall/ArtistWall.tsx` (the wall overlay opens the same overlay), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** at creation, from #157 (slot 6 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **GitHub number:** 162
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** scope list item 2 ("the hand gesture guide dialog; the full-view overlay with Prev and Next; embed buttons and the dark info card below the viewer"); scheme facts, quoted: "The hand gesture guide is a centred black rounded card, about 640 px wide ... five steps with progress dots, Previous and Next. The five steps are Look, Move, Orbit, Zoom, Stop safely"; "The guide holds no camera-enable button; a note states the camera is optional, off by default, and on only while in use"; "one dark pill with Prev and Next stepping through the pieces in exhibits order"; "Embed sits below the viewer as two outlined pills; each copies its code and shows a confirmation toast"
@@ -17560,7 +17562,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** S13-02 to S13-05 merged (or closed by recorded decision)
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the review record) only
-- **GitHub number:** at creation, from #157 (slot 7 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **GitHub number:** 163
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** the S13-02 to S13-05 build records and the scheme facts in S13-01
@@ -17633,7 +17635,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** S13-06 merged; blocking review findings settled
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the deploy and walk record) only
-- **GitHub number:** at creation, from #157 (slot 8 of 8 in entry order; the record step writes the real number; #157 is an ASSUMPTION until the issues exist)
+- **GitHub number:** 164
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** S13-02 to S13-05 pass tests; the S12-06.2 walk record ("the owner ruled the current button scheme unsatisfactory, skipped his part ... and deferred his own read to the end of slice 13"); the S11-08 walk record's method for an exact signed-in 375 frame; scope list item 6
