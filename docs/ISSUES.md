@@ -17189,7 +17189,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Changes:** `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/movement.ts`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/RoomDownloads.tsx`, `src/core/roomMove.ts` only if S13-02.1 names it, the capture path (`src/web/components/WallOverlay.tsx` `renderRoomScene` and `useFrameCapture`, `src/core/thumbnailCapture.ts` only if S13-02.2 names it), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 159
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** scope list item 1 (rooms), item 2 (the two groups, the movement cross, the zoom slider, the settings panel), item 4 (carried finding, keyboard fault at 1920 wide, S12-02: "0 of 8 presses moved the view, and the view stood central, so no press was a key into a room edge. A single click on the on-screen Forward button also produced no movement. Dragging the wall moved the view") and item 5 (carried finding, black frames: "every piece frame in the picture is black and empty, and the label text is not readable, while the live room showed the pieces. The cause is UNPROVEN")
 - **Target user profiles:** Curious Visitor (walks the room by key, touch, cursor or hand); Tinkerer and Independent Interactive Artist (camera, instruments, screenshot and download reach)
 - **Platform effect:** Browser. Pointer events cover touch, pen and cursor. No browser-only trick; expanded view is in-page and browser Fullscreen stays as the S12-03 function. Checked at 375, 1280 and 1920. Piece format unchanged.
@@ -17315,7 +17315,7 @@ Read-only reads and local runs only; no live write; no gate beyond `git diff --c
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-scheme`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 In `CollectionRoom.tsx` and its neighbours, mount the S13-01 shell: the top-left group (gyroscope left out; view slideshow opening the exhibit overlay; Take screenshot; Download collection ZIP when permitted) and the top-right group (sound, piece controls opening the one panel, hand gesture guide opening the S13-05 dialog once it lands and otherwise omitted, expand); the movement cross wired to the room movement rule exactly as S13-02.1 names it, **with the keyboard fault answered** (the cause S13-02.1 shows, or, if it shows none, a held-key test and the owner's retest at S13-07); the zoom slider (and scroll zoom in steps) and Reset view restoring the default zoom and front framing; float up and float down only if S13-02.1 found a vertical range, else left out with the reason in this record; drag rotation (kept or added); the settings panel with the room rows: sound switch, volume, the sonic settings mapped as S13-01.1 records, keyboard play-notes if needed, hand control, Reset view, Show camera (existing camera and opacity), the microphone row, the instrument section, Fullscreen. A short page text beside the viewer states the controls (drag to orbit or pan, scroll to zoom, arrow keys or WASD, or click the floor to walk). The old direction strip, camera row and toolbar leave the room. In expanded view the header and lower page hide and every overlay control stays.
@@ -17389,7 +17389,7 @@ branch tip with `git ls-remote`.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-capture-live-pieces`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Only what S13-02.2 names as the cause, in the file it names, with the room mounted on the scheme (the groups and panel inside the scene must not break the picture). A test that reproduces the failure before the fix and passes after, using a live-like piece (canvas, Three.js, plain DOM), not only a fixture. If the cause cannot be fixed within the existing hook, the work stops at the record and goes to the owner.
@@ -17438,7 +17438,7 @@ CONFIRMED in the follow-up, each resting image inlined as a 68-byte PNG, and the
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/room-scheme` then `feat/room-capture-live-pieces`, in that order
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
