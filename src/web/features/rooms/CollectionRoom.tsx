@@ -12,7 +12,7 @@ import RoomCamera from './RoomCamera.js';
 import { RoomDownload } from './RoomDownloads.js';
 import { InstrumentControls } from '../../components/InstrumentControls.js';
 import type { ExhibitControls } from '../../../core/exhibitControls.js';
-import WallOverlay, { useLoopingAudio, RoomSoundControls, ScreenshotButton, useFrameCapture, useViewFullscreen } from '../../components/WallOverlay.js';
+import WallOverlay, { useLoopingAudio, RoomSoundControls, ScreenshotButton, useFrameCapture, useViewFullscreen, FullscreenExit, FullscreenNotice } from '../../components/WallOverlay.js';
 import { createSilentRoomController } from './SilentRoomController.js';
 import { directionStep, isRoomDirection, moveRoom, type RoomDirection } from './movement.js';
 import { createRoomSound, initialRoomSound, type RoomSoundState } from '../../components/roomSound.js';
@@ -106,7 +106,7 @@ export default function CollectionRoom() {
   const angleRef = useRef(angle); angleRef.current = angle;
   const scene = useRef<HTMLDivElement>(null);
   const focusedViewer = useRef<HTMLDivElement>(null);
-  const { fullscreen, toggle } = useViewFullscreen(scene);
+  const { fullscreen, refused, toggle, exit } = useViewFullscreen(scene);
   const close = useRef<HTMLButtonElement>(null);
   const [cameraWall, setCameraWall] = useState<HTMLDivElement | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -208,7 +208,7 @@ export default function CollectionRoom() {
   }
   useEffect(() => {
     function down(e: KeyboardEvent) {
-      if (e.key === 'Escape' && overlay !== null) { setOverlay(null); return; }
+      if (e.key === 'Escape' && overlay !== null) { if (!document.fullscreenElement) setOverlay(null); return; }
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName ?? '') ||
         (e.target as HTMLElement)?.isContentEditable) return;
       if (overlay === null && isRoomDirection(e.key)) {
@@ -240,7 +240,8 @@ export default function CollectionRoom() {
     animation = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animation);
   }, [controller, extent, overlay, readout]);
-  function open(index: number, button?: HTMLButtonElement) {
+  async function open(index: number, button?: HTMLButtonElement) {
+    if (document.fullscreenElement === scene.current && !await exit()) return;
     cancelGlide(); stop(); opener.current = button ?? null; setBinding(null); setOverlay(index);
   }
   const soundAvailable = Boolean(audioPath || (binding && (binding.instrument !== 'none' || binding.mic)));
@@ -285,6 +286,7 @@ export default function CollectionRoom() {
             <button className="room-slot__open" onClick={e => { if (moveAction('piece', piece.slug === focus) === 'open') open(i, e.currentTarget); else go({ x: slots[i]!.x, z: -250 }); }} aria-label={`Open ${piece.title}`}>{piece.title} · {piece.artist.name}</button>
           </div>)}
         </div>
+      {fullscreen && <FullscreenExit exit={toggle} />}
       <div className="exhibit-controls room-control-menus" onPointerDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
         <div className="room-control-side room-control-side--left">
         <div className="room-control-slot room-control-slot--camera">
@@ -296,6 +298,7 @@ export default function CollectionRoom() {
         </div>
         <div className="room-control-slot room-control-slot--view">
           <button onClick={toggle}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>
+          {refused && <FullscreenNotice />}
           <button onClick={() => { stop(); cancelGlide(); const home = { x: -(pieces.length - 1) * SLOT_PITCH / 2, z: 0 };
             positionRef.current = home; setPosition(home);
             angleRef.current = { x: 0, y: 0 }; setAngle(angleRef.current); }}>Reset view</button>
