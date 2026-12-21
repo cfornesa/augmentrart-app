@@ -19364,7 +19364,7 @@ only this issue's status lines and this record.
 - **Changes:** `src/web/features/download/DownloadButton.tsx`, `src/web/features/download/downloadApi.ts`, `src/web/features/rooms/RoomDownloads.tsx`, `src/core/downloadBundle.ts`, `src/core/pieceDownload.ts`, `src/server/instrumentAssets.ts`, `src/server/features/download/routes.ts`, `src/server/features/download/bundle.ts`, `src/web/styles.css`, tests, `docs/ISSUES.md` (paths proven by the S13-13.1 record)
 - **GitHub number:** 170
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** owner findings B5, H5
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** Browser; checked at 375 and 1280.
@@ -19472,7 +19472,7 @@ CONFIRMED: both S13-13.1 status lines are Closed. The S13-13 header and S13-13.2
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-13-download-dialog`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The Download overlay button opens a dialog (R5) holding: per-voice include checkboxes (Keyboard/piano; Hand-tracking/camera theremin on the original, together with AugmentrART's own voices, R1), a **Full ZIP** action and a **Non-Camera ZIP** action, each with an estimated size, per surface (H5). The existing permission floors and the single-piece download stay. The estimate method follows Q2.
@@ -19521,7 +19521,7 @@ The build remains Open until the merge prompt records owner sign-off and proof.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-13-download-dialog`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -19540,6 +19540,22 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
 
+#### Merge record S13-13.3
+
+**1. Deliverables**
+CONFIRMED: merged the download dialog branch into `main` in merge commit `ebb2775c8a537413f03c6e3e16062e904cb89c1b`.
+
+**2. Functionalities**
+The merged dialog provides voice selection and Full and Non-Camera ZIP downloads. The merge adds no behaviour of its own.
+
+**3. Data structures and algorithms**
+The estimate and bundle share the download selection. No data structures or algorithms changed in the merge.
+
+**4. Testing**
+CONFIRMED: origin and both pinned tips matched. The merge was clean. On a fresh disposable database, `npm test` passed 278/278 and `npm run check` passed. The web build passed with the expected chunk-size warning. The merge diff passed `git diff --check`.
+
+**5. Criteria and pass test**
+CONFIRMED: the branch diff was 21 files, +438/-85. The worked estimate for the test piece shows Immersive Non-Camera (538,079 B) three bytes larger than Immersive Full (538,076 B). The inversion stands as measured and its cause is not proven. A piece whose media the creator edits must be served from the extracted folder over local HTTP to run with those edits. A plain file open does not run the edited media. These notes are for the owner's routing at S13-20.
 
 
 ### S13-14: Camera in screenshots: the exact view the user sees
