@@ -20401,7 +20401,7 @@ CONFIRMED: the pinned origin and tips matched, and the branch diff was 18 files,
 
 **Record S13-18.1 (read-only, from `origin/main` `814ad7cf3191f0df65e0e051b0cd19dcf046c299` on a fresh clone; origin `https://github.com/cfornesa/augmentrart-app.git`; no code, suite or browser run).**
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables: the header component.**
 - Path: `src/web/components/SiteHeader.tsx`, one component, mounted once at `src/web/App.tsx:93-97` inside the catch-all route `path="*"` (CONFIRMED). The routes `/embed/:slug`, `/room/image/:slug` and `/view/:slug` render no header (`src/web/App.tsx:90-92`, CONFIRMED). `GalleryHome.tsx:52` has a separate `<header className="site-header">` that is the page title block, not the site header (CONFIRMED; the entry does not touch it).
@@ -20444,7 +20444,7 @@ CONFIRMED: the pinned origin and tips matched, and the branch diff was 18 files,
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-18-header-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry that proves, on a fresh clone of `origin/main`, the paths and current behaviour of: the header component and its styles, where the hamburger renders, and the original's code (fixed 860 px breakpoint). It records the menu items and their widths at 375, 768, 1280 and 1920. Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line of this entry is corrected to the proven paths.
@@ -20462,6 +20462,29 @@ None.
 
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s13-18-header-record`, pushed, and verified with `git ls-remote origin docs/s13-18-header-record`. It is a record and an implementation go for nothing; the build waits for Prompt S13-18.2 and the owner's sign-off.
+
+#### Prompt S13-18.1 merge close-out
+
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+
+**1. Deliverables**
+Merged the header record into main in merge commit 66cf1ec10282bc789425d45533e39dc047bb2ce0. The branch changed only `docs/ISSUES.md`, +40/−2.
+
+**2. Functionalities**
+No application behavior changed. The header is `src/web/components/SiteHeader.tsx`, mounted once in `src/web/App.tsx`, with styles in the `.chrome-*` block of `src/web/styles.css` (CONFIRMED). The hamburger renders at every width and React controls the dropdown through the hidden attribute (CONFIRMED). The only header media query is max-width: 600px. No 860 px rule exists in src. The 860 px value comes from the owner's evidence of the original's code (CONFIRMED by owner).
+
+Sign-in state appears only inside the hamburger menu through `src/web/features/identity/AuthControls.tsx` (CONFIRMED). The build moves the rendered items and preserves AuthControls logic. S13-18.2 must update `tests/e2e/siteChrome.spec.ts`, which currently requires the Menu button at every width, and override the hidden attribute at wide widths for the 860 px design.
+
+**3. Data structures and algorithms**
+No changes.
+
+**4. Testing**
+The first full run on `augmentrart_s13_18_record_merge_run_042105` passed 366/367. `tests/aiRoutes.test.ts:428` returned 404 against expected 503. The re-check command `npm test -- tests/aiRoutes.test.ts` also ran the full test glob and passed 367/367 on `augmentrart_s13_18_record_merge_run_042204`. The isolated file then passed 22/22 on `augmentrart_s13_18_record_merge_run_042222`. `npm run check` and `git diff --check` passed.
+
+**5. Criteria and pass test**
+The re-check passed on the unchanged merge tree. The record is closed. The build remains subject to the owner's sign-off.
 
 #### Prompt S13-18.2: build
 
