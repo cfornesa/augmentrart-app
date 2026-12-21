@@ -20670,7 +20670,7 @@ The merged gates passed. The close-out closes all status lines in this entry. Th
 
 **Testing.** `git diff --check` clean; the diff holds only `docs/ISSUES.md`.
 
-- **Status:** Open
+- **Status:** Closed
 
 **Criteria and pass test.** Pass test: the record is committed on `docs/s13-19-gallery-atmosphere-record`, pushed, and verified with `git ls-remote origin docs/s13-19-gallery-atmosphere-record`. It is a record, not an implementation go; the build waits for Prompt S13-19.2 and the owner's sign-off.
 
@@ -20681,7 +20681,7 @@ The merged gates passed. The close-out closes all status lines in this entry. Th
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-19-gallery-atmosphere-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry that proves, on a fresh clone of `origin/main`, the paths and current behaviour of: the room sound path, the per-piece sound path, the AI call path (the one path), the exhibit view state, and what stores gallery-level settings today. It records what a gallery-level sound setup could reuse, and the cost of an AI generation call. Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line of this entry is corrected to the proven paths.
@@ -20699,6 +20699,23 @@ None.
 
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s13-19-gallery-atmosphere-record`, pushed, and verified with `git ls-remote origin docs/s13-19-gallery-atmosphere-record`. It is a record and an implementation go for nothing; the build waits for Prompt S13-19.2 and the owner's sign-off.
+
+**S13-19.1 merge result**
+
+**1. Deliverables**
+CONFIRMED: merged the record into main with merge commit `e50a3eab9802775599936fbf0e1578ca678db248`. This close-out covers S13-19.1 only.
+
+**2. Functionalities**
+The read-only record is retained. No application behavior changed.
+
+**3. Data structures and algorithms**
+No data or algorithm changes.
+
+**4. Testing**
+CONFIRMED: origin and both pinned tips matched. The record branch changed only `docs/ISSUES.md`, +57/-2. The first full test run passed 367/368 on `augmentrart_s13_19_merge_run_060328`. The test at `tests/aiRoutes.test.ts:202` returned 404 against 422 once. Cause UNPROVEN. The single-file run passed 22/22 on `augmentrart_s13_19_merge_run_060524`. The full rerun passed 368/368 on `augmentrart_s13_19_merge_run_060532`. Type check, web build and diff check passed.
+
+**5. Criteria and pass test**
+CONFIRMED: the merged record and gates passed. Only the S13-19.1 statuses are closed. S13-19, S13-19.2 and S13-19.3 remain open. Verify the remote main tip after pushing.
 
 #### Prompt S13-19.2: build
 
