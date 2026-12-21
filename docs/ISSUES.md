@@ -20157,7 +20157,7 @@ CONFIRMED: origin and both pinned tips matched. The clean merge included 17 file
 - **Changes:** `src/web/features/embed/EmbedCode.tsx`, `src/web/screens/PiecePage.tsx` (`PieceInfoCard`), `src/web/App.tsx`, the room info components `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/components/WallOverlay.tsx`, `src/web/features/wall/ArtistWall.tsx` and `src/web/screens/ArtistPage.tsx`, `src/web/styles.css`, tests, `docs/ISSUES.md` (all paths proven by the S13-17.1 record; there is no collection page component, the collection is the room and the artist page)
 - **GitHub number:** 174
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** owner source items G1 to G6
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** Browser; clipboard write as built; checked at 375 and 1280.
@@ -20290,7 +20290,7 @@ CONFIRMED: the merge and gates passed. This close-out changes the two S13-17.1 s
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-17-embed-pages`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 (a) **Embed controls** (G1): copy buttons with a toast, no dialog, no code on the page beyond the selectable field restored in S13-08; the EMBED (CUSTOM) / EMBED (CMS) pair stands on the immersive pages and collection VR surfaces only, below the view and above the information; regular piece and regular collection pages carry a single EMBED button (Q6). (b) **Labels** (G3): "Copy embed code" and "Copy page link"; the fallback text beside the pills verified live. (c) **375 px label fix** (G6) at the recorded cause. (d) **Collection pages** (G4): title, description, grid size computed server-side, works count, and on the regular page CREATED, OWNER, VISIBILITY, FEATURED, progressive rendering and interaction lines, artist statement and biography where the data exists (Q11); rooms show description and grid size. (e) **Piece pages** (G5): the metadata card (Engine, Version, Interaction, AI Profile, AI Persona, Creative Prompt, Sound Feel, About this piece, Embed Source) and the Versions list: the visitor sees the current version; the owner also sees earlier versions read-only (the S13-03 ruling stands).
@@ -20312,7 +20312,7 @@ Component tests per surface (pair on immersive, single on regular); label text; 
 
 **S13-17.2 build record**
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 CONFIRMED: shared embed controls and metadata rendering serve piece, room, wall and artist surfaces. The existing version HTML settings store holds Creative Prompt visibility as `data-public-creative-prompt`. The editor exposes the setting for the owner. The public read is in `src/server/db/store.ts`; `src/core/pieceRegistry.ts` defines the setting, `src/server/db/editorStore.ts` persists version HTML, and `src/web/features/editor/EditorPage.tsx` renders the existing settings controls. No migration is needed.
@@ -20338,7 +20338,7 @@ CONFIRMED: the requested local gates passed. The browser walk used a disposable 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-17-embed-pages`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -20356,6 +20356,23 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**S13-17.3 merge record**
+
+**1. Deliverables**
+CONFIRMED: merge commit `662eb5518eee7d709a7c000f5c64ac052e898060` brings `feat/s13-17-embed-pages` into main. This close-out marks the S13-17 status lines Closed.
+
+**2. Functionalities**
+CONFIRMED: the build supplies the shared embed controls and page metadata. Creative Prompt follows Choice 3, the creator's choice, default off. The phone layout stacks metadata rows to correct the zero-width value column at 375 px.
+
+**3. Data structures and algorithms**
+CONFIRMED: Creative Prompt visibility is stored in version HTML as `data-public-creative-prompt`, defined in `src/core/pieceRegistry.ts`, stored through `src/server/db/editorStore.ts`, read in `src/server/db/store.ts`, and edited through the registry-driven editor. No migration was needed.
+
+**4. Testing**
+CONFIRMED: the build's passing test run used `augmentrart_s13_17_run_023823`. On the merge, `npm test` passed 367/367 on fresh database `augmentrart_s13_17_merge_run_024229`. `npm run check`, `npm run build` and `git diff --check` passed. The merge diff check also passed.
+
+**5. Criteria and pass test**
+CONFIRMED: the pinned origin and tips matched, and the branch diff was 18 files, +380/-60. The close-out changes only S13-17. The pass test is zero Open status lines in this entry after the close-out commit. Verify main with `git ls-remote origin main` after pushing.
 
 
 
