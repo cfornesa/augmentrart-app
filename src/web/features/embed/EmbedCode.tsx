@@ -22,7 +22,8 @@ export default function EmbedCode({ slug }: { slug: string }) {
     <span>Embed this piece on your site</span>
     <button className="embed-pill" type="button" onClick={() => void copy(code, 'Embed code')}>Embed code</button>
     <button className="embed-pill" type="button" onClick={() => void copy(`${window.location.origin}/piece/${encodeURIComponent(slug)}`, 'Page link')}>Page link</button>
+    <textarea aria-label="Selectable embed code" readOnly value={code} onFocus={event => event.currentTarget.select()} />
     <Toast message={message} />
-    {failed && <span role="status">Clipboard unavailable. Please try again.</span>}
+    {failed && <span role="status">Select the code and copy it.</span>}
   </div>;
 }

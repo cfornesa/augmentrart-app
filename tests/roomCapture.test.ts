@@ -59,3 +59,10 @@ test('capture composition excludes the readout while preserving the live scene a
     else Object.defineProperty(globalThis, 'getComputedStyle', { configurable: true, value: originalStyle });
   }
 });
+
+test('a missing live frame does not refuse the room image', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile('src/web/components/WallOverlay.tsx', 'utf8');
+  assert.match(source, /if \(inlined\.includes\(false\)\) return null;/);
+  assert.doesNotMatch(source, /images\.includes\(null\)/);
+});

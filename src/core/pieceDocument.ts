@@ -140,7 +140,7 @@ const WORLD_STEERING_SCRIPT = `(function(){
   function end(){drag=null}
   window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
   window.addEventListener('keydown',function(e){
-    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','W','A','S','D'].includes(e.key)){
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
       keys.add(e.key.toLowerCase());e.preventDefault();
     }
   });

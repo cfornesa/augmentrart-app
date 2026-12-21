@@ -133,8 +133,8 @@ async function renderRoomScene(scene: HTMLElement): Promise<Blob | null> {
     } catch { return false; }
   }));
   const images = await captures;
-  // SVG images cannot load external resources. Never download empty slots.
-  if (inlined.includes(false) || images.includes(null)) return null;
+  // Resting images must inline. Unreadable live frames are left empty.
+  if (inlined.includes(false)) return null;
   replaceSceneFrames(copy, images);
   copy.querySelectorAll('script,link,style').forEach(node => node.remove());
   copy.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');

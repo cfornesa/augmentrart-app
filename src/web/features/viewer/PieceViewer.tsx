@@ -241,8 +241,7 @@ function WorldForm({ piece, frame, resetKey }: Props) {
   }, [frame]);
   const held = useRef<string | null>(null);
   function keyDirection(key: string): Direction | null {
-    const mapped: Record<string, Direction> = { w: 'ArrowUp', s: 'ArrowDown', a: 'ArrowLeft', d: 'ArrowRight' };
-    return isDirection(key) ? key : mapped[key.toLowerCase()] ?? null;
+    return isDirection(key) ? key : null;
   }
   return <div className="immersive-world" ref={world} tabIndex={0} aria-label="World view"
     onClick={e => { if (e.target === e.currentTarget) world.current?.focus(); }}
