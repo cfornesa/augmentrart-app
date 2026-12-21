@@ -20813,7 +20813,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Haiku 5.5
 - **Mode:** read-only; the record is the only document change
 - **Branch:** `docs/s13-20-fixes-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A review record in this entry of the merged S13-10 to S13-19 work against the sources in this section: each of rules R1 to R8 and the dead-control rule checked, findings graded and ranked, blocking findings separated. OpenCode Go standing note: if the OpenCode Go allowance is spent, the lane stops and the owner rules on a substitution.
@@ -20909,7 +20909,7 @@ None.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-20-fixes-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -20927,6 +20927,28 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**S13-20.2 merge result**
+
+**1. Deliverables**
+
+**CONFIRMED** Merged `origin/docs/s13-20-fixes-review` into main in merge commit `74844c06bc4139d3d5e7588db8216da373034491`. The heading names a feat branch; the review's actual docs branch was used. No feat branch was created.
+
+**2. Functionalities**
+
+**CONFIRMED** The review verdict is NOT READY. B1 and B2 concern the “Try again” button in `src/web/components/PieceFrame.tsx` on the regular piece and embed pages, and the embed load error in `src/web/features/embed/EmbedPage.tsx`. The next prompt must fix both before the S13-20.3 walk. This merge changes no application behaviour.
+
+**3. Data structures and algorithms**
+
+None. The merge carries only the review record.
+
+**4. Testing**
+
+**CONFIRMED** Origin matched `https://github.com/cfornesa/augmentrart-app.git`. Main and review tips matched the pins. The branch diff was `docs/ISSUES.md` only, +71/-1. On fresh database `augmentrart_s13_20_merge_run_135317`, `npm test` passed 371/371 with zero skips. `npm run check`, the web build using the main checkout's environment, and `git diff --check` passed.
+
+**5. Criteria and pass test**
+
+**CONFIRMED** The S13-20.1 review status and S13-20.2 prompt status are Closed. S13-20 and S13-20.3 through S13-20.5 remain Open. The close-out changes only this entry. The remote main tip is verified after pushing.
 
 #### Prompt S13-20.3: deploy and deployed walk
 
