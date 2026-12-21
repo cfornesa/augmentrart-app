@@ -21183,6 +21183,66 @@ No migration was run outside the publish flow. Development was not touched. No m
 
 **5. Criteria and pass test (record).** Every check above is recorded with its result. **Failed:** W1, W2, W3. **Not judged, stands with the owner (S13-20.4):** real whole-screen Fullscreen and real Escape on the owner's screen, audible atmosphere output, camera and microphone behaviour, devices. **Not run:** a signed-out pass in a Chrome Incognito window.
 
+#### Prompt S13-20.R1: re-deploy with the walk fixes and live verification
+
+- **Kind:** re-deploy and deployed verification (continuation of the S13-20.3 deploy record)
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5 (as named by the starter)
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/replit-deploy-slice13-fixes`
+- **Status:** Open
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R1 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177). The record reads Open in this run; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
+
+**Record (Dec 21, 2026).** Grades: CONFIRMED, LIKELY, ASSUMPTION. The walk is automated or simulated; no public, willingness-to-pay or WCAG claim rests on it. No source file changed and no finding is fixed here.
+
+**1. Deliverables (record).** (D1) `main` `96706015897d8677bf5922cfa9767140c58fc819` (the S13-20.F3 fix, merged) published to augmentrart.com. (D2) This record (`docs/ISSUES.md` only).
+
+**Result in one line:** published; W2 and the labels pass, the atmosphere reads none; **W1 still fails in Google Chrome, and W3 fails for the Three.js piece.**
+
+**2. Functionalities (record).**
+
+*Ruling followed.* Issue #177, comment 7927194286: fix all four, a short re-deploy, then S13-20.4.
+
+*Workspace before sync.* Head `e9e5f0e`, an empty "Published your App" commit (0 changed files) on `2149402f`, left by the S13-20.3 republish; nothing uncommitted. CONFIRMED. The owner confirmed the GitHub credential prompt and reported the sync successful. The sync moved GitHub `main` to `852d1e406f7e22fa4a244a57a7997cffc812d1a1`, an empty publish commit on `96706015` with the identical tree `f158a9f6`. CONFIRMED.
+
+*First publish attempt, cancelled.* Stated before publishing: no migration stands in this diff. Replit's Provision step nevertheless proposed against **production**: `ALTER TABLE "artists" DROP COLUMN "atmosphere";`, with a data-loss warning (5 existing rows). It was not approved; the publish was cancelled and the previous build stayed Live. CONFIRMED. Cause: the development ledger held 15 rows and lacked 0016, while production had it (S13-20.3), so Replit proposed making production match development. CONFIRMED (development ledger and the proposal); that this is how Replit derives it is LIKELY. Had it been approved, `db:setup` would not have re-added the column, because it skips a migration already in the ledger (`src/server/db/migrate.ts`). CONFIRMED (code).
+
+*Owner ruling in this run, in his words:* "A: apply 0016 to dev only, then republish." Guard: publish only if Replit shows no production migration.
+
+*Development database, new state.* `npm run db:setup` in the workspace shell (`DATABASE_URL` host `helium`). Read-only check afterwards: 16 ledger rows, newest `0016_artist_atmosphere.sql`; `artists.atmosphere` present, `jsonb`, nullable. CONFIRMED. `db:setup` also runs its idempotent seed inserts on that database.
+
+*Publish.* No migration and no approval screen appeared. Provision, Security checks, Build, Bundle and Promote ran to Live. Served `index-Ip7jzwYV.js` and `index-BbHKkGJw.css` are equal (SHA-256) to a local build of `96706015` made with the public Clerk key read from the served file. `/`, `/room`, `/piece`, `/view`, `/room/image`, `/embed`, the Blue Hour Garden piece, view, image-view and embed pages, and `/api/pieces` answered 200. CONFIRMED. Production's `atmosphere` column was not read directly; the artist collection query that selects it answers, LIKELY present.
+
+*Method.* Signed out: fresh Playwright contexts at 375x812 and 1280x800, in the bundled Chromium, and for the room and the Three.js piece also in the installed Google Chrome 159. Signed in: the owner's Chrome, same-origin frames at 375 and 1280 CSS px (a page scrollbar narrows some views by 15 px), plus the plain `/room` page at its 1920 window. Screenshots were read from the app's download.
+
+| # | Check | Signed out | Signed in (owner's Chrome) |
+|---|---|---|---|
+| 1 | W1 room screenshot, frames and titles, 375 and 1280 | **FAIL in installed Chrome** (375 and 1280, scale 1 and 2): empty frames, no titles. Bundled Chromium: titles and pieces present, but the Three.js frame empty at 1280 | **FAIL** (375, 1280, 1920): empty frames, no titles, while the live room shows the pieces |
+| 2 | W3 screenshot size, piece page and standalone view | PASS: equal to the displayed view on Blue Hour Garden, Tidal Orbit and the Three.js piece | PASS: equal to the displayed view |
+| 2 | W3 screenshot content | Blue Hour Garden correct (read). Three.js piece **FAIL**: one flat colour in all 12 repeat captures in each of Chromium and Chrome | Blue Hour Garden has content; Three.js piece **intermittent**: the cube present in some captures, blank in others (1 of 3 repeats at 375 on the piece page) |
+| 3 | W2 image view at 375, Forward clicked at its centre | PASS: the view tilts (`rotateX` 0 to -5deg); also at 1280 | PASS: real click, same result |
+| 3 | Image view buttons hit-tested | all 13 unobstructed, 375 and 1280 | all 13 unobstructed, 375 |
+| 4 | Pill labels on a piece page | PASS: "Copy embed code", "Copy page link", not clipped | PASS |
+| 5 | Room atmosphere | control hidden | PASS: none. The section offers upload only, and the public value is `null`. Nothing was set |
+
+**3. Data structures and algorithms (record).** No migration in the publish and no production schema change. Development database: migration 0016 applied under the ruling above. No code, dependency or format change. The atmosphere was not touched.
+
+**4. Testing (record).** As the method and table above. `npm test` and `npm run check` were not run: this run changes no source file.
+
+**5. Criteria and pass test (record).** Every check is recorded with its result.
+
+*Findings (failures), not fixed here.*
+- **W1 still fails.** The room screenshot has empty frames and no titles in Google Chrome. Bundled Chromium, Playwright's default, renders the titles and most pieces; that a test run there misses this failure is LIKELY. Cause not investigated. CONFIRMED (symptom).
+- **W3, WebGL content.** The Three.js piece's screenshot can be blank at the right size; its room frame was also empty where the other frames rendered. LIKELY cause: the F3 path (`src/core/thumbnailCapture.ts`) reads the canvas with `toDataURL` outside the render frame. Not proven; whether the previous build captured it was not tested.
+
+*Observations.*
+- On the room and image view both embed pills now read "Copy embed code", so custom and CMS differ only by accessible name.
+- `tests/e2e/s13Walk.spec.ts` matches neither project's `testMatch` in `playwright.config.ts`, so the configured e2e run does not include it. CONFIRMED (read).
+- After the publish the workspace holds one new unpushed "Published your App" commit; it was not pushed.
+
+**Not judged, stands with the owner (S13-20.4):** real whole-screen Fullscreen and Escape, audible output, camera and microphone, devices.
+
 #### Prompt S13-20.4: the owner's retests
 
 - **Kind:** owner pass
