@@ -19588,7 +19588,7 @@ CONFIRMED: the branch diff was 21 files, +438/-85. The worked estimate for the t
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-14-camera-screenshot-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry that proves, on a fresh clone of `origin/main`, the paths and current behaviour of: `src/core/thumbnailCapture.ts` (proven), the screenshot button path, how the camera feed is mounted (DOM video element), and how the original renders the feed as a video texture inside the scene. It records, with evidence, why the DOM video element does not paint into the capture and which surfaces (3D, 2D, room) the capture covers. Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line of this entry is corrected to the proven paths.
@@ -19609,7 +19609,7 @@ None.
 
 **Record (S13-14.1, read-only, from a fresh clone at `origin/main` `224d9105a2c1f7771379b3145b4b7fb8a87287f1`; no code, suite or browser run).**
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 CONFIRMED (read in code): the paths below. Line numbers are at the pinned tip.
@@ -19655,6 +19655,23 @@ The Q3 "Changes if" check: whether the capture can read the video frame on iPhon
 - **Result: OPEN, not claimed either way.** The code shows nothing that blocks it. The stream is same-origin media from `getUserMedia`, so `drawImage` on the video does not taint the canvas, and the code already sets `playsInline` and `muted` (293; `RoomCamera.tsx` 52), the attributes an iOS video needs to play and to give frames. What the code cannot settle is how iPhone Safari behaves for a video drawn to a canvas (frame timing and a possible black frame). That is platform behaviour I did not test and do not assert from memory. It stays open for the owner's iPhone retest at S13-20, with the black-frame cause UNPROVEN. If the retest shows Safari returns no frame, the entry's Changes-if applies: choice (2) for the 3D surfaces only.
 - **Ruling stands:** Q3 choice (1) is a ruling; this record proves the mechanism is reachable from the parent for every surface that has a feed (pieces and room), and records the exact points above. It is a record and an implementation go for nothing; the build waits for Prompt S13-14.2 and the owner's sign-off.
 - **Pass test:** committed on `docs/s13-14-camera-screenshot-record`, pushed, and verified with `git ls-remote origin docs/s13-14-camera-screenshot-record`.
+
+**Merge close-out (S13-14.1)**
+
+**1. Deliverables**
+CONFIRMED: merged the record into `main` with merge commit `6060ef7de9e9fa40b10cf775d7677795499a6e36`.
+
+**2. Functionalities**
+The record documents the screenshot and camera paths. The merge changes no application behaviour.
+
+**3. Data structures and algorithms**
+No application data structures or algorithms changed.
+
+**4. Testing**
+CONFIRMED: both pinned tips matched; the merge was clean. On a fresh disposable database, `npm test` passed 278/278 and `npm run check` passed. The merge passed `git diff --check`.
+
+**5. Criteria and pass test**
+CONFIRMED: the branch diff contained only `docs/ISSUES.md` (+52/-2). The record is closed; the build and its merge remain open pending their own work.
 
 
 #### Prompt S13-14.2: build
