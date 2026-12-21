@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
 import { fetchArtist, type ArtistDetail } from '../api';
+import { ViewingEmbed, CollectionMetadata } from '../components/WallOverlay.js';
 import GridView from '../components/GridView';
 import { artistAccentColor } from '../../core/artistAccent.js';
 
@@ -76,6 +77,8 @@ export default function ArtistPage() {
       {result.pieces.length ? <GridView pieces={result.pieces} /> : <p className="state-message">No pieces yet.</p>}
       {result.hasMore && <button className="button" disabled={loadingMore} onClick={() => void more()}>More</button>}
       {moreError && <p role="alert">We could not load more. Try again.</p>}
+      <ViewingEmbed slug={slug} embedPath={`/room?artist=${encodeURIComponent(slug)}`} pagePath={`/artist/${encodeURIComponent(slug)}`} />
+      <CollectionMetadata title={result.artist.name} count={result.pieces.length} artist={result.artist.name} bio={result.artist.bio} />
     </main>
   );
 }

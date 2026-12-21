@@ -1,10 +1,10 @@
 import { SettingsLinks, SoundSettings } from './scheme/SettingsPanel.js';
 import { IconButton } from './scheme/IconButton.js';
-import { createContext, Children, Fragment, isValidElement, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { createContext, Children, Fragment, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router';
 import { createPortal } from 'react-dom';
 import { HandGuideDialog, useDialogFocus } from './HandGuide.js';
-import type { GalleryPiece } from '../api.js';
+import { fetchPiece, type GalleryPiece, type PieceDetail } from '../api.js';
 import { RoomPiece } from './RoomPiece.js';
 import type { RoomSoundState } from './roomSound.js';
 
@@ -342,6 +342,16 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
   renderFrame?: (escape: () => void) => ReactNode;
 }) {
   const piece = pieces[index];
+  const viewing = useContext(ViewingContext);
+  const [detail, setDetail] = useState<PieceDetail | null>(null);
+  useEffect(() => {
+    let active = true;
+    setDetail(null);
+    if (piece && viewing.Info && !renderFrame) void fetchPiece(piece.slug).then(value => {
+      if (active) setDetail(value);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [piece?.slug, viewing.Info, renderFrame]);
   const view = useRef<HTMLDivElement>(null);
   const [portalTarget] = useState(() => document.fullscreenElement ?? document.body);
   const frame = useRef<HTMLIFrameElement | null>(null);
@@ -422,6 +432,10 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
       {renderFrame ? renderFrame(closeOverlay) :
         <RoomPiece key={`${piece.slug}:${reset}`} piece={piece} overlay sound={activeSound} instrumentSlot={slot} onAudio={receiveAudio} register={setFrame} {...(onBinding ? { onBinding } : {})} onEscape={closeOverlay} />}
     </div>
+    {!renderFrame && <div className="full-art-details">
+      <ViewingEmbed slug={piece.slug} immersive />
+      {detail?.slug === piece.slug && viewing.Info && <viewing.Info piece={detail} />}
+    </div>}
     <div hidden><div ref={node => { if (node && !slot.parentElement) node.append(slot); }} /></div>
     {openDialog === 'settings' && <OverlayDialogPanel title="Piece controls" close={() => setOpenDialog(null)}>
       <SettingsLinks open={setOpenDialog} sound piano={slotSections.piano} camera={slotSections.camera} microphone={Boolean(mic)} />
@@ -465,4 +479,44 @@ export function useLoopingAudio(path: string, sound: RoomSoundState, owner?: str
     if (sound.engineOn && !sound.muted) void element.play().catch(() => {});
     else element.pause();
   }, [path, owner, sound.engineOn, sound.muted, sound.volume]);
+}
+
+// Shared by piece and collection information cards. Empty values have no label.
+export function Metadata({ fields }: { fields: readonly (readonly [string, string | number | null | undefined])[] }) {
+  const present = fields.filter(([, value]) => value !== null && value !== undefined && String(value).trim() !== '');
+  if (!present.length) return null;
+  return <dl className="metadata-fields">{present.map(([label, value]) =>
+    <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+}
+
+export type EmbedControl = import('react').ComponentType<{
+  slug: string; immersive?: boolean; embedPath?: string; pagePath?: string;
+}>;
+
+export const ViewingContext = createContext<{
+  Embed?: EmbedControl;
+  Info?: import('react').ComponentType<{ piece: PieceDetail }>;
+}>({});
+
+export function ViewingEmbed(props: { slug: string; immersive?: boolean; embedPath?: string; pagePath?: string }) {
+  const { Embed } = useContext(ViewingContext);
+  return Embed ? <Embed {...props} /> : null;
+}
+
+// The collection has no stored metadata beyond its heading and artist.
+export function CollectionMetadata({ title, count, artist, bio, room = false }: {
+  title: string; count: number; artist?: string; bio?: string; room?: boolean;
+}) {
+  const [width, setWidth] = useState(window.innerWidth);
+  useEffect(() => {
+    const resize = () => setWidth(window.innerWidth);
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+  const columns = room ? Math.max(1, count) : width <= 760 ? 1 : width > 1201 ? 4 : 3;
+  const size = count ? `${Math.min(count, columns)} × ${Math.ceil(count / columns)}` : null;
+  return <section className="piece-info-card collection-info" aria-label="Collection details">
+    <Metadata fields={[['Title', title], ['Grid size', size], ['Works count', count],
+      ['Owner', artist], ['Biography', bio]]} />
+  </section>;
 }

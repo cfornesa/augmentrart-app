@@ -831,3 +831,6 @@ full-view dialog with × and Escape. Interactive canvas fixtures use the
 “Open interactive view” label. Room animations pause outside 800 CSS pixels
 for supported animation callbacks and CSS. ASSUMPTION: physical device
 orientation still needs a device walk.
+
+### Embed controls and metadata
+CONFIRMED: regular views offer one embed pill and immersive views offer the custom and CMS pair. A page link and selectable code are available alongside them. Metadata omits empty fields. The creator can enable public Creative Prompt visibility for each piece, with the default off.

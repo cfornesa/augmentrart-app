@@ -2264,3 +2264,6 @@ animation playback. Custom clocks remain outside this support. ASSUMPTION:
 physical sensor behavior requires a device walk. Interactive canvas detection
 uses explicit 2D context and pointer handlers and retains the gallery fallback
 when those signals are absent.
+
+### Viewing metadata
+CONFIRMED: shared viewing controls and a metadata renderer serve piece and collection surfaces. Creative Prompt visibility is stored in the existing version HTML settings as `data-public-creative-prompt`, defaulting off. The public store reads the prompt only when enabled; the authenticated editor read supplies it to the owner.

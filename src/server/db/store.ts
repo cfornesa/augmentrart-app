@@ -1,3 +1,4 @@
+import { readSetting } from '../../core/pieceRegistry.js';
 import { publicPieceSql } from './publicPiece.js';
 import { roomIncluded } from '../../core/roomInclusion.js';
 import { storePool } from './pool.js';
@@ -20,7 +21,7 @@ export interface PiecePage {
   title: string;
   description: string;
   artist: Pick<Artist, 'slug' | 'name'>;
-  version: PieceVersion;
+  version: PieceVersion & { prompt?: string };
   loveCount?: number;
 }
 
@@ -43,13 +44,13 @@ export interface Store {
 
 type PieceRow = {
   slug: string; title: string; description: string; artist_slug: string; artist_name: string;
-  love_count: number; updated_at: Date; version_number: number; html_code: string; css_code: string; generated_code: string; thumbnail_file_id: string | null;
+  version_id: number; love_count: number; updated_at: Date; version_number: number; html_code: string; css_code: string; generated_code: string; thumbnail_file_id: string | null;
 };
 
 const PUBLIC_PIECE = `
   SELECT p.slug, p.title, p.description, p.updated_at, ${loveCountSql('piece')} AS love_count,
          a.slug AS artist_slug, a.name AS artist_name,
-         v.version_number, v.html_code, v.css_code, v.generated_code, v.thumbnail_file_id
+         v.id AS version_id, v.version_number, v.html_code, v.css_code, v.generated_code, v.thumbnail_file_id
   FROM pieces p
   JOIN artists a ON a.id = p.artist_id
   JOIN piece_versions v ON v.id = p.current_version_id
@@ -97,7 +98,16 @@ export class PostgresStore implements Store {
 
   async getPublicPieceBySlug(slug: string): Promise<PiecePage | null> {
     const result = await this.pool.query<PieceRow>(`${PUBLIC_PIECE} AND p.current_version_id IS NOT NULL AND p.slug = $1 LIMIT 1`, [slug]);
-    return result.rows[0] ? toPiecePage(result.rows[0]) : null;
+    const row = result.rows[0];
+    if (!row) return null;
+    const page = toPiecePage(row);
+    if (readSetting(row.html_code, 'public-creative-prompt') === 'on') {
+      const prompt = await this.pool.query<{ prompt: string | null }>(
+        'SELECT prompt FROM piece_versions WHERE id = $1', [row.version_id],
+      );
+      if (prompt.rows[0]?.prompt) page.version.prompt = prompt.rows[0].prompt;
+    }
+    return page;
   }
 
   async getArtistWithPublicPieces(slug: string, limit = 24, offset = 0): Promise<ArtistPage | null> {

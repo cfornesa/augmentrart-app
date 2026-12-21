@@ -17,7 +17,7 @@ import RoomCamera from './RoomCamera.js';
 import { RoomDownload } from './RoomDownloads.js';
 import { InstrumentControls } from '../../components/InstrumentControls.js';
 import type { ExhibitControls } from '../../../core/exhibitControls.js';
-import WallOverlay, { useLoopingAudio, useRoomCapture, roomCaptureRoute, useViewFullscreen, OverlayDialogPanel, type OverlayDialog } from '../../components/WallOverlay.js';
+import WallOverlay, { ViewingEmbed, CollectionMetadata, useLoopingAudio, useRoomCapture, roomCaptureRoute, useViewFullscreen, OverlayDialogPanel, type OverlayDialog } from '../../components/WallOverlay.js';
 import { ButtonGroup, IconButton, MovementCross, ZoomSlider, PanelSection, PanelRow, type Direction } from '../../components/scheme/index.js';
 import { createSilentRoomController } from './SilentRoomController.js';
 import { isRoomDirection, moveRoom, roomDirectionStep, type RoomDirection } from './movement.js';
@@ -73,6 +73,7 @@ export default function CollectionRoom() {
   }, [artist]);
   const [pieces, setPieces] = useState<GalleryPiece[]>([]);
   const [title, setTitle] = useState('Collection room');
+  const [artistInfo, setArtistInfo] = useState<{ name: string; bio: string } | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [position, setPosition] = useState<ExhibitPosition>(start);
   const [angle, setAngle] = useState({ x: 0, y: 0 });
@@ -148,7 +149,7 @@ export default function CollectionRoom() {
 
   useEffect(() => {
     let live = true;
-    setStatus('loading'); setPieces([]); setPosition(start); setOverlay(null); setBinding(null);
+    setStatus('loading'); setPieces([]); setArtistInfo(null); setPosition(start); setOverlay(null); setBinding(null);
     void (async () => {
       try {
         let offset = 0;
@@ -158,7 +159,7 @@ export default function CollectionRoom() {
           if (artist) {
             const page = await fetchArtist(artist, offset);
             if (!page) throw new Error('Artist unavailable');
-            if (live) setTitle(page.artist.name + ' room');
+            if (live) { setTitle(page.artist.name + ' room'); setArtistInfo(page.artist); }
             batch = page.pieces; more = Boolean(page.hasMore);
           } else {
             const page = await fetchGallery(100, offset, true);
@@ -411,6 +412,11 @@ export default function CollectionRoom() {
       {overlay !== null && <><WallOverlay pieces={pieces} index={overlay} select={i => { setBinding(null); setOverlay(i); }}
         close={() => setOverlay(null)} microphone={<><RoomDownload slug={pieces[overlay]?.slug} />{micControls}</>} sound={sound} change={changeSound} register={register} onBinding={onBinding} />
         <button ref={close} className="room-overlay-close-focus" tabIndex={-1} onClick={() => setOverlay(null)}>Close room overlay</button></>}
+      <ViewingEmbed slug={artist ?? 'collection'} immersive
+        embedPath={artist ? `/room?artist=${encodeURIComponent(artist)}` : '/room'}
+        pagePath={artist ? `/room?artist=${encodeURIComponent(artist)}` : '/room'} />
+      <CollectionMetadata title={title} count={pieces.length} room
+        {...(artistInfo ? { artist: artistInfo.name, bio: artistInfo.bio } : {})} />
       <p className="room-help">Drag to turn, scroll to zoom, use arrow keys or the cross to walk, or click the floor to move.</p>
     </>}
   </main>;

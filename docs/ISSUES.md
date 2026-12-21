@@ -20309,6 +20309,28 @@ Component tests per surface (pair on immersive, single on regular); label text; 
 **5. Criteria and pass test**
 **Pass test:** all four profiles are served; the pair and the single button stand where stated; labels read as the owner wrote them; no empty fields render; visibility rules unchanged (the visitor never sees draft or earlier versions). The branch is pushed on `feat/s13-17-embed-pages` and verified with `git ls-remote`. A build task ends with: commit, push the named branch, verify the remote tip, report all three.
 
+
+**S13-17.2 build record**
+
+- **Status:** Open
+
+**1. Deliverables**
+CONFIRMED: shared embed controls and metadata rendering serve piece, room, wall and artist surfaces. The existing version HTML settings store holds Creative Prompt visibility as `data-public-creative-prompt`. The editor exposes the setting for the owner. The public read is in `src/server/db/store.ts`; `src/core/pieceRegistry.ts` defines the setting, `src/server/db/editorStore.ts` persists version HTML, and `src/web/features/editor/EditorPage.tsx` renders the existing settings controls. No migration is needed.
+
+**2. Functionalities**
+CONFIRMED: regular views have one embed pill and immersive views have the custom and CMS pills. Both copy the same address under Q6. The page link and clipboard fallback stand beside the pills. Choice 3 on #174, comment 7905864905, makes Creative Prompt visibility the creator's choice and defaults it off. The image room also mounts the shared controls in its Image controls panel.
+
+**3. Data structures and algorithms**
+CONFIRMED: the public read fetches `piece_versions.prompt` only when the current version's setting is on. The owner read supplies the prompt privately. Settings-only saves preserve prompt provenance. Metadata omits empty values and derives grid size from the displayed collection.
+
+CONFIRMED: the 375 px Creative Prompt value was a `DD` with visible display and visibility but a 0 × 432 px box. Its `DIV` was 120 × 432, `DL.metadata-fields` 343 × 1790, and `SECTION.piece-info-card` 375 × 2108.44. At 1280 px the corresponding boxes were 477.84 × 18, 645.13 × 18, 1144 × 62 and 1200 × 409.25. No ancestor was hidden or collapsed. The existing `.piece-info-card dl` two-column grid consumed the phone value width. The phone rule now stacks the metadata grid and its rows.
+
+**4. Testing**
+CONFIRMED: continuation 1 corrected literal-parenthesis escaping in the new embed test and guarded the direct window read in PieceInfoCard for Node rendering. Continuation 2 updated the old Kind, Instrument and Microphone card expectations to the G5 fields. Instrument and Microphone remain in their control dialogs. Continuation 3 restored the image panel's required children with the shared embed component. Continuation 4 established one new database per npm test run because the room-look test modifies its singleton. The final passing run used `augmentrart_s13_17_run_023823` and passed 367/367. Type checking, the rebuilt web bundle and `git diff --check` passed. Playwright passed at 375 and 1280 px with the signed-in owner and signed-out visitor, including the image room panel, clipboard fallback and prompt visibility.
+
+**5. Criteria and pass test**
+CONFIRMED: the requested local gates passed. The browser walk used a disposable local fixture and simulated the image thumbnail. The build remains Open for owner sign-off and the S13-17.3 merge.
+
 #### Prompt S13-17.3: merge of `feat/s13-17-embed-pages`
 
 - **Kind:** merge

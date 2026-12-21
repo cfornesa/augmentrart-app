@@ -1262,3 +1262,25 @@ body:has(.room-scene--expanded) .chrome-header { display: none; }
 .world-gyro button { min-height: 44px; padding: 8px 14px; border-radius: 12px; color: white; background: #303034; border: 1px solid #62626c; cursor: pointer; }
 .world-gyro button[aria-pressed="true"] { background: #51447c; }
 .full-art-header [aria-label="Close artwork"] { width: 44px; padding: 0; font-size: 24px; }
+
+/* Viewing controls and information remain available at every viewport width. */
+.embed-code { padding: 12px 16px; align-items: center; }
+.embed-code textarea { flex-basis: 100%; min-height: 3rem; }
+.embed-code .embed-link { background: transparent; border: 0; text-decoration: underline; }
+.embed-code [role="status"] { color: inherit; }
+.metadata-fields { display: grid; gap: 8px; margin: 12px 0; }
+.metadata-fields > div { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 3fr); gap: 8px; }
+.metadata-fields dt { color: var(--muted); }
+.metadata-fields dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.standalone-view { height: auto; min-height: 100dvh; }
+.standalone-view > .piece-viewer--standalone { height: 100dvh; }
+.standalone-view > .piece-info-card, .standalone-view > .embed-code,
+.collection-info { padding: 16px; }
+.full-art-details { max-height: 35dvh; overflow-y: auto; background: #17151e; }
+.full-art-overlay .room-overlay__frame { flex: 1 0 40dvh; }
+
+@media (max-width: 760px) {
+  .piece-info-card .metadata-fields,
+  .piece-info-card .metadata-fields > div { grid-template-columns: minmax(0, 1fr); }
+  .piece-info-card .metadata-fields > div { gap: 2px; }
+}
