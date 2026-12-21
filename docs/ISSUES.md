@@ -19963,7 +19963,7 @@ CONFIRMED: the pinned tips and 13-file +254/-37 diff matched. The merge was clea
 - **Changes:** `src/web/features/viewer/PieceViewer.tsx`, `src/core/pieceDocument.ts` and `src/core/pieceCapabilities.ts` (proven; `modeOf` is not exported today), the room components `src/web/features/rooms/CollectionRoom.tsx` and `src/web/components/RoomPiece.tsx` (proven by S13-16.1), the dialog component `src/web/components/WallOverlay.tsx` (proven by S13-16.1), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
 - **GitHub number:** 173
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** owner source items B6, B7, H2, H3; the WASD ruling
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** Browser; device orientation permission on iPhone; checked at 375 and 1280.
@@ -20070,7 +20070,7 @@ CONFIRMED: origin and both pinned tips matched, the merge was clean, and the rec
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-16-engine-mounts`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Per-engine mounts, in dependency order, none removing an AugmentrART feature (R1, H3): (a) **Three mount** with orbit drag, scroll zoom, arrows (no WASD); (b) **A-Frame mount** with drag-to-look, arrows, and the **gyroscope toggle** (renders only on devices that support it, asks permission on iPhone); (c) **2D gallery mount** with "Open interactive view" (a live interactive iframe) for interactive 2D pieces, and the full-size view for the rest; (d) **gallery piece dialog** (B6): a click on a piece in the gallery opens its overlay dialog inside the VR view with an "×" close button in the upper right corner and the piece's own interactivity live in it; (e) **approach animation** (B7) per Q10. WebXR immersive sessions are out of scope unless the S13-16.1 record shows a ready path, and are posed to the owner then.
@@ -20113,7 +20113,7 @@ The branch is ready for owner review after push and remote-tip verification. The
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-16-engine-mounts`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -20132,6 +20132,22 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
 
+**S13-16.3 merge record**
+
+**1. Deliverables**
+CONFIRMED: merged the engine mounts into main with merge commit `be6ec30f980b8e41c908da7afb7929136aaf8ab4`. This close-out records the merge and gate results.
+
+**2. Functionalities**
+CONFIRMED: main includes the build branch's mounts and gallery dialog. The merge adds no behavior of its own.
+
+**3. Data structures and algorithms**
+CONFIRMED: the gyroscope is proven with simulated sensor events. The physical-device check remains open. The approach rule is proven for CSS and requestAnimationFrame pieces. Pieces on custom clocks are outside that proof. The interactive 2D detector is proven on its fixture. Unrecognized pieces keep the fallback.
+
+**4. Testing**
+CONFIRMED: 362/362 tests passed on fresh disposable database `augmentrart_s13_16_engine_mounts_merge_test`. Type checking and the web build passed. The build reported the expected chunk-size warning. `git diff --check HEAD^1 HEAD` passed on the merge.
+
+**5. Criteria and pass test**
+CONFIRMED: origin and both pinned tips matched. The clean merge included 17 files, +354/-30. The close-out changes only the three S13-16 status lines and this record. Verify the pushed main tip with `git ls-remote origin main`.
 
 
 ### S13-17: Embed controls and page elements: collection and piece metadata
