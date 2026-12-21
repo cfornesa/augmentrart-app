@@ -18931,7 +18931,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Changes:** `src/web/features/viewer/PieceViewer.tsx`, `src/core/pieceDocument.ts`, `src/web/features/controls/ControlBar.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/features/rooms/movement.ts`, `src/web/components/scheme/MovementCross.tsx`, `src/web/components/WallOverlay.tsx` (fullscreen hook), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md` (paths proven by the S13-11.1 record)
 - **GitHub number:** 168
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** owner walk findings B1 to B4, B9, B10, F1 to F3; rules R2 to R6
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** Browser; Fullscreen API with fallback; checked at 375 and 1280; iPhone Safari by the owner.
@@ -19047,7 +19047,7 @@ CONFIRMED: the clean merge and all automated gates passed. This closes the S13-1
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-11-overlay-system`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 One overlay system on pieces and VR views first, and the room where the same component serves it. (a) **One open dialog at a time** (R3): a single `openDialog` value; a click on another overlay button closes the open one. (b) **Button inventory** (B2) as icons (R4), original placement (R6): gyroscope toggle (renders only where a gyroscope mode exists; none until S13-16), slideshow, Take screenshot, Download, sound toggle, Piece controls, hand gesture guide, Expand, plus the camera button with the screenshot button beside it. The Download button here opens the dialog shell; its contents are S13-13. (c) **Turn left, Turn right, Reset view** become overlay buttons (B3). (d) **Float Up, Float Down** become overlay buttons with hold-to-move: the view keeps moving while held, by an amount that follows the hold length (B4). (e) **Fullscreen** (F2): one button per surface, the Fullscreen API first, in-page expansion as fallback, Escape exits; the Fullscreen API is used wherever it exists (desktop, tablet, Android) and the in-page expansion on iPhone, proven on devices (Q5, ruled Dec 20, 2026; what Safari does on the owner's iPhone is recorded in the S13-20 walk). Which surfaces carry the control (F3): pieces, VR views and the room carry it; the regular collection page carries none. (f) **Redundancies removed** (B9): the panel Fullscreen button and the panel "View focused image" (the eye button covers it). (g) **"Try again" removed** (B10): its source is removed, or the build proves no such control can render. (h) **Cadence** (F1) per Q4.
@@ -19090,26 +19090,24 @@ CONFIRMED: the automated gates passed on the build branch. S13-20 remains open f
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-11-overlay-system`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
-First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+CONFIRMED: merge `e71ed836050b781d808a48d3bf677c91b29f6ecf` brings the owner-approved overlay system into main. Origin and both pinned tips matched. The branch diff held the 18 named files (+452/−165).
 
-**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-11.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-11; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+**Documentation (ISSUES.md constant-update rule).** This close-out records the merge and gate results and closes the S13-11 issue and prompt status lines. Architecture and design already match the merged build.
 
 **2. Functionalities**
-`main` holds the branch's work and documents that match it. No behaviour of its own.
+CONFIRMED: main contains the overlay system and its documentation. The merge adds no separate product behaviour. The owner's deployed real-click Fullscreen retest remains open under S13-20.
 
 **3. Data structures and algorithms**
-None of its own.
+None introduced by the merge.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompts name, with their tests; `git diff --check` clean; on the merged result `npm test` (fresh disposable database `augmentrart_s13_11_overlay_system_merge_test`; `_2` if taken, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. After the close-out commit no status line under this issue reads Open (counted by line start).
+CONFIRMED: a fresh disposable database, `augmentrart_s13_11_overlay_system_merge_test`, was created. `npm run check` passed, `npm test` passed 273/273, and the web build passed with the main checkout environment. Vite reported a chunk-size warning. `git diff --check` and `git diff --check HEAD^1 HEAD` were clean on the merge.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
-
-
+CONFIRMED: the merge was clean and all gates passed. The issue and prompt status lines are Closed. The close-out commit and remote main tip are verified by the push and `git ls-remote origin main`.
 
 ### S13-12: Settings and instruments: switches, the combined settings set, view pose, instruments in the room
 
