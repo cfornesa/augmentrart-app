@@ -1,12 +1,26 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
 export const handSteps = [
-  { title: 'Look', text: 'Hold your hand open without pinching and move it to turn the view.' },
-  { title: 'Move', text: 'Pinch and hold until it locks, then move.' },
-  { title: 'Orbit', text: 'In a 3D piece, Look and Move turn the model.' },
+  { title: 'Look', text: 'Hold your hand open and move smoothly to turn the view. Small tracking movements are filtered.' },
+  { title: 'Move', text: 'Point, pinch and hold until Move appears. Move up or down to travel and sideways to strafe.' },
+  { title: 'Orbit', text: 'With an open or closed hand, pinch and hold, then sweep your hand to orbit.' },
   { title: 'Zoom', text: 'While pinched and locked, move your hand toward or away from the camera. Your palm size controls zoom.' },
   { title: 'Stop safely', text: 'Release the pinch or lower your hand out of view to stop.' },
 ];
+
+export function HandIllustration({ step }: { step: number }) {
+  const poses = [
+    'M42 77 L31 60 Q27 52 32 49 L42 59 L39 31 Q40 25 45 28 L49 46 L49 21 Q52 16 56 21 L58 44 L61 24 Q65 20 68 26 L66 47 L73 34 Q78 32 79 38 L73 61 Q70 74 59 80 L59 91 L42 91 Z',
+    'M42 79 L32 60 L36 53 L48 62 L49 29 Q53 23 57 29 L59 52 Q71 43 75 52 L72 70 L59 81 L59 91 L42 91 Z',
+    'M42 80 L33 65 Q29 56 37 51 L46 48 Q52 40 59 47 Q65 43 70 49 L75 60 L69 74 L59 81 L59 91 L42 91 Z',
+    'M42 79 L30 60 Q27 51 33 48 L44 57 L47 38 Q50 30 57 35 L66 45 L62 51 L54 45 L50 59 L70 49 Q77 49 77 56 L69 72 L59 81 L59 91 L42 91 Z',
+    'M42 79 L31 62 Q28 54 35 50 L45 54 L45 42 Q49 36 54 42 L57 48 Q65 42 70 50 L73 63 L65 77 L59 81 L59 91 L42 91 Z'
+  ];
+  return <svg className="hand-illustration" viewBox="0 0 110 104" role="img" aria-label={handSteps[step]!.title + ' hand illustration'}>
+    <path d={poses[step]} fill="#cdbfff" stroke="#544572" strokeWidth="2" strokeLinejoin="round" />
+    <path d={['M85 28 Q98 42 87 55 M88 48 L87 55 L95 53', 'M88 28 V68 M82 35 L88 28 L94 35 M82 61 L88 68 L94 61', 'M24 33 Q55 7 87 32 M79 31 L87 32 L86 24', 'M86 37 L99 28 M91 28 L99 28 L98 36', 'M83 40 L97 54 M97 40 L83 54'][step]} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>;
+}
 
 // Sentinels also catch Tab leaving a sandboxed frame.
 export function useDialogFocus(ref: RefObject<HTMLElement | null>, close: () => void) {
@@ -64,7 +78,7 @@ function HandGuideDialog({ close }: { close(): void }) {
       <span data-focus-start tabIndex={0} aria-hidden="true" />
       <button type="button" className="guide-close" aria-label="Close guide" onClick={close}>×</button>
       <h2>Hand gesture guide</h2>
-      <section aria-live="polite"><h3>{handSteps[step]!.title}</h3><p>{handSteps[step]!.text}</p></section>
+      <section aria-live="polite"><HandIllustration step={step} /><h3>{handSteps[step]!.title}</h3><p>{handSteps[step]!.text}</p></section>
       <div className="guide-dots" aria-label={`Step ${step + 1} of ${handSteps.length}`}>
         {handSteps.map((s, i) => <span key={s.title} data-current={i === step} />)}
       </div>

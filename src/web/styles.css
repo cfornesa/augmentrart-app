@@ -1212,3 +1212,19 @@ body:has(.room-page--expanded) .chrome-header { display: none; }
   .full-art-header, .full-art-tools, .full-art-overlay > .room-control-slot { padding: 4px 8px; gap: 4px; }
   .full-art-tools .room-sound { flex-wrap: wrap; }
 }
+
+/* Camera preview stays in the view as the room turns and moves. */
+.room-scene > .room-camera-wall {
+  position: absolute; inset: auto 12px 62px auto; width: min(180px, 36%); aspect-ratio: 4 / 3;
+  z-index: 3; border-radius: 10px; overflow: hidden; pointer-events: none;
+}
+.room-scene > .room-camera-wall:empty { display: none; }
+.hand-status-pill {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+  z-index: 6; padding: 8px 14px; border-radius: 999px; background: #303034;
+  color: #f5f2ff; font-size: .75rem; text-align: center; pointer-events: none;
+  white-space: nowrap;
+}
+.hand-gesture-name { margin-left: 8px; color: #cdbfff; }
+.instrument-hand-status { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.hand-illustration { display: block; width: 110px; height: 104px; margin: 8px auto; }

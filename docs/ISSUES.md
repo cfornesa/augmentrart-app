@@ -18872,6 +18872,18 @@ Pure unit tests on the filter and grammar with recorded sample sequences (jitter
 **5. Criteria and pass test**
 **Pass test:** all four profiles are served; the six behaviours above each have a named test; the hand guide still has five steps in the same order; directional buttons and arrow keys unchanged; the grammar's existing tests stay green. **The slice's hand claim is not made here:** the owner hand pass against the Dec 19, 2026 thresholds (issue #151, comment 7877575550) on the deployed build is the closing proof, in S13-20 (D4). The branch is pushed on `feat/s13-10-hand-navigation` and verified with `git ls-remote`. A build task ends with: commit, push the named branch, verify the remote tip, report all three.
 
+**Build record (Codex, GPT-6, implementation, `feat/s13-10-hand-navigation`). Status remains Open.**
+
+**1. Deliverables** — Shared wrist filtering and pinch grammar, room and piece steering updates, visible camera preview, persistent status and gesture pill, and five inline guide illustrations. The room preview sits in the view outside the transformed world. Piece camera visibility and placement settings remain respected.
+
+**2. Functionalities** — CONFIRMED by code inspection and automated tests. The build addresses L1/L2/L4 with shared motion-based look, L3 by accumulating look deltas until a frame consumes them, M1/M2 with hysteresis and a shorter dwell, M3/O1 with pose-selected Move and Orbit, and M4 with hand-up forward and sideways strafe in the room. Z1/Z2/Z3 use changes in palm scale separately from travel. S2 stops stale room samples at 250 ms and S4 scales piece travel by elapsed time. R1 waits for tracker initialization and keeps status visible. F1 moves the room feed into the view. F2's visibility restrictions remain in force. Stop on release (S1) was already immediate and remains so.
+
+**3. Data structures and algorithms** — The pure wrist filter uses an EMA of .22 per sample and the look anchor advances at a .008 radius. Pinch enters at .42, exits at .62, and locks after 160 ms. These are the original controller's values recorded in S13-10.1, adopted as starting assumptions for this build. Palm changes accumulate to .018 and are capped at .12 per emission. The Dec 19 comment supplies no dead-zone or EMA values. Its rejected 12.4 degrees/s at .15, 46–49 fps floor and 2.4 percent absence line remain reference observations, not measured hand results here. The grammar owns the gesture name and the pill reads one status value.
+
+**4. Testing** — CONFIRMED `npm run check` passed, and `npm test` passed 270 tests against a fresh disposable database. The first run used the requested base database and exposed stale test expectations. The next used the `_2` database. A subsequent retry against that database exposed persisted test state, so subsequent runs used fresh `_3` and `_4` databases. The final run used `_4`. The web build passed with the existing bundle-size warning. Playwright with a fake camera passed the room feed, preparing/ready/off states and five guide visuals at 375 and 1280 pixels. Unit tests cover jitter, a missing pinch sample, release, stale room movement, and status markup.
+
+**5. Criteria and pass test** — CONFIRMED the automated checks above and `git diff --check` pass. ASSUMPTION the chosen values feel right on the owner's device. The simulated browser walk covered the room; piece behavior is covered by the shared grammar and sandbox tests. The owner's deployed hand pass in S13-20 remains the closing proof. No real-user or WCAG claim is made here.
+
 #### Prompt S13-10.3: merge of `feat/s13-10-hand-navigation`
 
 - **Kind:** merge

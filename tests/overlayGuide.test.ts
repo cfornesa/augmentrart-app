@@ -15,7 +15,7 @@ test('exhibit navigation steps and stops at both ends', () => {
 
 test('guide has five real steps and its opener does not activate a camera', () => {
   assert.deepEqual(handSteps.map(step => step.title), ['Look', 'Move', 'Orbit', 'Zoom', 'Stop safely']);
-  assert.equal(handSteps[1]?.text, 'Pinch and hold until it locks, then move.');
+  assert.match(handSteps[1]!.text, /Move up or down.*sideways/);
   const markup = renderToStaticMarkup(createElement(HandGuideButton));
   assert.match(markup, /Hand gesture guide/);
   assert.doesNotMatch(markup, /camera|video|Start camera/i);
