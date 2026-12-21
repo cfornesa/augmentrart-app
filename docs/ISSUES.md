@@ -18580,7 +18580,7 @@ All three S13-08 status lines are Closed. Verify the close-out and merge on the 
 | S13-19 | Gallery atmosphere: a decision entry (new function, not a fix) | S13-12 merged (true), S13-16 merged (true: per-piece instruments in exhibit view) |
 | S13-20 | Slice review, deploy and walk, owner retests that close the fixes | S13-09 to S13-19 merged or closed by recorded decision |
 
-**Numbered owner questions (each is posed in its entry, with a recommendation; none is assumed answered):** Q1 header mechanism (S13-18); Q2 size estimate method (S13-13); Q3 camera feed in screenshots (S13-14); Q4 hold cadence (S13-11); Q5 whole-screen fullscreen on iPhone (S13-11); Q6 the EMBED pair (S13-17); Q7 Move axes assignment (S13-10); Q8 per-piece Sound selector storage (S13-12); Q9 View pose "Save current view" scope (S13-12); Q10 approach animation rule (S13-16); Q11 artist statement and biography data (S13-17); Q12 to Q15 atmosphere choices (S13-19).
+**Numbered owner questions (each was posed in its entry with a recommendation, and all 15 were ruled on Dec 20, 2026; each ruling is recorded at its question):** Q1 header mechanism (S13-18); Q2 size estimate method (S13-13); Q3 camera feed in screenshots (S13-14); Q4 hold cadence (S13-11); Q5 whole-screen fullscreen on iPhone (S13-11); Q6 the EMBED pair (S13-17); Q7 Move axes assignment (S13-10); Q8 per-piece Sound selector storage (S13-12); Q9 View pose "Save current view" scope (S13-12); Q10 approach animation rule (S13-16); Q11 artist statement and biography data (S13-17); Q12 to Q15 atmosphere choices (S13-19).
 
 
 ### S13-09: Fixes planning record and entry map
@@ -18634,7 +18634,7 @@ The entry map table above: number, title, depends-on. Stated ordering: true depe
 Entries S13-09 to S13-20 and the entry map above, in `docs/ISSUES.md` only, from `origin/main` `d1d1dec90eb125665571aa622dab618be9a1336b` (origin URL `https://github.com/cfornesa/augmentrart-app.git`, verified). Entry map: S13-09 planning record (depends on S13-08 merged); S13-10 hand navigation (S13-09 approved); S13-11 overlay system (S13-09 approved); S13-12 settings and instruments (S13-11); S13-13 download dialog (S13-11, S13-12); S13-14 camera in screenshots (S13-10, S13-11); S13-15 capability contract (S13-11, S13-12); S13-16 engine mounts and gallery piece dialog (S13-15); S13-17 embed controls and page elements (S13-15); S13-18 header (none); S13-19 gallery atmosphere decision (S13-12, S13-16); S13-20 review, deploy, walk and owner retests (S13-09 to S13-19).
 
 **2. Functionalities**
-None of its own. Every source item A1 to I sits in exactly one entry (coverage map above). Owner questions Q1 to Q15 are posed in their entries, each with a recommendation; none is answered here and none is an implementation go.
+None of its own. Every source item A1 to I sits in exactly one entry (coverage map above). Owner questions Q1 to Q15 are posed in their entries, each with a recommendation; the planning run answers none. All 15 were later ruled by the owner on Dec 20, 2026 (see the rulings line below); a ruling is a record, never an implementation go.
 
 **3. Data structures and algorithms**
 None. Prompt routing: Claude Code Sonnet 5.5 Plan Mode for records and planning; Codex GPT Luna 6.1 Medium for builds and merges; OpenCode Go (Claude Haiku 5.5, read-only) for the S13-20 review, with the standing note that if the allowance is spent the lane stops and the owner rules on a substitution.
@@ -18643,7 +18643,7 @@ None. Prompt routing: Claude Code Sonnet 5.5 Plan Mode for records and planning;
 Entry checks on `origin/main`: `Prompt S13-07` records stand (line 18227 `#### Prompt S13-07.1: deploy and deployed walk`); S13-08 stands (line 18410). Slice 13 section, from the Slice 13 heading (line 16847) to the Slice 14 heading (line 18548): 0 Open / 35 Closed before the edit; 48 Open / 35 Closed after. `git diff --check` clean; the diff holds only `docs/ISSUES.md`.
 
 **5. Criteria and pass test**
-Committed, pushed and verified on `docs/s13-fixes-planning`. Every claim about unproven paths is an ASSUMPTION until the entry's own record prompt proves it. The slice 13 fixes are an implementation go for nothing until the owner approves the entries.
+Committed, pushed and verified on `docs/s13-fixes-planning`. **Rulings line (Dec 20, 2026).** The 15 questions were ruled on Dec 20, 2026: four by the owner directly (Q1, Q12, Q13, Q14), eleven on Muse's recommendation, which the owner reviewed and changed none of (Q2 to Q11 except Q1, and Q15, which restates the owner's own earlier words). Each ruling stands at its question in its entry. No entry's scope, order or depends-on line changed; the text corrections the rulings forced are the Q5 wording in S13-11, the Q12 to Q15 wording and the mic configuration right in S13-19, the mic configuration right in S13-12, and this entry's own "none is answered" line. The entries stand ready to merge. Every claim about unproven paths is an ASSUMPTION until the entry's own record prompt proves it. The slice 13 fixes are an implementation go for nothing until the owner approves the entries.
 
 ### S13-10: Hand navigation: smooth gestures, live feed, gesture indicator, status pill, guide visuals
 
@@ -18665,6 +18665,8 @@ Committed, pushed and verified on `docs/s13-fixes-planning`. Every claim about u
 - **Acceptance criteria and pass test:** in the last build prompt of this entry, part 5.
 
 **Owner question Q7 (Move axes).** The original contradicts itself on the Move axes between its regular and immersive 2D pieces. AugmentrART takes one assignment on every surface. Choices: (1) the immersive 2D assignment; (2) the regular 2D assignment; (3) a third assignment the owner names. **Recommendation:** (1), because the immersive surface is the one this slice rebuilds and hand steering is mostly used there. **Why not (2):** it is the surface where hand steering is least needed. **Changes if:** the S13-10.1 record shows the two differ only by label, then no choice is needed. The record states which assignment is built.
+
+**Ruling (Muse's recommendation, accepted; Dec 20, 2026):** choice (1). One Move axes assignment on every surface: the immersive 2D assignment.
 
 #### Prompt S13-10.1: read-only record: prove the paths
 
@@ -18767,7 +18769,11 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **Owner question Q4 (hold cadence).** The original repeats a held button every 90 ms; the AugmentrART room every 40 ms; the AugmentrART piece forms every 90 ms. Choices: (1) keep room 40 ms and piece forms 90 ms, stated per surface; (2) one cadence of 90 ms everywhere, with the room's step scaled so its speed is unchanged; (3) one cadence of 40 ms everywhere. **Recommendation:** (1), because the owner calls the directional buttons among the best implemented features (R8) and (1) touches neither. The build states one cadence per surface in the code as named constants. **Why not (2):** a risk to a feature the owner wants kept. **Changes if:** the owner reports the room feels different from the pieces.
 
+**Ruling (Muse's recommendation, accepted; Dec 20, 2026):** choice (1). Hold cadences stay as they are: room 40 ms, piece forms 90 ms, stated per surface as named constants.
+
 **Owner question Q5 (whole-screen fullscreen).** The stretch item, true whole-screen fullscreen on mobile, tablet and desktop, goes beyond both products. iPhone Safari does not offer the Fullscreen API for ordinary elements. Choices: (1) try it everywhere the API exists, and use the in-page expansion on iPhone, recorded as the proven limit; (2) also try workarounds on iPhone (a standalone home-screen mode); (3) drop the stretch. **Recommendation:** (1), then record on the owner's iPhone what Safari does. **Why not (2):** a home-screen mode is a different product shape, not a fix. **Changes if:** a later iOS exposes the API.
+
+**Ruling (Muse's recommendation, accepted; Dec 20, 2026):** the Fullscreen API where it exists; in-page expansion on iPhone.
 
 #### Prompt S13-11.1: read-only record: prove the paths
 
@@ -18805,7 +18811,7 @@ None.
 - **Status:** Open
 
 **1. Deliverables**
-One overlay system on pieces and VR views first, and the room where the same component serves it. (a) **One open dialog at a time** (R3): a single `openDialog` value; a click on another overlay button closes the open one. (b) **Button inventory** (B2) as icons (R4), original placement (R6): gyroscope toggle (renders only where a gyroscope mode exists; none until S13-16), slideshow, Take screenshot, Download, sound toggle, Piece controls, hand gesture guide, Expand, plus the camera button with the screenshot button beside it. The Download button here opens the dialog shell; its contents are S13-13. (c) **Turn left, Turn right, Reset view** become overlay buttons (B3). (d) **Float Up, Float Down** become overlay buttons with hold-to-move: the view keeps moving while held, by an amount that follows the hold length (B4). (e) **Fullscreen** (F2): one button per surface, the Fullscreen API first, in-page expansion as fallback, Escape exits; the stretch attempt at whole-screen fullscreen on mobile, tablet and desktop is built and proven on devices (Q5). Which surfaces carry the control (F3): pieces, VR views and the room carry it; the regular collection page carries none. (f) **Redundancies removed** (B9): the panel Fullscreen button and the panel "View focused image" (the eye button covers it). (g) **"Try again" removed** (B10): its source is removed, or the build proves no such control can render. (h) **Cadence** (F1) per Q4.
+One overlay system on pieces and VR views first, and the room where the same component serves it. (a) **One open dialog at a time** (R3): a single `openDialog` value; a click on another overlay button closes the open one. (b) **Button inventory** (B2) as icons (R4), original placement (R6): gyroscope toggle (renders only where a gyroscope mode exists; none until S13-16), slideshow, Take screenshot, Download, sound toggle, Piece controls, hand gesture guide, Expand, plus the camera button with the screenshot button beside it. The Download button here opens the dialog shell; its contents are S13-13. (c) **Turn left, Turn right, Reset view** become overlay buttons (B3). (d) **Float Up, Float Down** become overlay buttons with hold-to-move: the view keeps moving while held, by an amount that follows the hold length (B4). (e) **Fullscreen** (F2): one button per surface, the Fullscreen API first, in-page expansion as fallback, Escape exits; the Fullscreen API is used wherever it exists (desktop, tablet, Android) and the in-page expansion on iPhone, proven on devices (Q5, ruled Dec 20, 2026; what Safari does on the owner's iPhone is recorded in the S13-20 walk). Which surfaces carry the control (F3): pieces, VR views and the room carry it; the regular collection page carries none. (f) **Redundancies removed** (B9): the panel Fullscreen button and the panel "View focused image" (the eye button covers it). (g) **"Try again" removed** (B10): its source is removed, or the build proves no such control can render. (h) **Cadence** (F1) per Q4.
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-11.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-11; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
 
@@ -18870,7 +18876,11 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **Owner question Q8 (per-piece Sound selector storage).** The original's selector (default Muted, about 70 instruments) must coexist with AugmentrART's per-piece voice and instrument configuration (R1). Choices: (1) store the selection inside the existing per-piece voice configuration, no new field; (2) a new piece column. **Recommendation:** (1), the smallest space; Muted is the default of an absent value. **Why not (2):** a migration for a value the existing configuration can carry. **Changes if:** the S13-12.1 record shows the configuration cannot hold it without breaking existing pieces.
 
+**Ruling (Muse's recommendation, accepted; Dec 20, 2026):** choice (1). The selection is stored inside the existing per-piece voice configuration. No new column.
+
 **Owner question Q9 (Save current view scope).** Choices: (1) saved per visitor in the browser, Default = the piece's authored pose; (2) saved by the piece owner as the piece's default pose, in the database. **Recommendation:** (1), with no field and no migration. **Why not (2):** that is an owner-authoring feature, new function, not a fix. **Changes if:** the owner wants artists to author the opening pose, which would be its own entry.
+
+**Ruling (Muse's recommendation, accepted; Dec 20, 2026):** choice (1). Save current view is saved per visitor, in the browser.
 
 #### Prompt S13-12.1: read-only record: prove the paths
 
@@ -18908,7 +18918,7 @@ None.
 - **Status:** Open
 
 **1. Deliverables**
-The settings dialogs hold real settings, the combined set (R1). (a) **Switches, not checkboxes,** for the sound engine and mute (C1). (b) **Settings dialogs** in their own overlay dialogs (R5): Sound (switch, Volume, the three visitor synth selectors, Ambient, Movement, Melodic, seven instruments each), Piano (one-octave Play notes, WASD notes as built), Camera (Show camera, Camera opacity), Microphone (Live mic with the seven effects Distortion, Chorus, Tremolo, Pitch shift, Bitcrusher, Flanger, Ring mod, together with AugmentrART's own mic and instrument options). (c) **Per-piece Sound selector** of the original (default Muted, about 70 named instruments) added to pieces, with AugmentrART's per-piece voice and instrument configuration kept (C3, Q8). (d) **View pose** with the three actions Default, Save current view, Reset view (C4, Q9). (e) **Instruments surface in the room** settings dialog, and on the per-piece surface (C5): piano and theremin appear where the piece has them. Controls that have no function on a surface do not render.
+The settings dialogs hold real settings, the combined set (R1). (a) **Switches, not checkboxes,** for the sound engine and mute (C1). (b) **Settings dialogs** in their own overlay dialogs (R5): Sound (switch, Volume, the three visitor synth selectors, Ambient, Movement, Melodic, seven instruments each), Piano (one-octave Play notes, WASD notes as built), Camera (Show camera, Camera opacity), Microphone (Live mic with the seven effects Distortion, Chorus, Tremolo, Pitch shift, Bitcrusher, Flanger, Ring mod, together with AugmentrART's own mic and instrument options). **Mic default and configuration right (owner ruling on Q14, Dec 20, 2026):** the mic is off by default, with a mic option as in Augment Humankind; unlike Augment Humankind, which has no piece-level mic, in AugmentrART the mic can be configured by admin-level group users and by piece and collection owners. (c) **Per-piece Sound selector** of the original (default Muted, about 70 named instruments) added to pieces, with AugmentrART's per-piece voice and instrument configuration kept (C3, Q8). (d) **View pose** with the three actions Default, Save current view, Reset view (C4, Q9). (e) **Instruments surface in the room** settings dialog, and on the per-piece surface (C5): piano and theremin appear where the piece has them. Controls that have no function on a surface do not render.
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-12.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-12; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
 
@@ -18972,6 +18982,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Acceptance criteria and pass test:** in the last build prompt of this entry, part 5.
 
 **Owner question Q2 (size estimates).** Choices: (1) compute the estimate from the known part sizes, labelled "about", per surface; (2) build the bundle on the server and report the true size; (3) fixed text per option. **Recommendation:** (1): fast, honest with "about", no extra build cost. **Why not (2):** every dialog open would build a ZIP. **Why not (3):** it would be wrong. **Changes if:** the walk finds estimates far from true sizes; then the part sizes table is corrected, not the method.
+
+**Ruling (Muse's recommendation, accepted; Dec 20, 2026):** choice (1). Sizes are computed from part sizes and labelled "about".
 
 #### Prompt S13-13.1: read-only record: prove the paths
 
@@ -19073,6 +19085,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Acceptance criteria and pass test:** in the last build prompt of this entry, part 5.
 
 **Owner question Q3 (how the feed enters the picture).** Evidence: on the original the feed is a video texture inside the scene, which is why it lands in its PNG captures (the owner's walk, CONFIRMED). AugmentrART shows the feed in a DOM video element, which does not paint into a DOM capture (owner group 5, CONFIRMED by the walk). Choices: (1) composite the current video frame into the capture at capture time; (2) render the feed as a video texture inside the scene, as the original does. **Recommendation:** (1). It touches only the capture, works on 2D pieces and the room, and leaves display alone (smaller; LIKELY enough). **Why not (2):** it rebuilds the display path on every surface and reaches into the pieces' sandbox boundary. **Changes if:** the record shows the capture cannot read the video frame on iPhone Safari; then (2) for the 3D surfaces only.
+
+**Ruling (Muse's recommendation, accepted; Dec 20, 2026):** choice (1). The camera feed is composited into the screenshot at capture time. The ruling picks the mechanism; the S13-14.1 record still proves from the code that it works.
 
 #### Prompt S13-14.1: read-only record: prove the paths
 
@@ -19274,6 +19288,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **Owner question Q10 (what "animates" on approach).** Choices: (1) a piece's own animation runs while the visitor is within a fixed distance and pauses beyond it; (2) a short entrance animation plays once on approach; (3) both. **Recommendation:** (1): it also bounds how many live pieces run at once in a big gallery. **Why not (2):** it adds an effect that does not show the piece itself. **Changes if:** the original's behaviour, proven in the record, is (2).
 
+**Ruling (Muse's recommendation, accepted; Dec 20, 2026):** choice (1). Approaching a piece runs the piece's animation within a set distance.
+
 #### Prompt S13-16.1: read-only record: prove the paths
 
 - **Kind:** record
@@ -19375,7 +19391,11 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **Owner question Q6 (the EMBED pair).** On the original the two codes differ only by a query flag (`cms=1`) that no downstream code uses. The S13-17.1 record states what each AugmentrART code is for. If the flag has no function in AugmentrART either, the choices are: (1) ship the pair anyway, as the owner wants the elements present, and record the reason plainly; (2) ship one button on every surface. **Recommendation:** (1), per the owner's wish, with the reason recorded in the entry and no invented function. **Why not (2):** it contradicts the owner's wish for the pair. **Changes if:** the record finds a real use for the flag, which then gets stated.
 
+**Ruling (Muse's recommendation, accepted; Dec 20, 2026):** choice (1). The EMBED (CUSTOM) / EMBED (CMS) pair ships, and the S13-17.1 record states the reason.
+
 **Owner question Q11 (artist statement and biography).** Choices: (1) show them only where fields already exist (slice 14 owns profiles); (2) add the fields now. **Recommendation:** (1), no field. **Why not (2):** profile data is slice 14. **Changes if:** the record finds the data already stored.
+
+**Ruling (Muse's recommendation, accepted; Dec 20, 2026):** choice (1). Artist statement and biography show only where the data exists. No new fields.
 
 #### Prompt S13-17.1: read-only record: prove the paths
 
@@ -19477,6 +19497,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Acceptance criteria and pass test:** in the last build prompt of this entry, part 5.
 
 **Owner question Q1 (header mechanism).** The owner stated the original showed the first menu items depending on the space between the logo and the first menu item; its code uses a fixed 860 px CSS breakpoint (the original's code, CONFIRMED). The choice is not forced. Choices: (1) the 860 px breakpoint; (2) a measured fit. **Recommendation:** (1): one CSS rule, no script, no flicker, and it matches the original's code. **Why not (2):** a resize observer for one header. **Changes if:** the owner's menu is long enough that 860 px is wrong on tablets.
+
+**Ruling (owner, Dec 20, 2026):** choice (1), the 860 px breakpoint. The owner: it matches standard web design conventions.
 
 #### Prompt S13-18.1: read-only record: prove the paths
 
@@ -19581,15 +19603,19 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 - **Context:** the owner proposed a gallery atmosphere (a room-wide sound setup for instruments, sound and mic, from a sound file or from AI Tone.js generation) that hands over to per-piece sound in exhibit view. No product has it today. It is outside the walk's fixes and is posed for decision (CONFIRMED as new; ASSUMPTION that it fits slice 13 by the standing no-new-slice rule).
 - **Choices:** build it as described; build the sound-file source only; defer it to a later slice by owner ruling.
-- **Recommendation:** build the sound-file source first and the AI source second inside this entry. The AI source reuses the one AI call path, so no second path appears.
+- **Recommendation:** build both sources inside this entry, the sound-file source first and the AI source second. The AI source reuses the one AI call path, so no second path appears. Only one source is active for a given atmosphere (Q12).
 - **Why not:** the full set at once is a large build for new function; a deferral is the owner's to rule, since the standing rule is no new slice.
 - **Changes if:** the record shows the AI path cannot return Tone.js code safely, then the sound-file source alone ships.
 
-**Owner questions, none assumed answered.**
+**Owner questions, ruled Dec 20, 2026 (the planning run assumed none).**
 **Q12 (source).** (1) sound file only; (2) AI generation only; (3) both, file first (recommended).
+**Ruling (owner, Dec 20, 2026):** both options stand, a sound file and AI Tone.js generation, and only one is used at a time for a given atmosphere.
 **Q13 (who sets it and where).** (1) the collection owner, in the collection's settings (recommended); (2) the site owner for every room.
+**Ruling (owner, Dec 20, 2026):** the collection owner sets the atmosphere, in the same way the piece owner or creator sets the atmosphere in their own pieces. For groups, setting the atmosphere is an admin-level action.
 **Q14 (the mic).** (1) the mic stays off in the atmosphere, and visitors opt in to their own mic (recommended); (2) the owner sets a mic effect for the room.
+**Ruling (owner, Dec 20, 2026):** the mic is off by default, and a mic option exists, as in Augment Humankind. The difference from Augment Humankind: a piece-level mic does not exist there; in AugmentrART the mic can be configured by admin-level group users, or by piece and collection owners. The same configuration right is noted in S13-12 wherever it describes mic settings.
 **Q15 (the handover).** (1) the atmosphere stops on exhibit entry and does not resume until exit (recommended); (2) it fades to a low level under the piece.
+**Ruling (Dec 20, 2026; Muse's recommendation, restating the owner's own earlier words):** the atmosphere stops in exhibit view; per-piece instruments, camera, mic and sound take over by default; they end on Prev and Next.
 
 #### Prompt S13-19.1: read-only record: prove the paths
 
@@ -19627,7 +19653,7 @@ None.
 - **Status:** Open
 
 **1. Deliverables**
-A gallery-wide setup for instruments, sound and mic that sets the room atmosphere, from a sound file or from AI Tone.js generation (one plain prompt, one run, through the one AI call path); it stops automatically in exhibit view, where per-piece instruments, camera, mic and sound take over by default and end when the user moves to the previous or next piece. Built only after the owner rules Q12 to Q15.
+A gallery-wide setup for instruments, sound and mic that sets the room atmosphere, from a sound file or from AI Tone.js generation, only one of the two used at a time for a given atmosphere (the AI source is one plain prompt, one run, through the one AI call path); the collection owner sets it (admin-level action for groups); the mic is off by default and configurable per Q14; it stops automatically in exhibit view, where per-piece instruments, camera, mic and sound take over by default and end when the user moves to the previous or next piece. Q12 to Q15 are ruled (Dec 20, 2026); the build follows the rulings below.
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-19.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-19; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
 
@@ -19641,7 +19667,7 @@ One gallery setting `{source: file | generated, ...}` read by the room audio com
 Tests of the handover (room atmosphere stops on exhibit entry; the piece's own sound starts; the previous or next piece ends it); the AI path test with a stub; Playwright at 375 and 1280. Then, as separate commands: `npm run check`; `npm test` (fresh disposable database `augmentrart_s13_19_gallery_atmosphere_test`; if that name exists, use the `_2` name, never drop or reuse one); `npm run build`; a Playwright run at 375 and 1280 (automated, simulated, so no real-user or WCAG claim); `git diff --check` clean; the diff holds only the named files, tests, `docs/ISSUES.md` and, where the work changes what they state, `docs/DESIGN.md` and `docs/ARCHITECTURE.md`.
 
 **5. Criteria and pass test**
-**Pass test:** per the owner's answers; the atmosphere never plays over a piece's own sound; muted stays muted. The branch is pushed on `feat/s13-19-gallery-atmosphere` and verified with `git ls-remote`. A build task ends with: commit, push the named branch, verify the remote tip, report all three.
+**Pass test:** per the owner's rulings above; only one source plays for an atmosphere; the mic is off by default; the atmosphere never plays over a piece's own sound; muted stays muted. The branch is pushed on `feat/s13-19-gallery-atmosphere` and verified with `git ls-remote`. A build task ends with: commit, push the named branch, verify the remote tip, report all three.
 
 #### Prompt S13-19.3: merge of `feat/s13-19-gallery-atmosphere`
 
