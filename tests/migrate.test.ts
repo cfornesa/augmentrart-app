@@ -90,6 +90,7 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
       'artists.directory_listed:boolean',
       'artists.photo_url:text',
       'artists.accent:text',
+      'artists.atmosphere:jsonb',
       'artists.photo_public:boolean',
       'piece_versions.parent_version_id:integer',
       'piece_versions.thumbnail_file_id:text',

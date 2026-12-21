@@ -1,3 +1,5 @@
+import { issueFileToken } from '../fileToken.js';
+import { isGalleryAtmosphere, type GalleryAtmosphere } from '../../core/galleryAtmosphere.js';
 import { readSetting } from '../../core/pieceRegistry.js';
 import { publicPieceSql } from './publicPiece.js';
 import { roomIncluded } from '../../core/roomInclusion.js';
@@ -26,7 +28,7 @@ export interface PiecePage {
 }
 
 export interface ArtistPage {
-  artist: Artist & { photoUrl: string | null; accent: string | null };
+  artist: Artist & { photoUrl: string | null; accent: string | null; atmosphere?: GalleryAtmosphere | null; atmosphereUrl?: string | null };
   pieces: PieceListItem[];
   hasMore?: boolean;
 }
@@ -37,6 +39,8 @@ export interface PieceList {
 }
 
 export interface Store {
+  getOwnedAtmosphere?(artistId: number, slug: string): Promise<{ atmosphere: GalleryAtmosphere | null } | null>;
+  setOwnedAtmosphere?(artistId: number, slug: string, value: GalleryAtmosphere | null): Promise<boolean>;
   listPublicPieces(limit: number, offset: number, platformRoom?: boolean): Promise<PieceList>;
   getPublicPieceBySlug(slug: string): Promise<PiecePage | null>;
   getArtistWithPublicPieces(slug: string, limit?: number, offset?: number): Promise<ArtistPage | null>;
@@ -83,6 +87,22 @@ function toPiecePage(row: PieceRow): PiecePage {
 export class PostgresStore implements Store {
   constructor(private readonly pool: Pool) {}
 
+  async getOwnedAtmosphere(artistId: number, slug: string) {
+    const result = await this.pool.query<{ atmosphere: unknown }>(
+      'SELECT atmosphere FROM artists WHERE id = $1 AND slug = $2 AND deleted_at IS NULL', [artistId, slug]);
+    const row = result.rows[0];
+    return row ? { atmosphere: isGalleryAtmosphere(row.atmosphere) ? row.atmosphere : null } : null;
+  }
+
+  async setOwnedAtmosphere(artistId: number, slug: string, value: GalleryAtmosphere | null) {
+    if (value !== null && !isGalleryAtmosphere(value)) return false;
+    const result = await this.pool.query(
+      `UPDATE artists SET atmosphere = $3::jsonb WHERE id = $1 AND slug = $2 AND deleted_at IS NULL
+       AND ($3::jsonb IS NULL OR EXISTS (SELECT 1 FROM files WHERE id = $4 AND artist_id = $1 AND role = 'audio' AND deleted_at IS NULL))`,
+      [artistId, slug, value ? JSON.stringify(value) : null, value?.fileId ?? null]);
+    return result.rowCount === 1;
+  }
+
   async listPublicPieces(limit: number, offset: number, platformRoom = false): Promise<PieceList> {
     if (platformRoom) {
       const result = await this.pool.query<PieceRow>(`${PUBLIC_PIECE} ORDER BY p.updated_at DESC, p.slug ASC`);
@@ -111,8 +131,10 @@ export class PostgresStore implements Store {
   }
 
   async getArtistWithPublicPieces(slug: string, limit = 24, offset = 0): Promise<ArtistPage | null> {
-    const artistResult = await this.pool.query<Artist & { photoUrl: string | null; accent: string | null }>(
-      'SELECT slug, name, bio, CASE WHEN photo_public THEN photo_url ELSE NULL END AS "photoUrl", accent FROM artists WHERE slug = $1 AND deleted_at IS NULL LIMIT 1', [slug],
+    const artistResult = await this.pool.query<Artist & { photoUrl: string | null; accent: string | null; atmosphere: unknown; audio_id: string | null }>(
+      `SELECT slug, name, bio, CASE WHEN photo_public THEN photo_url ELSE NULL END AS "photoUrl", accent, atmosphere,
+       (SELECT id FROM files WHERE id = artists.atmosphere->>'fileId' AND artist_id = artists.id AND role = 'audio' AND deleted_at IS NULL) AS audio_id
+       FROM artists WHERE slug = $1 AND deleted_at IS NULL LIMIT 1`, [slug],
     );
     const artist = artistResult.rows[0];
     if (!artist) return null;
@@ -120,7 +142,11 @@ export class PostgresStore implements Store {
     const pieces = await this.pool.query<PieceRow>(
       `${PUBLIC_PIECE} AND p.current_version_id IS NOT NULL AND a.slug = $1 ORDER BY p.updated_at DESC, p.slug ASC LIMIT $2 OFFSET $3`, [slug, limit + 1, offset],
     );
-    return { artist, pieces: pieces.rows.slice(0, limit).map(toListItem), hasMore: pieces.rows.length > limit };
+    const { audio_id, atmosphere, ...profile } = artist;
+    const setting = isGalleryAtmosphere(atmosphere) && audio_id ? atmosphere : null;
+    const secret = process.env.CLERK_SECRET_KEY;
+    const atmosphereUrl = setting && secret ? `/files/${setting.fileId}?access=${encodeURIComponent(issueFileToken(setting.fileId, secret))}` : null;
+    return { artist: { ...profile, ...(setting ? { atmosphere: setting, atmosphereUrl } : {}) }, pieces: pieces.rows.slice(0, limit).map(toListItem), hasMore: pieces.rows.length > limit };
   }
 }
 

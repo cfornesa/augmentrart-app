@@ -1,4 +1,6 @@
-import { Router, raw } from 'express';
+import type { Store } from '../../db/store.js';
+import { isGalleryAtmosphere } from '../../../core/galleryAtmosphere.js';
+import { Router, raw, json } from 'express';
 import { inspectUploadBytes, MAX_UPLOAD_BYTES, trimUploadName, type UploadRole } from '../../../core/uploadRules.js';
 import type { FileStore } from '../../db/fileStore.js';
 import type { OwnerLookup } from '../../db/ownerLookup.js';
@@ -12,7 +14,7 @@ function publicFile(file: import('../../db/fileStore.js').FileRecord) {
   return { id: file.id, name: file.originalName, role: file.role, contentType: file.contentType, sizeBytes: file.sizeBytes, createdAt: file.createdAt };
 }
 
-export function createUploadRoutes(store: FileStore | undefined, storage: FileStorage | undefined, readers: UploadReaders, secret = process.env.CLERK_SECRET_KEY) {
+export function createUploadRoutes(store: FileStore | undefined, storage: FileStorage | undefined, readers: UploadReaders, secret = process.env.CLERK_SECRET_KEY, artists?: Store) {
   const router = Router();
   const guard = async (request: import('express').Request, response: import('express').Response, next: import('express').NextFunction) => {
     try {
@@ -22,6 +24,23 @@ export function createUploadRoutes(store: FileStore | undefined, storage: FileSt
       return next();
     } catch { return response.status(500).json({ error: 'server_error' }); }
   };
+
+  router.get('/uploads/atmosphere/:slug', guard, async (request, response) => {
+    if (!artists?.getOwnedAtmosphere) return response.status(503).json({ error: 'storage_unavailable' });
+    try {
+      const result = await artists.getOwnedAtmosphere(response.locals.artistId as number, String(request.params.slug));
+      return result ? response.json(result) : response.status(404).json({ error: 'not_found' });
+    } catch { return response.status(500).json({ error: 'server_error' }); }
+  });
+  router.put('/uploads/atmosphere/:slug', guard, json({ limit: '8kb' }), async (request, response) => {
+    if (!artists?.setOwnedAtmosphere) return response.status(503).json({ error: 'storage_unavailable' });
+    const value: unknown = request.body?.atmosphere;
+    if (value !== null && !isGalleryAtmosphere(value)) return response.status(400).json({ error: 'invalid' });
+    try {
+      const saved = await artists.setOwnedAtmosphere(response.locals.artistId as number, String(request.params.slug), value);
+      return saved ? response.json({ atmosphere: value }) : response.status(404).json({ error: 'not_found' });
+    } catch { return response.status(500).json({ error: 'server_error' }); }
+  });
 
   router.post('/uploads', guard, raw({ type: '*/*', limit: MAX_UPLOAD_BYTES }), async (request, response) => {
     const role = request.query.role;
