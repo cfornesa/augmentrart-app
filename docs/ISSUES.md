@@ -19986,7 +19986,7 @@ CONFIRMED: the pinned tips and 13-file +254/-37 diff matched. The merge was clea
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-16-engine-mounts-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry that proves, on a fresh clone of `origin/main`, the paths and current behaviour of: the current regular and immersive piece mounts, `PieceViewer`, how 2D and 3D pieces display in the room, the gallery click behaviour, and the original's three viewers (live Three scene; A-Frame WebXR scene with gyroscope on mobile with permission; gallery-room mount for 2D pieces with "View piece full size", which becomes "Open interactive view" with a live interactive iframe for c2_interactive). It records, per viewer, what AugmentrART can carry without WebXR and what the gyroscope needs (permission prompt on iPhone), and states that WASD does not carry over (arrows only). Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line of this entry is corrected to the proven paths.
@@ -20007,7 +20007,7 @@ None.
 
 **S13-16.1 record** (read on a fresh clone of `origin/main` `36dc53e969dd88209c56a579e7facab4d2c14878`, origin URL `https://github.com/cfornesa/augmentrart-app.git` verified; reads only, no code, suite or browser run).
 
-- **Status:** Open
+- **Status:** Closed
 
 *Part 1, Deliverables: the paths and the current mounts.*
 - CONFIRMED, the proven path list: `src/web/features/viewer/PieceViewer.tsx` (all piece mounts), `src/core/pieceDocument.ts` (the one iframe document and the world steering script), `src/core/pieceCapabilities.ts` (the S13-15 contract), `src/web/components/PieceFrame.tsx` (regular mount), `src/web/components/RoomPiece.tsx` and `src/web/features/rooms/CollectionRoom.tsx` (the room), `src/web/components/WallOverlay.tsx` (the dialog component: `WallOverlay`, `OverlayDialogPanel`, `OverlayDialog`), `src/web/components/roomKinds.ts` (`overlayKind`), `src/core/exhibitSlots.ts` and `src/web/features/rooms/movement.ts` (live slots and the movement step), `src/web/components/UniverseView.tsx` and `src/web/components/GridView.tsx` (the gallery click), `src/web/App.tsx` (routes), `src/web/styles.css`. Corrected on the Changes line above.
@@ -20045,6 +20045,23 @@ None.
 - Approach animation (Q10, ruled choice (1)), CONFIRMED today: no code starts or stops a piece's animation by distance. Pieces in the room animate by running their own script inside a live iframe; a slot is live or resting by `exhibitSlots`, nearest first within the width budget, and a resting slot is unmounted, not paused, and shown as a thumbnail (`CollectionRoom.tsx:327-332`). No pause, resume or visibility message exists in `RoomPiece` or `pieceDocument` (searched). The existing movement tick is the `requestAnimationFrame` loop in `CollectionRoom.tsx` (`tick`, `:268-279`), which already calls `controller.step(position, yaw, extent, elapsed, now)` each frame; it also reads `positionRef` for `startMove`. LIKELY: the distance threshold is evaluated there, on `position` against each slot's `x` and `z` from `slots`, comparing the squared distance already used by `exhibitSlots` (`distance` in `exhibitSlots.ts`), and it posts a play or pause message to the frame, which needs a new message type in `buildPieceDocument` (not present today). ASSUMPTION: a piece whose animation is a `requestAnimationFrame` loop can be paused by overriding the frame's `requestAnimationFrame` from the injected script; a piece that animates by CSS or by an audio element needs separate handling, which the build proves per kind.
 - Correction of this entry: the `Changes` line now names the proven paths and the `GitHub number` line reads 173 (corrected from "none yet"; the issue was created, GitHub issue #173, not touched in this run).
 - Not built and not decided here: the mount selector, the dialog change, the gyroscope toggle, the approach rule, and any WebXR path. This record is an implementation go for nothing; the build waits for Prompt S13-16.2 and the owner's sign-off.
+
+**S13-16.1 merge record**
+
+**1. Deliverables**
+CONFIRMED: merged the record branch into main with merge commit `1e9f57794113f70545f17ea90e6965349d448666`. The branch diff contained only `docs/ISSUES.md`, +43/-2.
+
+**2. Functionalities**
+CONFIRMED: documentation only. No application behaviour changed.
+
+**3. Data structures and algorithms**
+None changed.
+
+**4. Testing**
+CONFIRMED: 359/359 tests passed against fresh disposable database `augmentrart_s13_16_record_merge_test`. `npm run check` passed. `git diff --check HEAD^1 HEAD` passed on the merge commit.
+
+**5. Criteria and pass test**
+CONFIRMED: origin and both pinned tips matched, the merge was clean, and the record diff matched the expected scope. The close-out changes only the S13-16.1 status lines and this merge record. Verify the pushed main tip with `git ls-remote origin main`.
 
 #### Prompt S13-16.2: build
 
