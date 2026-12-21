@@ -18699,7 +18699,7 @@ Both pinned refs and the tree diff matched. The merge was clean. The S13-09 stat
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-10-hand-navigation-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry that proves, on a fresh clone of `origin/main`, the paths and current behaviour of: the hand steering path (`src/core/handGrammar.ts`, the camera and hand-tracking component, the guide `HandGuide`, the feed element, the status toast), the current thresholds and filtering, the Dec 19, 2026 thresholds (issue #151, comment 7877575550), and how the original's guide describes filtering. It records, per gesture (Look, Move, Orbit, Zoom), where pinch-and-hold, zoom-by-pinch, stop-on-release and drift fail, as a cause graded at the claim; it records where the feed element is mounted and why it does not show; it records both Move axis assignments of the original (regular and immersive 2D) for Q7. Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line of this entry is corrected to the proven paths.
@@ -18719,7 +18719,7 @@ None.
 **Pass test:** the record is committed on `docs/s13-10-hand-navigation-record`, pushed, and verified with `git ls-remote origin docs/s13-10-hand-navigation-record`. It is a record and an implementation go for nothing; the build waits for Prompt S13-10.2 and the owner's sign-off.
 
 **Record (S13-10.1, run Dec 20, 2026; read at main `59c7c93ca366806229f413e4951c9e810f376c57` in a fresh clone, origin URL `https://github.com/cfornesa/augmentrart-app.git` verified; files and lines as at that head; nothing run: no code, suite or browser).** Grades: CONFIRMED = read in the named file and line; LIKELY = read, behaviour not run; ASSUMPTION = neither. The original's code is not in this repository. Its lines below were read, read-only, in the owner's local checkout of Augment Humankind (`augment-humankind`, head `f94dca4`; the exported-guide line is from `augment-humankind-react-node`, head `ceb639f`). Those are evidence outside the pinned main and are named as such. No code, field, setting or other status line changes in this run.
-- **Status:** Open
+- **Status:** Closed
 
 *Part 1, Deliverables: the proven paths and the Dec 19 thresholds.*
 
@@ -18828,6 +18828,23 @@ The original's matching values are in the part 1 table. No candidate is chosen h
 - **Framing corrections (named here; the S13-10.2 prompt text is not edited in this run):** (1) S13-10.2 part 3 says the filter's constants take "the Dec 19 thresholds as the test values". The Dec 19 comment holds no dead zone or smoothing value; it holds 12.4 deg/s at .15 (rejected), the 46 to 49 fps floor and the 2.4 percent line. The build states its own constants and tests them against those three. (2) S13-10.2 part 1 (b) reads "fixed in the grammar's dwell, release and zero-velocity rules". The record shows the release rule already stops at once (S1); the grammar changes are the pinch band, the dwell, the look anchor and zoom as a change, and the room's guard and sign (M1, L2, Z1, S2, M4). (3) The "Changes" line above is corrected to the proven paths.
 - **Open points to the owner:** none new. Q7 is ruled; this record's finding says no choice was needed and the immersive assignment is built.
 - **Pass test:** the record is committed on `docs/s13-10-hand-navigation-record`, pushed, and verified with `git ls-remote origin docs/s13-10-hand-navigation-record`. It is a record and an implementation go for nothing.
+
+**Merge close-out (Codex, GPT Luna 6.1, Medium, `main`).**
+
+**1. Deliverables**
+Merged `origin/docs/s13-10-hand-navigation-record` into main as `33ba7c706b5993cb54b506d208bf17c4d7acbb2c`. This close-out records the merge and closes S13-10.1 only.
+
+**2. Functionalities**
+None. The merge contains the hand navigation record only. S13-10, S13-10.2 and S13-10.3 remain Open.
+
+**3. Data structures and algorithms**
+None. The branch changes only `docs/ISSUES.md`, with 113 insertions and 2 deletions.
+
+**4. Testing**
+`npm test` passed 270/270 against the fresh disposable database `augmentrart_s13_10_record_merge_test`. `npm run check` and `git diff --check HEAD^1 HEAD` passed on the merge commit.
+
+**5. Criteria and pass test**
+The pinned refs and one-file tree diff matched, and the merge was clean. The Slice 13 section, from its heading to the Slice 14 heading, has 45 Open / 40 Closed status lines after this close-out.
 
 #### Prompt S13-10.2: build
 
