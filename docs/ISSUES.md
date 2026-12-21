@@ -20184,7 +20184,7 @@ CONFIRMED: origin and both pinned tips matched. The clean merge included 17 file
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-17-embed-pages-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry that proves, on a fresh clone of `origin/main`, the paths and current behaviour of: `src/web/features/embed/EmbedCode.tsx` (proven), the piece and collection page components, the embed query handling, whether the `cms=1` flag is used by any code, the 375 px piece page that showed no embed or copy label, and which of the original's collection and piece metadata fields AugmentrART has data for. It records the cause of the missing label at 375 (G6) and what each AugmentrART embed code is for (G2), before anything is built. Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line of this entry is corrected to the proven paths.
@@ -20205,7 +20205,7 @@ None.
 
 **Record (S13-17.1; read-only; fresh clone of `origin/main` at `00fc81157dbe60a5bd9bc1134bc2c1b8d574dbbe`; origin `https://github.com/cfornesa/augmentrart-app.git` verified).** No code, suite or browser was run. Grades sit at each claim.
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables: the paths proven**
 - `src/web/features/embed/EmbedCode.tsx` (the one embed component). CONFIRMED.
@@ -20265,6 +20265,23 @@ Q11 stands: artist statement has no column; biography exists and shows where it 
 
 **5. Criteria and pass test**
 The record is committed on `docs/s13-17-embed-pages-record`, pushed, and verified with `git ls-remote origin docs/s13-17-embed-pages-record`. The Changes line of S13-17 now names the proven paths and the GitHub number line reads 174. This record is an implementation go for nothing; the build waits for Prompt S13-17.2 and the owner's sign-off.
+
+**S13-17.1 merge record**
+
+**1. Deliverables**
+CONFIRMED: merge commit `9d32d4d6e730872ee21baffd6a691d49ff3105ca` brings the record into main. The collection has no page component. It is the room (`/room`) plus the artist page.
+
+**2. Functionalities**
+CONFIRMED: no code in `src` or `tests` reads a cms flag. The pair ships for the Q6 reason only, with no invented function. The fallback text “Select the code and copy it.” renders on `/piece/:slug` only, for the owner only, and only after clipboard write fails.
+
+**3. Data structures and algorithms**
+CONFIRMED: no width rule hides the embed block at 375 px. Visibility depends on Clerk being configured, the user being signed in and `ownsPiece` being true. The signed-in owner case at 375 px remains an ASSUMPTION for the S13-17.2 deployed walk. Creative Prompt is stored in `piece_versions.prompt`, but the public read does not select it. A public read needs a privacy ruling.
+
+**4. Testing**
+CONFIRMED: the origin URL and pinned tips matched. The branch diff was `docs/ISSUES.md` only, +65/-2. On the clean merge, 362/362 tests passed on fresh disposable database `augmentrart_s13_17_record_merge_test`; `npm run check` and `git diff --check` passed.
+
+**5. Criteria and pass test**
+CONFIRMED: the merge and gates passed. This close-out changes the two S13-17.1 status lines and adds this record within S13-17. Verify the pushed main tip with `git ls-remote origin main`.
 
 #### Prompt S13-17.2: build
 
