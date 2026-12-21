@@ -20958,7 +20958,7 @@ None. The merge carries only the review record.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-20-try-again-fix`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -21056,6 +21056,35 @@ CONFIRMED: Playwright passed at 375 and 1280 for the piece, embed, artist wall a
 **5. Criteria and pass test**
 
 Both frame viewing surfaces and the wall show their error messages without a retry button. The source sweep has no rendered retry button. The merge carries the close-out status and proof. S13-20 and its .3, .4 and .5 prompts remain Open.
+
+#### Prompt S13-20.F2: merge and close the Try again fix
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/s13-20-try-again-fix`
+- **Status:** Closed
+
+**1. Deliverables**
+
+**CONFIRMED** Merged `origin/feat/s13-20-try-again-fix` into main in merge commit `5af5d87e5347f331236ec1a4ab4b9998316db6ba`. Origin and both pinned tips matched. The branch tree diff held the 24 named files, +210/-48.
+
+**2. Functionalities**
+
+**CONFIRMED** Blocking findings B1 and B2 and finding N4 are fixed. The review verdict's blocking part is settled and the S13-20.3 walk may start.
+
+**3. Data structures and algorithms**
+
+None. The merged source sweep found no “Try again” button. The 41 remaining matching lines are non-button text or lines containing separate controls.
+
+**4. Testing**
+
+**CONFIRMED** `npm test` passed 373/373 with zero skips on fresh database `augmentrart_s13_20_merge_run_140510`. No aiRoutes retry was needed. `npm run check`, the web build using the main checkout's environment, and `git diff --check` on the merge passed.
+
+**5. Criteria and pass test**
+
+**CONFIRMED** The F1 and F2 statuses are Closed. S13-20 and S13-20.3 through S13-20.5 remain Open. The close-out changes only this entry.
 
 #### Prompt S13-20.3: deploy and deployed walk
 
