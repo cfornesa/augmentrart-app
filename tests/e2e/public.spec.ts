@@ -4,24 +4,40 @@ import os from 'node:os';
 import path from 'node:path';
 import { seedPieces } from '../../src/server/db/seedData';
 
+async function openSiteMenu(page: import('@playwright/test').Page) {
+  if (await page.getByRole('button', { name: 'Menu' }).isVisible()) {
+    await page.getByRole('button', { name: 'Menu' }).click();
+  }
+}
+
+async function dismissSiteMenu(page: import('@playwright/test').Page) {
+  if (await page.getByRole('button', { name: 'Menu' }).isVisible()) {
+    await page.keyboard.press('Escape');
+  }
+}
+
 const publicPlanets = seedPieces.filter((piece) => piece.status === 'active').map((piece) => piece.title);
 
 async function walkLinkSpacing(page: import('@playwright/test').Page, state: 'signed-out' | 'signed-in') {
   for (const route of ['/piece/tidal-orbit', '/artist/mira-sol']) {
     await page.goto(route);
     await expect(page.locator('.chrome-header')).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Site' })).toBeHidden();
+    if (await page.getByRole('button', { name: 'Menu' }).isVisible()) {
+      await expect(page.getByRole('navigation', { name: 'Site' })).toBeHidden();
+    }
     const back = page.getByRole('link', { name: /Back to the universe/ });
     await expect(back).toBeVisible();
     const header = await page.locator('.chrome-header').boundingBox();
     const link = await back.boundingBox();
     expect(link!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
-    await page.getByRole('button', { name: 'Menu' }).click();
+    await openSiteMenu(page);
     await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', {
       name: state === 'signed-in' ? 'Account' : 'Sign in',
     })).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
+    if (await page.getByRole('button', { name: 'Menu' }).isVisible()) {
+      await dismissSiteMenu(page);
+      await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
+    }
   }
 }
 
@@ -60,9 +76,9 @@ async function expectNoSidewaysScroll(page: import('@playwright/test').Page) {
 
 test('a signed-out visitor can explore the universe, piece, and artist', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Menu' }).click();
+  await openSiteMenu(page);
   await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: /Artists|Feed/ })).toHaveText(['Artists', 'Feed']);
-  await page.keyboard.press('Escape');
+  await dismissSiteMenu(page);
   await expect(page.getByRole('heading', { name: 'AugmentrART' })).toBeVisible();
   for (const title of publicPlanets) await findPiece(page, title);
   await expect(page.getByRole('navigation', { name: 'Gallery view' }).getByRole('link', { name: 'Universe' })).toBeVisible();
@@ -93,9 +109,9 @@ test('a signed-out visitor can explore the universe, piece, and artist', async (
 
 test('the Artists directory is public, empty by default, and fits phone and desktop widths', async ({ page }) => {
   await page.goto('/artists');
-  await page.getByRole('button', { name: 'Menu' }).click();
+  await openSiteMenu(page);
   await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: /Artists|Feed/ })).toHaveText(['Artists', 'Feed']);
-  await page.keyboard.press('Escape');
+  await dismissSiteMenu(page);
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/artists');
@@ -103,7 +119,7 @@ test('the Artists directory is public, empty by default, and fits phone and desk
     await expect(page.getByText('Artists who chose to be listed.')).toBeVisible();
     await expect(page.getByText('No artists have chosen to be listed yet.')).toBeVisible();
     await expectNoSidewaysScroll(page);
-    await page.getByRole('button', { name: 'Menu' }).click();
+    await openSiteMenu(page);
     for (const name of ['Artists', 'Feed']) {
       const linkHeight = await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name }).evaluate((element) => element.getBoundingClientRect().height);
       expect(linkHeight).toBeGreaterThanOrEqual(44);
@@ -129,13 +145,13 @@ test('the Artists page and corner link are available at phone and desktop widths
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
-    await page.getByRole('button', { name: 'Menu' }).click();
+    await openSiteMenu(page);
     const corner = page.getByRole('navigation', { name: 'Site' });
     await expect(corner.getByRole('link', { name: 'Artists' })).toBeVisible();
     await corner.getByRole('link', { name: 'Artists' }).click();
     await expect(page).toHaveURL(/\/artists$/);
     await expect(page.getByRole('heading', { name: 'Artists' })).toBeVisible();
-    await page.getByRole('button', { name: 'Menu' }).click();
+    await openSiteMenu(page);
     await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Artists' })).toBeVisible();
     await expectNoSidewaysScroll(page);
   }

@@ -20496,21 +20496,45 @@ The re-check passed on the unchanged merge tree. The record is closed. The build
 - **Status:** Open
 
 **1. Deliverables**
-Logo at the left with little margin; menu at the right; at desktop width the items show inline as boxed buttons with no hamburger; the hamburger appears only when space runs out, by the mechanism ruled on Q1. The menu items and their links do not change.
-
-**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-18.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-18; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+The header uses the 860 px CSS breakpoint. The logo remains left and the boxed menu items appear inline on the right at wide widths. Narrow widths retain the hamburger and dropdown. SiteHeader and AuthControls are unchanged. The build updates `tests/e2e/siteChrome.spec.ts`, `tests/e2e/public.spec.ts`, `tests/e2e/auth.spec.ts` and `tests/siteChrome.test.ts`. The owner widened scope to the public and auth specs after the starter's scope gate found desktop Menu-button steps in both, before source changes. Their header steps use inline items at desktop widths.
 
 **2. Functionalities**
-A desktop visitor sees the menu inline; a phone shows the hamburger.
+Links, order and authentication controls remain unchanged. CONFIRMED by the local browser walk at 375, 768, 1280 and 1920 px in signed-out and signed-in states. Narrow layouts open and close the dropdown; wide layouts show boxed items without a hamburger.
 
 **3. Data structures and algorithms**
-Per Q1: a CSS breakpoint, or a measured fit (a resize observer comparing the logo-to-first-item gap with the items' widths).
+CSS controls the layout without resize observers or measured fit. The browser overlap assertion now checks intersection on both axes. Its first version incorrectly rejected the full-width dropdown at 375 px because it shared the logo's horizontal range.
 
 **4. Testing**
-Component tests for breakpoint states; Playwright at 375, 768, 1280 and 1920 (item visibility, no overlap). Then, as separate commands: `npm run check`; `npm test` (fresh disposable database `augmentrart_s13_18_header_test`; if that name exists, use the `_2` name, never drop or reuse one); `npm run build`; a Playwright run at 375 and 1280 (automated, simulated, so no real-user or WCAG claim); `git diff --check` clean; the diff holds only the named files, tests, `docs/ISSUES.md` and, where the work changes what they state, `docs/DESIGN.md` and `docs/ARCHITECTURE.md`.
+`npm test` passed 368/368 on `augmentrart_s13_18_run_042817`. Type check, web build and `git diff --check` passed. The later changes were confined to the e2e test, so the unit, type-check and build results stand.
+
+At 375 px the signed-in piece walk initially failed to find Workspace and Account. CONFIRMED by same-session browser diagnosis on home and `/piece/tidal-orbit`: both mounted the header and opened the menu with `hidden` absent and computed display block. Initially both DOM lists contained Artists and Feed only, with Clerk loading and no signed-in-only elements. After hydration both lists contained Artists, Feed, Workspace, Account, Admin and Sign out, all visible. The admin request followed hydration and settled before Admin appeared. The walk now waits for each required item to become visible. No source change was needed.
+
+The final Playwright walk passed at 375 and 768 px with hamburger menus, and at 1280 and 1920 px with inline boxed items, signed out and signed in at every width. The walk checked overlap, viewport bounds, links and authentication destinations. Browser walk database `augmentrart_s13_18_run_043407`.
+
+The full public and auth suites were compared with a separate checkout of pinned main `d3419dfea88969231d30660a8afb1263089bbd20`. Baseline database `augmentrart_s13_18_run_043907` and build database `augmentrart_s13_18_run_050016` each produced 34 failures and 26 passes. CONFIRMED by matching project and test name, every failure below occurred on both phone and desktop in both runs. Each is baseline state. No build-only failures or baseline-only passes were found. The comparison does not establish a shared cause for every failure.
+
+| Test | Verdict |
+| --- | --- |
+| tests/e2e/auth.spec.ts › signed in › account profile, public artist page, taken address, security, and sign out | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › a signed-out visitor can explore the universe, piece, and artist | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › standalone viewer signed out › parity, navigation, fullscreen and public visibility | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › standalone viewer owner › owner controls and VR entry for flat and spatial pieces | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › portable download owner › portable downloads: regular, standalone, gallery, world, picture, model, library and permissions | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › S9-02 room walks, overlays, camera and image view | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › artist wall follows position, shares the overlay and isolates failed pieces | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › S9-04 sonic controls share camera and release microphone | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › exhibit controls follow declarations and share the room camera | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › microphone signed out › S11-03 room and wall microphone | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › microphone signed in › S11-03 room and wall microphone | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › regular piece view follows exhibit control declarations | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › room controls signed out › hold, keyboard and screenshots | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › room controls signed in › hold, keyboard and screenshots | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › image view signed out › paints and orbits the picture | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › image view signed in › paints and orbits the picture | Baseline, phone and desktop |
+| tests/e2e/public.spec.ts › room scheme controls at phone and desktop widths | Baseline, phone and desktop |
 
 **5. Criteria and pass test**
-**Pass test:** all four profiles are served; no hamburger at 1280 and 1920; the hamburger at 375; no overlap at any width; links unchanged. The branch is pushed on `feat/s13-18-header` and verified with `git ls-remote`. A build task ends with: commit, push the named branch, verify the remote tip, report all three.
+The local walk passed all four widths and both states, including the signed-in piece page at 375 px. The diff is limited to the named files. This build leaves S13-18 Open for the merge and close-out.
 
 #### Prompt S13-18.3: merge of `feat/s13-18-header`
 

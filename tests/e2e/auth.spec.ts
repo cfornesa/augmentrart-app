@@ -4,6 +4,18 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
+async function openSiteMenu(page: import('@playwright/test').Page) {
+  if (await page.getByRole('button', { name: 'Menu' }).isVisible()) {
+    await page.getByRole('button', { name: 'Menu' }).click();
+  }
+}
+
+async function dismissSiteMenu(page: import('@playwright/test').Page) {
+  if (await page.getByRole('button', { name: 'Menu' }).isVisible()) {
+    await page.keyboard.press('Escape');
+  }
+}
+
 const missingAuthNames = [
   ['VITE_CLERK_PUBLISHABLE_KEY', process.env.VITE_CLERK_PUBLISHABLE_KEY],
   ['CLERK_SECRET_KEY', process.env.CLERK_SECRET_KEY],
@@ -41,7 +53,7 @@ test.describe('signed out', () => {
 
   test('home shows the universe with one sign-in link', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Menu' }).click();
+    await openSiteMenu(page);
     await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: /Artists|Feed/ })).toHaveText(['Artists', 'Feed']);
     await expect(page.getByRole('heading', { name: 'AugmentrART' })).toBeVisible();
     for (const title of ['Tidal Orbit', 'Soft Signal', 'Glass Garden', 'Moss & Metric', 'Daybreak Machine', 'Blue Hour Choir']) {
@@ -51,7 +63,7 @@ test.describe('signed out', () => {
     await expect(page.getByRole('navigation', { name: 'Gallery view' }).getByRole('link', { name: 'Grid' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(1);
     await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Sign in' })).toBeVisible();
-    await page.keyboard.press('Escape');
+    await dismissSiteMenu(page);
     await expectNoSidewaysScroll(page);
     await captureAccountLinkLayout(page, 'signed-out', test.info().project.name);
   });
@@ -146,13 +158,13 @@ test.describe('signed in', () => {
     }
 
     await page.goto('/');
-    await page.getByRole('button', { name: 'Menu' }).click();
+    await openSiteMenu(page);
     await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: /Artists|Feed/ })).toHaveText(['Artists', 'Feed']);
     await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: /Workspace|Account/ })).toHaveText(['Workspace', 'Account']);
-    await page.keyboard.press('Escape');
+    await dismissSiteMenu(page);
     await captureAccountLinkLayout(page, 'signed-in', test.info().project.name);
     await clerk.signOut({ page });
-    await page.getByRole('button', { name: 'Menu' }).click();
+    await openSiteMenu(page);
     await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
   });
 });
