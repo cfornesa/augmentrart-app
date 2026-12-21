@@ -18590,7 +18590,7 @@ All three S13-08 status lines are Closed. Verify the close-out and merge on the 
 - **Changes:** `docs/ISSUES.md` only
 - **GitHub number:** none yet (Muse creates the issue after the owner approves the entry)
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the owner's S13-07 deployed walk (GitHub #164) and the owner's source list, Dec 20, 2026
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** none (documents only)
@@ -18609,7 +18609,7 @@ All three S13-08 status lines are Closed. Verify the close-out and merge on the 
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-fixes-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 This entry map and entries S13-09 to S13-20 in `docs/ISSUES.md`, written from the owner's source list (sections A to I) on a fresh clone of `origin/main` `d1d1dec90eb125665571aa622dab618be9a1336b`. Paths proven by earlier records are quoted as proven (`src/web/features/viewer/PieceViewer.tsx`, `src/core/pieceDocument.ts`, `src/web/features/download/DownloadButton.tsx`, `src/web/components/WallOverlay.tsx`, `src/core/thumbnailCapture.ts`, `src/web/features/embed/EmbedCode.tsx`, `src/core/handGrammar.ts`, `src/core/exhibitControls.ts`); any other path is not proven here, and the entry that needs it opens with a read-only record prompt.
@@ -18644,6 +18644,30 @@ Entry checks on `origin/main`: `Prompt S13-07` records stand (line 18227 `#### P
 
 **5. Criteria and pass test**
 Committed, pushed and verified on `docs/s13-fixes-planning`. **Rulings line (Dec 20, 2026).** The 15 questions were ruled on Dec 20, 2026: four by the owner directly (Q1, Q12, Q13, Q14), eleven on Muse's recommendation, which the owner reviewed and changed none of (Q2 to Q11, and Q15, which restates the owner's own earlier words). Each ruling stands at its question in its entry. No entry's scope, order or depends-on line changed; the text corrections the rulings forced are the Q5 wording in S13-11, the Q12 to Q15 wording and the mic configuration right in S13-19, the mic configuration right in S13-12, and this entry's own "none is answered" line. The entries stand ready to merge. Every claim about unproven paths is an ASSUMPTION until the entry's own record prompt proves it. The slice 13 fixes are an implementation go for nothing until the owner approves the entries.
+
+#### Prompt S13-09.2: merge of `docs/s13-fixes-planning`
+
+- **Kind:** merge
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `main`
+- **Status:** Closed
+
+**1. Deliverables**
+Merged the planning branch into main as `888239157a692f34f76943063886328f1e286050`. This close-out records the merge in `docs/ISSUES.md`.
+
+**2. Functionalities**
+None. The merge adds the Slice 13 fixes plan and entry map only.
+
+**3. Data structures and algorithms**
+None. The planning branch changes only `docs/ISSUES.md`, with 1,303 insertions.
+
+**4. Testing**
+`npm test` passed 270/270 against the fresh disposable database `augmentrart_s13_09_merge_test`. `npm run check` and `git diff --check HEAD^1 HEAD` passed on the merge commit.
+
+**5. Criteria and pass test**
+Both pinned refs and the tree diff matched. The merge was clean. The S13-09 status lines are Closed, and the Slice 13 section ends at the Slice 14 heading.
 
 ### S13-10: Hand navigation: smooth gestures, live feed, gesture indicator, status pill, guide visuals
 
