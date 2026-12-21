@@ -18673,8 +18673,8 @@ Both pinned refs and the tree diff matched. The merge was clean. The S13-09 stat
 
 - **Depends on:** S13-09 approved. This entry has no true dependency on another fixes entry. It goes first by the owner's priority (a sequencing choice).
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** `src/core/handGrammar.ts` (proven; changed only where the record proves the cause), the hand component, camera feed mount, `HandGuide` and status toast (paths not proven; S13-10.1 proves them), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** none yet (Muse creates the issue after the owner approves the entry)
+- **Changes:** `src/core/handGrammar.ts`, `src/core/pieceDocument.ts` (the grammar copy and the piece-side hand and travel code), `src/web/sharedTracking.ts`, `src/web/features/rooms/RoomCamera.tsx` (room feed and hand component), `src/web/features/rooms/SilentRoomController.ts`, `src/web/features/rooms/movement.ts`, `src/web/features/rooms/CollectionRoom.tsx` (feed host, status toast, frame loop), `src/web/features/instruments/InstrumentControls.tsx` (piece-form feed and hand samples), `src/web/components/HandGuide.tsx`, `src/web/components/scheme/Toast.tsx`, `src/web/styles.css`, tests (`tests/handGrammar.test.ts`, `tests/roomHandStep.test.ts`, `tests/cameraOverlay.test.ts`, and new ones named by S13-10.2), `docs/ISSUES.md`, `docs/DESIGN.md` (paths proven by the S13-10.1 record; `src/core/handGrammar.ts` changed only where the record proves the cause)
+- **GitHub number:** 167
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** owner group 2 verdict: hand navigation is useless in AugmentrART next to Augment Humankind; the feed does not show; the active gesture does not show; source list items B8, D1 to D5, R8
@@ -18717,6 +18717,117 @@ None.
 
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s13-10-hand-navigation-record`, pushed, and verified with `git ls-remote origin docs/s13-10-hand-navigation-record`. It is a record and an implementation go for nothing; the build waits for Prompt S13-10.2 and the owner's sign-off.
+
+**Record (S13-10.1, run Dec 20, 2026; read at main `59c7c93ca366806229f413e4951c9e810f376c57` in a fresh clone, origin URL `https://github.com/cfornesa/augmentrart-app.git` verified; files and lines as at that head; nothing run: no code, suite or browser).** Grades: CONFIRMED = read in the named file and line; LIKELY = read, behaviour not run; ASSUMPTION = neither. The original's code is not in this repository. Its lines below were read, read-only, in the owner's local checkout of Augment Humankind (`augment-humankind`, head `f94dca4`; the exported-guide line is from `augment-humankind-react-node`, head `ceb639f`). Those are evidence outside the pinned main and are named as such. No code, field, setting or other status line changes in this run.
+- **Status:** Open
+
+*Part 1, Deliverables: the proven paths and the Dec 19 thresholds.*
+
+*The hand steering path, end to end (CONFIRMED, each read).*
+- **Model and samples:** `src/web/sharedTracking.ts` (one shared tracker; `numHands: 1` at 41; GPU delegate, CPU fallback at 44; per video frame at 55-72 it builds `{points, palmScale, pinch, now}` and calls every listener). Camera stream: `src/web/cameraStream.ts` (`sharedCamera`, re-exported by `src/web/features/instruments/cameraStream.ts`).
+- **Grammar:** `src/core/handGrammar.ts` (36 lines; states `idle`, `look`, `candidate`, `locked`).
+- **Camera and hand-tracking component, room:** `src/web/features/rooms/RoomCamera.tsx` (stream 19-32; tracking subscription 33-51; wrist mirrored in x at 42; the feed `<video>` portal at 53-55; the Start camera and hand buttons portal at 56-61). Mounted at `CollectionRoom.tsx:393-396`.
+- **Room controller and rule:** `src/web/features/rooms/SilentRoomController.ts` (look from a neutral point, 17-33; locked walk, 38-43; look rate, 44-47) and `src/web/features/rooms/movement.ts` (constants 36-40, `handTurnTarget` 42-45, `roomHandStep` 47-62). The room frame loop applies them at `CollectionRoom.tsx:274,276`.
+- **Camera and hand-tracking, piece forms:** `src/web/features/instruments/InstrumentControls.tsx` (feed `<video>` built and mounted at 255-266; samples sent to the piece frame as `augmentrart:hand` at 278-284). The room switches this off for its focused piece (`CollectionRoom.tsx:390`, `camera: false, hand: false`). The sandboxed side is `src/core/pieceDocument.ts` (grammar copied at 64; hand message 151-156; `move` 124; `travel` 166-180; frame tick 189-191).
+- **Guide:** `src/web/components/HandGuide.tsx` (`handSteps` 3-9, `HandGuideDialog` 58-79, `HandGuideButton` 81-89). Mounted at `CollectionRoom.tsx:354`, `ImmersiveImage.tsx:119`, `ControlBar.tsx:81`. Text only: no illustration exists (`HandGuide.tsx:67` renders title and text).
+- **Feed element:** two, one per surface. Room: `RoomCamera.tsx:53-55`, a portal into `.room-back-wall` (`CollectionRoom.tsx:324`), styled `styles.css:669-670`. Piece forms: `InstrumentControls.tsx:255-266`.
+- **Status toast:** `src/web/components/scheme/Toast.tsx` (5 lines), used for hand status only at `CollectionRoom.tsx:338` (`"hand steering ready"`; trigger 96-103; 2500 ms). The only other user is `EmbedCode.tsx:26`. Pieces have no hand status at all.
+- **Gesture indicator:** none exists. `SilentRoomController.readout()` returns only `{offset, turnRate}` (`SilentRoomController.ts:37`), never the grammar state. The only on-screen hand text is the Hand readout (`CollectionRoom.tsx:39-56`, shown at 380 inside the settings panel).
+
+*The Dec 19, 2026 thresholds (issue #151, comment 7877575550, read on GitHub; owner rulings on the S12-01.1 record).* It names these values and no others:
+- Ruling 1: turn speed **12.4 deg/s at a 0.15 wrist offset is too slow and not acceptable.** It sets the S12-06 threshold point. It names no replacement gain; the gain change is held until readout data shows the owner's offset pattern.
+- Ruling 2: **46 to 49 fps** (CPU delegate, 1280) accepted as a floor; a session at or above that band is not a finding.
+- Ruling 3: **2.4 percent** absent samples is the finding line; above it in the owner's walk is a finding, at or below it is not.
+- Ruling 4: the read-only readout (delegate, frame rate, absent rate, wrist offset with implied turn rate) is the S12-01.2 build; the hand gain change and the Web Worker move are held, unproven. The record merge it cites stood at `2d589d6c727eb585228ee89432daa66ea8436b84`, gates 248/248.
+- CONFIRMED by arithmetic on `movement.ts:42-45`: offset .15 gives (.15-.04)/.96 x 108 = **12.4 deg/s**, the comment's figure. Offset .30 gives 29.25 deg/s, the S12 lab's 28.3 to 29.4. The 108 deg/s cap needs an offset of 1.0, which is the full frame width, so it cannot be reached.
+- **The comment gives no dead zone and no smoothing value.** S13-10.2's part 3 says the filter's constants take "the Dec 19 thresholds as the test values". Only the turn-rate point (12.4 deg/s at .15, rejected), the fps floor and the 2.4 percent line exist. See the framing correction in part 5.
+
+*The original's guide on filtering (augment-humankind `public/app/helpers/immersive-chrome.php:426`; CONFIRMED read).* Look: "Hold an open hand in view and move it smoothly. The camera follows your hand while filtering small tracking movements." AugmentrART's Look text (`HandGuide.tsx:4`) says nothing about filtering. The original's other four slides, for the record: Move (427) "Point, hold briefly until "Point + pinch to move" appears, then pinch. Move your hand up or down to travel and sideways to strafe."; Orbit (428) "Hold an open or closed hand briefly, then pinch. Sweep your hand to orbit around the current view or artwork."; Zoom (429); Stop safely (430).
+
+*What the original does that AugmentrART does not (CONFIRMED, both sides read).* Router: `public/assets/js/sonic-controller.js:1510-1750`.
+
+| Original | AugmentrART at the pinned main |
+|---|---|
+| One wrist smoothing step before everything: EMA alpha .22 per 60 Hz sample, scaled by elapsed time (1646-1660) | None. Raw landmarks go straight to the grammar (`sharedTracking.ts:61-69`, `RoomCamera.tsx:42`) |
+| Look dead zone .008 on the smoothed wrist, set from live webcam tuning ("deliberate steering sweeps produce >= 0.01") (1469-1489) | Pieces: .003 on the raw per-frame delta (`handGrammar.ts:22`); the room: a .04 joystick zone (`movement.ts:36`) |
+| The look anchor moves only after a command is emitted, so slow motion accumulates across sub-dead-zone frames (1488-1493; DECISIONS 2026-07-19) | The grammar's look origin is replaced on every look frame (`handGrammar.ts:20`), so a slow move under .003 per frame is dropped forever |
+| Pinch with hysteresis: on at ratio .42, off at .62 (1672) | One threshold, .3, no hysteresis (`sharedTracking.ts:68`) |
+| Pinch dwell 160 ms (80 ms floor) (1535, 1678) | 400 ms (`handGrammar.ts:29`) |
+| The mode is fixed at pinch start from a stable pose: point means Move, anything else means Orbit, with the on-screen labels Look, Orbit, Move, "Point + pinch to move", "Pinch to orbit" (1688; `piece-render.php:809`) | No pose, so no distinct Move or Orbit and no ready label (`handGrammar.ts` has no pose) |
+| Travel: wrist offset from the pinch anchor, gain 4, dead zone .12, clamped (1725-1730) | Locked: offset doubled, dead zone .04 (`handGrammar.ts:33`) |
+| Zoom: per-sample palm change, ignored under .018, clamped to .12 per sample, so zoom stops when the hand stops (1737-1742) | Zoom: palm size against the lock, held as a rate (`handGrammar.ts:34`; `SilentRoomController.ts:41`) |
+| Commands paced by a time-scaled cadence (1556-1595) | Piece travel is per animation frame (`pieceDocument.ts:177-178`: .045 per tick) |
+
+*Part 2, Functionalities: why each gesture fails today.* Each cause is graded at the claim.
+
+*Look (open hand).*
+- **L1. The room turns from a joystick, not from motion, and the top speed is small.** CONFIRMED (`SilentRoomController.ts:25-33`; `movement.ts:42-45`): the rate is a function of the wrist's offset from a neutral point; 12.4 deg/s at .15, 29 at .30. The owner's ruling 1 above names this. That this is the felt "not smooth, not functional" is LIKELY; the owner's own offsets are not measured.
+- **L2. No input smoothing in either path.** CONFIRMED (no filter between `sharedTracking.ts:61-69` and the grammar). That raw landmark noise reaches the view is LIKELY; the room's dead zone hides it near neutral, the piece path's .003 does not (CONFIRMED values; the original's tuning note puts resting noise at about .006, so .003 is under it: ASSUMPTION that this machine's noise matches).
+- **L3. Pieces apply one sample per animation tick.** CONFIRMED (`pieceDocument.ts:151-156,190`: `lookX` is assigned per message, consumed once per tick, then cleared). Two samples between ticks lose the first; none gives no motion that tick. That this makes the motion uneven is LIKELY.
+- **L4. The room and the pieces use two different Look rules.** CONFIRMED (room: joystick; piece: per-frame delta). One filter and one grammar is the entry's maintainability criterion; today there are two.
+
+*Move (pinch and hold, then move).*
+- **M1. Pinch and hold: dwell 400 ms on one threshold with no hysteresis.** CONFIRMED the values (`handGrammar.ts:29`; `sharedTracking.ts:68`). A single sample with ratio of .3 or over during `candidate` returns to idle then look (`handGrammar.ts:16-21`) and the 400 ms starts again; one such sample while `locked` drops the lock. That this is why "pinch and hold does not really work" is **LIKELY**. The original lands the lock with a 160 ms dwell and a .42 / .62 band.
+- **M2. One absent sample ends the hold.** CONFIRMED (`handGrammar.ts:13-15`: not present gives idle, origin null). At the 2.4 percent line and about 47 fps a 400 ms dwell spans about 19 samples, so about 37 percent of holds would meet an absent sample (0.976 to the 19th is .63). ASSUMPTION: independent samples; the owner's real rate is not measured.
+- **M3. Move and Orbit cannot be told apart.** CONFIRMED (no pose in the grammar; the S13-05.1 record's finding stands). Orbit is a state the user cannot select.
+- **M4. In the room, hand up walks backward.** CONFIRMED by read of the signs, not run: `directionStep` makes ArrowUp forward -1 (`movement.ts:18-19`); locked `forward` is `-last.y - last.zoom` (`SilentRoomController.ts:41`); hand up makes y smaller, so `-last.y` is positive, which is the Back direction. Closer (zoom positive) gives a negative value, which is ahead. So up and closer pull opposite ways in the room. In pieces the same grammar output is `travel(-hand.y, hand.x, zoom)` with f positive = ArrowUp (`pieceDocument.ts:191`), so up is forward there. The two surfaces disagree. This is the Q7 build's first test.
+
+*Orbit.*
+- **O1. No gesture of its own.** CONFIRMED (the grammar has two output modes only). In a `<model-viewer>` piece Look and Move orbit the model (`pieceDocument.ts:124-130,168-173`); in the room they turn or walk. The original's Orbit is a pinch with an open or closed hand, sweeping with gains 3.2 and 2.4 (sonic-controller.js:1731-1736).
+
+*Zoom (pinch and move the hand toward or away).*
+- **Z1. Zoom is a held rate against the lock, not a change.** CONFIRMED (`handGrammar.ts:34`; the room adds it to the forward axis at `SilentRoomController.ts:41`; a piece adds `zoom` to `f` at `pieceDocument.ts:177-178`). Bringing the hand closer and stopping keeps moving. The original's zoom is per-sample and stops with the hand. That this is the owner's "zoom by pinch" failure is LIKELY.
+- **Z2. Zoom and Move share one axis.** CONFIRMED (`-last.y - last.zoom`). Palm size changes as the hand tilts during a Move, so Move leaks into zoom. LIKELY effect.
+- **Z3. Zoom needs a 2.5 percent palm change before it starts, and a 50 percent change for full rate.** CONFIRMED arithmetic on `handGrammar.ts:34`. Whether the owner reaches it at normal reach is ASSUMPTION.
+
+*Stop on release, and drift.*
+- **S1. On release the grammar itself stops at once.** CONFIRMED (`handGrammar.ts:16-21`: the sample after a release returns idle and zero; the room's `step` reads `last.state`, `SilentRoomController.ts:39`).
+- **S2. The room has no stale-sample guard, so it can drift.** CONFIRMED the gap: a piece resets after 250 ms with no hand message (`pieceDocument.ts:189`); the room controller holds `last` and its `step` has no clock (`SilentRoomController.ts:38-43`). If the sample stream ends while `locked`, the walk continues. The stream does end silently: a throw in `detectForVideo` runs `stop()` and warns to the console without telling any listener (`sharedTracking.ts:61-62`). **LIKELY** as a cause of room drift; how often it happens on the owner's device is ASSUMPTION.
+- **S3. Locked output is a held offset, so a resting off-centre hand keeps moving.** CONFIRMED by design (`handGrammar.ts:33`; `roomHandStep` integrates every frame). It reads as drift when the hand does not return to the lock point. LIKELY as part of the owner's "drift". The original has the same joystick form for travel but clamps and dead-zones it at .12.
+- **S4. Piece travel is per animation frame, not per second.** CONFIRMED (`pieceDocument.ts:177-178`: .045 per tick). At 120 Hz a piece moves twice as fast as at 60 Hz. LIKELY effect.
+
+*The "ready" status and the feed.*
+- **R1. "hand steering ready" is claimed before the tracker exists.** CONFIRMED: `onTrackingChange(active && hand)` fires on the toggle (`RoomCamera.tsx:15-18`), while the model loads in `subscribe` afterwards (`RoomCamera.tsx:38-44`; `sharedTracking.ts:38-48`). The toast then disappears after 2500 ms (`CollectionRoom.tsx:96-103`), is hidden while an overlay is open (338), and does not exist in pieces. This is the B8 finding.
+- **F1. The room feed is a texture on the back wall, not a view.** CONFIRMED where it is mounted: inside `.room-back-wall` (`CollectionRoom.tsx:324`), a 3D plane at `translateZ(-500px)` inside the rotated and moved `.room-world` (`styles.css:667-668`, `CollectionRoom.tsx:323`). The pieces sit on the same plane (`CollectionRoom.tsx:329`, `translate3d(..., -500px)`) and come later in the DOM, so the frames cover it, and the wall turns away as the visitor turns or walks. **LIKELY** that this is why the camera starts (the stream resolves at once, `RoomCamera.tsx:24-27`) and "the camera view does not show up". The wall layer showing in real browsers was not run. ASSUMPTION: a browser compositing fault on a video inside a 3D-transformed plane contributes; nothing here proves or excludes it.
+- **F2. The piece-form feed can be opaque-zero by design.** CONFIRMED (`InstrumentControls.tsx:259`: opacity 0 when `portable && !binding.camera` or when `binding.controls.camera` is false). That is a permission floor, not a fault; the S13-10.2 build must not override it.
+
+*Part 3, Data structures and algorithms: the constants in force.*
+
+| Constant | Value | Where |
+|---|---|---|
+| Pinch threshold (thumb-index / palm) | .3, no hysteresis | `sharedTracking.ts:68` |
+| Palm scale | wrist to middle knuckle, 3D | `sharedTracking.ts:67` |
+| Pinch dwell | 400 ms | `handGrammar.ts:29` |
+| Look dead zone, per-frame delta | .003 | `handGrammar.ts:22` |
+| Locked offset gain, dead zone x and y | x2, .04 | `handGrammar.ts:33` |
+| Locked zoom gain, dead zone | x2 on the ratio minus 1, .05 | `handGrammar.ts:34` |
+| Axis clamp | +/-1 | `handGrammar.ts:10` |
+| Room turn dead zone, gain, cap, smoothing | .04, 1, 108 deg/s, .12 s | `movement.ts:36-39` |
+| Room walk speed | 180 units/s | `movement.ts:40` |
+| Room neutral kept across a gap | 300 ms; dt clamp .1 s | `SilentRoomController.ts:17,29` |
+| Piece look scale, stale reset, travel step | x250 to `move` (.004 rad per unit), 250 ms, .045 per tick | `pieceDocument.ts:124-126,190,189,177-178` |
+| Readout refresh | 250 ms | `CollectionRoom.tsx:42` |
+| Toast time | 2500 ms | `CollectionRoom.tsx:101` |
+
+The original's matching values are in the part 1 table. No candidate is chosen here; the following are starting points the S13-10.2 prompt may test, ASSUMPTION until tried on the owner's hand: a wrist EMA of .22 per 60 Hz sample, a look dead zone near .008 on the smoothed wrist with the anchor advancing on emission, a pinch band of .42 on and .62 off, and a dwell near 160 ms. Per-time, not per-frame, rates for pieces.
+
+*The Move axes, for Q7 (graded).*
+- CONFIRMED, one assignment in the original's code. The router emits `travel` with `forward` = the wrist moving up (anchor y minus y, x4) and `right` from sideways wrist motion, negated for the camera's mirror (sonic-controller.js:1725-1730). Every consumer applies it the same way: A-Frame `translateX(right)`, `translateZ(-forward)` (`piece-runtime.js:2567-2569`; `piece-render.php:4587-4589`; `immersive-gallery.js:4671-4673`), three (`piece-runtime.js:3288-3297`; `piece-render.php:3797`; `spatial-presentation.js:321-325`; `immersive-gallery.js:4004-4012`), the gallery room's joystick (`immersive-gallery.js:384-456`, `gestureTravel`) and `applyGalleryDirectionalMove(forward, right)` (`immersive-gallery.js:5260-5261`). The gains differ by surface (.08 to .09 sideways, .1 to .11 forward); the axes do not.
+- CONFIRMED, the regular 2D interactive piece (`c2_interactive`) uses the absolute pointer mapping, not Move: `absoluteLookMapping` emits `look` with the wrist's position (sonic-controller.js:1498-1506). It has no Move axes to assign.
+- CONFIRMED, the guide wording is where two statements exist. The live guide says up or down to travel and sideways to strafe (immersive-chrome.php:427; the same text for the regular 2D variant, which only appends two slides, 432-435). The exported bundle's guide says "Move your hand closer or farther away to reposition your view" (augment-humankind-react-node `apps/api/src/artifact-export.ts:173`), which is a different axis (depth) from the live guide (vertical).
+- **Finding: the two differ by wording, not by code, as far as this read goes (LIKELY; the owner's "contradicts itself" cannot be located in the original's code).** By the entry's "Changes if" clause no choice is then needed. Q7 stands ruled: **the build uses the immersive 2D assignment on every surface: hand up = forward, hand down = back, hand sideways = step sideways (as seen by the visitor), hand closer = approach, hand away = pull back.** That is the guide's live wording, and it matches the pieces today; it is the room that must change (M4).
+
+*Part 4, Testing: what this record read and ran.*
+- Read, nothing run: `handGrammar.ts`, `sharedTracking.ts`, `cameraStream.ts`, `RoomCamera.tsx`, `SilentRoomController.ts`, `movement.ts`, `CollectionRoom.tsx` (hand wiring), `InstrumentControls.tsx` (feed and samples), `pieceDocument.ts` (hand and travel), `HandGuide.tsx`, `Toast.tsx`, `styles.css` (room feed and toast rules); issue #151 comment 7877575550 (via the GitHub API, read only); the original's `immersive-chrome.php`, `sonic-controller.js`, `piece-runtime.js`, `spatial-presentation.js`, `immersive-gallery.js` (local, read only).
+- Existing tests that bind the build: `tests/handGrammar.test.ts`, `tests/roomHandStep.test.ts`, `tests/cameraOverlay.test.ts`. The build keeps them green or amends them with a recorded reason.
+- Tests the S13-10.2 prompt must add, named by this record: a room test with exact signs (hand up walks ahead; closer walks ahead; the two surfaces agree); a grammar test with a one-sample pinch dropout (the hold survives); a room test that no sample for 250 ms stops a locked walk; a feed test that the room video is visible in the view when the camera starts.
+- `git diff --check` and the one-file diff are the checks of this run; their results are in the delivery report.
+
+*Part 5, Criteria and pass test.*
+- **Result:** the paths in part 1 are proven; each failure in part 2 carries its grade; the Dec 19 values are recorded; the Move axes are recorded. No cause is claimed fixed. Open items the build must resolve from evidence rather than assume: the real marginal rates on the owner's device (the readout from S12-01.2 gives them), and whether the room feed shows at all in a real browser (LIKELY F1 stands until the owner's walk or a browser run).
+- **Framing corrections (named here; the S13-10.2 prompt text is not edited in this run):** (1) S13-10.2 part 3 says the filter's constants take "the Dec 19 thresholds as the test values". The Dec 19 comment holds no dead zone or smoothing value; it holds 12.4 deg/s at .15 (rejected), the 46 to 49 fps floor and the 2.4 percent line. The build states its own constants and tests them against those three. (2) S13-10.2 part 1 (b) reads "fixed in the grammar's dwell, release and zero-velocity rules". The record shows the release rule already stops at once (S1); the grammar changes are the pinch band, the dwell, the look anchor and zoom as a change, and the room's guard and sign (M1, L2, Z1, S2, M4). (3) The "Changes" line above is corrected to the proven paths.
+- **Open points to the owner:** none new. Q7 is ruled; this record's finding says no choice was needed and the immersive assignment is built.
+- **Pass test:** the record is committed on `docs/s13-10-hand-navigation-record`, pushed, and verified with `git ls-remote origin docs/s13-10-hand-navigation-record`. It is a record and an implementation go for nothing.
 
 #### Prompt S13-10.2: build
 
