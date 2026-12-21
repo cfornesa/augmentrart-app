@@ -21166,6 +21166,33 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 
 
+#### Prompt S13-20.F3: fix four blocking walk findings
+
+- **Kind:** build
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/s13-20-walk-fixes`
+- **Status:** Open
+
+**1. Deliverables**
+Fix W1, W3, W2 and the embed labels under the owner's ruling on issue #177, comment 7927194286. Update step: this record is grouped under S13-20 in the code commit; the merge carries the close-out commit with the merge hash and proof. Architecture and design documents do not change for this fix. S13-20 and S13-20.3, .4 and .5 remain Open.
+
+**2. Functionalities**
+- W1: CONFIRMED the room capture script selected the first canvas or image instead of the full document for some pieces. LIKELY this explains missing frame content in the deployed composite; the local room walk shows the frames and external titles after capturing the document. The camera remains in its wall.
+- W3: CONFIRMED the piece capture used intrinsic element dimensions and a 640 limit. Capture the frame viewport and replace cloned canvases with their pixels. The parent still composites the camera at its displayed rectangle.
+- W2: LIKELY the phone control stacking intercepted the Forward center. Raise image controls at phone width and limit pointer events to their buttons. The real center click changes the view.
+- Labels: CONFIRMED the component rendered EMBED variants. Render Copy embed code and Copy page link on all surfaces.
+
+**3. Data structures and algorithms**
+The existing request marks view captures separately from thumbnails. `src/core/thumbnailCapture.ts` uses viewport dimensions for view and room captures and copies canvas and model pixels into the document. The camera composition retains its existing rectangle and stacking rules.
+
+**4. Testing**
+CONFIRMED: 373 unit tests passed on `augmentrart_s13_20_run_153526`; type check, web build and diff check passed. Two Playwright cases passed at 375 and 1280: downloaded room pixels in title and frame regions, piece dimensions, visible labels and real Forward center clicks. Existing camera composition tests cover placement and stacking. The image-view walk uses a supplied thumbnail fixture; no live camera was used.
+
+**5. Criteria and pass test**
+Room PNGs contain frame content and titles, piece PNG dimensions match the displayed frame, Forward responds at its center and labels match the ruling. Status remains Open until merge close-out.
+
 ## Slice 14: Personal spaces and design
 
 (The old slice 10, moved whole, with the Dec 17, 2026 additions below. It became slice 11 by the Dec 17, 2026 slice 10 insert, slice 12 by the Dec 18, 2026 slice 11 insert, slice 13 by the Dec 19, 2026 split, and slice 14 by the Dec 19, 2026 pass 5 insert. Its AI, sharing and profile items moved to slice 15 by the split. Its overlay button layout and control bar organisation items (old items 1 and 12) moved to slice 13 by the pass 5 insert; item numbers here are kept so that pointers hold, and items 1 and 12 are marked below.)

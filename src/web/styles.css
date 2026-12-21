@@ -834,6 +834,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
   }
 }
 @media (max-width: 600px) {
+  .image-room__scene .immersive-tools { z-index: 4; }
+  .image-room__scene .scheme-movement, .image-room__scene .scheme-cross,
+  .image-room__scene .scheme-float { pointer-events: none; }
+  .image-room__scene .scheme-movement button { pointer-events: auto; }
   .chrome-menu { right: 0; width: 100%; }
 }
 .room-page { min-height: calc(100dvh - var(--site-header-height)); }
