@@ -822,3 +822,12 @@ fallback. Serve the extracted folder over local HTTP to view edited media.
 **CONFIRMED by simulated browser checks:** Piece and room screenshots include the visible camera feed at its placement and opacity. Room controls and notifications remain above the camera wall. Real-device behavior awaits S13-20.
 
 **CONFIRMED (S13-15.2):** The guide keeps Look, Move, Orbit, Zoom and Stop safely in that order. The regular interactive 2D view adds Interaction ownership and Return to interact after them. Immersive views, 3D views and undecidable profiles use the five steps.
+
+
+**S13-16.2 viewing surfaces.** CONFIRMED in simulated browser fixtures:
+A-Frame world views offer a gyroscope toggle when the device API exists.
+Permission is requested on activation. Gallery artwork opens in the shared
+full-view dialog with × and Escape. Interactive canvas fixtures use the
+“Open interactive view” label. Room animations pause outside 800 CSS pixels
+for supported animation callbacks and CSS. ASSUMPTION: physical device
+orientation still needs a device walk.

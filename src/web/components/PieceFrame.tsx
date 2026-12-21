@@ -47,6 +47,7 @@ export default function PieceFrame({ piece, viewerFrame }: PieceFrameProps) {
         <div className="piece-frame-error" role="alert">
           <p>This piece could not run.</p>
           <button className="button" type="button" onClick={tryAgain}>Try again</button>
+          <a className="button button--secondary" href={'/workspace/piece/' + encodeURIComponent(piece.slug)}>Open editor to restore a version</a>
           <a className="button button--secondary" href="/">Back to the universe</a>
         </div>
       )}

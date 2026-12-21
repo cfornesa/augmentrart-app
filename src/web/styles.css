@@ -1257,3 +1257,8 @@ body:has(.room-scene--expanded) .chrome-header { display: none; }
 .instrument-dialog[data-active="piano"] [data-instrument-section="piano"],
 .instrument-dialog[data-active="camera"] [data-instrument-section="camera"],
 .instrument-dialog[data-active="microphone"] [data-instrument-section="microphone"] { display: block; }
+
+.world-gyro { position: absolute; top: 64px; left: 12px; z-index: 3; display: grid; gap: 4px; }
+.world-gyro button { min-height: 44px; padding: 8px 14px; border-radius: 12px; color: white; background: #303034; border: 1px solid #62626c; cursor: pointer; }
+.world-gyro button[aria-pressed="true"] { background: #51447c; }
+.full-art-header [aria-label="Close artwork"] { width: 44px; padding: 0; font-size: 24px; }

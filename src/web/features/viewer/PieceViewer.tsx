@@ -11,7 +11,7 @@ import type { PieceDetail } from '../../api';
 import { pieceKind } from '../../../core/pieceKind';
 import PieceFrame from '../../components/PieceFrame';
 import { InstrumentControls } from '../../components/InstrumentControls';
-import { capabilities } from '../../../core/pieceCapabilities';
+import { capabilities, modeOf } from '../../../core/pieceCapabilities';
 import { overlayKind } from '../../components/roomKinds';
 
 import { MovementCross, ZoomSlider, type Direction as CrossDirection } from '../../components/scheme/index.js';
@@ -24,19 +24,18 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   useLoopingAudio(audioPath, sound, slug);
   useEffect(() => { setSound(initialRoomSound()); }, [slug]);
   const immersive = standalone && new URLSearchParams(window.location.search).get('form') === 'immersive';
-  const capability = capabilities(piece.version, overlayKind(piece.version), immersive);
+  const capability = capabilities(piece.version, overlayKind(piece.version), immersive, 'DeviceOrientationEvent' in window);
   const binding = capability.binding;
   const controls = capability.controls;
-  const kind = immersive ? pieceKind(piece.version) : null;
   const [resetKey, setResetKey] = useState(0);
   const frame = useRef<HTMLIFrameElement>(null);
   const viewer = useRef<HTMLDivElement>(null);
   const { fullscreen, toggle: toggleFullscreen } = useViewFullscreen(viewer);
   const { capture, capturing, captureFailed } = useFrameCapture(frame, slug);
+  const Mount = mountFor(piece, immersive);
   return <div ref={viewer} className={`piece-viewer${standalone ? ' piece-viewer--standalone' : ''}${fullscreen ? ' piece-viewer--fullscreen' : ''}`}>
-    {kind === '2d' ? <GalleryForm piece={piece} frame={frame} resetKey={resetKey} sound={sound} changeSound={setSound} download={OwnerAction && <OwnerAction slug={piece.slug} />} />
-      : kind === '3d' ? <WorldForm piece={piece} frame={frame} resetKey={resetKey} />
-      : <PieceFrame piece={piece} viewerFrame={frame} />}
+    <Mount piece={piece} frame={frame} resetKey={resetKey} sound={sound} changeSound={setSound}
+      {...(OwnerAction ? { download: <OwnerAction slug={piece.slug} /> } : {})} />
     {standalone && binding?.hand && <p className="hand-steering-help">Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
     {standalone && !immersive && audioPath && <RoomSoundControls state={sound} change={setSound} />}
 
@@ -52,6 +51,24 @@ type Props = {
   frame: RefObject<HTMLIFrameElement | null>;
   resetKey: number;
 };
+
+type MountProps = Props & { sound: RoomSoundState; changeSound(sound: RoomSoundState): void; download?: ReactNode };
+
+function RegularForm({ piece, frame }: MountProps) {
+  return <PieceFrame piece={piece} viewerFrame={frame} />;
+}
+
+export function mountFor(piece: PieceDetail, immersive: boolean) {
+  if (!immersive) return RegularForm;
+  switch (modeOf(piece.version)) {
+    case 'three': return ThreeForm;
+    case 'aframe': return AFrameForm;
+    default: return pieceKind(piece.version) === '2d' ? GalleryForm : WorldForm;
+  }
+}
+
+function ThreeForm(props: MountProps) { return <WorldForm {...props} />; }
+function AFrameForm(props: MountProps) { return <WorldForm {...props} />; }
 
 function ImmersiveFrame({ piece, frame, world = false, onEscape }: Omit<Props, 'resetKey'> & { world?: boolean; onEscape?: () => void }) {
   const [failed, setFailed] = useState(false);
@@ -69,6 +86,7 @@ function ImmersiveFrame({ piece, frame, world = false, onEscape }: Omit<Props, '
       sandbox="allow-scripts" srcDoc={buildPieceDocument({ title: piece.title, version: piece.version, thumbnailCapture: true, worldSteering: world, escapeToParent: Boolean(onEscape) })} />
     {failed && <div className="piece-frame-error" role="alert">
       <p>This piece could not run.</p>
+      <a className="button button--secondary" href={'/workspace/piece/' + encodeURIComponent(piece.slug)}>Open editor to restore a version</a>
       <a className="button button--secondary" href="/">Back to the universe</a>
     </div>}
   </div>;
@@ -191,7 +209,7 @@ function GalleryForm({ piece, frame, resetKey, sound, changeSound, download }: P
         <ImmersiveFrame piece={piece} frame={frame} />
       </div>
     </div>
-    <button ref={opener} className="gallery-open" type="button" aria-label="Open artwork full view" style={artBounds}
+    <button ref={opener} className="gallery-open" type="button" aria-label={modeOf(piece.version) === 'c2_interactive' ? 'Open interactive view' : 'Open artwork full view'} style={artBounds}
       onPointerDown={e => e.stopPropagation()} onClick={() => { stop(); setOpen(true); }} />
     <div className="immersive-tools" onPointerDown={e => e.stopPropagation()}>
       <MovementCross onPressStart={d => start(crossKeys[d])} onPressEnd={stop}
@@ -207,7 +225,27 @@ function GalleryForm({ piece, frame, resetKey, sound, changeSound, download }: P
   </div>;
 }
 
-function WorldForm({ piece, frame, resetKey }: Props) {
+function WorldForm({ piece, frame, resetKey }: MountProps) {
+  const supported = capabilities(piece.version, overlayKind(piece.version), true, 'DeviceOrientationEvent' in window).gyroscope;
+  const [gyro, setGyro] = useState(false);
+  const [gyroError, setGyroError] = useState(false);
+  useEffect(() => {
+    if (!gyro) return;
+    function orient(event: DeviceOrientationEvent) {
+      if (event.alpha === null || event.beta === null || event.gamma === null) return;
+      frame.current?.contentWindow?.postMessage({ type: 'augmentrart:orientation', alpha: event.alpha, beta: event.beta, gamma: event.gamma }, '*');
+    }
+    window.addEventListener('deviceorientation', orient);
+    return () => window.removeEventListener('deviceorientation', orient);
+  }, [gyro, frame]);
+  async function toggleGyro() {
+    if (gyro) { setGyro(false); return; }
+    try {
+      const sensor = DeviceOrientationEvent as typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> };
+      if (sensor.requestPermission && await sensor.requestPermission() !== 'granted') { setGyroError(true); return; }
+      setGyroError(false); setGyro(true);
+    } catch { setGyroError(true); }
+  }
   const world = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(.5);
   function send(key: Direction | null) {
@@ -242,6 +280,8 @@ function WorldForm({ piece, frame, resetKey }: Props) {
     }}
     onKeyUp={e => { if (held.current === e.key) { held.current = null; send(null); } }}
     onBlur={() => { if (held.current) { held.current = null; send(null); } }}>
+    {supported && <div className="world-gyro"><button type="button" aria-pressed={gyro} onClick={() => void toggleGyro()}>Gyroscope</button>
+      {gyroError && <span role="status">Gyroscope permission unavailable.</span>}</div>}
     <div className="immersive-world__scale" style={{ transform: `scale(${.5 + zoom})` }}>
       <ImmersiveFrame piece={piece} frame={frame} world />
     </div>

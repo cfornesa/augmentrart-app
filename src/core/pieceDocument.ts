@@ -8,6 +8,7 @@ export interface PieceDocumentInput {
   thumbnailCapture?: boolean;
   worldSteering?: boolean;
   escapeToParent?: boolean;
+  approachAnimation?: boolean;
   version: Pick<PieceVersion, 'htmlCode' | 'cssCode' | 'generatedCode'>;
 }
 
@@ -34,13 +35,13 @@ const errorReporter = `
   });
 </script>`;
 
-export function buildPieceDocument({ title, version, thumbnailCapture, worldSteering, escapeToParent }: PieceDocumentInput): string {
+export function buildPieceDocument({ title, version, thumbnailCapture, worldSteering, escapeToParent, approachAnimation }: PieceDocumentInput): string {
   const cssCode = neutralizeClosingTag(version.cssCode, 'style');
   const generatedCode = neutralizeClosingTag(version.generatedCode, 'script');
 
   return `<!doctype html>
 <html lang="en">
-<head>${escapeToParent ? `<script>window.addEventListener('keydown',function(e){if(e.key==='Escape')parent.postMessage({type:'augmentrart:overlay-escape'},'*')});</script>` : ''}${worldSteering ? `
+<head>${approachAnimation ? `<script>${APPROACH_SCRIPT}</script>` : ''}${escapeToParent ? `<script>window.addEventListener('keydown',function(e){if(e.key==='Escape')parent.postMessage({type:'augmentrart:overlay-escape'},'*')});</script>` : ''}${worldSteering ? `
   <style>html,body{touch-action:none;overscroll-behavior:none;}</style>
   <script>${WORLD_STEERING_SCRIPT}</script>` : ''}${thumbnailCapture ? `
   <script>${THUMBNAIL_CAPTURE_SCRIPT}</script>` : ''}
@@ -56,6 +57,46 @@ ${errorReporter}<script>${CLICK_HELPER_SCRIPT}</script>
 </body>
 </html>`;
 }
+
+// Pause animation callbacks and CSS animations while a live room slot is distant.
+const APPROACH_SCRIPT = `(function(){
+  var running=false, pending=new Map(), next=0;
+  var raf=window.requestAnimationFrame.bind(window), cancel=window.cancelAnimationFrame.bind(window);
+  function schedule(id){
+    var entry=pending.get(id);
+    if(!entry || !running || entry.native!==null) return;
+    entry.native=raf(function(time){
+      entry.native=null;
+      if(!running) return;
+      pending.delete(id); entry.callback(time);
+    });
+  }
+  window.requestAnimationFrame=function(callback){
+    var id=++next; pending.set(id,{callback:callback,native:null}); schedule(id); return id;
+  };
+  window.cancelAnimationFrame=function(id){
+    var entry=pending.get(id); if(entry && entry.native!==null) cancel(entry.native); pending.delete(id);
+  };
+  var style=document.createElement('style');
+  style.textContent='html.augmentrart-paused *,html.augmentrart-paused *::before,html.augmentrart-paused *::after{animation-play-state:paused!important}';
+  document.documentElement.appendChild(style);
+  document.documentElement.classList.add('augmentrart-paused');
+  window.addEventListener('message',function(e){
+    if(e.source!==parent || !e.data || e.data.type!=='augmentrart:approach') return;
+    running=e.data.play===true;
+    document.documentElement.classList.toggle('augmentrart-paused',!running);
+    pending.forEach(function(entry,id){
+      if(!running && entry.native!==null){cancel(entry.native);entry.native=null}
+      if(running) schedule(id);
+    });
+    document.querySelectorAll('video,audio').forEach(function(media){
+      if(!running && !media.paused){media.dataset.augmentrartPlaying='yes';media.pause()}
+      else if(running && media.dataset.augmentrartPlaying==='yes'){delete media.dataset.augmentrartPlaying;media.play().catch(function(){})}
+    });
+    parent.postMessage({type:'augmentrart:approach-ack',play:running},'*');
+  });
+  parent.postMessage({type:'augmentrart:approach-ready'},'*');
+})();`;
 
 // Installed before piece scripts in the world form only.
 const WORLD_STEERING_SCRIPT = `(function(){
@@ -134,6 +175,9 @@ const WORLD_STEERING_SCRIPT = `(function(){
       target.controls.pitchObject.rotation.x=initial.cx+pitch;
     } else {o.rotation.y=initial.ry+yaw;o.rotation.x=initial.rx+pitch;}
   }
+  window.addEventListener('wheel',function(e){
+    if(find() && target.kind==='three'){e.preventDefault();zoomView(Math.max(-.08,Math.min(.08,-e.deltaY*.001)))}
+  },{passive:false});
   window.addEventListener('pointerdown',function(e){drag={id:e.pointerId,x:e.clientX,y:e.clientY}});
   window.addEventListener('pointermove',function(e){
     if(!drag || drag.id!==e.pointerId) return;
@@ -150,6 +194,15 @@ const WORLD_STEERING_SCRIPT = `(function(){
   window.addEventListener('blur',function(){keys.clear();buttonKey=null;taps.clear();end()});
   window.addEventListener('message',function(e){
     if(e.source!==parent || !e.data) return;
+    if(e.data.type==='augmentrart:orientation' && find() && target.kind==='aframe' && target.controls){
+      var c=target.controls;
+      if(c.yawObject && c.pitchObject && Number.isFinite(e.data.alpha) && Number.isFinite(e.data.beta) && Number.isFinite(e.data.gamma)){
+        c.yawObject.rotation.y=initial.cy+e.data.alpha*Math.PI/180;
+        c.pitchObject.rotation.x=initial.cx+e.data.beta*Math.PI/180;
+        if(c.pitchObject.rotation) c.pitchObject.rotation.z=e.data.gamma*Math.PI/180;
+        parent.postMessage({type:'augmentrart:orientation-ack'},'*');
+      }
+    }
     if(e.data.type==='augmentrart:hand'){
       lastHand=performance.now();
       var w=e.data.wrist || e.data;
