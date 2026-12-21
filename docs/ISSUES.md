@@ -21173,7 +21173,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-20-walk-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Fix W1, W3, W2 and the embed labels under the owner's ruling on issue #177, comment 7927194286. Update step: this record is grouped under S13-20 in the code commit; the merge carries the close-out commit with the merge hash and proof. Architecture and design documents do not change for this fix. S13-20 and S13-20.3, .4 and .5 remain Open.
@@ -21192,6 +21192,30 @@ CONFIRMED: 373 unit tests passed on `augmentrart_s13_20_run_153526`; type check,
 
 **5. Criteria and pass test**
 Room PNGs contain frame content and titles, piece PNG dimensions match the displayed frame, Forward responds at its center and labels match the ruling. Status remains Open until merge close-out.
+
+#### Prompt S13-20.F4: merge and close the walk fixes
+
+- **Kind:** merge
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/s13-20-walk-fixes`
+- **Status:** Closed
+
+**1. Deliverables**
+CONFIRMED: merge commit `d66d3700bcc89f6e8bbb631de2e4f106718bf811` carries the walk fixes. W1, W2, W3 and the pill labels are fixed and merged. A short re-deploy follows, then the S13-20.4 owner retests.
+
+**2. Functionalities**
+The merge brings the room and piece captures, phone Forward control and embed labels into main.
+
+**3. Data structures and algorithms**
+No additional changes in the merge.
+
+**4. Testing**
+CONFIRMED: 373 tests passed on `augmentrart_s13_20_merge_run_155259`. TypeScript check, web build and diff check passed.
+
+**5. Criteria and pass test**
+CONFIRMED: the F3 fix and F4 prompt are Closed. S13-20 and prompts S13-20.3, S13-20.4 and S13-20.5 remain Open pending their work.
 
 ## Slice 14: Personal spaces and design
 
