@@ -1,4 +1,4 @@
-import { Toast } from '../../components/scheme/Toast.js';
+import { HandStatusPill, type HandStatus } from '../../components/scheme/Toast.js';
 import { HandGuideButton } from '../../components/HandGuide.js';
 import { roomLook, ROOM_LOOK_DEFAULTS, type RoomLook } from '../../../core/roomLook.js';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -93,19 +93,14 @@ export default function CollectionRoom() {
   const controller = useMemo(createSilentRoomController, []);
   const readout = useMemo(() => sharedTracking.createReadout(), []);
   const tracking = useRef(false);
-  const [handActive, setHandActive] = useState(false);
-  const [handToast, setHandToast] = useState(false);
-  useEffect(() => {
-    if (!handActive) { setHandToast(false); return; }
-    setHandToast(true);
-    const timer = window.setTimeout(() => setHandToast(false), 2500);
-    return () => clearTimeout(timer);
-  }, [handActive]);
-  const onTrackingChange = useCallback((active: boolean) => {
-    tracking.current = active;
-    if (!active) readout.reset();
-    setHandActive(active);
-  }, [readout]);
+  const [handStatus, setHandStatus] = useState<HandStatus>('off');
+  const [gesture, setGesture] = useState<string | null>(null);
+  const onTrackingChange = useCallback((status: HandStatus) => {
+    tracking.current = status === 'ready';
+    if (status === 'off') { readout.reset(); controller.reset(); setGesture(null); }
+    setHandStatus(status);
+  }, [readout, controller]);
+  const handActive = handStatus === 'ready';
   const glide = useRef<{ path: ExhibitPosition[]; frame: number } | null>(null);
   const positionRef = useRef(position); positionRef.current = position;
   function cancelGlide() {
@@ -271,9 +266,10 @@ export default function CollectionRoom() {
       if (tracking.current && overlay === null) readout.frame(now);
       const elapsed = last ? Math.min(3, (now-last)/16.67)*3 : 0; last = now;
       if (overlay === null) {
-        const look = controller.look();
-        if (look.x || look.y) setAngle(a => ({ x: Math.max(-28, Math.min(28, a.x + look.y*elapsed*4)), y: Math.max(-55, Math.min(55, a.y + look.x*elapsed*4)) }));
-        setPosition(p => controller.step(p, angleRef.current.y, extent, elapsed));
+        setGesture(current => { const next = controller.gesture(now); return current === next ? current : next; });
+        const look = controller.look(now);
+        if (look.x || look.y) setAngle(a => ({ x: Math.max(-28, Math.min(28, a.x + look.y*150)), y: Math.max(-55, Math.min(55, a.y + look.x*150)) }));
+        setPosition(p => controller.step(p, angleRef.current.y, extent, elapsed, now));
       }
       animation = requestAnimationFrame(tick);
     }
@@ -321,7 +317,7 @@ export default function CollectionRoom() {
           '--room-floor': look.floor === ROOM_LOOK_DEFAULTS.floor ? undefined : look.floor,
           '--room-ceiling': look.ceiling === ROOM_LOOK_DEFAULTS.ceiling ? undefined : look.ceiling,
           "--wall-length": `${layout.wallLength}px`, transform: `translateZ(${(zoom - .5) * 400}px) rotateX(${angle.x}deg) rotateY(${angle.y}deg) translate3d(${-position.x}px,0,${-position.z}px)` } as React.CSSProperties}>
-          <div className="room-back-wall" ref={setCameraWall} />
+          <div className="room-back-wall" />
           <div className="room-floor" /><div className="room-ceiling" />
           <div className="room-end room-end--left" /><div className="room-end room-end--right" />
           {pieces.map((piece, i) => <div key={piece.slug} className="room-slot" data-live={overlay === null && selection.live.includes(piece.slug)}
@@ -334,8 +330,9 @@ export default function CollectionRoom() {
             <button className="room-slot__open" onClick={e => { if (moveAction('piece', piece.slug === focus) === 'open') open(i, e.currentTarget); else go({ x: slots[i]!.x, z: -250 }); }} aria-label={`Open ${piece.title}`}>{piece.title} · {piece.artist.name}</button>
           </div>)}
         </div>
+      <div className="room-camera-wall" ref={setCameraWall} aria-hidden="true" />
       {fullscreen && <FullscreenExit exit={toggle} />}
-      <Toast message={handToast && overlay === null ? "hand steering ready" : ""} />
+      <HandStatusPill status={handStatus} gesture={gesture} />
       <ButtonGroup side="left">
         <IconButton name="View slideshow" icon={roomIcon(icons.view)} onClick={focus ? () => {
           const index = pieces.findIndex(p => p.slug === focus);
@@ -392,7 +389,10 @@ export default function CollectionRoom() {
       )}
       <RoomCamera wall={cameraWall} controlsHost={cameraControls} onTrackingChange={onTrackingChange} onSample={(sample, now) => {
         if (tracking.current) readout.sample(sample.present);
-        if (sample.present) cancelGlide(); controller.sample(sample, now);
+        if (sample.present) cancelGlide();
+        const zoomDelta = controller.sample(sample, now);
+        if (zoomDelta) setZoom(z => Math.max(0, Math.min(1, z + zoomDelta)));
+        setGesture(controller.gesture());
       }} />
       </div>
       {overlay !== null && <><WallOverlay pieces={pieces} index={overlay} select={i => { setBinding(null); setOverlay(i); }}

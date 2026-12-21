@@ -2219,3 +2219,12 @@ second of timestamps; room samples supply the session absence count. The
 tracking delegate and the controller's shared turn target supply the other
 values. The panel refreshes every 250 ms and clears its counters on stop.
 The snapshot has no storage or network path.
+
+### S13-10 hand navigation
+
+**CONFIRMED** The shared core grammar filters wrist motion, uses pinch hysteresis
+and dwell, and emits a gesture name with its state. Both the room and the
+sandboxed world consume it. The room rejects samples older than 250 ms.
+Zoom consumes palm-scale changes separately from movement. The tracker reports
+readiness after model initialization. The status pill reads this status and the
+grammar's gesture name.

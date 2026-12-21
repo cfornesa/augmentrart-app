@@ -785,3 +785,12 @@ The visitor’s sound switch starts the loop, with shared mute and volume.
 **CONFIRMED (S13-05.2, implementation):** The room and wall use one black full-view overlay, and the single gallery piece opens the same shell without exhibit navigation. Previous and Next stop at the ends of gallery order. The header carries the title, sound, permitted download and close. Existing microphone and instrument slots remain available. The dialog traps focus, closes with Escape and returns focus to its opener. The owner’s two outlined embed buttons copy the iframe code and the piece page link, with a toast on success and a plain note on clipboard refusal.
 
 **CONFIRMED (S13-05.2, implementation):** The top-right group opens a five-step hand guide. Look and Move describe the existing gestures, Orbit describes their effect in a 3D model, Zoom describes palm size while locked, and Stop safely describes release or lowering the hand. The guide has no camera control. The room alone announces hand steering ready. Browser checks are simulated at 375 and 1280 pixels and make no real-user or WCAG claim.
+
+### S13-10 hand navigation
+
+**CONFIRMED** A persistent bottom-centre pill shows preparing and ready states
+and the active gesture while hand steering is enabled. The room camera appears
+in a visible preview that stays in view during movement. The five guide steps
+each show an inline hand illustration. Move uses hand up for forward, down for
+back and sideways for strafe. The owner still verifies hand feel on the
+deployed build in S13-20.

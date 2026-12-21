@@ -1,7 +1,7 @@
 import { sharedCamera } from './cameraStream.js';
 
 type Point = { x: number; y: number; z: number };
-type Observation = { points: Point[] | undefined; palmScale: number; pinch: boolean; now: number };
+type Observation = { points: Point[] | undefined; palmScale: number; pinch: boolean; pinchRatio: number; pointing: boolean; now: number };
 type Assets = { wasm: string; model: string; loader?: string; binary?: string };
 
 export function createHandReadout(delegate: () => 'GPU' | 'CPU' | null) {
@@ -65,7 +65,9 @@ function createSharedTracking() {
             return p && q ? Math.hypot(p.x-q.x, p.y-q.y, p.z-q.z) : 0;
           };
           const palmScale = distance(0, 9);
-          const sample = { points, palmScale, pinch: palmScale > 0 && distance(4, 8) / palmScale < .3, now };
+          const pinchRatio = palmScale > 0 ? distance(4, 8) / palmScale : Infinity;
+          const pointing = distance(0, 8) > distance(0, 6) * 1.08 && distance(0, 12) < distance(0, 10) * 1.15;
+          const sample = { points, palmScale, pinch: pinchRatio <= .42, pinchRatio, pointing, now };
           listeners.forEach(listener => listener(sample));
         }
         schedule();

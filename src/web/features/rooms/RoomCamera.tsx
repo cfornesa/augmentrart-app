@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { HandSample } from '../../../core/handGrammar.js';
+import type { HandStatus } from '../../components/scheme/Toast.js';
 import { sharedTracking } from '../../sharedTracking.js';
 
-export default function RoomCamera({ wall, controlsHost, onSample, onTrackingChange }: { wall: HTMLDivElement | null; controlsHost: HTMLDivElement | null; onSample(sample: HandSample, now: number): void; onTrackingChange(active: boolean): void }) {
+export default function RoomCamera({ wall, controlsHost, onSample, onTrackingChange }: { wall: HTMLDivElement | null; controlsHost: HTMLDivElement | null; onSample(sample: HandSample, now: number): void; onTrackingChange(active: HandStatus): void }) {
   const video = useRef<HTMLVideoElement>(null);
   const callback = useRef(onSample); callback.current = onSample;
   const [active, setActive] = useState(false);
@@ -12,10 +13,6 @@ export default function RoomCamera({ wall, controlsHost, onSample, onTrackingCha
   const [error, setError] = useState('');
   const [starting, setStarting] = useState(false);
   const stream = useRef<MediaStream | null>(null);
-  useEffect(() => {
-    onTrackingChange(active && hand);
-    return () => onTrackingChange(false);
-  }, [active, hand, onTrackingChange]);
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
@@ -32,23 +29,24 @@ export default function RoomCamera({ wall, controlsHost, onSample, onTrackingCha
   }, [active]);
   useEffect(() => {
     if (!active || !hand) return;
+    onTrackingChange('preparing');
     let cancelled = false, release: (() => void) | undefined;
     void (async () => {
       try {
         const acquired = await sharedTracking.camera.acquire('room-tracking');
         if (cancelled) return;
-        const unsubscribe = await sharedTracking.subscribe(acquired, { wasm: '/vendor/instruments/wasm', model: '/vendor/instruments/model.task' }, ({ points, palmScale, pinch, now }) => {
+        const unsubscribe = await sharedTracking.subscribe(acquired, { wasm: '/vendor/instruments/wasm', model: '/vendor/instruments/model.task' }, ({ points, palmScale, pinch, pinchRatio, pointing, now }) => {
           const wrist = points?.[0];
-          callback.current({ present: Boolean(wrist), x: wrist ? 1-wrist.x : 0, y: wrist?.y ?? 0, palmScale, pinch }, now);
+          callback.current({ present: Boolean(wrist), x: wrist ? 1-wrist.x : 0, y: wrist?.y ?? 0, palmScale, pinch, pinchRatio, pointing }, now);
         });
-        if (cancelled) unsubscribe(); else release = unsubscribe;
+        if (cancelled) unsubscribe(); else { release = unsubscribe; onTrackingChange('ready'); }
       } catch { if (!cancelled) { setError('Hand navigation unavailable. Keys and touch still work.'); setHand(false); } }
     })();
     return () => {
-      cancelled = true; release?.(); sharedTracking.camera.release('room-tracking');
+      cancelled = true; onTrackingChange('off'); release?.(); sharedTracking.camera.release('room-tracking');
       callback.current({ present: false, x: 0, y: 0, palmScale: 0, pinch: false }, performance.now());
     };
-  }, [active, hand]);
+  }, [active, hand, onTrackingChange]);
   return <>
     {wall && createPortal(<div className="room-camera-wall" aria-hidden="true">
       {active && <video ref={video} muted playsInline style={{ opacity: opacity / 100 }} />}

@@ -1,4 +1,4 @@
-import { createHandGrammar } from './handGrammar.js';
+import { createHandGrammar, filterHandSample, WRIST_ALPHA, WRIST_DEAD_ZONE, PINCH_ENTER, PINCH_EXIT, PINCH_DWELL_MS } from './handGrammar.js';
 import type { PieceVersion } from './piece.js';
 import { CLICK_HELPER_SCRIPT } from './clickHelper.js';
 import { THUMBNAIL_CAPTURE_SCRIPT } from './thumbnailCapture.js';
@@ -61,7 +61,9 @@ ${errorReporter}<script>${CLICK_HELPER_SCRIPT}</script>
 const WORLD_STEERING_SCRIPT = `(function(){
   var yaw=0,pitch=0,forward=0,side=0,drag=null,initial=null,target=null;
   function __name(value){return value}
-  var grammar=(${createHandGrammar.toString()})(), hand={x:0,y:0,zoom:0,state:'idle'}, lookX=0,lookY=0, radius=null, lastHand=0;
+  const WRIST_ALPHA=${WRIST_ALPHA}, WRIST_DEAD_ZONE=${WRIST_DEAD_ZONE}, PINCH_ENTER=${PINCH_ENTER}, PINCH_EXIT=${PINCH_EXIT}, PINCH_DWELL_MS=${PINCH_DWELL_MS};
+  const filterHandSample=(${filterHandSample.toString()});
+  var grammar=(${createHandGrammar.toString()})(filterHandSample, WRIST_DEAD_ZONE, PINCH_ENTER, PINCH_EXIT, PINCH_DWELL_MS, WRIST_ALPHA), hand={x:0,y:0,zoom:0,state:'idle'}, lookX=0,lookY=0, radius=null, lastHand=0;
   var keys=new Set(), buttonKey=null, taps=new Set();
   var ThreeCamera=null;
   function watchThree(lib){
@@ -109,7 +111,7 @@ const WORLD_STEERING_SCRIPT = `(function(){
     return target;
   }
   function reset(){
-    yaw=pitch=forward=side=0; grammar=(${createHandGrammar.toString()})(); hand={x:0,y:0,zoom:0,state:'idle'};lookX=lookY=0;radius=null; keys.clear(); buttonKey=null; taps.clear();
+    yaw=pitch=forward=side=0; grammar=(${createHandGrammar.toString()})(filterHandSample, WRIST_DEAD_ZONE, PINCH_ENTER, PINCH_EXIT, PINCH_DWELL_MS, WRIST_ALPHA); hand={x:0,y:0,zoom:0,state:'idle'};lookX=lookY=0;radius=null; keys.clear(); buttonKey=null; taps.clear();
     if(!target || !initial) return;
     var o=target.item;
     if(target.kind==='model') o.cameraOrbit=initial.theta+'rad '+initial.phi+'rad '+initial.radius+'m';
@@ -151,8 +153,10 @@ const WORLD_STEERING_SCRIPT = `(function(){
     if(e.data.type==='augmentrart:hand'){
       lastHand=performance.now();
       var w=e.data.wrist || e.data;
-      hand=grammar({present:e.data.present===true,x:w.x,y:w.y,pinch:e.data.pinch===true,palmScale:e.data.palmScale || 0},performance.now());
-      lookX=hand.state==='look'?hand.x:0; lookY=hand.state==='look'?hand.y:0;
+      hand=grammar({present:e.data.present===true,x:w.x,y:w.y,pinch:e.data.pinch===true,pinchRatio:e.data.pinchRatio,pointing:e.data.pointing,palmScale:e.data.palmScale || 0},performance.now());
+      lookX+=hand.state==='look'?hand.x:0; lookY+=hand.state==='look'?hand.y:0;
+      if(hand.gesture==='Zoom'){ zoomView(hand.zoom); hand.zoom=0; }
+      parent.postMessage({type:'augmentrart:gesture',gesture:hand.gesture},'*');
     }
     if(e.data.type==='augmentrart:reset-view') reset();
     if(e.data.type==='augmentrart:steer'){
@@ -163,22 +167,34 @@ const WORLD_STEERING_SCRIPT = `(function(){
       }
     }
   });
-  function travel(f,s,zoom){
+  function zoomView(amount){
+    if(!amount || !find()) return;
+    if(target.kind==='model'){ travel(0,0,amount,1); return; }
+    var camera=target.kind==='three' ? target.item : (document.querySelector('a-scene') || {}).camera;
+    if(camera && Number.isFinite(camera.fov)){
+      camera.fov=Math.max(15,Math.min(110,camera.fov*(1-amount)));
+      camera.updateProjectionMatrix();
+    }
+  }
+  function travel(f,s,zoom,dt){
+    dt=dt===undefined?1:dt;
     if(!find()) return;
     if(target.kind==='model'){
       move(s*3,-f*3);
       if(zoom){
         var m=target.item, orbit=m.getCameraOrbit();
-        radius=Math.max(.05,Math.min(initial.radius*20,(radius===null?orbit.radius:radius)*(1-zoom*.025)));
+        radius=Math.max(.05,Math.min(initial.radius*20,(radius===null?orbit.radius:radius)*(1-zoom)));
         m.cameraOrbit=orbit.theta+'rad '+orbit.phi+'rad '+radius+'m';
       }
     } else {
       var o=target.item, angle=target.kind==='aframe' && target.controls && target.controls.yawObject ? target.controls.yawObject.rotation.y : o.rotation.y;
-      o.position.x+=(-Math.sin(angle)*(f+zoom)+Math.cos(angle)*s)*.045;
-      o.position.z+=(-Math.cos(angle)*(f+zoom)-Math.sin(angle)*s)*.045;
+      o.position.x+=(-Math.sin(angle)*f+Math.cos(angle)*s)*.045*dt;
+      o.position.z+=(-Math.cos(angle)*f-Math.sin(angle)*s)*.045*dt;
     }
   }
-  function tick(){
+  var lastTick=null;
+  function tick(now){
+    var dt=lastTick===null?0:Math.min(.1,Math.max(0,(now-lastTick)/1000)); lastTick=now;
     watchThree(window.THREE);
     if((keys.size || buttonKey || taps.size) && find()){
       var held=function(key){return keys.has(key)||buttonKey===key||taps.has(key)};
@@ -186,9 +202,13 @@ const WORLD_STEERING_SCRIPT = `(function(){
       var s=(keys.has('d')||held('arrowright')?1:0)-(keys.has('a')||held('arrowleft')?1:0);
       travel(f,s,0);
     }
-    if(performance.now()-lastHand>250){hand={x:0,y:0,zoom:0,state:'idle'};lookX=lookY=0;grammar=(${createHandGrammar.toString()})(); }
+    if(performance.now()-lastHand>250){if(hand.gesture) parent.postMessage({type:'augmentrart:gesture',gesture:null},'*');hand={x:0,y:0,zoom:0,state:'idle'};lookX=lookY=0;grammar=(${createHandGrammar.toString()})(filterHandSample, WRIST_DEAD_ZONE, PINCH_ENTER, PINCH_EXIT, PINCH_DWELL_MS, WRIST_ALPHA); }
     if(lookX || lookY){move(lookX*250,lookY*250);lookX=lookY=0;}
-    if(hand.state==='locked') travel(-hand.y,hand.x,hand.zoom);
+    if(hand.state==='locked'){
+      if(hand.gesture==='Zoom') travel(0,0,hand.zoom,dt*60);
+      else if(hand.gesture==='Orbit') move(hand.x*180*dt,hand.y*180*dt);
+      else travel(-hand.y,hand.x,0,dt*60);
+    }
     taps.clear();
     requestAnimationFrame(tick);
   }

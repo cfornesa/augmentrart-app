@@ -1,3 +1,6 @@
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { HandStatusPill, type HandStatus } from '../../components/scheme/Toast.js';
 declare const __DOWNLOAD_BUILD__: boolean;
 import { SCALES, VOICES, stepNote, movementSound, scaleMidi } from '../../../core/sonicPresets.js';
 import { instrumentRange, isBlackKey, rangeMidi, rangeSettings, DEFAULT_RANGE, START_OCTAVES, OCTAVE_COUNTS } from '../../../core/instrumentRange.js';
@@ -35,6 +38,19 @@ export function cameraPoint(x: number, y: number, sourceWidth: number, sourceHei
 
 export type Assets = { wasm: string; model: string; loader?: string; binary?: string };
 export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding: InstrumentBinding & { controls?: import('../../../core/exhibitControls.js').ExhibitControls }, assets: Assets, portable = false): () => void {
+  const pillHost = document.createElement('div');
+  pillHost.className = 'instrument-hand-status';
+  viewer.append(pillHost);
+  const pill = createRoot(pillHost);
+  let handStatus: HandStatus = 'off', gesture: string | null = null;
+  const showPill = () => pill.render(createElement(HandStatusPill, { status: handStatus, gesture }));
+  function gestureMessage(event: MessageEvent) {
+    const frames = viewer.querySelectorAll('iframe');
+    if (event.source !== frames[frames.length - 1]?.contentWindow || event.data?.type !== 'augmentrart:gesture') return;
+    const next = ['Look', 'Move', 'Orbit', 'Zoom'].includes(event.data.gesture) ? event.data.gesture : null;
+    if (next !== gesture) { gesture = next; showPill(); }
+  }
+  window.addEventListener('message', gestureMessage);
   let disposed = false, enabled = true, volume = 0.7, mode: 'piano' | 'theremin' = 'piano';
   const overrides = binding.slug ? voiceOverride(localStorage, binding.slug) : null;
   let voiceName = overrides?.read() ?? binding.instrument;
@@ -221,6 +237,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   let handRequested = false;
   function stopCamera() {
     movementActive = false; generation++;
+    handStatus = 'off'; gesture = null; showPill();
     handRequested = false; if (handButton) handButton.textContent = 'Start hand navigation';
     connection?.disconnect(); connection = undefined;
     if (cameraHeld) {
@@ -275,13 +292,15 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       if (binding.mode && binding.hand && (!binding.controls || handRequested) && (!binding.controls || binding.controls.sound) && audio()) movementActive = true;
       opacityLabel.hidden = (portable && !binding.camera) || Boolean(binding.controls && !binding.controls.camera);
       if (binding.hand && (!binding.controls || handRequested)) {
-        const release = await sharedTracking.subscribe(acquired, assets, ({ points: landmarks, palmScale, pinch }) => {
+        handStatus = 'preparing'; showPill();
+        const release = await sharedTracking.subscribe(acquired, assets, ({ points: landmarks, palmScale, pinch, pinchRatio, pointing }) => {
             if (!video || disposed || current !== generation) return;
             const point = landmarks?.[8];
             const wrist = landmarks?.[0];
             const pose = wrist ? cameraPoint(wrist.x, wrist.y, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight) : { x: 0, y: 0 };
             const { x, y } = point ? cameraPoint(point.x, point.y, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight) : { x: 0, y: 0 };
-            send({ type: 'augmentrart:hand', x, y, present: Boolean(point), palmScale, pinch, pose: pinch ? 'pinch' : 'open', wrist: pose });
+            const handMessage = { type: 'augmentrart:hand' as const, x, y, present: Boolean(point), palmScale, pinch, pinchRatio, pointing, pose: pinch ? 'pinch' as const : 'open' as const, wrist: pose };
+            send(handMessage);
             if (binding.mode && point && enabled && movementActive) {
               const sound = movementSound(x, y, palmScale, true, binding.mode);
               movementFilter?.frequency.rampTo(200 + sound.brightness * 10000, .06);
@@ -295,7 +314,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
               if (midi !== lastMidi) { if (lastMidi >= 0) note(lastMidi, false); note(midi, true); lastMidi = midi; }
             } else if (lastMidi >= 0) { note(lastMidi, false); lastMidi = -1; }
         });
-        if (disposed || current !== generation) release(); else unsubscribe = release;
+        if (disposed || current !== generation) release(); else { unsubscribe = release; handStatus = 'ready'; showPill(); }
       }
     } catch { if (current === generation) { stopCamera(); status.textContent = 'Camera unavailable. Touch and keys still work.'; } }
     finally { camera.disabled = false; }
@@ -379,6 +398,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   return () => {
     host.removeEventListener('exhibit-sound', roomSound);
     disposed = true; leave(); window.removeEventListener('pagehide', leave);
+    window.removeEventListener('message', gestureMessage); pill.unmount(); pillHost.remove();
     window.removeEventListener('keydown', keydown); window.removeEventListener('keyup', keyup);
     controls.forEach(c => c.remove()); portableStyle?.remove(); opacityLabel.remove(); keys.remove(); axis.remove(); rangeControls.remove(); status.remove();
   };
