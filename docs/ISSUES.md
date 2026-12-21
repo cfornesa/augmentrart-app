@@ -18281,6 +18281,108 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
 
+### S13-08: Slice 13 fixes: the four S13-06.1 blocking findings
+
+- **Depends on:** S13-06 merged. **S13-07 starts only after S13-08 merges** (a dependency, recorded here and on #164 by Muse); S13-08 therefore lands before S13-07 although it stands after it in the file (entries stand in slice order)
+- **Creates:** tests
+- **Changes:** `src/web/features/viewer/PieceViewer.tsx` (the world form key map), `src/web/styles.css` (the download panel floor), `src/web/features/download/DownloadButton.tsx` (the panel; read, and changed only if the rule needs a class there), `src/web/components/WallOverlay.tsx` (the room capture refusal path), `src/core/thumbnailCapture.ts` (read; changed only if the narrowed path needs it), `src/web/features/embed/EmbedCode.tsx`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
+- **GitHub number:** 165
+- **Milestone:** 13, "Slice 13: Viewing surface redesign"
+- **Status:** Open
+- **Standing WASD ruling (owner, #158 comment; re-ruled #163, comment 7897498265, Dec 20, 2026):** WASD never moves the camera on any surface; WASD belongs to the piano notes. Arrow keys only steer. This line writes the ruling into `docs/ISSUES.md`, where the S13-06.1 review (N10) found it missing.
+- **Source anchor:** the S13-06.1 review record (findings B1 to B4, N10) and the owner ruling on #163, comment 7897498265, Dec 20, 2026. The four recommendations were accepted as one set: **B1** remove the WASD map from the 3D world form and correct the DESIGN.md line that states it (arrow keys only, per the standing contract); **B2** add the 44 px rule to the piece download panel Download button; **B3** the DOM capture change stays, the refusal path narrows (one live frame that fails to inline no longer refuses the whole room capture), and the black-frame cause stays UNPROVEN and is not claimed fixed; **B4** restore the selectable embed code and the fallback text beside the two pills. Placement ruling: one fixes entry, S13-08, holds all four fixes and lands before S13-07.
+- **Target user profiles:** all four (Curious Visitor, Aspiring Creator, Independent Interactive Artist, and the owner as artist)
+- **Platform effect:** Browser. Plain React and CSS; the clipboard write stays the one browser call. Checked at 375 and 1280.
+- **What changes for existing users and pieces:** In the 3D world form, W A S D no longer steer the view; arrows and the movement cross do, and W A S D reach the piano notes. The piece download panel's Download button reaches 44 px. A room capture with one unreadable live frame again gives a picture with that frame empty, instead of "No picture could be taken." for the whole room. The embed field shows the selectable iframe code again, with the note "Select the code and copy it." when the clipboard refuses, beside the two pills. No piece, field or stored value changes.
+- **What must not break:** camera and its placements, microphone, instruments and their settings, hand steering with its grammar unchanged (`src/core/handGrammar.ts`), downloads with their permission floors, Take screenshot, the exhibit control hide flags (`src/core/exhibitControls.ts`), the settings registry and its two doors. Piece format unchanged. The sandbox stays allow-scripts only. The frame's own W A S D handler inside exported world pieces (`src/core/pieceDocument.ts` 142-147, which predates slice 13) is outside this entry's ruling and is not edited; the build reports it and does not touch it. The room, gallery and image forms stay arrows only. The embed pills still copy and confirm. Slices 9, 10, 11 and 12 stay at 0 Open.
+- **Maintainability criteria:** one key map (arrows only) in the world form; one floor rule for the panel; one capture path with one narrowed refusal condition; one embed component
+- **Smallest space:** no new field, table or dependency; no new component
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S13-08) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit that flips the status to **Closed** with the merge hash and proof.
+- **Acceptance criteria and pass test:** in Prompt S13-08.2, part 5.
+
+#### Prompt S13-08.1: write the fixes entry
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only
+- **Branch:** `docs/s13-08-fixes-entry`
+- **Status:** Open
+
+**1. Deliverables**
+This entry (S13-08) in `docs/ISSUES.md`, written from the S13-06.1 review record and the owner ruling on #163, comment 7897498265. Its scope paths are verified on the tree at `origin/main` `2aab218cf506d4761a037a4ded47a186583d2789`: the world form key map is `keyDirection` in `src/web/features/viewer/PieceViewer.tsx` (lines 243-254); the DESIGN line is `docs/DESIGN.md` line 576; the floor rules are in `src/web/styles.css` (room panel 1110-1116, panel position 1138); the panel is `src/web/features/download/DownloadButton.tsx` (the review named it `DownloadButton.tsx`; the tree's path is under `features/download/`, and the tree governs); the capture refusal is `src/web/components/WallOverlay.tsx` line 137 (the review also names `src/core/thumbnailCapture.ts` 48 and 96 for the DOM capture change, which stays); the embed field is `src/web/features/embed/EmbedCode.tsx`.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-08.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-08; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+None of its own. Documents only; no code, suite or browser runs.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+`git diff --check` clean; the diff holds only `docs/ISSUES.md`; the status lines this entry adds read Open, counted by line start.
+
+**5. Criteria and pass test**
+**Pass test:** the entry is committed on `docs/s13-08-fixes-entry`, pushed, and verified with `git ls-remote origin docs/s13-08-fixes-entry`. This entry is a planning record and an implementation go for nothing: the build waits for Prompt S13-08.2 and the owner's sign-off. Its own record is written by its merge close-out, as in the earlier slices.
+
+#### Prompt S13-08.2: build the four fixes
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/s13-08-fixes`
+- **Status:** Open
+
+**1. Deliverables**
+Four fixes, one branch.
+- **B1.** Remove the `keyDirection` W A S D map (`const mapped ...`) from the world form in `src/web/features/viewer/PieceViewer.tsx` so only the four arrow keys steer; correct `docs/DESIGN.md` line 576 to say arrow keys and the movement cross steer the world (no W A S D). The standing WASD ruling stays written in this entry's header.
+- **B2.** Add the 44 px floor (`min-height: 44px; min-width: 44px`) to the controls of the piece download panel (`scheme-settings piece-download-panel` in `src/web/features/download/DownloadButton.tsx`), in `src/web/styles.css`, scoped to `.piece-download-panel`; the existing `.room-scene`, `.immersive-surface` and `.piece-settings` rules stay.
+- **B3.** Keep the viewport-sized DOM capture (`src/core/thumbnailCapture.ts`). Narrow the refusal path at `src/web/components/WallOverlay.tsx` line 137: one live frame that fails to inline no longer returns no picture for the whole room; the picture is taken with that frame empty, as before slice 13. A resting image that cannot be inlined keeps its current handling unless the build record shows otherwise. The black-frame cause stays **UNPROVEN**; the record must not claim it fixed, and the S13-07 retest stands.
+- **B4.** Restore in `src/web/features/embed/EmbedCode.tsx` the selectable iframe code (a read-only textarea that selects its text on focus) and, on clipboard refusal, the note "Select the code and copy it.", beside the two pills; the pills still copy and confirm.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-08.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-08; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+In the world form W A S D do nothing to the view and arrows still steer, tap and hold as built; the download panel's Download button is at least 44 px at 375 and 1280; a room capture with a failed live frame still returns a picture; the embed field shows selectable code, and the fallback note on a refused clipboard, and the two pills copy and confirm.
+
+**3. Data structures and algorithms**
+No new field, table or dependency. B1 deletes a map. B2 adds one CSS rule. B3 changes one condition (a failed live frame no longer returns null for the capture). B4 restores one read-only textarea and one note.
+
+**4. Testing**
+Unit and component tests, created or updated by name (for example `tests/immersiveScheme.test.ts`, `tests/roomCapture.test.ts`, `tests/overlayGuide.test.ts`, `tests/pieceScheme.test.ts`, and `tests/e2e/embed.spec.ts`): W A S D no longer steer the world form and arrows still do; the panel button floor; a failed live frame no longer refuses the room capture; the selectable code and the fallback text are present and the two pills still copy. Then, as separate commands: `npm run check`; `npm test` (fresh disposable database `augmentrart_s13_08_test`; if that name exists, use the `_2` name, never drop or reuse one); `npm run build`; a Playwright run at 375 and 1280 (automated, simulated); `git diff --check` clean; the diff holds only the named files, tests, `docs/ISSUES.md` and `docs/DESIGN.md`.
+
+**5. Criteria and pass test**
+**Pass test:** all four profiles are served; at 375 and 1280 each of the four fixes is shown by its test; everything under "What must not break" still holds (camera, microphone, instruments, hand grammar unchanged, download floors, Take screenshot, `exhibitControls`, settings registry; piece format unchanged; sandbox allow-scripts only); the black-frame cause is stated UNPROVEN, not fixed; the branch is pushed on `feat/s13-08-fixes` and verified with `git ls-remote`. The owner's look stands at S13-07, which starts only after this entry merges.
+
+#### Prompt S13-08.3: merge of `feat/s13-08-fixes`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/s13-08-fixes`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-08.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-08; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+
+**2. Functionalities**
+`main` holds the branch's work and documents that match it. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files the entry and its build prompts name, with their tests; `git diff --check` is clean; on the merged result `npm test` (fresh disposable database `augmentrart_s13_08_merge_test`; if that name exists, use the `_2` name, never drop or reuse one) and `npm run check` pass, as separate commands; the remote tip is checked with `git ls-remote origin refs/heads/main`. Status check, in the working tree of the merged result: after the close-out commit no status line under this issue reads Open (counted by line start).
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed. After this merge, S13-07 may start.
+
 ## Slice 14: Personal spaces and design
 
 (The old slice 10, moved whole, with the Dec 17, 2026 additions below. It became slice 11 by the Dec 17, 2026 slice 10 insert, slice 12 by the Dec 18, 2026 slice 11 insert, slice 13 by the Dec 19, 2026 split, and slice 14 by the Dec 19, 2026 pass 5 insert. Its AI, sharing and profile items moved to slice 15 by the split. Its overlay button layout and control bar organisation items (old items 1 and 12) moved to slice 13 by the pass 5 insert; item numbers here are kept so that pointers hold, and items 1 and 12 are marked below.)
