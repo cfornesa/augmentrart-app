@@ -20383,7 +20383,7 @@ CONFIRMED: the pinned origin and tips matched, and the branch diff was 18 files,
 - **Changes:** `src/web/components/SiteHeader.tsx`, `src/web/styles.css` (the `.chrome-header`, `.chrome-toggle` and `.chrome-menu` rules), `tests/e2e/siteChrome.spec.ts`, `tests/e2e/auth.spec.ts`, `tests/e2e/public.spec.ts` (paths proven by S13-18.1), `docs/ISSUES.md`
 - **GitHub number:** 175
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** owner source items A1, A2
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** Browser; checked at 375, 768, 1280 and 1920.
@@ -20493,7 +20493,7 @@ The re-check passed on the unchanged merge tree. The record is closed. The build
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-18-header`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The header uses the 860 px CSS breakpoint. The logo remains left and the boxed menu items appear inline on the right at wide widths. Narrow widths retain the hamburger and dropdown. SiteHeader and AuthControls are unchanged. The build updates `tests/e2e/siteChrome.spec.ts`, `tests/e2e/public.spec.ts`, `tests/e2e/auth.spec.ts` and `tests/siteChrome.test.ts`. The owner widened scope to the public and auth specs after the starter's scope gate found desktop Menu-button steps in both, before source changes. Their header steps use inline items at desktop widths.
@@ -20543,7 +20543,7 @@ The local walk passed all four widths and both states, including the signed-in p
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-18-header`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -20562,6 +20562,24 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
 
+**S13-18.3 merge result**
+
+**1. Deliverables**
+Merged the build into main with merge commit 1913280566f11cf4f43a3f94d4bd4909374ebb7c. Close-out changes only this entry.
+
+**2. Functionalities**
+CONFIRMED: the header change is CSS only (`src/web/styles.css`, +16/-0); SiteHeader.tsx is unchanged. A min-width: 860px rule shows boxed menu buttons inline and hides the hamburger at wide widths. Narrow behavior is unchanged. The build widened the public and auth e2e scope and corrected the overlap assertion to check rectangle intersection. The signed-in menu diagnosis found Clerk hydration timing; the walk waits for the items without a source change.
+
+**3. Data structures and algorithms**
+No data changes. CSS controls the breakpoint; the overlap check uses rectangle intersection on both axes.
+
+**4. Testing**
+The pinned origin main and build tips matched. The branch diff was seven files, +177/-65. On the merged tree, npm test passed 368/368 using fresh database `augmentrart_s13_18_merge_run_053257`; npm run check, the web build and git diff --check passed.
+
+CONFIRMED by the build comparison: public and auth suites had 34 failures and 26 passes on both pinned main and the build branch, with every failure name matching. These failures are baseline state and remain recorded for S13-20 routing.
+
+**5. Criteria and pass test**
+The merged gates passed. The close-out closes all status lines in this entry. The remote main tip is verified after pushing.
 
 
 ### S13-19: Gallery atmosphere: a decision entry (new function, not a fix)
