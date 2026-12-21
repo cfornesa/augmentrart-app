@@ -165,6 +165,38 @@ const WORLD_STEERING_SCRIPT = `(function(){
         target.item.position.y+=e.data.amount;
       }
     }
+    if(e.data.type==='augmentrart:get-view' && find()){
+      var o=target.item, pose={kind:target.kind,yaw:yaw,pitch:pitch,forward:forward,side:side,radius:radius};
+      if(target.kind==='model'){
+        var orbit=o.getCameraOrbit(); pose.theta=orbit.theta;pose.phi=orbit.phi;pose.distance=orbit.radius;
+      } else {
+        pose.x=o.position.x;pose.y=o.position.y;pose.z=o.position.z;
+        pose.rx=o.rotation.x;pose.ry=o.rotation.y;pose.rz=o.rotation.z;
+        if(target.controls && target.controls.yawObject && target.controls.pitchObject){
+          pose.cy=target.controls.yawObject.rotation.y;pose.cx=target.controls.pitchObject.rotation.x;
+        }
+        var camera=target.kind==='three'?o:(document.querySelector('a-scene')||{}).camera;
+        if(camera && Number.isFinite(camera.fov)) pose.fov=camera.fov;
+      }
+      parent.postMessage({type:'augmentrart:view',request:e.data.request,pose:pose},'*');
+    }
+    if(e.data.type==='augmentrart:set-view' && find()){
+      var p=e.data.pose, o=target.item;
+      var numbers=function(names){return names.every(function(k){return Number.isFinite(p[k])})};
+      if(p && p.kind===target.kind && numbers(['yaw','pitch','forward','side'])){
+        if(target.kind==='model' && numbers(['theta','phi','distance'])){
+          o.cameraOrbit=p.theta+'rad '+p.phi+'rad '+p.distance+'m';
+        } else if(target.kind!=='model' && numbers(['x','y','z','rx','ry','rz'])){
+          o.position.set(p.x,p.y,p.z);o.rotation.set(p.rx,p.ry,p.rz);
+          if(target.controls && target.controls.yawObject && target.controls.pitchObject && numbers(['cy','cx'])){
+            target.controls.yawObject.rotation.y=p.cy;target.controls.pitchObject.rotation.x=p.cx;
+          }
+          var camera=target.kind==='three'?o:(document.querySelector('a-scene')||{}).camera;
+          if(camera && Number.isFinite(p.fov)){camera.fov=p.fov;camera.updateProjectionMatrix()}
+        } else return;
+        yaw=p.yaw;pitch=p.pitch;forward=p.forward;side=p.side;radius=Number.isFinite(p.radius)?p.radius:null;
+      }
+    }
     if(e.data.type==='augmentrart:reset-view') reset();
     if(e.data.type==='augmentrart:steer'){
       var key=e.data.key;

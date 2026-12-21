@@ -1248,3 +1248,12 @@ body:has(.room-scene--expanded) .chrome-header { display: none; }
 .room-scene { z-index: 11; }
 .guide-backdrop { pointer-events: none; background: transparent; }
 .guide-backdrop .hand-guide { pointer-events: auto; }
+
+.scheme-switch { min-width: 3.5rem; border-radius: 2rem; padding: .4rem .7rem; cursor: pointer; }
+.scheme-switch[aria-checked="true"] { background: #6755bc; color: white; }
+.scheme-setting-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+.instrument-dialog [data-instrument-section] { display: none; }
+.instrument-dialog[data-active="sound"] [data-instrument-section="sound"],
+.instrument-dialog[data-active="piano"] [data-instrument-section="piano"],
+.instrument-dialog[data-active="camera"] [data-instrument-section="camera"],
+.instrument-dialog[data-active="microphone"] [data-instrument-section="microphone"] { display: block; }

@@ -1,10 +1,11 @@
 import { START_OCTAVES, OCTAVE_COUNTS } from './instrumentRange.js';
-import { SCALES, GENRES } from './sonicPresets.js';
+import { SCALES, GENRES, PIECE_INSTRUMENT_VALUES } from './sonicPresets.js';
 export const PIECE_SETTINGS = [
   { key: 'click-placement', name: 'Where new things appear when you click', part: 'settings', attribute: 'data-click-placement', values: ['exact', 'top', 'middle', 'bottom'], default: 'exact' },
   { key: 'camera-overlay', name: 'Camera', part: 'settings', attribute: 'data-camera-overlay', values: ['off', 'on'], default: 'off' },
   { key: 'camera-placement', name: 'Where the camera shows', part: 'settings', attribute: 'data-camera-placement', values: ['overlay', 'background'], default: 'overlay' },
   { key: 'instrument', name: 'Instrument', part: 'settings', attribute: 'data-instrument', values: ['none', 'synth', 'amsynth', 'fmsynth', 'membranesynth', 'metalsynth', 'plucksynth', 'duosynth'], default: 'none' },
+  { key: 'sound-instrument', name: 'Sound instrument', part: 'settings', attribute: 'data-sound-instrument', values: PIECE_INSTRUMENT_VALUES, default: 'muted' },
   { key: 'start-octave', name: 'Starting octave', part: 'settings', attribute: 'data-start-octave', values: START_OCTAVES.map(String), default: '4' },
   { key: 'octave-count', name: 'Octave count', part: 'settings', attribute: 'data-octave-count', values: OCTAVE_COUNTS.map(String), default: '1' },
   { key: 'scale', name: 'Scale', part: 'settings', attribute: 'data-scale', values: Object.keys(SCALES), default: 'chromatic' },

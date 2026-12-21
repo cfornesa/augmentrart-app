@@ -4,7 +4,7 @@ import { readSetting } from './pieceRegistry.js';
 export function exhibitControls(settings: string, kind: 'interactive' | 'preview') {
   const binding = instrumentBinding(settings, true);
   const show = (key: 'camera' | 'piano' | 'theremin' | 'hand') => readSetting(settings, `exhibit-${key}`) !== 'hide';
-  const instrument = Boolean(binding && binding.instrument !== 'none');
+  const instrument = Boolean(binding && (binding.instrument !== 'none' || binding.soundInstrument));
   return {
     camera: Boolean(binding?.camera && show('camera')),
     piano: instrument && show('piano'),

@@ -44,3 +44,38 @@ test('camera released during permission prompt stops once permission resolves', 
   await pending;
   assert.equal(stops, 1);
 });
+
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { SettingSwitch } from '../src/web/components/scheme/SettingsPanel.js';
+import { PIECE_SETTINGS, explicitSetting } from '../src/core/pieceRegistry.js';
+import { MIC_EFFECTS, PIECE_INSTRUMENTS, namedVoicePreset } from '../src/core/sonicPresets.js';
+
+test('sound and mute use switch semantics', () => {
+  for (const name of ['Sound engine', 'Mute']) {
+    const html = renderToStaticMarkup(createElement(SettingSwitch, { name, checked: true, onChange() {} }));
+    assert.match(html, /role="switch"/);
+    assert.match(html, /aria-checked="true"/);
+    assert.doesNotMatch(html, /type="checkbox"/);
+  }
+});
+
+test('registry keys and attributes are unique and Sound preserves the legacy instrument', () => {
+  assert.equal(new Set(PIECE_SETTINGS.map(x => x.key)).size, PIECE_SETTINGS.length);
+  assert.equal(new Set(PIECE_SETTINGS.map(x => x.attribute)).size, PIECE_SETTINGS.length);
+  const legacy = writeSetting('<main></main>', 'synth', 'instrument');
+  assert.equal(readSetting(legacy, 'sound-instrument'), 'muted');
+  assert.equal(explicitSetting(legacy, 'sound-instrument'), undefined);
+  assert.equal(instrumentBinding(legacy)?.instrument, 'synth');
+  const selected = writeSetting(legacy, 'violin', 'sound-instrument');
+  assert.equal(instrumentBinding(selected)?.instrument, 'synth');
+  assert.equal(instrumentBinding(selected)?.soundInstrument, 'Violin');
+  assert.ok(isSettingOnlyChange(legacy, selected));
+  assert.equal(new Set(PIECE_INSTRUMENTS).size, PIECE_INSTRUMENTS.length);
+  assert.notDeepEqual(namedVoicePreset('Violin'), namedVoicePreset('Flute'));
+});
+
+test('microphone has seven distinct visitor effects', () => {
+  assert.deepEqual(MIC_EFFECTS.map(x => x.name), ['Distortion', 'Chorus', 'Tremolo', 'Pitch shift', 'Bitcrusher', 'Flanger', 'Ring mod']);
+  assert.equal(new Set(MIC_EFFECTS.map(x => x.key)).size, 7);
+});

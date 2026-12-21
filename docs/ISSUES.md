@@ -19113,7 +19113,7 @@ CONFIRMED: the merge was clean and all gates passed. The issue and prompt status
 
 - **Depends on:** S13-11 merged (true: the dialog system hosts the controls)
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** `src/core/pieceRegistry.ts` (the registry), `src/core/exhibitControls.ts`, `src/core/instrumentSignals.ts`, `src/core/sonicPresets.ts`, `src/web/components/scheme/SettingsPanel.tsx` (`PanelSection`, `PanelRow`), `src/web/components/WallOverlay.tsx` (`OverlayDialogPanel` and the exhibit dialog), `src/web/features/controls/ControlBar.tsx` (the piece dialog), `src/web/features/rooms/CollectionRoom.tsx` (the room dialog), `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/roomMicrophone.ts`, `src/web/features/instruments/InstrumentControls.tsx`, `src/web/features/editor/EditorPage.tsx` (the manual door), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md` (paths proven by the S13-12.1 record)
+- **Changes:** `src/core/pieceRegistry.ts` (the registry), `src/core/exhibitControls.ts`, `src/core/instrumentSignals.ts`, `src/core/sonicPresets.ts`, `src/web/components/scheme/SettingsPanel.tsx` (`PanelSection`, `PanelRow`), `src/web/components/WallOverlay.tsx` (`OverlayDialogPanel` and the exhibit dialog), `src/web/features/controls/ControlBar.tsx` (the piece dialog), `src/web/features/rooms/CollectionRoom.tsx` (the room dialog), `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/roomMicrophone.ts`, `src/web/features/instruments/InstrumentControls.tsx`, `src/web/features/editor/EditorPage.tsx` (the manual door), `src/web/styles.css`, `src/web/features/instruments/effects.ts` (owner-authorized widening for shared instrument effects), `src/core/pieceDocument.ts` (owner-authorized pose protocol), tests, `docs/ISSUES.md`, `docs/DESIGN.md` (paths proven by the S13-12.1 record)
 - **GitHub number:** 169
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
@@ -19263,6 +19263,46 @@ Component tests: switch semantics (role switch, not checkbox); each setting rend
 
 **5. Criteria and pass test**
 **Pass test:** all four profiles are served; the original's panel set and AugmentrART's set are both present with none dropped (R1); no dead control; existing pieces' sound is unchanged; the camera dialog and its opacity are separate from the microphone dialog (R5). The branch is pushed on `feat/s13-12-settings-instruments` and verified with `git ls-remote`. A build task ends with: commit, push the named branch, verify the remote tip, report all three.
+
+**Build record (Prompt S13-12.2).**
+
+**1. Deliverables**
+CONFIRMED: switches, separate settings dialogs, the per-piece Sound selector,
+visitor view actions and focused instrument controls are implemented. The
+owner authorized `src/web/features/instruments/effects.ts` to add the four
+missing effects while retaining the three existing effects. The owner also
+authorized `src/core/pieceDocument.ts` for the sandbox pose protocol.
+The exhibit controls sit inside the dialog panel.
+
+**2. Functionalities**
+CONFIRMED: Sound offers volume and Ambient, Movement and Melodic voice
+choices. Piano retains the keyboard and theremin. Camera and microphone
+have separate dialogs. Existing instrument settings retain their meaning.
+The new Sound selection defaults to Muted.
+
+**3. Data structures and algorithms**
+CONFIRMED: `data-sound-instrument` is the sole new stored setting on the
+existing settings element. Both editor and AI read the registry. Visitor
+poses use browser storage and source-checked sandbox messages. No group
+role or collection-level microphone setting was found in the code. Piece
+owners can configure the mic through the editor. ASSUMPTION: the named
+instrument palette uses synthesized presets; exact original-app names and
+timbres were not independently verified.
+
+**4. Testing**
+CONFIRMED: `npm run check` passed. `npm test` passed 276 of 276 on fresh
+`augmentrart_s13_12_settings_instruments_test_2`. The first database run
+found a settings fixture parity failure for display names; lowercase stored
+values fixed it. The final repeat passed 276 of 276 on fresh `augmentrart_s13_12_settings_instruments_test_3`. The production web build passed with a chunk-size warning.
+Chromium fixture checks passed for room, piece and exhibit dialogs at 375
+and 1280 pixels, including a simulated model pose save and restore.
+
+**5. Criteria and pass test**
+CONFIRMED: the named branch carries the implementation and this record.
+The remote tip is verified with `git ls-remote`. The status stays Open
+until the merge. Collection-wide microphone configuration remains unavailable. Exact original
+instrument parity remains unverified. No admin-level group role exists in
+the current code, so no group system was added.
 
 #### Prompt S13-12.3: merge of `feat/s13-12-settings-instruments`
 

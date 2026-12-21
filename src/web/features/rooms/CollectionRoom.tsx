@@ -1,3 +1,4 @@
+import { SettingsLinks, SoundSettings } from '../../components/scheme/SettingsPanel.js';
 import { useFloatRepeat } from '../../components/scheme/MovementCross.js';
 import { HandStatusPill, type HandStatus } from '../../components/scheme/Toast.js';
 import { HandGuideDialog } from '../../components/HandGuide.js';
@@ -285,13 +286,13 @@ export default function CollectionRoom() {
     opener.current = button ?? (document.activeElement instanceof HTMLButtonElement ? document.activeElement : null);
     setBinding(null); setOverlay(index);
   }
-  const soundAvailable = Boolean(audioPath || (binding && (binding.instrument !== 'none' || binding.mic)));
+  const soundAvailable = Boolean(audioPath || (binding && (binding.instrument !== 'none' || binding.soundInstrument || binding.mic)));
   const instrumentControls = (binding as (InstrumentBinding & { controls?: ExhibitControls }) | null)?.controls;
   function resetView() {
     stop(); cancelGlide();
     const home = { x: -(pieces.length - 1) * SLOT_PITCH / 2, z: 0 };
     positionRef.current = home; setPosition(home);
-    angleRef.current = { x: 0, y: 0 }; setAngle(angleRef.current); setZoom(.5);
+    angleRef.current = { x: 0, y: 0 }; setAngle(angleRef.current); setZoom(.5); setHeight(0);
   }
 
   return <main className="room-page">
@@ -363,25 +364,35 @@ export default function CollectionRoom() {
         floatDown={{ onPressStart: () => floating.start(-1), onPressEnd: floating.stop }} />
       <ZoomSlider value={zoom} onChange={setZoom} />
       {panel && <OverlayDialogPanel title="Piece controls" close={() => setOpenDialog(null)}>
-        <PanelSection title="Sound">
-          <PanelRow name="Sound engine"><input type="checkbox" checked={sound.engineOn}
-            onChange={e => changeSound({ ...sound, engineOn: e.target.checked })} /></PanelRow>
-          <PanelRow name="Mute"><input type="checkbox" checked={sound.muted}
-            onChange={e => changeSound({ ...sound, muted: e.target.checked })} /></PanelRow>
-          <PanelRow name="Volume"><input type="range" min="0" max="1" step=".01" value={sound.volume}
-            onChange={e => changeSound({ ...sound, volume: Number(e.target.value) })} /></PanelRow>
+        <SettingsLinks open={setOpenDialog} sound={soundAvailable} piano={Boolean(instrumentControls?.sound && overlay === null)}
+          camera microphone={Boolean(micControls)} />
+        <PanelSection title="View">
+          <button type="button" onClick={resetView}>Default</button>
+          <button type="button" onClick={() => {
+            try { localStorage.setItem('augmentrart:view:' + (artist ?? 'platform'), JSON.stringify({ position, angle, zoom, height })); } catch { /* storage unavailable */ }
+          }}>Save current view</button>
+          <button type="button" onClick={() => {
+            try {
+              const saved = JSON.parse(localStorage.getItem('augmentrart:view:' + (artist ?? 'platform')) ?? 'null');
+              if (saved && [saved.position?.x, saved.position?.z, saved.angle?.x, saved.angle?.y, saved.zoom, saved.height].every(Number.isFinite)) {
+                stop(); cancelGlide(); positionRef.current = saved.position; setPosition(saved.position);
+                angleRef.current = saved.angle; setAngle(saved.angle); setZoom(saved.zoom); setHeight(saved.height); return;
+              }
+            } catch { /* storage unavailable */ }
+            resetView(); setHeight(0);
+          }}>Reset view</button>
         </PanelSection>
-        <PanelSection title="Camera and hand control">
-
-          {handActive && overlay === null && <HandReadout readout={readout} controller={controller} />}
-        </PanelSection>
-        {overlay === null && micControls && <PanelSection title="Microphone">{micControls}</PanelSection>}
-        {overlay === null && binding && instrumentControls?.sound && <PanelSection title="Instruments">
-          <div ref={node => { if (node) node.append(instrumentHost); }} />
-        </PanelSection>}
+        {handActive && overlay === null && <HandReadout readout={readout} controller={controller} />}
         <p role="status">{selection.live.length} live slots</p>
       </OverlayDialogPanel>}
-      {openDialog === 'camera' && <OverlayDialogPanel title="Camera" close={() => setOpenDialog(null)}><div ref={setCameraControls} /></OverlayDialogPanel>}
+      {(openDialog === 'sound' || openDialog === 'piano' || openDialog === 'camera' || openDialog === 'microphone') &&
+        <OverlayDialogPanel title={openDialog[0]!.toUpperCase() + openDialog.slice(1)} close={() => setOpenDialog('settings')}>
+          {openDialog === 'sound' && <SoundSettings sound={sound} change={changeSound} />}
+          {openDialog === 'microphone' && micControls}
+          {openDialog === 'camera' && <div ref={setCameraControls} />}
+          {(openDialog === 'sound' || openDialog === 'piano') && <div className="instrument-dialog" data-active={openDialog}
+            ref={node => { if (node) node.append(instrumentHost); }} />}
+        </OverlayDialogPanel>}
       {openDialog === 'guide' && <HandGuideDialog close={() => setOpenDialog(null)} />}
       {openDialog === 'download' && <OverlayDialogPanel title="Download" close={() => setOpenDialog(null)}><RoomDownload /></OverlayDialogPanel>}
       {overlay === null && binding && instrumentControls?.sound && createPortal(

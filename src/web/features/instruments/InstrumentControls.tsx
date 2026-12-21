@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HandStatusPill, type HandStatus } from '../../components/scheme/Toast.js';
 declare const __DOWNLOAD_BUILD__: boolean;
-import { SCALES, VOICES, stepNote, movementSound, scaleMidi } from '../../../core/sonicPresets.js';
+import { SCALES, VOICES, MIC_EFFECTS, VISITOR_VOICES, namedVoicePreset, stepNote, movementSound, scaleMidi } from '../../../core/sonicPresets.js';
 import { instrumentRange, isBlackKey, rangeMidi, rangeSettings, DEFAULT_RANGE, START_OCTAVES, OCTAVE_COUNTS } from '../../../core/instrumentRange.js';
 import { rangeOverride } from './rangeOverride.js';
 import { voiceOverride } from './voiceOverride.js';
@@ -54,6 +54,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   let disposed = false, enabled = true, volume = 0.7, mode: 'piano' | 'theremin' = 'piano';
   const overrides = binding.slug ? voiceOverride(localStorage, binding.slug) : null;
   let voiceName = overrides?.read() ?? binding.instrument;
+  let activeVoice = '';
   const rangeStore = binding.slug ? rangeOverride(sessionStorage, binding.slug) : null;
   const pieceRange = binding.range ?? DEFAULT_RANGE;
   let selection = rangeStore?.read() ?? pieceRange;
@@ -65,6 +66,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   const cameraStream = sharedTracking.camera;
   let cameraHeld = false, micActive = false, micPending = false, micGeneration = 0;
   let chain: ReturnType<typeof createEffects> | null = null;
+  let micChain: ReturnType<typeof createEffects> | null = null;
   let micObserver: MutationObserver | undefined;
   let stream: MediaStream | null = null, video: HTMLVideoElement | null = null;
   let connection: MutationObserver | undefined;
@@ -86,17 +88,27 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   function send(signal: InstrumentSignal) {
     viewer.querySelectorAll('iframe').forEach(frame => frame.contentWindow?.postMessage(signal, '*'));
   }
-  function audio() {
+  function audio(category: 'Ambient' | 'Movement' | 'Melodic' = 'Melodic') {
     if (disposed || !enabled) return false;
     void Tone.start().catch(() => { status.textContent = 'Sound could not start.'; });
     if (!chain) chain = createEffects(binding.effects ?? [], enabled ? volume : 0);
+    const index = VISITOR_VOICES.indexOf(category);
+    const chosen = visitorStores[index]?.read();
+    const nextVoice = chosen ?? binding.instrument;
+    const identity = category + ':' + nextVoice;
+    if (piano && activeVoice !== identity) {
+      piano.dispose(); theremin?.dispose(); movementFilter?.dispose();
+      piano = null; theremin = null; movementFilter = null;
+    }
     if (!piano) {
+      activeVoice = identity; voiceName = nextVoice;
       const families = { synth: Tone.Synth, amsynth: Tone.AMSynth, fmsynth: Tone.FMSynth, membranesynth: Tone.MembraneSynth,
         metalsynth: Tone.MetalSynth, plucksynth: Tone.Synth, duosynth: Tone.DuoSynth };
-      const voice = families[voiceName as keyof typeof families] ?? Tone.Synth;
-      piano = new Tone.PolySynth(voice as typeof Tone.Synth).connect(chain.input);
+      const named = binding.soundInstrument && !chosen;
+      const voice = named ? Tone.Synth : families[voiceName as keyof typeof families] ?? Tone.Synth;
+      piano = new Tone.PolySynth(voice as typeof Tone.Synth, ...(named ? [namedVoicePreset(binding.soundInstrument!)] as const : [])).connect(chain.input);
       movementFilter = new Tone.Filter(20000, 'lowpass').connect(chain.input);
-      theremin = new (voice as typeof Tone.Synth)().connect(movementFilter);
+      theremin = new (voice as typeof Tone.Synth)(named ? namedVoicePreset(binding.soundInstrument!) : undefined).connect(movementFilter);
       updateVolume();
     }
     return true;
@@ -104,8 +116,8 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   function updateVolume() {
     if (chain) chain.master.gain.rampTo(enabled ? volume : 0, 0.03);
   }
-  function note(midi: number, on: boolean) {
-    if (on && audio()) {
+  function note(midi: number, on: boolean, category: 'Ambient' | 'Movement' | 'Melodic' = 'Melodic') {
+    if (on && audio(category)) {
       const frequency = Tone.Frequency(midi, 'midi').toNote();
       if (mode === 'piano') piano?.triggerAttackRelease(frequency, '8n');
       else theremin?.triggerAttack(frequency);
@@ -189,21 +201,26 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   const clearRange = document.createElement('button'); clearRange.type = 'button'; clearRange.className = 'button--secondary'; clearRange.textContent = 'Clear range';
   clearRange.onclick = () => { rangeStore?.clear(); selection = pieceRange; syncRange(); };
   rangeControls.append(clearRange); syncRange();
-  if (binding.instrument === 'none' || (binding.controls && !binding.controls.sound)) rangeControls.hidden = true;
-  if (overrides && binding.instrument !== 'none') {
-    const select = document.createElement('select'); select.setAttribute('aria-label', 'Your voice');
-    const original = document.createElement('option'); original.value = ''; original.textContent = 'Piece voice'; select.append(original);
-    for (const v of VOICES) { const option = document.createElement('option'); option.value = v; option.textContent = v; select.append(option); }
-    select.value = overrides.read() ?? '';
-    function changeVoice() {
-      const hadAudio = Boolean(piano);
-      stopAudio();
-      voiceName = overrides?.read() ?? binding.instrument;
-      if (hadAudio) audio();
+  if ((binding.instrument === 'none' && !binding.soundInstrument) || (binding.controls && !binding.controls.sound)) rangeControls.hidden = true;
+  const voiceSelectors: HTMLSelectElement[] = [];
+  const visitorStores = binding.slug ? VISITOR_VOICES.map((name, i) =>
+    voiceOverride(localStorage, binding.slug! + (i === 2 ? '' : ':' + name.toLowerCase()))) : [];
+  if (visitorStores.length && (binding.instrument !== 'none' || binding.soundInstrument)) {
+    for (const [index, name] of VISITOR_VOICES.entries()) {
+      const store = visitorStores[index]!;
+      const label = document.createElement('label'); label.textContent = name + ' ';
+      const select = document.createElement('select'); select.setAttribute('aria-label', name);
+      const original = document.createElement('option'); original.value = ''; original.textContent = 'Piece voice'; select.append(original);
+      for (const v of VOICES) { const option = document.createElement('option'); option.value = v; option.textContent = v; select.append(option); }
+      select.value = store.read() ?? '';
+      select.onchange = () => {
+        if (select.value) store.write(select.value); else store.clear();
+        const hadAudio = Boolean(piano); stopAudio();
+        voiceName = store.read() ?? binding.instrument;
+        if (hadAudio) audio();
+      };
+      label.append(select); host.append(label); voiceSelectors.push(select);
     }
-    select.onchange = () => { if (select.value) overrides.write(select.value); else overrides.clear(); changeVoice(); };
-    host.append(select); controls.push(select);
-    button('Clear voice', () => { overrides.clear(); select.value = ''; changeVoice(); });
   }
   let automatic: HTMLButtonElement | undefined;
   function stopSteps() {
@@ -219,19 +236,23 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       const tick = () => {
         const midi = stepNote(scale, range.lowMidi, stepIndex, Math.random);
         stepIndex = scale.indexOf(midi - range.lowMidi);
-        note(midi, true);
+        note(midi, true, 'Ambient');
       };
       tick(); timer = window.setInterval(tick, binding.mode === 'ambient' ? 800 : 250);
       if (automatic) automatic.textContent = 'Stop sequence';
     });
   }
-  const pressed = new Set<string>();
+  const pressed = new Map<string, number>();
   function keydown(e: KeyboardEvent) {
     const k = e.key.toLowerCase(), i = letters.indexOf(k);
-    if (keys.hidden || i < 0 || notes[i] === undefined || e.repeat || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName ?? '')) return;
-    pressed.add(k); note(notes[i]!, true);
+    const midi = k === 'w' ? scaleMidi(range.lowMidi + 1, scale) : notes[i];
+    if (keys.hidden || midi === undefined || e.repeat || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName ?? '')) return;
+    pressed.set(k, midi); note(midi, true);
   }
-  function keyup(e: KeyboardEvent) { const k = e.key.toLowerCase(); if (pressed.delete(k)) note(notes[letters.indexOf(k)]!, false); }
+  function keyup(e: KeyboardEvent) {
+    const k = e.key.toLowerCase(), midi = pressed.get(k);
+    if (midi !== undefined) { pressed.delete(k); note(midi, false); }
+  }
   window.addEventListener('keydown', keydown); window.addEventListener('keyup', keyup);
   let handButton: HTMLButtonElement | undefined;
   let handRequested = false;
@@ -289,7 +310,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       await video.play();
       if (current !== generation || disposed) return;
       camera.textContent = 'Stop camera';
-      if (binding.mode && binding.hand && (!binding.controls || handRequested) && (!binding.controls || binding.controls.sound) && audio()) movementActive = true;
+      if (binding.mode && binding.hand && (!binding.controls || handRequested) && (!binding.controls || binding.controls.sound) && audio('Movement')) movementActive = true;
       opacityLabel.hidden = (portable && !binding.camera) || Boolean(binding.controls && !binding.controls.camera);
       if (binding.hand && (!binding.controls || handRequested)) {
         handStatus = 'preparing'; showPill();
@@ -301,7 +322,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
             const { x, y } = point ? cameraPoint(point.x, point.y, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight) : { x: 0, y: 0 };
             const handMessage = { type: 'augmentrart:hand' as const, x, y, present: Boolean(point), palmScale, pinch, pinchRatio, pointing, pose: pinch ? 'pinch' as const : 'open' as const, wrist: pose };
             send(handMessage);
-            if (binding.mode && point && enabled && movementActive) {
+            if (binding.mode && point && enabled && movementActive && audio('Movement')) {
               const sound = movementSound(x, y, palmScale, true, binding.mode);
               movementFilter?.frequency.rampTo(200 + sound.brightness * 10000, .06);
               if (theremin) {
@@ -325,13 +346,15 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   }
   let micButton: HTMLButtonElement | undefined, unmuteButton: HTMLButtonElement | undefined;
   function stopMic() {
-    micGeneration++; micPending = false; micActive = false; microphone.stop();
+    micGeneration++; micPending = false; micActive = false; microphone.stop(); micChain?.dispose(); micChain = null;
     micObserver?.disconnect(); micObserver = undefined;
     if (!(typeof __DOWNLOAD_BUILD__ !== 'undefined' && __DOWNLOAD_BUILD__)) {
       if (micButton) { micButton.textContent = 'Start microphone'; micButton.disabled = false; }
       if (unmuteButton) { unmuteButton.hidden = true; unmuteButton.textContent = 'Unmute microphone'; }
     }
   }
+  let micEffect = "";
+  let micSelect: HTMLSelectElement | undefined;
   if (binding.mic && !portable && !(typeof __DOWNLOAD_BUILD__ !== 'undefined' && __DOWNLOAD_BUILD__)) {
     micButton = button('Start microphone', () => {
       if (micActive || micPending) { stopMic(); return; }
@@ -342,7 +365,9 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       const frame = frames[frames.length - 1];
       micObserver = new MutationObserver(() => { if (!frame?.isConnected) stopMic(); });
       micObserver.observe(document, { childList: true, subtree: true });
-      void microphone.start(chain.input).then(started => {
+      micChain = createEffects(micEffect ? [micEffect] : [], 1, false);
+      micChain.master.connect(chain.input);
+      void microphone.start(micChain.input).then(started => {
         if (!started || current !== micGeneration || disposed) return;
         micPending = false; micActive = true;
         if (micButton) micButton.textContent = 'Stop microphone';
@@ -358,6 +383,13 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       if (unmuteButton) unmuteButton.textContent = unmute ? 'Mute microphone' : 'Unmute microphone';
     });
     unmuteButton.hidden = true;
+    const label = document.createElement('label'); label.textContent = 'Microphone effect ';
+    micSelect = document.createElement('select');
+    for (const item of [{ key: '', name: 'None' }, ...MIC_EFFECTS]) {
+      const option = document.createElement('option'); option.value = item.key; option.textContent = item.name; micSelect.append(option);
+    }
+    micSelect.onchange = () => { stopMic(); micEffect = micSelect!.value; };
+    label.append(micSelect); host.append(label);
   }
   function stopAudio() {
     stopSteps();
@@ -393,6 +425,19 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   }
   const stop = button('Stop', () => { stopCamera(); keys.hidden = true; axis.hidden = true; releaseAxis(); stopAudio(); });
   host.append(opacityLabel, rangeControls, keys, axis, status);
+  const sections: Record<string, Node[]> = {
+    sound: [sound, slider, ...voiceSelectors.map(select => select.parentElement!)],
+    piano: [pianoButton, thereminButton, keys, axis, rangeControls, ...(automatic ? [automatic] : []), stop],
+    camera: [camera, opacityLabel, ...(handButton ? [handButton] : [])],
+    microphone: [...(micButton ? [micButton] : []), ...(unmuteButton ? [unmuteButton] : []), ...(micSelect?.parentElement ? [micSelect.parentElement] : [])]
+  };
+  for (const [name, nodes] of Object.entries(sections)) {
+    if (name === 'camera' && binding.controls && !binding.controls.camera && !binding.controls.hand) continue;
+    if (name === 'piano' && binding.instrument === 'none' && !binding.soundInstrument) continue;
+    if (name === 'microphone' && !micButton) continue;
+    const section = document.createElement('div'); section.dataset.instrumentSection = name;
+    section.append(...nodes); host.append(section);
+  }
   function leave() { stopCamera(); stopAudio(); }
   window.addEventListener('pagehide', leave);
   return () => {
@@ -400,6 +445,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     disposed = true; leave(); window.removeEventListener('pagehide', leave);
     window.removeEventListener('message', gestureMessage); pill.unmount(); pillHost.remove();
     window.removeEventListener('keydown', keydown); window.removeEventListener('keyup', keyup);
+    host.querySelectorAll('[data-instrument-section]').forEach(c => c.remove());
     controls.forEach(c => c.remove()); portableStyle?.remove(); opacityLabel.remove(); keys.remove(); axis.remove(); rangeControls.remove(); status.remove();
   };
 }

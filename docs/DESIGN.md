@@ -797,3 +797,12 @@ deployed build in S13-20.
 
 
 **CONFIRMED (S13-11.2)** The viewing surfaces use a single dialog selection for settings, guide, camera and download. Turn, reset and supported float actions sit over the view. Fullscreen uses one toggle with in-page expansion as a fallback. Viewing errors offer no retry button. The hand status pill remains unchanged.
+
+
+**CONFIRMED (S13-12.2)** Sound and mute use switches with switch semantics.
+The controls panel opens Sound, Piano, Camera and Microphone dialogs for
+supported controls. Camera opacity stays with Camera. The microphone starts
+off and visitor effect selection is available after the artist enables it.
+The focused piece supplies the room's instrument controls. View offers
+Default, Save current view and Reset view where pose controls are available.
+Visitor poses are stored in the browser.
