@@ -19768,7 +19768,7 @@ CONFIRMED: both pinned tips and the six-file +219/-3 diff matched. The merge was
 - **Changes:** a new file `src/core/pieceCapabilities.ts` for the contract; `src/core/exhibitControls.ts` (delegates to it); `src/core/pieceKind.ts` (read only unless the build extends it); `src/web/components/roomKinds.ts`; `src/web/features/controls/ControlBar.tsx`; `src/web/features/viewer/PieceViewer.tsx`; `src/web/components/RoomPiece.tsx`; `src/web/features/rooms/CollectionRoom.tsx`; `src/web/features/instruments/InstrumentControls.tsx`; `src/web/components/HandGuide.tsx` (per-profile step lists); `src/core/downloadBundle.ts` only if its test is folded in; tests; `docs/ISSUES.md`, `docs/DESIGN.md`. No version or piece type changes and no new field (proven by S13-15.1)
 - **GitHub number:** 172
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** owner source items H1, H3, H4
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** Browser; no platform change.
@@ -19874,7 +19874,7 @@ CONFIRMED: the prompt and its record status are Closed. The close-out diff is co
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-15-capability-contract`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 One pure capability function in `src/core` taking a piece version and returning which chrome renders (H1): sound only when the version carries sonic parameters; the piano only when the melodic voice exists; the camera theremin only when a hand-tracking voice exists; hand control on unless the piece turns it off; camera view on unless the camera column turns it off; camera placement default background for three and aframe, overlay for 2D modes. The overlay and dialog components from S13-11 and S13-12 read it, so no control renders without its function. Per-type guide step sets (H4): the five-step order is kept as the default; a piece type may add the original's extra steps (Interaction ownership, Return to interact) after them without reordering the five (R8).
@@ -19919,7 +19919,7 @@ CONFIRMED: table and exhibit regression tests pass. The browser fixtures show fi
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-15-capability-contract`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -19938,6 +19938,22 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
 
+**S13-15.3 merge close-out**
+
+**1. Deliverables**
+CONFIRMED: merged the capability contract into `main` at `a9dd2c410467292852cc11ba7fddca1ff5e2719e`. This commit closes the issue and its build and merge prompts.
+
+**2. Functionalities**
+The merge carries the shared capability contract and per-type guide steps. No additional behaviour was introduced.
+
+**3. Data structures and algorithms**
+No additional data structures or algorithms.
+
+**4. Testing**
+CONFIRMED: 359/359 tests passed on a fresh disposable database. TypeScript and the web build passed. The build emitted the expected chunk-size warning. The merge diff passed `git diff --check`.
+
+**5. Criteria and pass test**
+CONFIRMED: the pinned tips and 13-file +254/-37 diff matched. The merge was clean. Verify the pushed close-out tip with `git ls-remote origin main`. All S13-15 status lines are Closed.
 
 
 ### S13-16: Per-engine mounts, gallery piece dialog, approach animation
