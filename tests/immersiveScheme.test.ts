@@ -16,3 +16,10 @@ test('scheme controls without actions do not render dead buttons or sliders', ()
   assert.equal(renderToStaticMarkup(createElement(IconButton, { name: 'Unavailable', icon: 'x' })), '');
   assert.equal(renderToStaticMarkup(createElement(ZoomSlider, { value: .5 })), '');
 });
+
+test('world steering accepts arrows and leaves piano keys alone', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const viewer = await readFile('src/web/features/viewer/PieceViewer.tsx', 'utf8');
+  assert.match(viewer, /return isDirection\(key\) \? key : null;/);
+  assert.match(viewer, /const isDirection[\s\S]*?'ArrowUp'[\s\S]*?'ArrowDown'/);
+});

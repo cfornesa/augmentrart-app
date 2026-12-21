@@ -52,3 +52,27 @@ test('download eligibility requires the owner read and an active enabled piece',
     else Reflect.deleteProperty(globalThis, 'window');
   }
 });
+
+test('download panel controls have the same 44 pixel floor', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile('src/web/styles.css', 'utf8');
+  assert.match(css, /\.piece-download-panel :is\(button, input, select\) \{ min-height: 44px; min-width: 44px; \}/);
+});
+
+test('exported world accepts only arrow key steering', async () => {
+  const { buildPieceDocument } = await import('../src/core/pieceDocument.js');
+  const { runInNewContext } = await import('node:vm');
+  const document = buildPieceDocument({ title: 'Test', worldSteering: true,
+    version: { htmlCode: '', cssCode: '', generatedCode: '' } });
+  const script = document.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(script);
+  const handlers: Record<string, (event: { key: string; preventDefault(): void }) => void> = {};
+  runInNewContext(script, { window: { addEventListener(name: string, fn: typeof handlers[string]) { handlers[name] = fn; } },
+    requestAnimationFrame() {}, performance: { now: () => 0 } });
+  for (const key of ['w', 'a', 's', 'd', 'W', 'A', 'S', 'D', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
+    let prevented = false;
+    handlers.keydown!({ key, preventDefault() { prevented = true; } });
+    assert.equal(prevented, key.startsWith('Arrow'), key);
+    handlers.keyup!({ key, preventDefault() {} });
+  }
+});

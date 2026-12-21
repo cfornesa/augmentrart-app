@@ -18285,7 +18285,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 - **Depends on:** S13-06 merged. **S13-07 starts only after S13-08 merges** (a dependency, recorded here and on #164 by Muse); S13-08 therefore lands before S13-07 although it stands after it in the file (entries stand in slice order)
 - **Creates:** tests
-- **Changes:** `src/web/features/viewer/PieceViewer.tsx` (the world form key map), `src/web/styles.css` (the download panel floor), `src/web/features/download/DownloadButton.tsx` (the panel; read, and changed only if the rule needs a class there), `src/web/components/WallOverlay.tsx` (the room capture refusal path), `src/core/thumbnailCapture.ts` (read; changed only if the narrowed path needs it), `src/web/features/embed/EmbedCode.tsx`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
+- **Changes:** `src/web/features/viewer/PieceViewer.tsx` (the world form key map), `src/core/pieceDocument.ts` (frame key handler only, per owner widening #165), `src/web/styles.css` (the download panel floor), `src/web/features/download/DownloadButton.tsx` (the panel; read, and changed only if the rule needs a class there), `src/web/components/WallOverlay.tsx` (the room capture refusal path), `src/core/thumbnailCapture.ts` (read; changed only if the narrowed path needs it), `src/web/features/embed/EmbedCode.tsx`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
 - **GitHub number:** 165
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
@@ -18294,7 +18294,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Target user profiles:** all four (Curious Visitor, Aspiring Creator, Independent Interactive Artist, and the owner as artist)
 - **Platform effect:** Browser. Plain React and CSS; the clipboard write stays the one browser call. Checked at 375 and 1280.
 - **What changes for existing users and pieces:** In the 3D world form, W A S D no longer steer the view; arrows and the movement cross do, and W A S D reach the piano notes. The piece download panel's Download button reaches 44 px. A room capture with one unreadable live frame again gives a picture with that frame empty, instead of "No picture could be taken." for the whole room. The embed field shows the selectable iframe code again, with the note "Select the code and copy it." when the clipboard refuses, beside the two pills. No piece, field or stored value changes.
-- **What must not break:** camera and its placements, microphone, instruments and their settings, hand steering with its grammar unchanged (`src/core/handGrammar.ts`), downloads with their permission floors, Take screenshot, the exhibit control hide flags (`src/core/exhibitControls.ts`), the settings registry and its two doors. Piece format unchanged. The sandbox stays allow-scripts only. The frame's own W A S D handler inside exported world pieces (`src/core/pieceDocument.ts` 142-147, which predates slice 13) is outside this entry's ruling and is not edited; the build reports it and does not touch it. The room, gallery and image forms stay arrows only. The embed pills still copy and confirm. Slices 9, 10, 11 and 12 stay at 0 Open.
+- **What must not break:** camera and its placements, microphone, instruments and their settings, hand steering with its grammar unchanged (`src/core/handGrammar.ts`), downloads with their permission floors, Take screenshot, the exhibit control hide flags (`src/core/exhibitControls.ts`), the settings registry and its two doors. Piece format unchanged. The sandbox stays allow-scripts only. The owner widening on #165, comment 7897637993, Dec 20, 2026 includes the exported world frame handler in `src/core/pieceDocument.ts` for removal of W A S D steering only. Arrows keep steering. The room, gallery and image forms stay arrows only. The embed pills still copy and confirm. Slices 9, 10, 11 and 12 stay at 0 Open.
 - **Maintainability criteria:** one key map (arrows only) in the world form; one floor rule for the panel; one capture path with one narrowed refusal condition; one embed component
 - **Smallest space:** no new field, table or dependency; no new component
 - **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S13-08) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
@@ -18358,6 +18358,23 @@ Unit and component tests, created or updated by name (for example `tests/immersi
 
 **5. Criteria and pass test**
 **Pass test:** all four profiles are served; at 375 and 1280 each of the four fixes is shown by its test; everything under "What must not break" still holds (camera, microphone, instruments, hand grammar unchanged, download floors, Take screenshot, `exhibitControls`, settings registry; piece format unchanged; sandbox allow-scripts only); the black-frame cause is stated UNPROVEN, not fixed; the branch is pushed on `feat/s13-08-fixes` and verified with `git ls-remote`. The owner's look stands at S13-07, which starts only after this entry merges.
+
+**Build record (S13-08.2, Codex, GPT Luna 6.1, Medium).**
+
+**1. Deliverables**
+B1 removes the world W A S D map and narrows the exported frame key handler to arrows. DESIGN.md now identifies W A S D as piano keys. B2 adds the panel control floor. B3 leaves unreadable live frames empty while retaining the resting-image refusal. B4 restores selectable code and the clipboard refusal note beside the copy pills.
+
+**2. Functionalities**
+The Curious Visitor steers with arrows and the movement cross. The Independent Interactive Artist gets arrow steering in the download. The panel controls have a 44 px floor. A missing live frame no longer refuses the room picture. Clipboard refusal leaves a manual copy path. The DOM capture stays unchanged. The black-frame cause remains UNPROVEN and the S13-07 retest stands.
+
+**3. Data structures and algorithms**
+No new field, table or dependency. The key filter and refusal condition are narrower. The existing frame replacement handles empty slots.
+
+**4. Testing**
+`npm run check` passed, `npm test` passed 270/270 on the fresh disposable `augmentrart_s13_08_test`, and `npm run build` passed. Chromium required the outside-sandbox route after macOS denied Mach port registration. Simulated Playwright embed runs passed at 375 and 1280, with 16 spec cases and 2 auth setups. No real-user or WCAG claim. `git diff --check` passed.
+
+**5. Criteria and pass test**
+The four fixes and the handler widening are covered by the named tests. Camera, microphone, instruments, hand grammar, download permissions, screenshot, hide flags, settings and sandbox contracts retain their existing paths. The branch push and remote tip are verified separately in the build report.
 
 #### Prompt S13-08.3: merge of `feat/s13-08-fixes`
 

@@ -573,7 +573,7 @@ A dim room with a floor and walls; the running piece hangs framed on the facing 
 
 ## Immersive world view (3D pieces)
 
-The piece fills the view and the viewer moves inside it. Drag or swipe looks around; arrow keys, W A S D and the movement cross steer the world. The top groups hold navigation and actions, with one settings panel and a slider for view scale. Reset view restores framing and zoom. There are no float controls. Fullscreen applies to the view.
+The piece fills the view and the viewer moves inside it. Drag or swipe looks around; arrow keys and the movement cross steer the world. W A S D play piano notes. The top groups hold navigation and actions, with one settings panel and a slider for view scale. Reset view restores framing and zoom. There are no float controls. Fullscreen applies to the view.
 
 ## Camera and instruments
 

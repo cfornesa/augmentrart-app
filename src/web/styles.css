@@ -1135,6 +1135,7 @@ body:has(.room-page--expanded) .chrome-header { display: none; }
 .piece-settings[hidden] { display: none; }
 .piece-settings :is(button, input, select) { min-height: 44px; }
 .piece-download-menu { display: contents; }
+.piece-download-panel :is(button, input, select) { min-height: 44px; min-width: 44px; }
 .piece-download-panel { top: 72px; left: 0; right: auto; width: min(290px, 85vw); }
 .piece-shot-status { position: absolute; bottom: 12px; left: 16px; background: #000; padding: 8px; z-index: 3; }
 .piece-info-card { margin-top: 20px; padding: clamp(16px, 3vw, 28px); border-radius: 16px; background: #17151e; color: #f5f2ff; }

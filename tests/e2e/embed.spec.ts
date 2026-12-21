@@ -111,7 +111,10 @@ test('the owner alone gets the embed code, and unpublishing empties the embed pa
       navigator.clipboard.writeText = async () => { throw new Error('Clipboard refused'); };
     });
     await code.click();
-    await expect(page.getByText('Clipboard unavailable. Please try again.')).toBeVisible();
+    await expect(page.getByText('Select the code and copy it.')).toBeVisible();
+    const selectable = page.getByRole('textbox', { name: 'Selectable embed code' });
+    await selectable.focus();
+    await expect.poll(() => selectable.evaluate((element: HTMLTextAreaElement) => element.selectionEnd - element.selectionStart)).toBeGreaterThan(0);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: testInfo.outputPath('owner.png'), fullPage: true });
 
