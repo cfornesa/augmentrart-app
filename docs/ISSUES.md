@@ -18958,7 +18958,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-11-overlay-system-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry that proves, on a fresh clone of `origin/main`, the paths and current behaviour of: the current overlay and control components (`ControlBar`, `PieceViewer`, `CollectionRoom`, `ImmersiveImage`, the movement cross, `movement.ts`), the panel Fullscreen button and why it does nothing, the source of the "Try again" control, the 40 ms and 90 ms hold repeaters, the Fullscreen API use, and which of the original's eight overlay buttons each surface carries today. It records the button inventory per surface, the cause of the dead Fullscreen (owner real-click finding; the scripted click was inconclusive), and every place "Try again" can render. Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line of this entry is corrected to the proven paths.
@@ -19020,6 +19020,25 @@ The owner ruled it removed (no Augment Humankind piece has it). Places that can 
 **5. Criteria and pass test**
 - Pass test for this record: `git diff --check` clean; the diff holds only `docs/ISSUES.md`; the status line this record adds reads Open, counted by line start; the branch is pushed and `git ls-remote origin docs/s13-11-overlay-system-record` matches the local tip.
 - Not proven here: the dead Fullscreen cause (ASSUMPTION), the `RoomPiece` error path, and iPhone behaviour. The build, Prompt S13-11.2, waits for the owner's sign-off; this record is an implementation go for nothing.
+
+#### Merge record S13-11.1: record close-out
+
+- **Status:** Closed
+
+**1. Deliverables**
+CONFIRMED: merge `324943b913a53ba12887ef1d66b8a76d153b9eec` brings the read-only record into `main`. The origin and both pinned tips matched. The branch diff held only `docs/ISSUES.md` (+46/−2).
+
+**2. Functionalities**
+CONFIRMED: the merge adds the path and behaviour record only. Product behaviour is unchanged.
+
+**3. Data structures and algorithms**
+None introduced.
+
+**4. Testing**
+CONFIRMED: fresh disposable database `augmentrart_s13_11_record_merge_test`; `npm test` passed 270/270; `npm run check` passed; `git diff --check HEAD^1 HEAD` was clean on the merge.
+
+**5. Criteria and pass test**
+CONFIRMED: the clean merge and all automated gates passed. This closes the S13-11.1 record only. S13-11.2 and S13-11.3 remain Open.
 
 #### Prompt S13-11.2: build
 
