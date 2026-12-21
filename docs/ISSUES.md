@@ -18255,6 +18255,115 @@ As the walk list. Hosted sign-in is proven by this deployed walk. File-content c
 Every automated check passes at all three widths, or each failure is recorded as a finding with its own issue. **Pass test:** the record is committed on `feat/replit-deploy-slice13` and verified with `git ls-remote`; the owner's seven steps are recorded in his words. The two carried findings pass only on the retest on the deployed build (keyboard at 1920 wide; room capture frames); if either fails it is a finding and returns to its entry by an owner ruling.
 
 
+**Record (Dec 20, 2026; run by Claude Code, Sonnet 5.5, regular mode, Medium; written against the `a48bf4f` tree, identical to `2a104ac`).** Grades: CONFIRMED, LIKELY, ASSUMPTION. The automated walk is simulated; no public, willingness-to-pay or WCAG claim rests on it. No code, field, setting or dependency changed; nothing here fixes a finding.
+
+**1. Deliverables (record).** (D1) Slice 13 published from `main` and Live on Replit. (D2) This record, which is the only change (`docs/ISSUES.md`).
+
+**2. Functionalities (record).**
+
+*Gate results.*
+- Fresh clone `/private/tmp/augmentrart-s13-07-deploy`, `origin` = `https://github.com/cfornesa/augmentrart-app.git`. At the gate, `origin/main` = `2a104ac98acff93ca143e8a33618411e237a4b31`. CONFIRMED.
+- **Main moved after the publish.** `origin/main` is now `a48bf4fe2479195848c70bec3da4ea6d237d048e`: the empty Replit Agent commit "Published your App", whose only parent is `2a104ac`. `git diff --stat 2a104ac a48bf4f` is empty, so the trees are identical. The owner ruled "Pin a48bf4f and continue". The branch `feat/replit-deploy-slice13` stays cut from `2a104ac` (no rebase); the record was written against the `a48bf4f` tree. CONFIRMED.
+- What changed since the published slice 12 build (`7f85c66c` to `2a104ac`): 23 `src` files, +1132/-207: S13-01 scheme components; S13-02 room and capture (`CollectionRoom`, `RoomCamera`, `movement.ts`, `RoomDownloads`, `thumbnailCapture.ts`); S13-03 piece views (`PieceViewer`, `PiecePage`, `ControlBar`, `DownloadButton`, `pieceDocument.ts`); S13-04 `ImmersiveImage`; S13-05 `WallOverlay`, `HandGuide`, `EmbedCode`; S13-08 fixes; `styles.css`. S13-00 and S13-06 are documents only. Mapped from the commit log and the diff stat, not line by line. LIKELY.
+- Migration gate (read-only SELECTs in the Replit SQL editor, read-only mode): no slice 13 change touches `src/server/db/migrations` (0001 to 0015 only). Production `schema_migrations`: 15 rows, newest `0015_audio_uploads.sql`. Development: 15 rows, newest the same. Both list the same ten tables (`ai_runs`, `artists`, `files`, `piece_versions`, `pieces`, `platform_room_look`, `post_versions`, `posts`, `reactions`, `schema_migrations`). No pending migration. The ledger read is done this time. Column-level schema was not compared with the migration SQL. CONFIRMED for the ledger and tables; the column level is not covered.
+
+*Publish evidence (owner approved: "Approve publish").* The Replit Git pane after a fetch showed head `a48bf4f` (0 changed files); nothing to Pull or Push, none done. Republish ran Provision, Security checks, Build, Bundle and Promote to Live ("published 2 minutes ago"). No migration and no approval screen appeared. The new deployment id was not read. Served CSS `index-BK7EpWze.css` (65,162 bytes) hash-matches a local build of main. Served JS `/assets/index-CpLlPWHb.js` (841,060 bytes) carries the slice 13 markers ("Hand gesture guide", "Close guide", "Piece controls", `.scheme-cross`); its hash differs from a local build without environment (`index-DpU-zhJl.js`, 750,456 bytes). That the difference is the baked-in Clerk key is an **ASSUMPTION**, not proven. `index.html` also loads the Replit script `https://i.replit.com/script.js`; the "no `i.replit.com`" floor concerns the downloaded single-piece file, which was not downloaded in this run (not run). Healthcheck 500 lines in the start-up log cleared; the log shows `db:setup`, then `start`, "AugmentrART listening on port 3000".
+
+*Automated walk results by width.* Method for the exact signed-in 375 frame: a borderless same-origin iframe of 375 CSS px on the live origin, inside the owner's signed-in Chrome so the Clerk session carries over; `innerWidth` read as 375 (1280 and 1920 the same way). Signed in (`Clerk.user` present) and signed out (a Chrome tab where `Clerk.user` was null; whether that tab was a private window is not established), on `/`, `/room`, `/piece/blue-hour-garden`, `/view/blue-hour-garden`, `/room/image/blue-hour-garden`:
+
+| Width | Signed in | Signed out |
+|---|---|---|
+| 375 | no horizontal overflow, 0 unnamed buttons, 0 disabled buttons, no error text; room groups wrap, cross and slider clear | the same on all five routes, and `/embed/blue-hour-garden`; piece and view show "Sign in to love"; no Download or Embed control, as owner-only |
+| 1280 | the same | the same |
+| 1920 | the same | the same |
+
+These are structural checks. Thumbnail coverage 8 of 8 (`/api/pieces`: 8 pieces, all with `thumbnailUrl`; HTTP loading of each image was not separately fetched). Guide: opens as "Hand gesture guide" with five steps (Look, Move, Orbit, Zoom, Stop safely), Previous and Next, closes; the camera note reads optional, off by default. Expand view hides the site chrome and leaves controls and pieces visible; the Three.js piece renders as a 3D cube live. Lane notes: a "Try again" button appeared once in the room iframe at 1280 and did not reappear on direct load (the owner rules it removed; see the findings); the room PNG includes the control buttons; the Three.js piece shows as a flat purple square in the PNG and as a 3D cube live.
+
+*Carried findings, retested on the deployed build.*
+- **Keyboard at 1920 (S12-02): PASS.** Real single taps through the browser key action, measured by the bounding rectangle of the "Open Blue Hour Garden" frame: Up and Left moved the frame, Down and Right returned it to the base. Held Up was sent as synthetic key events (1200 ms), the view moved and stood still after release. The real held-key check is the owner's group 4, which passed. CONFIRMED (taps); synthetic only for held keys.
+- **Room capture frames (S12-04): PASS on frames, FAIL on the camera feed.** "Take screenshot" downloaded `room-view.png` (1905 x 705, 627,519 bytes, image/png). Opened in an overlay: the Blue Hour Garden canvas and the Three.js frame show their pieces, labels readable, nothing black. The file was not opened from disk by me; the owner opened it (group 5). The camera feed is absent from the PNG (the owner's group 5; finding 14).
+
+*S13-01 disposition table, row by row, from the live room (signed in).* Room control labels: Back, Open (each piece), View slideshow, Take screenshot, Download collection ZIP, Sound, Piece controls, Hand gesture guide, Expand view, Forward, Left, Right, Back; a Zoom slider. Panel rows after Piece controls: Turn left, Turn right, Reset view, Fullscreen, View focused image, Start camera, Start microphone.
+
+| Row | Result |
+|---|---|
+| Gyroscope toggle | left out by disposition; absent. PASS |
+| View slideshow | present, top-left. PASS |
+| View piece full size | present on the piece page ("View piece full size"). PASS |
+| Take screenshot | present top-left in room, piece page, view and image view. PASS (camera feed missing: finding 14) |
+| Download ZIP | present top-left. PASS |
+| Download menu (single piece) | present on the piece page and view as "Download menu" and "Download". PASS (a single download was not fetched) |
+| Collection sound | present top-right. PASS (owner: toggles, not checkboxes: finding 3) |
+| Piece controls panel | present. PASS (owner: it lacks real settings: finding 10) |
+| Hand gesture guide | present; five steps. PASS (owner: not visual enough: finding 11) |
+| Expand immersive view | present; hides chrome. PASS |
+| Three synth dropdowns | not found in the room panel. Not reached |
+| Keyboard play-notes switch | not found in the room panel. Not reached |
+| Hand control, Reset view, Show camera | Start camera, Reset view present. Hand control works for the owner only as a failure (group 2). PARTIAL |
+| Zoom slider | present ("Zoom"). PASS |
+| Float up and float down | absent in the room (disposition allowed; the owner now wants them: finding 8). Not reached |
+| Turn left and Turn right | present as panel rows, where the disposition said left out; the owner wants overlay buttons (finding 6). Different from the table |
+| Microphone | present as a panel row. PASS |
+| Instruments | **no piano, theremin or range control in the room panel**; the owner confirms the absence (finding 5). FAIL against the table |
+
+*Fullscreen, automated.* A script click on the panel "Fullscreen" button left the label unchanged and `document.fullscreenElement` null. A script click may not count as a user gesture, so this is **INCONCLUSIVE**; the owner's real click found the button dead (group 3). The "Embed pills": on `/piece/blue-hour-garden` at 1280 signed in the controls read "Embed code" and "Page link" (the owner wants "Copy embed code" and "Copy page link": finding 19). At 375 signed in my label scan found no embed or copy label; the cause is not established. `/embed/blue-hour-garden` has no buttons, no overflow, at all three widths.
+
+*Hosted sign-in.* Only an existing owner Clerk session was observed on the live site (`Clerk.user` present). A fresh sign-in flow was **not run**. Hosted sign-in is therefore observed, not proven by a new sign-in.
+
+**3. Data structures and algorithms (record).** None. No field, migration, dependency or format change.
+
+**4. Testing (record).**
+
+*Automated checks and results.* Pin and entry checks: PASS (entry lines 18224 and 18227 matched). Gate: done. Publish: done and Live. Walk at 375, 1280 and 1920, signed in: PASS (structural). Signed out: PASS (structural; tab privacy not established). Open checks this continuation: (1) signed-out pass: PASS, structural; (2) visual captures of the piece, standalone and image views at 375 and 1280: **PARTLY RUN**, structural only (overflow, names, error text), no new screenshots; the earlier room 375 visual check stands; (3) embed pills: PASS at 1280 signed in, not shown at 375 (cause unestablished); (4) fullscreen click: INCONCLUSIVE by script, owner's real click is the evidence; (5) S13-01 table: PARTIAL, as the table above. Not run: single-piece download file check (needs a download the request did not cover), a fresh hosted sign-in, a signed-out pass in a confirmed private window, a click-by-click dead-button sweep (only structural: no unnamed or disabled buttons).
+
+*The owner's seven steps, in his words as supplied.*
+- **Group 1, look and feel:** findings recorded (20 points, below).
+- **Group 2, hand pass: FAIL on every exercised point.** "The camera appeared almost instantaneously, but the camera view does not show up. Hand navigation is nowhere near as smooth or functional as in Augment Humankind; it is a very high priority item; hand navigation is currently useless in AugmentrART compared to Augment Humankind. The active function does not really show up, and it does not function well. Pinch and hold does not really work either," and that applies to the rest of the checklist (zoom by pinch, stop on release, drift).
+- **Group 3, fullscreen and Escape:** Expand fills only the browser window, but so does Augment Humankind; real fullscreen is a stretch item (it exists in neither product) and he wants it tried anyway. The panel Fullscreen text button only changes its text and does nothing otherwise (a dead control). Escape works. Only the icon button behaves like a real fullscreen button.
+- **Group 4, keyboard and directional buttons at 1920: PASS.** The directional buttons, both the overlay buttons and the keyboard buttons, are among the best implemented features, in addition to the look and feel of the space. Very smooth movements. The S12-02 keyboard fault does not reproduce on his machine.
+- **Group 5, screenshot:** PASS on view fidelity (pieces, frames and labels match the view); **FAIL on the camera feed**: everything shows up as expected except the camera feed, which does not show up at all.
+- **Group 6, readout picture: NOT RUN** by the owner's ruling, on redundancy: hand steering does not work, so the readout picture cannot work either. Not a pass, not a fail.
+- **Group 7, iPhone Safari: PASS.** All the basic functionalities named in the checklist work well. Touch dragging works well and as expected. The cursor-drag-direction complaint is ruled MOOT and withdrawn; closed as moot, not a fix item.
+
+**5. Criteria and pass test (record).**
+- **Passed:** pin, gate (no migration), publish to Live, the served build carries the slice 13 markers, the automated structural walk at three widths signed in and signed out, thumbnails 8 of 8, the keyboard carried finding (taps; the owner's group 4), room capture frames, the guide, expand, the owner's groups 4 and 7.
+- **Failed, as findings:** group 2 (hand navigation, very high priority), the camera feed in the screenshot (group 5, finding 14), the dead panel Fullscreen button (group 3), the missing room instruments (finding 5).
+- **Stands not run:** group 6 (owner's ruling), the single-piece download file check, a fresh hosted sign-in, the signed-out pass in a confirmed private window, the visual captures beyond structure.
+
+**The 20 findings (short form; fixes are not part of S13-07 and are not built here).**
+1. Header: logo left with little margin, menu right, no hamburger at wide widths. Augment Humankind shows the first menu items inline and a hamburger only when space runs out; that menu is exactly what he wants.
+2. Fullscreen: real fullscreen, whole screen, every device, a stretch item beyond both products (group 3).
+3. Sound panel: toggles, not checkboxes, for sound engine and mute.
+4. The panel Fullscreen button is redundant beside the real fullscreen button, and dead (group 3).
+5. Instruments do not show in the room though they showed on Augment Humankind; instruments are per-piece now, which itself needs a fix.
+6. Turn left, Turn right and Reset view belong as overlay buttons, not panel rows.
+7. Gallery atmosphere proposal: a gallery-wide setup (instruments, sound, mic for the room; atmosphere from a sound file or AI Tone.js generation) that stops automatically in exhibit view, where per-piece instruments, camera, mic and sound take over by default and end on Prev and Next. New function, not a fix; it goes to planning as its own decision.
+8. Up and Down float buttons are missing and necessary, with hold-to-move.
+9. "View focused image" in the panel is redundant beside the eye icon overlay button.
+10. Start camera placement in the panel is odd; the camera belongs behind a camera overlay button, as on Augment Humankind, with the screenshot overlay button beside it. Many overlay buttons are missing versus the original; the settings panel lacks real settings.
+11. The hand gesture guide is not visual enough; the original carries a hand illustration per step.
+12. Cross and slider (directions and zoom) are findable at first sight; immersive views share the design feel (a pass).
+13. Hand gestures on the original run smoothly; that smoothness must occur in AugmentrART VR and gallery views (group 2: it does not today; very high priority).
+14. Screenshots must show the exact view the user sees at that moment, including the user's own camera feed when the camera is on (group 5: the feed is absent).
+15. Cursor drag direction: WITHDRAWN as moot (group 7). Not a fix item.
+16. The active hand gesture function (Look, Move, Orbit, Zoom) must be indicated on screen while in use (group 2: it does not show up).
+17. Collection pages carry the original's elements: title, description, grid size, EMBED (CUSTOM) and EMBED (CMS), below the 3D view and above the information. The CMS versus custom embed split and its reason are to be understood and implemented.
+18. Piece pages match the original per piece type and engine (Three.js, A-Frame, C2.js, p5.js), regular and immersive: every overlay icon button, overlay context menu and function per type.
+19. Embed copy labels read "Copy embed code" and "Copy page link". The copy buttons work; the fallback text itself was not confirmed by the owner and stays an open check.
+20. Standing rules for every fix: (a) no AugmentrART feature is scaled down because a proposed change is similar; where both exist, both sets stay (his example: AugmentrART microphone and instrument configuration AND Augment Humankind voice options, together); (b) no new slice for improvements, specifically for pieces and VR views; these findings are fixed inside slice 13 itself, because two extra slices were already spent on improvements; slice 13 closes only after those fixes are built, merged and closed. The fixes are not slice 14 material.
+
+**Muse flags and the owner's answers.** Flag 4 (embed fallback text not found by exact-phrase search) and flag 5 (Page link copies but the field never shows it): answered by finding 19; the fallback text stays an open check. Flag 6 (image-view Back link about 25 to 30 px tall, under the 44 px floor): the link looks correct and self-explanatory to the owner; the measurement stands, no change asked. Flag 7 (Include instruments checkbox about 20 px): the owner does not see the checkbox and no piano or theremin shows in the settings dialog; the instruments absence is the real issue. Remaining flags (zoom slider thumb about 26 px; guide Close about 40 px; unexpanded room hint text clipped at 1920; immersive focus-on-entry unconfirmed; Download and Start microphone appear in the overlay only for Blue Hour Garden): ANSWERED, okay and mostly irrelevant; his stated disdain for the current instrument and immersive view implementation governs. **Ruling, removal item:** the "Try again" button must be removed; it is not present in any Augment Humankind piece, so it must not be present in AugmentrART.
+
+**Augment Humankind re-review (Dec 20, 2026, second pass, six surfaces).**
+1. Embed controls on the original are copy buttons only: no dialog opens and no code is shown on any surface; each click shows only a toast ("Embed code is ready to paste." / "Embed (Custom) code is ready to paste." / "Embed (CMS) code is ready to paste."). Regular piece and regular collection pages carry a single EMBED button; the EMBED (CUSTOM) and EMBED (CMS) pair stands on the immersive pages only, below the view. The visible code difference stays a codebase fact only (the `cms=1` query flag).
+2. Dialog exclusivity is CONFIRMED on the original: on collection immersive, piece 123 regular, piece 123 immersive and piece 114 regular, opening one dialog closed the other; never two open at once. This matches the owner's rule.
+3. Fullscreen on the original: exactly one expand control per surface that has one; it fills the viewport and Escape exits; whether it is OS-level fullscreen could not be confirmed from the browser; the regular collection page has no fullscreen or expand control at all.
+4. The regular collection page carries: back link, title, works count, description, CREATED, OWNER, VISIBILITY and FEATURED labels, one EMBED pill, and a "View in Immersive / VR Mode" pill; the works list is a stacked list of wide cards, and clicking a card opens the piece's regular page.
+5. Download sizes for the same piece differ between its regular and immersive pages on the original (piece 123: Full about 58 MB regular, about 61 MB immersive).
+
+**Planning input for the fixes that follow this record (input only; no issue created in this run).** The full capture stands in the owner's Muse chat, Dec 20, 2026, in sections A to K: standing rules (no scale-down; combined set per overlay button where no conflict is possible; one dialog at a time; icons over words; controls in toggle-opened dialogs), header and navigation, the overlay system, panels and settings, hand navigation, camera and screenshots, movement and fullscreen, embed and page elements, per-piece-type parity, the answered flags with the "Try again" removal, and the passes that must not break. That capture, not any short list, is the planning source.
+
+
 #### Prompt S13-07.2: merge of `feat/replit-deploy-slice13`
 
 - **Kind:** merge
