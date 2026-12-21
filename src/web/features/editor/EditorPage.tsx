@@ -256,7 +256,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
   if (!isSignedIn) return null;
   if (error === 'no_artist') return <main className="editor page-shell"><p>Set up your artist page first.</p><Link to="/account">Go to your account</Link></main>;
   if (error === 'not_found') return <main className="editor page-shell"><p>We could not find that.</p><Link to="/workspace">Back to your workspace</Link></main>;
-  if (!view) return <main className="editor page-shell"><p role="alert">We could not load this piece.</p><button className="button--secondary" onClick={() => void load()}>Try again</button></main>;
+  if (!view) return <main className="editor page-shell"><p role="alert">We could not load this piece.</p></main>;
   const fixed = message.startsWith('Fixed.');
   const settings = settingsLine(state.htmlCode);
 

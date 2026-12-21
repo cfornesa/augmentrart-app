@@ -51,7 +51,7 @@ function FeedList({ api, show, sort, Love }: { api: Api; show: FeedShow; sort: F
     <>
       {items.map((item) => <Card key={`${item.kind}:${item.slug}`} item={item} Love={Love?.[item.kind]} />)}
       {state === 'loading' && <p className="state-message" role="status">Loading</p>}
-      {state === 'failure' && <div className="state-message state-message--error" role="alert"><p>We could not load this. Try again.</p><button className="button" type="button" onClick={() => void load(items.length)}>Try again</button></div>}
+      {state === 'failure' && <div className="state-message state-message--error" role="alert"><p>We could not load this. Try again.</p></div>}
       {state === 'ready' && items.length === 0 && <p className="state-message">Nothing here yet.</p>}
       {state === 'ready' && hasMore && <button className="button feed__more" type="button" onClick={() => void load(items.length)}>More</button>}
     </>

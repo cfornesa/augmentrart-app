@@ -35,7 +35,7 @@ export default function PostPage({ api, Love }: { api: Api; Love?: ComponentType
     return () => { live = false; };
   }, [load]);
 
-  if (state === 'failure') return <main className="posts page-shell"><div className="state-message state-message--error" role="alert"><p>We could not load this. Try again.</p><button className="button" type="button" onClick={() => void load(() => true)}>Try again</button></div></main>;
+  if (state === 'failure') return <main className="posts page-shell"><div className="state-message state-message--error" role="alert"><p>We could not load this. Try again.</p></div></main>;
   if (state === 'not_found') return <main className="page-shell not-found"><p>We could not find that.</p><Link to="/">Back to the universe</Link></main>;
   if (state === 'loading' || !shown) return <main className="posts page-shell"><p className="state-message" role="status">Loading</p></main>;
 

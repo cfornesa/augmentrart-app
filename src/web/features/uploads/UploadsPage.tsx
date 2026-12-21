@@ -165,7 +165,7 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
     <section className="uploads__list" aria-labelledby="uploads-list-heading">
       <h2 id="uploads-list-heading">Your files</h2>
       {deleted && <p className="uploads__success" role="status" tabIndex={-1} ref={deletedMessage}>File deleted.</p>}
-      {loadError ? <div className="uploads__load-error" role="alert"><p>We could not load this. Try again.</p><button className="button--secondary" onClick={() => void load()}>Try again</button></div>
+      {loadError ? <div className="uploads__load-error" role="alert"><p>We could not load this. Try again.</p></div>
         : files.length === 0 ? <p className="uploads__empty">You have no files yet.</p>
           : <ul>{files.map((file) => <li className="uploads__row" key={file.id}>
             {file.role === 'image' ? <img className="uploads__thumbnail" src={`/files/${encodeURIComponent(file.id)}?access=${encodeURIComponent(file.access)}`} alt="" /> : <span className="uploads__model">{file.role === 'audio' ? 'Audio' : '3D model'}</span>}

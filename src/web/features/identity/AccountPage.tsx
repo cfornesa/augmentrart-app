@@ -115,7 +115,7 @@ export default function AccountPage({ fetchProfile, saveProfile }: AccountPagePr
   );
   if (failed || !profile) return (
     <main className="account-page">
-      <div className="state-message state-message--error" role="alert"><p>We could not load this. Try again.</p><button className="button" type="button" onClick={() => void load()}>Try again</button></div>
+      <div className="state-message state-message--error" role="alert"><p>We could not load this. Try again.</p></div>
     </main>
   );
 

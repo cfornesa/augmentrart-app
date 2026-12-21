@@ -36,14 +36,7 @@ export default function ArtistPage() {
     } catch { setMoreError(true); } finally { setLoadingMore(false); }
   }
 
-  function retry() {
-    setLoading(true);
-    setError(false);
-    void fetchArtist(slug)
-      .then(setResult)
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
-  }
+
 
   if (loading) return <main className="page-shell"><p className="state-message" role="status">Loading</p></main>;
   if (error) {
@@ -52,7 +45,6 @@ export default function ArtistPage() {
         <nav className="artist-page__topline"><Link to="/">← Back to the universe</Link></nav>
         <div className="state-message state-message--error" role="alert">
           <p>We could not load this. Try again.</p>
-          <button className="button" type="button" onClick={retry}>Try again</button>
         </div>
       </main>
     );

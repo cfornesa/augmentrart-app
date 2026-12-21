@@ -19,7 +19,6 @@ export default function ArtistWall({ useMicrophone }: {
   const [name, setName] = useState('');
   const [bio, setBio] = useState('');
   const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'missing'>('loading');
-  const [attempt, setAttempt] = useState(0);
   const [width, setWidth] = useState(window.innerWidth);
   const [position, setPosition] = useState(0);
   const [overlay, setOverlay] = useState<number | null>(null);
@@ -45,7 +44,7 @@ export default function ArtistWall({ useMicrophone }: {
       setName(result.artist.name); setBio(result.artist.bio); setPieces(result.pieces); setStatus('ready');
     }).catch(() => { if (current) setStatus('error'); });
     return () => { current = false; };
-  }, [slug, attempt]);
+  }, [slug]);
 
   useEffect(() => {
     const resize = () => setWidth(window.innerWidth);
@@ -104,7 +103,7 @@ export default function ArtistWall({ useMicrophone }: {
     </header>
     {status === 'loading' && <p role="status">Loading wall</p>}
     {status === 'missing' && <p>Artist unavailable.</p>}
-    {status === 'error' && <p role="alert">We could not load this wall. <button onClick={() => setAttempt(n => n + 1)}>Try again</button></p>}
+    {status === 'error' && <p role="alert">We could not load this wall.</p>}
     {status === 'ready' && !pieces.length && <p>No pieces yet.</p>}
     {status === 'ready' && pieces.length > 0 && <>
       <p className="artist-wall__hint">Scroll along the wall or use the arrow keys. Open a piece for full view.</p>

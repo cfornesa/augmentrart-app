@@ -58,7 +58,7 @@ export default function PostsPage({ api }: { api: Api }) {
     {problem === 'no_artist' && <><p role="status">Set up your artist page first.</p><Link className="button--secondary" to="/account">Go to your account</Link></>}
     {problem === 'deleted' && <p role="status">Your account was deleted. Contact the admin to bring it back.</p>}
     {problem === 'not_found' && <><p>We could not find that.</p><Link className="button--secondary" to="/workspace/posts">Back to your posts</Link></>}
-    {problem === 'failure' && <><p role="alert">We could not load this. Try again.</p><button className="button--secondary" type="button" onClick={() => void load()}>Try again</button></>}
+    {problem === 'failure' && <><p role="alert">We could not load this. Try again.</p></>}
   </main>;
 
   return <main className="posts page-shell">
