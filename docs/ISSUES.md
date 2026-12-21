@@ -18979,7 +18979,7 @@ None.
 
 #### Record S13-11.1: proven paths and current behaviour (read-only, from `origin/main` `e5134ba241bd2357cdb80a09f489d5d438ccf679`)
 
-- **Status:** Open
+- **Status:** Closed
 
 Origin URL found and verified: `https://github.com/cfornesa/augmentrart-app.git`. Reads only; no code, suite or browser run, so every behaviour claim below comes from the code, not from a run.
 
