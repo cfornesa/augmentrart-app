@@ -20154,8 +20154,8 @@ CONFIRMED: origin and both pinned tips matched. The clean merge included 17 file
 
 - **Depends on:** S13-15 merged (true: Interaction and Sound Feel come from the contract); S13-13 merged is a sequencing choice (shared size estimate), not a dependency
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** `src/web/features/embed/EmbedCode.tsx` (proven), the piece and collection page components and the room info components (paths not proven; S13-17.1 proves them), `src/web/styles.css`, tests, `docs/ISSUES.md`
-- **GitHub number:** none yet (Muse creates the issue after the owner approves the entry)
+- **Changes:** `src/web/features/embed/EmbedCode.tsx`, `src/web/screens/PiecePage.tsx` (`PieceInfoCard`), `src/web/App.tsx`, the room info components `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/components/WallOverlay.tsx`, `src/web/features/wall/ArtistWall.tsx` and `src/web/screens/ArtistPage.tsx`, `src/web/styles.css`, tests, `docs/ISSUES.md` (all paths proven by the S13-17.1 record; there is no collection page component, the collection is the room and the artist page)
+- **GitHub number:** 174
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** owner source items G1 to G6
@@ -20202,6 +20202,69 @@ None.
 
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s13-17-embed-pages-record`, pushed, and verified with `git ls-remote origin docs/s13-17-embed-pages-record`. It is a record and an implementation go for nothing; the build waits for Prompt S13-17.2 and the owner's sign-off.
+
+**Record (S13-17.1; read-only; fresh clone of `origin/main` at `00fc81157dbe60a5bd9bc1134bc2c1b8d574dbbe`; origin `https://github.com/cfornesa/augmentrart-app.git` verified).** No code, suite or browser was run. Grades sit at each claim.
+
+- **Status:** Open
+
+**1. Deliverables: the paths proven**
+- `src/web/features/embed/EmbedCode.tsx` (the one embed component). CONFIRMED.
+- `src/web/features/embed/EmbedPage.tsx` (what the embed address serves: one piece, its title, artist and a "View on AugmentrART" link). CONFIRMED.
+- `src/web/screens/PiecePage.tsx` (the piece page; holds `PieceInfoCard`, the piece metadata renderer, and `OwnerVersions`). CONFIRMED.
+- `src/web/App.tsx` (mounts `EmbedCode` only through `PieceOwnerEmbed`, which wraps it in `OwnerDownload`). CONFIRMED.
+- `src/web/features/download/OwnerDownload.tsx` and `ownsPiece` in `src/web/features/download/downloadApi.ts` (the owner gate). CONFIRMED.
+- Room info components: `src/web/features/rooms/CollectionRoom.tsx` (collection room; title and piece buttons only), `src/web/features/rooms/ImmersiveImage.tsx` (image room; its own separate embed button), `src/web/components/WallOverlay.tsx` (artwork full view header and dialogs), `src/web/features/wall/ArtistWall.tsx` (artist wall), `src/web/screens/ArtistPage.tsx` (artist page: name and bio). CONFIRMED.
+- Data: `src/server/db/store.ts` (`PUBLIC_PIECE` select, `PieceRow`), `src/server/db/migrations/0001` to `0015`, `src/core/pieceCapabilities.ts`, `src/core/pieceRegistry.ts`. CONFIRMED.
+- There is no collection page component. The collection is the room (`/room`, `?artist=` for an artist's room) and the artist page (`/artist/:slug`). There is no collection record, table or page. CONFIRMED.
+
+**2. Functionalities: what the code does today**
+- **The embed component (G1).** `EmbedCode` renders a block of: the text "Embed this piece on your site"; a pill "Embed code" (copies an `<iframe>` for `{origin}/embed/{slug}`, toast "Embed code copied."); a pill "Page link" (copies `{origin}/piece/{slug}`, toast "Page link copied."); a selectable read-only textarea (label "Selectable embed code") holding the iframe code; and, only when the clipboard write throws, the text "Select the code and copy it." CONFIRMED [EmbedCode.tsx].
+- **Where it renders.** On the regular piece page `/piece/:slug` only, after `PieceInfoCard`. `PiecePage` returns early for `standalone` (`/view/:slug`, including `?form=immersive`) before it reaches `Embed`, so the standalone view and the immersive forms never render it. The room (`CollectionRoom`) and the artist wall do not mount it. The image room has a different, separate "Embed code" button inside its settings dialog (a toggle that shows a textarea; no copy, no confirm) for `/room/image/:slug?embed=1`. CONFIRMED [PiecePage.tsx, App.tsx, ImmersiveImage.tsx].
+- **Who sees it.** The `Embed` prop is passed only when Clerk is configured (`clerkConfigured`), and `PieceOwnerEmbed` renders nothing unless the user is signed in and `ownsPiece` (a 200 from `/api/editor/pieces/:slug`) is true. So: the signed-in owner of the piece alone. CONFIRMED [App.tsx, OwnerDownload.tsx, downloadApi.ts].
+- **The fallback text (G-finding).** "Select the code and copy it." renders on the piece page, for the owner only, and only after a failed `navigator.clipboard.writeText`. It is conditional on `failed`, which starts false. A live walk that did not find it on the deployed piece page is consistent with the code in two ways: the walker was not the signed-in owner (no block at all), or the copy had not failed. CONFIRMED for the condition; the walk's state is LIKELY.
+- **The embed query handling and the cms flag (G2).** The embed address carries no query: `{origin}/embed/{slug}`. `EmbedPage` reads the slug from the route and reads no query. A search of `src` and `tests` for `cms` (any case) finds nothing. The only embed query in the repo is `?embed=1` on the image-room address, read by `ImmersiveImage` to hide its "Back to room" link. So no code reads a `cms` flag, and the original's pair differing only by `cms=1` has no counterpart or function in AugmentrART. CONFIRMED [grep of `src` and `tests`].
+- **What each AugmentrART embed code is for, and the Q6 reason (ruled Dec 20, 2026, choice 1).** Today both pills do different things: "Embed code" copies a frame that other sites can show; "Page link" copies the piece page address, which is not an embed. The planned EMBED (CUSTOM) / EMBED (CMS) pair has no difference in function: a `cms` flag would have no reader. The pair ships because the owner wants the elements present on the page. The build invents no function for the flag. CONFIRMED (code); the reason is the owner's ruling.
+- **The 375 px finding (G6).** No rule, breakpoint or condition removes or hides the embed block at that width. `.embed-code` has three rule sets (`styles.css` lines 202 to 206, 1207 to 1209), none inside a media query, and no `display: none`, `hidden` or `overflow` rule targets `.embed-code`, `.embed-pill` or `.piece-details__actions` on the piece page at 600 or 699 px. The block is mounted after the info card at every width. Its presence is decided by the owner gate alone. So the block renders at 375 for the signed-in owner and not for anyone else; the cause of the S13-07 finding is the signed-out (or non-owner) state, not the width. CONFIRMED that no width rule hides it; LIKELY that the S13-07 walker was signed out or not the owner, since the walk record does not say who was signed in. ASSUMPTION: a signed-in owner at 375 has not been looked at in this record (no browser run); the S13-17 build prompt proves it in the deployed walk.
+- **Piece page metadata today (`PieceInfoCard`).** Title (h1), artist (link to the artist page), description (if any), a list: Kind (`pieceKind`), Instrument (`instrumentBinding`, else "None"), Microphone (On or None); the love button; an "Immersive view" link; a Versions section with "Version N" and, for the owner only, an "Earlier versions" list (version number and date) with an "Open editor" link. CONFIRMED [PiecePage.tsx].
+- **Room info today.** `CollectionRoom`: a heading (artist name + " room" or "Collection room") and each piece's title and artist name on its open button. `WallOverlay` full-art header: the piece title. `ImmersiveImage`: no text metadata. `ArtistWall`: heading and each piece's "Open {title}". `ArtistPage`: artist name, bio if non-empty, accent, photo if public, the piece grid. No collection page shows description, grid size, works count, created, owner, visibility or featured. CONFIRMED.
+
+**3. Data structures and algorithms: the metadata data check**
+The public piece read (`PUBLIC_PIECE`, `PieceDetail` on the client) returns: slug, title, description, artist slug and name, `updated_at`, love count, thumbnail id, and the current version's number, `html_code`, `css_code`, `generated_code`. The `prompt`, `vendor` and `model` columns on `piece_versions` exist but are not selected by the public read. CONFIRMED [store.ts, migrations 0001, 0004, 0013].
+
+| Field | Source or "no data" | Grade |
+|---|---|---|
+| **Collection** | | |
+| Title | the room heading today; no collection title field | CONFIRMED (no field) |
+| Description | no data (no collection record) | CONFIRMED |
+| Grid size | no stored value; would be computed in the browser from the pieces fetched (`pieces.length`), not server-side today | CONFIRMED |
+| Works count | the public list's `total` (`/api/pieces`) and the artist page's piece list length; computed server-side for the gallery total only | CONFIRMED |
+| CREATED | no collection date; `pieces.created_at` exists per piece but is not selected | CONFIRMED |
+| OWNER | artist name for an artist's room (`fetchArtist`); the platform room has none | CONFIRMED |
+| VISIBILITY | no collection field; piece `status` (draft, active, archived) is per piece and only public pieces are read | CONFIRMED |
+| FEATURED | no data (no column or flag) | CONFIRMED |
+| Progressive rendering | no data (no column; a code or room behaviour, not a stored value) | CONFIRMED (no column); LIKELY (no setting) |
+| Interaction | no collection field; per piece, see below | CONFIRMED |
+| Artist statement | no data; no column | CONFIRMED |
+| Biography | `artists.bio` (migration 0001), already read by `getArtistWithPublicPieces` and shown on the artist page | CONFIRMED |
+| **Piece** | | |
+| Engine | derived: `modeOf(version)` in `pieceCapabilities.ts` returns p5, c2, c2_interactive, three, svg, aframe or unknown from the code | CONFIRMED |
+| Version | `piece_versions.version_number` (`piece.version.versionNumber`); shown today | CONFIRMED |
+| Interaction | derived from the S13-15 contract: `capabilities(version, ...)` gives the camera, hand, piano, theremin and sound controls and the binding; no stored field | CONFIRMED |
+| AI Profile | no data (no column; `piece_versions.vendor` and `model` hold the provider and model of a save, not a profile, and are not read publicly) | CONFIRMED (no profile column) |
+| AI Persona | no data (no column; the repo's plan has no persona chain) | CONFIRMED |
+| Creative Prompt | `piece_versions.prompt` exists (nullable, set on AI saves in `editorStore.ts`), but the public read does not select it; showing it needs a read change and a privacy ruling | CONFIRMED (column); ASSUMPTION (a public read is wanted) |
+| Sound Feel | derived from the S13-15 contract: the piece's settings (`data-instrument`, `data-sound-instrument`, `data-scale`, `data-genre`, `data-sonic-mode`) read through `pieceRegistry` and `resolveSonic` in `sonicPresets.ts`; no stored field | CONFIRMED |
+| About this piece | `pieces.description` (shown today) | CONFIRMED |
+| Embed Source | derived: the iframe address `{origin}/embed/{slug}` built in `EmbedCode`; no stored field | CONFIRMED |
+| Versions list | the current number is public; earlier versions come from the owner-only `/api/editor/pieces/:slug` and show for the owner only (`OwnerVersions`) | CONFIRMED |
+
+Q11 stands: artist statement has no column; biography exists and shows where it is non-empty. No new field. CONFIRMED.
+
+**4. Testing**
+`git diff --check` clean; the diff holds only `docs/ISSUES.md`; this record's status line reads Open, counted by line start. No suite, build or browser was run in this record, by design.
+
+**5. Criteria and pass test**
+The record is committed on `docs/s13-17-embed-pages-record`, pushed, and verified with `git ls-remote origin docs/s13-17-embed-pages-record`. The Changes line of S13-17 now names the proven paths and the GitHub number line reads 174. This record is an implementation go for nothing; the build waits for Prompt S13-17.2 and the owner's sign-off.
 
 #### Prompt S13-17.2: build
 
