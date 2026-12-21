@@ -21205,6 +21205,33 @@ CONFIRMED as the owner's reports: the retests were the owner's own pass on the l
 
 The pass test is not met: the hand pass failed (D4 stays open), and E1 waits on the camera placement fix and a retest. The S13-20.4 prompt is Closed because the retests are complete and recorded, not because they passed. S13-20, S13-20.3 and S13-20.5 remain Open.
 
+#### Merge record S13-20.4
+
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Status:** Closed
+
+**1. Deliverables**
+
+Merged `origin/docs/s13-20-owner-retests` into `main` in merge commit `6c9edbefef1b5d2f275fbf1d8bc4859432d3bfa1`. The owner retest record is preserved. The fix-round planning prompt follows.
+
+**2. Functionalities**
+
+The merge adds the owner’s recorded findings. S13-20, S13-20.3 and S13-20.5 remain Open.
+
+**3. Data structures and algorithms**
+
+None. Only `docs/ISSUES.md` changed.
+
+**4. Testing**
+
+CONFIRMED on the merged tree. `npm test` passed 373 of 373 using `augmentrart_s13_20_merge_run_174954`. `npm run check`, `npm run build` and `git diff --check HEAD^1 HEAD` passed. The build warned about chunk size.
+
+**5. Criteria and pass test**
+
+The merge and gates passed. The close-out keeps S13-20.4 and this record Closed while the S13-20 entry stays Open.
+
 #### Prompt S13-20.5: merge of `feat/s13-20-fixes-walk`
 
 - **Kind:** merge
