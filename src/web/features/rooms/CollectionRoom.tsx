@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router';
 import { moveTo, moveAction } from '../../../core/roomMove.js';
 import { roomLayout, SLOT_PITCH, ROOM_MARGIN } from '../../../core/roomLayout.js';
-import { exhibitSlots, type ExhibitPosition } from '../../../core/exhibitSlots.js';
+import { exhibitSlots, withinApproach, type ExhibitPosition } from '../../../core/exhibitSlots.js';
 import type { InstrumentBinding } from '../../../core/instrumentSignals.js';
 import { fetchArtist, fetchGallery, type GalleryPiece } from '../../api.js';
 import { RoomPiece } from '../../components/RoomPiece.js';
@@ -328,7 +328,7 @@ export default function CollectionRoom() {
             style={{ transform: `translate3d(calc(-50% + ${slots[i]!.x}px), -50%, -500px)` }}>
             <div className="room-slot__surface" ref={piece.slug === focus && overlay === null ? focusedViewer : undefined}>
               {overlay === null && selection.live.includes(piece.slug)
-                ? <RoomPiece piece={piece} {...(piece.slug === focus ? { register, onBinding, onAudio: receiveAudio } : {})} />
+                ? <RoomPiece piece={piece} approach={withinApproach(slots[i]!, position)} {...(piece.slug === focus ? { register, onBinding, onAudio: receiveAudio } : {})} />
                 : piece.thumbnailUrl ? <img src={piece.thumbnailUrl} alt="" /> : <span>No thumbnail</span>}
             </div>
             <button className="room-slot__open" onClick={e => { if (moveAction('piece', piece.slug === focus) === 'open') open(i, e.currentTarget); else go({ x: slots[i]!.x, z: -250 }); }} aria-label={`Open ${piece.title}`}>{piece.title} · {piece.artist.name}</button>

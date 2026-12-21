@@ -20089,6 +20089,23 @@ Component tests per mount; the dialog opens, closes with × and Escape, and the 
 **5. Criteria and pass test**
 **Pass test:** all four profiles are served; each of (a) to (e) has a named test; one dialog open at a time (R3); the sandbox stays allow-scripts only; a bad piece shows the plain error and a way back to the last good version. The branch is pushed on `feat/s13-16-engine-mounts` and verified with `git ls-remote`. A build task ends with: commit, push the named branch, verify the remote tip, report all three.
 
+**S13-16.2 build record**
+
+**1. Deliverables**
+CONFIRMED: `mountFor(piece, immersive)` selects regular, Three, A-Frame or gallery forms. Gallery links open the shared one-piece overlay on an ordinary click. The room retains focused-slot opening and gliding to other slots. The overlay closes with × or Escape.
+
+**2. Functionalities**
+CONFIRMED in simulated Chromium fixtures: Three wheel zoom, A-Frame orientation forwarding, live interactive dialog events and both gallery labels. Existing arrow, touch, reset and instrument paths remain. WebXR and WASD remain outside this build. Physical sensor behavior remains LIKELY pending a device walk.
+
+**3. Data structures and algorithms**
+CONFIRMED: the room evaluates a fixed 800 CSS-pixel distance from visitor to slot on movement-driven renders. Live frames receive play/pause messages and suspend requestAnimationFrame callbacks and CSS animations. Resting slots still use thumbnails. Arbitrary timers and custom animation clocks are not covered. ASSUMPTION resolved for message delivery in a simulated A-Frame fixture, with the sandbox kept at allow-scripts only. The physical sensor and real A-Frame integration remain unverified. ASSUMPTION resolved for the explicit canvas 2D context plus pointer-event fixture; detection is a heuristic and unrecognized pieces retain the existing gallery behavior.
+
+**4. Testing**
+CONFIRMED: type check, 362 unit tests on a fresh disposable database, production build and diff check passed. Chromium fixtures passed at 375 and 1280 for regular, Three, A-Frame, ordinary gallery and interactive gallery mounts. Controlled-clock and browser fixtures cover animation pause/resume, including CSS and requestAnimationFrame. Browser sensor permission and engine objects are simulated.
+
+**5. Criteria and pass test**
+The branch is ready for owner review after push and remote-tip verification. The build status stays Open until the merge. Physical device sensor behavior and arbitrary piece animation clocks remain unproven.
+
 #### Prompt S13-16.3: merge of `feat/s13-16-engine-mounts`
 
 - **Kind:** merge

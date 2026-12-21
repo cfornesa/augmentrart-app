@@ -10,3 +10,9 @@ export function exhibitSlots(pieces: readonly ExhibitSlot[], viewerPosition: Exh
   const selected = new Set(live);
   return { live, resting: pieces.filter(piece => !selected.has(piece.id)).map(piece => piece.id) };
 }
+
+// Distance in room CSS pixels, measured from the visitor to the wall slot.
+export const APPROACH_DISTANCE = 800;
+export function withinApproach(slot: ExhibitPosition, visitor: ExhibitPosition) {
+  return (slot.x - visitor.x) ** 2 + (slot.z - visitor.z) ** 2 <= APPROACH_DISTANCE ** 2;
+}

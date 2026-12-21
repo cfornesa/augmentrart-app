@@ -26,19 +26,20 @@ const profiles = {
   unknown: { placement: 'overlay', known: false },
 } as const;
 
-function modeOf(version: Version): PieceMode {
+export function modeOf(version: Version): PieceMode {
   const code = version.htmlCode + '\n' + version.generatedCode;
   if (pieceKind(version) === '3d') {
     if (/<a-scene\b/i.test(code)) return 'aframe';
     if (/\bTHREE\s*\.|<model-viewer\b|(?:from\s*|import\s*\(\s*)['"][^'"]*\bthree\b|\bthree(?:@[^/\s"']+)?\/build\/three/i.test(code)) return 'three';
     return 'unknown';
   }
+  if (/<canvas\b/i.test(code) && /getContext\s*\(\s*['"]2d['"]/i.test(code) && /(?:addEventListener\s*\(\s*['"](?:pointer|mouse|touch|click)|\bon(?:pointer|mouse|touch|click)\w*\s*=)/i.test(code)) return 'c2_interactive';
   if (/\bp5\b|\b(?:createCanvas|setup|draw)\s*\(/i.test(code)) return 'p5';
   if (/<svg\b/i.test(code)) return 'svg';
   return 'unknown';
 }
 
-export function capabilities(version: Version, kind: 'interactive' | 'preview' = 'interactive', immersive = true) {
+export function capabilities(version: Version, kind: 'interactive' | 'preview' = 'interactive', immersive = true, deviceOrientation = false) {
   const profile = profiles[modeOf(version)];
   const html = version.htmlCode;
   const binding = instrumentBinding(html, immersive);
@@ -68,7 +69,7 @@ export function capabilities(version: Version, kind: 'interactive' | 'preview' =
   return {
     sound, piano, theremin, hand, camera,
     cameraPlacement: placement === 'background' || placement === 'overlay' ? placement : profile.placement,
-    gyroscope: false,
+    gyroscope: immersive && modeOf(version) === 'aframe' && deviceOrientation,
     guideSteps: !immersive && pieceKind(version) === '2d' && kind === 'interactive' ? [...handSteps, ...ownershipSteps] : handSteps,
     binding: effectiveBinding,
     controls,

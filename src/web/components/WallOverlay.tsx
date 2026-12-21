@@ -416,7 +416,7 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
         <IconButton name="Piece controls" icon={icon('M4 7h16M4 12h16M4 17h16')} onClick={() => setOpenDialog('settings')} />
         <IconButton name="Hand gesture guide" icon={<span>?</span>} onClick={() => setOpenDialog('guide')} />
       </>}
-      <button type="button" aria-label="Close artwork" data-dialog-initial onClick={closeOverlay}>Close</button>
+      <button type="button" aria-label="Close artwork" data-dialog-initial onClick={closeOverlay}>×</button>
     </header>
     <div className="room-overlay__frame">
       {renderFrame ? renderFrame(closeOverlay) :

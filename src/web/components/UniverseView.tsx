@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { PieceThumbnail } from './GridView';
+import { PieceThumbnail, useGalleryDialog } from './GridView';
 import type { GalleryPiece } from '../api';
 import { colourForSlug, layoutPlanets } from '../universeLayout';
 
@@ -9,6 +9,7 @@ interface UniverseViewProps {
 }
 
 export default function UniverseView({ pieces }: UniverseViewProps) {
+  const { open, dialog } = useGalleryDialog(pieces);
   const [width, setWidth] = useState(0);
   useEffect(() => {
     const updateWidth = () => setWidth(window.innerWidth);
@@ -21,11 +22,12 @@ export default function UniverseView({ pieces }: UniverseViewProps) {
   const columns = width < 700 ? 2 : Math.max(3, Math.min(6, Math.floor(width / 190)));
 
   return (
-    <div className="universe-sky" style={{ '--universe-columns': columns } as CSSProperties}>
+    <><div className="universe-sky" style={{ '--universe-columns': columns } as CSSProperties}>
       {pieces.map((piece, index) => {
         const planet = planets[index];
         return (
           <Link
+            onClick={event => open(event, piece.slug)}
             className="planet"
             key={piece.slug}
             to={`/piece/${encodeURIComponent(piece.slug)}`}
@@ -43,6 +45,6 @@ export default function UniverseView({ pieces }: UniverseViewProps) {
           </Link>
         );
       })}
-    </div>
+    </div>{dialog}</>
   );
 }

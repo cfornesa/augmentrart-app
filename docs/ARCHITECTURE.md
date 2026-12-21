@@ -2250,6 +2250,17 @@ and wall ZIP assembly retains its existing format and omission lists.
 
 **ASSUMPTION:** Real-device Safari frame availability awaits S13-20. The black-frame cause remains UNPROVEN.
 
-**CONFIRMED (S13-15.2):** `src/core/pieceCapabilities.ts` derives control availability and guide steps from version code and registered settings. A-Frame and Three signals select the 3D defaults, including background camera placement. Weak p5 and SVG signals and undecidable c2 modes retain the exhibit behavior. No engine or mode is stored. The gyroscope field remains false until a mode implements it.
+**CONFIRMED (S13-15.2):** `src/core/pieceCapabilities.ts` derives control availability and guide steps from version code and registered settings. A-Frame and Three signals select the 3D defaults, including background camera placement. Weak p5 and SVG signals and undecidable c2 modes retain the exhibit behavior. No engine or mode is stored. The S13-16.2 build derives the gyroscope field from immersive A-Frame mode and device API support. Sensor permission and messages are handled by the parent viewer.
 
 **LIKELY (S13-15.2):** A melodic voice means an instrument or sound instrument is present. A tracking voice uses the existing binding's mode and hand flag. The latter can be true with no instrument, so a playable theremin control also requires a voice.
+
+
+**S13-16.2 mount and animation path.** CONFIRMED in simulated browser fixtures:
+`PieceViewer` selects the engine form using the contract mode. The shared
+sandbox document accepts orientation messages for an accessible A-Frame
+camera. Room slots send approach state to live frames at a distance of 800
+CSS pixels. The injected script controls requestAnimationFrame and CSS
+animation playback. Custom clocks remain outside this support. ASSUMPTION:
+physical sensor behavior requires a device walk. Interactive canvas detection
+uses explicit 2D context and pointer handlers and retains the gallery fallback
+when those signals are absent.
