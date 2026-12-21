@@ -20792,7 +20792,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Depends on:** S13-09 to S13-19 merged or closed by recorded decision (true)
 - **Creates:** tests; any new file is named by the entry's record prompt
 - **Changes:** `docs/ISSUES.md` (the review, walk and retest records) only; the deploy changes no source file
-- **GitHub number:** none yet (Muse creates the issue after the owner approves the entry)
+- **GitHub number:** 177
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** the S13-06 and S13-07 pattern; source items D4, E1, G3, G6
@@ -20831,6 +20831,76 @@ None.
 
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s13-20-fixes-review`, pushed and verified with `git ls-remote`; blocking findings are settled before the walk.
+
+**Record of S13-20.1 (read-only review, Dec 21, 2026).** Tool OpenCode Go, model Claude Haiku 5.5, read-only. Fresh clone at `/private/tmp/augmentrart-s13-20-review`; origin `https://github.com/cfornesa/augmentrart-app.git` (matched, no correction); `origin/main` `4603efa5c73a2c08bda8ca2ecdd3614df56c7038` (matched); entry checks matched lines 18581, 20790 and 20809. The range boundary `59c7c93c` was not checked. No suite, build, server or browser was run. Grades: CONFIRMED = read in the cited file or counted by the cited command; LIKELY = inferred from a read; ASSUMPTION = not checked; INDETERMINATE = needs a device, a live site or the owner.
+
+**1. Deliverables**
+
+**Verdict: NOT READY.** Two blocking findings (B1, B2) break the S13-11 ruling B10 and the standing "no Try again on a viewing surface" point on live surfaces. They must be fixed before the S13-20.3 walk.
+
+**Blocking**
+
+- **B1 (CONFIRMED): "Try again" renders on the regular piece page.** `src/web/components/PieceFrame.tsx:46-49` shows a `Try again` button after `augmentrart:piece-error`. `src/web/features/viewer/PieceViewer.tsx:57-58` (`RegularForm`) mounts `PieceFrame` on `/piece/:slug`. The S13-11 ruling (g) at `docs/ISSUES.md:19053` says "Try again" is removed or proven unable to render. The S13-11.2 build record at `docs/ISSUES.md:19072` claims "viewing retry controls removed"; that holds for the immersive form only (`PieceViewer.tsx:80-93` has no retry), not for the regular page.
+- **B2 (LIKELY on the surface class, CONFIRMED on the text): "Try again" on the embed page.** `src/web/features/embed/EmbedPage.tsx:27` shows "Try again" when the piece fails to load. The embed is the piece's viewing surface for another site (LIKELY). The same page mounts `PieceFrame` at `EmbedPage.tsx:35`, so B1 applies there too.
+
+**Non-blocking**
+
+- **N1 (CONFIRMED): dead WASD residue.** `src/core/pieceDocument.ts:293-294` tests `keys.has('w'|'s'|'a'|'d')`. The `keydown` handler (`pieceDocument.ts:188-192`) admits only arrow keys, so those branches never run. WASD does not move the camera. The `refused` variable at `src/web/components/WallOverlay.tsx:290` is also unused. Cleanup only.
+- **N2 (CONFIRMED): stale status line in S13-15.2.** `docs/ISSUES.md:135` reads `- **Status:** Open` under "S13-15.2 build record", while the prompt header at `docs/ISSUES.md:114` reads Closed and S13-15 is closed. This is the Open line in the Slice 13 count that is not a current prompt. Not edited here; the S13-15 owner routes the fix.
+- **N3 (CONFIRMED by reading; the ruling is LIKELY a gap): the atmosphere is owner-only.** `src/web/features/rooms/CollectionRoom.tsx:101` returns null unless `owner`. Ruling Q13 (`docs/ISSUES.md:20616`) says "for groups, setting the atmosphere is an admin-level action". The S13-19.2 record (`docs/ISSUES.md:20735`) and `docs/DESIGN.md:840` both say group administration is not built. It is an unbuilt ruled extension, not a broken behaviour, so non-blocking. Owner ruling needed: build in slice 13 or record the deferral.
+- **N4 (CONFIRMED on the text; surface class LIKELY out of scope): "Try again" on the artist wall.** `src/web/features/wall/ArtistWall.tsx:107`. The wall is a gallery list, not a viewing surface under the S13-11 F3 list (`docs/ISSUES.md:19053`). Owner to confirm the classification.
+- **N5 (CONFIRMED): the S13-19 handover code is correct on the read path.** Recorded as a pass in the standing points below, not as a finding.
+
+**Rules R1 to R8, dead-control rule, standing points**
+
+- **R1 (INDETERMINATE):** the combined feature set against Augment Humankind is an owner comparison, not a code check. No conflict found in the reading.
+- **R2 (CONFIRMED present):** the numbered owner questions Q1 to Q15 are recorded (`docs/ISSUES.md:18583`).
+- **R3 (CONFIRMED):** one dialog state per surface. Room `openDialog` at `src/web/features/rooms/CollectionRoom.tsx:155`; overlay `openDialog` at `src/web/components/WallOverlay.tsx:383`; both render from that single value (`CollectionRoom.tsx:470-501`, `WallOverlay.tsx:440-454`).
+- **R4 (CONFIRMED):** icon buttons through `IconButton`; words remain only in named panel rows (`CollectionRoom.tsx:474-487`), which R4 allows.
+- **R5 (CONFIRMED):** Camera (`CollectionRoom.tsx:449`) and the Piece controls panel open their own dialogs only.
+- **R6 (INDETERMINATE):** look and feel against the original is an owner check.
+- **R7 (CONFIRMED present, content not graded):** the three R7 fields (Target user profiles, What must not break, Smallest space) appear 12 times in the S13-09 to S13-20 block (`docs/ISSUES.md:18586-20941`), one set per entry.
+- **R8 (CONFIRMED for keys and the hand guide):** arrows only (`src/web/features/rooms/movement.ts:6-7`, `CollectionRoom.tsx:347`, `PieceViewer.tsx:114-117`, `src/web/features/rooms/ImmersiveImage.tsx:109`); the five steps in order Look, Move, Orbit, Zoom, Stop safely (`src/core/pieceCapabilities.ts:6-12`); Escape exits in-page expansion (`WallOverlay.tsx:297`) and the room overlay (`CollectionRoom.tsx:343`). Touch dragging and iPhone Safari are INDETERMINATE (device).
+- **Dead-control rule (CONFIRMED by reading):** `IconButton` returns null without a handler (`src/web/components/scheme/IconButton.tsx:12`), so the room's Sound (`CollectionRoom.tsx:458`) and View slideshow (`:445`) do not render when unavailable. The room Camera dialog always has its Start camera control (`src/web/features/rooms/RoomCamera.tsx:55`). Live click-through is INDETERMINATE.
+- **WASD never moves the camera (CONFIRMED):** see N1; arrows only on every surface read.
+- **No Try again on a viewing surface (FAILS):** B1, B2. The room (`CollectionRoom.tsx`), room piece (`RoomPiece.tsx`) and immersive form (`PieceViewer.tsx:80-93`) have none.
+- **Sandbox allow-scripts only (CONFIRMED):** every `sandbox` value read is `allow-scripts`: `src/server/routes.ts:34` (CSP), `src/core/pieceDownload.ts:86`, `RoomPiece.tsx:63`, `PieceFrame.tsx:44`, `PieceViewer.tsx:86`, `src/web/features/thumbnails/thumbnailApi.ts:16`, `EditorPreview.tsx:22`.
+- **Per-piece sound, camera, mic and instruments survive the S13-19 handover (CONFIRMED by reading):** the room atmosphere path is used only while `overlay === null` (`CollectionRoom.tsx:231`); per-piece binding and the room mic are set only in the overlay branch (`CollectionRoom.tsx:172-175`). Audible output is INDETERMINATE.
+- **Muted stays muted (CONFIRMED by reading):** the handover spreads the current state, keeping `muted` (`CollectionRoom.tsx:293-306`); the loop plays only when `!sound.muted` (`src/web/components/WallOverlay.tsx:479`; `src/web/components/roomSound.ts:30`). Audible output is INDETERMINATE.
+- **Slices 9 to 12 stand at 0 Open (CONFIRMED by count):** slice 9 0/32, slice 10 0/49, slice 11 0/37, slice 12 0/25 (Open/Closed, line-start pattern `^- \*\*Status:\*\* `).
+
+**INDETERMINATE (not graded pass or fail)**
+
+- **I1, S13-20.4 (owner):** the D4 hand pass against the Dec 19 thresholds, the E1 camera-feed screenshot with the camera on, the real-click Fullscreen and real Escape, and the iPhone Safari basics.
+- **I2, S13-20.4 (owner's device):** the physical gyroscope check (S13-16 ASSUMPTION).
+- **I3, S13-19 owner device:** the real audio output of the gallery atmosphere, its loop, its stop on exhibit entry and its resume.
+- **I4, S13-20.3 (deploy and live walk):** the live "Try again" absence (B1, B2 are code findings; the live check is still to run), the fallback text (G3), the 375 label (G6), the real-click Fullscreen (B1), every overlay button (dead-control rule), and whole-screen fullscreen on devices (Q5).
+- **I5, S13-20.4 (owner):** R1, R2 and R6 parity against the original site.
+
+**Carried items (standing on the merge records)**
+
+- **C1, S13-12 remainder, collection-wide mic configuration (as built in S13-19):** still OPEN for group administrators. The collection owner can set the mic and its effects (`CollectionRoom.tsx:121-130`); the Q14 group-admin configuration is not built (N3). Routing: owner ruling with N3.
+- **C2, S13-12 remainder, dialogs not fully registry-rendered:** still OPEN. `SettingsLinks` receives booleans from the slot DOM observer and mic state (`WallOverlay.tsx:385-393, 441`; `CollectionRoom.tsx:471-472`), not from the piece registry. Routing: owner, out of the fixes scope.
+- **C3, S13-13 note, 3-byte immersive estimate inversion (`docs/ISSUES.md:19558`):** still OPEN, cause UNPROVEN, not measured here. Routing: owner; a measurement prompt would settle it.
+- **C4, S13-13 note, edited-media pieces need local HTTP serving:** still OPEN as a documented limitation (`docs/DESIGN.md:818`). No code change was made in the fixes. Routing: owner, document or fix in a later slice.
+- **C5, S13-18 baseline, 34 e2e failures on both trees (`docs/ISSUES.md:20514`):** still OPEN. This review ran no suite, so the names were not re-checked. The S13-18 record says the cause is not shared. Routing: S13-20.3 or a separate baseline issue.
+- **C6, aiRoutes one-time failures:** still OPEN, cause UNPROVEN. Three forms, all with an actual 404: 404 against 503 (`tests/aiRoutes.test.ts:428`, `docs/ISSUES.md:20484`); 404 against 422 (`tests/aiRoutes.test.ts:202`, `docs/ISSUES.md:20715`); 404 against 400 (`docs/ISSUES.md:20784`). `package.json:12` runs `tsx --test tests/*.test.ts`; whether the files share `DATABASE_URL` is ASSUMPTION, not checked. Not reproduced here. Routing: owner, before the S13-20.2 gate.
+
+**2. Functionalities**
+
+None of its own. Read-only on the pinned tree.
+
+**3. Data structures and algorithms**
+
+None.
+
+**4. Testing**
+
+`git diff --check` clean; the diff holds only `docs/ISSUES.md`; every finding cites a path and line; the Slice 13 count by line-start pattern `^- \*\*Status:\*\* ` on the region from `## Slice 13` to `## Slice 14` is 7 Open and 91 Closed, unchanged by this commit (the record adds no status line; the S13-20.1 line reads Open until its merge close-out). Slices 9 to 12 remain at 0 Open.
+
+**5. Criteria and pass test**
+
+**Pass test:** the review record is committed on `docs/s13-20-fixes-review`, pushed and verified with `git ls-remote`; blocking findings B1 and B2 are named with path and line for the owner's fix before the S13-20.3 walk. The status lines this record adds read Open (none added; the S13-20.1 line stays Open until the merge close-out).
 
 #### Prompt S13-20.2: merge of `feat/s13-20-fixes-review`
 
