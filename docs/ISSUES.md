@@ -18676,7 +18676,7 @@ Both pinned refs and the tree diff matched. The merge was clean. The S13-09 stat
 - **Changes:** `src/core/handGrammar.ts`, `src/core/pieceDocument.ts` (the grammar copy and the piece-side hand and travel code), `src/web/sharedTracking.ts`, `src/web/features/rooms/RoomCamera.tsx` (room feed and hand component), `src/web/features/rooms/SilentRoomController.ts`, `src/web/features/rooms/movement.ts`, `src/web/features/rooms/CollectionRoom.tsx` (feed host, status toast, frame loop), `src/web/features/instruments/InstrumentControls.tsx` (piece-form feed and hand samples), `src/web/components/HandGuide.tsx`, `src/web/components/scheme/Toast.tsx`, `src/web/styles.css`, tests (`tests/handGrammar.test.ts`, `tests/roomHandStep.test.ts`, `tests/cameraOverlay.test.ts`, and new ones named by S13-10.2), `docs/ISSUES.md`, `docs/DESIGN.md` (paths proven by the S13-10.1 record; `src/core/handGrammar.ts` changed only where the record proves the cause)
 - **GitHub number:** 167
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** owner group 2 verdict: hand navigation is useless in AugmentrART next to Augment Humankind; the feed does not show; the active gesture does not show; source list items B8, D1 to D5, R8
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist (the Tinkerer and the Aspiring Creator are served first)
 - **Platform effect:** Browser; camera permission as built; checked at 375 and 1280, and proven by the owner's hand on the deployed build.
@@ -18853,7 +18853,7 @@ The pinned refs and one-file tree diff matched, and the merge was clean. The Sli
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-10-hand-navigation`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Hand navigation made usable (owner very high priority). (a) **Smoothing:** a small-movement filter in front of the grammar (a dead zone and one smoothing step), so the camera ignores jitter as the original's guide states. (b) **Pinch and hold, zoom by pinch, stop on release, no drift:** fixed in the grammar's dwell, release and zero-velocity rules, with `src/core/handGrammar.ts` changed only where the record proves the cause. (c) **The feed shows in the view** as soon as the camera starts, on every surface the hand control runs on (D2). (d) **The active gesture** (Look, Move, Orbit, Zoom) is shown on screen while in use (D3). (e) **The hand status pill** at the bottom centre: PREPARING HAND STEERING, then HAND STEERING READY, persistent while hand control is on, not a toast (B8). (f) **A real visual per guide step** (D5): one hand illustration per step, an inline SVG owned by `HandGuide`, the five steps and their order unchanged. (g) **Move axes:** one consistent assignment across surfaces, per the owner's ruling on Q7.
@@ -18891,7 +18891,7 @@ Pure unit tests on the filter and grammar with recorded sample sequences (jitter
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-10-hand-navigation`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -18910,7 +18910,19 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
 
+**Merge record (Codex, GPT Luna 6.1, Medium, `main`).**
 
+- **Status:** Closed
+
+**1. Deliverables** — CONFIRMED: owner-approved merge `4a04d5a718b8213179d7c215bb715669509b8d83` brings the hand navigation build into main. The origin and both pinned tips matched. The branch diff held the 19 expected files.
+
+**2. Functionalities** — CONFIRMED: main includes the hand navigation build and its documentation. The merge adds no separate behavior.
+
+**3. Data structures and algorithms** — None introduced by the merge.
+
+**4. Testing** — CONFIRMED: fresh disposable database `augmentrart_s13_10_merge_test`; `npm run check` passed; `npm test` passed 270 of 270; the web build passed with a bundle-size warning; `git diff --check HEAD^1 HEAD` was clean.
+
+**5. Criteria and pass test** — CONFIRMED: the merge and automated gates passed. The close-out closes S13-10 and its prompts. The owner's deployed hand pass remains S13-20.
 
 ### S13-11: Overlay system: one dialog at a time, button inventory, hold-to-move, fullscreen, dead-control fixes
 
