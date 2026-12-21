@@ -19787,7 +19787,7 @@ CONFIRMED: both pinned tips and the six-file +219/-3 diff matched. The merge was
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-15-capability-contract-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry that proves, on a fresh clone of `origin/main`, the paths and current behaviour of: how AugmentrART stores a piece's kind and engine (binary 2D/3D today), version parameters, voices and camera column; and the original's capability contract over the modes p5, c2, c2_interactive, three, svg, aframe. It records the mapping from AugmentrART pieces to the six modes (stated, not assumed), and the per-piece guide step sets of the original (5 on the 3D piece, 7 on regular 2D with Interaction ownership and Return to interact, 5 on immersive 2D). Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line of this entry is corrected to the proven paths.
@@ -19808,7 +19808,7 @@ None.
 
 **S13-15.1 record** (read on a fresh clone of `origin/main` `cfd8b388245d2ce08e096a603e03d21e39c55f49`, origin URL `https://github.com/cfornesa/augmentrart-app.git` verified; nothing run).
 
-- **Status:** Open
+- **Status:** Closed
 
 *Part 1, Deliverables: kind and engine storage.*
 - CONFIRMED: AugmentrART stores no engine and no mode. `piece_versions` holds `html_code`, `css_code`, `generated_code`, `prompt`, `vendor`, `model`, `parent_version_id`, `deleted_at` (`src/server/db/migrations/0001_slice1_schema.sql:20`, `0004_version_graph.sql:1`). The `library` field of a template (`src/core/templates/index.ts:7`) seeds the starter code only and is not saved on the piece.
@@ -19848,6 +19848,23 @@ Not found by read: no `gyroscope` test in `src`. The S13-11 "gyroscope renders o
 - Short form: `aframe` yes (`<a-scene`); `three` yes (THREE, three import, model-viewer; model-viewer is not strictly three: LIKELY); `p5` likely (`createCanvas`/`setup`/`draw`); `svg` likely (`<svg`, but styled HTML with an inline icon also matches: LIKELY false positives); `c2` not decided by the stored data (no reader); `c2_interactive` not decided by the stored data. Modes AugmentrART can carry today by the stored data: aframe, three, and a p5/svg/c2 blur called "preview" by `overlayKind`. The settings key `piece-kind` can only say 2d or 3d, so cannot decide p5, c2, c2_interactive or svg. Where it cannot decide, the build's fallback (unknown modes fall back to today's behaviour) governs; the contract returns today's `exhibitControls` result there.
 - Guide today: CONFIRMED, one set, `handSteps` in `src/web/components/HandGuide.tsx:3` (Look, Move, Orbit, Zoom, Stop safely). Mounted by `HandGuideDialog` from `ControlBar.tsx:143`, `CollectionRoom.tsx:396`, `ImmersiveImage.tsx:136`, `WallOverlay.tsx:439`. Nothing decides a piece's steps: no argument, no piece or kind input reaches it. The build adds a step list per profile with the five first and in order (R8).
 - Pass test of this record: the diff is `docs/ISSUES.md` only; `git diff --check` is clean; the new status line reads Open, counted by line start; the branch is pushed and the remote tip matches `git ls-remote`.
+
+**Merge close-out (S13-15.1)**
+
+**1. Deliverables**
+CONFIRMED: merged the read-only capability contract record into `main` with merge commit `e5e3a2499e965f4da6733b14540fc7268bc48023`.
+
+**2. Functionalities**
+The merge carries the record and its path corrections. No implementation is authorized by this record.
+
+**3. Data structures and algorithms**
+None added. The merge changes only `docs/ISSUES.md`.
+
+**4. Testing**
+CONFIRMED: the pinned tips and the `docs/ISSUES.md` +46/-2 tree diff matched. The merge was clean. On fresh disposable database `augmentrart_s13_15_record_merge_test`, `npm test` passed 283/283 and `npm run check` passed. `git diff --check` passed.
+
+**5. Criteria and pass test**
+CONFIRMED: the prompt and its record status are Closed. The close-out diff is confined to S13-15. Verify the pushed `main` tip with `git ls-remote origin main`. The build remains subject to its separate owner sign-off.
 
 
 #### Prompt S13-15.2: build
