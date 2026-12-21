@@ -20380,8 +20380,8 @@ CONFIRMED: the pinned origin and tips matched, and the branch diff was 18 files,
 
 - **Depends on:** S13-09 approved. No dependency on another fixes entry; late by sequencing choice.
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** the header component and `src/web/styles.css` (paths not proven; S13-18.1 proves them), tests, `docs/ISSUES.md`
-- **GitHub number:** none yet (Muse creates the issue after the owner approves the entry)
+- **Changes:** `src/web/components/SiteHeader.tsx`, `src/web/styles.css` (the `.chrome-header`, `.chrome-toggle` and `.chrome-menu` rules), `tests/e2e/siteChrome.spec.ts`, `tests/e2e/auth.spec.ts`, `tests/e2e/public.spec.ts` (paths proven by S13-18.1), `docs/ISSUES.md`
+- **GitHub number:** 175
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** owner source items A1, A2
@@ -20398,6 +20398,44 @@ CONFIRMED: the pinned origin and tips matched, and the branch diff was 18 files,
 **Owner question Q1 (header mechanism).** The owner stated the original showed the first menu items depending on the space between the logo and the first menu item; its code uses a fixed 860 px CSS breakpoint (the original's code, CONFIRMED). The choice is not forced. Choices: (1) the 860 px breakpoint; (2) a measured fit. **Recommendation:** (1): one CSS rule, no script, no flicker, and it matches the original's code. **Why not (2):** a resize observer for one header. **Changes if:** the owner's menu is long enough that 860 px is wrong on tablets.
 
 **Ruling (owner, Dec 20, 2026):** choice (1), the 860 px breakpoint. The owner: it matches standard web design conventions.
+
+**Record S13-18.1 (read-only, from `origin/main` `814ad7cf3191f0df65e0e051b0cd19dcf046c299` on a fresh clone; origin `https://github.com/cfornesa/augmentrart-app.git`; no code, suite or browser run).**
+
+- **Status:** Open
+
+**1. Deliverables: the header component.**
+- Path: `src/web/components/SiteHeader.tsx`, one component, mounted once at `src/web/App.tsx:93-97` inside the catch-all route `path="*"` (CONFIRMED). The routes `/embed/:slug`, `/room/image/:slug` and `/view/:slug` render no header (`src/web/App.tsx:90-92`, CONFIRMED). `GalleryHome.tsx:52` has a separate `<header className="site-header">` that is the page title block, not the site header (CONFIRMED; the entry does not touch it).
+- Renders today, in DOM order (`SiteHeader.tsx:39-53`, CONFIRMED): `<header className="chrome-header">`, then the logo link `.chrome-home` (an `<img>` of `augmentrart-monogram.svg`, 40 px, in a 44 px minimum box on a `#f4efff` ground), then the hamburger `<button className="chrome-toggle">` (a `☰` glyph, `aria-label="Menu"`, `aria-controls="site-menu"`), then `<nav id="site-menu" className="chrome-menu" hidden={!open}>`.
+- Logo placement and margin: the header is `display: flex; justify-content: space-between` with horizontal padding `max(16px, calc((100vw - 1200px) / 2))` (`styles.css:777-787`). The logo is the first flex child, so it sits at the left edge of that padding. It has no margin rule of its own (CONFIRMED).
+- Menu placement: `.chrome-menu` is `position: absolute; top: 100%; right: max(16px, calc((100vw - 1200px) / 2)); width: min(280px, 100%)` (`styles.css:798-806`), a dropdown panel under the header at the right. It is never in the flex row (CONFIRMED). At 600 px and below it is `right: 0; width: 100%` (`styles.css:820-822`).
+- **The hamburger rule as proven:** the button renders at every width. There is no `display` rule, no media query and no condition on `.chrome-toggle` anywhere in `src/web/styles.css` (`styles.css:788-797` sets only size, colour and font size; the sole grep hits for `chrome-` are lines 777-821, 1119 and 1245) (CONFIRMED). Visibility of the menu is decided only by React state `open` through the `hidden` attribute (`SiteHeader.tsx:46`) and `.chrome-menu[hidden] { display: none; }` (`styles.css:807`) (CONFIRMED). Escape and outside-pointer close it (`SiteHeader.tsx:16-37`); a click on any link or button inside it closes it (`SiteHeader.tsx:46-48`) (CONFIRMED).
+- Hidden while a room is expanded: `body:has(.room-page--expanded) .chrome-header { display: none; }` (`styles.css:1119`) and the `.room-scene--expanded` twin (`styles.css:1245`) (CONFIRMED). This build must keep both.
+
+**2. Functionalities: the header styles.**
+- Path: `src/web/styles.css`, block `styles.css:777-822` (CONFIRMED). The variable `--site-header-height: 64px` is at `styles.css:9` and drives `.room-page` and the sticky `.room-toolbar` offset (`styles.css:781, 823-826`); the header height must stay 64 px (CONFIRMED).
+- Media queries that touch the header, menu list or hamburger: exactly one, `@media (max-width: 600px) { .chrome-menu { right: 0; width: 100%; } }` (`styles.css:820-822`) (CONFIRMED). The other queries in the file (for example 699, 760, 767, 768, 900, 1200, 1201 px) govern other blocks, none the `chrome-` classes (CONFIRMED by the grep above). The `@media (max-width: 760px) .site-header` rule at `styles.css:564` is the gallery title block, not `.chrome-header` (CONFIRMED).
+- Tests that name these rules and will need the build's update: `tests/e2e/siteChrome.spec.ts:25-26` expects the Menu button visible and `aria-expanded="false"` at every width in `widths`; `tests/e2e/auth.spec.ts:30-53` and `tests/e2e/public.spec.ts:12-16` use `.chrome-header`; `auth.spec.ts:52-53` expects the Sign in link inside the `Site` navigation (CONFIRMED by reading; not run).
+
+**3. Data structures and algorithms: the menu items.**
+- Source: hard-coded in `SiteHeader.tsx:49-51` plus children passed from `src/web/App.tsx:94-96`; no configuration and no data fetch for the list (CONFIRMED).
+- Fixed items, in order: Artists, link `/artists`; Feed, link `/feed` (`SiteHeader.tsx:49-50`) (CONFIRMED).
+- Then, only when `clerkConfigured` is true (`App.tsx:95`), the children of `AuthControls` (`src/web/features/identity/AuthControls.tsx:47-55`) (CONFIRMED): signed out, Sign in, link `/sign-in`; signed in, Workspace `/workspace`, Account `/account`, Admin `/admin` (only after the admin check passes, `AuthControls.tsx:34-46`), and Sign out (a button, which calls `signOut` and redirects to `/`). Whether `clerkConfigured` is true on the live site is not read here (ASSUMPTION: true on the deployed site, since the entry names sign-in state as must-not-break).
+- Items and links do not change under this entry (the entry says so; CONFIRMED consistent with the code, as the change is presentation only).
+
+**4. Testing: per-width state today (from the rules above; no browser run).**
+- Rules decide all four widths the same way: the hamburger shows, the menu is closed until clicked, no item is visible inline. Claims below are LIKELY at the layout level (no browser run), CONFIRMED at the rule level.
+- 375: logo left, hamburger right, no items inline; open menu is full width (`max-width: 600px` rule) (LIKELY).
+- 768: same; open menu is a 280 px panel at the right (LIKELY).
+- 1280: same; hamburger shows although room exists; panel right-aligned to the 1200 px content edge (LIKELY).
+- 1920: same as 1280, with content edge at `(100vw - 1200px) / 2` (LIKELY).
+- The entry's claim "a hamburger at every width" is CONFIRMED by the rule proof in part 1.
+
+**5. Criteria and pass test: the 860 px breakpoint, sign-in state, corrections.**
+- 860 px breakpoint: no `860` rule exists in `src/` (a grep of `src` for `860` in css, ts and tsx returned no header rule; CONFIRMED). The original's fixed 860 px CSS breakpoint is the owner's evidence from the original's code, which is not in this repo; it is carried as the entry grades it (CONFIRMED by the owner's statement, not in-repo) and no in-repo proof is claimed. Q1 is ruled: choice (1), the 860 px breakpoint (owner, Dec 20, 2026).
+- Where the rule would go (LIKELY, a placement for the build prompt, not a go): `src/web/styles.css` beside the `.chrome-menu` / `.chrome-toggle` rules at `styles.css:788-822`, sitting beside the 600 px rule as one `@media (min-width: 860px)` block that shows the menu inline in the flex row and hides `.chrome-toggle`. At 860 px and above the menu must also drop `position: absolute` and the `hidden` effect; because `hidden` is set by React state, the build must override `.chrome-menu[hidden]` inside that block, or the component must stop using `hidden` at wide widths (ASSUMPTION about the cleanest form; the build prompt decides).
+- Sign-in state: shown today only inside the menu, as the `AuthControls` items (Sign in, or Workspace, Account, Admin and Sign out), so it is hidden behind the hamburger at every width today (CONFIRMED). There is no separate account control or avatar in the header (CONFIRMED). The header change touches where these items render, not their logic; `AuthControls.tsx` stays unchanged (LIKELY). `RoomNotice` is rendered outside the header (`App.tsx:97`) and is not touched (CONFIRMED). The deployed-walk proof for sign-in applies to the build (the entry names sign-in state as must-not-break).
+- Corrections made in this entry in the same commit: the `Changes` line now names the proven paths; the GitHub number is set to 175.
+- **Pass test:** `git diff --check` clean; the diff holds only `docs/ISSUES.md`; the status lines this record adds read Open, counted by line start. The record is an implementation go for nothing; the build waits for Prompt S13-18.2 and the owner's sign-off.
 
 #### Prompt S13-18.1: read-only record: prove the paths
 
