@@ -21119,7 +21119,7 @@ The S13-07 method. Passes that must hold: thumbnail coverage 8 of 8, inclusion, 
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode
 - **Branch:** `docs/s13-20-owner-retests`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The owner's own retests on the deployed build, recorded in his words: **D4 hand pass** against the Dec 19, 2026 thresholds (issue #151, comment 7877575550), covering Look, Move, Orbit, Zoom, pinch and hold, zoom by pinch, stop on release, and drift; **E1 camera-feed screenshot** with the camera on; the Fullscreen real click and real Escape; the iPhone Safari basics.
@@ -21137,6 +21137,73 @@ The owner's hands, camera, keyboard and iPhone.
 
 **5. Criteria and pass test**
 **Pass test:** the hand pass meets the thresholds, and the screenshot holds the feed. A fail returns to S13-10 or S13-14 as a recorded finding.
+
+**Record of S13-20.4 (owner retests, Dec 21, 2026).** Recorded by Claude Code (desktop app), Claude Sonnet 5.6, Plan Mode, on a fresh clone from `origin/main` `c44535ad66d2f3cf14b27cb429b5ce2d309f597f`. The retests ran on the live site (published main `866f07f4`). This record is the prompt's ISSUES.md update, in the same commit. The rulings below are records, not an implementation go.
+
+**1. Deliverables**
+
+*Group 1, hand pass, room. Verdict: FAIL, "Unsatisfactory".*
+- "My camera feed no longer shows up properly, it is now in the corner, not acceptable."
+- "rotating doesn't really work and there are conflicting identifiers between hand steering being ready and the actual action taken"
+- "Only zoom in and out work properly it appears. The other hand gesture controls don't work as well if at all. Rotate has only worked in a limited capacity."
+- "Stop and drift works."
+- Ruling in the same message: "the rotate left and right buttons should also be able to be clicked on for as long as I need to rotate in either direction. That is not currently the case."
+- D4 does not close. The hand items return to the S13-10 area as fix-round findings.
+
+*Group 2, camera-feed screenshot (E1).*
+- "Two camera icons is quite confusing as well."
+- "Opacity controls work."
+- "This is the screenshot and it looks as expected. It shows the disappointing fact that the camera no longer renders properly."
+- The capture holds the feed at its on-page place and size (composition works as built). The corner placement itself stands failed under group 1, so E1 closes only after the placement fix and a retest.
+
+*Group 3, Fullscreen and Escape.*
+- "Fullscreen works within the browser window but I can still see our chat."
+- Escape: "This works."
+- Whole-screen fullscreen stands as not achieved. It remains the owner's stretch item from the S13-07 walk (present in neither product), recorded as not achieved, not as a build failure.
+
+*Group 4, atmosphere and microphone.*
+- Atmosphere PASS (incognito included): "Sound was able to be uploaded." / "The sound for atmosphere does work in that mode."
+- Microphone FAIL: "the microphone doesn't work. In incognito, I don't see a way to activate the microphone anyhow."
+- "Hand steering ready is stuck."
+- "The icons are not properly centered." (Exhibit header icons off-centre in their round buttons; the owner's screenshot of the Blue Hour Garden exhibit view.)
+
+*Group 4, rulings and findings.*
+- RULING: "There should also be no checkboxes where there should be toggles. Use a slider toggle in lieu of any checkboxes which ruin the entire design of the site."
+- RULING: "The AugmentrART logo MUST be left aligned and must have 0 margin or padding with respect to the left side of the screen. Meanwhile, the menu should be the same with the right-side of the screen. Both are still header items. This is enforced throughout the site, not just in one or two pages."
+- RULING: "the header is completely omitted from piece specific pages, which is not acceptable. Only embedded pieces and fullscreen views should omit the header."
+- Finding: "in some cases, the 'Room atmosphere' and other items below the header are compressed. Margins and padding are still necessary for human readability in desktop, tablet, and mobile views."
+- Scope correction from the owner after the groups: "the header spacing/padding/margin issues are specific to desktop it appears, not sure about tablet but my iPhone shows the two aforementioned elements properly formatted in that regard." Scope: desktop confirmed, tablet unverified, iPhone formatted properly.
+- "Overall, several controls are features are still missing compared to both Augment Humankind immersive VR views as well as my requested additional features."
+
+*Group 4, new function requests.*
+- To slice 14 planning: "for the collection room, I should be able to reset the view by filtering for a specific artist or group. This filtering should use a proper filter icon to identify the button and, in the overlay window, allow me to select either a user or group using a dropdown, potentially multiselect if possible. Essentially, this would take me to the equivalent of the query that specified my works upon successful submission."
+- To slice 14 planning: "I should also be able to edit the room name as an individual user while group admins should be able to edit room names as well."
+- State behind the owner's question: individuals hold their own artist room with the atmosphere setting. Room design customisation is slice 14 scope. Group rooms and group-admin rights do not exist yet (no group role system).
+- To slice 15 planning: "room atmosphere should be entirely within the embeddable piece. Sound and mic should be available even in an embedded piece, not located outside of the piece or collection."
+
+*Group 5, iPhone.*
+- Basics PASS with one exception: "All function well, except for the rotate buttons for the purposes I stated earlier with the inability to hold to further rotate more than once."
+- Gyroscope finding: "we are missing the capacity for allowing the gyroscope to take full control, as in the user could move their phone and the view of the room is also shifted accordingly. That is a feature of Augment Humankind."
+- Spec from the original: "in Augment Humankind, hand steering on = auto gyroscope off and vice-versa." Hand steering and gyroscope are mutually exclusive.
+
+**2. Functionalities**
+
+Rulings recorded after the groups (issue #177 comments 7930616362, 7930624983, and the atomic-elements comment):
+- Sorting, Choice 1: one fix round inside slice 13 for the failed or missing viewing items, planned in a later prompt. New functions go to slice 14 planning (room filter, room name editing, room customisation) and slice 15 planning (atmosphere, sound and microphone inside embeds).
+- "all embeds should be able to use all functions respective to the embedded collection or piece. No exceptions, that is a functional requirement."
+- "The interactive elements per piece should be atomic and transportable."
+
+**3. Data structures and algorithms**
+
+None. This record changes no source file.
+
+**4. Testing**
+
+CONFIRMED as the owner's reports: the retests were the owner's own pass on the live site, by hand, with the camera, keyboard and iPhone. This recording run repeated none of them and ran no suite.
+
+**5. Criteria and pass test**
+
+The pass test is not met: the hand pass failed (D4 stays open), and E1 waits on the camera placement fix and a retest. The S13-20.4 prompt is Closed because the retests are complete and recorded, not because they passed. S13-20, S13-20.3 and S13-20.5 remain Open.
 
 #### Prompt S13-20.5: merge of `feat/s13-20-fixes-walk`
 
