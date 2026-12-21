@@ -4,7 +4,7 @@ import { exhibitSlots } from '../../../core/exhibitSlots.js';
 import type { InstrumentBinding } from '../../../core/instrumentSignals.js';
 import type { GalleryPiece } from '../../api.js';
 import { RoomPiece } from '../../components/RoomPiece.js';
-import WallOverlay from '../../components/WallOverlay.js';
+import WallOverlay, { ViewingEmbed, CollectionMetadata } from '../../components/WallOverlay.js';
 import { createRoomSound, initialRoomSound, type RoomSoundState } from '../../components/roomSound.js';
 import { loadArtistWall } from './wallData.js';
 import WallDownload from './WallDownload.js';
@@ -17,6 +17,7 @@ export default function ArtistWall({ useMicrophone }: {
   const { slug = '' } = useParams();
   const [pieces, setPieces] = useState<GalleryPiece[]>([]);
   const [name, setName] = useState('');
+  const [bio, setBio] = useState('');
   const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'missing'>('loading');
   const [attempt, setAttempt] = useState(0);
   const [width, setWidth] = useState(window.innerWidth);
@@ -41,7 +42,7 @@ export default function ArtistWall({ useMicrophone }: {
     void loadArtistWall(slug).then(result => {
       if (!current) return;
       if (!result) { setStatus('missing'); return; }
-      setName(result.artist.name); setPieces(result.pieces); setStatus('ready');
+      setName(result.artist.name); setBio(result.artist.bio); setPieces(result.pieces); setStatus('ready');
     }).catch(() => { if (current) setStatus('error'); });
     return () => { current = false; };
   }, [slug, attempt]);
@@ -129,6 +130,8 @@ export default function ArtistWall({ useMicrophone }: {
         <span role="status">{live.size} live slots</span>
         <button onClick={() => move(Math.round(position) + 1)} disabled={Math.round(position) >= pieces.length - 1}>Next position</button>
       </div>
+      <ViewingEmbed slug={slug} embedPath={`/room?artist=${encodeURIComponent(slug)}`} pagePath={`/artist/${encodeURIComponent(slug)}/wall`} />
+      <CollectionMetadata title={name + ' gallery wall'} count={pieces.length} artist={name} bio={bio} />
       {overlay !== null && <>
         <WallOverlay pieces={pieces} index={overlay} select={i => { binding.current = null; setOverlay(i); }}
           close={() => { binding.current = null; setOverlay(null); }} sound={sound}

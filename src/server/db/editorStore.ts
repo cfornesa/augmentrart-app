@@ -1,9 +1,10 @@
+import { isSettingOnlyChange, readSetting, writeSetting } from '../../core/pieceRegistry.js';
 import { storePool } from './pool.js';
 import { Pool, type PoolClient } from 'pg';
 import { undoTarget, type VersionCode, type VersionNode } from '../../core/versionRules.js';
 
 export type EditorVersion = { id: number; versionNumber: number; parentVersionId: number | null; createdAt: string };
-export type EditorCurrentVersion = VersionCode & { id: number; versionNumber: number; thumbnailFileId?: string | null };
+export type EditorCurrentVersion = VersionCode & { id: number; versionNumber: number; thumbnailFileId?: string | null; prompt?: string | null };
 export type EditorPiece = { slug: string; title: string; status: 'draft' | 'active' | 'archived' };
 export type EditorView = { piece: EditorPiece; version: EditorCurrentVersion; versions: EditorVersion[] };
 export type EditorWriteResult = EditorView | 'not_found' | 'stale' | 'nothing_to_undo' | 'current_version';
@@ -17,7 +18,7 @@ export type EditorStore = {
   softDeleteVersion(artistId: number, slug: string, versionId: number): Promise<boolean | 'current_version' | 'not_found'>;
 };
 
-type VersionRow = { id: number; version_number: number; parent_version_id: number | null; deleted_at: Date | null; created_at: Date; html_code: string; css_code: string; generated_code: string; thumbnail_file_id?: string | null };
+type VersionRow = { id: number; version_number: number; parent_version_id: number | null; deleted_at: Date | null; created_at: Date; html_code: string; css_code: string; generated_code: string; thumbnail_file_id?: string | null; prompt?: string | null; vendor?: string | null; model?: string | null };
 type PieceRow = { id: number; slug: string; title: string; status: EditorPiece['status']; current_version_id: number | null };
 
 function versionFrom(row: VersionRow): EditorVersion {
@@ -33,7 +34,7 @@ async function readWith(client: Pool | PoolClient, artistId: number, slug: strin
   if (!piece || piece.current_version_id === null) return null;
   const [currentResult, versionsResult] = await Promise.all([
     client.query<VersionRow>(
-      `SELECT id, version_number, parent_version_id, deleted_at, created_at, html_code, css_code, generated_code, thumbnail_file_id
+      `SELECT id, version_number, parent_version_id, deleted_at, created_at, html_code, css_code, generated_code, thumbnail_file_id, prompt
        FROM piece_versions WHERE piece_id = $1 AND id = $2 AND deleted_at IS NULL`, [piece.id, piece.current_version_id]),
     client.query<VersionRow>(
       `SELECT id, version_number, parent_version_id, deleted_at, created_at
@@ -44,7 +45,7 @@ async function readWith(client: Pool | PoolClient, artistId: number, slug: strin
   return {
     piece: { slug: piece.slug, title: piece.title, status: piece.status },
     version: {
-      id: current.id, versionNumber: current.version_number, thumbnailFileId: current.thumbnail_file_id ?? null,
+      prompt: current.prompt ?? null, id: current.id, versionNumber: current.version_number, thumbnailFileId: current.thumbnail_file_id ?? null,
       htmlCode: current.html_code, cssCode: current.css_code, generatedCode: current.generated_code,
     },
     versions: versionsResult.rows.map(versionFrom),
@@ -80,7 +81,21 @@ export class PostgresEditorStore implements EditorStore {
   async save(artistId: number, slug: string, baseVersionId: number, code: VersionCode, provenance?: EditorSaveProvenance): Promise<EditorWriteResult> {
     return this.withLockedPiece(artistId, slug, async (client, piece) => {
       if (piece.current_version_id !== baseVersionId) return 'stale';
-      await writePieceVersion(client, piece.id, baseVersionId, code, provenance);
+      let source = provenance;
+      if (!source) {
+        const previous = await client.query<{ html_code: string; css_code: string; generated_code: string; prompt: string | null; vendor: string | null; model: string | null; thumbnail_file_id: string | null }>(
+          'SELECT html_code, css_code, generated_code, prompt, vendor, model, thumbnail_file_id FROM piece_versions WHERE id = $1', [baseVersionId],
+        );
+        const old = previous.rows[0];
+        if (old && old.css_code === code.cssCode && old.generated_code === code.generatedCode &&
+            (isSettingOnlyChange(old.html_code, code.htmlCode) ||
+             writeSetting(old.html_code, readSetting(code.htmlCode, 'public-creative-prompt'), 'public-creative-prompt') === code.htmlCode)) {
+          if (old.prompt) source = { prompt: old.prompt, vendor: old.vendor ?? '', model: old.model ?? '' };
+          await writePieceVersion(client, piece.id, baseVersionId, code, source, old.thumbnail_file_id);
+          return (await readWith(client, artistId, slug))!;
+        }
+      }
+      await writePieceVersion(client, piece.id, baseVersionId, code, source);
       return (await readWith(client, artistId, slug))!;
     });
   }
@@ -99,13 +114,14 @@ export class PostgresEditorStore implements EditorStore {
   async restore(artistId: number, slug: string, versionId: number): Promise<EditorWriteResult> {
     return this.withLockedPiece(artistId, slug, async (client, piece) => {
       const old = await client.query<VersionRow>(
-        `SELECT id, version_number, parent_version_id, deleted_at, created_at, html_code, css_code, generated_code, thumbnail_file_id
+        `SELECT id, version_number, parent_version_id, deleted_at, created_at, html_code, css_code, generated_code, thumbnail_file_id, prompt, vendor, model
          FROM piece_versions WHERE piece_id = $1 AND id = $2 AND deleted_at IS NULL`, [piece.id, versionId],
       );
       if (!old.rows[0] || piece.current_version_id === null) return 'not_found';
       await writePieceVersion(client, piece.id, piece.current_version_id, {
         htmlCode: old.rows[0]!.html_code, cssCode: old.rows[0]!.css_code, generatedCode: old.rows[0]!.generated_code,
-      }, undefined, old.rows[0]!.thumbnail_file_id ?? null);
+      }, old.rows[0]!.prompt ? { prompt: old.rows[0]!.prompt, vendor: old.rows[0]!.vendor ?? '', model: old.rows[0]!.model ?? '' } : undefined,
+      old.rows[0]!.thumbnail_file_id ?? null);
       return (await readWith(client, artistId, slug))!;
     });
   }

@@ -3,7 +3,7 @@ import { HandGuideDialog } from '../../components/HandGuide.js';
 import { useEffect, useRef, useState } from 'react';
 import { fetchGallery, type GalleryPiece } from '../../api.js';
 import { Link, useParams } from 'react-router';
-import { cloneRoomScene, useViewFullscreen, OverlayDialogPanel, type OverlayDialog } from '../../components/WallOverlay.js';
+import { cloneRoomScene, ViewingEmbed, Metadata, useViewFullscreen, OverlayDialogPanel, type OverlayDialog } from '../../components/WallOverlay.js';
 import { ButtonGroup, IconButton, MovementCross, ZoomSlider, PanelSection, type Direction } from '../../components/scheme/index.js';
 
 const IMAGE_REPEAT_MS = 90;
@@ -13,7 +13,6 @@ export default function ImmersiveImage() {
   const [piece, setPiece] = useState<GalleryPiece | null>(null);
   const [loading, setLoading] = useState(true);
   const [angle, setAngle] = useState({ x: 0, y: 0 });
-  const [embed, setEmbed] = useState(false);
   const scene = useRef<HTMLElement>(null);
   const [zoom, setZoom] = useState(.5);
   const [openDialog, setOpenDialog] = useState<OverlayDialog>(null);
@@ -91,7 +90,6 @@ export default function ImmersiveImage() {
     })();
     return () => { current = false; };
   }, [slug]);
-  const code = `<iframe src="${window.location.origin}/room/image/${encodeURIComponent(slug)}?embed=1" title="AugmentrART image" width="100%" height="480" style="border:0" loading="lazy"></iframe>`;
   if (loading) return <main className="room-page">Loading</main>;
   if (!piece?.thumbnailUrl) return <main className="room-page"><p>Image unavailable.</p><Link to="/room">Back to room</Link></main>;
   const embedded = new URLSearchParams(window.location.search).has('embed');
@@ -136,10 +134,14 @@ export default function ImmersiveImage() {
       {openDialog === 'guide' && <HandGuideDialog close={() => setOpenDialog(null)} />}
       {openDialog === 'settings' && <OverlayDialogPanel title="Image controls" close={() => setOpenDialog(null)}>
         <PanelSection title="View">
-          <button type="button" onClick={() => setEmbed(!embed)}>Embed code</button>
-          {embed && <label className="room-embed">Embed this image view<textarea readOnly value={code} onFocus={e => e.currentTarget.select()} /></label>}
+          <ViewingEmbed slug={slug} immersive embedPath={`/room/image/${encodeURIComponent(slug)}?embed=1`}
+            pagePath={`/room/image/${encodeURIComponent(slug)}`} />
         </PanelSection>
       </OverlayDialogPanel>}
     </section>
+    {!embedded && <ViewingEmbed slug={slug} immersive embedPath={`/room/image/${encodeURIComponent(slug)}?embed=1`}
+      pagePath={`/room/image/${encodeURIComponent(slug)}`} />}
+    {!embedded && <section className="piece-info-card"><h1>{piece.title}</h1>
+      <Metadata fields={[[ 'About this piece', piece.description ], [ 'Artist', piece.artist.name ]]} /></section>}
   </main>;
 }

@@ -27,7 +27,8 @@ test('piece card shows existing metadata and current version', () => {
     ownerAvailable: false, piece: { slug: 'test', title: 'Orbit', description: 'A piece', artist: { slug: 'artist', name: 'Artist' },
       version: { versionNumber: 3, htmlCode: '', cssCode: '', generatedCode: '' } }
   })));
-  for (const row of ['Orbit', 'Kind', 'Instrument', 'Microphone', 'Version 3', 'Immersive view']) assert.ok(markup.includes(row));
+  for (const row of ['Orbit', 'Version', 'About this piece', 'A piece', 'Embed Source', '/embed/test', 'Immersive view']) assert.ok(markup.includes(row));
+  assert.match(markup, /<dt>Version<\/dt><dd>3<\/dd>/);
   assert.ok(!markup.includes('Earlier versions'));
 });
 

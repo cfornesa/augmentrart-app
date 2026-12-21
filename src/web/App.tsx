@@ -8,7 +8,8 @@ import ThumbnailTile from './features/thumbnails/ThumbnailTile';
 import { BrowserRouter, Link, Route, Routes } from 'react-router';
 import { ThumbnailContext } from './components/GridView';
 import GalleryHome from './screens/GalleryHome';
-import PiecePage from './screens/PiecePage';
+import PiecePage, { PieceInfoCard } from './screens/PiecePage';
+import { ViewingContext } from './components/WallOverlay.js';
 import ArtistPage from './screens/ArtistPage';
 import AuthControls, { RoomNotice } from './features/identity/AuthControls';
 import SignInPage from './features/identity/SignInPage';
@@ -57,8 +58,8 @@ function PieceOwnerActions({ slug }: { slug: string }) {
   return <OwnerDownload slug={slug} ownsPiece={ownsPiece}><Download slug={slug} /></OwnerDownload>;
 }
 
-function PieceOwnerEmbed({ slug }: { slug: string }) {
-  return <OwnerDownload slug={slug} ownsPiece={ownsPiece}><EmbedCode key={slug} slug={slug} /></OwnerDownload>;
+function ViewingInfo({ piece }: { piece: import('./api.js').PieceDetail }) {
+  return <PieceInfoCard piece={piece} ownerAvailable={Boolean((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_CLERK_PUBLISHABLE_KEY)} />;
 }
 
 function PieceLove({ slug }: { slug: string }) {
@@ -82,6 +83,7 @@ export default function App() {
   const clerkConfigured = Boolean((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_CLERK_PUBLISHABLE_KEY);
   return (
     <ThumbnailContext.Provider value={ThumbnailTile}>
+    <ViewingContext.Provider value={{ Embed: EmbedCode, Info: ViewingInfo }}>
     <BrowserRouter>
       {/* The embed page carries none of the site's corners. */}
       <Routes>
@@ -114,8 +116,8 @@ export default function App() {
         <Route path="/" element={<GalleryHome />} />
         <Route path="/room" element={<CollectionRoom />} />
         <Route path="/room/image/:slug" element={<ImmersiveImage />} />
-        <Route path="/piece/:slug" element={<PiecePage Viewer={PieceViewer} Controls={ControlBar} Embed={clerkConfigured ? PieceOwnerEmbed : undefined} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
-        <Route path="/view/:slug" element={<PiecePage standalone Viewer={PieceViewer} Controls={ControlBar} Embed={clerkConfigured ? PieceOwnerEmbed : undefined} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
+        <Route path="/piece/:slug" element={<PiecePage Viewer={PieceViewer} Controls={ControlBar} Embed={EmbedCode} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
+        <Route path="/view/:slug" element={<PiecePage standalone Viewer={PieceViewer} Controls={ControlBar} Embed={EmbedCode} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
         <Route path="/embed/:slug" element={<EmbedPage />} />
         <Route path="/artist/:slug/wall" element={<ArtistWall useMicrophone={useRoomMicrophone} />} />
         <Route path="/artist/:slug" element={<ArtistPage />} />
@@ -125,6 +127,7 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
+    </ViewingContext.Provider>
     </ThumbnailContext.Provider>
   );
 }
