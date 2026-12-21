@@ -370,7 +370,9 @@ test('portable downloads: regular, standalone, gallery, world, picture, model, l
     } finally { await page.context().setOffline(false); }
   }
   const library = await page.request.get('/api/download/pieces/' + starter.slug, { headers });
-  expect(await library.text()).toContain('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js');
+  const { unzipSync, strFromU8 } = await import('fflate');
+  const libraryFiles = unzipSync(await library.body());
+  expect(strFromU8(libraryFiles[starter.slug + '.html']!)).toContain('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js');
   await page.goto('/workspace/piece/' + flat.slug);
   await expect(page.getByLabel('Allow downloads')).toHaveValue('on');
   const current = await (await page.request.get(flat.editor, { headers })).json();

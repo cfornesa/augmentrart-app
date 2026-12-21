@@ -2231,3 +2231,15 @@ grammar's gesture name.
 
 
 **CONFIRMED (S13-11.2)** The shared viewing components in `src/web/components/WallOverlay.tsx` provide dialog selection context and the fullscreen hook. `MovementCross.tsx` supplies held float repetition. Surface components retain their own movement cadence and state. The sandbox and piece document format remain unchanged.
+
+### S13-13 single-piece ZIP
+
+**CONFIRMED** The owner-only download route serves a single-piece ZIP through
+the existing ZIP wrapper. The estimate endpoint returns known part sizes and
+regular and immersive bindings without building a ZIP. The pure
+`estimateSize` and `selectDownload` read the same selection. The estimate
+counts uncompressed parts, including the separate browser fallback file.
+Media and tracking files are included separately. Local file browsing uses
+`portable-data.js` because the sandbox cannot fetch sibling files. Serving
+the extracted directory over HTTP reads the current media files. Collection
+and wall ZIP assembly retains its existing format and omission lists.

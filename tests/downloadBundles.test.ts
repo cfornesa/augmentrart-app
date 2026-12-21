@@ -91,3 +91,36 @@ test('wall and collection ZIPs enforce ownership and publication and explain omi
     assert.equal((await fetch(base + '/download/pieces/piece-3', { headers: { authorization: 'owner' } })).status, 403);
   } finally { server.close(); await once(server, 'close'); }
 });
+
+test('size and selection follow surface bindings and tracking files', async () => {
+  const { estimateSize, FULL_SELECTION, nonCameraSelection, selectDownload, parseSelection } = await import('../src/core/downloadBundle.js');
+  const { instrumentBinding } = await import('../src/core/instrumentSignals.js');
+  const html = '<div id="augmentrart-settings" data-instrument="synth" data-hand-motion="on" data-camera-overlay="on" data-immersive-hand-motion="off" data-immersive-camera-overlay="off"></div>';
+  const parts = { code: 100, media: 200, chrome: 300, model: 0, engine: 1000, trackingEngine: 2000, loader: 336883, wasm: 14754812, handModel: 7819105 };
+  const piece = { regular: parts, immersive: parts, regularBinding: instrumentBinding(html), immersiveBinding: instrumentBinding(html, true) };
+  const nonCamera = nonCameraSelection(FULL_SELECTION);
+  assert.ok(estimateSize(piece, 'regular', FULL_SELECTION) > estimateSize(piece, 'regular', nonCamera));
+  assert.ok(estimateSize(piece, 'regular', FULL_SELECTION) > estimateSize(piece, 'immersive', FULL_SELECTION));
+  assert.equal(selectDownload(FULL_SELECTION, piece.regularBinding).tracking, true);
+  assert.equal(selectDownload(nonCamera, piece.regularBinding).tracking, false);
+  assert.equal(parseSelection('bad'), null);
+  const same = { ...piece, immersiveBinding: piece.regularBinding };
+  assert.equal(estimateSize(same, 'regular', FULL_SELECTION), estimateSize(same, 'immersive', FULL_SELECTION));
+});
+
+test('dialog renders selections, sized actions and 44 pixel controls', async () => {
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { DownloadOptions } = await import('../src/web/features/download/DownloadButton.js');
+  const { FULL_SELECTION } = await import('../src/core/downloadBundle.js');
+  const parts = { code: 100, media: 200, chrome: 300, model: 0, engine: 1000, trackingEngine: 2000, loader: 30, wasm: 1000000, handModel: 2000000 };
+  const binding = { instrument: 'synth', camera: true, hand: true, placement: 'overlay' as const };
+  const html = renderToStaticMarkup(createElement(DownloadOptions, {
+    parts: { regular: parts, immersive: parts, regularBinding: binding, immersiveBinding: binding },
+    surface: 'regular', selection: FULL_SELECTION, change() {}, download() {}, busy: false, failed: false
+  }));
+  assert.equal((html.match(/type="checkbox"/g) ?? []).length, 4);
+  assert.match(html, /Full ZIP \(about /);
+  assert.match(html, /Non-Camera ZIP \(about /);
+  assert.ok(html.includes('min-height:44px'));
+});

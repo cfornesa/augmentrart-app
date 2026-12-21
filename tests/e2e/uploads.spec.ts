@@ -143,9 +143,10 @@ test('uploads, attaches, publishes, protects, and soft-deletes pictures, models,
     await publish(page, picturePiece);
     const download = await request.get(`/api/download/pieces/${picturePiece}`, { headers: { Authorization: authorization } });
     expect(download.ok()).toBeTruthy();
-    const downloaded = await download.text();
-    expect(downloaded).toContain('data:image/png;base64,');
-    expect(downloaded).toContain(foreignUrl);
+    const { unzipSync, strFromU8 } = await import('fflate');
+    const zip = unzipSync(await download.body());
+    expect(zip['assets/media/' + pictureId + '.png']).toBeDefined();
+    expect(strFromU8(zip[picturePiece + '.html']!)).toContain(foreignUrl);
     expect((await request.get(`/files/${pictureId}`)).status()).toBe(200);
     await page.goto(`/workspace/piece/${encodeURIComponent(picturePiece)}/publish`);
     await page.getByRole('button', { name: 'Unpublish' }).click();

@@ -36,3 +36,13 @@ export async function portableAssets(tracking = true) {
   return { script, loader: tracking ? loader.toString('base64') : '', binary: tracking ? binary.toString('base64') : '', model: tracking ? modelBytes.toString('base64') : '' };
 }
 export { vision, model };
+
+export async function portableSizes() {
+  const { stat } = await import('node:fs/promises');
+  const [plain, tracking, loader, wasm, hand] = await Promise.all([
+    instrumentBundle(false, true), instrumentBundle(true, true),
+    stat(vision + 'vision_wasm_internal.js'), stat(vision + 'vision_wasm_internal.wasm'), stat(model)
+  ]);
+  return { engine: Buffer.byteLength(plain), trackingEngine: Buffer.byteLength(tracking),
+    loader: loader.size, wasm: wasm.size, handModel: hand.size };
+}

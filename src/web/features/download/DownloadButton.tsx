@@ -5,27 +5,55 @@ import { useContext, useEffect, useState, useRef } from 'react';
 import { instrumentBinding } from '../../../core/instrumentSignals';
 import { readSetting } from '../../../core/pieceRegistry';
 import { apiFetch } from '../../request';
-import { downloadSize } from './downloadApi';
+import { downloadParts, downloadView } from './downloadApi.js';
+import { estimateSize, FULL_SELECTION, nonCameraSelection, type DownloadSelection, type SizedPiece, type DownloadSurface } from '../../../core/downloadBundle.js';
 
-export default function DownloadButton({ slug, fetchFile }: { slug: string; fetchFile(token: string, slug: string, instruments?: boolean): Promise<Blob> }) {
+export function DownloadOptions({ parts, surface, selection, change, download, busy, failed }: {
+  parts: SizedPiece | null; surface: DownloadSurface; selection: DownloadSelection;
+  change: (selection: DownloadSelection) => void; download: (selection: DownloadSelection) => void;
+  busy: boolean; failed: boolean;
+}) {
+  function size(value: DownloadSelection) {
+    if (!parts) return 'size unavailable';
+    const bytes = estimateSize(parts, surface, value);
+    return 'about ' + (bytes >= 1_000_000 ? (bytes / 1_000_000).toFixed(1) + ' MB' : Math.max(1, Math.ceil(bytes / 1000)) + ' KB');
+  }
+  const controls = [['keyboard', 'Keyboard/piano'], ['theremin', 'Hand-tracking/camera theremin'],
+    ['voices', 'AugmentrART voices'], ['camera', 'Camera overlay']] as const;
+  const floor = { minHeight: 44, minWidth: 44 };
+  return <>
+    {controls.map(([key, label]) => <label key={key} className="scheme-panel-row" style={floor}>
+      <span>{label}</span><input type="checkbox" style={floor} checked={selection[key]}
+        onChange={e => change({ ...selection, [key]: e.target.checked })} />
+    </label>)}
+    <p>Sizes include the piece, media and selected engine parts. Voice presets share the engine.</p>
+    <button type="button" style={floor} disabled={busy || !parts} onClick={() => download(selection)}>
+      Full ZIP ({size(selection)})</button>
+    <button type="button" style={floor} disabled={busy || !parts} onClick={() => download(nonCameraSelection(selection))}>
+      Non-Camera ZIP ({size(nonCameraSelection(selection))})</button>
+    {failed && <p role="alert">We could not download this. Try again.</p>}
+  </>;
+}
+
+export default function DownloadButton({ slug, fetchFile }: { slug: string; fetchFile(token: string, slug: string, selection: DownloadSelection): Promise<Blob> }) {
   const { getToken } = useAuth();
   const [allowed, setAllowed] = useState(false);
-  const [size, setSize] = useState<number | null>(null);
-  const [optIn, setOptIn] = useState(false);
+  const [parts, setParts] = useState<SizedPiece | null>(null);
+  const [selection, setSelection] = useState<DownloadSelection>(FULL_SELECTION);
   useEffect(() => {
     let current = true;
-    setAllowed(false); setSize(null); setOptIn(false);
+    setAllowed(false); setParts(null); setSelection(FULL_SELECTION);
     void getToken().then(token => token ? canDownload(token, slug) : null)
       .then(value => {
         if (!current) return;
         setAllowed(Boolean(value?.allowed));
-        if (value?.allowed && value.binding) void getToken().then(token => token ? downloadSize(token, slug) : null)
-          .then(bytes => { if (current && bytes !== null) setSize(bytes); }).catch(() => {});
+        if (value?.allowed) void getToken().then(token => token ? downloadParts(token, slug) : null)
+          .then(result => { if (current) setParts(result); }).catch(() => {});
       }).catch(() => {});
     return () => { current = false; };
   }, [getToken, slug]);
   const overlay = useContext(OverlayDialogContext);
-  const scheme = Boolean(overlay) || window.location.pathname.startsWith('/piece/');
+  const scheme = Boolean(overlay) || window.location.pathname.startsWith('/piece/') || window.location.pathname.startsWith('/view/');
   const [localMenu, setLocalMenu] = useState(false);
   const menu = overlay ? overlay.openDialog === 'download' : localMenu;
   const setMenu = (value: boolean | ((old: boolean) => boolean)) => {
@@ -52,16 +80,16 @@ export default function DownloadButton({ slug, fetchFile }: { slug: string; fetc
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  async function download() {
+  async function download(choice: DownloadSelection) {
     setBusy(true);
     setFailed(false);
     try {
       const token = await getToken();
       if (!token) throw new Error('No session');
-      const address = URL.createObjectURL(await fetchFile(token, slug, optIn));
+      const address = URL.createObjectURL(await fetchFile(token, slug, choice));
       const link = document.createElement('a');
       link.href = address;
-      link.download = `${slug}.html`;
+      link.download = `${slug}.zip`;
       document.body.append(link);
       link.click();
       link.remove();
@@ -72,7 +100,8 @@ export default function DownloadButton({ slug, fetchFile }: { slug: string; fetc
   }
 
   if (!allowed) return null;
-
+  const options = <DownloadOptions parts={parts} surface={downloadView()} selection={selection}
+    change={setSelection} download={choice => void download(choice)} busy={busy} failed={failed} />;
   if (scheme) return <div ref={menuRef} className="piece-download-menu">
     <button ref={toggle} type="button" className="scheme-icon-button" aria-label="Download menu" title="Download menu"
       aria-expanded={menu} onClick={() => setMenu(v => !v)}>
@@ -80,24 +109,11 @@ export default function DownloadButton({ slug, fetchFile }: { slug: string; fetc
       <span className="scheme-icon-label" aria-hidden="true">Download menu</span>
     </button>
     {menu && (overlay && toggle.current?.closest('.piece-viewer, .full-art-overlay')
-      ? createPortal(<OverlayDialogPanel title="Download" close={() => setMenu(false)}>
-        {size !== null && <label className="scheme-panel-row"><span>Include instruments (about {(size / 1_000_000).toFixed(1)} MB extra)</span>
-          <input type="checkbox" checked={optIn} onChange={e => setOptIn(e.target.checked)} /></label>}
-        <button type="button" onClick={() => void download()} disabled={busy}>{busy ? 'Downloading…' : 'Download'}</button>
-        {failed && <p role="alert">We could not download this. Try again.</p>}
-      </OverlayDialogPanel>, toggle.current.closest('.piece-viewer, .full-art-overlay')!)
-      : <div className="scheme-settings piece-download-panel" aria-label="Download options">
-        {size !== null && <label className="scheme-panel-row"><span>Include instruments (about {(size / 1_000_000).toFixed(1)} MB extra)</span>
-          <input type="checkbox" checked={optIn} onChange={e => setOptIn(e.target.checked)} /></label>}
-        <button type="button" onClick={() => void download()} disabled={busy}>{busy ? 'Downloading…' : 'Download'}</button>
-        {failed && <p role="alert">We could not download this. Try again.</p>}
-      </div>)}
+      ? createPortal(<OverlayDialogPanel title="Download" close={() => setMenu(false)}>{options}</OverlayDialogPanel>,
+        toggle.current.closest('.piece-viewer, .full-art-overlay')!)
+      : <div className="scheme-settings piece-download-panel" aria-label="Download options">{options}</div>)}
   </div>;
-  return <>
-    {size !== null && <label><input type="checkbox" checked={optIn} onChange={e => setOptIn(e.target.checked)} /> Include instruments (about {(size / 1_000_000).toFixed(1)} MB extra)</label>}
-    <button className="button--secondary download-button" type="button" onClick={() => void download()} disabled={busy}>{busy ? 'Downloading…' : 'Download'}</button>
-    {failed && <span className="download-button__error" role="alert">We could not download this. Try again.</span>}
-  </>;
+  return <div className="piece-download-panel" aria-label="Download options">{options}</div>;
 }
 
 export async function canDownload(token: string, slug: string): Promise<{ allowed: boolean; binding: boolean } | null> {

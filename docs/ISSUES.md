@@ -19491,6 +19491,29 @@ Unit tests of `estimateSize` per surface and selection (Full is larger than Non-
 **5. Criteria and pass test**
 **Pass test:** all four profiles are served; each selection changes both the estimate and the bundle; sizes differ by surface as stated; downloads keep their permission floors; no `i.replit.com` in the single-piece download. The branch is pushed on `feat/s13-13-download-dialog` and verified with `git ls-remote`. A build task ends with: commit, push the named branch, verify the remote tip, report all three.
 
+#### Build record S13-13.2
+
+**1. Deliverables**
+CONFIRMED: the owner download menu offers Keyboard/piano, Hand-tracking/camera theremin, AugmentrART voices and Camera overlay selections, with Full ZIP and Non-Camera ZIP actions. The single-piece route uses the ZIP wrapper. Room single-piece downloads save a ZIP and retain their automatic immersive selection. Collection and wall assembly remains unchanged.
+
+The owner ruled Q2 in favour of estimates from known part sizes, labelled “about”. The owner also ruled for separate files in a single-piece ZIP, as recorded on #170 comment 7902802374. The creator can inspect and rework the media files.
+
+**2. Functionalities**
+CONFIRMED: each action uses the selected surface's binding. Non-Camera removes camera and theremin. The server checks ownership, active status and download permission before returning the estimate or ZIP. The microphone is excluded. Controls have a 44 px minimum.
+
+**3. Data structures and algorithms**
+CONFIRMED: `DownloadSelection` drives `selectDownload` and the pure `estimateSize`. Named voices are synthesis parameters in the shared engine, with no sample files. The estimate includes code, page chrome, media, engine and tracking parts. It sums uncompressed sizes and the local-file browser fallback, so ZIP compression can reduce the actual download. No ZIP is built for sizing.
+
+CONFIRMED: the loader is 336,883 bytes, WASM 14,754,812 bytes and hand model 7,819,105 bytes. Portable engine sizes were 521,872 bytes without tracking and 678,718 bytes with tracking. The ZIP contains raw media and tracking files. A separate `portable-data.js` provides a fallback for browsers opening local files with an opaque sandbox. Serve the extracted directory over local HTTP to use edited media files.
+
+**4. Testing**
+CONFIRMED: `npm run check` passed, `npm test` passed 278/278 on a fresh disposable database, and `npm run build` passed with the main checkout environment. `git diff --check` passed. Simulated Chromium Playwright checks passed at 375 and 1280 px on regular and immersive surfaces, using both actions and checking extracted offline media. These checks do not establish real-device or WCAG results.
+
+**5. Criteria and pass test**
+CONFIRMED: the named fixture Test piece has a 210-byte code body and 68-byte image. Its regular binding enables hand tracking and its immersive binding disables it. Estimates in bytes before display rounding were regular Full 54,153,394 and Non-Camera 538,013, immersive Full 538,076 and Non-Camera 538,079. These are uncompressed estimates including the browser fallback. The small immersive difference reflects the serialized selection.
+
+The build remains Open until the merge prompt records owner sign-off and proof.
+
 #### Prompt S13-13.3: merge of `feat/s13-13-download-dialog`
 
 - **Kind:** merge
