@@ -194,6 +194,12 @@ async function renderRoomScene(scene: HTMLElement): Promise<Blob | null> {
     } catch { return false; }
   }));
   const images = await captures;
+  // Foreign-object rendering can omit descendants of the room's 3D transforms.
+  // Record their projected positions from the live scene for the raster pass.
+  const frameBounds = frames.map(frame => frame.getBoundingClientRect());
+  const titles = Array.from(scene.querySelectorAll<HTMLElement>('.room-slot__open')).map(element => ({
+    bounds: element.getBoundingClientRect(), text: element.textContent ?? '', style: getComputedStyle(element)
+  }));
   // Resting images must inline. Unreadable live frames are left empty.
   if (inlined.includes(false)) return null;
   if (cameraImage) replaceRoomCameraVideo(copy, cameraImage);
@@ -206,13 +212,32 @@ async function renderRoomScene(scene: HTMLElement): Promise<Blob | null> {
   return new Promise(resolve => {
     const image = new Image();
     image.onerror = () => resolve(null);
-    image.onload = () => {
+    image.onload = async () => {
       try {
         const canvas = document.createElement('canvas');
         canvas.width = width; canvas.height = height;
         const context = canvas.getContext('2d');
         if (!context) { resolve(null); return; }
         context.drawImage(image, 0, 0);
+        for (let i = 0; i < images.length; i++) {
+          const src = images[i], rect = frameBounds[i];
+          if (!src || !rect || !rect.width || !rect.height) continue;
+          const frameImage = new Image(); frameImage.src = src;
+          await frameImage.decode();
+          context.drawImage(frameImage, rect.x - bounds.x, rect.y - bounds.y, rect.width, rect.height);
+        }
+        for (const title of titles) {
+          const { bounds: rect, style, text } = title;
+          if (!rect.width || !rect.height) continue;
+          const x = rect.x - bounds.x, y = rect.y - bounds.y;
+          context.save();
+          context.fillStyle = style.backgroundColor;
+          context.fillRect(x, y, rect.width, rect.height);
+          context.font = style.font || `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          context.fillStyle = style.color; context.textAlign = 'center'; context.textBaseline = 'middle';
+          context.fillText(text, x + rect.width / 2, y + rect.height / 2, rect.width);
+          context.restore();
+        }
         const pixels = context.getImageData(0, 0, width, height).data;
         if (!pixels.some((value, index) => index % 4 === 3 && value !== 0)) { resolve(null); return; }
         canvas.toBlob(resolve, 'image/png');

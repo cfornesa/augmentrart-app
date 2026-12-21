@@ -22,8 +22,8 @@ export default function EmbedCode({ slug, immersive = false, embedPath, pagePath
   }
   return <div className="embed-code">
     {immersive ? <>
-      <button className="embed-pill" type="button" aria-label="Copy embed code (custom)" onClick={() => void copy(code, 'Embed code')}>Copy embed code</button>
-      <button className="embed-pill" type="button" aria-label="Copy embed code (CMS)" onClick={() => void copy(code, 'Embed code')}>Copy embed code</button>
+      <button className="embed-pill" type="button" aria-label="Copy embed code (Custom)" onClick={() => void copy(code, 'Embed code')}>Copy embed code (Custom)</button>
+      <button className="embed-pill" type="button" aria-label="Copy embed code (CMS)" onClick={() => void copy(code, 'Embed code')}>Copy embed code (CMS)</button>
     </> : <button className="embed-pill" type="button" aria-label="Copy embed code" onClick={() => void copy(code, 'Embed code')}>Copy embed code</button>}
     <button className="embed-link" type="button" onClick={() => void copy(link, 'Page link')}>Copy page link</button>
     <textarea aria-label="Selectable embed code" readOnly value={code} onFocus={event => event.currentTarget.select()} />
