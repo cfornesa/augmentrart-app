@@ -19113,8 +19113,8 @@ CONFIRMED: the merge was clean and all gates passed. The issue and prompt status
 
 - **Depends on:** S13-11 merged (true: the dialog system hosts the controls)
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** the settings registry and panel components, the sound and mic components, the room settings dialog (paths not proven; S13-12.1 proves them), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** none yet (Muse creates the issue after the owner approves the entry)
+- **Changes:** `src/core/pieceRegistry.ts` (the registry), `src/core/exhibitControls.ts`, `src/core/instrumentSignals.ts`, `src/core/sonicPresets.ts`, `src/web/components/scheme/SettingsPanel.tsx` (`PanelSection`, `PanelRow`), `src/web/components/WallOverlay.tsx` (`OverlayDialogPanel` and the exhibit dialog), `src/web/features/controls/ControlBar.tsx` (the piece dialog), `src/web/features/rooms/CollectionRoom.tsx` (the room dialog), `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/roomMicrophone.ts`, `src/web/features/instruments/InstrumentControls.tsx`, `src/web/features/editor/EditorPage.tsx` (the manual door), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md` (paths proven by the S13-12.1 record)
+- **GitHub number:** 169
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** owner findings C1 to C5; rule R1
@@ -19161,6 +19161,65 @@ None.
 
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s13-12-settings-instruments-record`, pushed, and verified with `git ls-remote origin docs/s13-12-settings-instruments-record`. It is a record and an implementation go for nothing; the build waits for Prompt S13-12.2 and the owner's sign-off.
+
+**Record (Prompt S13-12.1, Dec 20, 2026).** Read-only, on a fresh clone at `origin/main` `24431bf3bb3999acacd972524f7bc4e339e8867f` (origin URL `https://github.com/cfornesa/augmentrart-app.git`, verified). No code, suite or browser run, so every claim about what a screen shows is from the source, not from a render.
+
+- **Status:** Open
+
+**1. Deliverables**
+
+- **Settings registry and its doors.** CONFIRMED: the registry is `PIECE_SETTINGS` in `src/core/pieceRegistry.ts`. Its shape is `{ key, name, part: 'settings', attribute, values, default }`, plus `immersive: true` on the `immersive-*` keys and `publishedOnly: true` on `download`. It has no icon, no control type and no surfaces field; the brief's shape (id, label, icon, control, surfaces, default) does not exist yet and is S13-12.2 work. It holds 26 keys, among them `instrument`, `start-octave`, `octave-count`, `scale`, `genre`, `sonic-mode`, `hand-motion`, `camera-overlay`, `camera-placement`, `effects`, `recurring-audio`, `mic`, the `immersive-*` twins, `exhibit-camera`, `exhibit-piano`, `exhibit-theremin`, `exhibit-hand`, `piece-kind`, `download` and `platform-room`.
+- **Where a value lives.** CONFIRMED: every value is a `data-*` attribute on one `<div id="augmentrart-settings" hidden>` inside the version's `htmlCode`. `readSetting`, `writeSetting`, `explicitSetting`, `isSettingOnlyChange` and `sameSettingValues` are the only readers and writers; an absent or invalid value reads as the key's default.
+- **Its two doors.** CONFIRMED: the manual door is `src/web/features/editor/EditorPage.tsx:292`, one `<select>` per registry item (a file picker for `recurring-audio`); the AI door is the `settings` target (`src/core/aiInstructions.ts:29`, `src/server/ai/stub.ts`). `docs/ARCHITECTURE.md` "The two doors and the repair" states both.
+- **The registry does not render the dialogs.** CONFIRMED: after S13-11 no dialog reads `PIECE_SETTINGS`. The only web consumer is `EditorPage`. The viewing dialogs are hand-written JSX: `OverlayDialogPanel` (`src/web/components/WallOverlay.tsx:201`) holds a title and children; `PanelSection` and `PanelRow` (`src/web/components/scheme/SettingsPanel.tsx`) are the row wrappers. `SettingsPanel` itself (the old aside) is exported but used only by `tests/scheme.mount.tsx` and `tests/scheme.test.ts`. The viewing code reads the registry only through `instrumentBinding` (`src/core/instrumentSignals.ts`) and `exhibitControls` (`src/core/exhibitControls.ts`).
+- **Three "Piece controls" dialogs, three files:** the piece and VR view, `PieceScheme` in `src/web/features/controls/ControlBar.tsx:94`; the room scene, `src/web/features/rooms/CollectionRoom.tsx:365`; the exhibit overlay, `WallOverlay` at `src/web/components/WallOverlay.tsx:335`. CONFIRMED.
+- **Proven path list:** `src/core/pieceRegistry.ts`, `src/core/sonicPresets.ts`, `src/core/instrumentSignals.ts`, `src/core/exhibitControls.ts`, `src/core/instrumentRange.ts`, `src/core/microphoneState.ts`, `src/web/components/scheme/SettingsPanel.tsx`, `src/web/components/WallOverlay.tsx`, `src/web/components/RoomPiece.tsx`, `src/web/components/roomSound.ts`, `src/web/features/controls/ControlBar.tsx`, `src/web/features/viewer/PieceViewer.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/roomMicrophone.ts`, `src/web/features/instruments/InstrumentControls.tsx`, `src/web/features/instruments/voiceOverride.ts`, `src/web/features/instruments/rangeOverride.ts`, `src/web/features/editor/EditorPage.tsx`, `src/web/styles.css`.
+
+**2. Functionalities (current controls; form and place)**
+
+- **Sound.** CONFIRMED. Header icon button "Sound" with `aria-pressed` on all three surfaces (engine on or off). Inside "Piece controls": piece view, a Mute checkbox and a Volume range (`ControlBar.tsx:97-100`); room scene, a "Sound engine" checkbox, a Mute checkbox and a Volume range (`CollectionRoom.tsx:366-373`); exhibit overlay, a Volume range only and a Reset view button (`WallOverlay.tsx:335-338`). State is `RoomSoundState { muted, volume, engineOn }` (`roomSound.ts`), never stored. No switch control exists anywhere; sound and mute are checkboxes (the C1 finding stands).
+- **Piano and theremin.** CONFIRMED. They are built by plain DOM in `mountInstrument` (`InstrumentControls.tsx`): "Piano" and "Theremin" buttons, a keys strip (letter keys play notes), a Theremin pitch range, two range selects (Starting octave, Octave count) with Clear range, a "Your voice" select (Piece voice plus the seven voices) with Clear voice, "Start sequence" for ambient and step modes. On the piece view they render inside the dialog's "Piece instruments" section (moved in by a ref). In the room scene they render in the "Instruments" section. In the exhibit overlay they render in `room-control-slot--instrument`, which is not inside the dialog panel (see part 4).
+- **Camera.** CONFIRMED. Piece view and room scene: own "Camera" dialog (`openDialog === 'camera'`) with Start or Stop camera, Camera opacity range, hand navigation toggle. Piece-view opacity default is 35 for overlay and 100 for background placement (`defaultCameraOpacity`); the room's `RoomCamera` starts at 100.
+- **Mic.** CONFIRMED. A "Start microphone" button and an "Unmute microphone" button (plain buttons, no switch) in the piece view's instrument controls (`InstrumentControls.tsx:335`), in the room scene's "Microphone" section (`roomMicrophone.ts`, `useRoomMicrophone`), and in the exhibit overlay's mic slot. The mic starts muted; status text asks for headphones.
+- **Hand steering status.** CONFIRMED. `HandStatusPill` (`src/web/components/scheme/Toast.tsx`) reads PREPARING HAND STEERING or HAND STEERING READY plus the gesture name.
+- **Where nothing takes a registry value:** no control in any viewing dialog is generated from the registry. LIKELY that a registry carrying control and surfaces fields (S13-12.2) is the smallest path to "one renderer per control type".
+
+**3. Data structures and algorithms**
+
+- **Per-piece voice and instrument configuration (Q8).** CONFIRMED: it is the settings element above; `data-instrument` takes `none` or one of seven voices (`VOICES` in `src/core/sonicPresets.ts`: synth, amsynth, fmsynth, membranesynth, metalsynth, plucksynth, duosynth), default `none`. Range, scale, genre, sonic mode and effects are sibling attributes. There is no sonic table and no voice column. `instrumentBinding` resolves them with `resolveSonic`.
+- **Per-visitor voice and range today.** CONFIRMED: "Your voice" is stored in `localStorage` under `augmentrart:voice:<slug>` (`voiceOverride.ts`); the visitor range in `sessionStorage` under `augmentrart:range:<slug>` (`rangeOverride.ts`). This is the existing per-visitor browser pattern that Q9 can follow.
+- **Q8 storage finding.** CONFIRMED: the existing configuration can hold the per-piece Sound selector without a new column and without breaking an existing piece. A new registry key (an attribute on the same element) reads as its default when the attribute is absent (`readSetting`, `explicitSetting` return the default or `undefined`), and `isSettingOnlyChange`, `sameSettingValues` and the editor loop iterate the registry, so a new key is covered with no migration. The "Changes if" line is not triggered. Two cautions go to S13-12.2, not to the owner: (a) LIKELY: `data-instrument` already decides what plays, and its default is `none`; an existing piece with `data-instrument="synth"` must keep playing, so the Muted default must apply only to the new key and must not rewrite the meaning of `instrument`. (b) CONFIRMED: only seven voices map to a Tone.js family (`families` in `mountInstrument`, unknown names fall back to `Tone.Synth`); the original's about 70 names need their own mapping, which is build work.
+
+**4. Testing (why no piano or theremin shows in the room settings dialog; owner flag 7)**
+
+Three code gates, graded one by one:
+
+1. CONFIRMED (code): the room scene's "Instruments" section renders only when `overlay === null && binding && instrumentControls?.sound` (`CollectionRoom.tsx:379`). `exhibitControls` sets `sound` only when the piece's resolved `instrument` is not `none` and its piano or theremin exhibit flag is not `hide`. `data-instrument` defaults to `none`, so a piece with no instrument set shows nothing. The `binding` is for the one focused piece only (`selection.live[0]`, passed `onBinding` at `CollectionRoom.tsx:330`), set after the piece's fetch and cleared on every focus or overlay change (`useLayoutEffect`, line 201).
+2. CONFIRMED (code): the exhibit overlay's own "Piece controls" dialog holds only a Volume range and a Reset view button (`WallOverlay.tsx:335-338`). The mic and instrument slots are rendered as siblings of that dialog panel, in a `div` shown only while the settings dialog is open (`WallOverlay.tsx:331-334`), so they are not inside the dialog. In the room the scene section in gate 1 is also off when `overlay !== null`.
+3. LIKELY: the per-piece instruments surface "on the piece" (instrument slot, per piece) and not "in the room dialog" because the room dialog was built for the room's own engine (`createRoomSound`, a plain sine oscillator for notes) and the per-piece instruments were added to the exhibit afterwards through the slot.
+
+**Cause grade: LIKELY.** Gates 1 and 2 are CONFIRMED in source; that they are what the owner saw is LIKELY, because no browser run was made in this record.
+
+Original panel set against AugmentrART today (per control):
+
+| Original control | AugmentrART | Grade |
+|---|---|---|
+| Sound switch | Equivalent: header toggle button (`aria-pressed`) and, in the room, a "Sound engine" checkbox; no switch | CONFIRMED |
+| Volume | Has: range in all three dialogs | CONFIRMED |
+| Three visitor synth selectors (seven instruments each) | Lacks three; equivalent: one "Your voice" select, "Piece voice" plus seven voices, per visitor per piece | CONFIRMED |
+| Play notes | Equivalent: Piano and Theremin buttons, letter keys, two range selects (octave and count, not the original's single octave) | CONFIRMED |
+| Walk/Steer with status | Equivalent: "Start hand navigation" plus `HandStatusPill` and gesture name | CONFIRMED |
+| Reset view | Has: room cross, exhibit dialog button, gallery reset; the piece view's panel has an empty "View" section with no Reset button | CONFIRMED |
+| Show camera with opacity | Has: Camera dialog, Start camera, opacity range | CONFIRMED |
+| Live mic with seven effects | Has the mic and an unmute; lacks the seven effects, and lacks visitor choice of any (artist sets `data-effects` from three: bitcrusher, flanger, ringmodulator) | CONFIRMED |
+
+The original's list itself is taken from this entry's S13-12.2 text and the owner's brief; this record did not open the original app. ASSUMPTION for the original's side.
+
+**5. Criteria and pass test**
+
+- **Mic today against Q14 (owner, Dec 20, 2026).** Default off: CONFIRMED (`mic` and `immersive-mic` default `off`; `immersive-mic` defaults `same`). Who configures: CONFIRMED the piece owner only, through the editor (`EditorPage.tsx:292`, edit routes keyed by `artist_id`, `src/server/db/editorStore.ts`). LIKELY: no admin-level group role and no collection-level mic setting exist; `src/server` admin code lists and moderates artists, pieces and posts and has no configure path, and the room reads the mic from the focused or opened piece only (`CollectionRoom.tsx:378`, `roomMicrophone.ts`). The gap to the rule is therefore two missing configuration rights (admin-level group users, collection owners); no per-visitor mic setting is asked for. Both are S13-12.2 scope and need a rule for who is an admin-level group user, which this record did not find in code.
+- **View pose today.** CONFIRMED: Reset view exists (room cross `reset`, `resetView` in `CollectionRoom.tsx:290`, the gallery form reset in `PieceViewer.tsx:199`, the exhibit dialog button). "Default" is what Reset restores (the start pose); no separate Default action exists. "Save current view" does not exist. LIKELY: a per-visitor saved view (Q9) belongs in browser storage under a key like `augmentrart:view:<slug>`, following `voiceOverride`, with no field and no migration; the key name is ASSUMPTION.
+- **Pass test:** CONFIRMED when this commit is on `docs/s13-12-settings-instruments-record`, pushed, and `git ls-remote origin docs/s13-12-settings-instruments-record` shows its tip; the diff holds `docs/ISSUES.md` only and `git diff --check` is clean. This record is an implementation go for nothing; Prompt S13-12.2 waits for the owner's sign-off.
 
 #### Prompt S13-12.2: build
 
