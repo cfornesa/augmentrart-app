@@ -18288,7 +18288,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Changes:** `src/web/features/viewer/PieceViewer.tsx` (the world form key map), `src/core/pieceDocument.ts` (frame key handler only, per owner widening #165), `src/web/styles.css` (the download panel floor), `src/web/features/download/DownloadButton.tsx` (the panel; read, and changed only if the rule needs a class there), `src/web/components/WallOverlay.tsx` (the room capture refusal path), `src/core/thumbnailCapture.ts` (read; changed only if the narrowed path needs it), `src/web/features/embed/EmbedCode.tsx`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
 - **GitHub number:** 165
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Standing WASD ruling (owner, #158 comment; re-ruled #163, comment 7897498265, Dec 20, 2026):** WASD never moves the camera on any surface; WASD belongs to the piano notes. Arrow keys only steer. This line writes the ruling into `docs/ISSUES.md`, where the S13-06.1 review (N10) found it missing.
 - **Source anchor:** the S13-06.1 review record (findings B1 to B4, N10) and the owner ruling on #163, comment 7897498265, Dec 20, 2026. The four recommendations were accepted as one set: **B1** remove the WASD map from the 3D world form and correct the DESIGN.md line that states it (arrow keys only, per the standing contract); **B2** add the 44 px rule to the piece download panel Download button; **B3** the DOM capture change stays, the refusal path narrows (one live frame that fails to inline no longer refuses the whole room capture), and the black-frame cause stays UNPROVEN and is not claimed fixed; **B4** restore the selectable embed code and the fallback text beside the two pills. Placement ruling: one fixes entry, S13-08, holds all four fixes and lands before S13-07.
 - **Target user profiles:** all four (Curious Visitor, Aspiring Creator, Independent Interactive Artist, and the owner as artist)
@@ -18336,7 +18336,7 @@ None.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-08-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Four fixes, one branch.
@@ -18383,7 +18383,7 @@ The four fixes and the handler widening are covered by the named tests. Camera, 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-08-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -18401,6 +18401,23 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed. After this merge, S13-07 may start.
+
+**Close-out (S13-08.3, Codex, GPT Luna 6.1, Medium).**
+
+**1. Deliverables**
+Merge `ea17e8c098b39ab340012af4dfbcf885b06f74d9` incorporated the four fixes with a merge commit.
+
+**2. Functionalities**
+No additional behaviour.
+
+**3. Data structures and algorithms**
+No changes.
+
+**4. Testing**
+Origin and pinned tips matched. The tree diff was in scope. Type checking, 270/270 tests on fresh `augmentrart_s13_08_merge_test`, the production build and `git diff --check` passed.
+
+**5. Criteria and pass test**
+All three S13-08 status lines are Closed. Verify the close-out and merge on the remote main tip with `git ls-remote origin refs/heads/main` after pushing.
 
 ## Slice 14: Personal spaces and design
 
