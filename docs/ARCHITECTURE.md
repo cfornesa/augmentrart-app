@@ -2249,3 +2249,7 @@ and wall ZIP assembly retains its existing format and omission lists.
 **CONFIRMED:** The parent composes the piece camera after the sandbox reply using the sibling video’s displayed rectangle, opacity and placement. The room substitutes a still frame inside the cloned camera wall before SVG rendering, retaining the wall’s stacking order. Camera-off capture follows the existing paths. The image view has no camera feed.
 
 **ASSUMPTION:** Real-device Safari frame availability awaits S13-20. The black-frame cause remains UNPROVEN.
+
+**CONFIRMED (S13-15.2):** `src/core/pieceCapabilities.ts` derives control availability and guide steps from version code and registered settings. A-Frame and Three signals select the 3D defaults, including background camera placement. Weak p5 and SVG signals and undecidable c2 modes retain the exhibit behavior. No engine or mode is stored. The gyroscope field remains false until a mode implements it.
+
+**LIKELY (S13-15.2):** A melodic voice means an instrument or sound instrument is present. A tracking voice uses the existing binding's mode and hand flag. The latter can be true with no instrument, so a playable theremin control also requires a voice.

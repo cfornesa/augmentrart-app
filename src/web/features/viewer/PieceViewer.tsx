@@ -11,8 +11,7 @@ import type { PieceDetail } from '../../api';
 import { pieceKind } from '../../../core/pieceKind';
 import PieceFrame from '../../components/PieceFrame';
 import { InstrumentControls } from '../../components/InstrumentControls';
-import { instrumentBinding } from '../../../core/instrumentSignals';
-import { exhibitControls } from '../../../core/exhibitControls';
+import { capabilities } from '../../../core/pieceCapabilities';
 import { overlayKind } from '../../components/roomKinds';
 
 import { MovementCross, ZoomSlider, type Direction as CrossDirection } from '../../components/scheme/index.js';
@@ -25,8 +24,9 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   useLoopingAudio(audioPath, sound, slug);
   useEffect(() => { setSound(initialRoomSound()); }, [slug]);
   const immersive = standalone && new URLSearchParams(window.location.search).get('form') === 'immersive';
-  const binding = instrumentBinding(piece.version.htmlCode, immersive);
-  const controls = exhibitControls(piece.version.htmlCode, overlayKind(piece.version));
+  const capability = capabilities(piece.version, overlayKind(piece.version), immersive);
+  const binding = capability.binding;
+  const controls = capability.controls;
   const kind = immersive ? pieceKind(piece.version) : null;
   const [resetKey, setResetKey] = useState(0);
   const frame = useRef<HTMLIFrameElement>(null);
