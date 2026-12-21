@@ -8,7 +8,6 @@ export default function EmbedPage() {
   const { slug = '' } = useParams();
   const [piece, setPiece] = useState<PieceDetail | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let current = true;
@@ -17,14 +16,13 @@ export default function EmbedPage() {
       .then((result) => { if (current) { setPiece(result); setState('ready'); } })
       .catch(() => { if (current) setState('failed'); });
     return () => { current = false; };
-  }, [slug, attempt]);
+  }, [slug]);
 
   if (state === 'loading') return <main className="embed embed--message"><p role="status">Loading</p></main>;
   if (state === 'failed') {
     return (
       <main className="embed embed--message" role="alert">
         <p>We could not load this. Try again.</p>
-        <button className="button" type="button" onClick={() => setAttempt((count) => count + 1)}>Try again</button>
       </main>
     );
   }

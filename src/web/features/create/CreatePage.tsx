@@ -81,7 +81,7 @@ export default function CreatePage({ api }: { api: CreateApi }) {
   if (!isSignedIn) return null;
   if (blocked === 'no_artist') return <main className="create page-shell"><p role="status">Set up your artist page first.</p><Link className="button--secondary" to="/account">Go to your account</Link></main>;
   if (blocked === 'deleted') return <main className="create page-shell"><p role="status">Your account was deleted. Contact the admin to bring it back.</p></main>;
-  if (blocked === 'failure' || !status) return <main className="create page-shell"><p role="alert">We could not load this. Try again.</p><button className="button--secondary" onClick={() => void load()}>Try again</button></main>;
+  if (blocked === 'failure' || !status) return <main className="create page-shell"><p role="alert">We could not load this. Try again.</p></main>;
 
   const off = !status.configured;
   const message = off ? sentences.ai_not_configured : errorCode && (sentences[errorCode] ?? anythingElse);

@@ -69,7 +69,7 @@ export default function PublishPage({ api }: { api: Api }) {
   if (!isSignedIn) return null;
   if (error === 'no_artist') return <main className="publishing page-shell"><p>Set up your artist page first.</p><Link to="/account">Go to your account</Link></main>;
   if (error === 'not_found') return <main className="publishing page-shell"><p>We could not find that.</p><Link to="/workspace">Back to your workspace</Link></main>;
-  if (!piece) return <main className="publishing page-shell"><p role="alert">We could not load this. Try again.</p><button className="button--secondary" onClick={() => void load()}>Try again</button></main>;
+  if (!piece) return <main className="publishing page-shell"><p role="alert">We could not load this. Try again.</p></main>;
 
   const publicLink = <Link to={`/piece/${encodeURIComponent(piece.slug)}`}>See it in the universe</Link>;
   const workspaceLink = <Link to="/workspace">Back to your workspace</Link>;

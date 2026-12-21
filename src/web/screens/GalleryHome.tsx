@@ -67,7 +67,6 @@ export default function GalleryHome() {
         {!loading && error && (
           <div className="state-message state-message--error" role="alert">
             <p>We could not load this. Try again.</p>
-            <button className="button" type="button" onClick={() => void (pieces.length > 0 ? loadMore() : loadFirstPage())}>Try again</button>
           </div>
         )}
         {!loading && !error && pieces.length === 0 && <p className="state-message">No pieces yet.</p>}

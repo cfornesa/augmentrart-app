@@ -163,6 +163,7 @@ test.describe('signed in, with the stub', () => {
       await words.fill(`A piece ${marker}`);
       await make.click();
       await expect(page.getByRole('alert')).toHaveText(sentence!);
+      await expect(page.getByRole('alert').getByRole('button', { name: 'Try again' })).toHaveCount(0);
       await expect(words).toHaveValue(`A piece ${marker}`);
     }
     await expect(page.getByText(`You have ${AI_LIMITS.dailyPerArtist - 3} runs left today.`)).toBeVisible();

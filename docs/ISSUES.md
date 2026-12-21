@@ -19895,7 +19895,7 @@ Table tests: one row per mode and parameter combination; component tests that a 
 
 **S13-15.2 build record**
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 CONFIRMED: `src/core/pieceCapabilities.ts` supplies the shared contract. The viewer and room consume it, exhibit controls delegate to it, and the guide accepts the selected steps. No stored fields or sandbox permissions changed.
@@ -20949,6 +20949,113 @@ None. The merge carries only the review record.
 **5. Criteria and pass test**
 
 **CONFIRMED** The S13-20.1 review status and S13-20.2 prompt status are Closed. S13-20 and S13-20.3 through S13-20.5 remain Open. The close-out changes only this entry. The remote main tip is verified after pushing.
+
+
+#### Prompt S13-20.F1: remove Try again buttons
+
+- **Kind:** fix build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/s13-20-try-again-fix`
+- **Status:** Open
+
+**1. Deliverables**
+
+CONFIRMED: PieceFrame and ArtistWall error buttons are removed. Muse widened the removal to every such button in src/ under the owner's blanket ruling and issue #177 comment 7924548615. The group-admin atmosphere right remains deferred. The stale S13-15.2 build status is corrected to Closed.
+
+Changed files
+
+- `docs/ISSUES.md`
+- `src/web/components/PieceFrame.tsx`
+- `src/web/features/create/CreatePage.tsx`
+- `src/web/features/editor/EditorPage.tsx`
+- `src/web/features/editor/EditorPreview.tsx`
+- `src/web/features/editor/FilePicker.tsx`
+- `src/web/features/embed/EmbedPage.tsx`
+- `src/web/features/feed/FeedPage.tsx`
+- `src/web/features/identity/AccountPage.tsx`
+- `src/web/features/posts/PostPage.tsx`
+- `src/web/features/posts/PostWritePage.tsx`
+- `src/web/features/posts/PostsPage.tsx`
+- `src/web/features/publishing/PublishPage.tsx`
+- `src/web/features/uploads/UploadsPage.tsx`
+- `src/web/features/wall/ArtistWall.tsx`
+- `src/web/features/workspace/WorkspacePage.tsx`
+- `src/web/screens/ArtistPage.tsx`
+- `src/web/screens/GalleryHome.tsx`
+- `src/web/screens/PiecePage.tsx`
+- `tests/e2e/ai.spec.ts`
+- `tests/e2e/auth.spec.ts`
+- `tests/errorStates.browser.mjs`
+- `tests/errorStates.browser.tsx`
+- `tests/viewingErrors.test.ts`
+
+**2. Functionalities**
+
+Error messages and existing navigation remain. Forms retain their submit actions. No replacement control is added. Frame loading, sandbox and message handling remain unchanged. The WASD and unused-variable findings remain outside this fix.
+
+**3. Data structures and algorithms**
+
+No stored data or algorithms change. CONFIRMED: the following remaining matches are message or test strings, with no rendered Try again button.
+
+- `src/web/features/publishing/PublishPage.tsx:72`
+- `src/web/features/publishing/PublishPage.tsx:83`
+- `src/web/features/wall/WallDownload.tsx:45`
+- `src/web/features/posts/PostWritePage.tsx:107`
+- `src/web/features/posts/PostWritePage.tsx:117`
+- `src/web/features/posts/PostsPage.tsx:61`
+- `src/web/features/posts/PostsPage.tsx:67`
+- `src/web/features/posts/PostPage.tsx:38`
+- `src/web/features/identity/AccountPage.tsx:118`
+- `src/web/features/identity/AccountPage.tsx:167`
+- `src/web/features/identity/AccountPage.tsx:181`
+- `src/web/features/embed/EmbedPage.tsx:25`
+- `src/web/features/workspace/WorkspacePage.tsx:100`
+- `src/web/features/reactions/LoveButton.tsx:55`
+- `src/web/features/admin/AdminPage.tsx:74`
+- `src/web/features/admin/AdminPage.tsx:152`
+- `src/web/features/uploads/UploadsPage.tsx:33`
+- `src/web/features/uploads/UploadsPage.tsx:168`
+- `src/web/features/uploads/UploadsPage.tsx:176`
+- `src/web/features/directory/DirectoryPage.tsx:30`
+- `src/web/features/download/DownloadButton.tsx:34`
+- `src/web/features/feed/FeedPage.tsx:54`
+- `src/web/features/rooms/CollectionRoom.tsx:98`
+- `src/web/features/rooms/RoomDownloads.tsx:61`
+- `src/web/features/rooms/RoomDownloads.tsx:65`
+- `src/web/features/create/CreatePage.tsx:15`
+- `src/web/features/create/CreatePage.tsx:84`
+- `src/web/features/editor/EditorPage.tsx:268`
+- `src/web/features/editor/EditorPage.tsx:288`
+- `src/web/features/editor/EditorPage.tsx:330`
+- `src/web/features/editor/FilePicker.tsx:24`
+- `src/web/screens/GalleryHome.tsx:69`
+- `src/web/screens/PiecePage.tsx:68`
+- `src/web/screens/ArtistPage.tsx:47`
+- `src/web/screens/ArtistPage.tsx:72`
+- `src/web/aiSentences.ts:3`
+- `src/web/aiSentences.ts:4`
+- `src/web/aiSentences.ts:5`
+- `src/web/aiSentences.ts:9`
+- `src/web/aiSentences.ts:11`
+- `src/web/aiSentences.ts:12`
+- `tests/errorStates.browser.mjs:27`
+- `tests/e2e/auth.spec.ts:120`
+- `tests/e2e/auth.spec.ts:121`
+- `tests/e2e/ai.spec.ts:159`
+- `tests/e2e/ai.spec.ts:160`
+- `tests/e2e/ai.spec.ts:166`
+- `tests/e2e/ai.spec.ts:192`
+- `tests/e2e/ai.spec.ts:220`
+
+**4. Testing**
+
+CONFIRMED: Playwright passed at 375 and 1280 for the piece, embed, artist wall and file picker using local fixtures. The unit tests check the two alert components for buttons. The final npm test passed 373 tests on `augmentrart_s13_20_run_140228`. An earlier run passed 371 tests. A subsequent run failed two new tests because TypeScript 7 does not expose the compiler API used by those tests. The tests were corrected before the final run. No aiRoutes retry was needed. npm run check, the web build using the main checkout's environment, and git diff --check passed. Slice 13 has 5 Open and 94 Closed status lines.
+
+**5. Criteria and pass test**
+
+Both frame viewing surfaces and the wall show their error messages without a retry button. The source sweep has no rendered retry button. The merge carries the close-out status and proof. S13-20 and its .3, .4 and .5 prompts remain Open.
 
 #### Prompt S13-20.3: deploy and deployed walk
 

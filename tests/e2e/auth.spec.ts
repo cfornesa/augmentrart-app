@@ -118,6 +118,7 @@ test.describe('signed in', () => {
     await bio.fill(failedSaveEdit);
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('alert').getByText('We could not save this. Try again.')).toBeVisible();
+    await expect(page.getByRole('alert').getByRole('button', { name: 'Try again' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Artist profile' })).toBeVisible();
     await expect(bio).toHaveValue(failedSaveEdit);
     await page.unroute('**/api/me');
