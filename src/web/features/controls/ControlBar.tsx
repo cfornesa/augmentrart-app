@@ -1,3 +1,4 @@
+import { SettingsLinks, SoundSettings } from '../../components/scheme/SettingsPanel.js';
 import { HandGuideDialog } from '../../components/HandGuide.js';
 import WallOverlay, { OverlayDialogContext, OverlayDialogPanel, type OverlayDialog, ScreenshotButton } from '../../components/WallOverlay.js';
 import { pieceControls } from '../../../core/pieceDownload';
@@ -59,6 +60,36 @@ function PieceScheme({ slug, fullscreen, toggleFullscreen, capture, capturing, c
   const open = openDialog === 'settings';
 
   const toggle = useRef<HTMLButtonElement>(null);
+  const poseKey = 'augmentrart:view:' + slug;
+  const poseRequest = useRef<string | null>(null);
+  function frameWindow() {
+    const viewer = toggle.current?.closest('.piece-viewer');
+    const frames = viewer?.querySelectorAll('iframe');
+    return frames?.[frames.length - 1]?.contentWindow;
+  }
+  useEffect(() => {
+    function receive(event: MessageEvent) {
+      if (event.source !== frameWindow() || event.data?.type !== 'augmentrart:view' ||
+          !poseRequest.current || event.data.request !== poseRequest.current) return;
+      poseRequest.current = null;
+      try { localStorage.setItem(poseKey, JSON.stringify(event.data.pose)); } catch { /* storage unavailable */ }
+    }
+    window.addEventListener('message', receive);
+    return () => window.removeEventListener('message', receive);
+  }, [poseKey]);
+  function savePose() {
+    const request = String(Date.now());
+    poseRequest.current = request;
+    frameWindow()?.postMessage({ type: 'augmentrart:get-view', request }, '*');
+  }
+  function restorePose() {
+    try {
+      const pose = JSON.parse(localStorage.getItem(poseKey) ?? 'null');
+      if (pose && frameWindow()) { frameWindow()?.postMessage({ type: 'augmentrart:set-view', pose }, '*'); return; }
+    } catch { /* storage unavailable */ }
+    resetView?.();
+  }
+
   const [instrumentHost] = useState(() => typeof document === 'undefined' ? null : document.createElement('div'));
   const { sound, changeSound, controls, binding } = scheme;
   const hasPanel = Boolean(controls.hand || controls.camera || binding || sound || resetView);
@@ -92,19 +123,20 @@ function PieceScheme({ slug, fullscreen, toggleFullscreen, capture, capturing, c
         onClick={() => { setOpenDialog(null); toggleFullscreen(); }} />
     </ButtonGroup>
     {open && <OverlayDialogPanel title="Piece controls" close={() => setOpenDialog(null)}>
-      {sound && <PanelSection title="Sound">
-        <PanelRow name="Mute"><input type="checkbox" checked={sound.muted} onChange={e => changeSound({ ...sound, muted: e.target.checked })} /></PanelRow>
-        <PanelRow name="Volume"><input type="range" min="0" max="1" step=".01" value={sound.volume} onChange={e => changeSound({ ...sound, volume: Number(e.target.value) })} /></PanelRow>
-      </PanelSection>}
+      <SettingsLinks open={setOpenDialog} sound={Boolean(sound)} piano={Boolean(instrumentControls && scheme.binding && scheme.binding.instrument !== 'none' || scheme.binding?.soundInstrument)}
+        camera={controls.camera} microphone={Boolean(scheme.binding?.mic)} />
       {(controls.hand || resetView) && <PanelSection title="View">
-
-        {controls.hand && <p>Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
+        {resetView && <><button type="button" onClick={resetView}>Default</button>
+          <button type="button" onClick={savePose}>Save current view</button>
+          <button type="button" onClick={restorePose}>Reset view</button></>}
+        {controls.hand && <p>Hand steering works in 3D world views with an accessible camera.</p>}
       </PanelSection>}
-      {instrumentControls && <PanelSection title="Piece instruments"><div ref={node => { if (node && instrumentHost) node.append(instrumentHost); }} /></PanelSection>}
     </OverlayDialogPanel>}
-    {openDialog === 'camera' && <OverlayDialogPanel title="Camera" close={() => setOpenDialog(null)}>
-      <div ref={node => { if (node && instrumentHost) node.append(instrumentHost); }} />
-    </OverlayDialogPanel>}
+    {(openDialog === 'sound' || openDialog === 'piano' || openDialog === 'camera' || openDialog === 'microphone') &&
+      <OverlayDialogPanel title={openDialog[0]!.toUpperCase() + openDialog.slice(1)} close={() => setOpenDialog('settings')}>
+        {openDialog === 'sound' && sound && <SoundSettings sound={sound} change={changeSound} />}
+        <div className="instrument-dialog" data-active={openDialog} ref={node => { if (node && instrumentHost) node.append(instrumentHost); }} />
+      </OverlayDialogPanel>}
     {openDialog === 'slideshow' && viewPiece && <WallOverlay pieces={[{ ...viewPiece, updatedAt: '', thumbnailUrl: null }]} index={0}
       select={() => {}} close={() => setOpenDialog(null)} sound={sound ?? { muted: false, volume: .7, engineOn: false }} change={changeSound} download={download} />}
     {instrumentControls && instrumentHost && createPortal(instrumentControls, instrumentHost)}

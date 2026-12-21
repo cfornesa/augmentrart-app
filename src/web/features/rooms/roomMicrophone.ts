@@ -1,5 +1,6 @@
 import * as Tone from 'tone';
 import { createElement, useMemo, useState } from 'react';
+import { MIC_EFFECTS } from '../../../core/sonicPresets.js';
 import type { InstrumentBinding } from '../../../core/instrumentSignals.js';
 import type { RoomSoundState } from '../../components/roomSound.js';
 import { microphoneStep, microphoneMessage, type MicrophoneState, type MicrophoneEvent } from '../../../core/microphoneState.js';
@@ -25,7 +26,15 @@ function connectMicrophone(stream: MediaStream, effects: string[], volume: numbe
     let output: Tone.ToneAudioNode = limiter;
     for (const effect of effects) {
       let next: Tone.ToneAudioNode | undefined;
-      if (effect === 'bitcrusher') {
+      if (effect === 'distortion') {
+        const node = new Tone.Distortion(.4); nodes.push(node); next = node;
+      } else if (effect === 'chorus') {
+        const node = new Tone.Chorus(1.5, 3.5, .7).start(); nodes.push(node); next = node;
+      } else if (effect === 'tremolo') {
+        const node = new Tone.Tremolo(9, .7).start(); nodes.push(node); next = node;
+      } else if (effect === 'pitchshift') {
+        const node = new Tone.PitchShift(7); nodes.push(node); next = node;
+      } else if (effect === 'bitcrusher') {
         const node = new Tone.BitCrusher(4); nodes.push(node); next = node;
       } else if (effect === 'ringmodulator') {
         const node = new Tone.Gain(0), oscillator = new Tone.Oscillator(35, 'sine').start();
@@ -117,13 +126,16 @@ export function useRoomMicrophone(binding: InstrumentBinding | null, sound: Room
     setState(next);
     if (next !== 'live') setUnmuted(false);
   }), []);
+  const [effect, setEffect] = useState('');
   const controls = binding?.mic ? createElement('div', { className: 'room-microphone',
     style: { background: '#29263b', color: '#fff', padding: '.5rem', borderRadius: '.5rem', maxWidth: '100%', boxSizing: 'border-box' }
   },
     createElement('button', { onClick: () => {
       if (state === 'starting' || state === 'live') owner.stop();
-      else void owner.press(binding.effects ?? [], sound.muted || !sound.engineOn ? 0 : sound.volume);
+      else void owner.press([...new Set([...(binding.effects ?? []), ...(effect ? [effect] : [])])], sound.muted || !sound.engineOn ? 0 : sound.volume);
     } }, state === 'starting' ? 'Cancel microphone' : state === 'live' ? 'Stop microphone' : 'Start microphone'),
+    createElement('label', null, 'Microphone effect ', createElement('select', { value: effect, disabled: state === 'live' || state === 'starting', onChange: (event: { target: { value: string } }) => setEffect(event.target.value) },
+      createElement('option', { value: '' }, 'None'), ...MIC_EFFECTS.map(item => createElement('option', { key: item.key, value: item.key }, item.name)))),
     state === 'live' && createElement('button', { onClick: () => {
       owner.unmute(!unmuted); setUnmuted(!unmuted);
     } }, unmuted ? 'Mute microphone' : 'Unmute microphone'),

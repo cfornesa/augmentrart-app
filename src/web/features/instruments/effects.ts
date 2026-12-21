@@ -1,7 +1,7 @@
 import * as Tone from 'tone';
 
 // Each voice enters the same ordered chain. Nodes are created only after a sound gesture.
-export function createEffects(effects: string[], volume: number) {
+export function createEffects(effects: string[], volume: number, destination = true) {
   const master = new Tone.Gain(volume);
   const nodes: Array<{ dispose(): unknown }> = [master];
   let previous: Tone.ToneAudioNode | undefined;
@@ -9,7 +9,15 @@ export function createEffects(effects: string[], volume: number) {
   for (const effect of effects) {
     let node: Tone.ToneAudioNode;
     let output: Tone.ToneAudioNode;
-    if (effect === 'bitcrusher') {
+    if (effect === 'distortion') {
+      node = output = new Tone.Distortion(0.4); nodes.push(node);
+    } else if (effect === 'chorus') {
+      node = output = new Tone.Chorus(1.5, 3.5, 0.7).start(); nodes.push(node);
+    } else if (effect === 'tremolo') {
+      node = output = new Tone.Tremolo(9, 0.7).start(); nodes.push(node);
+    } else if (effect === 'pitchshift') {
+      node = output = new Tone.PitchShift(7); nodes.push(node);
+    } else if (effect === 'bitcrusher') {
       node = output = new Tone.BitCrusher(4);
       nodes.push(node);
     } else if (effect === 'flanger') {
@@ -30,6 +38,6 @@ export function createEffects(effects: string[], volume: number) {
   }
   if (!input) input = master;
   else previous?.connect(master);
-  master.toDestination();
+  if (destination) master.toDestination();
   return { input, master, dispose() { nodes.forEach(node => node.dispose()); } };
 }

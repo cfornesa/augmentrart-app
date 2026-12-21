@@ -1,3 +1,4 @@
+import { instrumentLabel } from '../../../core/sonicPresets.js';
 import { AI_SENTENCES } from '../../aiSentences.js';
 import { VERSION_CODE_LIMIT } from '../../../core/versionRules.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -304,7 +305,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
                   setState(current => ({ ...current, htmlCode: writeSetting(current.htmlCode, value, item.key) }));
                   setMessage('');
                 }}>
-                {item.values.map(value => <option key={value} value={value}>{value === '' ? 'None' : value === 'same' ? 'Same as regular' : value.includes(',') ? value.split(',').join(' → ') : value === '2d' ? '2D' : value === '3d' ? '3D' : value[0].toUpperCase() + value.slice(1)}</option>)}
+                {item.values.map(value => <option key={value} value={value}>{item.key === 'sound-instrument' ? instrumentLabel(value) : value === '' ? 'None' : value === 'same' ? 'Same as regular' : value.includes(',') ? value.split(',').join(' → ') : value === '2d' ? '2D' : value === '3d' ? '3D' : value[0].toUpperCase() + value.slice(1)}</option>)}
               </select>}
             </div>
           ))}

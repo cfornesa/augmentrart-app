@@ -1,3 +1,4 @@
+import { SettingsLinks, SoundSettings } from './scheme/SettingsPanel.js';
 import { IconButton } from './scheme/IconButton.js';
 import { createContext, Children, Fragment, isValidElement, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router';
@@ -193,7 +194,7 @@ export function ScreenshotButton({ capture, capturing, captureFailed }: ReturnTy
     {captureFailed && <span role="status">No picture could be taken.</span>}</>;
 }
 
-export type OverlayDialog = 'settings' | 'sound' | 'camera' | 'download' | 'guide' | 'slideshow' | null;
+export type OverlayDialog = 'settings' | 'sound' | 'piano' | 'microphone' | 'camera' | 'download' | 'guide' | 'slideshow' | null;
 export const OverlayDialogContext = createContext<{
   openDialog: OverlayDialog; setOpenDialog(dialog: OverlayDialog): void
 } | null>(null);
@@ -285,8 +286,41 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
   const [portalTarget] = useState(() => document.fullscreenElement ?? document.body);
   const frame = useRef<HTMLIFrameElement | null>(null);
   const [reset, setReset] = useState(0);
+  const poseRequest = useRef<string | null>(null);
+  const poseKey = 'augmentrart:view:' + (piece?.slug ?? '');
+  useEffect(() => {
+    function receive(event: MessageEvent) {
+      if (event.source !== frame.current?.contentWindow || event.data?.type !== 'augmentrart:view' ||
+          !poseRequest.current || event.data.request !== poseRequest.current) return;
+      poseRequest.current = null;
+      try { localStorage.setItem(poseKey, JSON.stringify(event.data.pose)); } catch { /* storage unavailable */ }
+    }
+    window.addEventListener('message', receive);
+    return () => window.removeEventListener('message', receive);
+  }, [poseKey]);
+  function savePose() {
+    const request = String(Date.now()); poseRequest.current = request;
+    frame.current?.contentWindow?.postMessage({ type: 'augmentrart:get-view', request }, '*');
+  }
+  function restorePose() {
+    try {
+      const pose = JSON.parse(localStorage.getItem(poseKey) ?? 'null');
+      if (pose) { frame.current?.contentWindow?.postMessage({ type: 'augmentrart:set-view', pose }, '*'); return; }
+    } catch { /* storage unavailable */ }
+    setReset(n => n + 1);
+  }
+
   const [openDialog, setOpenDialog] = useState<OverlayDialog>(null);
-  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
+  const [slot] = useState(() => document.createElement('div'));
+  const [slotSections, setSlotSections] = useState({ piano: false, camera: false });
+  useEffect(() => {
+    const update = () => setSlotSections({
+      piano: Boolean(slot.querySelector('[data-instrument-section="piano"]')),
+      camera: Boolean(slot.querySelector('[data-instrument-section="camera"]'))
+    });
+    const observer = new MutationObserver(update); observer.observe(slot, { childList: true, subtree: true });
+    update(); return () => observer.disconnect();
+  }, [slot]);
   const [audio, setAudio] = useState('');
   const receiveAudio = useCallback((path: string) => setAudio(path), []);
   const [armed, setArmed] = useState(false);
@@ -328,15 +362,20 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
       {renderFrame ? renderFrame(closeOverlay) :
         <RoomPiece key={`${piece.slug}:${reset}`} piece={piece} overlay sound={activeSound} instrumentSlot={slot} onAudio={receiveAudio} register={setFrame} {...(onBinding ? { onBinding } : {})} onEscape={closeOverlay} />}
     </div>
-    <div style={{ display: openDialog === 'settings' ? undefined : 'none' }}>
-      <div className="room-control-slot room-control-slot--microphone">{mic}</div>
-      <div className="room-control-slot room-control-slot--instrument" ref={setSlot} />
-    </div>
+    <div hidden><div ref={node => { if (node && !slot.parentElement) node.append(slot); }} /></div>
     {openDialog === 'settings' && <OverlayDialogPanel title="Piece controls" close={() => setOpenDialog(null)}>
-      <label>Volume <input type="range" min="0" max="1" step=".01" value={activeSound.volume}
-        onChange={event => changeSound({ ...activeSound, volume: Number(event.target.value) })} /></label>
-      <button type="button" onClick={() => { setReset(n => n + 1); setOpenDialog(null); }}>Reset view</button>
+      <SettingsLinks open={setOpenDialog} sound piano={slotSections.piano} camera={slotSections.camera} microphone={Boolean(mic)} />
+      <button type="button" onClick={() => { setReset(n => n + 1); setOpenDialog(null); }}>Default</button>
+      <button type="button" onClick={savePose}>Save current view</button>
+      <button type="button" onClick={() => { restorePose(); setOpenDialog(null); }}>Reset view</button>
     </OverlayDialogPanel>}
+    {(openDialog === 'sound' || openDialog === 'piano' || openDialog === 'camera' || openDialog === 'microphone') &&
+      <OverlayDialogPanel title={openDialog[0]!.toUpperCase() + openDialog.slice(1)} close={() => setOpenDialog('settings')}>
+        {openDialog === 'sound' && <SoundSettings sound={activeSound} change={changeSound} />}
+        {openDialog === 'microphone' && mic}
+        {openDialog !== 'microphone' && <div className="instrument-dialog" data-active={openDialog}
+          ref={node => { if (node) node.append(slot); }} />}
+      </OverlayDialogPanel>}
     {openDialog === 'guide' && <HandGuideDialog close={() => setOpenDialog(null)} />}
     {openDialog === 'download' && <OverlayDialogPanel title="Download" close={() => setOpenDialog(null)}>{headerDownload}</OverlayDialogPanel>}
     {pieces.length > 1 && <nav className="full-art-nav" aria-label="Exhibit navigation">
