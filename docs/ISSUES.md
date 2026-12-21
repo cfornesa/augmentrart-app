@@ -19387,7 +19387,7 @@ only this issue's status lines and this record.
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-13-download-dialog-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry that proves, on a fresh clone of `origin/main`, the paths and current behaviour of: `src/web/features/download/DownloadButton.tsx` and `src/web/components/RoomDownloads` (proven paths are quoted, others proven here), how the bundle is built, which parts are camera-dependent, and how sizes could be computed per surface. It records how the original's sizes differ between a piece's regular and immersive pages (H5) and what AugmentrART can compute without building the bundle. Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line of this entry is corrected to the proven paths.
@@ -19408,7 +19408,7 @@ None.
 
 #### Record S13-13.1: proven paths and current behaviour (read-only, from `origin/main` `a884ebae7317c7956a4b95aa223078671529f41c`)
 
-- **Status:** Open
+- **Status:** Closed
 
 Origin URL found and verified: `https://github.com/cfornesa/augmentrart-app.git`. Reads only; no code, suite or browser run, so every claim below comes from the code, not from a run. Grades: CONFIRMED (read in the code), LIKELY (follows from the code, not run), ASSUMPTION (not provable from the code).
 
@@ -19447,6 +19447,23 @@ Origin URL found and verified: `https://github.com/cfornesa/augmentrart-app.git`
 - Permission floors today, CONFIRMED. Server (`GET /download/pieces/:slug`): signed-in artist (`requireArtist`: 401, 404 no artist, 410 deleted), the piece read is scoped to that artist (`pieces.read(owner.artistId, slug)`, so 404 for anyone else's piece), the piece must be active (published), and the `download` setting must be `on` (the default; `pieceRegistry.ts` line 29), else 403 `download_disabled`; `view` and `features` are validated. Collection and wall ZIPs: the same owner floor, and they omit deleted pieces, other artists' pieces ("Owner permission required"), unpublished pieces and pieces with download off, listed in the README. Client: `OwnerDownload` shows the button to the signed-in owner only; `canDownload` re-checks status and the setting; `RoomDownload` with a slug hides itself for a non-owner and shows "Download is off for this piece." when disabled; the room collection ZIP button shows to any signed-in artist but omits others' work. Per surface: piece page, standalone view and workspace list: owner only; room per-piece overlay: owner only; room and wall ZIP: the signed-in artist for their own pieces. What the floors protect: an artist's unpublished work, other artists' work, the artist's own opt-out, and the visitor's microphone (never included).
 - Not proven here: the wasm and loader sizes (no `node_modules`), the engine script's byte length, the cause of the original's surface gap, whether the single piece becomes a ZIP, and any browser behaviour. The build, Prompt S13-13.2, waits for the owner's sign-off; this record is an implementation go for nothing.
 - Pass test for this record: `git diff --check` clean; the diff holds only `docs/ISSUES.md`; the status line this record adds reads Open, counted by line start; the branch is pushed and `git ls-remote origin docs/s13-13-download-dialog-record` matches the local tip.
+
+#### Merge record S13-13.1
+
+**1. Deliverables**
+CONFIRMED: merged the download dialog record into main in merge commit `e226b2555930008fad647f189e6ca28b4176d6f9`. The branch changed only `docs/ISSUES.md` (44 insertions, 2 deletions).
+
+**2. Functionalities**
+The record documents existing behaviour and proven paths. No application behaviour changed.
+
+**3. Data structures and algorithms**
+No code or data structures changed.
+
+**4. Testing**
+CONFIRMED: origin and both pinned tips matched. The merge was clean. On a fresh disposable database, `npm test` passed 276 of 276, `npm run check` passed, and the merge diff passed `git diff --check`.
+
+**5. Criteria and pass test**
+CONFIRMED: both S13-13.1 status lines are Closed. The S13-13 header and S13-13.2 and S13-13.3 remain Open. The close-out diff is confined to S13-13.
 
 #### Prompt S13-13.2: build
 
