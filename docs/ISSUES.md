@@ -19765,8 +19765,8 @@ CONFIRMED: both pinned tips and the six-file +219/-3 diff matched. The merge was
 
 - **Depends on:** S13-11 merged (true: controls hide and show from it); S13-12 merged (true: the settings registry it reads)
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** a new file under `src/core` for the contract (name proven by S13-15.1), the version and piece types, the overlay and guide components (paths not proven; S13-15.1 proves them), tests, `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** none yet (Muse creates the issue after the owner approves the entry)
+- **Changes:** a new file `src/core/pieceCapabilities.ts` for the contract; `src/core/exhibitControls.ts` (delegates to it); `src/core/pieceKind.ts` (read only unless the build extends it); `src/web/components/roomKinds.ts`; `src/web/features/controls/ControlBar.tsx`; `src/web/features/viewer/PieceViewer.tsx`; `src/web/components/RoomPiece.tsx`; `src/web/features/rooms/CollectionRoom.tsx`; `src/web/features/instruments/InstrumentControls.tsx`; `src/web/components/HandGuide.tsx` (per-profile step lists); `src/core/downloadBundle.ts` only if its test is folded in; tests; `docs/ISSUES.md`, `docs/DESIGN.md`. No version or piece type changes and no new field (proven by S13-15.1)
+- **GitHub number:** 172
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** owner source items H1, H3, H4
@@ -19805,6 +19805,50 @@ None.
 
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s13-15-capability-contract-record`, pushed, and verified with `git ls-remote origin docs/s13-15-capability-contract-record`. It is a record and an implementation go for nothing; the build waits for Prompt S13-15.2 and the owner's sign-off.
+
+**S13-15.1 record** (read on a fresh clone of `origin/main` `cfd8b388245d2ce08e096a603e03d21e39c55f49`, origin URL `https://github.com/cfornesa/augmentrart-app.git` verified; nothing run).
+
+- **Status:** Open
+
+*Part 1, Deliverables: kind and engine storage.*
+- CONFIRMED: AugmentrART stores no engine and no mode. `piece_versions` holds `html_code`, `css_code`, `generated_code`, `prompt`, `vendor`, `model`, `parent_version_id`, `deleted_at` (`src/server/db/migrations/0001_slice1_schema.sql:20`, `0004_version_graph.sql:1`). The `library` field of a template (`src/core/templates/index.ts:7`) seeds the starter code only and is not saved on the piece.
+- CONFIRMED: the kind is binary, `pieceKind(version): '2d' | '3d'` in `src/core/pieceKind.ts:4`. It reads `htmlCode` and `generatedCode`. First, the registry setting `piece-kind` (`data-piece-kind`: auto, 2d, 3d; default auto; `pieceRegistry.ts`) overrides when `2d` or `3d`. Otherwise one regular expression over `htmlCode + generatedCode` returns `3d` on `<a-scene`, `<model-viewer`, `THREE.`, or an import or path naming `three`; else `2d`.
+- CONFIRMED: second, separate test `overlayKind(version)`: `'interactive' | 'preview'` in `src/web/components/roomKinds.ts:4`. `3d` is interactive; `THREE.`/`<a-scene` is interactive; `createCanvas`, `setup(`, `draw(` or `<svg` is preview; anything else is interactive.
+- CONFIRMED, callers of `pieceKind`: `PieceViewer.tsx:30`, `PiecePage.tsx:131`, `roomKinds.ts:5`, `RoomPiece.tsx:61`, `src/server/features/download/routes.ts:66,97,195`.
+- **Contract file name (ruling to record, not an implementation go): `src/core/pieceCapabilities.ts`.** It sits beside `pieceKind.ts` and `exhibitControls.ts`, and imports only core files. LIKELY free: no file of that name exists on the pinned main.
+
+*Part 2, Functionalities: version parameters, voices, camera.*
+- CONFIRMED: there is no sonic table, no voice column and no camera column. Every one of these lives as an attribute on the `augmentrart-settings` element inside `htmlCode`, read by `readSetting` and `explicitSetting` (`src/core/pieceRegistry.ts`). The entry's "camera column" is, in this repo, the attribute pair `data-camera-overlay` (off, on; default off) and `data-camera-placement` (overlay, background; default overlay). The original's PHP columns `camera_overlay`, `camera_placement`, `sonic_params`, `regular_hand_motion` are recorded at S8-04 (`docs/ISSUES.md` near line 9767; CONFIRMED there from the PHP).
+- Fields the contract derives from, all read by `instrumentBinding(html, immersive)` (`src/core/instrumentSignals.ts:6`): sonic voice `instrument` (`data-instrument`, none or seven voices, default none) with `immersive-instrument`; named voice `sound-instrument` (default muted); `scale`, `genre`, `sonic-mode` (manual, ambient, step), `effects`, `start-octave`, `octave-count`; `camera-overlay`, `camera-placement`, `hand-motion`, `mic`, each with an `immersive-` variant defaulting to `same`; `exhibit-camera|piano|theremin|hand` (show, hide); `piece-kind`. `instrumentBinding` returns `null` when voice is none, sound instrument is muted, and camera, hand and mic are all off.
+- CONFIRMED: no field is missing for H1 except one. "Melodic voice" and "hand-tracking voice" have no stored name: `sonic-mode` is manual, ambient or step (`ISSUES.md` S13-12 record at 17082 says the names Ambient, Movement and Melodic do not appear in `sonicPresets.ts`). Which voice is melodic is therefore an ASSUMPTION the build must state; the smallest reading is "melodic = a voice or sound instrument exists", "hand-tracking voice = `binding.mode` set and `binding.hand`" (the test at `InstrumentControls.tsx:313`). That reading is LIKELY, not proven.
+
+*Part 3, Data structures and algorithms: today's per-component tests (the build must prove none is lost).*
+`exhibitControls(settings, kind)` (`src/core/exhibitControls.ts:4`) is the one shared function today. With `binding = instrumentBinding(settings, true)` and `show(k) = readSetting('exhibit-k') !== 'hide'`: `camera = binding.camera && show(camera)`; `piano = instrument && show(piano)`; `theremin = instrument && show(theremin)`; `hand = kind === 'interactive' && binding.hand && show(hand)`; `sound = instrument && (show(piano) || show(theremin))`; `instrument = binding.instrument !== 'none' || binding.soundInstrument`. CONFIRMED.
+Callers: `PieceViewer.tsx:29`, `RoomPiece.tsx:42,57`. Per-component tests that sit outside that function, all CONFIRMED:
+1. `ControlBar.tsx:95` `hasPanel = controls.hand || controls.camera || binding || sound || resetView`.
+2. `ControlBar.tsx:112` camera button only when `controls.camera`.
+3. `ControlBar.tsx:126-127` `SettingsLinks` props: `sound = Boolean(sound)`; `piano = instrumentControls && binding.instrument !== 'none' || binding.soundInstrument`; `camera = controls.camera`; `microphone = Boolean(binding.mic)`.
+4. `ControlBar.tsx:128,132` View section when `controls.hand || resetView`; hand note when `controls.hand`.
+5. `PieceViewer.tsx:43` `sound` passed only when `audioPath || controls.sound`.
+6. `CollectionRoom.tsx:289` `soundAvailable = audioPath || binding.instrument !== 'none' || binding.soundInstrument || binding.mic`.
+7. `InstrumentControls.tsx` (features): `:204` range controls hidden when no voice or `!controls.sound`; `:297` and `:314` camera opacity and label hidden by `portable && !binding.camera` or `!controls.camera`; `:313` movement audio needs `mode && hand && handRequested && controls.sound`; `:343` portable camera hidden when `!camera && !hand`; `:344` portable piano hidden when `instrument === 'none'`; `:435-436` a camera tab is skipped when `!controls.camera && !controls.hand`, a piano tab when no voice; `:280,:288,:315` hand starts only with `binding.hand` and a request.
+8. `RoomPiece.tsx:55-57,61` preview versus interactive and the 3D overlay flag.
+9. `src/core/downloadBundle.ts:9-10,36-39` portable bundle: camera needs the camera feature, hand needs camera and hand features.
+10. `roomKinds.ts:5-9` `overlayKind` (above).
+Not found by read: no `gyroscope` test in `src`. The S13-11 "gyroscope renders only where supported" claim does not match a code symbol on the pinned main; LIKELY it is a feature test I did not locate by name (ASSUMPTION; the build must grep before it claims coverage).
+
+*Part 4, Testing: the original's contract.*
+- H1 rules as written in this entry's own text (source item H1, owner-supplied; the read of the Augment Humankind code is not in this repo): sound only with sonic parameters; piano only with the melodic voice; camera theremin only with a hand-tracking voice; hand control on unless the piece turns it off; camera view on unless the camera column turns it off; camera placement background for three and aframe, overlay for 2D modes. Grade: the rules as stated, ASSUMPTION for their exact original code (no Augment Humankind file on the pinned main states them); the fields they read are CONFIRMED (part 2).
+- The six modes p5, c2, c2_interactive, three, svg, aframe: CONFIRMED to appear as named modes only in this entry and in the S13-05.1 record (`c2_interactive` at `ISSUES.md:18816`, router `sonic-controller.js:1510-1750`). The mode-by-mode capability table is not recorded in any repo document: ASSUMPTION; the build's first step restates it from the owner or from the original's code.
+- Guide step sets: the five steps Look, Move, Orbit, Zoom, Stop safely, CONFIRMED in the original (`immersive-chrome.php:426-430`, S13-05.1 record at 18745). Seven on regular 2D (the five plus Interaction ownership and Return to interact) and five on immersive 2D, five on the 3D piece: ASSUMPTION; these come from the owner's prompt, not a repo document.
+- Placement default: today `camera-placement` defaults to `overlay` for every kind (`pieceRegistry.ts`); no kind changes it. The `background` default for three and aframe is a new rule. CONFIRMED.
+
+*Part 5, Criteria and pass test: mapping to the six modes, and the guide.*
+- Stored data decides the mode only in part. CONFIRMED rules today: `<a-scene` gives A-Frame (3D); `THREE.`, `<model-viewer>`, a three import give three or model (3D); an `<svg` element is svg-like; `createCanvas`, `setup(` or `draw(` give p5-like. LIKELY: `c2` is detectable from the `c2` library name the template loads (`src/core/templates/c2.ts:5`), but no code reads it today. CONFIRMED: `c2_interactive` has no AugmentrART signal.
+- Short form: `aframe` yes (`<a-scene`); `three` yes (THREE, three import, model-viewer; model-viewer is not strictly three: LIKELY); `p5` likely (`createCanvas`/`setup`/`draw`); `svg` likely (`<svg`, but styled HTML with an inline icon also matches: LIKELY false positives); `c2` not decided by the stored data (no reader); `c2_interactive` not decided by the stored data. Modes AugmentrART can carry today by the stored data: aframe, three, and a p5/svg/c2 blur called "preview" by `overlayKind`. The settings key `piece-kind` can only say 2d or 3d, so cannot decide p5, c2, c2_interactive or svg. Where it cannot decide, the build's fallback (unknown modes fall back to today's behaviour) governs; the contract returns today's `exhibitControls` result there.
+- Guide today: CONFIRMED, one set, `handSteps` in `src/web/components/HandGuide.tsx:3` (Look, Move, Orbit, Zoom, Stop safely). Mounted by `HandGuideDialog` from `ControlBar.tsx:143`, `CollectionRoom.tsx:396`, `ImmersiveImage.tsx:136`, `WallOverlay.tsx:439`. Nothing decides a piece's steps: no argument, no piece or kind input reaches it. The build adds a step list per profile with the five first and in order (R8).
+- Pass test of this record: the diff is `docs/ISSUES.md` only; `git diff --check` is clean; the new status line reads Open, counted by line start; the branch is pushed and the remote tip matches `git ls-remote`.
+
 
 #### Prompt S13-15.2: build
 
