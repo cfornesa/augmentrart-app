@@ -21112,6 +21112,77 @@ The S13-07 method. Passes that must hold: thumbnail coverage 8 of 8, inclusion, 
 **5. Criteria and pass test**
 **Pass test:** each owner check recorded with its result; failures are findings, not hidden.
 
+**Record (Dec 21, 2026; run by Claude Code, regular mode, Medium).** Grades: CONFIRMED, LIKELY, ASSUMPTION. The walk is automated or simulated; no public, willingness-to-pay or WCAG claim rests on it. No source file changed and no finding is fixed here. The status of this prompt stays **Open**; S13-20.5 carries the close-out.
+
+**1. Deliverables (record).** (D1) The slice 13 fixes published to augmentrart.com from `main` `63554c06d1111aae7d19bcf6beb845f8795d6d79`. (D2) This record (`docs/ISSUES.md` only) on `feat/replit-deploy-slice13-fixes`.
+
+**Result in one line:** published and walked; **three findings (W1 to W3) fail**, W1 and W2 recommended as blocking.
+
+**2. Functionalities (record).**
+
+*What changed since the slice 13 publish (`2a104ac9`).* S13-10 to S13-19 builds (hand navigation, overlay system, settings and instruments, download ZIP dialog, camera in screenshots, capability contract, engine mounts and gallery dialog, embed controls and page metadata, header, gallery atmosphere from the owner's audio files), the S13-20.1 review and the S13-20.F1 "Try again" removal. CONFIRMED (log and diff stat).
+
+*Publish approval, in the owner's words:* "Approve publish and the atmosphere set-and-clear check."
+
+*Migration check (read-only SELECTs, before the publish).*
+
+| Database | Ledger rows | Newest | `artists.atmosphere` | 0016 |
+|---|---|---|---|---|
+| Production, before | 15 | `0015_audio_uploads.sql` | absent | not applied |
+| Development, before | 15 | `0015_audio_uploads.sql` | absent | not applied |
+| Production, after | 16 | `0016_artist_atmosphere.sql` | present | applied by the deployment's `npm run db:setup` |
+
+No migration was run outside the publish flow. Development was not touched. No migration approval screen appeared. CONFIRMED.
+
+*Workspace sync and publish.* The workspace head before syncing was `324850b`, not `a48bf4f`: an empty "Published your App" commit (0 changed files) whose parent is `a48bf4f`; likely made by the S13-07 publish (LIKELY). The owner confirmed the GitHub credential prompt and ran the sync. **The sync also pushed:** `origin/main` moved to `2149402f9bf9965bc3007e11cfbd99306944c049`, an empty "Published your App" commit on `63554c06` with the identical tree `3e33d055`. CONFIRMED. Republish ran to Live.
+
+*How the live build was confirmed.* Served `index-C_xqgKS_.css` and `index-epiGMJ_W.js` are byte-for-byte (SHA-256) equal to a local build of `main` made with the public Clerk key read from the served file. `/`, `/room`, `/piece`, `/view`, `/room/image`, `/embed` (Blue Hour Garden) and `/api/pieces` answered 200. CONFIRMED.
+
+*Method.* Signed out: fresh Playwright Chromium contexts on the owner's Mac (0 cookies, no Clerk user), at 375, 1280 and 1920. **This is not a Chrome Incognito window**; the Chrome extension could not open one. Signed in: the owner's Chrome after the owner signed in, using same-origin frames of 375, 1280 and 1920 CSS px (S13-07 method).
+
+*Checks and results (375, 1280 and 1920 alike unless stated).*
+
+| # | Check | Signed out | Signed in |
+|---|---|---|---|
+| 1 | No "Try again" button or link | PASS on the six routes, and with forced piece-frame errors (piece, view, immersive, embed) and forced API 500s | PASS on the six routes; forced errors not repeated |
+| 2 | Clipboard failure: "Select the code and copy it." beside the pills | PASS (room, piece, view, image view) | PASS (piece page) |
+| 2 | Pill labels | Visible: EMBED, EMBED (CUSTOM), EMBED (CMS), Copy page link. "Copy embed code" is the accessible name only (O1) | same |
+| 3 | 375 owner embed block: field and both pills visible and usable | not applicable | PASS |
+| 4 | Real-click Fullscreen engages | PASS in the test browser: room, piece, view, image view | **Not judged:** the owner's Chrome refused the request under automation (`TypeError not granted`); the app fell back to its expanded view and Escape closed it |
+| 4 | Real Escape leaves whole-screen | Not judged (a synthetic key does not exit browser fullscreen) | Not judged |
+| 5 | Every button clicked once per surface | All did their named thing except W2 (375) and O2 | same; Sign out, Love and camera or microphone start not clicked |
+| 6 | Header: 375 hamburger works; inline menu at 1280 and 1920; no overlap | PASS | PASS |
+| 7 | Gallery atmosphere (below) | PASS, playback | PASS, control and playback |
+| 8 | Thumbnails 8 of 8 | PASS (8 room frames, 8 image responses) | not repeated |
+| 8 | Site chrome and platform room look | PASS | PASS |
+| 8 | Inclusion and bundle floor | not applicable | PASS |
+| 8 | Single-piece download completes, no `i.replit.com` | not applicable | PASS |
+| 9 | Six routes: no overflow, no unnamed or disabled buttons, no error text | PASS (structural) | PASS (structural) |
+
+*Check 7.* The atmosphere file control shows on the owner's room (`/room?artist=cfornesa`) at all three widths and is hidden signed out. The owner had no audio upload, so the owner chose and uploaded `Art Studio 1.mp3` through the control, which set it (microphone off). Playback: off at load; on after the Sound button; loops; stops on entering an exhibit; plays again on return, **from the start of the track**; off after the Sound button. Signed out the same at three widths. Then "Remove atmosphere": after a reload the stored value and the public value are `null`. **The atmosphere stands at none.** The uploaded file remains in the owner's uploads. Audible output was **not judged** (owner, S13-20.4). The atmosphere microphone was not exercised. CONFIRMED (element state), except as stated.
+
+*Download.* Blue Hour Garden "Full ZIP": `blue-hour-garden.zip`, 6,853 bytes, three files, `unzip -t` clean, no `i.replit.com` in any file. Collection ZIP (read in the page, not saved): the owner's two pieces; drafts, deleted and other artists' pieces omitted and listed in the README; no `i.replit.com`. Archived and download-off cases not exercised.
+
+*Findings (failures).*
+- **W1, room screenshot has empty frames (recommended blocking).** "Take screenshot" on `/room` gives a PNG with blank frames and no titles, at all three widths, signed out, and in the owner's Chrome signed out and signed in, while the live room shows the pieces. S13-07 recorded this as passing, so it is LIKELY a regression in this publish. Cause not investigated. CONFIRMED (symptom).
+- **W2, image view at 375: Forward cannot be clicked (recommended blocking).** On `/room/image/blue-hour-garden` the left overlay button group's container lies over the Forward arrow (375x812 and 375x667), signed out and signed in. 1280 and 1920 are fine. CONFIRMED.
+- **W3, piece and standalone screenshots are not the view seen.** The PNG is a fixed 640x480 picture showing a top-left crop; at 375 its right part is white. `src/core/thumbnailCapture.ts` is unchanged since `2a104ac9`, so the code is LIKELY older than this publish. CONFIRMED (symptom).
+
+*Observations (no pass or fail claimed).*
+- O1: the pills read EMBED, not "Copy embed code". The S13-17 entry asks for both a single EMBED button and that label; the owner rules.
+- O2: "Stop" on the standalone view shows no visible change when nothing is playing.
+- O3: the room's "Camera" and "Take screenshot" buttons carry the same icon.
+- O4: at 375 the movement cross covers part of the framed piece in the room and image view.
+- O5: some error sentences still end "Try again." as text; there is no button.
+- O6: the atmosphere control offers upload only; an existing audio file cannot be picked.
+- O7: in one of the first test runs at 1280 the piece page "Expand view" used the in-page fallback; later runs engaged fullscreen.
+
+**3. Data structures and algorithms (record).** One migration applied by the publish: 0016, `ALTER TABLE artists ADD COLUMN IF NOT EXISTS atmosphere JSONB`. Hosted data changed by check 7: one audio file uploaded by the owner (kept), and the atmosphere set and cleared. No code, dependency or format change.
+
+**4. Testing (record).** As the method and table above. `npm test` and `npm run check` were not run: this run changes no source file. A fresh hosted sign-in from a signed-out state was performed by the owner during the run (the Chrome profile showed no user, then the owner signed in); CONFIRMED that the signed-in session then worked.
+
+**5. Criteria and pass test (record).** Every check above is recorded with its result. **Failed:** W1, W2, W3. **Not judged, stands with the owner (S13-20.4):** real whole-screen Fullscreen and real Escape on the owner's screen, audible atmosphere output, camera and microphone behaviour, devices. **Not run:** a signed-out pass in a Chrome Incognito window.
+
 #### Prompt S13-20.4: the owner's retests
 
 - **Kind:** owner pass
