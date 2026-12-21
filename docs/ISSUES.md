@@ -20589,7 +20589,7 @@ The merged gates passed. The close-out closes all status lines in this entry. Th
 - **Changes:** `src/web/components/roomSound.ts` and `src/web/components/WallOverlay.tsx` (room audio loop, mute, volume, engine; the exhibit handover), `src/web/features/rooms/CollectionRoom.tsx` (room sound state and the overlay-keyed reset), the artist record for the one gallery setting (build only: `src/server/db/migrations/0016_artist_atmosphere.sql`, `src/server/features/` route for it), the AI source only if it ships (`src/server/ai/generate.ts`, `src/server/features/ai/routes.ts`), tests, `docs/ISSUES.md`
 - **GitHub number:** 176
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** owner proposal C6
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** Browser; Web Audio; checked at 375 and 1280.
@@ -20724,7 +20724,7 @@ CONFIRMED: the merged record and gates passed. Only the S13-19.1 statuses are cl
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-19-gallery-atmosphere`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 **CONFIRMED** The file source ships on this branch. The owner ruled on issue #176, comment 7911365150, to defer AI to slice 15 planning. The starter's scope map named the artist store and upload route. Their connection point in `src/server/app.ts` was unnamed. Muse authorized that one wiring change in continuation 1. No other app wiring changed.
@@ -20750,7 +20750,7 @@ CONFIRMED: the merged record and gates passed. Only the S13-19.1 statuses are cl
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-19-gallery-atmosphere`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -20769,6 +20769,22 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
 
+**S13-19.3 merge result**
+
+**1. Deliverables**
+**CONFIRMED** Merged `origin/feat/s13-19-gallery-atmosphere` into main in merge commit `fa35317c2560d4d7952dcba86809c408f7fe6616`. The separate close-out records the gates and closes S13-19.
+
+**2. Functionalities**
+**CONFIRMED** The file source alone ships under the owner's Dec 21, 2026 ruling on issue #176, comment 7911365150. Atmosphere stops on exhibit entry and resumes on return to the room. The two ruled widenings were `src/server/app.ts` wiring and `src/core/galleryAtmosphere.ts`, created before its ruling and reported by the lane before commit. Real audio output remains unproven by the automated walk.
+
+**3. Data structures and algorithms**
+**CONFIRMED** Migration 0016 adds nullable `artists.atmosphere` with shape `{source: "file", fileId, mic: false | {effects: string[]}}`. The migration was not applied by this merge. S13-20 owns deployment. The AI source is deferred to slice 15 planning with two prerequisites, exposing Tone.js to piece code and a validated code-only answer shape.
+
+**4. Testing**
+**CONFIRMED** The first full run on `augmentrart_s13_19_merge_run_061931` passed 369/371. The known 404/422 failure and a 404/400 failure occurred in aiRoutes; their cause is unproven. The isolated recheck passed 22/22 on `augmentrart_s13_19_merge_run_061956`, and the full rerun passed 371/371 on `augmentrart_s13_19_merge_run_061958`. Type check, web build and merge diff check passed.
+
+**5. Criteria and pass test**
+**CONFIRMED** Both pinned tips and the 12-file tree diff matched the corrected scope. The close-out changes only this entry and leaves no Open status line under S13-19. Verify the remote main tip after pushing.
 
 
 ### S13-20: Slice review, deploy and walk, owner retests that close the fixes
