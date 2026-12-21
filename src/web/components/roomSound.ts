@@ -24,3 +24,8 @@ export function createRoomSound() {
     dispose() { stop(); if (context) void context.close().catch(() => {}); context = undefined; },
   };
 }
+
+// The room file uses the same sound state as the focused piece.
+export function roomAtmospherePlayback(state: RoomSoundState) {
+  return { playing: state.engineOn && !state.muted, volume: Math.max(0, Math.min(1, state.volume)) };
+}

@@ -834,3 +834,7 @@ orientation still needs a device walk.
 
 ### Embed controls and metadata
 CONFIRMED: regular views offer one embed pill and immersive views offer the custom and CMS pair. A page link and selectable code are available alongside them. Metadata omits empty fields. The creator can enable public Creative Prompt visibility for each piece, with the default off.
+
+### S13-19 room atmosphere
+
+**CONFIRMED** Collection owners can upload, replace or remove a room sound file and configure optional microphone effects from Room atmosphere. Sound starts through the visitor's Sound control. The microphone remains off until the visitor starts it. Exhibit view takes over from the room loop and returns to the previous room sound setting on exit. Group administration is not available in the current room controls.

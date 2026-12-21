@@ -87,7 +87,7 @@ export function createApp(
     });
   }
   if (thumbnails && uploads?.storage) app.use('/api', createThumbnailRoutes(thumbnails, uploads.storage, readersFor(uploads.lookup), admin?.adminUserId));
-  if (uploads) app.use('/api', createUploadRoutes(uploads.store, uploads.storage, readersFor(uploads.lookup)));
+  if (uploads) app.use('/api', createUploadRoutes(uploads.store, uploads.storage, readersFor(uploads.lookup), undefined, store));
   app.use(express.json({ limit: '1mb' }));
   if (ai) app.use('/api', createAiRoutes({
     ...ai,

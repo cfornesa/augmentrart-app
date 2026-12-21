@@ -1,3 +1,6 @@
+import { useAuth } from '@clerk/react';
+import { isGalleryAtmosphere, roomAtmospherePath, type GalleryAtmosphere } from '../../../core/galleryAtmosphere.js';
+import { MIC_EFFECTS } from '../../../core/sonicPresets.js';
 import { SettingsLinks, SoundSettings } from '../../components/scheme/SettingsPanel.js';
 import { useFloatRepeat } from '../../components/scheme/MovementCross.js';
 import { HandStatusPill, type HandStatus } from '../../components/scheme/Toast.js';
@@ -21,7 +24,7 @@ import WallOverlay, { ViewingEmbed, CollectionMetadata, useLoopingAudio, useRoom
 import { ButtonGroup, IconButton, MovementCross, ZoomSlider, PanelSection, PanelRow, type Direction } from '../../components/scheme/index.js';
 import { createSilentRoomController } from './SilentRoomController.js';
 import { isRoomDirection, moveRoom, roomDirectionStep, type RoomDirection } from './movement.js';
-import { createRoomSound, initialRoomSound, type RoomSoundState } from '../../components/roomSound.js';
+import { createRoomSound, initialRoomSound, roomAtmospherePlayback, type RoomSoundState } from '../../components/roomSound.js';
 import { sharedTracking } from '../../sharedTracking.js';
 
 const ROOM_REPEAT_MS = 40;
@@ -58,6 +61,77 @@ const HandReadout = memo(function HandReadout({ readout, controller }: { readout
   </aside>;
 });
 
+function OwnerAtmosphereSettings({ slug, onChange }: { slug: string; onChange(value: GalleryAtmosphere | null): void }) {
+  const { getToken, isSignedIn } = useAuth();
+  const [setting, setSetting] = useState<GalleryAtmosphere | null>(null);
+  const [owner, setOwner] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  useEffect(() => {
+    let live = true;
+    setOwner(false);
+    if (isSignedIn) void (async () => {
+      try {
+        const token = await getToken();
+        if (!token) return;
+        const response = await fetch('/api/uploads/atmosphere/' + encodeURIComponent(slug), { headers: { Authorization: 'Bearer ' + token } });
+        if (!response.ok) return;
+        const data = await response.json() as { atmosphere: GalleryAtmosphere | null };
+        if (live) { setSetting(data.atmosphere); setOwner(true); }
+      } catch { /* owner controls remain unavailable */ }
+    })();
+    return () => { live = false; };
+  }, [slug, getToken, isSignedIn]);
+  async function save(value: GalleryAtmosphere | null) {
+    const token = await getToken();
+    if (!token) throw new Error('Sign in again.');
+    const response = await fetch('/api/uploads/atmosphere/' + encodeURIComponent(slug), {
+      method: 'PUT', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ atmosphere: value })
+    });
+    if (!response.ok) throw new Error('Could not save atmosphere.');
+    setSetting(value); onChange(value);
+  }
+  async function act(action: () => Promise<void>) {
+    setBusy(true); setMessage('');
+    try { await action(); setMessage('Atmosphere saved.'); }
+    catch { setMessage('Could not save atmosphere. Try again.'); }
+    finally { setBusy(false); }
+  }
+  if (!owner) return null;
+  const mic = setting?.mic || false;
+  return <details className="room-atmosphere-settings"><summary>Room atmosphere</summary>
+    <fieldset disabled={busy}><legend>Sound file</legend>
+      <label>{setting ? 'Replace sound file' : 'Upload sound file'} <input type="file" accept=".wav,.ogg,.mp3,audio/*" onChange={event => {
+        const file = event.currentTarget.files?.[0]; event.currentTarget.value = '';
+        if (!file) return;
+        void act(async () => {
+          const token = await getToken();
+          if (!token) throw new Error('Sign in again.');
+          const response = await fetch('/api/uploads?' + new URLSearchParams({ role: 'audio', name: file.name }), {
+            method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/octet-stream' }, body: file
+          });
+          if (!response.ok) throw new Error('Upload failed.');
+          const result = await response.json() as { file: { id: string } };
+          await save({ source: 'file', fileId: result.file.id, mic });
+        });
+      }} /></label>
+      {setting && <>
+        <button type="button" onClick={() => void act(() => save(null))}>Remove atmosphere</button>
+        <label>Microphone <input type="checkbox" checked={Boolean(mic)} onChange={event => {
+          const enabled = event.target.checked;
+          void act(() => save({ ...setting, mic: enabled ? { effects: [] } : false }));
+        }} /></label>
+        {mic && MIC_EFFECTS.map(effect => <label key={effect.key}><input type="checkbox" checked={mic.effects.includes(effect.key)}
+          onChange={event => {
+            const effects = event.target.checked ? [...mic.effects, effect.key] : mic.effects.filter(key => key !== effect.key);
+            void act(() => save({ ...setting, mic: { effects } }));
+          }} />{effect.name}</label>)}
+      </>}
+    </fieldset><p role="status">{message}</p>
+  </details>;
+}
+
 export default function CollectionRoom() {
   const [query] = useSearchParams();
   const artist = query.get('artist');
@@ -90,8 +164,15 @@ export default function CollectionRoom() {
   const [sound, setSound] = useState(initialRoomSound);
   const [audioPath, setAudioPath] = useState('');
   const receiveAudio = useCallback((path: string) => setAudioPath(path), []);
+  const [atmosphere, setAtmosphere] = useState<GalleryAtmosphere | null>(null);
+  const [atmosphereUrl, setAtmosphereUrl] = useState('');
+  const roomEngine = useRef(false);
+  const previousOverlay = useRef<number | null>(null);
   const [binding, setBinding] = useState<InstrumentBinding | null>(null);
-  const { owner: microphone, controls: micControls } = useRoomMicrophone(binding, sound);
+  const roomMic = overlay === null && atmosphere?.mic ? {
+    instrument: 'none', camera: false, hand: false, placement: 'overlay' as const, mic: true, effects: atmosphere.mic.effects
+  } : null;
+  const { owner: microphone, controls: micControls } = useRoomMicrophone(roomMic ?? binding, sound);
   const audio = useRef<ReturnType<typeof createRoomSound> | null>(null);
   const soundRef = useRef(sound); soundRef.current = sound;
   const frame = useRef<HTMLIFrameElement | null>(null);
@@ -145,10 +226,14 @@ export default function CollectionRoom() {
   const selection = exhibitSlots(slots, position, width);
   const focus = selection.live[0];
   const current = overlay === null ? focus : pieces[overlay]?.slug;
-  useLoopingAudio(overlay === null ? audioPath : '', sound, focus);
+  useLoopingAudio(overlay === null && !atmosphere ? audioPath : '', sound, focus);
+  const playback = roomAtmospherePlayback(sound);
+  useLoopingAudio(roomAtmospherePath(atmosphere, atmosphereUrl, overlay),
+    { ...sound, engineOn: playback.playing, volume: playback.volume }, 'gallery-atmosphere');
 
   useEffect(() => {
     let live = true;
+    setAtmosphere(null); setAtmosphereUrl('');
     setStatus('loading'); setPieces([]); setArtistInfo(null); setPosition(start); setOverlay(null); setBinding(null);
     void (async () => {
       try {
@@ -159,7 +244,12 @@ export default function CollectionRoom() {
           if (artist) {
             const page = await fetchArtist(artist, offset);
             if (!page) throw new Error('Artist unavailable');
-            if (live) { setTitle(page.artist.name + ' room'); setArtistInfo(page.artist); }
+            if (live) {
+              setTitle(page.artist.name + ' room'); setArtistInfo(page.artist);
+              const data = page.artist as typeof page.artist & { atmosphere?: unknown; atmosphereUrl?: string | null };
+              setAtmosphere(isGalleryAtmosphere(data.atmosphere) ? data.atmosphere : null);
+              setAtmosphereUrl(data.atmosphereUrl ?? '');
+            }
             batch = page.pieces; more = Boolean(page.hasMore);
           } else {
             const page = await fetchGallery(100, offset, true);
@@ -202,7 +292,10 @@ export default function CollectionRoom() {
   }, [status, pieces.length]);
   useLayoutEffect(() => {
     setBinding(null); setAudioPath(''); audio.current?.stop(); microphone.stop();
-    const next = { ...soundRef.current, engineOn: false }; soundRef.current = next; setSound(next);
+    if (overlay !== null && previousOverlay.current === null) roomEngine.current = soundRef.current.engineOn;
+    if (overlay === null && previousOverlay.current === null) roomEngine.current = soundRef.current.engineOn;
+    previousOverlay.current = overlay;
+    const next = { ...soundRef.current, engineOn: overlay === null && atmosphere ? roomEngine.current : false }; soundRef.current = next; setSound(next);
     return () => microphone.stop();
   }, [current, overlay, microphone]);
   const register = useCallback((node: HTMLIFrameElement | null) => { frame.current = node; }, []);
@@ -288,7 +381,7 @@ export default function CollectionRoom() {
     setBinding(null); setOverlay(index);
   }
   const instrumentControls = (binding as (InstrumentBinding & { controls?: ExhibitControls }) | null)?.controls;
-  const soundAvailable = Boolean(audioPath || instrumentControls?.sound || binding?.mic);
+  const soundAvailable = Boolean((overlay === null && atmosphereUrl) || audioPath || instrumentControls?.sound || binding?.mic || roomMic);
   function resetView() {
     stop(); cancelGlide();
     const home = { x: -(pieces.length - 1) * SLOT_PITCH / 2, z: 0 };
@@ -298,6 +391,16 @@ export default function CollectionRoom() {
 
   return <main className="room-page">
     <header className="room-toolbar"><Link to={artist ? '/artist/' + encodeURIComponent(artist) : '/'}>Back</Link><h1>{title}</h1></header>
+    {artist && Boolean((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_CLERK_PUBLISHABLE_KEY) &&
+      <OwnerAtmosphereSettings key={artist} slug={artist} onChange={value => {
+        setAtmosphere(value);
+        // Reload the public URL with its serving token after a saved change.
+        if (!value) setAtmosphereUrl('');
+        else void fetchArtist(artist).then(page => {
+          const data = page?.artist as { atmosphereUrl?: string | null } | undefined;
+          setAtmosphereUrl(data?.atmosphereUrl ?? '');
+        }).catch(() => setAtmosphereUrl(''));
+      }} />}
     {status === 'loading' && <p role="status">Loading room</p>}
     {status === 'error' && <p role="alert">We could not load this room.</p>}
     {status === 'ready' && !pieces.length && <p>This room has no pieces yet.</p>}

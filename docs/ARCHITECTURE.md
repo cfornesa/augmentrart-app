@@ -2267,3 +2267,7 @@ when those signals are absent.
 
 ### Viewing metadata
 CONFIRMED: shared viewing controls and a metadata renderer serve piece and collection surfaces. Creative Prompt visibility is stored in the existing version HTML settings as `data-public-creative-prompt`, defaulting off. The public store reads the prompt only when enabled; the authenticated editor read supplies it to the owner.
+
+### S13-19 gallery atmosphere
+
+**CONFIRMED** An optional artist JSONB setting stores one audio file ID and microphone configuration. The upload routes check the authenticated artist and the store checks file ownership and role. Public artist responses provide a signed serving URL. The room uses the existing sound state and stops the atmosphere while the exhibit overlay is open. AI generation is deferred to slice 15 planning.
