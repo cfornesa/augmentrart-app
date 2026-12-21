@@ -18089,7 +18089,7 @@ CONFIRMED: all four S13-05 status lines read Closed. The delivery report verifie
 - **Changes:** `docs/ISSUES.md` (the review record) only
 - **GitHub number:** 163
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the S13-02 to S13-05 build records and the scheme facts in S13-01
 - **Target user profiles:** all four
 - **Platform effect:** none (read-only review of the merged code).
@@ -18109,7 +18109,7 @@ CONFIRMED: all four S13-05 status lines read Closed. The delivery report verifie
 - **Model:** Claude Haiku 5.5
 - **Mode:** read-only; the record is the only document change
 - **Branch:** `docs/slice-13-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A review of the slice 13 builds on `main`: that every function in the S13-01 disposition table is reachable from its scheme home on every surface (a function lost or a dead button is a finding); that tap and hold behaviour is built as S13-02.1 recorded it and stated as a choice where the record could not settle it; the keyboard path against the carried finding; the capture fix against its recorded cause; the guide text against `handGrammar.ts` (no gesture named that the grammar lacks); the overlay Prev and Next order against the exhibits order; that no stored field, migration, dependency or piece-format change entered; the icon-versus-word default and the accessible names; the 44-pixel and keyboard floor on every new control; the sandbox attribute unchanged. Findings graded CONFIRMED, LIKELY or ASSUMPTION and ranked; each blocking finding named. **No build inside the review.** A fix the review finds gets its own entry, or joins a named build entry only by an owner ruling recorded at that time. The lane (tool and model) is the S12-05 pattern; if the allowance is spent, the owner rules on a substitution at that time, and the record states what ran.
@@ -18183,7 +18183,7 @@ Read-only; fixed-string searches in a fresh clone of `main`; `npm test` and `npm
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-13-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -18201,6 +18201,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**Record (S13-06.2 close-out).** CONFIRMED: merged `origin/docs/slice-13-review` with a merge commit at `6d702218e4e1fb60d8759089a2ee12e20da10feb`. The origin and both pinned tips matched. The tree diff contained only `docs/ISSUES.md`, +47/-0. `npm run check` and `npm run build` passed. `npm test` passed 266/266 with the fresh local database `augmentrart_s13_06_merge_test`. `git diff --check` passed. All three S13-06 status lines are Closed. The review findings remain recorded for their separately ruled fixes.
 
 ### S13-07: Replit deploy and deployed walk (slice 13), with the owner's deferred read
 
