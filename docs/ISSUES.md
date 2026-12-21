@@ -21243,6 +21243,56 @@ No migration was run outside the publish flow. Development was not touched. No m
 
 **Not judged, stands with the owner (S13-20.4):** real whole-screen Fullscreen and Escape, audible output, camera and microphone, devices.
 
+#### Prompt S13-20.R2: re-deploy with the capture fixes and live verification
+
+- **Kind:** re-deploy and deployed verification (continuation of the S13-20.R1 deploy record)
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.6 (the starter names Claude Sonnet 5.5)
+- **Mode:** regular mode, Medium
+- **Branch:** `feat/replit-deploy-slice13-fixes`
+- **Status:** Open
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R2 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177). The record reads Open in this run; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
+
+**Record (Dec 21, 2026).** Grades: CONFIRMED, LIKELY, ASSUMPTION. The walk is automated or simulated; no public, willingness-to-pay or WCAG claim rests on it. No source file changed and no finding is fixed here.
+
+**1. Deliverables (record).** (D1) `main` `866f07f4d79681f967e19914a2305cfef3956d45` (the S13-20.F5 capture fixes, merged) published to augmentrart.com. (D2) This record (`docs/ISSUES.md` only).
+
+**Result in one line:** published; all four checks pass in Google Chrome. The room picture still differs from the live view in three details (O1 to O3).
+
+**2. Functionalities (record).**
+
+*Ruling followed.* Issue #177, comment 7928586088: fix all four, then S13-20.4 after a re-deploy. No new publish approval was needed.
+
+*Workspace before sync.* Head `f1e47f7`, an empty "Published your App" commit on `852d1e4` with the identical tree `f158a9f6`, left by the S13-20.R1 publish; nothing uncommitted. CONFIRMED. The owner confirmed the GitHub credential prompt and reported the sync correct. After the sync GitHub `main` was `c44535ad66d2f3cf14b27cb429b5ce2d309f597f`, an empty publish commit on `866f07f` with the identical tree `4817841c`; the workspace matched it. CONFIRMED.
+
+*Publish.* **No migration stood in this publish:** no migration file changed since the last publish, and migration 0016 stands applied on both hosted databases since the R1 round (R1 record; the databases were not re-read in this run). This was stated in the run before publishing. Replit proposed no migration and showed no approval screen. Provision, Security checks, Build, Bundle and Promote ran to Live. CONFIRMED.
+
+*How the live build was confirmed.* Served `index-DphSHqbR.js` and `index-BbHKkGJw.css` are equal (SHA-256) to a local build of `866f07f` made with the public Clerk key read from the served file. `/`, `/room`, `/piece`, `/view`, `/room/image`, `/embed`, `/api/pieces`, and the piece, view, image-view and embed pages of Blue Hour Garden, and the piece and view pages of the Three.js piece, answered 200. CONFIRMED. After the publish the workspace holds one new unpushed "Published your App" commit, `deecbf6`; it was not pushed, and GitHub `main` stayed at `c44535a`.
+
+*Method.* **Signed out:** the owner's installed Google Chrome 159.0.8154.113, headed, a fresh profile per width (0 cookies, no Clerk user), driven by Playwright at 375x812 and 1280x800, device scale 2. This is not a Chrome Incognito window. **Signed in:** the owner's running Chrome and signed-in session (device scale 2), same-origin frames of 375x812 and 1280x800 CSS px. Every picture is the app's own download, opened and looked at.
+
+| # | Check | Signed out (installed Chrome, fresh profile) | Signed in (owner's Chrome) |
+|---|---|---|---|
+| 1 | W1 room screenshot at 375 and 1280: pieces in their frames with titles | PASS: 360x672 and 1265x640 | PASS: 360x672 and 1265x640 |
+| 2 | W3 Three.js piece, content in three captures at each width | PASS 6 of 6: cube present, more than one colour | PASS: 3 of 3 at 375, 6 of 6 at 1280 |
+| 2 | W3 capture size against the displayed view | PASS: 360x567 (view 360x566), 1198x598 (view 1198x598) | PASS: the same sizes |
+| 3 | Pair labels in the room, visible text | PASS: "Copy embed code (Custom)" and "Copy embed code (CMS)", not clipped | PASS: the same |
+| 4 | Room atmosphere reads none | control hidden | PASS: the section offers "Upload sound file" only, no "Remove atmosphere"; the public artist value carries no atmosphere. Nothing was set |
+
+**3. Data structures and algorithms (record).** No migration, schema, code, dependency or format change. The atmosphere was not touched.
+
+**4. Testing (record).** As the method and table above. Two points about the method. (a) A first signed-out run at device scale 1 on the Retina screen gave the sandboxed piece frame a viewport twice its box, so captures were 2x (720x1133, 2396x1196); at scale 2, and in a headless Chrome run, the frame matched its box. LIKELY an effect of the test emulation, not of the app; the table holds the scale 2 run. (b) In the owner's Chrome, downloads started by script clicks arrived only after a real click (LIKELY Chrome's limit on automatic downloads); they left 11 PNG files in the owner's Downloads folder. `npm test` and `npm run check` were not run: this run changes no source file.
+
+**5. Criteria and pass test (record).** Every check is recorded with its result. **Passed:** 1 to 4. **Failed:** none of the four.
+
+*Observations on the room picture (not graded by these checks, not fixed here).* CONFIRMED (seen in the pictures).
+- O1: at 375 the framed piece and its title are drawn over the movement controls, hiding two of them; on the live room the controls sit on top.
+- O2: the zoom slider's track is missing (at 375 only its knob shows; at 1280 the slider is absent).
+- O3: titles are drawn larger and tighter than on the live room, filling or touching the edges of the label box.
+
+**Not judged, stands with the owner (S13-20.4):** real whole-screen Fullscreen and Escape, audible output, camera and microphone, devices.
+
 #### Prompt S13-20.4: the owner's retests
 
 - **Kind:** owner pass
