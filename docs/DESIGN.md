@@ -816,3 +816,7 @@ actions show an approximate size for the current surface. Controls retain the
 44 px floor. The ZIP contains the piece, separate media and engine parts,
 and a README listing excluded selections. Local file browsing uses a browser
 fallback. Serve the extracted folder over local HTTP to view edited media.
+
+### S13-14 camera in screenshots
+
+**CONFIRMED by simulated browser checks:** Piece and room screenshots include the visible camera feed at its placement and opacity. Room controls and notifications remain above the camera wall. Real-device behavior awaits S13-20.

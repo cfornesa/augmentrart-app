@@ -19700,6 +19700,23 @@ Unit test of the composition (rectangle, opacity, order) with a fake video; capt
 **5. Criteria and pass test**
 **Pass test:** all four profiles are served; with the camera on, the capture holds the feed; with it off, the capture is unchanged; the refusal path narrowed in S13-08 stays; the black-frame cause stays UNPROVEN and is not claimed fixed. The branch is pushed on `feat/s13-14-camera-screenshot` and verified with `git ls-remote`. A build task ends with: commit, push the named branch, verify the remote tip, report all three.
 
+**Build record (S13-14.2)**
+
+**1. Deliverables**
+CONFIRMED: parent-side piece composition and a captured image in the room camera wall. The frame capture script and image view remain unchanged. Status stays Open until merge.
+
+**2. Functionalities**
+CONFIRMED by simulated browser tests: camera pixels appear in piece and room downloads at 375 and 1280 px. The camera-off piece path retains the original PNG bytes. Room capture retains the existing camera-off path and exhibit refusal.
+
+**3. Data structures and algorithms**
+CONFIRMED: the parent draws a mirrored cover crop at the displayed rectangle and opacity. Piece placement determines draw order. The room replaces the cloned video with a still image inside the original wall, preserving CSS stacking beneath the hand pill, toasts and controls. The hand readout remains excluded.
+
+**4. Testing**
+CONFIRMED: npm run check passed, npm test passed 283/283 on the fresh disposable database, and npm run build passed. Playwright passed piece and room camera-on and camera-off pixel checks at both widths using a deterministic simulated stream. This does not establish iPhone Safari camera behavior.
+
+**5. Criteria and pass test**
+CONFIRMED for the automated paths above. The black-frame cause remains UNPROVEN. The deployed device retest remains S13-20. The branch and remote tip are reported with the build handoff.
+
 #### Prompt S13-14.3: merge of `feat/s13-14-camera-screenshot`
 
 - **Kind:** merge
