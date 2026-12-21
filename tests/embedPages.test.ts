@@ -21,7 +21,8 @@ test('regular embed has one embed pill, a page link and a selectable field', () 
 test('immersive embed offers both requested pills without a CMS query', () => {
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { location: { origin: 'https://example.test' } } });
   const html = renderToStaticMarkup(createElement(EmbedCode, { slug: 'piece', immersive: true }));
-  assert.equal((html.match(/>Copy embed code<\/button>/g) ?? []).length, 2);
+  assert.match(html, />Copy embed code \(Custom\)<\/button>/);
+  assert.match(html, />Copy embed code \(CMS\)<\/button>/);
   assert.match(html, /Copy page link/);
   assert.match(html, /https:\/\/example.test\/embed\/piece/);
   assert.doesNotMatch(html, /cms=1/);

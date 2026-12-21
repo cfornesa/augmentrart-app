@@ -21217,6 +21217,34 @@ CONFIRMED: 373 tests passed on `augmentrart_s13_20_merge_run_155259`. TypeScript
 **5. Criteria and pass test**
 CONFIRMED: the F3 fix and F4 prompt are Closed. S13-20 and prompts S13-20.3, S13-20.4 and S13-20.5 remain Open pending their work.
 
+#### Prompt S13-20.F5: repair capture and test coverage
+
+- **Kind:** build
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/s13-20-capture-fixes`
+- **Status:** Open
+
+**1. Deliverables**
+Follow the owner's ruling on issue #177, comment 7928586088. Record the four fixes here with the code. The merge carries the close-out commit with the merge hash and proof. Architecture and design remain unchanged. S13-20 and its .3, .4 and .5 prompts remain Open.
+
+**2. Functionalities**
+W1: CONFIRMED the room's foreign-object raster omitted the frame pixels in Chrome at 375 in the baseline comparison, while Chromium retained them. LIKELY the 3D projection is the underlying browser difference. The capture now paints frame images and titles at their live projected bounds over the room raster. Camera composition remains in the existing wall raster.
+W3: CONFIRMED WebGL's default drawing buffer can be cleared after rendering. Capture reads the canvas after a WebGL draw in the animation callback and briefly resumes a paused room animation for capture.
+Labels: CONFIRMED both immersive pills had identical visible text. They now show Custom and CMS. Regular piece labels remain unchanged.
+Wiring: CONFIRMED no project matched s13Walk. Both viewport projects now include it.
+
+**3. Data structures and algorithms**
+Track canvases with WebGL draws and read them in the rendering callback. Project room frame and title bounds relative to the scene. Preserve the existing PNG message and camera composition.
+
+**4. Testing**
+The local browser proof uses a self-contained Three.js fixture and reads downloaded pixels. All four browser and width cases passed, with three piece captures per case. The baseline room comparison failed in Chrome and passed in Chromium at 375. The original piece capture timed out in Chrome at 375. The unit suite passed 373 tests on `augmentrart_s13_20_run_163106`; type check, web build and diff check passed. Chrome and bundled Chromium at 375 and 1280 each check room title and frame pixels, visible pair labels and three piece captures. The configured test listing includes s13Walk. The fixture does not establish hosted signed-in behavior.
+
+**5. Criteria and pass test**
+Both browsers must pass at both widths with content in every repeated capture. Run the unit suite on a fresh disposable database, type check, web build and diff check. The merge records the final proof and closes the status lines.
+
+
 ## Slice 14: Personal spaces and design
 
 (The old slice 10, moved whole, with the Dec 17, 2026 additions below. It became slice 11 by the Dec 17, 2026 slice 10 insert, slice 12 by the Dec 18, 2026 slice 11 insert, slice 13 by the Dec 19, 2026 split, and slice 14 by the Dec 19, 2026 pass 5 insert. Its AI, sharing and profile items moved to slice 15 by the split. Its overlay button layout and control bar organisation items (old items 1 and 12) moved to slice 13 by the pass 5 insert; item numbers here are kept so that pointers hold, and items 1 and 12 are marked below.)
