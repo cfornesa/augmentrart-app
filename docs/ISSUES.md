@@ -18308,7 +18308,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-08-fixes-entry`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 This entry (S13-08) in `docs/ISSUES.md`, written from the S13-06.1 review record and the owner ruling on #163, comment 7897498265. Its scope paths are verified on the tree at `origin/main` `2aab218cf506d4761a037a4ded47a186583d2789`: the world form key map is `keyDirection` in `src/web/features/viewer/PieceViewer.tsx` (lines 243-254); the DESIGN line is `docs/DESIGN.md` line 576; the floor rules are in `src/web/styles.css` (room panel 1110-1116, panel position 1138); the panel is `src/web/features/download/DownloadButton.tsx` (the review named it `DownloadButton.tsx`; the tree's path is under `features/download/`, and the tree governs); the capture refusal is `src/web/components/WallOverlay.tsx` line 137 (the review also names `src/core/thumbnailCapture.ts` 48 and 96 for the DOM capture change, which stays); the embed field is `src/web/features/embed/EmbedCode.tsx`.
@@ -18326,6 +18326,8 @@ None.
 
 **5. Criteria and pass test**
 **Pass test:** the entry is committed on `docs/s13-08-fixes-entry`, pushed, and verified with `git ls-remote origin docs/s13-08-fixes-entry`. This entry is a planning record and an implementation go for nothing: the build waits for Prompt S13-08.2 and the owner's sign-off. Its own record is written by its merge close-out, as in the earlier slices.
+
+**Close-out (Codex, GPT Luna 6.1, Medium):** Merge `1413e70bb0f0f7f6cecfb5dd0ea70daa6e108804` incorporated the entry. Origin and both pinned tips matched; the tree diff contained only this file (+102/-0). Type checking, 266/266 tests on the fresh disposable database, the production build and `git diff --check` passed.
 
 #### Prompt S13-08.2: build the four fixes
 
