@@ -8,6 +8,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
   let documentFailed = false;
   let sceneReady = false;
   let roomCapture = false;
+  let viewCapture = false;
   let captureCause = 'No readable image';
   addEventListener('augmentrart:thumbnail-ready', function () { sceneReady = true; if (pending) draw(); });
   for (const event of ['load', 'loaded', 'model-loaded']) {
@@ -35,6 +36,12 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
         }
         target.style.setProperty('animation', 'none');
         target.style.setProperty('transition', 'none');
+        if ((roomCapture || viewCapture) && (element instanceof HTMLCanvasElement || element.localName === 'model-viewer')) {
+          const image = document.createElement('img');
+          image.style.cssText = target.style.cssText;
+          image.src = element.toDataURL('image/png');
+          target.replaceWith(image);
+        }
       });
       copy.querySelectorAll('script,link,style').forEach(function (node) { node.remove(); });
       copy.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
@@ -45,8 +52,8 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       const style = document.createElement('style');
       style.textContent = rules.join('\\n');
       copy.querySelector('head')?.appendChild(style);
-      const width = roomCapture ? Math.max(1, window.innerWidth) : 640;
-      const height = roomCapture ? Math.max(1, window.innerHeight) : 480;
+      const width = roomCapture || viewCapture ? Math.max(1, window.innerWidth) : 640;
+      const height = roomCapture || viewCapture ? Math.max(1, window.innerHeight) : 480;
       const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '"><foreignObject width="' + width + '" height="' + height + '">' +
         new XMLSerializer().serializeToString(copy) + '</foreignObject></svg>';
       const image = new Image();
@@ -82,6 +89,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       const model = document.querySelector('model-viewer');
       if (model) {
         if (model.loaded && typeof model.toDataURL === 'function') {
+          if (roomCapture || viewCapture) { drawDocument(); return; }
           const image = model.toDataURL('image/png');
           if (image.startsWith('data:image/png;base64,')) send(image);
         }
@@ -92,6 +100,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       if (scene && Array.from(scene.querySelectorAll('[gltf-model]')).some(function (item) {
         return !item.getObject3D || !item.getObject3D('mesh');
       })) return;
+      if (roomCapture || viewCapture) { drawDocument(); return; }
       // A room image must include the entire DOM at the frame's actual viewport.
       if (roomCapture && !scene && !document.querySelector('canvas')) { drawDocument(); return; }
       // A zero-size canvas paints nothing. Capture its surrounding document.
@@ -157,6 +166,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
     if (event.source !== parent || event.data?.type !== 'augmentrart:capture' || typeof event.data.request !== 'string') return;
     pending = event.data.request;
     roomCapture = event.data.room === true;
+    viewCapture = event.data.view === true;
     if (failed) { send(null, 'Piece encountered an error'); return; }
     draw();
     // WebGL buffers can be cleared between frames. The RAF wrapper also draws after render.

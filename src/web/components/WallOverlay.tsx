@@ -86,7 +86,7 @@ export function useFrameCapture(frame: RefObject<HTMLIFrameElement | null>, slug
       pending.current = null; setCapturing(false); setCaptureFailed(true);
     }, 12_000);
     pending.current = { request, timer, source };
-    source.postMessage({ type: 'augmentrart:capture', request }, '*');
+    source.postMessage({ type: 'augmentrart:capture', request, view: true }, '*');
   }
   return { capture, capturing, captureFailed };
 }
