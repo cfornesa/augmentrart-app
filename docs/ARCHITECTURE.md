@@ -2243,3 +2243,9 @@ Media and tracking files are included separately. Local file browsing uses
 `portable-data.js` because the sandbox cannot fetch sibling files. Serving
 the extracted directory over HTTP reads the current media files. Collection
 and wall ZIP assembly retains its existing format and omission lists.
+
+### S13-14 screenshot camera composition
+
+**CONFIRMED:** The parent composes the piece camera after the sandbox reply using the sibling video’s displayed rectangle, opacity and placement. The room substitutes a still frame inside the cloned camera wall before SVG rendering, retaining the wall’s stacking order. Camera-off capture follows the existing paths. The image view has no camera feed.
+
+**ASSUMPTION:** Real-device Safari frame availability awaits S13-20. The black-frame cause remains UNPROVEN.

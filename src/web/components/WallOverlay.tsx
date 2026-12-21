@@ -8,6 +8,42 @@ import type { GalleryPiece } from '../api.js';
 import { RoomPiece } from './RoomPiece.js';
 import type { RoomSoundState } from './roomSound.js';
 
+// Paint the displayed, mirrored cover crop into a rectangle in canvas coordinates.
+export function drawCamera(context: CanvasRenderingContext2D, video: HTMLVideoElement,
+  rect: { x: number; y: number; width: number; height: number }, opacity: number) {
+  if (!video.videoWidth || !video.videoHeight || !rect.width || !rect.height) return;
+  const scale = Math.max(rect.width / video.videoWidth, rect.height / video.videoHeight);
+  const width = video.videoWidth * scale, height = video.videoHeight * scale;
+  context.save();
+  context.globalAlpha = opacity;
+  context.beginPath(); context.rect(rect.x, rect.y, rect.width, rect.height); context.clip();
+  context.translate(rect.x * 2 + rect.width, 0); context.scale(-1, 1);
+  context.drawImage(video, rect.x + (rect.width - width) / 2, rect.y + (rect.height - height) / 2, width, height);
+  context.restore();
+}
+
+export function paintPieceLayers(background: boolean, paintPiece: () => void, paintCamera: () => void) {
+  if (background) { paintCamera(); paintPiece(); }
+  else { paintPiece(); paintCamera(); }
+}
+
+export async function composePieceCamera(image: string, frame: HTMLIFrameElement | null) {
+  const video = frame?.parentElement?.querySelector('video');
+  if (!frame || !video) return new Blob([Uint8Array.from(atob(image.slice(22)), char => char.charCodeAt(0))], { type: 'image/png' });
+  const piece = new Image();
+  await new Promise<void>((resolve, reject) => { piece.onload = () => resolve(); piece.onerror = reject; piece.src = image; });
+  const canvas = document.createElement('canvas');
+  canvas.width = piece.width; canvas.height = piece.height;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('No canvas');
+  const bounds = frame.getBoundingClientRect(), feed = video.getBoundingClientRect();
+  const sx = canvas.width / bounds.width, sy = canvas.height / bounds.height;
+  const paint = () => drawCamera(context, video, { x: (feed.left - bounds.left) * sx, y: (feed.top - bounds.top) * sy,
+    width: feed.width * sx, height: feed.height * sy }, Number(getComputedStyle(video).opacity));
+  paintPieceLayers(video.style.zIndex === '0', () => context.drawImage(piece, 0, 0), paint);
+  return new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No picture')), 'image/png'));
+}
+
 // Capture the displayed sandbox frame. Replies are accepted only from that frame
 // and for the outstanding request.
 export function useFrameCapture(frame: RefObject<HTMLIFrameElement | null>, slug: string | undefined) {
@@ -16,7 +52,7 @@ export function useFrameCapture(frame: RefObject<HTMLIFrameElement | null>, slug
   const pending = useRef<{ request: string; timer: number; source: Window } | null>(null);
   useEffect(() => {
     setCapturing(false); setCaptureFailed(false);
-    function receive(event: MessageEvent) {
+    async function receive(event: MessageEvent) {
       const current = pending.current;
       if (!current || event.source !== current.source || event.source !== frame.current?.contentWindow ||
         event.data?.type !== 'augmentrart:thumbnail' || event.data.request !== current.request) return;
@@ -25,8 +61,8 @@ export function useFrameCapture(frame: RefObject<HTMLIFrameElement | null>, slug
       clearTimeout(current.timer); pending.current = null; setCapturing(false);
       if (image === null) { setCaptureFailed(true); return; }
       try {
-        const bytes = Uint8Array.from(atob(image.slice(22)), char => char.charCodeAt(0));
-        const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+        const blob = await composePieceCamera(image, frame.current);
+        const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url; link.download = `${slug}.png`;
         document.body.append(link); link.click(); link.remove();
@@ -106,12 +142,35 @@ export function cloneRoomScene(scene: HTMLElement): HTMLElement {
   return copy;
 }
 
+export function replaceRoomCameraVideo(copy: HTMLElement, cameraImage: string) {
+  const clonedVideo = copy.querySelector<HTMLElement>('.room-camera-wall video');
+  if (!clonedVideo) return;
+  const image = copy.ownerDocument.createElement('img');
+  image.style.cssText = clonedVideo.style.cssText;
+  image.style.transform = 'none'; image.style.objectFit = 'fill';
+  image.src = cameraImage; image.alt = '';
+  // Replacing in place retains the wall's stacking order and clipping.
+  clonedVideo.replaceWith(image);
+}
+
 async function renderRoomScene(scene: HTMLElement): Promise<Blob | null> {
   const bounds = scene.getBoundingClientRect();
   const width = Math.round(bounds.width), height = Math.round(bounds.height);
   if (!width || !height) return null;
   const frames = Array.from(scene.querySelectorAll('iframe'));
   const copy = cloneRoomScene(scene);
+  const video = scene.querySelector<HTMLVideoElement>('.room-camera-wall video');
+  let cameraImage: string | null = null;
+  if (video?.videoWidth && video.videoHeight) {
+    const feed = video.getBoundingClientRect();
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(feed.width); canvas.height = Math.round(feed.height);
+    const context = canvas.getContext('2d');
+    if (context && canvas.width && canvas.height) {
+      drawCamera(context, video, { x: 0, y: 0, width: canvas.width, height: canvas.height }, 1);
+      cameraImage = canvas.toDataURL('image/png');
+    }
+  }
   // The live controls use overlay scrollbars. SVG rendering otherwise reserves
   // scrollbar space and wraps or clips the strip at phone widths.
   const controls = copy.querySelector<HTMLElement>('.room-control-menus');
@@ -137,6 +196,7 @@ async function renderRoomScene(scene: HTMLElement): Promise<Blob | null> {
   const images = await captures;
   // Resting images must inline. Unreadable live frames are left empty.
   if (inlined.includes(false)) return null;
+  if (cameraImage) replaceRoomCameraVideo(copy, cameraImage);
   replaceSceneFrames(copy, images);
   copy.querySelectorAll('script,link,style').forEach(node => node.remove());
   copy.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
