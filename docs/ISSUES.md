@@ -21224,7 +21224,7 @@ CONFIRMED: the F3 fix and F4 prompt are Closed. S13-20 and prompts S13-20.3, S13
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-20-capture-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Follow the owner's ruling on issue #177, comment 7928586088. Record the four fixes here with the code. The merge carries the close-out commit with the merge hash and proof. Architecture and design remain unchanged. S13-20 and its .3, .4 and .5 prompts remain Open.
@@ -21244,6 +21244,29 @@ The local browser proof uses a self-contained Three.js fixture and reads downloa
 **5. Criteria and pass test**
 Both browsers must pass at both widths with content in every repeated capture. Run the unit suite on a fresh disposable database, type check, web build and diff check. The merge records the final proof and closes the status lines.
 
+#### Prompt S13-20.F6: merge and close the capture fixes
+
+- **Kind:** merge
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/s13-20-capture-fixes`
+- **Status:** Closed
+
+**1. Deliverables**
+CONFIRMED: merge commit `b85c14b5eadb3962c79b5c9c4c484a28e18c3a43` carries the capture fixes. A short re-deploy follows, then the S13-20.4 owner retests.
+
+**2. Functionalities**
+W1 and the Three.js capture are fixed with proof in Google Chrome and bundled Chromium. The pair labels are distinct and the walk test is wired into the configured suite.
+
+**3. Data structures and algorithms**
+The merge adds no changes to the capture data or algorithms.
+
+**4. Testing**
+CONFIRMED: 373 tests passed on `augmentrart_s13_20_merge_run_164158`. Type check, web build and diff check passed. The F5 browser proof covers both browsers at both widths.
+
+**5. Criteria and pass test**
+CONFIRMED: F5 and F6 are Closed. S13-20 and prompts S13-20.3, S13-20.4 and S13-20.5 remain Open for the deployed walk and owner retests.
 
 ## Slice 14: Personal spaces and design
 
