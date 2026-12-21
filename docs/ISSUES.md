@@ -18211,7 +18211,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Changes:** `docs/ISSUES.md` (the deploy and walk record) only
 - **GitHub number:** 164
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S13-02 to S13-05 pass tests; the S12-06.2 walk record ("the owner ruled the current button scheme unsatisfactory, skipped his part ... and deferred his own read to the end of slice 13"); the S11-08 walk record's method for an exact signed-in 375 frame; scope list item 6
 - **Target user profiles:** all four
 - **Platform effect:** Live site on Replit at augmentrart.com; walked at exact 375, 1280 and 1920, signed out and signed in; the owner's real hand, camera, keyboard, room, screen and iPhone in Safari.
@@ -18231,7 +18231,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `feat/replit-deploy-slice13`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Slice 13 published on Replit from `main` after the publish gate (what changed since the published files; any migration stated and checked against both databases, read-only, before the publish; the ledger read is not skipped this time). Publishing is the owner's approval. The deployed walk is recorded here, the method for an exact signed-in 375 frame stated before the walk.
@@ -18371,7 +18371,7 @@ These are structural checks. Thumbnail coverage 8 of 8 (`/api/pieces`: 8 pieces,
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/replit-deploy-slice13`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -18389,6 +18389,23 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
+
+**Close-out record (S13-07.2, Codex, GPT Luna 6.1, Medium).**
+
+**1. Deliverables**
+CONFIRMED: merge commit `60a1e4be97f7bef3ff18d83fad075609e9cbe8b4` incorporated `origin/feat/replit-deploy-slice13`. Origin and both pinned tips matched. The branch tree diff contained only `docs/ISSUES.md`, +109/-0. This close-out flips all three S13-07 status lines to Closed.
+
+**2. Functionalities**
+The merge incorporates the deploy and deployed walk record. No application behaviour changed.
+
+**3. Data structures and algorithms**
+None. The branch and close-out change documents only.
+
+**4. Testing**
+On the merged tree, `npm test` passed 270/270 using the fresh disposable database `augmentrart_s13_07_merge_test`. `npm run check` and `git diff --check` passed. The remote main tip is verified after pushing the close-out.
+
+**5. Criteria and pass test**
+Both commits must be on the verified remote `main` tip and all three S13-07 status lines must read Closed. Count Slice 13 status lines before pushing.
 
 ### S13-08: Slice 13 fixes: the four S13-06.1 blocking findings
 
