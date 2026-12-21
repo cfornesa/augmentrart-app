@@ -69,7 +69,7 @@ export function FocusEdges() {
   return <><span data-focus-start tabIndex={0} aria-hidden="true" /><span data-focus-end tabIndex={0} aria-hidden="true" /></>;
 }
 
-function HandGuideDialog({ close }: { close(): void }) {
+export function HandGuideDialog({ close }: { close(): void }) {
   const [step, setStep] = useState(0);
   const dialog = useRef<HTMLDivElement>(null);
   useDialogFocus(dialog, close);

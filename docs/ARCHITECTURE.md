@@ -2228,3 +2228,6 @@ sandboxed world consume it. The room rejects samples older than 250 ms.
 Zoom consumes palm-scale changes separately from movement. The tracker reports
 readiness after model initialization. The status pill reads this status and the
 grammar's gesture name.
+
+
+**CONFIRMED (S13-11.2)** The shared viewing components in `src/web/components/WallOverlay.tsx` provide dialog selection context and the fullscreen hook. `MovementCross.tsx` supplies held float repetition. Surface components retain their own movement cadence and state. The sandbox and piece document format remain unchanged.
