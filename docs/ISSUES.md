@@ -19562,8 +19562,8 @@ CONFIRMED: the branch diff was 21 files, +438/-85. The worked estimate for the t
 
 - **Depends on:** S13-10 merged (true: the feed is made visible there); S13-11 merged (true: the screenshot button)
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** `src/core/thumbnailCapture.ts` and `src/web/components/WallOverlay.tsx` (proven), the screenshot button and feed components (paths not proven; S13-14.1 proves them), tests, `docs/ISSUES.md`
-- **GitHub number:** none yet (Muse creates the issue after the owner approves the entry)
+- **Changes:** `src/web/components/WallOverlay.tsx` (the two composition points: `useFrameCapture`'s receive step for pieces, and `renderRoomScene` for the room), tests, `docs/ISSUES.md`. Proven and read-only: `src/core/thumbnailCapture.ts` (the in-frame script stays unchanged; the feed is outside its document), `src/web/features/viewer/PieceViewer.tsx`, `src/web/features/controls/ControlBar.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/instruments/InstrumentControls.tsx` (the feed's mount and its rectangle, opacity and z-index), `src/web/sharedTracking.ts` (the stream). A feed-reader helper may be a new function in `WallOverlay.tsx` (no new file is needed)
+- **GitHub number:** 171
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** owner group 5: FAIL on the camera feed, PASS on pieces, frames and labels; source items E1, E2
@@ -19606,6 +19606,56 @@ None.
 
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s13-14-camera-screenshot-record`, pushed, and verified with `git ls-remote origin docs/s13-14-camera-screenshot-record`. It is a record and an implementation go for nothing; the build waits for Prompt S13-14.2 and the owner's sign-off.
+
+**Record (S13-14.1, read-only, from a fresh clone at `origin/main` `224d9105a2c1f7771379b3145b4b7fb8a87287f1`; no code, suite or browser run).**
+
+- **Status:** Open
+
+**1. Deliverables**
+CONFIRMED (read in code): the paths below. Line numbers are at the pinned tip.
+
+- **Capture, in the piece frame:** `src/core/thumbnailCapture.ts` holds `THUMBNAIL_CAPTURE_SCRIPT`, a string injected into the piece's own sandboxed document (`sandbox="allow-scripts"`, opaque origin; `PieceViewer.tsx` 69 builds the srcDoc with `thumbnailCapture: true`). It answers `augmentrart:capture` with an `augmentrart:thumbnail` message. `draw()` (78) picks, in order: `model-viewer.toDataURL`; the first `canvas`, `svg` or `img` (102) drawn to a canvas of at most 640 px; else `drawDocument()` (23), a foreignObject-in-SVG rasterisation of the frame's own `documentElement` (width and height are `window.innerWidth/innerHeight` when `room: true`, else 640 by 480). It reads only the frame's own document.
+- **Capture, in the parent:** `src/web/components/WallOverlay.tsx` holds `useFrameCapture` (13): posts the request, checks the reply (source, request id, `data:image/png;base64,` prefix, at most 2.8 MB), turns it into a Blob and downloads `<slug>.png` (28 to 34). `captureSceneFrame` (60) asks one room frame for a `room: true` capture and resolves `null` on a miss. `cloneRoomScene` (90) clones the room scene with computed styles inlined and removes `.room-hand-readout`. `renderRoomScene` (109) is the viewport-sized DOM capture: it clones the scene, inlines images as data URLs, swaps each live iframe for its captured image (`replaceSceneFrames`, 80), serialises into `<svg><foreignObject>`, draws it to a canvas at the scene's size, and refuses (returns `null`) when `inlined` has a failure or the canvas is fully transparent. `useRoomCapture` (169) wraps it: only `route === 'room'` captures; `roomCaptureRoute` (165) returns `'exhibit'` while an overlay is open, which is the S13-08 narrowed refusal (`captureFailed`, "No picture could be taken."). `ScreenshotButton` (191) is the labelled button.
+- **Image view:** `src/web/features/rooms/ImmersiveImage.tsx` (42 to 60, 120) has its own capture: `cloneRoomScene`, fetch the one `img`, inline it, same foreignObject route. It mounts no camera feed.
+- **Camera feed (mount code):** `src/web/features/instruments/InstrumentControls.tsx` (`mountInstrument`, 293 to 304) for pieces, and `src/web/features/rooms/RoomCamera.tsx` (51 to 52) for the room. Shared stream: `src/web/sharedTracking.ts` (26, `getUserMedia({ video: { facingMode: 'user' } })`).
+- **Corrected Changes line:** see the entry's Changes line (corrected in this commit).
+
+**2. Functionalities**
+The screenshot button, per surface (CONFIRMED; all call the capture hooks above):
+- **Piece page and standalone view (2D and 3D):** `PieceViewer.tsx` 35 creates `useFrameCapture(frame, slug)` and passes `capture, capturing, captureFailed` to `ControlBar`. `ControlBar.tsx` renders the plain `ScreenshotButton` (40) in the classic bar, and the "Take screenshot" `IconButton` (113) in the scheme (`PieceScheme`, used when `!standalone || immersive`). The immersive 2D and 3D forms use `GalleryForm` and `WorldForm` over the same `frame` ref.
+- **Piece dialog in the room (full-art overlay):** `WallOverlay.tsx` 331 creates its own `useFrameCapture(frame, piece?.slug)`; its header "Take screenshot" `IconButton` (354) calls `shot.capture()`.
+- **Room:** `CollectionRoom.tsx` 214 creates `useRoomCapture(scene, roomCaptureRoute(overlay))`; the `IconButton` at 346 calls `shot.capture()`; the failure notice is at 351.
+- **Image view:** `ImmersiveImage.tsx` 120 calls its local `capture()`.
+
+How the feed is mounted today (CONFIRMED in code):
+- **Pieces (3D and 2D):** one `<video>` created with `document.createElement('video')` in the parent page (`InstrumentControls.tsx` 293), `srcObject` set to the shared stream, styled `position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); pointer-events:none`, with `z-index` 3 for placement `overlay` and 0 for `background` (297). It is prepended into the iframe's parent element (`wrap.prepend(video)`, 304), so it is a sibling of the iframe, in the parent document, not in the piece's document. For `background` the code makes the frame and its wrapper transparent (299 to 302) so the feed shows through. Opacity is `video.style.opacity`, set by `applyCameraOpacity` (20).
+- **Room:** a React `<video>` in `RoomCamera.tsx` 52 (`style={{ opacity: opacity / 100 }}`), portalled into `<div className="room-camera-wall">` (`CollectionRoom.tsx` 337). CSS (`styles.css` 1217 to 1220): a 4:3 box, `min(180px, 36%)` wide, at the bottom right (`inset: auto 12px 62px auto`), `z-index: 3`, `overflow: hidden`; the video fills it with `object-fit: cover` and `scaleX(-1)` (670). The hand readout is `.room-hand-readout` (`CollectionRoom.tsx` 51).
+- **Original, as a video texture:** LIKELY, and it rests on the walk record, not on AugmentrART code. Nothing in this repository builds a video texture (no `VideoTexture` and no `CanvasTexture` of a video in `src`); the owner's walk records that the original's PNG captures include the feed (as stated in Q3). It is not re-proven here.
+
+**3. Data structures and algorithms**
+Why the DOM video does not paint into the capture, per surface:
+- **Piece, 2D and 3D: CONFIRMED by structure.** The video is outside the piece document (parent sibling of the iframe, shown above). Every capture step in `thumbnailCapture.ts` (`model.toDataURL`, `canvas`/`svg`/`img` drawn to canvas, `drawDocument`) reads only the frame's own document, and the frame is a separate opaque-origin sandbox that cannot reach the parent. The video is never an input to any step. So the feed cannot appear in a piece screenshot, by design of the path, not by a dropped step.
+- **Room: CONFIRMED where the step drops it; the paint result is LIKELY.** The video lives in the scene element, so `cloneRoomScene` (`cloneNode(true)`) copies the `<video>` node. `cloneNode` does not copy the `srcObject` property, so the copy has no stream; its attribute list holds no `src`. `renderRoomScene` serialises the clone with `XMLSerializer` and paints it as an SVG image; an SVG-as-image document is a static render with no live media. The step that drops the feed is that serialisation (clone without `srcObject`, then SVG image), so the box is empty or transparent. That a real browser then paints nothing for it matches the owner's walk (CONFIRMED by the walk), and I did not run a browser.
+- **Image view:** no feed is mounted, so there is nothing to drop.
+- **Hand readout and on-screen controls.** CONFIRMED: they behave differently from the video. They are ordinary DOM with styles inlined by `cloneRoomScene`, so they paint in the room capture. The hand readout is removed on purpose (`copy.querySelectorAll('.room-hand-readout').forEach(remove)`, per the S12-01 standing fact). The controls (`.room-control-menus`, the scheme buttons) survive in the room clone (`renderRoomScene` only loosens `.room-control-menus` overflow). In a piece screenshot they are outside the frame and never captured. They differ from the video because they need no live media. They are plain styled boxes.
+- **Black-frame cause: UNPROVEN, as the entry states.** This record does not name a cause for the black frames beyond the structural account above.
+
+**4. Testing**
+`git diff --check` clean; the diff holds only `docs/ISSUES.md`; the status lines this record adds read Open, counted by line start. No code, suite or browser was run.
+
+The Q3 proof (choice 1 holds from the code), graded:
+- **The parent holds everything the composition needs: CONFIRMED.** The video element, its on-screen rectangle (`getBoundingClientRect`), its opacity (`style.opacity`) and its mirror and fit (`scaleX(-1)`, `object-fit: cover`) are all in the parent document; the piece image or room image comes back to the parent as a PNG.
+- **Piece surfaces (3D and 2D), the composition point:** `useFrameCapture`'s `receive` in `WallOverlay.tsx`, between the reply check (22 to 25) and the Blob step (28). Today it turns the base64 straight into a Blob. The change: decode the PNG, draw to a canvas, then draw the frame's sibling `<video>` (found from `frame.current.parentElement`) at the rectangle of the video relative to the frame's rectangle, scaled to the PNG, mirrored, cover-fitted, with `globalAlpha` set to the opacity. Z-order: `placement: background` draws the video first, then the piece image; `overlay` draws the video after it. For `background` the piece image is transparent over the video, so order matters. The capture inside the iframe cannot do this step (the video is not in its document), so the one composition step is parent-side and the iframe script stays unchanged.
+- **Room, the composition point:** `renderRoomScene` in `WallOverlay.tsx`, after `context.drawImage(image, 0, 0)` (155) and before the pixel check and `canvas.toBlob`. Draw `scene.querySelector('.room-camera-wall video')` at its rectangle relative to the scene's `bounds`, clipped to the wall box and its 10 px radius, mirrored, cover-fitted, at the opacity. Z-order caveat, CONFIRMED from CSS: the wall has `z-index: 3` and sits under the toast region (5), the hand pill (6) and the control menus. A single draw after the SVG puts the feed above those; to keep the order, the clone must be split in two passes (layers under 3, then the feed, then layers over 3), or the feed drawn into place before the controls. This is a build decision for S13-14.2. The pieces in the room come from `captureSceneFrame` images, and no feed is drawn inside them.
+- **Image view:** no feed, no composition.
+- **Cannot be proven from code alone: ASSUMPTION.** That `drawImage(video, ...)` returns a current, non-black frame from a real camera on a real device. The code shows a live stream (`srcObject`, `play()` awaited at 304 and `RoomCamera.tsx` 24), but the pixel result needs a real device and a real camera frame. The black-frame cause stays UNPROVEN.
+
+**5. Criteria and pass test**
+The Q3 "Changes if" check: whether the capture can read the video frame on iPhone Safari.
+- **Result: OPEN, not claimed either way.** The code shows nothing that blocks it. The stream is same-origin media from `getUserMedia`, so `drawImage` on the video does not taint the canvas, and the code already sets `playsInline` and `muted` (293; `RoomCamera.tsx` 52), the attributes an iOS video needs to play and to give frames. What the code cannot settle is how iPhone Safari behaves for a video drawn to a canvas (frame timing and a possible black frame). That is platform behaviour I did not test and do not assert from memory. It stays open for the owner's iPhone retest at S13-20, with the black-frame cause UNPROVEN. If the retest shows Safari returns no frame, the entry's Changes-if applies: choice (2) for the 3D surfaces only.
+- **Ruling stands:** Q3 choice (1) is a ruling; this record proves the mechanism is reachable from the parent for every surface that has a feed (pieces and room), and records the exact points above. It is a record and an implementation go for nothing; the build waits for Prompt S13-14.2 and the owner's sign-off.
+- **Pass test:** committed on `docs/s13-14-camera-screenshot-record`, pushed, and verified with `git ls-remote origin docs/s13-14-camera-screenshot-record`.
+
 
 #### Prompt S13-14.2: build
 
