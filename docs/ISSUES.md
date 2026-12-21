@@ -19565,7 +19565,7 @@ CONFIRMED: the branch diff was 21 files, +438/-85. The worked estimate for the t
 - **Changes:** `src/web/components/WallOverlay.tsx` (the two composition points: `useFrameCapture`'s receive step for pieces, and `renderRoomScene` for the room), tests, `docs/ISSUES.md`. Proven and read-only: `src/core/thumbnailCapture.ts` (the in-frame script stays unchanged; the feed is outside its document), `src/web/features/viewer/PieceViewer.tsx`, `src/web/features/controls/ControlBar.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/instruments/InstrumentControls.tsx` (the feed's mount and its rectangle, opacity and z-index), `src/web/sharedTracking.ts` (the stream). A feed-reader helper may be a new function in `WallOverlay.tsx` (no new file is needed)
 - **GitHub number:** 171
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** owner group 5: FAIL on the camera feed, PASS on pieces, frames and labels; source items E1, E2
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** Browser; canvas and video frame read; iPhone Safari checked by the owner.
@@ -19681,7 +19681,7 @@ CONFIRMED: the branch diff contained only `docs/ISSUES.md` (+52/-2). The record 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-14-camera-screenshot`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The screenshot shows the exact view at that moment, including the user's own camera feed when the camera is on (E1). Mechanism per Q3. The camera overlay button and the screenshot overlay button beside it (B2) are the ones S13-11 renders; this build makes the capture right. Pieces, frames and labels in the capture stay as they pass today.
@@ -19724,7 +19724,7 @@ CONFIRMED for the automated paths above. The black-frame cause remains UNPROVEN.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-14-camera-screenshot`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -19743,6 +19743,22 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
 
+**Merge close-out (S13-14.3)**
+
+**1. Deliverables**
+CONFIRMED: merged the camera screenshot build into `main` with merge commit `48c4c1601695b375652c1aa216077599c10ff533`.
+
+**2. Functionalities**
+The merge carries the piece and room camera composition. The camera composition is proven with a simulated camera stream; the real-device Safari check remains open for the owner's retest at S13-20.
+
+**3. Data structures and algorithms**
+The merge adds no data structures or algorithms beyond the build.
+
+**4. Testing**
+CONFIRMED: 283/283 tests passed on a fresh disposable database. TypeScript and the web build passed, with the expected chunk-size warning. `git diff --check` passed.
+
+**5. Criteria and pass test**
+CONFIRMED: both pinned tips and the six-file +219/-3 diff matched. The merge was clean. All three S13-14 status lines are Closed.
 
 
 ### S13-15: Piece capability contract and per-type guide steps
