@@ -6,7 +6,7 @@ import { pieceKind } from '../../core/pieceKind.js';
 import { instrumentBinding } from '../../core/instrumentSignals.js';
 import { fetchPiece, type PieceDetail, type GalleryPiece } from '../api.js';
 import { InstrumentControls } from './InstrumentControls.js';
-import { exhibitControls } from '../../core/exhibitControls.js';
+import { capabilities } from '../../core/pieceCapabilities.js';
 import { overlayKind } from './roomKinds.js';
 
 // Piece HTML can run scripts before the standard document's error listener.
@@ -39,7 +39,7 @@ export function RoomPiece({ piece, overlay = false, passive = false, register, o
     return () => { current = false; };
   }, [piece.slug]);
   useEffect(() => {
-    if (detail) { const binding = instrumentBinding(detail.version.htmlCode, true); onBinding?.(binding && { ...binding, slug: piece.slug, controls: exhibitControls(detail.version.htmlCode, overlayKind(detail.version)) } as typeof binding); onAudio?.(readSetting(detail.version.htmlCode, 'recurring-audio')); }
+    if (detail) { const cap = capabilities(detail.version, overlayKind(detail.version)); const binding = cap.binding; onBinding?.(binding && { ...binding, slug: piece.slug, controls: cap.controls } as typeof binding); onAudio?.(readSetting(detail.version.htmlCode, 'recurring-audio')); }
   }, [detail, onBinding, onAudio, piece.slug]);
   useEffect(() => {
     const receive = (event: MessageEvent) => {
@@ -53,8 +53,9 @@ export function RoomPiece({ piece, overlay = false, passive = false, register, o
   if (failed) return <div className="room-piece-error" role="alert">This piece could not run.</div>;
   if (!detail) return <div className="room-piece-loading">Loading</div>;
   const preview = overlay && overlayKind(detail.version) === 'preview';
-  const binding = overlay ? instrumentBinding(detail.version.htmlCode, true) : null;
-  const controls = exhibitControls(detail.version.htmlCode, overlayKind(detail.version));
+  const cap = capabilities(detail.version, overlayKind(detail.version));
+  const binding = overlay ? cap.binding : null;
+  const controls = cap.controls;
   const iframe = <iframe ref={node => { frame.current = node; register?.(node); }}
     className={preview ? 'room-piece-preview' : ''} title={detail.title} sandbox="allow-scripts"
     tabIndex={preview || passive ? -1 : 0}

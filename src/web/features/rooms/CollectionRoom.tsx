@@ -286,8 +286,8 @@ export default function CollectionRoom() {
     opener.current = button ?? (document.activeElement instanceof HTMLButtonElement ? document.activeElement : null);
     setBinding(null); setOverlay(index);
   }
-  const soundAvailable = Boolean(audioPath || (binding && (binding.instrument !== 'none' || binding.soundInstrument || binding.mic)));
   const instrumentControls = (binding as (InstrumentBinding & { controls?: ExhibitControls }) | null)?.controls;
+  const soundAvailable = Boolean(audioPath || instrumentControls?.sound || binding?.mic);
   function resetView() {
     stop(); cancelGlide();
     const home = { x: -(pieces.length - 1) * SLOT_PITCH / 2, z: 0 };

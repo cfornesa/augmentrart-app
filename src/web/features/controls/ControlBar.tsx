@@ -1,6 +1,7 @@
 import { SettingsLinks, SoundSettings } from '../../components/scheme/SettingsPanel.js';
 import { HandGuideDialog } from '../../components/HandGuide.js';
 import WallOverlay, { OverlayDialogContext, OverlayDialogPanel, type OverlayDialog, ScreenshotButton } from '../../components/WallOverlay.js';
+import { capabilities } from '../../../core/pieceCapabilities.js';
 import { pieceControls } from '../../../core/pieceDownload';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -140,7 +141,7 @@ function PieceScheme({ slug, fullscreen, toggleFullscreen, capture, capturing, c
     {openDialog === 'slideshow' && viewPiece && <WallOverlay pieces={[{ ...viewPiece, updatedAt: '', thumbnailUrl: null }]} index={0}
       select={() => {}} close={() => setOpenDialog(null)} sound={sound ?? { muted: false, volume: .7, engineOn: false }} change={changeSound} download={download} />}
     {instrumentControls && instrumentHost && createPortal(instrumentControls, instrumentHost)}
-    {openDialog === 'guide' && <HandGuideDialog close={() => setOpenDialog(null)} />}
+    {openDialog === 'guide' && <HandGuideDialog close={() => setOpenDialog(null)} steps={viewPiece ? capabilities(viewPiece.version, 'interactive', Boolean(resetView)).guideSteps : undefined} />}
     </OverlayDialogContext.Provider>
   </>;
 }

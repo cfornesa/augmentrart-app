@@ -19893,6 +19893,25 @@ Table tests: one row per mode and parameter combination; component tests that a 
 **5. Criteria and pass test**
 **Pass test:** all four profiles are served; each H1 rule has a named test; existing pieces lose no working control; the hand guide keeps five steps in the same order. The branch is pushed on `feat/s13-15-capability-contract` and verified with `git ls-remote`. A build task ends with: commit, push the named branch, verify the remote tip, report all three.
 
+**S13-15.2 build record**
+
+- **Status:** Open
+
+**1. Deliverables**
+CONFIRMED: `src/core/pieceCapabilities.ts` supplies the shared contract. The viewer and room consume it, exhibit controls delegate to it, and the guide accepts the selected steps. No stored fields or sandbox permissions changed.
+
+**2. Functionalities**
+A-Frame and Three use the 3D defaults. Regular interactive 2D adds two guide steps after the five R8 steps. Immersive and 3D guides retain five. Existing exhibit flags still apply. Gyroscope remains unavailable.
+
+**3. Data structures and algorithms**
+CONFIRMED: code signals select the profile, with no stored engine. Weak p5 and SVG signals and undecidable c2, c2_interactive and unknown modes retain the existing control rules. LIKELY: melodic means an instrument or sound instrument, and tracking uses `binding.mode && binding.hand` as recorded. A mode can exist with no voice, so the playable theremin control also requires a voice.
+
+**4. Testing**
+CONFIRMED: type check and web build passed. The disposable database suite passed 359/359 on `augmentrart_s13_15_capability_contract_test_3` after the final room control change. Earlier runs used fresh databases. The first table run exposed the mode-without-voice row and the test expectation was corrected to the recorded predicate. Simulated Chromium fixtures passed at 375 and 1280 pixels for A-Frame, Three and regular 2D, including guide order. This is not a real-user or WCAG test.
+
+**5. Criteria and pass test**
+CONFIRMED: table and exhibit regression tests pass. The browser fixtures show five steps for 3D and seven for regular 2D. The branch is ready for owner review after commit, push and remote-tip verification. Status stays Open until merge.
+
 #### Prompt S13-15.3: merge of `feat/s13-15-capability-contract`
 
 - **Kind:** merge

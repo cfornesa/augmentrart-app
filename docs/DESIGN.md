@@ -820,3 +820,5 @@ fallback. Serve the extracted folder over local HTTP to view edited media.
 ### S13-14 camera in screenshots
 
 **CONFIRMED by simulated browser checks:** Piece and room screenshots include the visible camera feed at its placement and opacity. Room controls and notifications remain above the camera wall. Real-device behavior awaits S13-20.
+
+**CONFIRMED (S13-15.2):** The guide keeps Look, Move, Orbit, Zoom and Stop safely in that order. The regular interactive 2D view adds Interaction ownership and Return to interact after them. Immersive views, 3D views and undecidable profiles use the five steps.
