@@ -19143,7 +19143,7 @@ CONFIRMED: the merge was clean and all gates passed. The issue and prompt status
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-12-settings-instruments-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry that proves, on a fresh clone of `origin/main`, the paths and current behaviour of: the settings panel and registry, the current sound, mic, camera and piano controls, the per-piece voice and instrument configuration, why no piano or theremin shows in the room settings dialog, and the original's panel set (Sound, Volume, three visitor synth selectors of seven Tone.js instruments each, Play notes, Walk/Steer with status, Reset view, Show camera with opacity, Live mic with seven effects). It records, per control, whether AugmentrART has it, has an equivalent, or lacks it, and where per-piece instruments are stored today (for Q8). Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line of this entry is corrected to the proven paths.
@@ -19164,7 +19164,7 @@ None.
 
 **Record (Prompt S13-12.1, Dec 20, 2026).** Read-only, on a fresh clone at `origin/main` `24431bf3bb3999acacd972524f7bc4e339e8867f` (origin URL `https://github.com/cfornesa/augmentrart-app.git`, verified). No code, suite or browser run, so every claim about what a screen shows is from the source, not from a render.
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -19220,6 +19220,23 @@ The original's list itself is taken from this entry's S13-12.2 text and the owne
 - **Mic today against Q14 (owner, Dec 20, 2026).** Default off: CONFIRMED (`mic` and `immersive-mic` default `off`; `immersive-mic` defaults `same`). Who configures: CONFIRMED the piece owner only, through the editor (`EditorPage.tsx:292`, edit routes keyed by `artist_id`, `src/server/db/editorStore.ts`). LIKELY: no admin-level group role and no collection-level mic setting exist; `src/server` admin code lists and moderates artists, pieces and posts and has no configure path, and the room reads the mic from the focused or opened piece only (`CollectionRoom.tsx:378`, `roomMicrophone.ts`). The gap to the rule is therefore two missing configuration rights (admin-level group users, collection owners); no per-visitor mic setting is asked for. Both are S13-12.2 scope and need a rule for who is an admin-level group user, which this record did not find in code.
 - **View pose today.** CONFIRMED: Reset view exists (room cross `reset`, `resetView` in `CollectionRoom.tsx:290`, the gallery form reset in `PieceViewer.tsx:199`, the exhibit dialog button). "Default" is what Reset restores (the start pose); no separate Default action exists. "Save current view" does not exist. LIKELY: a per-visitor saved view (Q9) belongs in browser storage under a key like `augmentrart:view:<slug>`, following `voiceOverride`, with no field and no migration; the key name is ASSUMPTION.
 - **Pass test:** CONFIRMED when this commit is on `docs/s13-12-settings-instruments-record`, pushed, and `git ls-remote origin docs/s13-12-settings-instruments-record` shows its tip; the diff holds `docs/ISSUES.md` only and `git diff --check` is clean. This record is an implementation go for nothing; Prompt S13-12.2 waits for the owner's sign-off.
+
+**Merge close-out (S13-12.1).** Merge `87bdbb1f7165f09ad4678c63a4f817dc9b6f9e07`.
+
+**1. Deliverables**
+Merged the read-only settings and instruments record into main. The branch changed only `docs/ISSUES.md` (+61/−2).
+
+**2. Functionalities**
+None changed. S13-12.2 and S13-12.3 remain Open.
+
+**3. Data structures and algorithms**
+None changed.
+
+**4. Testing**
+On the merged tree, `npm test` passed 273 of 273 using the fresh disposable database `augmentrart_s13_12_record_merge_test`. `npm run check` passed and `git diff --check` was clean.
+
+**5. Criteria and pass test**
+CONFIRMED: pinned origin tips and documentation-only branch diff matched, the merge was clean, and all gates passed. This closes the record only and grants no implementation sign-off.
 
 #### Prompt S13-12.2: build
 
