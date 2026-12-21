@@ -20586,8 +20586,8 @@ The merged gates passed. The close-out closes all status lines in this entry. Th
 
 - **Depends on:** S13-12 merged (true: sound settings), S13-16 merged (true: exhibit view with per-piece instruments)
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** the room audio component, the gallery settings and the AI call path (paths not proven; S13-19.1 proves them), tests, `docs/ISSUES.md`
-- **GitHub number:** none yet (Muse creates the issue after the owner approves the entry)
+- **Changes:** `src/web/components/roomSound.ts` and `src/web/components/WallOverlay.tsx` (room audio loop, mute, volume, engine; the exhibit handover), `src/web/features/rooms/CollectionRoom.tsx` (room sound state and the overlay-keyed reset), the artist record for the one gallery setting (build only: `src/server/db/migrations/0016_artist_atmosphere.sql`, `src/server/features/` route for it), the AI source only if it ships (`src/server/ai/generate.ts`, `src/server/features/ai/routes.ts`), tests, `docs/ISSUES.md`
+- **GitHub number:** 176
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** owner proposal C6
@@ -20618,6 +20618,61 @@ The merged gates passed. The close-out closes all status lines in this entry. Th
 **Ruling (owner, Dec 20, 2026):** the mic is off by default, and a mic option exists, as in Augment Humankind. The difference from Augment Humankind: a piece-level mic does not exist there; in AugmentrART the mic can be configured by admin-level group users, or by piece and collection owners. The same configuration right is noted in S13-12 wherever it describes mic settings.
 **Q15 (the handover).** (1) the atmosphere stops on exhibit entry and does not resume until exit (recommended); (2) it fades to a low level under the piece.
 **Ruling (Dec 20, 2026; Muse's recommendation, restating the owner's own earlier words):** the atmosphere stops in exhibit view; per-piece instruments, camera, mic and sound take over by default; they end on Prev and Next.
+
+**Record of S13-19.1 (read-only findings, Dec 21, 2026; fresh clone of `origin/main` at `83e194912b5137507fe0a319f1f59f2c1d6f58c4`).** Each claim is graded CONFIRMED (read in the code), LIKELY (inferred from the code read), or ASSUMPTION (not checked).
+
+**1. Deliverables.** The eight findings below; the `Changes` line and the GitHub number line above are corrected. No code, suite or browser run.
+
+**Finding 1, room sound path.**
+- CONFIRMED: the room's sound state is `RoomSoundState = {muted, volume, engineOn}` (`src/web/components/roomSound.ts:1-2`; defaults muted false, volume 0.7, engineOn false). It is React state in `src/web/features/rooms/CollectionRoom.tsx:90`, not stored anywhere.
+- CONFIRMED: no room-level audio file exists. The only looping file is the focused piece's own audio: `audioPath` (`CollectionRoom.tsx:91`) is set by `receiveAudio` (`CollectionRoom.tsx:92`), and played by `useLoopingAudio` (`src/web/components/WallOverlay.tsx:464-485`, `new Audio(path)` with `loop = true` at line 468).
+- CONFIRMED: `createRoomSound` (`roomSound.ts:5`) plays a sine tone for instrument notes, gated by muted and engineOn.
+- CONFIRMED: the controls are the Sound engine switch (`src/web/components/scheme/SettingsPanel.tsx:76`), the room Sound button (`src/web/features/controls/ControlBar.tsx:118`), the overlay Sound icon (`WallOverlay.tsx:417`), and Mute and Volume in `RoomSoundControls` (`WallOverlay.tsx:325`). A visitor hears it by pressing Sound: the loop plays when engineOn is true and not muted; `changeSound` in `CollectionRoom.tsx:210-213` drives the mic volume and stops the tone.
+
+**Finding 2, per-piece sound path.**
+- CONFIRMED: piece settings live in the piece HTML and are declared in `src/core/pieceRegistry.ts`: `instrument` (line 7), `sound-instrument` (8), `scale` (11), `genre` (12), `sonic-mode` (13, `manual | ambient | step`), `effects` (19), `recurring-audio` (20, a placeholder with one empty value), `mic` (21, default off), the immersive variants (15-18, 22-23), and `exhibit-*` show or hide (24-27).
+- CONFIRMED: instruments run in the `AugmentrInstruments` bundle (`src/server/instrumentAssets.ts:8-12`, served by `src/server/features/instruments/routes.ts:6`). They take room sound through `exhibit-sound` events: `enabled = !state.muted && state.engineOn` (`src/web/features/instruments/InstrumentControls.tsx:404`, listener at 407).
+- CONFIRMED: the nearest per-piece atmosphere setting is `sonic-mode: ambient` (`pieceRegistry.ts:13`). No per-piece atmosphere file exists beyond `onAudio`.
+- ASSUMPTION: the S13-12 record and build (`ISSUES.md`, the S13-12 entry at its heading) are the prior art for the settings and instrument rules. The entry was located but not re-read here; no claim above depends on it.
+
+**Finding 3, AI call path.**
+- CONFIRMED: one server path. `createAiGenerator` (`src/server/ai/generate.ts:21`) serves `POST /api/ai/pieces` (`src/server/features/ai/routes.ts:49`) and the edit route. The provider is Mistral (`src/server/ai/providers/mistral.ts`); a fixture provider runs only when `AI_STUB` is set and no key is present (`generate.ts:34`).
+- CONFIRMED limits (`src/core/aiRules.ts:3-13`): prompt 1 to 1000 characters; output at most 16000 tokens (`mistral.ts:18`); timeout 180000 ms; no retry (`mistral.ts:13`); in flight 1 per artist and 3 app-wide; 10 per artist per day and 50 app-wide per day; edit input at most 40000 characters. Model defaults to `mistral-small-latest` (`generate.ts:29`) unless `AI_MODEL` is set.
+- CONFIRMED cost shape: one request per call; input is the system instructions plus the prompt; output is up to 16000 tokens; input and output token counts are returned with each run. No price is in the code, and none is recorded here.
+- CONFIRMED accepts and returns: the prompt is validated (`validatePrompt`); the answer is a strict JSON schema of four strings (`CREATE_SCHEMA`, `generate.ts:13`); `checkCreateAnswer` (`aiRules.ts:36-40`) checks only the types and that the text is not empty. No check on the content or size of `generatedCode`.
+- CONFIRMED: the path can carry a string of JavaScript, since `generatedCode` is a string. CONFIRMED: Tone.js is not a global for piece code; the only exposed surface is the typed `AugmentrInstruments.mountInstrument` (`src/web/components/InstrumentControls.tsx:9`). LIKELY: Tone.js is not reachable from piece code at all (the bundle was not searched for a `Tone` global). CONFIRMED: the system instructions forbid external libraries (`src/core/aiInstructions.ts:4`).
+- A safe return shape would need: a dedicated answer schema with one `code` string and a length cap; a validation step; and Tone.js exposed to the piece document, or a fallback without Tone. The only guard today for generated JavaScript is the sandbox `allow-scripts` (`src/web/components/RoomPiece.tsx:63`, `src/web/components/PieceFrame.tsx:44`); LIKELY that it is the only guard, since no JavaScript check was found.
+
+**Finding 4, exhibit view state.**
+- CONFIRMED: exhibit view is open exactly when `overlay !== null` (`CollectionRoom.tsx:89`). `open` sets it at `CollectionRoom.tsx:288`; `roomCaptureRoute(overlay)` returns `'exhibit'` (`WallOverlay.tsx:225-227`).
+- CONFIRMED: Prev and Next end per-piece sound. `selectPiece` calls `stopSound` (`WallOverlay.tsx:403`), which sets engine off and clears the audio (`WallOverlay.tsx:402`). The room's `select` sets `setBinding(null); setOverlay(i)` (`CollectionRoom.tsx:412`).
+- CONFIRMED: the reset effect `useLayoutEffect` (`CollectionRoom.tsx:203`) depends on `[current, overlay, microphone]`. On every change of `overlay` it stops the tone, stops the mic, clears `audioPath` and sets engineOn false. So entering or leaving exhibit view already silences the room.
+- CONFIRMED: `armed` starts false (`WallOverlay.tsx:396`), so the overlay is silent until Sound is pressed (`activeSound.engineOn = armed && sound.engineOn`, line 397).
+- Handover rule key: the `overlay` state (null to index, index to null) and the Prev and Next `select`.
+
+**Finding 5, gallery-level settings storage.**
+- CONFIRMED: no collection-level or room-level setting is stored today. Room sound is React state. What is stored: `platform_room_look`, a singleton JSONB row (`src/server/db/migrations/0014_platform_room_look.sql`; read and written in `src/server/db/adminStore.ts:48-54`; admin-only write in `src/server/features/admin/routes.ts`), which is site-wide; `artists.accent` (`src/server/db/migrations/0008_artist_accent.sql`), which is per artist; and per-piece settings in the piece HTML.
+- LIKELY: the collection is the artist's room. `CollectionRoom` reads `?artist=` (`CollectionRoom.tsx:63`).
+- Least structure: one new nullable column on the artist row. Proposed migration `src/server/db/migrations/0016_artist_atmosphere.sql` with `ALTER TABLE artists ADD COLUMN IF NOT EXISTS atmosphere JSONB;` (the same pattern as `0008`).
+- Exact new names: column `artists.atmosphere` (JSONB, null means no atmosphere, so rooms without one are unchanged); value `{ "source": "file", "fileId": "<files.id>", "mic": false }` or `{ "source": "generated", "code": "<string>", "mic": false }`; `source` takes `file` or `generated`; `fileId` references `files.id` (TEXT); `code` is the one generated string; `mic` is a boolean, default false (Q14). The platform_room_look row is rejected because it is site-wide, and Q13 gives the setting to the collection owner.
+
+**Finding 6, what the gallery setup reuses from pieces.**
+- CONFIRMED upload path: `POST /api/uploads?role=audio` (`src/server/features/uploads/routes.ts:26`), behind `requireArtist`, at most 10 MB (`src/core/uploadRules.ts:1`), with wav, ogg and mp3 accepted (`uploadRules.ts:38-42`); role `audio` was added by `0015_audio_uploads.sql`.
+- CONFIRMED instrument and voice configuration: `instrument`, `sound-instrument`, `effects`, `genre`, `scale`, `start-octave`, `octave-count` (`pieceRegistry.ts:7-12`, `19`). The voice overrides in `src/web/features/instruments/voiceOverride.ts` and `rangeOverride.ts` were not read; their contents are ASSUMPTION.
+- CONFIRMED mic: no mic rights check exists in `src/server` or `src/core`. The only control is the piece `mic` setting, default off (`pieceRegistry.ts:21`). The Q14 rights (admin-level group users, piece and collection owners) are a ruling, not code. ASSUMPTION: they are enforced in the web layer; not checked.
+- CONFIRMED: the sound engine toggle and mute state are `RoomSoundState` (`roomSound.ts:1`), reusable as is.
+
+**Finding 7, the Changes line.** Corrected above to the proven paths. Build-only items are marked as build-only.
+
+**Finding 8, build decision inputs (a finding for the owner, not a build go).**
+- The record supports the Changes-if branch for the AI source as the tree stands: the path can carry text, but Tone.js is not available to piece code, and nothing checks generated JavaScript. A safe Tone.js return needs new structure: exposing Tone to the piece document, a code-only answer schema with a size cap, and a validation step.
+- So the evidence supports sound-file source alone shipping first, unless the owner rules that Tone.js is exposed to piece code. The recommendation (both sources, file first) is not proven as written. Grade: LIKELY.
+
+**Testing.** `git diff --check` clean; the diff holds only `docs/ISSUES.md`.
+
+- **Status:** Open
+
+**Criteria and pass test.** Pass test: the record is committed on `docs/s13-19-gallery-atmosphere-record`, pushed, and verified with `git ls-remote origin docs/s13-19-gallery-atmosphere-record`. It is a record, not an implementation go; the build waits for Prompt S13-19.2 and the owner's sign-off.
 
 #### Prompt S13-19.1: read-only record: prove the paths
 
