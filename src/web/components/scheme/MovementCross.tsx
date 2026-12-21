@@ -1,4 +1,4 @@
-import { useEffect, useRef, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, type PointerEvent } from 'react';
 
 export type Direction = 'forward' | 'back' | 'left' | 'right';
 type PressHandlers = { onPressStart: () => void; onPressEnd: () => void };
@@ -67,11 +67,38 @@ const directions: Array<{ direction: Direction; name: string; icon: string }> = 
   { direction: 'back', name: 'Back', icon: 'M12 4v16m-7-7 7 7 7-7' },
 ];
 
-export function MovementCross({ onPressStart, onPressEnd, floatUp, floatDown }: {
+export function floatAmount(elapsed: number) {
+  return Math.min(4, 1 + Math.max(0, elapsed) / 600);
+}
+
+// Repeat immediately, then accelerate held floating up to a fixed step size.
+export function useFloatRepeat(cadence: number, move: (direction: number, amount: number) => void) {
+  const timer = useRef<number | null>(null);
+  const latest = useRef(move); latest.current = move;
+  const stop = useCallback(() => {
+    if (timer.current !== null) window.clearInterval(timer.current);
+    timer.current = null;
+  }, []);
+  useEffect(() => {
+    window.addEventListener('blur', stop);
+    return () => { stop(); window.removeEventListener('blur', stop); };
+  }, [stop]);
+  function start(direction: number) {
+    stop();
+    const began = performance.now();
+    const tick = () => latest.current(direction, floatAmount(performance.now() - began));
+    tick();
+    timer.current = window.setInterval(tick, cadence);
+  }
+  return { start, stop };
+}
+
+export function MovementCross({ onPressStart, onPressEnd, floatUp, floatDown, turnLeft, turnRight, reset }: {
   onPressStart?: (direction: Direction) => void;
   onPressEnd?: (direction: Direction) => void;
   floatUp?: PressHandlers;
   floatDown?: PressHandlers;
+  turnLeft?: () => void; turnRight?: () => void; reset?: () => void;
 }) {
   return (
     <div className="scheme-movement">
@@ -81,6 +108,11 @@ export function MovementCross({ onPressStart, onPressEnd, floatUp, floatDown }: 
             onPressStart={() => onPressStart(direction)} onPressEnd={() => onPressEnd(direction)} />
         ))}
       </div>
+      {(turnLeft || turnRight || reset) && <div className="scheme-float">
+        {turnLeft && <button type="button" className="scheme-press-button" aria-label="Turn left" onClick={turnLeft}>↶</button>}
+        {reset && <button type="button" className="scheme-press-button" aria-label="Reset view" onClick={reset}>⌂</button>}
+        {turnRight && <button type="button" className="scheme-press-button" aria-label="Turn right" onClick={turnRight}>↷</button>}
+      </div>}
       {(floatUp || floatDown) && <div className="scheme-float">
         {floatUp && <PressButton name="Float up" className="" icon="M5 16l7-8 7 8" {...floatUp} />}
         {floatDown && <PressButton name="Float down" className="" icon="M5 8l7 8 7-8" {...floatDown} />}

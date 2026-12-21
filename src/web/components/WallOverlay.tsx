@@ -1,7 +1,8 @@
-import { Children, Fragment, isValidElement, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { IconButton } from './scheme/IconButton.js';
+import { createContext, Children, Fragment, isValidElement, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router';
 import { createPortal } from 'react-dom';
-import { useDialogFocus } from './HandGuide.js';
+import { HandGuideDialog, useDialogFocus } from './HandGuide.js';
 import type { GalleryPiece } from '../api.js';
 import { RoomPiece } from './RoomPiece.js';
 import type { RoomSoundState } from './roomSound.js';
@@ -192,11 +193,28 @@ export function ScreenshotButton({ capture, capturing, captureFailed }: ReturnTy
     {captureFailed && <span role="status">No picture could be taken.</span>}</>;
 }
 
+export type OverlayDialog = 'settings' | 'sound' | 'camera' | 'download' | 'guide' | 'slideshow' | null;
+export const OverlayDialogContext = createContext<{
+  openDialog: OverlayDialog; setOpenDialog(dialog: OverlayDialog): void
+} | null>(null);
+
+export function OverlayDialogPanel({ title, close, children }: {
+  title: string; close(): void; children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useDialogFocus(ref, close);
+  return <div ref={ref} className="overlay-dialog scheme-settings" role="dialog" aria-label={title} tabIndex={-1}>
+    <span data-focus-start tabIndex={0} aria-hidden="true" />
+    <button type="button" data-dialog-initial aria-label={'Close ' + title} onClick={close}>×</button>
+    <h2>{title}</h2>{children}
+    <span data-focus-end tabIndex={0} aria-hidden="true" />
+  </div>;
+}
+
 export function isViewFullscreen(element: Element | null, view: Element | null) {
   return view !== null && element === view;
 }
 
-// A missing method and a rejected request have the same visible result.
 export async function requestViewFullscreen(view: Pick<Element, 'requestFullscreen'> | null) {
   try {
     if (!view?.requestFullscreen) return false;
@@ -205,37 +223,34 @@ export async function requestViewFullscreen(view: Pick<Element, 'requestFullscre
   } catch { return false; }
 }
 
-export function useViewFullscreen(view: RefObject<HTMLDivElement | null>) {
+export function useViewFullscreen(view: RefObject<HTMLElement | null>) {
   const [fullscreen, setFullscreen] = useState(false);
-  const [refused, setRefused] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const refused = false;
   useEffect(() => {
     const change = () => {
       const active = isViewFullscreen(document.fullscreenElement, view.current);
       setFullscreen(active);
-      if (active) setRefused(false);
+      if (active) setExpanded(false);
     };
-    const error = (event: Event) => {
-      if (event.target === view.current) setRefused(true);
-    };
-    change();
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') setExpanded(false); };
     document.addEventListener('fullscreenchange', change);
-    document.addEventListener('fullscreenerror', error);
+    window.addEventListener('keydown', key);
     return () => {
       document.removeEventListener('fullscreenchange', change);
-      document.removeEventListener('fullscreenerror', error);
+      window.removeEventListener('keydown', key);
     };
   }, [view]);
   async function exit() {
+    setExpanded(false);
     if (!isViewFullscreen(document.fullscreenElement, view.current)) return true;
-    try { await document.exitFullscreen(); return !isViewFullscreen(document.fullscreenElement, view.current); }
-    catch { return false; }
+    try { await document.exitFullscreen(); return true; } catch { return false; }
   }
   async function toggle() {
-    setRefused(false);
-    if (isViewFullscreen(document.fullscreenElement, view.current)) { await exit(); return; }
-    if (!await requestViewFullscreen(view.current)) setRefused(true);
+    if (expanded || isViewFullscreen(document.fullscreenElement, view.current)) { await exit(); return; }
+    if (!await requestViewFullscreen(view.current)) setExpanded(true);
   }
-  return { fullscreen, refused, toggle, exit };
+  return { fullscreen: fullscreen || expanded, expanded, refused, toggle, exit };
 }
 
 export function FullscreenExit({ exit }: { exit(): void }) {
@@ -267,8 +282,10 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
 }) {
   const piece = pieces[index];
   const view = useRef<HTMLDivElement>(null);
+  const [portalTarget] = useState(() => document.fullscreenElement ?? document.body);
   const frame = useRef<HTMLIFrameElement | null>(null);
   const [reset, setReset] = useState(0);
+  const [openDialog, setOpenDialog] = useState<OverlayDialog>(null);
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const [audio, setAudio] = useState('');
   const receiveAudio = useCallback((path: string) => setAudio(path), []);
@@ -281,45 +298,53 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
   function stopSound() { setArmed(false); change({ ...sound, engineOn: false }); setAudio(''); }
   function selectPiece(next: number) { if (next !== index) { stopSound(); select(next); } }
   function closeOverlay() { if (!renderFrame) stopSound(); close(); }
-  const { fullscreen, refused, toggle } = useViewFullscreen(view);
+  const { fullscreen, toggle } = useViewFullscreen(view);
   useDialogFocus(view, closeOverlay);
   const parts = isValidElement<{ children: ReactNode }>(microphone) && microphone.type === Fragment
     ? Children.toArray(microphone.props.children) : [];
   const headerDownload = download ?? (parts.length ? parts[0] : null);
   const mic = parts.length ? parts.slice(1) : microphone;
   if (!piece) return null;
-  return createPortal(<div ref={view} className="room-overlay full-art-overlay" role="dialog" aria-modal="true" aria-label="Artwork full view" tabIndex={-1} onPointerDown={event => event.stopPropagation()}>
+  const icon = (path: string) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d={path} /></svg>;
+  return createPortal(<OverlayDialogContext.Provider value={{ openDialog, setOpenDialog }}><div ref={view} className="room-overlay full-art-overlay" role="dialog" aria-modal="true" aria-label="Artwork full view" tabIndex={-1} onPointerDown={event => event.stopPropagation()}>
     <span data-focus-start tabIndex={0} aria-hidden="true" />
     <header className="full-art-header">
       <strong>{piece.title}</strong>
-      <button type="button" aria-pressed={activeSound.engineOn} onClick={() => changeSound({ ...activeSound, engineOn: !activeSound.engineOn })}>{activeSound.engineOn ? 'Sound on' : 'Sound off'}</button>
-      {headerDownload}
-    {!renderFrame && <div className="full-art-tools">
-      {activeSound.engineOn && <div className="room-sound">
-        <button onClick={() => changeSound({ ...activeSound, muted: !activeSound.muted })}>{activeSound.muted ? 'Unmute' : 'Mute'}</button>
-        <label>Volume <input type="range" min="0" max="1" step=".01" value={activeSound.volume}
-          onChange={event => changeSound({ ...activeSound, volume: Number(event.target.value) })} /></label>
-      </div>}
-      <button onClick={toggle}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>
-      {refused && <FullscreenNotice />}
-      <button onClick={() => setReset(n => n + 1)}>Reset view</button>
-      <ScreenshotButton {...shot} />
-      {piece.thumbnailUrl && <Link className="button--secondary" to={`/room/image/${encodeURIComponent(piece.slug)}`}>View image</Link>}
-    </div>}
+      <IconButton name="Sound" icon={icon('M3 9h4l5-5v16l-5-5H3Zm12-1q5 4 0 8')} pressed={activeSound.engineOn}
+        onClick={() => { setOpenDialog(null); changeSound({ ...activeSound, engineOn: !activeSound.engineOn }); }} />
+      {renderFrame ? headerDownload : headerDownload && <span className="overlay-trigger"
+        onClickCapture={event => { event.preventDefault(); event.stopPropagation(); setOpenDialog('download'); }}>{headerDownload}</span>}
+      <IconButton name="Expand view" icon={icon('M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5')} pressed={fullscreen}
+        onClick={() => { setOpenDialog(null); void toggle(); }} />
+      {!renderFrame && <>
+        <IconButton name="Take screenshot" icon={icon('M3 7h4l2-3h6l2 3h4v13H3Zm9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z')}
+          onClick={() => { setOpenDialog(null); shot.capture(); }} />
+        <IconButton name="Piece controls" icon={icon('M4 7h16M4 12h16M4 17h16')} onClick={() => setOpenDialog('settings')} />
+        <IconButton name="Hand gesture guide" icon={<span>?</span>} onClick={() => setOpenDialog('guide')} />
+      </>}
       <button type="button" aria-label="Close artwork" data-dialog-initial onClick={closeOverlay}>Close</button>
     </header>
     <div className="room-overlay__frame">
       {renderFrame ? renderFrame(closeOverlay) :
         <RoomPiece key={`${piece.slug}:${reset}`} piece={piece} overlay sound={activeSound} instrumentSlot={slot} onAudio={receiveAudio} register={setFrame} {...(onBinding ? { onBinding } : {})} onEscape={closeOverlay} />}
     </div>
-    <div className="room-control-slot room-control-slot--microphone">{mic}</div>
-    <div className="room-control-slot room-control-slot--instrument" ref={setSlot} />
+    <div style={{ display: openDialog === 'settings' ? undefined : 'none' }}>
+      <div className="room-control-slot room-control-slot--microphone">{mic}</div>
+      <div className="room-control-slot room-control-slot--instrument" ref={setSlot} />
+    </div>
+    {openDialog === 'settings' && <OverlayDialogPanel title="Piece controls" close={() => setOpenDialog(null)}>
+      <label>Volume <input type="range" min="0" max="1" step=".01" value={activeSound.volume}
+        onChange={event => changeSound({ ...activeSound, volume: Number(event.target.value) })} /></label>
+      <button type="button" onClick={() => { setReset(n => n + 1); setOpenDialog(null); }}>Reset view</button>
+    </OverlayDialogPanel>}
+    {openDialog === 'guide' && <HandGuideDialog close={() => setOpenDialog(null)} />}
+    {openDialog === 'download' && <OverlayDialogPanel title="Download" close={() => setOpenDialog(null)}>{headerDownload}</OverlayDialogPanel>}
     {pieces.length > 1 && <nav className="full-art-nav" aria-label="Exhibit navigation">
       <button disabled={index === 0} onClick={() => selectPiece(adjacentPiece(index, -1, pieces.length))}>Previous</button>
       <button disabled={index === pieces.length - 1} onClick={() => selectPiece(adjacentPiece(index, 1, pieces.length))}>Next</button>
     </nav>}
     <span data-focus-end tabIndex={0} aria-hidden="true" />
-  </div>, document.fullscreenElement ?? document.body);
+  </div></OverlayDialogContext.Provider>, portalTarget);
 }
 
 // The owner changes with the displayed piece. A sound press enables playback.

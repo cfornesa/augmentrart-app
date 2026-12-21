@@ -64,7 +64,7 @@ const WORLD_STEERING_SCRIPT = `(function(){
   const WRIST_ALPHA=${WRIST_ALPHA}, WRIST_DEAD_ZONE=${WRIST_DEAD_ZONE}, PINCH_ENTER=${PINCH_ENTER}, PINCH_EXIT=${PINCH_EXIT}, PINCH_DWELL_MS=${PINCH_DWELL_MS};
   const filterHandSample=(${filterHandSample.toString()});
   var grammar=(${createHandGrammar.toString()})(filterHandSample, WRIST_DEAD_ZONE, PINCH_ENTER, PINCH_EXIT, PINCH_DWELL_MS, WRIST_ALPHA), hand={x:0,y:0,zoom:0,state:'idle'}, lookX=0,lookY=0, radius=null, lastHand=0;
-  var keys=new Set(), buttonKey=null, taps=new Set();
+  var keys=new Set(), buttonKey=null, taps=new Set(), vertical=0;
   var ThreeCamera=null;
   function watchThree(lib){
     if(!lib || !lib.Camera || lib.__augmentrartSteering) return;
@@ -157,6 +157,13 @@ const WORLD_STEERING_SCRIPT = `(function(){
       lookX+=hand.state==='look'?hand.x:0; lookY+=hand.state==='look'?hand.y:0;
       if(hand.gesture==='Zoom'){ zoomView(hand.zoom); hand.zoom=0; }
       parent.postMessage({type:'augmentrart:gesture',gesture:hand.gesture},'*');
+    }
+    if(e.data.type==='augmentrart:view-motion'){
+      if(e.data.motion==='turn-left') move(-15/0.18,0);
+      if(e.data.motion==='turn-right') move(15/0.18,0);
+      if(e.data.motion==='float' && find() && target.kind!=='model'){
+        target.item.position.y+=e.data.amount;
+      }
     }
     if(e.data.type==='augmentrart:reset-view') reset();
     if(e.data.type==='augmentrart:steer'){

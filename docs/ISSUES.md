@@ -19066,6 +19066,23 @@ Component tests on dialog exclusivity (open A, click B, only B shows), a click-t
 **5. Criteria and pass test**
 **Pass test:** all four profiles are served; each of (a) to (h) has a named test; every control the build touches has a click-through; the owner's real-click Fullscreen finding is retested in S13-20; R8 holds. The branch is pushed on `feat/s13-11-overlay-system` and verified with `git ls-remote`. A build task ends with: commit, push the named branch, verify the remote tip, report all three.
 
+**Build result — Codex, GPT Luna 6.1, Medium**
+
+**1. Deliverables**
+CONFIRMED: (a) shared dialog selection on piece and room surfaces; (b) named icon controls and permission-aware download shell; (c) turn and reset overlays; (d) held float controls; (e) one fullscreen toggle with in-page fallback; (f) redundant panel controls removed; (g) viewing retry controls removed; (h) named cadence constants retained. RoomPiece rendered “Try again”, so its removal joined the scope.
+
+**2. Functionalities**
+CONFIRMED: settings, guide, camera and download use the surface dialog selection. Existing media controls and owner download checks remain in place. Fullscreen uses the browser API where available and expands in-page after an unavailable or rejected request.
+
+**3. Data structures and algorithms**
+CONFIRMED: `openDialog` selects the active dialog. Float repetition begins immediately, accelerates to a capped multiplier and stops on release, cancellation or blur. `ROOM_REPEAT_MS` in CollectionRoom is 40 ms and `PIECE_REPEAT_MS` in PieceViewer is 90 ms. Image orbit uses `IMAGE_REPEAT_MS` at 90 ms.
+
+**4. Testing**
+CONFIRMED: type check, 273 tests and web build passed. Chromium pointer tests at 375 and 1280 used the room and piece fixtures. The room click entered native fullscreen at both widths, changing bounds from 375×660 and 1280×640 to 375×800 and 1280×800. With the API unavailable, the click expanded the scene in-page and Escape exited. Pointer and arrow movement were exercised in the simulated browser. No real-device or WCAG claim is made.
+
+**5. Criteria and pass test**
+CONFIRMED: the automated gates passed on the build branch. S13-20 remains open for the owner's real-click fullscreen retest. S13-11.2 remains Open until merge.
+
 #### Prompt S13-11.3: merge of `feat/s13-11-overlay-system`
 
 - **Kind:** merge

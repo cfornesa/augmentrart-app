@@ -1228,3 +1228,23 @@ body:has(.room-page--expanded) .chrome-header { display: none; }
 .hand-gesture-name { margin-left: 8px; color: #cdbfff; }
 .instrument-hand-status { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
 .hand-illustration { display: block; width: 110px; height: 104px; margin: 8px auto; }
+
+/* The overlay remains inside its surface, including during browser fullscreen. */
+.overlay-dialog.scheme-settings {
+  top: 50%; right: 50%; transform: translate(50%, -50%);
+  width: min(360px, calc(100% - 24px)); max-height: calc(100% - 24px);
+  z-index: 12; box-shadow: 0 8px 32px #0009;
+}
+.overlay-dialog > [data-dialog-initial] { float: right; min-width: 44px; min-height: 44px; }
+.overlay-dialog h2 { margin: 0 0 12px; }
+.overlay-trigger { display: contents; }
+.room-scene--expanded {
+  position: fixed !important; inset: 0; width: 100% !important;
+  height: 100% !important; min-height: 0 !important; z-index: 900;
+}
+body:has(.room-scene--expanded) .chrome-header { display: none; }
+.scheme-movement .scheme-float { touch-action: none; }
+/* Keep the scene's controls above the sticky room toolbar. */
+.room-scene { z-index: 11; }
+.guide-backdrop { pointer-events: none; background: transparent; }
+.guide-backdrop .hand-guide { pointer-events: auto; }

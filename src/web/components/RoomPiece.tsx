@@ -28,7 +28,6 @@ export function RoomPiece({ piece, overlay = false, passive = false, register, o
   const frame = useRef<HTMLIFrameElement | null>(null);
   const [detail, setDetail] = useState<PieceDetail | null>(null);
   const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
     setDetail(null); setFailed(false);
@@ -38,7 +37,7 @@ export function RoomPiece({ piece, overlay = false, passive = false, register, o
       setDetail(value);
     }).catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
-  }, [piece.slug, attempt]);
+  }, [piece.slug]);
   useEffect(() => {
     if (detail) { const binding = instrumentBinding(detail.version.htmlCode, true); onBinding?.(binding && { ...binding, slug: piece.slug, controls: exhibitControls(detail.version.htmlCode, overlayKind(detail.version)) } as typeof binding); onAudio?.(readSetting(detail.version.htmlCode, 'recurring-audio')); }
   }, [detail, onBinding, onAudio, piece.slug]);
@@ -51,12 +50,12 @@ export function RoomPiece({ piece, overlay = false, passive = false, register, o
     window.addEventListener('message', receive);
     return () => window.removeEventListener('message', receive);
   }, [onEscape]);
-  if (failed) return <div className="room-piece-error" role="alert">This piece could not run. <button onClick={() => setAttempt(n => n + 1)}>Try again</button></div>;
+  if (failed) return <div className="room-piece-error" role="alert">This piece could not run.</div>;
   if (!detail) return <div className="room-piece-loading">Loading</div>;
   const preview = overlay && overlayKind(detail.version) === 'preview';
   const binding = overlay ? instrumentBinding(detail.version.htmlCode, true) : null;
   const controls = exhibitControls(detail.version.htmlCode, overlayKind(detail.version));
-  const iframe = <iframe key={attempt} ref={node => { frame.current = node; register?.(node); }}
+  const iframe = <iframe ref={node => { frame.current = node; register?.(node); }}
     className={preview ? 'room-piece-preview' : ''} title={detail.title} sandbox="allow-scripts"
     tabIndex={preview || passive ? -1 : 0}
     srcDoc={roomDocument(detail, overlay && pieceKind(detail.version) === '3d', overlay)} />;

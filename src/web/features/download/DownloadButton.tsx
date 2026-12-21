@@ -1,5 +1,7 @@
+import { createPortal } from 'react-dom';
+import { OverlayDialogContext, OverlayDialogPanel } from '../../components/WallOverlay.js';
 import { useAuth } from '@clerk/react';
-import { useEffect, useState, useRef } from 'react';
+import { useContext, useEffect, useState, useRef } from 'react';
 import { instrumentBinding } from '../../../core/instrumentSignals';
 import { readSetting } from '../../../core/pieceRegistry';
 import { apiFetch } from '../../request';
@@ -22,12 +24,18 @@ export default function DownloadButton({ slug, fetchFile }: { slug: string; fetc
       }).catch(() => {});
     return () => { current = false; };
   }, [getToken, slug]);
-  const scheme = window.location.pathname.startsWith('/piece/');
-  const [menu, setMenu] = useState(false);
+  const overlay = useContext(OverlayDialogContext);
+  const scheme = Boolean(overlay) || window.location.pathname.startsWith('/piece/');
+  const [localMenu, setLocalMenu] = useState(false);
+  const menu = overlay ? overlay.openDialog === 'download' : localMenu;
+  const setMenu = (value: boolean | ((old: boolean) => boolean)) => {
+    const next = typeof value === 'function' ? value(menu) : value;
+    if (overlay) overlay.setOpenDialog(next ? 'download' : null); else setLocalMenu(next);
+  };
   const menuRef = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!menu) return;
+    if (!menu || overlay) return;
     function key(event: KeyboardEvent) {
       if (event.key === 'Escape') { event.stopPropagation(); setMenu(false); toggle.current?.focus(); }
     }
@@ -40,7 +48,7 @@ export default function DownloadButton({ slug, fetchFile }: { slug: string; fetc
       document.removeEventListener('keydown', key, true);
       document.removeEventListener('pointerdown', outside);
     };
-  }, [menu]);
+  }, [menu, overlay]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -71,12 +79,19 @@ export default function DownloadButton({ slug, fetchFile }: { slug: string; fetc
       <span className="scheme-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4" /></svg></span>
       <span className="scheme-icon-label" aria-hidden="true">Download menu</span>
     </button>
-    {menu && <div className="scheme-settings piece-download-panel" aria-label="Download options">
-      {size !== null && <label className="scheme-panel-row"><span>Include instruments (about {(size / 1_000_000).toFixed(1)} MB extra)</span>
-        <input type="checkbox" checked={optIn} onChange={e => setOptIn(e.target.checked)} /></label>}
-      <button type="button" onClick={() => void download()} disabled={busy}>{busy ? 'Downloading…' : 'Download'}</button>
-      {failed && <p role="alert">We could not download this. Try again.</p>}
-    </div>}
+    {menu && (overlay && toggle.current?.closest('.piece-viewer, .full-art-overlay')
+      ? createPortal(<OverlayDialogPanel title="Download" close={() => setMenu(false)}>
+        {size !== null && <label className="scheme-panel-row"><span>Include instruments (about {(size / 1_000_000).toFixed(1)} MB extra)</span>
+          <input type="checkbox" checked={optIn} onChange={e => setOptIn(e.target.checked)} /></label>}
+        <button type="button" onClick={() => void download()} disabled={busy}>{busy ? 'Downloading…' : 'Download'}</button>
+        {failed && <p role="alert">We could not download this. Try again.</p>}
+      </OverlayDialogPanel>, toggle.current.closest('.piece-viewer, .full-art-overlay')!)
+      : <div className="scheme-settings piece-download-panel" aria-label="Download options">
+        {size !== null && <label className="scheme-panel-row"><span>Include instruments (about {(size / 1_000_000).toFixed(1)} MB extra)</span>
+          <input type="checkbox" checked={optIn} onChange={e => setOptIn(e.target.checked)} /></label>}
+        <button type="button" onClick={() => void download()} disabled={busy}>{busy ? 'Downloading…' : 'Download'}</button>
+        {failed && <p role="alert">We could not download this. Try again.</p>}
+      </div>)}
   </div>;
   return <>
     {size !== null && <label><input type="checkbox" checked={optIn} onChange={e => setOptIn(e.target.checked)} /> Include instruments (about {(size / 1_000_000).toFixed(1)} MB extra)</label>}

@@ -1,7 +1,8 @@
+import { useFloatRepeat } from '../../components/scheme/MovementCross.js';
 import WallOverlay from '../../components/WallOverlay.js';
 import type { RoomSoundState } from '../../components/roomSound.js';
 import type { ReactNode } from 'react';
-import { useFrameCapture, useLoopingAudio, RoomSoundControls, FullscreenExit } from '../../components/WallOverlay.js';
+import { useFrameCapture, useLoopingAudio, RoomSoundControls, useViewFullscreen } from '../../components/WallOverlay.js';
 import { initialRoomSound } from '../../components/roomSound.js';
 import { readSetting } from '../../../core/pieceRegistry.js';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
@@ -30,39 +31,16 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   const [resetKey, setResetKey] = useState(0);
   const frame = useRef<HTMLIFrameElement>(null);
   const viewer = useRef<HTMLDivElement>(null);
-  const [fullscreen, setFullscreen] = useState(false);
+  const { fullscreen, toggle: toggleFullscreen } = useViewFullscreen(viewer);
   const { capture, capturing, captureFailed } = useFrameCapture(frame, slug);
-  useEffect(() => {
-    function fullscreenChanged() { if (!document.fullscreenElement) setFullscreen(false); }
-    function keydown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !document.fullscreenElement) setFullscreen(false);
-    }
-    document.addEventListener('fullscreenchange', fullscreenChanged);
-    window.addEventListener('keydown', keydown);
-    return () => {
-      document.removeEventListener('fullscreenchange', fullscreenChanged);
-      window.removeEventListener('keydown', keydown);
-    };
-  }, []);
-
-  async function toggleFullscreen() {
-    if (fullscreen) {
-      if (document.fullscreenElement === viewer.current) await document.exitFullscreen().catch(() => {});
-      setFullscreen(false);
-    } else {
-      setFullscreen(true);
-      if (viewer.current?.requestFullscreen) await viewer.current.requestFullscreen().catch(() => {});
-    }
-  }
-
   return <div ref={viewer} className={`piece-viewer${standalone ? ' piece-viewer--standalone' : ''}${fullscreen ? ' piece-viewer--fullscreen' : ''}`}>
     {kind === '2d' ? <GalleryForm piece={piece} frame={frame} resetKey={resetKey} sound={sound} changeSound={setSound} download={OwnerAction && <OwnerAction slug={piece.slug} />} />
       : kind === '3d' ? <WorldForm piece={piece} frame={frame} resetKey={resetKey} />
       : <PieceFrame piece={piece} viewerFrame={frame} />}
     {standalone && binding?.hand && <p className="hand-steering-help">Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
     {standalone && !immersive && audioPath && <RoomSoundControls state={sound} change={setSound} />}
-    {!standalone && fullscreen && <FullscreenExit exit={() => void toggleFullscreen()} />}
-    <Controls {...(!standalone || immersive ? { scheme: { controls, binding, sound: audioPath || controls.sound ? sound : undefined, changeSound: setSound } } : {})} {...{ instrumentControls: binding && <div className="exhibit-controls" style={{ display: 'contents' }}><InstrumentControls viewer={viewer} {...(audioPath || controls.sound ? { sound } : {})} binding={{ ...binding, slug, controls }} /></div> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
+
+    <Controls {...{ viewPiece: piece }} {...(!standalone || immersive ? { scheme: { controls, binding, sound: audioPath || controls.sound ? sound : undefined, changeSound: setSound } } : {})} {...{ instrumentControls: binding && <div className="exhibit-controls" style={{ display: 'contents' }}><InstrumentControls viewer={viewer} {...(audioPath || controls.sound ? { sound } : {})} binding={{ ...binding, slug, controls }} /></div> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
       fullscreen={fullscreen} toggleFullscreen={() => void toggleFullscreen()} capture={capture}
       capturing={capturing} captureFailed={captureFailed}
       love={Love && <Love slug={piece.slug} />} download={OwnerAction && <OwnerAction slug={piece.slug} />} />
@@ -77,7 +55,6 @@ type Props = {
 
 function ImmersiveFrame({ piece, frame, world = false, onEscape }: Omit<Props, 'resetKey'> & { world?: boolean; onEscape?: () => void }) {
   const [failed, setFailed] = useState(false);
-  const [reload, setReload] = useState(0);
   useEffect(() => {
     function receive(event: MessageEvent) {
       if (event.source !== frame.current?.contentWindow) return;
@@ -88,15 +65,16 @@ function ImmersiveFrame({ piece, frame, world = false, onEscape }: Omit<Props, '
     return () => window.removeEventListener('message', receive);
   }, [frame, onEscape]);
   return <div className="piece-frame-wrap">
-    <iframe key={reload} ref={frame} className="piece-frame" title={piece.title}
+    <iframe ref={frame} className="piece-frame" title={piece.title}
       sandbox="allow-scripts" srcDoc={buildPieceDocument({ title: piece.title, version: piece.version, thumbnailCapture: true, worldSteering: world, escapeToParent: Boolean(onEscape) })} />
     {failed && <div className="piece-frame-error" role="alert">
       <p>This piece could not run.</p>
-      <button className="button" type="button" onClick={() => { setFailed(false); setReload(n => n + 1); }}>Try again</button>
       <a className="button button--secondary" href="/">Back to the universe</a>
     </div>}
   </div>;
 }
+
+const PIECE_REPEAT_MS = 90;
 
 type Direction = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown';
 type GalleryPosition = { x: number; z: number };
@@ -125,6 +103,8 @@ function GalleryForm({ piece, frame, resetKey, sound, changeSound, download }: P
   const [angle, setAngle] = useState({ x: 0, y: 0 });
   const [position, setPosition] = useState(galleryStart);
   const [zoom, setZoom] = useState(.5);
+  const [height, setHeight] = useState(0);
+  const floating = useFloatRepeat(PIECE_REPEAT_MS, (direction, amount) => setHeight(h => Math.max(-120, Math.min(120, h + direction * amount * 3))));
   const [open, setOpen] = useState(false);
   const angleRef = useRef(angle.y);
   angleRef.current = angle.y;
@@ -143,7 +123,7 @@ function GalleryForm({ piece, frame, resetKey, sound, changeSound, download }: P
   function start(key: Direction) {
     stop();
     const step = () => setPosition(p => moveGallery(p, angleRef.current, key, 12));
-    step(); repeat.current = window.setInterval(step, 90);
+    step(); repeat.current = window.setInterval(step, PIECE_REPEAT_MS);
   }
   useLayoutEffect(() => {
     function measure() {
@@ -158,7 +138,7 @@ function GalleryForm({ piece, frame, resetKey, sound, changeSound, download }: P
   useEffect(() => {
     setAngle({ x: 0, y: 0 });
     setPosition(galleryStart);
-    setZoom(.5);
+    setZoom(.5); setHeight(0);
     if (repeat.current !== null) clearInterval(repeat.current);
     repeat.current = null;
   }, [resetKey]);
@@ -178,7 +158,7 @@ function GalleryForm({ piece, frame, resetKey, sound, changeSound, download }: P
       held = e.key;
       const key = held;
       const step = () => setPosition(p => moveGallery(p, angleRef.current, key, 12));
-      step(); timer = window.setInterval(step, 90);
+      step(); timer = window.setInterval(step, PIECE_REPEAT_MS);
     }
     function up(e: KeyboardEvent) { if (e.key === held) stopKeys(); }
     window.addEventListener('keydown', down);
@@ -205,7 +185,7 @@ function GalleryForm({ piece, frame, resetKey, sound, changeSound, download }: P
     onPointerUp={() => { drag.current = null; }}
     onPointerCancel={() => { drag.current = null; }}
     >
-    <div className="gallery-room" style={{ transform: `scale(${.5 + zoom}) rotateX(${angle.x}deg) rotateY(${angle.y}deg) translate3d(${-position.x}px, 0px, ${-position.z}px)` }}>
+    <div className="gallery-room" style={{ transform: `scale(${.5 + zoom}) rotateX(${angle.x}deg) rotateY(${angle.y}deg) translate3d(${-position.x}px, ${height}px, ${-position.z}px)` }}>
       <div className="gallery-wall" /><div className="gallery-floor" /><div className="gallery-ceiling" />
       <div ref={art} className="gallery-art">
         <ImmersiveFrame piece={piece} frame={frame} />
@@ -214,7 +194,11 @@ function GalleryForm({ piece, frame, resetKey, sound, changeSound, download }: P
     <button ref={opener} className="gallery-open" type="button" aria-label="Open artwork full view" style={artBounds}
       onPointerDown={e => e.stopPropagation()} onClick={() => { stop(); setOpen(true); }} />
     <div className="immersive-tools" onPointerDown={e => e.stopPropagation()}>
-      <MovementCross onPressStart={d => start(crossKeys[d])} onPressEnd={stop} />
+      <MovementCross onPressStart={d => start(crossKeys[d])} onPressEnd={stop}
+        turnLeft={() => turn(0, -15)} turnRight={() => turn(0, 15)}
+        reset={() => { stop(); setAngle({ x: 0, y: 0 }); setPosition(galleryStart); setZoom(.5); setHeight(0); }}
+        floatUp={{ onPressStart: () => floating.start(1), onPressEnd: floating.stop }}
+        floatDown={{ onPressStart: () => floating.start(-1), onPressEnd: floating.stop }} />
       <ZoomSlider value={zoom} onChange={setZoom} />
     </div>
     {open && <WallOverlay pieces={[{ ...piece, updatedAt: '', thumbnailUrl: null }]} index={0}
@@ -239,6 +223,10 @@ function WorldForm({ piece, frame, resetKey }: Props) {
     world.current?.focus();
     return () => { frame.current?.contentWindow?.postMessage({ type: 'augmentrart:steer', key: null }, '*'); };
   }, [frame]);
+  function motion(motion: string, amount = 0) {
+    frame.current?.contentWindow?.postMessage({ type: 'augmentrart:view-motion', motion, amount }, '*');
+  }
+  const floating = useFloatRepeat(PIECE_REPEAT_MS, (direction, amount) => motion('float', direction * amount * .045));
   const held = useRef<string | null>(null);
   function keyDirection(key: string): Direction | null {
     return isDirection(key) ? key : null;
@@ -258,7 +246,11 @@ function WorldForm({ piece, frame, resetKey }: Props) {
       <ImmersiveFrame piece={piece} frame={frame} world />
     </div>
     <div className="immersive-tools">
-      <MovementCross onPressStart={d => send(crossKeys[d])} onPressEnd={() => send(null)} />
+      <MovementCross onPressStart={d => send(crossKeys[d])} onPressEnd={() => send(null)}
+        turnLeft={() => motion('turn-left')} turnRight={() => motion('turn-right')}
+        reset={() => { frame.current?.contentWindow?.postMessage({ type: 'augmentrart:reset-view' }, '*'); setZoom(.5); }}
+        floatUp={{ onPressStart: () => floating.start(1), onPressEnd: floating.stop }}
+        floatDown={{ onPressStart: () => floating.start(-1), onPressEnd: floating.stop }} />
       <ZoomSlider value={zoom} onChange={setZoom} />
     </div>
   </div>;

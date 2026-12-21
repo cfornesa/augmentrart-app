@@ -1,13 +1,16 @@
-import { HandGuideButton } from '../../components/HandGuide.js';
-import { ScreenshotButton } from '../../components/WallOverlay.js';
+import { HandGuideDialog } from '../../components/HandGuide.js';
+import WallOverlay, { OverlayDialogContext, OverlayDialogPanel, type OverlayDialog, ScreenshotButton } from '../../components/WallOverlay.js';
 import { pieceControls } from '../../../core/pieceDownload';
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ButtonGroup, IconButton, PanelRow, PanelSection } from '../../components/scheme/index.js';
+import type { PieceDetail } from '../../api.js';
 import type { ControlProps } from '../../screens/PiecePage.js';
 import { Link } from 'react-router';
 
-export default function ControlBar({ slug, standalone, fullscreen, toggleFullscreen, capture, capturing, captureFailed, love, download, resetView, instrumentControls, scheme }: {
+export default function ControlBar({ slug, standalone, fullscreen, toggleFullscreen, capture, capturing, captureFailed, love, download, resetView, instrumentControls, scheme, viewPiece }: {
   scheme?: ControlProps['scheme'];
+  viewPiece?: PieceDetail;
   instrumentControls?: ReactNode;
   resetView?(): void;
   slug: string;
@@ -23,7 +26,7 @@ export default function ControlBar({ slug, standalone, fullscreen, toggleFullscr
   const controls = pieceControls(standalone ? (resetView ? 'gallery' : 'standalone') : 'regular');
   if (scheme) return <PieceScheme slug={slug} fullscreen={fullscreen} toggleFullscreen={toggleFullscreen}
     capture={capture} capturing={capturing} captureFailed={captureFailed} download={download}
-    instrumentControls={instrumentControls} resetView={resetView} scheme={scheme} />;
+    instrumentControls={instrumentControls} resetView={resetView} scheme={scheme} {...(viewPiece ? { viewPiece } : {})} />;
   return <div className="control-bar" aria-label="Piece controls">
     {controls.includes('back') && <Link className="button--secondary" to={`/piece/${encodeURIComponent(slug)}`}>Back to piece</Link>}
     {controls.includes('open') && <Link className="button--secondary" to={`/view/${encodeURIComponent(slug)}`} target="_blank" rel="noreferrer">Open on its own ↗</Link>}
@@ -49,49 +52,63 @@ function icon(path: string) {
 }
 
 function PieceScheme({ slug, fullscreen, toggleFullscreen, capture, capturing, captureFailed, download,
-  instrumentControls, resetView, scheme }: Pick<ControlProps, 'slug' | 'fullscreen' | 'toggleFullscreen' | 'capture' | 'capturing' | 'captureFailed' | 'download' | 'scheme'> & {
-    instrumentControls?: ReactNode; resetView?: () => void; scheme: NonNullable<ControlProps['scheme']>;
+  instrumentControls, resetView, scheme, viewPiece }: Pick<ControlProps, 'slug' | 'fullscreen' | 'toggleFullscreen' | 'capture' | 'capturing' | 'captureFailed' | 'download' | 'scheme'> & {
+    instrumentControls?: ReactNode; resetView?: () => void; viewPiece?: PieceDetail; scheme: NonNullable<ControlProps['scheme']>;
   }) {
-  const [open, setOpen] = useState(false);
+  const [openDialog, setOpenDialog] = useState<OverlayDialog>(null);
+  const open = openDialog === 'settings';
+
   const toggle = useRef<HTMLButtonElement>(null);
+  const [instrumentHost] = useState(() => typeof document === 'undefined' ? null : document.createElement('div'));
   const { sound, changeSound, controls, binding } = scheme;
   const hasPanel = Boolean(controls.hand || controls.camera || binding || sound || resetView);
   useEffect(() => {
     if (!open) return;
     function key(event: KeyboardEvent) {
-      if (event.key === 'Escape') { event.stopPropagation(); setOpen(false); toggle.current?.focus(); }
+      if (event.key === 'Escape') { event.stopPropagation(); setOpenDialog(null); toggle.current?.focus(); }
     }
     document.addEventListener('keydown', key, true);
     return () => document.removeEventListener('keydown', key, true);
   }, [open]);
   return <>
+    <OverlayDialogContext.Provider value={{ openDialog, setOpenDialog }}>
     <ButtonGroup side="left">
       {resetView
         ? <Link className="scheme-back" to={`/piece/${encodeURIComponent(slug)}`}>Back to piece</Link>
         : <IconButton name="View piece full size" icon={icon(paths.view)} onClick={() => window.open(`/view/${encodeURIComponent(slug)}`, '_blank', 'noopener,noreferrer')} />}
+      {viewPiece && <IconButton name="View slideshow" icon={icon(paths.view)} onClick={() => { setOpenDialog('slideshow'); }} />}
       {download}
-      <IconButton name="Take screenshot" icon={icon(paths.shot)} onClick={capturing ? undefined : capture} />
+      {controls.camera && <IconButton name="Camera" icon={icon(paths.shot)} onClick={() => setOpenDialog('camera')} />}
+      <IconButton name="Take screenshot" icon={icon(paths.shot)} onClick={capturing ? undefined : () => { setOpenDialog(null); capture(); }} />
     </ButtonGroup>
     {captureFailed && <span className="piece-shot-status" role="status">No picture could be taken.</span>}
     <ButtonGroup side="right">
       <IconButton name="Sound" icon={icon(paths.sound)} pressed={sound?.engineOn}
-        onClick={sound ? () => changeSound({ ...sound, engineOn: !sound.engineOn }) : undefined} />
+        onClick={sound ? () => { setOpenDialog(null); changeSound({ ...sound, engineOn: !sound.engineOn }); } : undefined} />
       <IconButton name="Piece controls" icon={icon(paths.settings)} buttonRef={toggle}
-        pressed={open} onClick={hasPanel ? () => setOpen(v => !v) : undefined} />
-      <HandGuideButton />
+        pressed={open} onClick={hasPanel ? () => setOpenDialog(open ? null : 'settings') : undefined} />
+      <IconButton name="Hand gesture guide" icon={<span>?</span>} onClick={() => setOpenDialog('guide')} />
         <IconButton name="Expand view" icon={icon(paths.expand)} pressed={fullscreen}
-        onClick={() => { setOpen(false); toggleFullscreen(); }} />
+        onClick={() => { setOpenDialog(null); toggleFullscreen(); }} />
     </ButtonGroup>
-    <aside className="scheme-settings piece-settings" aria-label="Piece controls" hidden={!open}>
+    {open && <OverlayDialogPanel title="Piece controls" close={() => setOpenDialog(null)}>
       {sound && <PanelSection title="Sound">
         <PanelRow name="Mute"><input type="checkbox" checked={sound.muted} onChange={e => changeSound({ ...sound, muted: e.target.checked })} /></PanelRow>
         <PanelRow name="Volume"><input type="range" min="0" max="1" step=".01" value={sound.volume} onChange={e => changeSound({ ...sound, volume: Number(e.target.value) })} /></PanelRow>
       </PanelSection>}
       {(controls.hand || resetView) && <PanelSection title="View">
-        {resetView && <button type="button" onClick={resetView}>Reset view</button>}
+
         {controls.hand && <p>Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
       </PanelSection>}
-      {instrumentControls && <PanelSection title="Piece instruments">{instrumentControls}</PanelSection>}
-    </aside>
+      {instrumentControls && <PanelSection title="Piece instruments"><div ref={node => { if (node && instrumentHost) node.append(instrumentHost); }} /></PanelSection>}
+    </OverlayDialogPanel>}
+    {openDialog === 'camera' && <OverlayDialogPanel title="Camera" close={() => setOpenDialog(null)}>
+      <div ref={node => { if (node && instrumentHost) node.append(instrumentHost); }} />
+    </OverlayDialogPanel>}
+    {openDialog === 'slideshow' && viewPiece && <WallOverlay pieces={[{ ...viewPiece, updatedAt: '', thumbnailUrl: null }]} index={0}
+      select={() => {}} close={() => setOpenDialog(null)} sound={sound ?? { muted: false, volume: .7, engineOn: false }} change={changeSound} download={download} />}
+    {instrumentControls && instrumentHost && createPortal(instrumentControls, instrumentHost)}
+    {openDialog === 'guide' && <HandGuideDialog close={() => setOpenDialog(null)} />}
+    </OverlayDialogContext.Provider>
   </>;
 }

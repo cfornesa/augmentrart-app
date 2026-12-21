@@ -794,3 +794,6 @@ in a visible preview that stays in view during movement. The five guide steps
 each show an inline hand illustration. Move uses hand up for forward, down for
 back and sideways for strafe. The owner still verifies hand feel on the
 deployed build in S13-20.
+
+
+**CONFIRMED (S13-11.2)** The viewing surfaces use a single dialog selection for settings, guide, camera and download. Turn, reset and supported float actions sit over the view. Fullscreen uses one toggle with in-page expansion as a fallback. Viewing errors offer no retry button. The hand status pill remains unchanged.

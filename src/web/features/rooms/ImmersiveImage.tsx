@@ -1,9 +1,12 @@
-import { HandGuideButton } from '../../components/HandGuide.js';
+import { useFloatRepeat } from '../../components/scheme/MovementCross.js';
+import { HandGuideDialog } from '../../components/HandGuide.js';
 import { useEffect, useRef, useState } from 'react';
 import { fetchGallery, type GalleryPiece } from '../../api.js';
 import { Link, useParams } from 'react-router';
-import { cloneRoomScene } from '../../components/WallOverlay.js';
-import { ButtonGroup, IconButton, MovementCross, ZoomSlider, SettingsPanel, PanelSection, type Direction } from '../../components/scheme/index.js';
+import { cloneRoomScene, useViewFullscreen, OverlayDialogPanel, type OverlayDialog } from '../../components/WallOverlay.js';
+import { ButtonGroup, IconButton, MovementCross, ZoomSlider, PanelSection, type Direction } from '../../components/scheme/index.js';
+
+const IMAGE_REPEAT_MS = 90;
 
 export default function ImmersiveImage() {
   const { slug = '' } = useParams();
@@ -13,9 +16,12 @@ export default function ImmersiveImage() {
   const [embed, setEmbed] = useState(false);
   const scene = useRef<HTMLElement>(null);
   const [zoom, setZoom] = useState(.5);
-  const [panel, setPanel] = useState(false);
+  const [openDialog, setOpenDialog] = useState<OverlayDialog>(null);
+  const { fullscreen, expanded, toggle } = useViewFullscreen(scene);
+  const [height, setHeight] = useState(0);
+  const floating = useFloatRepeat(90, (direction, amount) => setHeight(h => Math.max(-100, Math.min(100, h + direction * amount * 5))));
   const [shotFailed, setShotFailed] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
+
   const repeat = useRef<number | null>(null);
   function stop() {
     if (repeat.current !== null) window.clearInterval(repeat.current);
@@ -30,7 +36,7 @@ export default function ImmersiveImage() {
   }
   function start(direction: Direction) {
     stop(); orbit(direction);
-    repeat.current = window.setInterval(() => orbit(direction), 90);
+    repeat.current = window.setInterval(() => orbit(direction), IMAGE_REPEAT_MS);
   }
   const drag = useRef<{ x: number; y: number } | null>(null);
   async function capture() {
@@ -90,7 +96,7 @@ export default function ImmersiveImage() {
   if (!piece?.thumbnailUrl) return <main className="room-page"><p>Image unavailable.</p><Link to="/room">Back to room</Link></main>;
   const embedded = new URLSearchParams(window.location.search).has('embed');
   return <main className="room-page image-room">
-    <section className="image-room__scene immersive-surface" ref={scene} tabIndex={0} aria-label="Image room. Drag or use arrow keys to orbit."
+    <section className={`image-room__scene immersive-surface${expanded ? ' room-scene--expanded' : ''}`} ref={scene} tabIndex={0} aria-label="Image room. Drag or use arrow keys to orbit."
       onPointerDown={e => {
         if ((e.target as HTMLElement).closest('button, a, input, textarea, aside, .immersive-tools, .scheme-button-group')) return;
         drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId);
@@ -106,7 +112,7 @@ export default function ImmersiveImage() {
         const direction = directions[e.key];
         if (direction) { e.preventDefault(); orbit(direction); }
       }}>
-      <div className="image-room__walls" style={{ transform: `scale(${.5 + zoom}) rotateX(${angle.x}deg) rotateY(${angle.y}deg)` }}>
+      <div className="image-room__walls" style={{ transform: `translateY(${height}px) scale(${.5 + zoom}) rotateX(${angle.x}deg) rotateY(${angle.y}deg)` }}>
         <div className="image-room__art"><img src={piece.thumbnailUrl} alt={piece.title} draggable={false} /></div>
       </div>
       <ButtonGroup side="left">
@@ -115,24 +121,25 @@ export default function ImmersiveImage() {
       </ButtonGroup>
       {shotFailed && <span className="piece-shot-status" role="status">No picture could be taken.</span>}
       <ButtonGroup side="right">
-        <IconButton name="Image controls" icon={<span>⚙</span>} buttonRef={toggle} pressed={panel} onClick={() => setPanel(v => !v)} />
-        <HandGuideButton />
-        <IconButton name="Fullscreen" icon={<span>⛶</span>} onClick={() => {
-          if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-          else void scene.current?.requestFullscreen().catch(() => {});
-        }} />
+        <IconButton name="Image controls" icon={<span>⚙</span>} pressed={openDialog === 'settings'} onClick={() => setOpenDialog(openDialog === 'settings' ? null : 'settings')} />
+        <IconButton name="Hand gesture guide" icon={<span>?</span>} onClick={() => setOpenDialog('guide')} />
+        <IconButton name="Fullscreen" icon={<span>⛶</span>} pressed={fullscreen} onClick={() => { setOpenDialog(null); void toggle(); }} />
       </ButtonGroup>
       <div className="immersive-tools">
-        <MovementCross onPressStart={start} onPressEnd={stop} />
+        <MovementCross onPressStart={start} onPressEnd={stop}
+          turnLeft={() => orbit('left')} turnRight={() => orbit('right')}
+          reset={() => { stop(); setAngle({ x: 0, y: 0 }); setZoom(.5); setHeight(0); }}
+          floatUp={{ onPressStart: () => floating.start(1), onPressEnd: floating.stop }}
+          floatDown={{ onPressStart: () => floating.start(-1), onPressEnd: floating.stop }} />
         <ZoomSlider value={zoom} onChange={setZoom} />
       </div>
-      <SettingsPanel open={panel} onClose={() => setPanel(false)} toggleRef={toggle}>
+      {openDialog === 'guide' && <HandGuideDialog close={() => setOpenDialog(null)} />}
+      {openDialog === 'settings' && <OverlayDialogPanel title="Image controls" close={() => setOpenDialog(null)}>
         <PanelSection title="View">
-          <button type="button" onClick={() => { setAngle({ x: 0, y: 0 }); setZoom(.5); }}>Reset view</button>
           <button type="button" onClick={() => setEmbed(!embed)}>Embed code</button>
           {embed && <label className="room-embed">Embed this image view<textarea readOnly value={code} onFocus={e => e.currentTarget.select()} /></label>}
         </PanelSection>
-      </SettingsPanel>
+      </OverlayDialogPanel>}
     </section>
   </main>;
 }
