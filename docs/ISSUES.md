@@ -18928,8 +18928,8 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 
 - **Depends on:** S13-09 approved. S13-10 merged is a sequencing choice, not a dependency, except that S13-10 owns the hand status pill and gesture indicator, which this entry leaves untouched.
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** `src/web/features/viewer/PieceViewer.tsx` and `src/core/pieceDocument.ts` (proven); `ControlBar`, `CollectionRoom`, `ImmersiveImage`, `movement.ts` (paths not proven; S13-11.1 proves them), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** none yet (Muse creates the issue after the owner approves the entry)
+- **Changes:** `src/web/features/viewer/PieceViewer.tsx`, `src/core/pieceDocument.ts`, `src/web/features/controls/ControlBar.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/features/rooms/movement.ts`, `src/web/components/scheme/MovementCross.tsx`, `src/web/components/WallOverlay.tsx` (fullscreen hook), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md` (paths proven by the S13-11.1 record)
+- **GitHub number:** 168
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** owner walk findings B1 to B4, B9, B10, F1 to F3; rules R2 to R6
@@ -18976,6 +18976,50 @@ None.
 
 **5. Criteria and pass test**
 **Pass test:** the record is committed on `docs/s13-11-overlay-system-record`, pushed, and verified with `git ls-remote origin docs/s13-11-overlay-system-record`. It is a record and an implementation go for nothing; the build waits for Prompt S13-11.2 and the owner's sign-off.
+
+#### Record S13-11.1: proven paths and current behaviour (read-only, from `origin/main` `e5134ba241bd2357cdb80a09f489d5d438ccf679`)
+
+- **Status:** Open
+
+Origin URL found and verified: `https://github.com/cfornesa/augmentrart-app.git`. Reads only; no code, suite or browser run, so every behaviour claim below comes from the code, not from a run.
+
+**1. Deliverables: the proven paths and what each does today**
+- CONFIRMED `src/web/features/controls/ControlBar.tsx`: with a `scheme` prop it renders `PieceScheme` (icon groups plus the "Piece controls" aside); without it, the old `control-bar` row of text buttons (Back to piece, Open on its own, Immersive, Reset view, instruments, download, Fullscreen/Exit fullscreen, love, `ScreenshotButton`), picked by `pieceControls(...)` in `src/core/pieceDownload.ts`.
+- CONFIRMED `src/web/features/viewer/PieceViewer.tsx`: owns the `fullscreen` state and `toggleFullscreen` (sets the in-page `piece-viewer--fullscreen` class first, then calls `requestFullscreen` on the viewer div and ignores a refusal); holds `GalleryForm` (2D immersive: movement cross, 90 ms repeater, zoom, `WallOverlay` for the full view) and `WorldForm` (3D: movement cross sends key state to the frame; no interval of its own); holds `ImmersiveFrame` (the piece iframe and its error block). `src/core/pieceDocument.ts` posts `augmentrart:piece-error` to the parent (lines 30 and 33).
+- CONFIRMED `src/web/features/rooms/CollectionRoom.tsx`: the room scene, icon groups, `MovementCross`, `ZoomSlider`, the one `SettingsPanel` and its rows, `WallOverlay` for the exhibit full view, the 40 ms room repeater, and `useViewFullscreen(scene)`.
+- CONFIRMED `src/web/features/rooms/ImmersiveImage.tsx`: the image view at `/room/image/:slug`; its own `capture`, 90 ms `orbit` repeater, icon groups, a one-section `SettingsPanel`, and an inline Fullscreen handler.
+- CONFIRMED `src/web/components/scheme/MovementCross.tsx` (with `PressButton`, pointer capture, key-free; also draws optional Float up and Float down) and `src/web/features/rooms/movement.ts` (`roomDirectionStep` with a 32-unit step; hand steering constants). `movement.ts` holds no timer and no cadence.
+- CONFIRMED also read: `src/web/components/WallOverlay.tsx` (`useViewFullscreen`, `requestViewFullscreen`, `FullscreenExit`, `FullscreenNotice`, the full-view dialog and its own Fullscreen button, `ScreenshotButton`), `src/web/components/scheme/SettingsPanel.tsx`, `src/web/components/HandGuide.tsx` (`HandGuideButton`), `src/core/pieceDownload.ts` (`pieceControls`, and the exported HTML's own fullscreen script at lines 92 to 96).
+- Correction to the entry's Changes line: ControlBar's real path is `src/web/features/controls/ControlBar.tsx`; CollectionRoom and ImmersiveImage are under `src/web/features/rooms/`; movement.ts is `src/web/features/rooms/movement.ts`; the movement cross is `src/web/components/scheme/MovementCross.tsx`; fullscreen helpers live in `src/web/components/WallOverlay.tsx`. Applied above.
+
+**2. Functionalities: the panel Fullscreen button (finding: it only changes its text)**
+- CONFIRMED where it renders: `CollectionRoom.tsx` line 370, in the "Room view" panel section, `<button onClick={toggle}>` with the text `fullscreen ? 'Exit fullscreen' : 'Fullscreen'`. A second copy stands in `WallOverlay.tsx` (the overlay tools row, same hook). `ImmersiveImage.tsx` has an icon-only "Fullscreen" button with no text change at all.
+- CONFIRMED what the handler does: `toggle` (in `useViewFullscreen`, `WallOverlay.tsx` line 234) clears `refused`, exits if the scene is the fullscreen element, else calls `scene.requestFullscreen()`; a missing method or a rejection sets `refused` and shows `FullscreenNotice`.
+- CONFIRMED what the text proves: the label depends only on `fullscreen`, which only a `fullscreenchange` event with `document.fullscreenElement === scene` sets. So when the label flips, the browser reports the scene as the fullscreen element; the code does not drop the request.
+- Cause of "nothing visible happens": ASSUMPTION. The code does not show a dead handler; it shows a working request. Candidates, none provable without a run: (a) in expanded view the scene already fills the page (`.room-page--expanded .room-scene`, styles.css line 1122), so the only visible change is browser chrome, which a pane or small window may not show; (b) the scene is not the visual owner of its panel and controls in fullscreen, because `.room-scene:fullscreen > .room-control-menus { display: none }` (line 880) hides the old menu container, though the new groups are not that container. LIKELY: the control is redundant with Expand view, and Expand view already works (the owner rules the panel button removed in S13-11 part (f)). The scripted click at S13-07 stays inconclusive. The build must prove the cause with a real-click run before any claim.
+
+**3. Data structures and algorithms: "Try again"**
+The owner ruled it removed (no Augment Humankind piece has it). Places that can render a control or text with those words:
+- CONFIRMED the owner's finding source: `src/web/features/viewer/PieceViewer.tsx` line 95, inside `ImmersiveFrame`'s `piece-frame-error` block, shown after the piece iframe posts `augmentrart:piece-error` (`pieceDocument.ts` lines 30 and 33). It renders in every surface that mounts `ImmersiveFrame`: `GalleryForm`, its `WallOverlay` full view, and `WorldForm`. LIKELY this is the one seen once in the room iframe at S13-07 (the room mounts pieces through other code, `RoomPiece`; its error path was not read in this record: ASSUMPTION).
+- CONFIRMED room page: `CollectionRoom.tsx` line 297, "We could not load this room." with a Try again button on a failed room fetch.
+- CONFIRMED other buttons named Try again, outside the viewing surface: `ArtistWall.tsx` 106, `PublishPage.tsx` 72, `PostWritePage.tsx` 117, `PostsPage.tsx` 61, `PostPage.tsx` 38, `AccountPage.tsx` 118, `EmbedPage.tsx` 27, `WorkspacePage.tsx` 100, `UploadsPage.tsx` 168 (all under `src/web/features/`).
+- CONFIRMED text only, no button: `WallDownload.tsx` 45, `DownloadButton.tsx` 78, `aiSentences.ts` (six sentences), `PublishPage.tsx` 83, `PostWritePage.tsx` 107, `PostsPage.tsx` 67, `AccountPage.tsx` 167 and 181, `EmbedPage.tsx` 26, `AdminPage.tsx` 74 and 152, `LoveButton.tsx` 55, `UploadsPage.tsx` 33 and 176, `DirectoryPage.tsx` 30.
+- Scope for the build: the viewing surfaces are PieceViewer line 95 and CollectionRoom line 297 (and the unread `RoomPiece` path). The non-viewing pages are outside S13-11 unless the owner widens it.
+
+**4. Testing: hold repeaters, Fullscreen API use, button inventory**
+- Hold repeaters (CONFIRMED): room 40 ms in `CollectionRoom.tsx` lines 235 and 236 (a `requestAnimationFrame` loop gated at 40 ms, one 32-unit step, shared by keys and the cross); piece gallery 90 ms in `PieceViewer.tsx` lines 146 and 181 (`setInterval(step, 90)`, 12-unit step, cross and arrow keys); image view 90 ms in `ImmersiveImage.tsx` line 33 (5-degree orbit). `WorldForm` has no interval (key state goes to the frame). Q4 ruled: cadences stay. The numbers are inline literals today; the named constants will stand (ASSUMPTION for the file) in `src/web/features/rooms/movement.ts` for the room and one new small file beside the piece forms for the 90 ms value; the build names the exact file.
+- Fullscreen API (CONFIRMED): `requestFullscreen` is called from `PieceViewer.tsx` line 54 (after in-page expansion; refusal ignored, so iPhone already falls back in page), `WallOverlay.tsx` line 203 (`useViewFullscreen`, used by `CollectionRoom` and by the overlay at line 284), `ImmersiveImage.tsx` line 122 (inline, no state, no refusal notice), and the exported HTML script in `pieceDownload.ts` line 93. In-page expansion only: the room's Expand view (`expanded`, CSS `room-page--expanded`). The one helper should live beside the existing hook in `WallOverlay.tsx`'s fullscreen group, or in its own file, extended with the in-page fallback so PieceViewer and ImmersiveImage call it (LIKELY; build decides). Q5 ruled: API where it exists, in-page expansion on iPhone.
+- Button inventory against the original's eight (CONFIRMED by name in code; none run):
+  - Piece, scheme (VR and gallery views): left, back link or "View piece full size", download (owner only), Take screenshot; right, Sound, Piece controls, Hand gesture guide, Expand view. No gyroscope, no slideshow, no camera button; panel rows: Mute, Volume, Reset view, hand note, instruments.
+  - Piece, regular page (no scheme): text bar only: Open on its own, Immersive, download, Fullscreen, love, Take screenshot. None of the eight icons.
+  - Room: left, View slideshow, Take screenshot, Download collection; right, Sound, Piece controls, Hand gesture guide, Expand view; the camera control sits in the panel ("Camera and hand control"), not on an overlay button. No gyroscope. Panel rows: Sound engine, Mute, Volume, Turn left, Turn right, Reset view, Fullscreen, View focused image, camera, microphone, instruments.
+  - Image view: left, Back to room (not embedded), Take screenshot; right, Image controls, Hand gesture guide, Fullscreen (icon). No sound, no download, no slideshow, no gyroscope; panel: Reset view, Embed code.
+  - Full-view dialog (`WallOverlay`): text buttons: Sound on/off, download, Mute/Volume, Fullscreen, Reset view, Take screenshot, View image, Close, Previous and Next.
+  - Gyroscope appears nowhere (CONFIRMED by search: no matching file under `src/web` or `src/core`).
+
+**5. Criteria and pass test**
+- Pass test for this record: `git diff --check` clean; the diff holds only `docs/ISSUES.md`; the status line this record adds reads Open, counted by line start; the branch is pushed and `git ls-remote origin docs/s13-11-overlay-system-record` matches the local tip.
+- Not proven here: the dead Fullscreen cause (ASSUMPTION), the `RoomPiece` error path, and iPhone behaviour. The build, Prompt S13-11.2, waits for the owner's sign-off; this record is an implementation go for nothing.
 
 #### Prompt S13-11.2: build
 
