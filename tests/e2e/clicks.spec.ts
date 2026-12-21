@@ -110,7 +110,8 @@ test('Blue Hour Garden clicks before and after repair in preview and download', 
     const download = await page.request.get('/api/download/pieces/' + piece.slug, { headers });
     expect(download.ok()).toBeTruthy();
     const file = info.outputPath('piece.html');
-    const downloadedCode = await download.body();
+    const { unzipSync } = await import('fflate');
+    const downloadedCode = Buffer.from(unzipSync(await download.body())[piece.slug + '.html']!);
     expect(downloadedCode.toString()).toContain('sandbox="allow-scripts"');
     await writeFile(file, downloadedCode);
     const downloaded = await page.context().newPage();

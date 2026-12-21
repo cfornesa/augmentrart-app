@@ -806,3 +806,13 @@ off and visitor effect selection is available after the artist enables it.
 The focused piece supplies the room's instrument controls. View offers
 Default, Save current view and Reset view where pose controls are available.
 Visitor poses are stored in the browser.
+
+### S13-13 download dialog
+
+**CONFIRMED** Eligible owners open Download to choose keyboard/piano,
+hand-tracking/camera theremin, AugmentrART voices and camera overlay. Full ZIP
+uses the selected options. Non-Camera ZIP removes camera and theremin. Both
+actions show an approximate size for the current surface. Controls retain the
+44 px floor. The ZIP contains the piece, separate media and engine parts,
+and a README listing excluded selections. Local file browsing uses a browser
+fallback. Serve the extracted folder over local HTTP to view edited media.

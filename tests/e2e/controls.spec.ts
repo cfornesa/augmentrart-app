@@ -58,9 +58,10 @@ test.describe('signed in', () => {
       const pub = await page.request.post('/api/publishing/pieces/' + piece.slug + '/status', { headers, data: { to: 'active' } });
       expect(pub.ok()).toBeTruthy();
       await page.goto('/piece/' + piece.slug);
+      await page.getByRole('button', { name: 'Download menu' }).click();
       const download = page.waitForEvent('download');
-      await page.getByRole('button', { name: 'Download' }).click();
-      expect((await download).suggestedFilename()).toBe(piece.slug + '.html');
+      await page.getByRole('button', { name: /Full ZIP/ }).click();
+      expect((await download).suggestedFilename()).toBe(piece.slug + '.zip');
     } finally {
       await page.request.delete('/api/workspace/pieces/' + piece.slug, { headers });
     }

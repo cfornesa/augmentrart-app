@@ -65,10 +65,11 @@ export function downloadContents(code: PieceCode, instruments = false, features?
     'There is no Love or immersive room inside this file. Visit the piece page on AugmentrART for them, and for Download and Open on its own.';
 }
 
-export function buildPieceDownload(input: { title: string; version: PieceCode; view: PieceView; pieceUrl: string; contentsCode?: PieceCode; instrumentAssets?: PortableInstrumentAssets; binding?: import('./instrumentSignals.js').InstrumentBinding | null; shared?: boolean; features?: readonly DownloadFeature[] }): string {
+export function buildPieceDownload(input: { title: string; version: PieceCode; view: PieceView; pieceUrl: string; contentsCode?: PieceCode; instrumentAssets?: PortableInstrumentAssets; binding?: import('./instrumentSignals.js').InstrumentBinding | null; shared?: boolean; singleZip?: boolean; portableFiles?: string[]; features?: readonly DownloadFeature[] }): string {
   const { title, version, view, pieceUrl } = input;
   const binding = input.binding === undefined ? instrumentBinding(version.htmlCode, view === 'gallery' || view === 'world') : input.binding;
-  const engine = binding && input.instrumentAssets ? portableInstrumentScript(binding, input.instrumentAssets, input.shared) : '';
+  const engine = binding && input.instrumentAssets ? portableInstrumentScript(binding, input.instrumentAssets, input.shared)
+    .replace(input.singleZip ? '../assets/instruments.js' : '___unused___', 'assets/instruments.js') : '';
   const controls = downloadControls(view);
   const frame = buildPieceDocument({ title, version, thumbnailCapture: true, worldSteering: view === 'world' });
   const buttons = controls.map(control => {
@@ -82,9 +83,28 @@ export function buildPieceDownload(input: { title: string; version: PieceCode; v
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <style>body{margin:0;background:#171722;color:#fff;font:16px system-ui}main{display:flex;flex-direction:column;min-height:80vh}.piece-frame-wrap{position:relative;flex:1;min-height:65vh}iframe{position:absolute;inset:0;border:0;width:100%;height:100%;background:white}nav{display:flex;gap:.6rem;flex-wrap:wrap;padding:.75rem}button,nav a{font:inherit;color:inherit;background:transparent;border:1px solid #aaa;border-radius:.4rem;padding:.5rem;cursor:pointer}aside{padding:1rem;overflow-wrap:anywhere}a{color:inherit}.full{position:fixed;inset:0;z-index:10;background:#171722}</style>
-</head><body><main id="viewer"><div class="piece-frame-wrap"><iframe id="piece" title="${escapeHtml(title)}" sandbox="allow-scripts" srcdoc="${escapeHtml(frame)}"></iframe></div><nav>${buttons}</nav><span id="notice" role="status"></span></main>
+</head><body><main id="viewer"><div class="piece-frame-wrap"><iframe id="piece" title="${escapeHtml(title)}" sandbox="allow-scripts" ${input.singleZip ? 'data-document' : 'srcdoc'}="${escapeHtml(frame)}"></iframe></div><nav>${buttons}</nav><span id="notice" role="status"></span></main>
 <aside><h1>${escapeHtml(title)}</h1><p>${escapeHtml(downloadContents(input.contentsCode ?? version, Boolean(engine), input.features))}</p><a href="${escapeHtml(pieceUrl)}">Visit the piece page on AugmentrART</a></aside>
+${input.singleZip ? '<script src="assets/portable-data.js"></script>' : ''}
 <script>
+${input.singleZip ? `(async function(){
+var frame=document.getElementById('piece'), source=frame.getAttribute('data-document');
+var paths=${JSON.stringify(input.portableFiles ?? []).replace(/</g, '\\u003c')};
+function dataUrl(blob){return new Promise(function(resolve,reject){
+ var reader=new FileReader();reader.onload=function(){resolve(reader.result)};reader.onerror=reject;reader.readAsDataURL(blob);
+})}
+for(var path of paths){
+ var type=path.endsWith('.js')?'text/javascript':path.endsWith('.png')?'image/png':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.glb')?'model/gltf-binary':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.wav')?'audio/wav':path.endsWith('.ogg')?'audio/ogg':'application/octet-stream';
+ var url;
+ try {
+  if(location.protocol==='file:')throw Error('Local file');
+  var response=await fetch(path);if(!response.ok)throw Error('Unavailable');
+  url=await dataUrl(new Blob([await response.arrayBuffer()],{type:type}));
+ } catch(e){url='data:'+type+';base64,'+AugmentrFileData[path]}
+ source=source.split(path).join(url);
+}
+frame.srcdoc=source;
+})();` : ''}
 (function(){
 var viewer=document.getElementById('viewer'), frame=document.getElementById('piece'), full=document.getElementById('fullscreen'), notice=document.getElementById('notice'), pending=null;
 function setFull(on){viewer.classList.toggle('full',on);full.textContent=on?'Exit fullscreen':'Fullscreen'}

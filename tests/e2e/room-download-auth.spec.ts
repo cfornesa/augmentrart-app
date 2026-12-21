@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { clerk } from '@clerk/testing/playwright';
 import { unzipSync, strFromU8 } from 'fflate';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -59,8 +59,14 @@ test('room and wall downloads at the project viewport', async ({ page, browser }
     const [html] = await Promise.all([page.waitForEvent('download'), single.click()]);
     const directory = info.outputPath('offline');
     await mkdir(directory, { recursive: true });
-    const singlePath = path.join(directory, 'single.html');
-    await html.saveAs(singlePath);
+    const singlePath = path.join(directory, 'single', active.slug + '.html');
+    const singleZip = unzipSync(await readFile((await html.path())!));
+    const { writeFile } = await import('node:fs/promises');
+    for (const [name, bytes] of Object.entries(singleZip)) {
+      const output = path.join(directory, 'single', name);
+      await mkdir(path.dirname(output), { recursive: true });
+      await writeFile(output, bytes);
+    }
     await page.getByRole('button', { name: 'Close', exact: true }).click();
     const archives: string[] = [];
     for (const kind of ['collection', 'wall'] as const) {

@@ -49,7 +49,7 @@ export function RoomDownload({ slug, icon }: { slug?: string; icon?: ReactNode }
       if (!response.ok) throw new Error('Download failed');
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement('a');
-      link.href = url; link.download = slug ? `${slug}.html` : 'collection.zip';
+      link.href = url; link.download = slug ? `${slug}.zip` : 'collection.zip';
       document.body.append(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch { setFailed(true); } finally { setBusy(false); }

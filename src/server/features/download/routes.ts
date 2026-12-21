@@ -1,9 +1,10 @@
 import { Router, type Request } from 'express';
 import { instrumentBinding, portableInstrumentSharedAsset } from '../../../core/instrumentSignals.js';
-import { downloadBundle, parseDownloadFeatures } from '../../../core/downloadBundle.js';
-import { portableAssets } from '../../instrumentAssets.js';
-import { readFile } from 'node:fs/promises';
+import { downloadBundle, parseDownloadFeatures, parseSelection, selectDownload, FULL_SELECTION, type SizedPiece, type DownloadFeature } from '../../../core/downloadBundle.js';
+import { portableAssets, portableSizes, vision, model } from '../../instrumentAssets.js';
+import { readFile, stat } from 'node:fs/promises';
 import type { Readable } from 'node:stream';
+import { FILE_ADDRESS } from '../../../core/fileAccess.js';
 import { readSetting } from '../../../core/pieceRegistry.js';
 import { pieceKind } from '../../../core/pieceKind.js';
 import { buildPieceDownload, inlinePieceMedia, referencedFileIds, usesModelScript, type InlineFile, type PieceView } from '../../../core/pieceDownload.js';
@@ -49,6 +50,39 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
     return legacy ? ['instruments', 'camera', 'hand movements'] as const : [];
   }
 
+  async function singleParts(view: EditorView, artistId: number) {
+    const ids = referencedFileIds(view.version);
+    const records = ids.size && files ? (await files.listLiveForArtist(artistId)).filter(file => ids.has(file.id)) : [];
+    const sizes = await portableSizes();
+    const modelBytes = usesModelScript(view.version) ? (await stat(modelScriptPath)).size : 0;
+    const code = [view.version.htmlCode, view.version.cssCode, view.version.generatedCode]
+      .reduce((sum, text) => sum + Buffer.byteLength(text), 0);
+    const empty = { htmlCode: '', cssCode: '', generatedCode: '' };
+    const chrome = (form: PieceView) => Buffer.byteLength(buildPieceDownload({
+      title: view.piece.title, version: empty, view: form, pieceUrl: '', singleZip: true
+    }));
+    const parts = { ...sizes, code, media: records.reduce((sum, file) => sum + file.sizeBytes, 0),
+      model: modelBytes, chrome: chrome('regular') };
+    const immersiveParts = { ...parts, chrome: chrome(pieceKind(view.version) === '3d' ? 'world' : 'gallery') };
+    const sized: SizedPiece = { regular: parts, immersive: immersiveParts,
+      regularBinding: instrumentBinding(view.version.htmlCode),
+      immersiveBinding: instrumentBinding(view.version.htmlCode, true) };
+    return { records, sized };
+  }
+
+  router.get('/download/pieces/:slug/estimate', async (request, response) => {
+    try {
+      const owner = await requireArtist(request, readers);
+      if (!('artistId' in owner)) return response.status(owner.status).json({ error: owner.error });
+      const view = await pieces.read(owner.artistId, request.params.slug!);
+      if (!view) return response.status(404).json({ error: 'not_found' });
+      if (view.piece.status !== 'active' || readSetting(view.version.htmlCode, 'download') !== 'on')
+        return response.status(403).json({ error: 'download_disabled' });
+      const { sized } = await singleParts(view, owner.artistId);
+      return response.set('Cache-Control', 'private, no-store').json(sized);
+    } catch { return response.status(503).json({ error: 'storage_unavailable' }); }
+  });
+
   router.get('/download/pieces/:slug', async (request, response) => {
     try {
       const owner = await requireArtist(request, readers);
@@ -64,17 +98,71 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
         : source === 'standalone' ? 'standalone' : 'regular';
       const optIn = request.query.instruments;
       if (optIn !== undefined && optIn !== 'on') return response.status(400).json({ error: 'invalid_instruments' });
-      const settings = instrumentBinding(view.version.htmlCode, form === 'gallery' || form === 'world');
-      if (optIn && !settings) return response.status(400).json({ error: 'no_instrument_binding' });
+      const binding = instrumentBinding(view.version.htmlCode, form === 'gallery' || form === 'world');
+      if (optIn && !binding) return response.status(400).json({ error: 'no_instrument_binding' });
       const choice = features(request, Boolean(optIn));
       if (!choice || (optIn && request.query.features !== undefined)) return response.status(400).json({ error: 'invalid_features' });
-      const bundle = downloadBundle(choice, settings);
-      const assets = bundle.engine ? await portableAssets(bundle.hand) : undefined;
-      const document = buildPieceDownload({ title: view.piece.title, version: await mediaFor(view, owner.artistId),
-        contentsCode: view.version, view: form, pieceUrl: pieceUrl(request, view.piece.slug), instrumentAssets: assets, binding: bundle.binding, features: request.query.features !== undefined ? choice : undefined });
-      response.attachment(`${view.piece.slug}.html`);
+      const selection = request.query.selection === undefined
+        ? { ...FULL_SELECTION, keyboard: choice.includes('instruments'), voices: choice.includes('instruments'),
+          camera: choice.includes('camera'), theremin: choice.includes('camera') && choice.includes('hand movements') }
+        : parseSelection(request.query.selection);
+      if (!selection || (request.query.selection !== undefined && (optIn !== undefined || request.query.features !== undefined)))
+        return response.status(400).json({ error: 'invalid_selection' });
+      const selected = selectDownload(selection, binding);
+      const entries = new Map<string, string | Uint8Array>();
+      const ids = referencedFileIds(view.version);
+      if (ids.size && (!files || !storage)) throw new Error('storage_unavailable');
+      const paths = new Map<string, string>();
+      const extensions: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'model/gltf-binary': 'glb',
+        'model/gltf+json': 'gltf', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/ogg': 'ogg' };
+      if (ids.size) for (const file of await files!.listLiveForArtist(owner.artistId)) {
+        if (!ids.has(file.id)) continue;
+        const name = 'assets/media/' + file.id + '.' + (extensions[file.contentType] ?? 'bin');
+        const bytes: Buffer[] = [];
+        for await (const chunk of await storage!.read(file.objectName)) bytes.push(chunk as Buffer);
+        entries.set(name, Buffer.concat(bytes)); paths.set(file.id, name);
+      }
+      const rewrite = (text: string) => text.replace(FILE_ADDRESS, (address, id: string) => paths.get(id) ?? address);
+      const version = { ...view.version, htmlCode: rewrite(view.version.htmlCode),
+        cssCode: rewrite(view.version.cssCode), generatedCode: rewrite(view.version.generatedCode) };
+      if (usesModelScript(view.version)) {
+        entries.set('assets/model-viewer.js', await readFile(modelScriptPath));
+        version.htmlCode = version.htmlCode.replace(/\/vendor\/model-viewer\.min\.js/g, 'assets/model-viewer.js');
+      }
+      const assets = selected.engine ? await portableAssets(selected.tracking) : undefined;
+      if (assets) {
+        entries.set('assets/instruments.js', assets.script);
+        if (selected.tracking) {
+          entries.set('assets/vision_wasm_internal.js', await readFile(vision + 'vision_wasm_internal.js'));
+          entries.set('assets/vision_wasm_internal.wasm', await readFile(vision + 'vision_wasm_internal.wasm'));
+          const { readFile: read } = await import('node:fs/promises');
+          entries.set('assets/hand_landmarker.task', await read(model));
+        }
+      }
+      // Local file pages cannot fetch sibling files into an opaque sandbox. Keep a
+      // separate browser fallback for file://; HTTP exports read the actual files.
+      const portableFiles: Record<string, string> = Object.create(null);
+      for (const [name, content] of entries) {
+        if ((!name.startsWith('assets/media/') && name !== 'assets/model-viewer.js') || typeof content === 'string') continue;
+        portableFiles[name] = Buffer.from(content).toString('base64');
+      }
+      const trackingData = { loader: assets?.loader ?? '', binary: assets?.binary ?? '', model: assets?.model ?? '' };
+      entries.set('assets/portable-data.js', 'var AugmentrFileData=' +
+        JSON.stringify(portableFiles) + ';var AugmentrPortableData=' + JSON.stringify(trackingData) + ';');
+      const url = pieceUrl(request, view.piece.slug);
+      const included: DownloadFeature[] = [];
+      if (selection.keyboard || selection.theremin || selection.voices) included.push('instruments');
+      if (selection.camera) included.push('camera');
+      if (selection.theremin) included.push('hand movements');
+      const document = buildPieceDownload({ title: view.piece.title, version, contentsCode: view.version, view: form,
+        pieceUrl: url.includes('i.replit.com') ? '#' : url, instrumentAssets: assets, binding: selected.binding,
+        shared: true, features: included, singleZip: true, portableFiles: [...paths.values(), ...(usesModelScript(view.version) ? ['assets/model-viewer.js'] : [])] });
+      entries.set(view.piece.slug + '.html', document);
+      const omitted = Object.entries(selection).filter(([, on]) => !on).map(([key]) => key).join(', ') || 'None';
+      const zip = bundleZip(entries, [], 'Piece: ' + view.piece.title.replace(/[\r\n]/g, ' ') + '\nExcluded selections: ' + omitted + '\nFor editing, serve the extracted folder over local HTTP to read the current media files. Local file browsing uses portable-data.js as a fallback.');
+      response.attachment(view.piece.slug + '.zip');
       response.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
-      return response.type('application/octet-stream').send(Buffer.from(document, 'utf8'));
+      return response.type('application/zip').send(zip);
     } catch { return response.status(503).json({ error: 'storage_unavailable' }); }
   });
 
@@ -108,7 +196,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
           instrumentAssets: bundle.engine ? assets : undefined, binding: bundle.binding, shared: true, features: choice });
         entries.set(`pieces/${view.piece.slug}.html`, document);
       }
-      if (assets) entries.set('assets/instruments.js', portableInstrumentSharedAsset(assets));
+      if (assets) entries.set('assets/instruments.js', assets.script);
       if (sharedModel) entries.set('assets/model-viewer.js', await readFile(modelScriptPath, 'utf8'));
       const zip = bundleZip(entries, omitted);
       response.attachment(`${request.params.kind}.zip`);
