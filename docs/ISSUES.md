@@ -19116,7 +19116,7 @@ CONFIRMED: the merge was clean and all gates passed. The issue and prompt status
 - **Changes:** `src/core/pieceRegistry.ts` (the registry), `src/core/exhibitControls.ts`, `src/core/instrumentSignals.ts`, `src/core/sonicPresets.ts`, `src/web/components/scheme/SettingsPanel.tsx` (`PanelSection`, `PanelRow`), `src/web/components/WallOverlay.tsx` (`OverlayDialogPanel` and the exhibit dialog), `src/web/features/controls/ControlBar.tsx` (the piece dialog), `src/web/features/rooms/CollectionRoom.tsx` (the room dialog), `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/roomMicrophone.ts`, `src/web/features/instruments/InstrumentControls.tsx`, `src/web/features/editor/EditorPage.tsx` (the manual door), `src/web/styles.css`, `src/web/features/instruments/effects.ts` (owner-authorized widening for shared instrument effects), `src/core/pieceDocument.ts` (owner-authorized pose protocol), tests, `docs/ISSUES.md`, `docs/DESIGN.md` (paths proven by the S13-12.1 record)
 - **GitHub number:** 169
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** owner findings C1 to C5; rule R1
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** Browser; Web Audio and microphone permission as built; checked at 375 and 1280.
@@ -19245,7 +19245,7 @@ CONFIRMED: pinned origin tips and documentation-only branch diff matched, the me
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-12-settings-instruments`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The settings dialogs hold real settings, the combined set (R1). (a) **Switches, not checkboxes,** for the sound engine and mute (C1). (b) **Settings dialogs** in their own overlay dialogs (R5): Sound (switch, Volume, the three visitor synth selectors, Ambient, Movement, Melodic, seven instruments each), Piano (one-octave Play notes, WASD notes as built), Camera (Show camera, Camera opacity), Microphone (Live mic with the seven effects Distortion, Chorus, Tremolo, Pitch shift, Bitcrusher, Flanger, Ring mod, together with AugmentrART's own mic and instrument options). **Mic default and configuration right (owner ruling on Q14, Dec 20, 2026):** the mic is off by default, with a mic option as in Augment Humankind; unlike Augment Humankind, which has no piece-level mic, in AugmentrART the mic can be configured by admin-level group users and by piece and collection owners. (c) **Per-piece Sound selector** of the original (default Muted, about 70 named instruments) added to pieces, with AugmentrART's per-piece voice and instrument configuration kept (C3, Q8). (d) **View pose** with the three actions Default, Save current view, Reset view (C4, Q9). (e) **Instruments surface in the room** settings dialog, and on the per-piece surface (C5): piano and theremin appear where the piece has them. Controls that have no function on a surface do not render.
@@ -19311,7 +19311,7 @@ the current code, so no group system was added.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-12-settings-instruments`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -19330,6 +19330,31 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and every status line of this issue reads Closed.
 
+**Merge record (Prompt S13-12.3).**
+
+**1. Deliverables**
+CONFIRMED: merged the settings and instruments branch into main in merge
+`5509c3836acaed6deb062deef262d06c1250d2d4`.
+
+**2. Functionalities**
+CONFIRMED: the merged settings and instrument controls are recorded in
+S13-12.2. Collection-wide microphone configuration remains unbuilt.
+
+**3. Data structures and algorithms**
+CONFIRMED: no group-role system or collection-level microphone setting
+exists in the code. The settings dialogs are not fully rendered from the
+registry. Both remainders stand for the owner's routing at S13-20.
+
+**4. Testing**
+CONFIRMED: a fresh disposable database
+`augmentrart_s13_12_settings_instruments_merge_test` passed 276 of 276
+tests. Type check and web build passed. The build emitted the expected
+chunk-size warning. `git diff --check` on the merge was clean.
+
+**5. Criteria and pass test**
+CONFIRMED: origin and both pinned tips matched. The branch diff was 19 files,
++511/−80. The merge was clean and all gates passed. The close-out changes
+only this issue's status lines and this record.
 
 
 ### S13-13: Download dialog: per-voice selections, Full and Non-Camera ZIP, size estimates
