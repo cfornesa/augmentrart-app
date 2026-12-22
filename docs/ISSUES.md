@@ -22756,7 +22756,7 @@ Unit tests on the orientation-to-view mapping and on exclusivity both ways; a br
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-25-gyroscope-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry, from a fresh clone of the then-current `origin/main`. It proves: what Augment Humankind does (mapping, permission ask, reset); how the room and each immersive view take it; the message path into the sandbox. Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line is corrected to the proven paths.
@@ -22776,6 +22776,8 @@ None.
 **Pass test:** the record is committed, pushed on `docs/s13-25-gyroscope-record` and verified with `git ls-remote`. It is a record and an implementation go for nothing; the build waits for Prompt S13-25.2 and the owner's sign-off.
 
 #### Record S13-25.1: proven paths, current behaviour and build decisions
+
+- **Status:** Closed
 
 Read-only, Dec 22, 2026, from a fresh clone at `origin/main` `1cef193b732829859f1fa56a14eb6788e54c1c31` (origin URL `https://github.com/cfornesa/augmentrart-app.git`, verified); Claude Code (desktop app). No code, suite or browser was run: behaviour comes from reading, and figures are arithmetic on the code. The original was read, files only, in a throwaway clone of `cfornesa/augment-humankind` at `f94dca489a60c0a407edbade412888f3c23ddf1a`; lines marked "AH" are at that commit. GitHub issue #182 (the entry's `GitHub number` line still reads "none yet"; not changed here). The record branch is `docs/s13-25-gyroscope-record`, as the prompt line states. CONFIRMED = read in the named file and line; LIKELY = follows from the read or from platform behaviour, not run; ASSUMPTION = neither.
 
@@ -22951,6 +22953,25 @@ Origin and both tips as reported; the diff holds only the files this entry names
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the status lines read as part 1 states.
+
+#### Merge record S13-25.1: gyroscope record
+
+- **Status:** Closed
+
+**1. Deliverables**
+Codex (desktop app), GPT Luna 6.1, Medium. Merged `origin/docs/s13-25-gyroscope-record` into `main` with merge commit `dc1215a7952884087678f2b65509c258041768ae`. This close-out closes the S13-25.1 prompt and record. S13-25 remains Open.
+
+**2. Functionalities**
+The read-only gyroscope record is on `main`. No application behaviour changed.
+
+**3. Data structures and algorithms**
+None changed.
+
+**4. Testing**
+Verified origin `https://github.com/cfornesa/augmentrart-app.git`, `origin/main` at `1cef193b732829859f1fa56a14eb6788e54c1c31` and the record branch at `b30941e0b278938eecd60174078b51fa83cc01a2`. The branch diff held only `docs/ISSUES.md`, +126/−1. The merge was clean. `npm test` passed 382/382 on the fresh database `augmentrart_s13_25_merge_run_003623`. `npm run check` and `npm run build` passed. `git diff --check` was clean.
+
+**5. Criteria and pass test**
+The S13-25.1 prompt, record and this merge record read Closed. The S13-25 entry and the S13-25.2 and S13-25.3 prompts remain Open.
 
 ### S13-26: Header edges and presence, slider toggles, spacing below the header
 
