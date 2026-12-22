@@ -21398,7 +21398,7 @@ The S13-20.3 method and its standing passes, plus each fix entry's live checks.
 - **Status:** Open
 
 **1. Deliverables**
-Runs after S13-20.6 (true: it tests the deployed build). The owner's own retests, recorded in his words: the items of S13-20.4 group 1 (hand pass in the room), group 2 (camera feed and screenshot) and group 5 (iPhone), plus the header, toggle and spacing reads. **Not named by the ruling (open for the owner):** the microphone retest (S13-24's pass test) and the exhibit icon centring (part of S13-23's), both group 4 findings.
+Runs after S13-20.6 (true: it tests the deployed build). The owner's own retests, recorded in his words: the items of S13-20.4 group 1 (hand pass in the room), group 2 (camera feed and screenshot) and group 5 (iPhone), plus the header, toggle and spacing reads. **Added by the owner (Dec 21, 2026), both group 4 findings:** the microphone retest on Blue Hour Garden, signed in and in a private window (S13-24's pass test), and the exhibit header icon centring (part of S13-23's).
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.7 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-20; the S13-20.5 merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
 
@@ -21412,7 +21412,7 @@ None.
 The owner's hands, camera, keyboard and iPhone.
 
 **5. Criteria and pass test**
-**Pass test:** each item recorded with its result. A passing hand pass closes D4 and the S13-21 issue line; a passing iPhone gyroscope read closes the S13-25 issue line; a passing camera screenshot closes E1. A fail returns to its entry as a recorded finding and the line stays Open.
+**Pass test:** each item recorded with its result. A passing hand pass closes D4 and the S13-21 issue line; a passing iPhone gyroscope read closes the S13-25 issue line; a passing camera screenshot closes E1; the microphone passes when it starts and the piece responds, signed in and in a private window; the icons pass when each sits centred in its round button. A fail returns to its entry as a recorded finding and the line stays Open.
 
 ### Slice 13 fix round 2 (the owner's S13-20.4 retests)
 
