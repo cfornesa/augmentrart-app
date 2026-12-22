@@ -21784,7 +21784,7 @@ CONFIRMED: the merge was clean and all gates passed. The F11 record and this mer
 - **Model:** Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5)
 - **Mode:** the prompt names Plan Mode; documents only
 - **Branch:** `docs/s13-20-f12-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -21860,6 +21860,35 @@ No change to stored data, settings or the piece format, and none proposed.
 - With the background painted first, the "fully transparent canvas" refusal (241-242) can no longer fire while the camera is on; a build should keep that check meaningful.
 - On iPhone, room walls inside 3D transforms may also be missing from the saved picture (the code comment at 197-198 says such descendants can be omitted). UNPROVEN, and not part of this fault.
 - Rule R8 and the sandbox rule (allow-scripts only) are untouched by this fix shape.
+
+#### Prompt S13-20.F12 merge record
+
+- **Kind:** merge record
+- **Tool:** Codex (desktop app)
+- **Model:** GPT-6 (exact deployment identifier unavailable)
+- **Mode:** Medium
+- **Branch:** `main`
+- **Status:** Closed
+
+**1. Deliverables**
+
+Merged `docs/s13-20-f12-record` into main with merge commit `9ecdb89f9a4e9178634cc5a1e310136c2f9fea0c`. This close-out records the gates and closes the F12 record.
+
+**2. Functionalities**
+
+No application functionality changed. The merged branch added 84 lines to `docs/ISSUES.md` only.
+
+**3. Data structures and algorithms**
+
+No changes.
+
+**4. Testing**
+
+CONFIRMED: `npm test` passed 386/386 with zero skips on fresh database `augmentrart_s13_20_f12_merge_run_152819`. `npm run check`, the web build and `git diff --check HEAD^1 HEAD` passed. The build warned about chunk size.
+
+**5. Criteria and pass test**
+
+CONFIRMED: the merge was clean and all gates passed. The F12 record and this merge record both read Closed. S13-20 stays Open pending the device retest.
 
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
