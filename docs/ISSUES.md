@@ -21628,7 +21628,7 @@ CONFIRMED: the rechecks passed, the initial timeout occurred once, and the F9 pr
 - **Model:** Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5)
 - **Mode:** the prompt names Plan Mode; documents only
 - **Branch:** `docs/s13-20-f11-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -21747,6 +21747,35 @@ No change, and none proposed to stored data, settings or the piece format. The f
 - A microphone build made before the readout would be a guess.
 - A screenshot fix adds one tap on iPhone. Desktop behaviour stays as it is.
 - Rule R8 and the sandbox rule (allow-scripts only) are untouched by these fix shapes.
+
+#### Prompt S13-20.F11 merge record
+
+- **Kind:** merge record
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `main`
+- **Status:** Closed
+
+**1. Deliverables**
+
+Merged `docs/s13-20-f11-record` into main with merge commit `d641f4a25320bc5adda591376f33ce949385af8f`. This close-out records the gates and closes the F11 record.
+
+**2. Functionalities**
+
+No application functionality changed. The merged branch added 126 lines to `docs/ISSUES.md` only.
+
+**3. Data structures and algorithms**
+
+No changes.
+
+**4. Testing**
+
+CONFIRMED: `npm test` passed 386/386 with zero skips on fresh database `augmentrart_s13_20_f11_merge_run_143603`. `npm run check`, the web build and `git diff --check` passed. The build warned about chunk size.
+
+**5. Criteria and pass test**
+
+CONFIRMED: the merge was clean and all gates passed. The F11 record and this merge record both read Closed.
 
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
