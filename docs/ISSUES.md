@@ -22157,25 +22157,27 @@ None of its own. The traced approach, per surface (CONFIRMED, read, unless grade
 
 No change to stored data, settings or the piece format, and none proposed.
 
-*How the claims were tested.* The live site (served `index-CzOHpzMR.js`, the R5 file), signed out, read only. Google Chrome 159.0.8154.113 headed, and Playwright's WebKit 27.2 build on macOS 27.2, which is **not** iPhone Safari. The camera was a solid green canvas stream put in place of `getUserMedia`. The iOS Simulator was not available (no Xcode). Probe scripts and pictures stayed in the session's temporary folder.
+*How the claims were tested.* The live site (served `index-CzOHpzMR.js`, the R5 file), signed out, read only. Google Chrome 159.0.8154.113 headed, and Playwright's WebKit 27.2 build on macOS 27.2, which is **not** iPhone Safari. The camera was a solid green canvas stream put in place of `getUserMedia`. Those probes of the live site came first. iOS Simulator checks followed: iOS 27.3 Safari on a simulated iPhone 18 Pro, on a local read-only copy of the live site (GET requests forwarded to it), with the same kind of fake green camera. **A physical iPhone stands untested.** Probe scripts and pictures stayed in the session's temporary folder.
 
 *Graded account of the three faults.* **They do not share one cause.** Faults 1 and 2 come from the same approach, rebuilding the page and then painting over it, but from different steps. Fault 3 is not a capture fault.
 
 | Fault | Claim | Grade | Ground |
 |---|---|---|---|
 | 2, blank desktop headings | Step E causes it. A title behind the visitor, or crossing the eye plane, has a huge bounding box, and its opaque `#211c31` fill covers the picture | **CONFIRMED** (Chrome and WebKit) | Heading 90: one title box 12536x1379 px; heading 135: 34323x2670 px. Saved pixels read `#211c31`. With title painting switched off the room returns. In Chrome the step D picture alone matched the live walls, floor and feed at 0, 90, 135 and 180 |
-| 1, feed missing | Step D: the **first draw** of the SVG image does not hold the nested camera `<img>`. A later draw does. Waiting alone does not help | **CONFIRMED** in macOS WebKit; **LIKELY** on iPhone | First draw at `onload`: no feed 8 of 8, and a redraw right after `decode()` still none. First draw held back 1.5 s: none 4 of 4. A redraw 300 ms or more later: feed every time. Chrome held it on the first draw 8 of 8 |
-| 1, room scene missing | Step D: WebKit's SVG image draws no floor, ceiling or walls of the CSS 3D room | **CONFIRMED** in macOS WebKit; **LIKELY** on iPhone | The saved ground is the scene background colour, also on a later draw |
+| 1, feed missing | Step D: the **first draw** of the SVG image does not hold the nested camera `<img>`. A later draw does. Waiting alone does not help | **CONFIRMED** in macOS WebKit; **reproduced** in iOS Safari in the Simulator; physical iPhone untested | Simulator: the saved room picture had no feed while the screen showed it. macOS WebKit: first draw at `onload`: no feed 8 of 8, and a redraw right after `decode()` still none. First draw held back 1.5 s: none 4 of 4. A redraw 300 ms or more later: feed every time. Chrome held it on the first draw 8 of 8 |
+| 1, room scene missing | Step D: WebKit's SVG image draws no floor, ceiling or walls of the CSS 3D room | **CONFIRMED** in macOS WebKit; **reproduced** in iOS Safari in the Simulator; physical iPhone untested | The saved ground is the scene background colour, also on a later draw. Simulator: the saved picture had no floor while the screen showed it |
 | 1, buttons, pill and dark ground present | Step A copies them; step D draws flat elements | **CONFIRMED** (seen in both engines) | Heading 0 in WebKit saved buttons, movement cross and titles on the dark ground with no feed |
-| 1, pieces absent | Why the iPhone lost the pieces, which step E paints directly | **UNPROVEN** | The macOS WebKit picture kept them. A frame that sends no picture would be skipped silently (238) |
+| 1, pieces absent | Why the iPhone lost the pieces, which step E paints directly | **UNPROVEN** | The macOS WebKit and Simulator pictures kept them. A frame that sends no picture would be skipped silently (238) |
 | 3, no feed on `three-js-piece` | The piece's scene has an opaque background (`#101827`) and covers the video mounted behind it, **on screen as well** | **CONFIRMED** (Chrome and WebKit) | The live view shows no feed either; the picture matches it |
+
+*A delayed redraw is not a reliable patch.* In the Simulator, with a fresh camera image in the saved SVG each trial, every first draw missed it (8 of 8), and a redraw 300 ms later still missed it in 2 of 8 tries. This corrects the macOS WebKit result above, where every redraw 300 ms or more later held it.
 
 *Why F14 did not restore the feed.* CONFIRMED (read): F14 changed how the video is read (step B); the result still travels as a nested image through step D. F12's ranked candidate (the nested image) was the right step. Its wait-based description was not: a delay does not help.
 
 *Two further faults found, same approach.*
 
 - CONFIRMED (Chrome and WebKit): step E paints pieces and titles that are behind the visitor, and paints them over the controls and open dialogs. At heading 180 the desktop picture shows pieces the screen does not.
-- CONFIRMED in macOS WebKit, LIKELY on iPhone: the **image view** saves an empty frame, with the artwork missing (the same first-draw miss). Chrome saves it whole.
+- CONFIRMED in macOS WebKit and **reproduced** in iOS Safari in the Simulator (physical iPhone untested): the **image view** saves an empty frame, with the artwork missing. The cause is LIKELY the same first-draw miss. Chrome saves it whole.
 
 *Not explained.* The owner reported the feed present in Mac Safari (F12 evidence); this WebKit build loses it. The F13 report of a missing feed on an iPhone piece surface, over artwork: that path has no SVG step, and the only public piece that offers a camera is `three-js-piece`, which covers its own feed. Both stay UNPROVEN.
 
@@ -22190,11 +22192,12 @@ No change to stored data, settings or the piece format, and none proposed.
 | Image view | **No** | The same redraw, one image | None |
 
 - CONFIRMED (prototype, not committed): about 40 lines that project the walls, floor, ceiling and frame outlines from the live elements onto a canvas matched the live geometry in Chrome at headings 0, 90, 135, 180, 270 and 315, with no control, no title box and no SVG. In WebKit at 1280 and 375 the same drawing read the green feed through `createImageBitmap(video)` at all six headings. Flat colours only: piece pictures, titles and gradients were not prototyped.
+- Simulator (iOS Safari, fake camera): the same redraw matched the live screen's geometry at headings 0 and 90, and the camera read returned the camera colour 3 of 3 times. The prototype still holds no piece pictures or titles, and a fake camera in the Simulator does not prove a physical phone's real camera read.
 - LIKELY: piece pictures and titles can be drawn onto their slots with perspective by cutting each into small triangles. Not prototyped.
 - `preserve-3d` is not read by the redraw, so WebKit's SVG limit no longer applies.
 - The F14 read **survives** (it is how the feed enters). Step B's nested image, step D and step E go.
 - Cost: one new module, no dependency. The frame pictures are asked for as today (up to 12 s for a silent frame). Small differences are expected: the frame bevel and shadow, the wall gradient, and canvas text.
-- Rejected: drawing the SVG twice. It would return the feed and images in WebKit but not the room. Rejected: removing only step E. It would clear fault 2 in Chrome and leave fault 1.
+- Rejected: drawing the SVG twice, or again after a delay. A later draw does not reliably return the feed and images (2 of 8 misses at 300 ms in the Simulator), and no draw returns the room. Rejected: removing only step E. It would clear fault 2 in Chrome and leave fault 1.
 - Also possible, not recommended: an offscreen three.js render (already a dependency, not used by the interface). It gives exact perspective but takes another WebGL context on a phone that already runs live pieces.
 
 *The titles question.* Each title is an HTML `<button class="room-slot__open">` (`CollectionRoom.tsx:462`), a page element that also opens the piece. It sits **inside** the slot in the 3D world, so it moves, shrinks and turns with the room. The overlays (button groups, movement cross, zoom, dialogs, pill, status lines) are fixed to the viewport.
@@ -22248,7 +22251,7 @@ Run the room and image-view rows also in the Playwright WebKit build. Then the o
 
 *The supported approach.* Room and image view: redraw the scene onto a canvas, with the feed painted directly and no page element copied. Piece page, `/view` and exhibit overlay: keep the built path.
 
-*The feed on iPhone Safari.* **UNPROVEN.** The new approach removes the step that loses it in macOS WebKit, but the video read itself has never been isolated on the phone. If the retest still lacks the feed, the untried reads from F13 (`VideoFrame`, `ImageCapture`) come next, and after them a stated limitation: the iPhone room picture holds the scene, with its back walls painted and no feed. The overlays are settled under the spec either way, because the redraw never takes them as input.
+*The feed on iPhone Safari.* **UNPROVEN.** The new approach removes the step that loses it in macOS WebKit and in the Simulator, and the video read returned a fake camera's colour there, but a real camera read has never been isolated on the phone. If the retest still lacks the feed, the untried reads from F13 (`VideoFrame`, `ImageCapture`) come next, and after them a stated limitation: the iPhone room picture holds the scene, with its back walls painted and no feed. The overlays are settled under the spec either way, because the redraw never takes them as input.
 
 **Ramifications**
 
