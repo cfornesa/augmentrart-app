@@ -21777,6 +21777,90 @@ CONFIRMED: `npm test` passed 386/386 with zero skips on fresh database `augmentr
 
 CONFIRMED: the merge was clean and all gates passed. The F11 record and this merge record both read Closed.
 
+#### Prompt S13-20.F12: read-only record: the iPhone room screenshot leaves the camera feed out
+
+- **Kind:** record
+- **Tool:** Claude Code (desktop app)
+- **Model:** Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5)
+- **Mode:** the prompt names Plan Mode; documents only
+- **Branch:** `docs/s13-20-f12-record`
+- **Status:** Open
+
+**1. Deliverables**
+
+This record. Read on a fresh clone at `origin/main` `7693a8359bb5b1bba93444c66ef5fe0599c120ec`. No code changed; no app, suite or browser was run, so every statement about what a screen or device does comes from the source, the owner's report or platform documents. It closes at its merge.
+
+*The owner's evidence (S13-20.7 retest, current live version, as relayed in this run's starter).* On iPhone the camera feed renders live as the room background, but the saved `room-view.png` (the download completes and the file is in Files) shows the pieces and titles on a plain dark wall, with no feed. On the Mac (Safari and Chrome) the saved screenshot includes the feed. The standing rule broken: a screenshot shows the exact view, camera feed included (S13-14, ruling Q3). The owner's first phone report (saves nothing, camera in a corner) came from an outdated cached version.
+
+**This record supersedes the fault-2 half of the S13-20.F11 record** ("the iPhone screenshot save"). F11 graded the download hand-off LIKELY and proposed a share sheet with a "Save picture" button. The download completes and the file holds a picture, so the hand-off is not this fault and that fix shape would not put the feed into the picture. F11's microphone half stands unchanged.
+
+**2. Functionalities**
+
+None of its own. The traced path follows.
+
+*The room capture as built* (CONFIRMED, read; `src/web/components/WallOverlay.tsx` unless named):
+
+1. "Take screenshot" calls `shot.capture()` (`CollectionRoom.tsx:476`), then `useRoomCapture` (254-274), then `renderRoomScene(scene)` (156).
+2. The camera layer is the first child of the scene (`CollectionRoom.tsx:445`), under the room world and the controls. `RoomCamera.tsx:59-60` portals the live `<video>` into it. It fills the whole scene (`styles.css:669-671`), and the back and rear walls turn transparent while it is there (1237, 1304).
+3. `cloneRoomScene` (126-143, called at 161) deep-clones the scene and inlines computed styles. `cloneNode` does not carry `srcObject`, so the cloned video has no stream.
+4. **The video frame enters here (162-172).** The *live* `<video>`, not the clone, is found by `.room-camera-wall video`. `drawCamera` (12-23) calls `context.drawImage(video, ...)` (21) on an off-screen canvas of the video's on-screen size, mirrored and cover-cropped. That canvas becomes a PNG data URL (171). If `videoWidth` or `videoHeight` is zero, the step is skipped with no message.
+5. Piece frames are asked for PNGs and the resting images are inlined (178-196). Frame and title positions are read from the live scene (199-202).
+6. `replaceRoomCameraVideo` (145-154, called at 205) swaps the cloned video for an `<img>` holding the camera data URL.
+7. The clone is serialised into SVG `<foreignObject>`, loaded as an SVG data-URL image, and drawn to the final canvas at the image's `onload` (207-221). **This is the only route by which the feed reaches the saved picture.**
+8. Piece frames and titles are then painted **straight onto the canvas** (222-240), outside the SVG.
+9. `canvas.toBlob`, then an anchor download (243, 265-269).
+
+No capture library is used (CONFIRMED: no such call in `src` and the steps above are the whole path), so no library placeholder replaces the video.
+
+*The desktop path* (CONFIRMED that the code is the same; there is no device or browser branch). The feed is in the desktop picture because step 7 paints the nested `<img>` there (owner's evidence). Chrome and desktop Safari run identical steps to iPhone Safari.
+
+**3. Data structures and algorithms**
+
+No change to stored data, settings or the piece format, and none proposed.
+
+*The iPhone path: candidates.* The saved picture's contents split along the two paint routes: what step 8 paints directly (pieces, titles) is there; what only step 7 can paint (the feed) is not.
+
+1. **LIKELY, ranked first: the nested camera image is not ready when the outer SVG is drawn (step 7).** The outer image's `onload` fires, and `drawImage` runs, before WebKit has decoded the `<img>` inside it. Nothing waits for or checks that inner image (CONFIRMED, read). WebKit's [bug 39059](https://bugs.webkit.org/show_bug.cgi?id=39059), still NEW, describes this race for a data-URL image embedded in an SVG drawn to a canvas, and says waiting after `onload` is not reliable for large data or slow hardware. A full-scene camera PNG on a phone is both. Limits: that report is about SVG `<image>`, not an `<img>` inside `foreignObject`, and names no iOS difference. That desktop Safari wins the race through speed is an inference. No iPhone or WebKit run was made.
+2. **UNPROVEN: `drawImage(video, ...)` returns a blank or black frame on iPhone (step 4).** The feed covers the whole scene, so a black or empty frame could also read as a plain dark wall. WebKit has had this fault ([bug 217578](https://bugs.webkit.org/show_bug.cgi?id=217578), marked fixed in 2020). The code sets `muted` and `playsInline` and reads a video that is visibly playing.
+3. **UNPROVEN: `videoWidth` is zero at capture, so steps 4 and 6 are skipped (step 4)** and the empty cloned video is serialised. The skip is CONFIRMED in code; a zero size on a video that renders live is not expected.
+
+*Ruled out.* The frame is not drawn from the cloned document (CONFIRMED, step 4 reads the live element). The clone's missing stream is handled by step 6 whenever step 4 produced a picture (CONFIRMED). The download hand-off is not the fault (owner's evidence). A cause outside the app's reach is **not** claimed: UNPROVEN.
+
+*Telling 1 from 2 (one owner read, no code).* On the iPhone, take a piece-page screenshot with the camera on, on a piece where the feed shows over the artwork (overlay placement). That path draws the live video straight onto its canvas with no nested image. Feed present: `drawImage(video)` works there, which leaves candidate 1. Feed absent too: candidate 2.
+
+*The other capture surfaces* (CONFIRMED, read):
+
+- **Piece page and `/view`:** `useFrameCapture` (49-70), then `composePieceCamera` (30-45). It draws the piece PNG and the live sibling `<video>` directly on one canvas. It **does not share** the nested-image step (7). It shares the `drawImage(video)` call (candidate 2).
+- **Exhibit overlay (the full-art dialog in the room, gallery and artist wall):** the same `useFrameCapture` (427) and `composePieceCamera`, so the same answer. The room's own camera feed is not part of this picture; only a camera started for the overlay's piece is found, as the frame's sibling.
+- **Image view:** `ImmersiveImage.tsx:66-79` uses the same SVG route, but mounts no camera, so it has no feed to lose.
+- **Room download and artist wall download:** not screenshots; not traced.
+
+*Smallest fix shape (candidate 1 only; candidates 2 and 3 do not stand CONFIRMED or LIKELY).*
+
+- `src/web/components/WallOverlay.tsx`, `renderRoomScene`: stop passing the feed through the SVG. Keep the off-screen camera canvas from step 4 (no data URL). When it exists, paint the final canvas in this order: the scene's background colour; the camera canvas at the video's rectangle and computed opacity; the SVG, with the clone's root background made transparent and the cloned camera video removed; then frames and titles as today. `drawImage` of a canvas is synchronous, so nothing is left to decode. The camera is the bottom DOM layer, so walls, pieces and controls stay above it. `replaceRoomCameraVideo` (145-154) then has no caller and goes.
+- `tests/cameraScreenshot.test.ts`: replace the replacement test (35-54) with a test of the new paint order.
+- With the camera off, the path stays exactly as it is. With it on, the desktop picture should look as it does now.
+
+**4. Testing**
+
+- This record: the diff holds only `docs/ISSUES.md`; `git diff --check` clean; no code, suite or browser run.
+- Why the S13-14 proofs passed: CONFIRMED that `tests/e2e/cameraScreenshot.public.spec.ts` uses a canvas stream in place of a camera, and `playwright.config.ts` runs Chromium only, also for the iPhone project. WebKit's decode timing and iPhone video frames were not exercised.
+- For a later build: the unit test above; the existing camera screenshot spec at 375 and 1280 still passing; then the owner's iPhone and Mac retest. Chromium cannot prove the iPhone result.
+
+**5. Criteria and pass test**
+
+**Pass test for this record:** committed on `docs/s13-20-f12-record`, pushed, and verified with `git ls-remote origin docs/s13-20-f12-record`; the diff holds only `docs/ISSUES.md`. It is a record and an implementation go for nothing.
+
+**Ramifications**
+
+- The S13-20.7 iPhone screenshot item does not pass, so S13-20 stays Open and slice 13 cannot close on it.
+- S13-14 reads Closed and its real-device check has now failed. This record changes no line outside S13-20; where the finding returns is the owner's ruling.
+- The F11 share-sheet fix should not be built for this fault.
+- A fix for candidate 1 rests on a LIKELY cause. If the iPhone retest still lacks the feed, candidate 2 is next, and S13-14's "Changes if" (video texture for 3D surfaces) comes into question.
+- With the background painted first, the "fully transparent canvas" refusal (241-242) can no longer fire while the camera is on; a build should keep that check meaningful.
+- On iPhone, room walls inside 3D transforms may also be missing from the saved picture (the code comment at 197-198 says such descendants can be omitted). UNPROVEN, and not part of this fault.
+- Rule R8 and the sandbox rule (allow-scripts only) are untouched by this fix shape.
+
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
 - **Depends on:** S13-23 merged (true: one view-angle limit is shared by hand Look, Orbit and the turn buttons, and S13-23 settles it). S13-22 first is a sequencing choice: the two share files, not logic.
