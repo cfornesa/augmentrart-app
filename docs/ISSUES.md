@@ -21357,6 +21357,67 @@ No migration was run outside the publish flow. Development was not touched. No m
 
 **Not judged, stands with the owner (S13-20.7):** hand navigation, a real camera, microphone hearing, a physical gyroscope, iPhone Safari, real whole-screen Fullscreen and Escape.
 
+#### Prompt S13-20.R3: re-deploy with the F7 fixes and live verification
+
+- **Kind:** re-deploy and deployed verification (continuation of the S13-20.6 deploy record)
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** as named by the starter
+- **Mode:** the starter names Plan Mode for the record parts; the session ran in auto mode
+- **Branch:** `feat/replit-deploy-slice13-fixes`
+- **Status:** Open
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R3 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177). The record reads Open in this run; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
+
+**Record (Dec 22, 2026).** Grades: CONFIRMED, LIKELY, ASSUMPTION. The walk is automated; no public, willingness-to-pay or WCAG claim rests on it. No source file changed and no finding is fixed here.
+
+**1. Deliverables (record).** (D1) `main` `4d6cee03b13c8a07270f4850bf62d4ebef16750f` (the S13-20.F7 fixes, merged) published to augmentrart.com. (D2) This record (`docs/ISSUES.md` only).
+
+**Result in one line:** published; F1 and F2 pass live; **not all checks pass: a full turn in the room shows a gap behind the visitor.**
+
+**2. Functionalities (record).**
+
+*Workspace before sync.* Head `1983edb`, two unpushed empty "Published your App" commits on `149f7b0`; nothing uncommitted. CONFIRMED.
+
+*Sync and workspace before publish.* The Git panel's fetch, then its "Pull" (not "Sync Changes", so nothing was pushed to GitHub). The head was then `ff0720f`: two empty publish commits (`778ecfc`, `ff0720f`) on `4d6cee0`, tree `5a05e1a5`, the same tree as `4d6cee03`. CONFIRMED.
+
+*Migrations and guard.* No migration file changed since `149f7b0`. The development ledger held 16 rows, latest `0016_artist_atmosphere.sql`, before and after the publish. **Guard: no database change was proposed and no approval screen showed.** The production database was not read. CONFIRMED, except as stated.
+
+*Publish.* The publish ran to Live. CONFIRMED.
+
+*GitHub and workspace after publish.* GitHub `main` stayed at `4d6cee03b13c8a07270f4850bf62d4ebef16750f`; no publish commit reached it. The workspace head is `182c216`, three unpushed empty publish commits on `4d6cee0`. CONFIRMED.
+
+**3. Data structures and algorithms (record).** No migration, schema, code, dependency or format change.
+
+**4. Testing (record).**
+
+*Served files.* A `git archive` export of `4d6cee03` was built with `npm ci` and `npm run build`, using the public Clerk key read from the served JavaScript. `index-BScyQMx-.js` (SHA-256 `3f8c4a7be607…`), `index-DZthZ4ad.css` (`04f39e60a7cd…`), `vision_bundle-DgWtOzgL.js` and the monogram SVG match byte for byte (`cmp`). `index.html` differs only by a `https://i.replit.com/script.js` tag the served page carries at the end of the body. CONFIRMED.
+
+*Method.* The owner's installed Google Chrome 159.0.8154.113, headed, a fresh signed-out profile per width (0 cookies), driven by Playwright at 375x812 and 1280x800, device scale 2. This is not an Incognito window. The camera was Chrome's fake device; no real camera or microphone was used. Screen results are read from the painted page pixels, separately from the app's own screenshot download. The pictures were kept in the session's temporary folder, not in the repository. `npm test` and `npm run check` were not run: this run changes no source file.
+
+| # | Check | Result at 375 and 1280 |
+|---|---|---|
+| 1 | Served JavaScript and CSS equal a local build | PASS |
+| 2 | F1, camera on: the feed shows on screen in the room | PASS: at every sampled back-wall point (337 of 337 at 375, 390 of 390 at 1280) the painted pixel is the fake feed's green, and changes when only the video element is hidden. 38 and 50 points also changed over 0.7 s |
+| 3 | F1, camera off: the back wall shows the room's wall colour | PASS: the set colour `#2e4a62`; the most common painted pixel is rgb(46,74,98) at 309 of 337 and 326 of 390 points |
+| 4 | Room screenshot frames the pieces with titles | PASS: 375x672 and 1280x640, camera off; the camera-on downloads were also saved |
+| 5 | A full turn shows no gap behind the visitor | **FAIL** (see F3) |
+| 6 | F2: no Gyroscope button on the room, the immersive view of Blue Hour Garden and of the Three.js piece, or the image view of Blue Hour Garden | PASS: none |
+| 7 | No "Try again" button | PASS: none on `/room` (camera off and on), the two immersive views, the image view, or the Blue Hour Garden piece and view pages |
+
+*Sensor evidence for check 6.* The machine is a Mac mini (`Macmini9,1`). In the page: `navigator.platform` `MacIntel`, `maxTouchPoints` 0, `DeviceOrientationEvent.requestPermission` defined, and in 3 s one `deviceorientation` event with no numeric reading (0 readings). CONFIRMED.
+
+**5. Criteria and pass test (record).** Every check is recorded with its result. **Passed:** 1 to 4, 6 and 7. **Failed:** 5.
+
+*F3: the room has no rear wall.* CONFIRMED. With the camera off, turning with "Turn right" in 5-degree steps through 360 degrees, a marker colour set on the scene background in the test browser showed through from 95 to 215 degrees at 375 (up to 1757 of 2304 grid points) and from 70 to 240 degrees at 1280 (up to 2012 of 2304). Without the marker, at 180 degrees the view behind is the bare scene background (`#353044`). Read on the live page: `.room-back-wall` has `transform-style: flat`, so its `::after` layer's `translateZ(2200px)` does not move it; the layer paints on the back wall itself and nothing stands behind the visitor. LIKELY in the live build since S13-23.2 (`a2f5e11`), which added that layer; not a change of this publish. The S13-23.2 and S13-20.F7 records say the wall closes the room through a full turn; the live result does not bear that out. With the camera on the feed fills the area behind, so the gap shows with the camera off.
+
+*Observations (not graded, not fixed).* CONFIRMED (seen in the pictures).
+- On screen the back wall is one flat colour; the downloaded screenshot draws it with a gradient.
+- R2's O1 (at 375 the piece is drawn over the movement controls in the screenshot), O2 (zoom slider track missing) and O3 (titles larger and tighter than live) still stand.
+
+**Ramifications.** The F7 fixes are live: the camera feed and the chosen wall colour now show in the room, and desktop Chrome with no sensor offers no Gyroscope button. F3 affects every visitor who turns past about 70 to 95 degrees with the camera off. It needs the owner's routing before or with the S13-20.7 retest of full-circle turning; it is not fixed here.
+
+**Not judged, stands with the owner (S13-20.7):** hand navigation, a real camera, microphone hearing, a physical gyroscope, iPhone Safari, real whole-screen Fullscreen and Escape.
+
 #### Prompt S13-20.4: the owner's retests
 
 - **Kind:** owner pass
