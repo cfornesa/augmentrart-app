@@ -22393,8 +22393,8 @@ Origin and both tips as reported; the diff holds only the files this entry names
 
 - **Depends on:** none.
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** `src/web/styles.css`, `src/web/App.tsx`, `src/web/components/SiteHeader.tsx` (only if CSS is not enough), `src/web/components/scheme/SettingsPanel.tsx` (the existing switch), `src/web/features/rooms/CollectionRoom.tsx` (Room atmosphere), `src/web/features/download/DownloadButton.tsx`, `src/web/features/identity/AccountPage.tsx`, `src/web/components/WallOverlay.tsx` (the exhibit view), tests, `docs/ISSUES.md`, `docs/DESIGN.md` (to be proven by S13-26.1)
-- **GitHub number:** none yet
+- **Changes:** `src/web/styles.css`, `src/web/App.tsx`, `src/web/components/SiteHeader.tsx`, `src/web/components/WallOverlay.tsx`, `src/web/components/scheme/SettingsPanel.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/download/DownloadButton.tsx`, `src/web/features/identity/AccountPage.tsx`, `tests/siteChrome.test.ts`, `tests/sonicSettings.test.ts`, `tests/downloadBundles.test.ts`, `tests/overlay.browser.ts`, `tests/overlay.mount.tsx`, `tests/e2e/siteChrome.spec.ts`, `tests/e2e/public.spec.ts`, `tests/e2e/directory.spec.ts`, `tests/e2e/roomInstruments.public.spec.ts`, `docs/ISSUES.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md` (paths proven by the S13-26.1 record)
+- **GitHub number:** 183
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** S13-20.4 header, toggle and spacing rulings and the scope correction; return paths S13-18 and S13-12
@@ -22438,7 +22438,7 @@ Browser measurements at 375, 768, 1280 and 1920: logo left edge 0 and menu right
 - **Tool:** Claude Code
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
-- **Branch:** `docs/s13-26-header-toggles-spacing-record`
+- **Branch:** `docs/s13-26-header-toggles-record`
 - **Status:** Open
 
 **1. Deliverables**
@@ -22456,7 +22456,101 @@ None.
 `git diff --check` clean; the diff holds only `docs/ISSUES.md`.
 
 **5. Criteria and pass test**
-**Pass test:** the record is committed, pushed on `docs/s13-26-header-toggles-spacing-record` and verified with `git ls-remote`. It is a record and an implementation go for nothing; the build waits for Prompt S13-26.2 and the owner's sign-off.
+**Pass test:** the record is committed, pushed on `docs/s13-26-header-toggles-record` and verified with `git ls-remote`. It is a record and an implementation go for nothing; the build waits for Prompt S13-26.2 and the owner's sign-off.
+
+**Record (Prompt S13-26.1, Dec 21, 2026).** Claude Code (desktop app); the starter names Claude Sonnet 5.5, the session ran as Claude Sonnet 5.6. Read-only, on a fresh clone at `origin/main` `a4ddb502a55f1edf1730497660fa3919c9708abd` (origin `https://github.com/cfornesa/augmentrart-app.git`, verified, no correction). No code, suite or browser run, so every layout claim is read from source and rules, not measured. The part 1 lines that ask for browser proof and for blocks measured at 768 and 1280 are therefore **not met here**; the S13-26.2 browser run carries them. The branch name is `docs/s13-26-header-toggles-record`, as the starter names it; the prompt lines above are corrected to it. A record, not an implementation go.
+
+- **Status:** Open
+
+**1. Deliverables**
+
+*A. The header today and the edge rules.*
+
+- CONFIRMED: `SiteHeader` (`src/web/components/SiteHeader.tsx:39-53`) renders `header.chrome-header` holding the logo link `.chrome-home`, the hamburger `.chrome-toggle` and `nav#site-menu.chrome-menu`. It is mounted once, at `src/web/App.tsx:93-98`.
+- CONFIRMED: the side gap comes from two rules only: `.chrome-header { padding: 0 max(16px, calc((100vw - 1200px) / 2)); }` (`src/web/styles.css:778-787`) and `.chrome-menu { right: max(16px, calc((100vw - 1200px) / 2)); }` (`styles.css:799-807`). The logo and hamburger have no margin of their own, and `body` has `margin: 0`.
+- **Build decision:** header horizontal padding becomes `0`; the dropdown `right` becomes `0`. The height stays 64 px (`styles.css:9`).
+- CONFIRMED (rules): at 860 px and above (`styles.css:821-836`) the hamburger is hidden and the menu is `position: static` in the flex row, so `right` does not apply and `justify-content: space-between` puts the last menu item at the right edge once the padding is 0. Below 860 px the menu is absolute and leaves the row, so the hamburger's 44 px box sits at the right edge; from 601 to 859 px the dropdown needs `right: 0`; at 600 px and below it already has `right: 0; width: 100%` (`styles.css:837-843`). The 860 px breakpoint does not change.
+- LIKELY: "0 margin or padding" is read as the logo box and the menu box touching the screen edge (the 40 px image sits 2 px inside its 44 px light box, and the menu glyph is centred in its button).
+- CONFIRMED (rule), LIKELY (effect): `.chrome-header :focus-visible` has `outline-offset: 2px` (`styles.css:820`), so at the edges the focus ring would be cut off. The build uses an inward offset.
+
+*B. Header presence, route by route.* CONFIRMED from `src/web/App.tsx:89-99` (two route tables: the first mounts the header on `*` and `null` on three paths) and `:100-128`.
+
+| Surface | Header today | Mechanism |
+|---|---|---|
+| `/` (home, universe and grid) | yes | `*` route |
+| `/artists`, `/artist/:slug` | yes | `*` route |
+| `/artist/:slug/wall` | yes | `*` route |
+| `/room` (collection and artist room) | yes; hidden when expanded | `*`; CSS `styles.css:1262` |
+| `/piece/:slug` | yes | `*` route |
+| `/view/:slug`, both forms | **no** | route element `null` (`App.tsx:92`) |
+| `/room/image/:slug` | **no** | route element `null` (`App.tsx:91`) |
+| Exhibit overlay (all entries) | **covered** | portal to `body`, fixed, `inset: 0`, `z-index: 1000` (`WallOverlay.tsx:438`, `styles.css:689, 940`); header is `z-index: 40` |
+| `/embed/:slug` | no | route element `null` (`App.tsx:90`); correct |
+| `/room` and `/room?artist=` inside an embed | **yes, wrong** | the room and wall embed codes point here (`CollectionRoom.tsx:519-520`, `ArtistWall.tsx:132`), with no embed marker |
+| `/room/image/:slug?embed=1` | no | route `null`; correct, and must stay so |
+| `/workspace` and its pages, `/account`, `/account/security`, `/admin` | yes | `*` route |
+| `/sign-in`, `/sign-up`, `/feed`, `/post/:slug`, not found | yes | `*` route |
+
+- CONFIRMED: the exhibit overlay opens from the room, the artist wall (`ArtistWall.tsx:135`), the home grid and artist grid (`GridView.tsx:16`), the piece slideshow (`ControlBar.tsx:142`) and the gallery immersive view (`PieceViewer.tsx:222`). One change to `WallOverlay` covers all of them.
+- CONFIRMED (CSS): an expanded or fullscreen standalone view (`styles.css:609, 1178`) and expanded room or image room (`styles.css:1140, 1262`) already cover or hide the header.
+- **Build decision (one presence rule):** omit the header when the page is embedded (path `/embed/…`, an `embed` query value, or `window.self !== window.top`) or fullscreen; otherwise show it. The frame check also covers room embed codes already copied to other sites. `/view` and `/room/image` leave the `null` list.
+- CONFIRMED (rule), LIKELY (effect): `.standalone-view > .piece-viewer--standalone { height: 100dvh; }` (`styles.css:1292-1293`) would push the control bar 64 px below the fold under a header. The build subtracts `--site-header-height`, not in the fullscreen state. `.room-page` already subtracts it (`styles.css:844`).
+
+*C. The exhibit overlay with a header above it.*
+
+- CONFIRMED: root `div.room-overlay.full-art-overlay`, `role="dialog"`, `aria-modal="true"` (`WallOverlay.tsx:438`); top bar `header.full-art-header` (`:440-455`); Previous and Next in `nav.full-art-nav` (`:480-483`).
+- CONFIRMED (code): `useDialogFocus` (`HandGuide.tsx:21-60`, used at `WallOverlay.tsx:431`) pulls any focus outside the root back to Close, wraps Tab inside the root, and closes on Escape.
+- LIKELY: so only moving the overlay down below the page header fails: the header links could not be reached by keyboard, a click would have its focus pulled away, and Escape with focus in the header would not close the overlay. **Build decision, the smallest shape:** render the site header as the first child *inside* the dialog root, passed through `ViewingContext` from `App.tsx` (a component must not import the identity feature). The focus trap, Close (`data-dialog-initial`), Escape and Previous/Next then work unchanged.
+- The same build handles what that shape brings:
+  - LIKELY: with the hamburger menu open, the overlay's Escape listener on its root runs before `SiteHeader`'s listener on `document` (`SiteHeader.tsx:18-31`) and would close the whole overlay. `SiteHeader` takes Escape on its own element with a native listener and stops it there.
+  - CONFIRMED: `id="site-menu"` would appear twice (`SiteHeader.tsx:43, 46`). Use `useId`.
+  - LIKELY: a header link to the current route (the logo on home) would leave the overlay open. A link in the header closes the overlay.
+  - CONFIRMED (specificity): `.full-art-overlay button` (`styles.css:1212`) would restyle the hamburger and Sign out. Scope it away from the header.
+  - CONFIRMED (code): the overlay omits the header when its own `fullscreen` is true (this includes the fallback used when the browser refuses fullscreen, `WallOverlay.tsx:312-340, 430`) or when `document.fullscreenElement` is set (it may portal into a fullscreen room, `:381`).
+  - ASSUMPTION until the browser run: on short screens the 64 px header with `.full-art-details` (`max-height: 35dvh`) and the frame's `flex-basis: 40dvh` (`styles.css:1296-1297`) may push Previous/Next off screen, and a tall `.overlay-dialog` (`z-index: 12`) may sit under the header. Measure at 375 by 667.
+
+*D. Checkbox sweep.* CONFIRMED by a search of `src` for `checkbox`, `role="switch"` and dynamic type setting. No workspace, editor or uploads checkbox exists (the editor uses selects, uploads uses radios). Third-party Clerk screens were not inspected (ASSUMPTION: out of reach of this entry).
+
+| File and line | Controls | Surface |
+|---|---|---|
+| `CollectionRoom.tsx:122` | Room atmosphere: microphone on or off | artist's room, owner only |
+| `CollectionRoom.tsx:126` | one box per microphone effect, seven (`sonicPresets.ts:47-52`) | same |
+| `AccountPage.tsx:143` | show me in the artist directory | account (already `role="switch"`, drawn as a box, `styles.css:528-529`) |
+| `AccountPage.tsx:151` | show my profile photo | account (same) |
+| `DownloadButton.tsx:26` | four download include choices (`:21-22`) | download dialog (S13-13), every surface that offers download |
+
+- **Download dialog:** LIKELY the ruling reaches it. His words are "any checkboxes"; each of the four is an independent include choice, on or off, which is what a toggle shows. The Q4 ruling read the same words the same way.
+- CONFIRMED: the switch component is `SettingSwitch` (`SettingsPanel.tsx:57-60`), already used for Sound engine and Mute (`:76-77`, S13-12.2) in the piece, room and exhibit Sound dialogs.
+- CONFIRMED, correcting the planning finding: it is **not a slider today**. It is a pill button that reads "On" or "Off" (`styles.css:1269-1270`), with no track or thumb. **Build decision:** restyle that one component as a track and thumb slider (keeping `role="switch"`, `aria-checked`, its name and a 44 px target), then use it for every row above. Sound and Mute change look with it.
+- CONFIRMED (specificity): `.full-art-overlay button` (`styles.css:1212`) and `.room-page button` (`styles.css:664`) outrank `.scheme-switch`. The slider rule must outrank both.
+- CONFIRMED: `tests/downloadBundles.test.ts` expects four `type="checkbox"` and must change. LIKELY stale already since S13-12.2: `tests/e2e/public.spec.ts:440, 745` and `tests/e2e/roomInstruments.public.spec.ts:31, 41` ask for a `checkbox` named Mute or Sound engine.
+
+*E. Spacing below the header.*
+
+- CONFIRMED (rules): the header has no space below it; each page sets its own. With room: home `.site-header` 44 px; piece and artist 68 (`styles.css:170`); editor 72; publishing 76; workspace, posts, create, uploads 80; account 54; directory 24.
+- CONFIRMED (rules): `.room-atmosphere-settings` (`CollectionRoom.tsx:104`) has **no rule**. It sits in the flex column `.room-page` (`styles.css:660`) straight after `.room-toolbar` (`:662`), with no side padding and no gap. The room's status lines and `.room-help` have no rule either.
+- LIKELY: this is the compression the owner saw.
+- CONFIRMED (rules), LIKELY compressed (not reported): `/admin` has no top padding and its first child is an `h1` with `margin: 0` on top (`styles.css:289`, `AdminPage.tsx:123-124`). `/feed` (`FeedPage.tsx:68`) has no page rule and only default paragraph margins.
+- ASSUMPTION: why the iPhone reads properly is not explained by the code; no media query treats the atmosphere block differently by device.
+- **Build decision:** add spacing for the atmosphere block, room status and help lines, admin and feed only inside `@media (min-width: 761px) and (min-height: 600px)`. 761 sits above the built phone boundary (760), and the height test keeps out iPhones turned sideways, which are wider than 761 px (LIKELY, from common viewport sizes, not measured). Portrait tablets are inside it. A desktop window under 600 px tall keeps today's spacing. The existing phone rules (600, 760, 767 px) are not edited. The header edge change does reach the iPhone, by the edge ruling; spacing below the header does not.
+
+*F. Build file list.* CONFIRMED to exist on the pinned tree (`git ls-files`): the paths in this entry's corrected `Changes` line. `docs/ARCHITECTURE.md` is added because it says the standalone view has no site corners ("S8-06 standalone view"); `docs/DESIGN.md` says the same under "Standalone view". No new file is needed. Not needed: `ImmersiveImage.tsx`, `PiecePage.tsx`, `HandGuide.tsx`.
+
+**2. Functionalities**
+
+None of its own. This record changes no behaviour.
+
+**3. Data structures and algorithms**
+
+One edge rule (A), one presence rule (B), one header inside the exhibit dialog (C), one switch component restyled (D), one guarded spacing block (E). No stored value, table or piece format changes.
+
+**4. Testing**
+
+`git diff --check` clean; the diff holds only `docs/ISSUES.md`. No code, suite or browser run. The S13-26.2 browser proof must add to the entry's part 4: iPhone landscape spacing unchanged; `/room` inside a frame shows no header; the exhibit overlay at 375 by 667 with Previous, Next, Close and the menu; Escape with the menu open closes the menu only; fullscreen and the refused-fullscreen fallback show no header. Logo and menu edges are measured against the document's client width (a desktop scrollbar is outside it).
+
+**5. Criteria and pass test**
+
+**Pass test:** this record is committed, pushed on `docs/s13-26-header-toggles-record` and verified with `git ls-remote`. Its status closes at the S13-26.3 merge. It is an implementation go for nothing.
 
 #### Prompt S13-26.2: build
 
