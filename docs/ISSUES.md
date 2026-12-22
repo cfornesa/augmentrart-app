@@ -21472,6 +21472,30 @@ Build order: **S13-22, S13-23, S13-26, S13-24, S13-21, S13-25.** Only the depend
 8. **Deploy and retest.** No entry here deploys. Recommendation: after the six merges, one added pair of prompts under S13-20 for the deploy with walk and the owner's retests; the S13-21 and S13-25 issue lines close there.
    **Ruling (owner, Dec 21, 2026):** two prompts join S13-20 after the six fix entries merge: S13-20.6 (deploy) and S13-20.7 (owner retest round 2).
 
+#### Merge of `docs/s13-fix-round-planning`
+
+- **Kind:** merge
+- **Tool:** Codex (desktop app)
+- **Model:** GPT-6
+- **Mode:** chat
+- **Branch:** `docs/s13-fix-round-planning`
+- **Status:** Closed
+
+**1. Deliverables**
+CONFIRMED: merge commit `82c3022b9e4fe8cb4cb8f5ce7c746a668b8aa7df` carries the six fix entries and routed Slice 14 and 15 notes. This close-out records the merge and gates. The six entries and their prompts remain Open.
+
+**2. Functionalities**
+The planning records are on `main`. No application behaviour changes.
+
+**3. Data structures and algorithms**
+None. Only `docs/ISSUES.md` changed.
+
+**4. Testing**
+CONFIRMED: origin and pinned tips matched. The patience diff holds one file, 850 additions and one reworded deletion. The corrected deletion count was 2 including the header. All 373 tests passed on fresh database `augmentrart_s13_fixplan_merge_run_182123`. Type check, web build and merge diff check passed. The build warned about chunk size.
+
+**5. Criteria and pass test**
+CONFIRMED: this merge record is Closed and S13-21 through S13-26 remain Open. The close-out changes only this planning entry. The remote tip is verified after pushing.
+
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
 - **Depends on:** S13-23 merged (true: one view-angle limit is shared by hand Look, Orbit and the turn buttons, and S13-23 settles it). S13-22 first is a sequencing choice: the two share files, not logic.
