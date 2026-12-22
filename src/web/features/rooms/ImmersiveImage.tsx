@@ -1,3 +1,4 @@
+import { useGyroscope, gyroIcon } from '../../components/useGyroscope.js';
 import { useFloatRepeat } from '../../components/scheme/MovementCross.js';
 import { HandGuideDialog } from '../../components/HandGuide.js';
 import { useEffect, useRef, useState } from 'react';
@@ -13,6 +14,10 @@ export default function ImmersiveImage() {
   const [piece, setPiece] = useState<GalleryPiece | null>(null);
   const [loading, setLoading] = useState(true);
   const [angle, setAngle] = useState({ x: 0, y: 0 });
+  const gyro = useGyroscope(({ yaw, pitch }) => setAngle(a => ({
+    x: Math.max(-35, Math.min(35, a.x + pitch)),
+    y: Math.max(-55, Math.min(55, a.y - yaw)),
+  })));
   const scene = useRef<HTMLElement>(null);
   const [zoom, setZoom] = useState(.5);
   const [openDialog, setOpenDialog] = useState<OverlayDialog>(null);
@@ -114,9 +119,12 @@ export default function ImmersiveImage() {
         <div className="image-room__art"><img src={piece.thumbnailUrl} alt={piece.title} draggable={false} /></div>
       </div>
       <ButtonGroup side="left">
+        <IconButton name="Gyroscope" icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d={gyroIcon} /></svg>}
+          pressed={gyro.active} onClick={gyro.available ? () => void gyro.toggle() : undefined} />
         {!embedded && <Link className="scheme-back" to="/room">Back to room</Link>}
         <IconButton name="Take screenshot" icon={<span>▣</span>} onClick={() => void capture()} />
       </ButtonGroup>
+      {gyro.error && <span role="status">Gyroscope permission unavailable.</span>}
       {shotFailed && <span className="piece-shot-status" role="status">No picture could be taken.</span>}
       <ButtonGroup side="right">
         <IconButton name="Image controls" icon={<span>⚙</span>} pressed={openDialog === 'settings'} onClick={() => setOpenDialog(openDialog === 'settings' ? null : 'settings')} />

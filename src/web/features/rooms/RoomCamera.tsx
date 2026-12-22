@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { HandSample } from '../../../core/handGrammar.js';
 import type { HandStatus } from '../../components/scheme/Toast.js';
+import { announceViewDriver } from '../../components/useGyroscope.js';
 import { sharedTracking } from '../../sharedTracking.js';
 
 export default function RoomCamera({ wall, controlsHost, onSample, onTrackingChange }: { wall: HTMLDivElement | null; controlsHost: HTMLDivElement | null; onSample(sample: HandSample, now: number): void; onTrackingChange(active: HandStatus): void }) {
@@ -12,6 +13,13 @@ export default function RoomCamera({ wall, controlsHost, onSample, onTrackingCha
   const [opacity, setOpacity] = useState(100);
   const [error, setError] = useState('');
   const [starting, setStarting] = useState(false);
+  useEffect(() => {
+    function driver(event: Event) {
+      if ((event as CustomEvent<{ driver: string }>).detail.driver === 'gyroscope') setHand(false);
+    }
+    window.addEventListener('augmentrart:view-driver', driver);
+    return () => window.removeEventListener('augmentrart:view-driver', driver);
+  }, []);
   const stream = useRef<MediaStream | null>(null);
   useEffect(() => {
     if (!active) return;
@@ -54,7 +62,7 @@ export default function RoomCamera({ wall, controlsHost, onSample, onTrackingCha
     {controlsHost && createPortal(<div className="room-camera-controls">
       <button type="button" disabled={starting} onClick={() => { setError(''); if (active) { setHand(false); setActive(false); } else { setStarting(true); setActive(true); } }}>{active ? 'Stop camera' : 'Start camera'}</button>
       {active && <><label>Camera opacity <input type="range" min="0" max="100" value={opacity} onChange={e => setOpacity(Number(e.target.value))} /></label>
-        <button type="button" aria-pressed={hand} onClick={() => setHand(!hand)}>{hand ? 'Stop hand navigation' : 'Start hand navigation'}</button></>}
+        <button type="button" aria-pressed={hand} onClick={() => { if (!hand) announceViewDriver('hand'); setHand(!hand); }}>{hand ? 'Stop hand navigation' : 'Start hand navigation'}</button></>}
       <small>Your camera stays on this device.</small><span role="status">{error}</span>
     </div>, controlsHost)}
   </>;

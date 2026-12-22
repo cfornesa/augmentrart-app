@@ -21778,7 +21778,7 @@ after the change. Both full runs passed 382 tests with zero skips.
 The databases were `augmentrart_s13_21_run_233740` and
 `augmentrart_s13_21_run_234310`. No database was dropped or reused.
 `npm run check` and the web build with the main checkout environment passed.
-The build reported the existing large-chunk warning.
+The build reported a large-chunk warning.
 
 **5. Criteria and pass test**
 
@@ -22912,21 +22912,36 @@ Corrections and decisions for S13-25.2, on the recommendations below; an owner r
 - **Status:** Open
 
 **1. Deliverables**
-This entry's Deliverables, built from the S13-25.1 record and the owner's rulings on its open questions.
+Built the gyroscope control for collection and artist rooms, image views, gallery forms, accessible 3D cameras and the 3D exhibit full view. Embed code now includes motion permission. Updated the shared mapping, steering tests and view documentation.
 
-**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-25.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-25; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+**Documentation (ISSUES.md constant-update rule).** This build record stays under S13-25.2 with its status Open until the S13-25.3 merge. The issue remains Open for the owner's iPhone retest.
 
 **2. Functionalities**
-As this entry's Functionalities.
+The control starts off. A tap requests permission where required, and refusal leaves the view unchanged. Turning and tilting look around within each view's limits. Hand navigation and gyroscope activation stop each other. Switching off preserves the displayed pose for the next drag or button press. Reset view and the movement and float buttons retain their jobs. Camera-free views omit the control.
 
 **3. Data structures and algorithms**
-As this entry's Data structures and algorithms, corrected by the record.
+`src/core/gyroscope.ts` projects the phone's rear-facing axis into yaw and pitch and wraps yaw changes across north. Screen rotation around that axis leaves the look direction unchanged. `useGyroscope` takes the first reading as its baseline and applies subsequent changes to the current pose. The shared `augmentrart:view-driver` event stops the other driver. The sandbox receives look changes and updates its existing steering state for A-Frame, Three and model-viewer cameras. Camera discovery controls availability. The sandbox keeps `allow-scripts`.
 
 **4. Testing**
-As this entry's Testing. Then, as separate commands: `npm run check`; `npm test` (fresh disposable database `augmentrart_s13_25_gyroscope_test`; `_2` if taken, never drop or reuse one); `npm run build`; a Playwright run at 375, 768 and 1280 (simulated, so no real-user or WCAG claim); `git diff --check` clean; the diff holds only the named files, tests and the documents.
+CONFIRMED by commands run in the build clone. `npm test` passed 384 tests with zero skips on `augmentrart_s13_25_run_004208`, `augmentrart_s13_25_run_005146` and `augmentrart_s13_25_run_005253`. The second run followed an improvement to the rotation test. The third followed a change to avoid listening on inactive surfaces. `npm run check` and `npm run build` passed after each run. The build reported a large-chunk warning.
+
+CONFIRMED in the simulated Chromium proof at 375 and 1280 pixels. Both widths produced the same angles, in degrees.
+
+| Surface | Upright yaw / pitch / roll | Turn and tilt | Pitch limit | Switch-off |
+|---|---|---|---|---|
+| Room | 0 / 0 / 0 | -30 / 20 / 0 | 28 | -30 / 28 retained |
+| Immersive A-Frame fixture | 0 / 0 / 0 | -30 / 20 / 0 | 83.08 | -30 / 83.08 retained |
+
+The browser checks passed for initially off, permission grant and refusal, no travel, hand exclusion in both directions, switch-off followed by drag, and reactivation at the current pose. The updated engine browser checks passed at both widths. `git diff --check` passed.
 
 **5. Criteria and pass test**
-**Pass test:** as this entry's Criteria. A build ends with: commit, push `feat/s13-25-gyroscope`, verify the remote tip with `git ls-remote`, report all three.
+CONFIRMED in simulation for the room and immersive piece. ASSUMPTION: physical phone motion and the iPhone permission prompt still require the owner's S13-20.7 walk. The branch is ready for owner review and merge sign-off.
+
+**Ramifications**
+- A visitor must tap Gyroscope each time a surface opens. Starting hand navigation stops motion control and requires starting hand navigation again after switching back.
+- Existing embeds continue to work without motion until their code is copied again.
+- Pieces without an accessible camera have no motion toggle. Saved views, piece format, overlay button functions and hosted sign-in are unchanged.
+- The browser fixtures use simulated orientation and camera input. They do not establish physical motion feel or permission behavior on an iPhone.
 
 #### Prompt S13-25.3: merge of `feat/s13-25-gyroscope`
 
@@ -23189,7 +23204,7 @@ CONFIRMED: The frame check, fullscreen state and existing expanded classes contr
 
 **4. Testing**
 
-CONFIRMED: `npm test` passed 376/376 on each fresh database `augmentrart_s13_26_run_195831`, `augmentrart_s13_26_run_200604`, `augmentrart_s13_26_run_200722` and `augmentrart_s13_26_run_201459`. No known one-time failure occurred. `npm run check` and the build with the main checkout’s environment passed. The build reports the existing large-chunk warning.
+CONFIRMED: `npm test` passed 376/376 on each fresh database `augmentrart_s13_26_run_195831`, `augmentrart_s13_26_run_200604`, `augmentrart_s13_26_run_200722` and `augmentrart_s13_26_run_201459`. No known one-time failure occurred. `npm run check` and the build with the main checkout’s environment passed. The build reports a large-chunk warning.
 
 Chromium, `npx tsx tests/overlay.browser.ts --chrome-proof`, passed at 375, 768, 1280 and 1920 px. Logo left and menu right offsets were 0 px at each width. The walk checked standalone and image routes, framed pages, the embed marker, native fullscreen and the expanded fallback, Close, Escape, focus, Previous and Next. The fixture checked eight atmosphere switches, two account switches and four download switches. `rg -n 'checkbox' src/web` returned no matches (exit 1). At 1280 px the atmosphere margin and padding were 16 px and the admin heading’s top margin was 24 px. At 740 by 360 px the measured spacing matched the pinned stylesheet, with all sampled margins and padding 0 px. These are local Chromium measurements with fixture data.
 

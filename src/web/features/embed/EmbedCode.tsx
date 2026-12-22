@@ -9,7 +9,7 @@ export default function EmbedCode({ slug, immersive = false, embedPath, pagePath
   const timer = useRef<number | null>(null);
   const address = new URL(embedPath ?? `/embed/${encodeURIComponent(slug)}`, window.location.origin).href;
   const link = new URL(pagePath ?? `/piece/${encodeURIComponent(slug)}`, window.location.origin).href;
-  const code = `<iframe src="${address.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}" title="AugmentrART piece" width="100%" height="480" style="border:0" loading="lazy"></iframe>`;
+  const code = `<iframe src="${address.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}" title="AugmentrART piece" width="100%" height="480" style="border:0" loading="lazy" allow="gyroscope; accelerometer"></iframe>`;
   useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); }, []);
   async function copy(value: string, label: string) {
     if (timer.current !== null) clearTimeout(timer.current);

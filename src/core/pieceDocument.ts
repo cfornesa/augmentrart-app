@@ -140,6 +140,7 @@ const WORLD_STEERING_SCRIPT = `(function(){
       var controls=cam.el && cam.el.components && cam.el.components['look-controls'];
       var obj=cam.el && cam.el.object3D;
       if(!obj) return;
+      if(cam.el.hasAttribute('look-controls')) cam.el.setAttribute('look-controls','magicWindowTrackingEnabled',false);
       if(cam.el.hasAttribute('wasd-controls')) cam.el.setAttribute('wasd-controls','enabled',false);
       initial={x:obj.position.x,y:obj.position.y,z:obj.position.z,ry:obj.rotation.y,rx:obj.rotation.x,
         cy:controls && controls.yawObject ? controls.yawObject.rotation.y : 0,
@@ -150,6 +151,7 @@ const WORLD_STEERING_SCRIPT = `(function(){
       initial={x:c.position.x,y:c.position.y,z:c.position.z,rx:c.rotation.x,ry:c.rotation.y,rz:c.rotation.z};
       target={kind:'three',item:c};
     }
+    if(target) parent.postMessage({type:'augmentrart:camera-ready'},'*');
     return target;
   }
   function reset(){
@@ -195,14 +197,8 @@ const WORLD_STEERING_SCRIPT = `(function(){
   window.addEventListener('blur',function(){keys.clear();buttonKey=null;taps.clear();end()});
   window.addEventListener('message',function(e){
     if(e.source!==parent || !e.data) return;
-    if(e.data.type==='augmentrart:orientation' && find() && target.kind==='aframe' && target.controls){
-      var c=target.controls;
-      if(c.yawObject && c.pitchObject && Number.isFinite(e.data.alpha) && Number.isFinite(e.data.beta) && Number.isFinite(e.data.gamma)){
-        c.yawObject.rotation.y=initial.cy+e.data.alpha*Math.PI/180;
-        c.pitchObject.rotation.x=initial.cx+e.data.beta*Math.PI/180;
-        if(c.pitchObject.rotation) c.pitchObject.rotation.z=e.data.gamma*Math.PI/180;
-        parent.postMessage({type:'augmentrart:orientation-ack'},'*');
-      }
+    if(e.data.type==='augmentrart:orientation' && Number.isFinite(e.data.yaw) && Number.isFinite(e.data.pitch)){
+      move(e.data.yaw*Math.PI/180/.004,-e.data.pitch*Math.PI/180/.004);
     }
     if(e.data.type==='augmentrart:hand'){
       lastHand=performance.now();
@@ -289,6 +285,7 @@ const WORLD_STEERING_SCRIPT = `(function(){
   function tick(now){
     var dt=lastTick===null?0:Math.min(.1,Math.max(0,(now-lastTick)/1000)); lastTick=now;
     watchThree(window.THREE);
+    if(!target) find();
     if((keys.size || buttonKey || taps.size) && find()){
       var held=function(key){return keys.has(key)||buttonKey===key||taps.has(key)};
       var f=(keys.has('w')||held('arrowup')?1:0)-(keys.has('s')||held('arrowdown')?1:0);
