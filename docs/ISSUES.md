@@ -21890,6 +21890,137 @@ CONFIRMED: `npm test` passed 386/386 with zero skips on fresh database `augmentr
 
 CONFIRMED: the merge was clean and all gates passed. The F12 record and this merge record both read Closed. S13-20 stays Open pending the device retest.
 
+#### Prompt S13-20.F13: read-only record: iPhone screenshots leave the camera feed out on every surface
+
+- **Kind:** record
+- **Tool:** Claude Code (desktop app)
+- **Model:** Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5)
+- **Mode:** the prompt names Plan Mode; documents only
+- **Branch:** `docs/s13-20-f13-record`
+- **Status:** Open
+
+**1. Deliverables**
+
+This record. Read on a fresh clone at `origin/main` `04ee0d9bdaeaa2766d8fe5dc352d8669dd23e770`. No code changed, and no app, suite or browser was run. Statements about what a screen or device does come from the source, the owner's report or platform documents. WebKit source and bug pages were read through a fetch helper from WebKit's current `main` branch and bugzilla, not from the build on the owner's iPhone. It closes at its merge.
+
+*The owner's evidence (S13-20.7 retest, current live version, iPhone, as relayed in this run's starter).* The live view holds the camera feed as the room background, and over piece artwork. Saved screenshots do not hold the feed on either surface. The saved room picture shows pieces, titles and controls on a dark wall. The saved piece-side picture shows the same loss. Both downloads complete and the files stand in Files. Desktop browsers hold the feed on both surfaces. NOT RECORDED: the iOS version, the iPhone model, which piece view was used (piece page, `/view`, immersive or exhibit overlay), the camera placement and opacity on the piece, and whether the piece-side picture shows black where the feed was or the artwork alone.
+
+**This record supersedes the S13-20.F12 record's cause where the two conflict.** F12 graded the nested-image race LIKELY and named its own test: the piece surface draws the video straight onto the canvas, so "Feed absent too: candidate 2". The feed is absent there too. The nested step may still cost the room its feed, but it cannot be the whole cause. It moves from LIKELY to UNPROVEN as a contributor, and F12's fix shape should not be built alone.
+
+**Graded cause, short form.** LIKELY: the step both captures share, taking the frame from the live `<video>` element (`drawCamera`, `src/web/components/WallOverlay.tsx:12-23`), yields no picture on this iPhone. UNPROVEN: why it does so.
+
+**2. Functionalities**
+
+None of its own. The traced paths follow.
+
+*The shared step, per surface* (CONFIRMED, read; `WallOverlay.tsx` unless named). Both captures call `drawCamera`, which returns without drawing when `videoWidth`, `videoHeight` or the target rectangle is zero (14), and otherwise calls `context.drawImage(video, ...)` (21) under a clip, a horizontal mirror and `globalAlpha`. Neither surface reports a skipped or empty draw.
+
+| | Piece side | Room |
+|---|---|---|
+| Path | `useFrameCapture`, then `composePieceCamera` (30-45) | `renderRoomScene` (156-248) |
+| Element drawn from | first `<video>` under the frame's parent (31) | `.room-camera-wall video` in the scene (162) |
+| Created by | `InstrumentControls.tsx:309`, prepended at 320, `play()` awaited at 326 | `RoomCamera.tsx:60`, `play()` awaited at 32 |
+| Drawn onto | the final canvas, over or under the piece PNG (43) | an off-screen canvas (166-170), then PNG, `<img>`, SVG, final canvas |
+| Size used | the video's on-screen rectangle scaled to the piece PNG (39-42) | the video's on-screen size, the full scene (165-167) |
+
+- *Attached:* CONFIRMED on both, since `querySelector` only finds descendants of a live element.
+- *Visible and playing:* LIKELY on both. The owner sees the feed live, and the code never calls `pause()` on either element.
+- *Size:* LIKELY non-zero on both, for the same reason. `videoWidth` at capture time was not observed.
+- *The element the live view shows:* CONFIRMED for the room (the only video under that wall). LIKELY for the piece: the camera mounts beside the last iframe in the viewer and the screenshot looks beside its own frame, which is the same frame on each view read.
+
+*Where the two paths differ* (CONFIRMED). The piece side has no nested image, SVG or data URL for the camera. The room has all three after the same `drawImage`. Titles and controls in the room picture show that the SVG did draw.
+
+**3. Data structures and algorithms**
+
+No change to stored data, settings or the piece format, and none proposed.
+
+*The owner's hypothesis:* a WebKit implementation fault, in the same family as hand gestures running worse under Chromium, in which drawing live video into a canvas returns a blank frame on iPhone Safari whatever the drawing path.
+
+| Part of the hypothesis | Grade | Ground |
+|---|---|---|
+| The loss is at the video-to-canvas step | LIKELY | Two otherwise different paths share only that step, and both lose the feed. By elimination, not observed. |
+| It is a WebKit implementation fault | UNPROVEN | No current WebKit defect was found that matches. See below. |
+| Blank whatever the drawing path | UNPROVEN | Only the 2D `drawImage(video)` path has been exercised. |
+| Same family as the Chromium hand gesture finding | UNPROVEN | No shared mechanism was traced. It is an analogy, not evidence. |
+
+**Overall: UNPROVEN as stated.** The location it points at is LIKELY. The cause is not adopted.
+
+*The platform's documented behaviour:*
+
+- [Bug 217578](https://bugs.webkit.org/show_bug.cgi?id=217578) (black canvas from a camera video on iPhone, iOS 13) is RESOLVED FIXED (r268398, Oct 2020). Its trigger was a video element that was **not rendered**. Both captures here read a rendered element. The bug records no recurrence.
+- [Bug 242669](https://bugs.webkit.org/show_bug.cgi?id=242669) (black `drawImage`, iOS 16 beta) is closed as a configuration change.
+- A bugzilla quicksearch for `drawImage getUserMedia` showed no open bug for blank camera frames on iOS 17 or later. This is one search, not proof of absence.
+- [Bug 310349](https://bugs.webkit.org/show_bug.cgi?id=310349) (open, iOS 26) is a live camera preview turning black after background or rotation. It is not a capture fault and does not match a live view that renders.
+- WebKit's camera painter ([source](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/graphics/avfoundation/objc/MediaPlayerPrivateMediaStreamAVFObjC.mm), `paintCurrentFrameInContext`) draws **nothing**, with no error, when it has no metadata, no video frame or no converted image. It draws **black** when the track is muted, disabled or ended. It applies the frame's rotation transform while drawing.
+
+*State candidates:*
+
+| Candidate | Grade as the cause | Note |
+|---|---|---|
+| Paused, muted or ended video or track | UNPROVEN, unlikely | The live view shows the feed. WebKit would paint black, which over opaque overlay artwork would hide the artwork. |
+| Detached or hidden element | UNPROVEN, unlikely | Attached by construction and visible live. |
+| Zero `videoWidth`, so the draw is skipped | UNPROVEN | The skip is CONFIRMED in code and silent. A zero size on a rendering video is not expected. |
+| Piece side finds no video, so the raw piece PNG is saved | UNPROVEN | `composePieceCamera:32`, silent. The same DOM works on desktop. |
+| WebKit has no frame or converted image to paint | UNPROVEN, consistent with the evidence | Draws nothing, on both surfaces. |
+| Rotated phone camera frames under the mirror and clip put the picture outside the clip | UNPROVEN | A real difference from desktop webcams, which are not rotated. Source reading does not show that it misplaces the draw. |
+| Piece placement `background` with an opaque piece PNG | UNPROVEN | Explains the piece side only, and the same code runs on desktop. |
+
+*Capture methods.* Each is inside the app's reach unless stated. The files are those a build would change. None is shown to hold the feed on iPhone.
+
+| Method | Reach | What would change | Grade that it holds the feed |
+|---|---|---|---|
+| Draw at `requestVideoFrameCallback` | yes, iOS 15.4+ | `WallOverlay.tsx`: await a frame before `drawCamera` in both paths | UNPROVEN. Same draw call; helps only a timing cause. |
+| Intermediate canvas | yes | `WallOverlay.tsx` | UNPROVEN. The room already does this with the same call, so it is not a fix by itself. |
+| `createImageBitmap(video)` | yes (iOS version not checked) | `WallOverlay.tsx`: `drawCamera` draws the bitmap | UNPROVEN |
+| `new VideoFrame(video)`, draw it or copy its pixels | yes, iOS 16.4+ | `WallOverlay.tsx` | UNPROVEN. Copying pixels avoids `drawImage`. |
+| `ImageCapture` on the video track (`takePhoto`, or `grabFrame` on iOS 26+) | yes, iOS 18.4+ | `WallOverlay.tsx`: frame from `video.srcObject`'s track | UNPROVEN. Reads the track rather than the element. |
+| WebGL upload of the video, then read back | yes | `WallOverlay.tsx` | UNPROVEN |
+| `MediaStreamTrackProcessor` | yes, iOS 18+; LIKELY worker only | `WallOverlay.tsx` and a new worker | UNPROVEN |
+| `video.captureStream()` | **no** (not in Safari, per MDN compatibility data) | none | CONFIRMED out |
+
+A build of any of them also updates `tests/cameraScreenshot.test.ts`.
+
+**Fix method: none stands yet. Limitation: not proven.** Several untried reads remain inside the app's reach, so the fault does **not** close as a stated WebKit limitation on this evidence.
+
+**4. Testing**
+
+- This record: the diff holds only `docs/ISSUES.md`; `git diff --check` clean; no code, suite or browser run.
+- Why the earlier proofs passed: CONFIRMED that `playwright.config.ts` runs Chromium only, also for the iPhone profile, and the camera specs use a simulated stream. WebKit and real phone frames were never exercised.
+
+*The kill test (the smallest device check before a build; no code, no deploy).* Connect the iPhone to the Mac, turn on Web Inspector (iPhone: Settings, Apps, Safari, Advanced), open the live site on the phone, start the camera, and run this in the Mac's Safari console for that page. Run it once on the room and once on a piece. Record the iOS version.
+
+```js
+const v = [...document.querySelectorAll('video')].find(e => e.getBoundingClientRect().width);
+const c = document.createElement('canvas'); c.width = c.height = 64;
+const x = c.getContext('2d');
+const read = () => [...x.getImageData(32, 32, 1, 1).data];
+x.drawImage(v, 0, 0, 64, 64); const plain = read();
+x.clearRect(0, 0, 64, 64); x.save(); x.beginPath(); x.rect(0, 0, 64, 64); x.clip();
+x.translate(64, 0); x.scale(-1, 1); x.drawImage(v, 0, 0, 64, 64); x.restore(); const mirrored = read();
+x.clearRect(0, 0, 64, 64); const b = await createImageBitmap(v); x.drawImage(b, 0, 0, 64, 64); const bitmap = read();
+({ w: v.videoWidth, h: v.videoHeight, paused: v.paused, ready: v.readyState, plain, mirrored, bitmap })
+```
+
+Each result is `[red, green, blue, alpha]`, read with the camera on a lit scene.
+
+- `plain` is `[0,0,0,0]` (nothing drawn) or `[0,0,0,255]` (black), with a non-zero size and `paused: false`: the hypothesis's blank frame is **proven** for the 2D path. If `bitmap` holds colour, that is the fix method. If it does not, try `VideoFrame` and `ImageCapture` the same way before any claim about "whatever the drawing path".
+- `plain` holds colour: the hypothesis is **killed**. The draw works and the fault is in the app's composition.
+- `plain` holds colour and `mirrored` does not: the cause is the mirror and clip on rotated frames.
+- `w` or `h` is zero: the cause is the silent size guard.
+
+**5. Criteria and pass test**
+
+**Pass test for this record:** committed on `docs/s13-20-f13-record`, pushed, and verified with `git ls-remote origin docs/s13-20-f13-record`; the diff holds only `docs/ISSUES.md`. It is a record and an implementation go for nothing.
+
+**Ramifications**
+
+- The S13-20.7 iPhone screenshot item does not pass, so S13-20 stays Open and slice 13 cannot close on it.
+- S13-14 reads Closed and its real-device check has failed on both surfaces. This record changes no line outside S13-20; where the finding returns is the owner's ruling.
+- A build before the kill test would be a guess. F12's fix shape keeps the same `drawImage(video)` call and would not restore the piece side.
+- S13-14's "Changes if" (a video texture for 3D surfaces) does not help if the fault is at reading the frame, since a texture is another read of it. It does not address the room either.
+- If every read in the kill test returns blank, the limitation may then be provable and the owner can rule to close it as one.
+- Rule R8 and the sandbox rule (allow-scripts only) are untouched.
+
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
 - **Depends on:** S13-23 merged (true: one view-angle limit is shared by hand Look, Orbit and the turn buttons, and S13-23 settles it). S13-22 first is a sequencing choice: the two share files, not logic.
