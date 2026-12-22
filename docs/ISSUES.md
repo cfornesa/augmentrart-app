@@ -21897,7 +21897,7 @@ CONFIRMED: the merge was clean and all gates passed. The F12 record and this mer
 - **Model:** Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5)
 - **Mode:** the prompt names Plan Mode; documents only
 - **Branch:** `docs/s13-20-f13-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -22020,6 +22020,32 @@ Each result is `[red, green, blue, alpha]`, read with the camera on a lit scene.
 - S13-14's "Changes if" (a video texture for 3D surfaces) does not help if the fault is at reading the frame, since a texture is another read of it. It does not address the room either.
 - If every read in the kill test returns blank, the limitation may then be provable and the owner can rule to close it as one.
 - Rule R8 and the sandbox rule (allow-scripts only) are untouched.
+
+#### Prompt S13-20.F13 merge record
+
+- **Kind:** merge record
+- **Status:** Closed
+
+**1. Deliverables**
+
+CONFIRMED: merged the F13 record with merge commit `3cb313232f40ebde6185f879d09c1825c96e9c30`. The branch added 131 lines to `docs/ISSUES.md` only.
+
+**2. Functionalities**
+
+No application changes. S13-20 remains Open pending the device retest.
+
+**3. Data structures and algorithms**
+
+No changes to stored data or algorithms.
+
+**4. Testing**
+
+CONFIRMED: `npm test` passed 386/386 with no skips on fresh database `augmentrart_s13_20_f13_merge_run_154222`. `npm run check`, the web build and `git diff --check HEAD^1 HEAD` passed. The build warned about chunk size.
+
+**5. Criteria and pass test**
+
+CONFIRMED: the merge was clean and all gates passed. The F13 record and this merge record both read Closed.
+
 
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
