@@ -22712,7 +22712,7 @@ The close-out diff is confined to this entry.
 
 - **Depends on:** S13-21 merged (true: the two controls exclude each other, so they share one on/off state and the status pill), S13-23 merged (true: the view-angle limit).
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** `src/core/pieceCapabilities.ts`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/features/viewer/PieceViewer.tsx`, `src/core/pieceDocument.ts`, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md` (to be proven by S13-25.1)
+- **Changes:** `src/core/pieceCapabilities.ts`, `src/core/pieceDocument.ts`, `src/web/features/viewer/PieceViewer.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/features/instruments/InstrumentControls.tsx`, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md` (proven by S13-25.1; new files and the paths that wait on owner questions A and E are in its record)
 - **GitHub number:** none yet
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
@@ -22774,6 +22774,131 @@ None.
 
 **5. Criteria and pass test**
 **Pass test:** the record is committed, pushed on `docs/s13-25-gyroscope-record` and verified with `git ls-remote`. It is a record and an implementation go for nothing; the build waits for Prompt S13-25.2 and the owner's sign-off.
+
+#### Record S13-25.1: proven paths, current behaviour and build decisions
+
+Read-only, Dec 22, 2026, from a fresh clone at `origin/main` `1cef193b732829859f1fa56a14eb6788e54c1c31` (origin URL `https://github.com/cfornesa/augmentrart-app.git`, verified); Claude Code (desktop app). No code, suite or browser was run: behaviour comes from reading, and figures are arithmetic on the code. The original was read, files only, in a throwaway clone of `cfornesa/augment-humankind` at `f94dca489a60c0a407edbade412888f3c23ddf1a`; lines marked "AH" are at that commit. GitHub issue #182 (the entry's `GitHub number` line still reads "none yet"; not changed here). The record branch is `docs/s13-25-gyroscope-record`, as the prompt line states. CONFIRMED = read in the named file and line; LIKELY = follows from the read or from platform behaviour, not run; ASSUMPTION = neither.
+
+**1. Deliverables**
+
+*Q1. Where gyroscope input exists today.*
+
+| Surface | `deviceorientation` path | Toggle | Grade and evidence |
+|---|---|---|---|
+| Collection room (`/room`) and artist room (`/room?artist=`) | no | no | CONFIRMED: no match in `CollectionRoom.tsx`, `RoomCamera.tsx` or `movement.ts` |
+| Immersive piece view, A-Frame (`/view/:slug?form=immersive`) | yes | yes | CONFIRMED: `PieceViewer.tsx:229-248`, `:283-284`; `pieceDocument.ts:198-206`; `pieceCapabilities.ts:72` |
+| Immersive piece view, Three, model-viewer, other 3D | no | no | CONFIRMED: same lines; the flag is true only for mode `aframe`, and the frame handler only for target `aframe` |
+| Immersive piece view, 2D (gallery form) | no | no | CONFIRMED: `PieceViewer.tsx:120-226` |
+| Immersive image view (`/room/image/:slug`) | no | no | CONFIRMED: `ImmersiveImage.tsx`, no match |
+| Exhibit full view (the dialog opened from the room, gallery form or slideshow) | no | no | CONFIRMED: `WallOverlay.tsx`, `RoomPiece.tsx`, no match |
+| Standalone view (`/view/:slug`) and regular view (`/piece/:slug`) | no | no | CONFIRMED: `capabilities(..., immersive=false)` gives false (`PieceViewer.tsx:26-27`); `RegularForm` (`:57-59`) has no listener |
+
+A search of `src` for `deviceorientation`, `DeviceOrientationEvent`, `requestPermission` and `gyro` matches only `pieceCapabilities.ts`, `PieceViewer.tsx` and `styles.css:1276-1278` (CONFIRMED). "Immersive collection view" is read here as the collection room, the counterpart of the original's collection overlay (AH `collection.php:1092`, `mountExhibitWall`) (LIKELY).
+
+*Q2. What today's input drives.*
+- CONFIRMED: view rotation only, no position. The parent posts raw `alpha`, `beta`, `gamma` (`PieceViewer.tsx:234-237`). The frame sets yaw = start yaw + alpha, pitch = start pitch + beta, and `pitchObject.rotation.z` = gamma, degrees to radians, gain 1 per angle (`pieceDocument.ts:198-206`).
+- CONFIRMED: the reference is the pose recorded when the camera was first found (`initial`, `:130-153`), not the pose or the phone's angle at switch-on. No screen rotation is read. No pitch limit applies on this path.
+- LIKELY, so it is not one to one: the three angles are not turned into a look direction. Turning a flat phone turns the view one to one. A phone held upright reads beta near 90, which tips the view about 90 degrees up from its start, and the view jumps at switch-on.
+- CONFIRMED: the reply `augmentrart:orientation-ack` (`:204`) has no listener in `src`.
+- ASSUMPTION: real A-Frame applies `pitchObject.rotation.z`. The browser fixture uses a stand-in camera.
+
+*Q3. What "full control" means in code, and what is missing.*
+
+"Full control" here is the view direction following the phone, one to one, from the pose at switch-on. An orientation sensor gives no position, so walking stays with touch, keys and buttons (LIKELY, platform).
+
+| Surface | View values the phone can drive | Missing today |
+|---|---|---|
+| Collection and artist room | `angle.y` (full circle) and `angle.x` (held at ±28) (`CollectionRoom.tsx:154`, `:427-430`) | listener, mapping, toggle |
+| Immersive 3D piece, A-Frame | camera yaw and pitch | correct mapping, switch-on baseline, screen rotation |
+| Immersive 3D piece, Three and model-viewer | camera yaw and pitch, or orbit angles (the `move` cases, `pieceDocument.ts:168-178`) | frame handler for these two, capability flag, toggle |
+| Immersive 3D piece with no camera found (module-only Three, unknown) | nothing | the parent cannot know whether a camera was found; without a new frame message the toggle would be dead |
+| Immersive 2D gallery form | `angle.y` (±45) and `angle.x` (±28) (`PieceViewer.tsx:121`, `:136-139`) | everything |
+| Immersive image view | `angle.y` (±55) and `angle.x` (±35) (`ImmersiveImage.tsx:30-35`, `:102-104`) | everything |
+| Exhibit full view, 3D piece | the piece camera (steering installed, `RoomPiece.tsx:66`) | everything |
+| Exhibit full view, 2D piece | nothing (no view to turn) | no toggle (dead-control rule) |
+
+The stops on the gallery form and image view stay, under the Q1 ruling split the S13-23.1 record states.
+
+*Q4. Where hand steering lives, and what switches it.*
+
+| Surface | Switch | State | Moves the view |
+|---|---|---|---|
+| Room | "Start/Stop hand navigation" in the Camera controls dialog (`RoomCamera.tsx:57`; dialog button `CollectionRoom.tsx:465`) | `hand` in `RoomCamera.tsx:11`, with `active` (`:10`); tracking effect `:30-49`; parent sees `handStatus` (`CollectionRoom.tsx:184-191`) | yes (`:364-392`, `:524-530`) |
+| Immersive, standalone and regular piece views | the same label, built by the instrument engine (`features/instruments/InstrumentControls.tsx:423-429`) | `handRequested` (`:265`), cleared by `stopCamera` (`:266-285`) | 3D world forms only |
+| Immersive 2D gallery form | the same engine button, where the piece binds hand | the same | no: the frame has no steering script (`PieceViewer.tsx:209`) |
+| Exhibit full view | the same engine, mounted by `RoomPiece` | the same, a second instance | 3D only |
+| Image view | none | none | none |
+
+There is no single switch point. There are two owners: `RoomCamera` local state, and each mounted engine, which is a separately built bundle (`src/server/instrumentAssets.ts`) with DOM buttons. The room's own engine mount is sound only (`hand: false`, `CollectionRoom.tsx:519-522`). The room camera stays mounted under the exhibit view, so room and exhibit tracking can both stand (CONFIRMED by read).
+
+*Q5. The iPhone permission ask.*
+- CONFIRMED: `DeviceOrientationEvent.requestPermission` is called in one place, `PieceViewer.tsx:244-245`, inside `toggleGyro`, from the Gyroscope button's click (`:283`). It is the first await, so it keeps the tap gesture. A refusal or error shows "Gyroscope permission unavailable."
+- CONFIRMED (code) and LIKELY (platform): where the function does not exist, as on Android, the toggle switches on at once. No check waits for a real reading.
+- LIKELY: desktop Chrome and Firefox define `DeviceOrientationEvent`, so a desktop A-Frame view shows a toggle that does nothing. The original hit this and now waits up to 1.5 s for a real reading (AH `immersive-gallery.js`, `waitForRealOrientationData`; AH `docs/decisions-archive.md:4846`, CONFIRMED read). This contradicts "Desktop without a sensor sees no change" in this entry's Ramifications unless the build adds the same check.
+
+*Q6. The toggle's look and place.*
+- CONFIRMED: a text button, no icon, visible word and accessible name "Gyroscope", `aria-pressed`, at the top left of the world view below the button group (`PieceViewer.tsx:283-284`, `styles.css:1276-1278`).
+- CONFIRMED (AH): a round "⟲" button, accessible name "Toggle gyroscope camera control", in a slot at the start of the top-left toolbar group (`immersive-chrome.php:667-668`; `createGyroToggleButton`).
+- Build decision: an `IconButton` named "Gyroscope", first in the left group of the room (`CollectionRoom.tsx:460`) and of the image view (`ImmersiveImage.tsx:116`); the same button where the viewer draws it today for piece forms. `IconButton` renders nothing without an action, which serves the dead-control rule.
+
+*Q7. Turning off mid-use.*
+- CONFIRMED (read): switching off removes the listener and posts nothing (`PieceViewer.tsx:238-239`, `:242`). The view stays where the last reading left it.
+- LIKELY: the next drag or Turn then jumps back, because `move` works from its own `yaw` and `pitch`, which orientation never updates (`pieceDocument.ts:170-176`). Any roll stays; Reset view does not level it (`:157-166`).
+- LIKELY: while on, a drag or Turn is overwritten by the next reading, so touch does not add to the sensor. This entry's "touch and buttons still move" is not true for looking today.
+- CONFIRMED (read): Reset view does not switch the gyroscope off; the next reading overrides it.
+
+*Q8. Tests.*
+- `tests/engineMounts.test.ts:14-17`: the flag is true only for A-Frame, immersive, with the sensor API present; false for Three and non-immersive.
+- `tests/pieceCapabilities.test.ts:36`: false across every mode when no sensor flag is passed.
+- `tests/engineMounts.browser.mjs:10-16`, `:28-41` (with `engineMounts.browser.tsx`): a granted-permission stub, a click, one synthetic reading; alpha 30 gives yaw π/6 on a stand-in camera, sandbox still `allow-scripts`. It is not part of `npm test`, which runs `tests/*.test.ts` only (CONFIRMED, `package.json`).
+- Not covered: refusal, no permission function, switch-off, beta and gamma, screen rotation, Three, hand exclusion, real hardware.
+
+*What the original does.*
+- CONFIRMED: Three pieces, 2D gallery pieces and the collection and image walls share `createSharedGyroController` (`immersive-gallery.js:980`; callers `:3942`, `:5073`, `:5432`). It uses three.js `DeviceOrientationControls`: a quaternion from the three angles and the screen rotation, yaw calibrated to the view at switch-on, pitch and roll absolute. A-Frame pieces rely on A-Frame's own `look-controls` motion tracking.
+- CONFIRMED: it starts itself on mount (`setup()`), at once where a real reading arrives, and through an "Enable Motion Controls" button on iPhone. That is the on-by-default the owner's ruling overrides.
+- CONFIRMED (read), a difference from the spec: at this commit, switching hand steering on does not switch this controller off; the hand offset is added on top of the sensor (`update()`; `setHandSteering` at `:3967`, `:5225`). The owner's walk reports the two as exclusive. The owner's ruling governs this build; nothing is asked.
+- LIKELY: when its toggle goes off on a Three piece, the orbit controls aim the camera back at their target on the next frame.
+- CONFIRMED: a self-mounted A-Frame camera can have its own motion tracking turned off (`piece-runtime.js:2452`, `magicWindowTrackingEnabled: false`).
+
+**2. Functionalities**
+None of its own.
+
+**3. Data structures and algorithms**
+Corrections and decisions for S13-25.2, on the recommendations below; an owner ruling overrides.
+- **One exclusivity signal, not one value per surface.** The hand switches live in `RoomCamera` and in a separate engine bundle, so one variable cannot hold both. One window event, `augmentrart:view-driver` with `hand` or `gyroscope`: the gyroscope hook, `RoomCamera` and the engine each announce their own start and stop on the other's. Gyroscope on stops hand tracking, at the tap, and keeps the camera picture. Hand on stops the gyroscope, at the tap. Neither restarts when the other stops.
+- **One mapping in core.** A pure function turns alpha, beta, gamma and screen angle into the yaw and pitch of the direction the phone's back faces. The first reading after switch-on is the baseline; the change from it is added to the view pose held at switch-on. Drag and Turn add to that pose while on. Roll is not applied. Signs differ between the room and the piece camera (`pieceDocument.ts:216-217`, `CollectionRoom.tsx:315`), so each surface needs its own sign test.
+- **One hook for both features.** Features never import each other, so the permission ask, the real-reading check, the listener and the event live in `src/web/components/`.
+- **Frame path.** The parent posts yaw and pitch changes (messages only, `allow-scripts` unchanged). The steering script applies them to all three camera kinds, folds them into its own `yaw` and `pitch` (so switch-off stays put), posts one message when a camera is found (the parent shows the toggle only then), and turns off A-Frame's own motion tracking. ASSUMPTION: that tracking could otherwise receive sensor events inside the sandboxed frame.
+- **Real-reading check.** Where `requestPermission` exists, show the toggle and ask on the tap. Elsewhere, show it only after a reading with non-null angles arrives.
+- **Exhibit view.** The room's gyroscope pauses while the exhibit view is open, as room hand motion does (`CollectionRoom.tsx:367`).
+
+**Build file list for S13-25.2** (existing paths CONFIRMED present on the pinned tree):
+- New: `src/core/gyroscope.ts`, `src/web/components/useGyroscope.ts`, `tests/gyroscope.test.ts`, `tests/gyroscope.browser.mjs`, `tests/gyroscope.browser.tsx`.
+- Changed: `src/core/pieceCapabilities.ts`, `src/core/pieceDocument.ts`, `src/web/features/viewer/PieceViewer.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/features/instruments/InstrumentControls.tsx`, `src/web/styles.css`, `tests/engineMounts.test.ts`, `tests/engineMounts.browser.mjs`, `tests/engineMounts.browser.tsx`.
+- With question A taken: `src/web/components/WallOverlay.tsx`, `src/web/components/RoomPiece.tsx`.
+- With question E taken: `src/web/features/embed/EmbedCode.tsx`, `tests/embedPages.test.ts`.
+- Documents: `docs/ISSUES.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md`.
+- Not needed: `src/web/components/InstrumentControls.tsx`, `ControlBar.tsx`, `movement.ts`, `SilentRoomController.ts`.
+
+**Questions only the owner can rule on** (none ruled in this run):
+- **A. The exhibit full view.** Does a 3D piece opened from the room count as an immersive view? Recommendation: yes. Without it, the control disappears on opening a piece inside the room.
+- **B. What the phone drives.** Recommendation: looking only (turn and tilt), with a level horizon. No roll and no walking. The original applies roll.
+- **C. Up and down limits.** Recommendation: each surface keeps its present tilt stop (room ±28, gallery form ±28, image ±35; 3D pieces as their drag does, about ±83). Past those there is little or nothing to see.
+- **D. Switching off.** Recommendation: the view stays where it stands. Reset view returns it.
+- **E. Embeds on other sites.** No embed code carries `allow="gyroscope; accelerometer"` (CONFIRMED, `EmbedCode.tsx:12`), so a framed room or image view on another site would likely get no readings (LIKELY). Recommendation: add the attribute in this build, under the ruling that embeds use all functions. Codes already pasted elsewhere would need copying again. Camera and microphone in embeds stay with slice 15.
+
+**4. Testing**
+`git diff --check` clean; the diff holds only `docs/ISSUES.md`. No suite or browser run. For S13-25.2, beyond this entry's Testing: the mapping with a phone held upright and rotated sideways; exclusivity both ways on the room and an engine surface; switch-off then drag does not jump; no toggle without a real reading or a found camera. Simulated events cannot prove the device.
+
+**5. Criteria and pass test**
+**Pass test:** this record is committed, pushed on `docs/s13-25-gyroscope-record` and verified with `git ls-remote`. It is a record and an implementation go for nothing; the build waits for Prompt S13-25.2 and the owner's rulings and sign-off. The entry's and prompts' status lines are unchanged in this commit.
+
+**Ramifications**
+- A phone visitor who turns the gyroscope on loses hand steering and, on pieces that sound from hand movement, that sound, until hand steering is started again.
+- The A-Frame toggle that exists today changes behaviour: it starts from the current view instead of jumping.
+- Turning off A-Frame's own motion tracking means an A-Frame piece no longer moves with the phone until the visitor taps, which matches the ruling.
+- Today's desktop A-Frame toggle goes away where no reading arrives.
+- Stored saved views, piece format and the sandbox are unchanged.
 
 #### Prompt S13-25.2: build
 
