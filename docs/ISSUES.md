@@ -22119,7 +22119,7 @@ CONFIRMED: the merge was clean and all gates passed. The F14 build record and th
 - **Model:** Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5)
 - **Mode:** the prompt names Plan Mode; the session ran in auto mode; no code changed
 - **Branch:** `docs/s13-20-f15-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -22261,6 +22261,34 @@ Run the room and image-view rows also in the Playwright WebKit build. Then the o
 - A DOM or `<model-viewer>` piece that holds its own images is captured through an SVG inside its frame, so it may meet the same first-draw miss in WebKit. UNPROVEN: no public piece exercises it.
 - A redraw must be kept in step with the room's look: a new wall, frame or decoration added in CSS is not in the picture until it is drawn too. The heading comparison above is the guard.
 - Rule R8 and the sandbox rule (allow-scripts only) are untouched.
+
+#### Prompt S13-20.F15 merge record
+
+- **Kind:** merge record
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Status:** Closed
+
+**1. Deliverables**
+
+CONFIRMED: merged the F15 record with merge commit `3c650dc3fd109985054a45dfb9b59c9b0620b866`. The branch changed only `docs/ISSUES.md` with 150 insertions.
+
+**2. Functionalities**
+
+The record documents the screenshot capture approach. No implementation or deployment was performed. S13-20 remains Open pending the owner's deployed retest.
+
+**3. Data structures and algorithms**
+
+No stored data or piece format changes.
+
+**4. Testing**
+
+CONFIRMED: `npm test` passed 391/391 with no skips on fresh database `augmentrart_s13_20_f15_merge_run_170002`. `npm run check`, the web build and `git diff --check` passed. The build warned about chunk size.
+
+**5. Criteria and pass test**
+
+CONFIRMED: the merge was clean and all gates passed. The F15 record and this merge record both read Closed. The owner's deployed iPhone retest remains the proof of the fix.
 
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
