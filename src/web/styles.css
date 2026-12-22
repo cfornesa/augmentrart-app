@@ -666,8 +666,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .room-scene, .image-room__scene { position: relative; flex: 1; min-height: 380px; overflow: hidden; perspective: 850px; background: #353044; touch-action: none; }
 .room-world, .image-room__walls { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
 .room-back-wall { position: absolute; width: var(--wall-length); height: 600px; left: 50%; top: 50%; transform: translate(-50%,-50%) translateZ(-500px); background: radial-gradient(ellipse at center, #615b72, #302d3c); }
-.room-camera-wall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.room-camera-wall video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.room-camera-wall { position: absolute; inset: 0; pointer-events: none; }
+.room-scene > .room-camera-wall { overflow: hidden; }
+.room-camera-wall video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 .room-camera-controls { position: relative; z-index: 5; padding: .5rem 1rem; background: #252234; }
 .room-camera-controls small, .room-camera-controls [role=status] { font-size: .75rem; }
 .room-floor, .room-ceiling { position: absolute; left: 50%; top: 50%; width: var(--wall-length); height: 1400px; pointer-events: none; }
@@ -1233,11 +1234,7 @@ body:has(.room-page--expanded) .chrome-header { display: none; }
   .full-art-tools .room-sound { flex-wrap: wrap; }
 }
 
-/* Camera preview stays in the view as the room turns and moves. */
-.room-scene > .room-camera-wall {
-  position: absolute; inset: auto 12px 62px auto; width: min(180px, 36%); aspect-ratio: 4 / 3;
-  z-index: 3; border-radius: 10px; overflow: hidden; pointer-events: none;
-}
+.room-scene:has(> .room-camera-wall video) .room-back-wall { background: transparent; }
 .room-scene > .room-camera-wall:empty { display: none; }
 .hand-status-pill {
   position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);

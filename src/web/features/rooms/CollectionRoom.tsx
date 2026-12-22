@@ -420,6 +420,7 @@ export default function CollectionRoom() {
           go(moveRoom(positionRef.current, angleRef.current.y, x, z, extent));
         }}
         onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
+      <div className="room-camera-wall" ref={setCameraWall} aria-hidden="true" />
         <div className={`room-world room-frame--${look.frame}`} style={{
           '--room-wall': look.wall === ROOM_LOOK_DEFAULTS.wall ? undefined : look.wall,
           '--room-floor': look.floor === ROOM_LOOK_DEFAULTS.floor ? undefined : look.floor,
@@ -438,7 +439,6 @@ export default function CollectionRoom() {
             <button className="room-slot__open" onClick={e => { if (moveAction('piece', piece.slug === focus) === 'open') open(i, e.currentTarget); else go({ x: slots[i]!.x, z: -250 }); }} aria-label={`Open ${piece.title}`}>{piece.title} · {piece.artist.name}</button>
           </div>)}
         </div>
-      <div className="room-camera-wall" ref={setCameraWall} aria-hidden="true" />
 
       <HandStatusPill status={handStatus} gesture={gesture} />
       <ButtonGroup side="left">
