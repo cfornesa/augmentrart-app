@@ -21886,7 +21886,7 @@ The close-out scope and zero Open status lines for S13-22 are checked before pus
 - **Changes:** `src/web/components/scheme/MovementCross.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/features/viewer/PieceViewer.tsx`, `src/web/features/controls/ControlBar.tsx`, `src/core/pieceDocument.ts`, `src/web/styles.css`, `tests/overlaySystem.test.ts`, `tests/overlay.browser.ts`, `tests/overlay.mount.tsx`, `tests/pieceDocument.test.ts`, `tests/handNavigation.browser.ts`, `tests/e2e/cameraScreenshot.public.spec.ts`, `tests/e2e/public.spec.ts`, `docs/ISSUES.md`, `docs/DESIGN.md` (proven by the S13-23.1 record)
 - **GitHub number:** 180
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S13-20.4: held turns (confirmed again on iPhone), "Two camera icons is quite confusing", "The icons are not properly centered."; return paths S13-11 and S13-12
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit.
@@ -22052,7 +22052,7 @@ The S13-23.1 prompt, record and merge record are Closed. The S13-23 issue and pr
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-23-overlay-buttons`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 This entry's Deliverables, built from the S13-23.1 record and the owner's rulings on its open questions.
@@ -22073,7 +22073,7 @@ As this entry's Testing. Then, as separate commands: `npm run check`; `npm test`
 
 #### Build record S13-23.2
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -22106,7 +22106,7 @@ ASSUMPTION: The rear wall closes the room behind the visitor. Turned views chang
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-23-overlay-buttons`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. Second commit: the close-out that records the merge hash and the proof and flips every status line of this issue to Closed.
@@ -22124,6 +22124,30 @@ Origin and both tips as reported; the diff holds only the files this entry names
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the status lines read as part 1 states.
+
+#### Merge record S13-23.3: overlay buttons
+
+- **Status:** Closed
+
+**1. Deliverables**
+
+Merged `feat/s13-23-overlay-buttons` into `main` with merge commit `f4b9aedb0b89f41d749aad0e823fa2b57ea03634`. This close-out records the gates and closes S13-23.
+
+**2. Functionalities**
+
+The merge brings the held turns, camera icon distinction and exhibit icon alignment to main. The merge adds no behavior of its own.
+
+**3. Data structures and algorithms**
+
+No changes beyond the merged branch.
+
+**4. Testing**
+
+CONFIRMED: origin and both pinned tips matched. The branch diff held 13 files within scope. All 375 tests passed on fresh database `augmentrart_s13_23_merge_run_192426`. TypeScript check and web build passed. Vite reported a chunk-size warning. `git diff --check` was clean.
+
+**5. Criteria and pass test**
+
+The S13-23 entry has zero Open status lines. The close-out diff is confined to S13-23 in `docs/ISSUES.md`.
 
 ### S13-24: Microphone: diagnose, then fix by the proven cause
 
