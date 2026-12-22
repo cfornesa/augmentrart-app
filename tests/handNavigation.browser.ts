@@ -34,12 +34,13 @@ const server = await createServer({
   }]
 });
 await server.listen();
-const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+const browser = await chromium.launch({ ...(process.env.F9_CHROME_PROOF ? { channel: 'chrome', headless: false } : {}), args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 const url = 'http://127.0.0.1:4317';
-async function capturePixels(page: Page) {
+async function capturePixels(page: Page, savePath?: string) {
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Take screenshot' }).click();
   const download = await pending;
+  if (savePath) await download.saveAs(savePath);
   const png = (await readFile((await download.path())!)).toString('base64');
   return page.evaluate(async data => {
     const image = new Image();
@@ -93,6 +94,42 @@ try {
     });
     await page.goto(url + '/room');
     await expect(page.locator('.room-world')).toBeVisible();
+    // Read the painted scene, using a distinct background to expose any gaps.
+    const world = page.locator('.room-world');
+    const originalTransform = await roomTransform(page);
+    await page.locator('.room-scene').evaluate(el => { (el as HTMLElement).style.background = '#00ff00'; });
+    async function paintedHeading(heading: number, camera: boolean) {
+      await world.evaluate((el, { transform, heading }) => {
+        (el as HTMLElement).style.transform = transform.replace(/rotateY\([^)]*\)/, 'rotateY(' + heading + 'deg)');
+      }, { transform: originalTransform, heading });
+      const png = await page.locator('.room-scene').screenshot({
+        path: [135, 180].includes(heading) ? '/private/tmp/s13-f9-' + width + '-' + heading + '-' + (camera ? 'on' : 'off') + '.png' : undefined
+      });
+      const counts = await page.evaluate(async data => {
+        const img = new Image();
+        img.src = 'data:image/png;base64,' + data;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width; canvas.height = img.height;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(img, 0, 0);
+        const pixels = ctx.getImageData(0, 0, img.width, img.height).data;
+        let marker = 0, feed = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          const r = pixels[i]!, g = pixels[i+1]!, b = pixels[i+2]!;
+          if (r < 10 && g > 245 && b < 10) marker++;
+          if ((r > 235 && g < 20 && b > 235) || (r < 20 && g > 235 && b > 235)) feed++;
+        }
+        return { marker, feed };
+      }, png.toString('base64'));
+      console.log(width + ' heading ' + heading + ' camera ' + camera + ' painted pixels ' + JSON.stringify(counts));
+      expect(counts.marker).toBe(0);
+      if (camera) await expect(page.locator('.room-camera-wall video')).toBeVisible();
+    }
+    for (const heading of [0, 70, 95, 135, 180, 225, 270, 315]) await paintedHeading(heading, false);
+    await world.evaluate((el, transform) => { (el as HTMLElement).style.transform = transform; }, originalTransform);
+    await expect(page.getByRole('button', { name: 'Gyroscope' })).toHaveCount(0);
+
     await page.evaluate(async () => {
       const path = '/src/web/sharedTracking.ts';
       const { sharedTracking } = await import(path);
@@ -108,7 +145,7 @@ try {
     }
     await page.getByRole('button', { name: 'Close guide' }).click();
     const start = page.getByRole('button', { name: 'Start camera', exact: true });
-    const offPixels = await capturePixels(page);
+    const offPixels = await capturePixels(page, process.env.F9_CHROME_PROOF ? '/private/tmp/s13-f9-' + width + '-room-shot.png' : undefined);
     await page.getByRole('button', { name: 'Camera controls', exact: true }).click();
     await start.click();
     await expect(page.locator('.room-camera-wall video')).toBeVisible();
@@ -125,6 +162,9 @@ try {
     await opacity.fill('100');
     await page.getByRole('button', { name: 'Close Camera' }).click();
     await page.getByRole('button', { name: 'Close Piece controls' }).click();
+    for (const heading of [135, 180]) await paintedHeading(heading, true);
+    await world.evaluate((el, transform) => { (el as HTMLElement).style.transform = transform; }, originalTransform);
+    await page.locator('.room-scene').evaluate(el => { (el as HTMLElement).style.background = ''; });
     const onPixels = await capturePixels(page);
     const cyan = ([r, g, b]: number[]) => r! < 20 && g! > 235 && b! > 235;
     const magenta = ([r, g, b]: number[]) => r! > 235 && g! < 20 && b! > 235;
@@ -218,6 +258,8 @@ try {
     await page.getByRole('button', { name: 'Close Piece controls' }).click();
     await expect(page.locator('.room-camera-wall video')).toHaveCount(0);
     await page.close();
+
+    if (process.env.F9_CHROME_PROOF) continue;
 
     // Run the actual serialized world steering in an isolated sandbox.
     const piecePage = await browser.newPage({ viewport: { width, height: 800 } });

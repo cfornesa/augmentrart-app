@@ -1300,8 +1300,8 @@ body:has(.room-scene--expanded) .chrome-header { display: none; }
   .piece-info-card .metadata-fields > div { gap: 2px; }
 }
 
-.room-back-wall::after { content: ""; position: absolute; inset: 0; transform: translateZ(2200px); background: var(--room-wall, #615b72); }
-.room-scene:has(> .room-camera-wall video) .room-back-wall::after { background: transparent; }
+.room-rear-wall { position: absolute; width: var(--wall-length); height: 600px; left: 50%; top: 50%; transform: translate(-50%,-50%) translateZ(1700px); background: var(--room-wall, #615b72); }
+.room-scene:has(> .room-camera-wall video) .room-rear-wall { background: transparent; }
 .full-art-header .scheme-icon-button { padding: 0; border: 0; border-radius: 12px; }
 
 /* The header belongs to the dialog while an exhibit is open. */
