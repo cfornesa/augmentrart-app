@@ -21369,11 +21369,11 @@ CONFIRMED: F5 and F6 are Closed. S13-20 and prompts S13-20.3, S13-20.4 and S13-2
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/s13-20-f1-f2`
-- **Status:** Open
+- **Status:** Closed
 
 #### Build record S13-20.F7: wall paint and sensor availability
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 CONFIRMED: the room's extended wall uses the selected wall colour and becomes transparent with the camera feed. The shared gyroscope hook waits for a finite orientation reading on desktop. Permission-gated iOS retains the tap to request access. This record and the code stay on the build branch for the F8 merge.
@@ -21394,6 +21394,30 @@ CONFIRMED for the local Chrome fixture at both widths. The display proof checks 
 
 **Ramifications**
 The camera-off back wall uses the selected colour on the extended plane. Camera-on paint is clear on both wall layers. The screenshot path, hand steering, hosted sign-in and stored room settings are unchanged. The iOS permission entry relies on the touch iOS platform and permission API because readings may be withheld until the tap.
+
+#### Prompt S13-20.F8: merge and close the gyroscope fixes
+
+- **Kind:** merge
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/s13-20-f1-f2`
+- **Status:** Closed
+
+**1. Deliverables**
+CONFIRMED: merge commit `fb230d68f26b26ef1ef9159a3d29b6c1ddaa899d` carries the F1 and F2 fixes. F7 and F8 are Closed. S13-20 and its .6 and .7 prompts remain Open.
+
+**2. Functionalities**
+The extended wall uses the selected colour and clears its paint with the camera feed. The shared gyroscope control waits for finite desktop readings and retains the iOS permission tap.
+
+**3. Data structures and algorithms**
+The merge adds no changes to the stored data or algorithms beyond the F7 branch.
+
+**4. Testing**
+CONFIRMED: 386 of 386 tests passed on fresh database `augmentrart_s13_20_f8_merge_run_014850`. TypeScript check and web build passed. The build reported a large-chunk warning. `git diff --check` and the merge-parent diff check passed.
+
+**5. Criteria and pass test**
+CONFIRMED: the F7 prompt, F7 build record and F8 merge record are Closed. The close-out changes only this issue entry. Physical iPhone permission and motion remain for the owner's retest.
 
 #### Prompt S13-20.6: deploy of the fix round and deployed walk
 
