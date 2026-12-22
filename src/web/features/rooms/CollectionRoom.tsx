@@ -1,3 +1,4 @@
+import { LOOK_YAW, LOOK_PITCH } from '../../../core/handGrammar.js';
 import { useAuth } from '@clerk/react';
 import { isGalleryAtmosphere, roomAtmospherePath, type GalleryAtmosphere } from '../../../core/galleryAtmosphere.js';
 import { MIC_EFFECTS } from '../../../core/sonicPresets.js';
@@ -23,7 +24,7 @@ import type { ExhibitControls } from '../../../core/exhibitControls.js';
 import WallOverlay, { ViewingEmbed, CollectionMetadata, useLoopingAudio, useRoomCapture, roomCaptureRoute, useViewFullscreen, OverlayDialogPanel, type OverlayDialog } from '../../components/WallOverlay.js';
 import { ButtonGroup, IconButton, MovementCross, ZoomSlider, PanelSection, PanelRow, type Direction } from '../../components/scheme/index.js';
 import { createSilentRoomController } from './SilentRoomController.js';
-import { isRoomDirection, moveRoom, roomDirectionStep, type RoomDirection } from './movement.js';
+import { orbitRoom, isRoomDirection, moveRoom, roomDirectionStep, type RoomDirection } from './movement.js';
 import { createRoomSound, initialRoomSound, roomAtmospherePlayback, type RoomSoundState } from '../../components/roomSound.js';
 import { sharedTracking } from '../../sharedTracking.js';
 
@@ -47,18 +48,18 @@ const HandReadout = memo(function HandReadout({ readout, controller }: { readout
   const [snapshot, setSnapshot] = useState(() => readout.snapshot(0, 0));
   useEffect(() => {
     const timer = window.setInterval(() => {
-      const { offset, turnRate } = controller.readout();
-      setSnapshot(readout.snapshot(offset, turnRate));
+      const { offset, turn } = controller.readout();
+      setSnapshot(readout.snapshot(offset, turn));
     }, 250);
     return () => window.clearInterval(timer);
   }, [readout, controller]);
   return <aside className="room-hand-readout" aria-label="Hand readout" aria-live="off">
     <strong>Hand readout</strong>
     <span>Delegate: {snapshot.delegate ?? 'Starting'}</span>
-    <span>Frame rate: {snapshot.fps ? snapshot.fps.toFixed(1) + ' fps' : 'Measuring'}</span>
+    <span>Tracker rate: {snapshot.fps ? snapshot.fps.toFixed(1) + ' fps' : 'Measuring'}</span>
     <span>Absent samples: {snapshot.absentPercent.toFixed(1)}%</span>
     <span>Wrist offset: {snapshot.offset.toFixed(3)}</span>
-    <span>Implied turn: {snapshot.turnRate.toFixed(1)} deg/s</span>
+    <span>Implied yaw: {snapshot.turn.toFixed(1)}°</span>
   </aside>;
 });
 
@@ -190,6 +191,7 @@ export default function CollectionRoom() {
   const handActive = handStatus === 'ready';
   const glide = useRef<{ path: ExhibitPosition[]; frame: number } | null>(null);
   const positionRef = useRef(position); positionRef.current = position;
+  const orbitTarget = useRef<string | null>(null);
   function cancelGlide() {
     if (glide.current) cancelAnimationFrame(glide.current.frame);
     glide.current = null;
@@ -362,19 +364,32 @@ export default function CollectionRoom() {
   useEffect(() => {
     let last = 0, animation = 0;
     function tick(now: number) {
-      if (tracking.current && overlay === null) readout.frame(now);
       const elapsed = last ? Math.min(3, (now-last)/16.67)*3 : 0; last = now;
       if (overlay === null) {
         setGesture(current => { const next = controller.gesture(now); return current === next ? current : next; });
         const look = controller.look(now);
-        if (look.x || look.y) setAngle(a => ({ x: Math.max(-28, Math.min(28, a.x + look.y*150)), y: a.y + look.x*150 }));
-        setPosition(p => controller.step(p, angleRef.current.y, extent, elapsed, now));
+        if (look.x || look.y) setAngle(a => ({ x: Math.max(-28, Math.min(28, a.x + look.y*LOOK_PITCH)), y: a.y + look.x*LOOK_YAW }));
+        const orbit = controller.orbit(now);
+        const action = controller.gesture(now);
+        if (action !== 'Orbit' && action !== 'Zoom') orbitTarget.current = null;
+        if (orbit && !orbitTarget.current) orbitTarget.current = focus ?? null;
+        const target = slots.find(slot => slot.id === orbitTarget.current);
+        if (orbit && target) {
+          const result = orbitRoom(positionRef.current, target, orbit * elapsed * .2, extent);
+          if (result.yaw !== null) { angleRef.current = { ...angleRef.current, y: result.yaw }; setAngle(angleRef.current); }
+          positionRef.current = result.position; setPosition(result.position);
+        } else if (orbit && !target) {
+          setAngle(a => ({ ...a, y: a.y + orbit * elapsed * .2 }));
+        } else {
+          const next = controller.step(positionRef.current, angleRef.current.y, extent, elapsed, now);
+          if (next !== positionRef.current) { positionRef.current = next; setPosition(next); }
+        }
       }
       animation = requestAnimationFrame(tick);
     }
     animation = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animation);
-  }, [controller, extent, overlay, readout]);
+  }, [controller, extent, overlay, readout, slots, focus]);
   async function open(index: number, button?: HTMLButtonElement) {
     if (document.fullscreenElement === scene.current && !await exit()) return;
     cancelGlide(); stop(); setOpenDialog(null);
@@ -507,7 +522,7 @@ export default function CollectionRoom() {
         instrumentHost
       )}
       <RoomCamera wall={cameraWall} controlsHost={cameraControls} onTrackingChange={onTrackingChange} onSample={(sample, now) => {
-        if (tracking.current) readout.sample(sample.present);
+        if (tracking.current) readout.sample(sample.present, now);
         if (sample.present) cancelGlide();
         const zoomDelta = controller.sample(sample, now);
         if (zoomDelta) setZoom(z => Math.max(0, Math.min(1, z + zoomDelta)));

@@ -676,7 +676,7 @@ Scope level plus what the plan settles. **ASSUMPTION** until built; the scheme f
 - **Movement cross.** Mid left: four round pale translucent buttons (forward, left, right, backward), with float up and float down below the cross where the surface has height. No turn buttons; turning is by drag and by hand. What a tap or a hold does is not set here (UNPROVEN in the source); the S13-02 record names it.
 - **Zoom slider.** Mid right: a vertical thin pale track, a white round knob, a magnifier icon above it. A click on the track jumps to that point; scroll zooms in steps; Reset view restores the default zoom and the front framing. The value is view state and is not stored.
 - **Settings panel.** One black opaque rounded panel under the top-right group. The room panel holds: sound switch, volume, the existing sonic settings, keyboard play-notes only if the keys collide, hand control, Reset view, Show camera, Fullscreen. The single piece panel holds hand control, Reset view and Show camera. AugmentrART's microphone and instrument controls are rows and sections of the panel, shown through the one exhibit rule (`src/core/exhibitControls.ts`); they are not stray pills.
-- **Hand gesture guide.** A centred black rounded card, about 640 pixels wide, opened from the top-right group: a close button, five steps (Look, Move, Orbit, Zoom, Stop safely) with progress dots, Previous and Next. Each step names only a gesture the hand grammar has. It holds no camera button; a note says the camera is optional, off by default and on only while in use. A dark pill toast announces hand steering ready at the bottom centre.
+- **Hand gesture guide.** A centred black rounded card, about 640 pixels wide, opened from the top-right group: a close button, five steps (Look, Move, Orbit, Zoom, Stop safely) with progress dots, Previous and Next. Each step names only a gesture the hand grammar has. It holds no camera button; a note says the camera is optional, off by default and on only while in use. A dark pill at the bottom centre shows the current hand action, ready, or NO HAND SEEN.
 - **Full-view overlay.** A full-viewport black overlay: the piece title, a sound button, download pills where permitted and a close button on top; one dark Prev and Next pill at the bottom centre, stepping through the pieces in exhibits order. The single-piece full-size overlay is the same without Prev and Next.
 - **Below the viewer.** Two outlined embed pills, each copying its code and showing a confirmation toast; then a dark info card with the title, description, labelled rows and, for a collection, the exhibits list with a View control per piece; the single-piece card carries its own rows and a versions region.
 - **Adaptation rules.** AugmentrART's extra functions fit inside the scheme by the same group and panel logic; none is dropped and none is left as a stray pill. A scheme control with no AugmentrART function behind it is not built as a dead button: it is named, and either built as a function or left out with the reason. Every icon button has an accessible name and a word on focus; icon-only buttons replace the "a word, not an icon alone" rule for scheme controls. CONFIRMED (owner ruling, Dec 19, 2026). The 44-pixel and keyboard floor holds for every control. No VR or headset control is added. The piece format and the sandbox are unchanged.
@@ -788,13 +788,15 @@ The visitor’s sound switch starts the loop, with shared mute and volume.
 
 ### S13-10 hand navigation
 
-**CONFIRMED** A persistent bottom-centre pill shows preparing and ready states
-and the active gesture while hand steering is enabled. The room camera fills
-the view behind the pieces while the back wall is transparent. Floor, ceiling
-and side walls remain solid. The opacity control starts at 100%. The five guide steps
-each show an inline hand illustration. Move uses hand up for forward, down for
-back and sideways for strafe. The owner still verifies hand feel on the
-deployed build in S13-20.
+**CONFIRMED (S13-21.2, simulated proof)** A persistent bottom-centre pill
+shows one action name while it runs, HAND STEERING READY for a still hand,
+or NO HAND SEEN when input is absent. The room camera fills the view behind
+the pieces while the back wall is transparent. Floor, ceiling and side walls
+remain solid. Opacity starts at 100%. The five guide steps each show an inline
+hand illustration. Move uses hand up for forward, down for back and sideways
+for strafe. Orbit circles the focused piece in the room and turns the view
+in 3D pieces. Look turns with the hand's travel. Release stops steering.
+The owner's real-hand check remains in S13-20.7.
 
 
 **CONFIRMED (S13-11.2)** The viewing surfaces use a single dialog selection for settings, guide, camera and download. Turn, reset and supported float actions sit over the view. Fullscreen uses one toggle with in-page expansion as a fallback. Viewing errors offer no retry button. The hand status pill remains unchanged.

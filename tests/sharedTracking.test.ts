@@ -5,13 +5,14 @@ import { createHandReadout, sharedTracking } from '../src/web/sharedTracking.js'
 
 test('readout uses a rolling second of frames and session sample counts', () => {
   const readout = createHandReadout(() => 'CPU');
-  for (let i = 0; i <= 120; i++) readout.frame(i * 1000 / 60);
-  readout.sample(true); readout.sample(false); readout.sample(true);
-  const snapshot = readout.snapshot(.15, 12.375);
-  assert.equal(snapshot.fps, 60);
-  assert.equal(snapshot.absentPercent, 100 / 3);
+  for (let i = 0; i <= 60; i++) readout.sample(true, i * 1000 / 60);
+  readout.sample(false, 1001); readout.sample(true, 1002);
+  const snapshot = readout.snapshot(.15, 12.375, 1002);
+  assert.ok(snapshot.fps > 59 && snapshot.fps < 63);
+  assert.equal(snapshot.absentPercent, 100 / 63);
   assert.equal(snapshot.delegate, 'CPU');
   assert.ok(Object.isFrozen(snapshot));
+  assert.equal(readout.snapshot(0, 0, 1400).fps, 0);
   readout.reset();
   assert.equal(readout.snapshot(0, 0).absentPercent, 0);
   assert.equal(readout.snapshot(0, 0).fps, 0);

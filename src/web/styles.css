@@ -1242,7 +1242,6 @@ body:has(.room-page--expanded) .chrome-header { display: none; }
   color: #f5f2ff; font-size: .75rem; text-align: center; pointer-events: none;
   white-space: nowrap;
 }
-.hand-gesture-name { margin-left: 8px; color: #cdbfff; }
 .instrument-hand-status { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
 .hand-illustration { display: block; width: 110px; height: 104px; margin: 8px auto; }
 

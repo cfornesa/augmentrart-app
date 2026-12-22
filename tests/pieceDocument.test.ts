@@ -71,3 +71,11 @@ test('world turn messages move five degrees per step', () => {
   assert.ok(page.includes('move(-5/0.18,0)'));
   assert.ok(page.includes('move(5/0.18,0)'));
 });
+
+test('world steering includes the shared activity and per-axis look gains', () => {
+  const page = buildPieceDocument({ title: 'A piece', version, worldSteering: true });
+  assert.match(page, /activity\.update/);
+  assert.match(page, /activity\.value/);
+  assert.match(page, /lookX\*1727\./);
+  assert.match(page, /lookY\*1099\./);
+});

@@ -60,3 +60,15 @@ export function roomHandStep(handState: RoomHandState, previous: RoomHandOutput 
   return { turn: turn.delta, look: look.delta, rate: { turn: turn.rate, look: look.rate },
     move: { sideways: distance(handState.sideways), forward: distance(handState.forward) } };
 }
+
+// Rotate the visitor around a wall slot, keeping the same distance to it.
+export function orbitRoom(position: ExhibitPosition, target: ExhibitPosition, degrees: number, extent: RoomExtent) {
+  const dx = position.x - target.x, dz = position.z - target.z;
+  const r = Math.hypot(dx, dz);
+  if (r < 1 || !Number.isFinite(degrees)) return { position, yaw: null };
+  const bearing = Math.atan2(dx, dz) + degrees * Math.PI / 180;
+  const next = { x: target.x + r * Math.sin(bearing), z: target.z + r * Math.cos(bearing) };
+  if (next.x < extent.min || next.x > extent.max || next.z < -900 || next.z > 900)
+    return { position, yaw: Math.atan2(dx, dz) * 180 / Math.PI };
+  return { position: next, yaw: bearing * 180 / Math.PI };
+}

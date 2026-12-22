@@ -1,4 +1,4 @@
-import { createHandGrammar, filterHandSample, WRIST_ALPHA, WRIST_DEAD_ZONE, PINCH_ENTER, PINCH_EXIT, PINCH_DWELL_MS } from './handGrammar.js';
+import { createHandGrammar, createHandActivity, LOOK_YAW, LOOK_PITCH, HAND_GAP_MS, filterHandSample, WRIST_ALPHA, WRIST_DEAD_ZONE, PINCH_ENTER, PINCH_EXIT, PINCH_DWELL_MS } from './handGrammar.js';
 import type { PieceVersion } from './piece.js';
 import { CLICK_HELPER_SCRIPT } from './clickHelper.js';
 import { THUMBNAIL_CAPTURE_SCRIPT } from './thumbnailCapture.js';
@@ -105,6 +105,7 @@ const WORLD_STEERING_SCRIPT = `(function(){
   const WRIST_ALPHA=${WRIST_ALPHA}, WRIST_DEAD_ZONE=${WRIST_DEAD_ZONE}, PINCH_ENTER=${PINCH_ENTER}, PINCH_EXIT=${PINCH_EXIT}, PINCH_DWELL_MS=${PINCH_DWELL_MS};
   const filterHandSample=(${filterHandSample.toString()});
   var grammar=(${createHandGrammar.toString()})(filterHandSample, WRIST_DEAD_ZONE, PINCH_ENTER, PINCH_EXIT, PINCH_DWELL_MS, WRIST_ALPHA), hand={x:0,y:0,zoom:0,state:'idle'}, lookX=0,lookY=0, radius=null, lastHand=0;
+  var activity=(${createHandActivity.toString()})(${HAND_GAP_MS}), shownGesture=null;
   var keys=new Set(), buttonKey=null, taps=new Set(), vertical=0;
   var ThreeCamera=null;
   function watchThree(lib){
@@ -209,7 +210,7 @@ const WORLD_STEERING_SCRIPT = `(function(){
       hand=grammar({present:e.data.present===true,x:w.x,y:w.y,pinch:e.data.pinch===true,pinchRatio:e.data.pinchRatio,pointing:e.data.pointing,palmScale:e.data.palmScale || 0},performance.now());
       lookX+=hand.state==='look'?hand.x:0; lookY+=hand.state==='look'?hand.y:0;
       if(hand.gesture==='Zoom'){ zoomView(hand.zoom); hand.zoom=0; }
-      parent.postMessage({type:'augmentrart:gesture',gesture:hand.gesture},'*');
+      activity.update(hand,e.data.present===true,performance.now());
     }
     if(e.data.type==='augmentrart:view-motion'){
       if(e.data.motion==='turn-left') move(-5/0.18,0);
@@ -294,8 +295,10 @@ const WORLD_STEERING_SCRIPT = `(function(){
       var s=(keys.has('d')||held('arrowright')?1:0)-(keys.has('a')||held('arrowleft')?1:0);
       travel(f,s,0);
     }
-    if(performance.now()-lastHand>250){if(hand.gesture) parent.postMessage({type:'augmentrart:gesture',gesture:null},'*');hand={x:0,y:0,zoom:0,state:'idle'};lookX=lookY=0;grammar=(${createHandGrammar.toString()})(filterHandSample, WRIST_DEAD_ZONE, PINCH_ENTER, PINCH_EXIT, PINCH_DWELL_MS, WRIST_ALPHA); }
-    if(lookX || lookY){move(lookX*250,lookY*250);lookX=lookY=0;}
+    if(performance.now()-lastHand>250){hand={x:0,y:0,zoom:0,state:'idle'};lookX=lookY=0;grammar=(${createHandGrammar.toString()})(filterHandSample, WRIST_DEAD_ZONE, PINCH_ENTER, PINCH_EXIT, PINCH_DWELL_MS, WRIST_ALPHA); }
+    var label=find()?activity.value(performance.now()):null;
+    if(label!==shownGesture){shownGesture=label;parent.postMessage({type:'augmentrart:gesture',gesture:label},'*');}
+    if(lookX || lookY){move(lookX*${LOOK_YAW * Math.PI / 180 / .004},lookY*${LOOK_PITCH * Math.PI / 180 / .004});lookX=lookY=0;}
     if(hand.state==='locked'){
       if(hand.gesture==='Zoom') travel(0,0,hand.zoom,dt*60);
       else if(hand.gesture==='Orbit') move(hand.x*180*dt,hand.y*180*dt);

@@ -76,3 +76,9 @@ test('R8 guide order and regular 2D additions', () => {
   assert.deepEqual(titles('<p>Art</p>', true), handSteps.map(s => s.title));
   assert.deepEqual(titles('THREE.Scene', false), handSteps.map(s => s.title));
 });
+
+test('orbit guide describes the room and 3D piece behavior', () => {
+  const orbit = handSteps.find(step => step.title === 'Orbit')!;
+  assert.match(orbit.text, /circle the focused piece/);
+  assert.match(orbit.text, /3D pieces.*turn/);
+});

@@ -8,17 +8,17 @@ export function createHandReadout(delegate: () => 'GPU' | 'CPU' | null) {
   const frames: number[] = [];
   let samples = 0, absent = 0;
   return {
-    frame(now: number) {
+    sample(present: boolean, now: number) {
+      samples++; if (!present) absent++;
       frames.push(now);
       while (frames.length > 2 && frames[1]! <= now - 1000) frames.shift();
     },
-    sample(present: boolean) { samples++; if (!present) absent++; },
     reset() { frames.length = 0; samples = 0; absent = 0; },
-    snapshot(offset: number, turnRate: number) {
+    snapshot(offset: number, turn: number, now = performance.now()) {
       const span = frames.length > 1 ? frames[frames.length - 1]! - frames[0]! : 0;
-      return Object.freeze({ delegate: delegate(), fps: span >= 1000 ? (frames.length - 1) * 1000 / span : 0,
-        absentPercent: samples ? absent * 100 / samples : 0, offset, turnRate });
-    },
+      return Object.freeze({ delegate: delegate(), fps: now - (frames[frames.length - 1] ?? -Infinity) < 250 && span >= 1000 ? (frames.length - 1) * 1000 / span : 0,
+        absentPercent: samples ? absent * 100 / samples : 0, offset, turn });
+    }
   };
 }
 
