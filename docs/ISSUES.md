@@ -21669,7 +21669,7 @@ A browser test with a fake camera: the feed covers the view rectangle, the opaci
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-22-camera-feed-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry, from a fresh clone of the then-current `origin/main`. It proves: how Augment Humankind layers its room feed (stacking order, fit, mirroring, default opacity); the current DOM and stacking in AugmentrART; whether the capture needs any change. Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line is corrected to the proven paths.
@@ -21690,7 +21690,7 @@ None.
 
 **Record (S13-22.1, read-only, from a fresh clone at `origin/main` `bea8b2d9b761425b903c1bee2980ba23194ad701`; Claude Code, Claude Sonnet 5.6; no code, suite or browser run).** The original was read in the owner's local checkout `augment-humankind` at `f94dca489a60c0a407edbade412888f3c23ddf1a`, read only. Line numbers are at those two commits.
 
-- **Status:** Open
+- **Status:** Closed
 
 **Ruling (owner, Dec 21, 2026, in this run): full view, behind.** The room feed fills the screen view behind the pieces, and the back wall turns see-through while the camera is on. The other choice, the feed painted on the back wall as Augment Humankind does it, was put to the owner and not taken. A record of a ruling, not an implementation go.
 
@@ -21758,6 +21758,28 @@ The build's browser proof belongs in `tests/handNavigation.browser.ts`, which al
 **5. Criteria and pass test**
 
 **Pass test:** this record is committed on `docs/s13-22-camera-feed-record`, pushed and verified with `git ls-remote`. It closes at the S13-22.3 merge. The build waits for Prompt S13-22.2 and the owner's sign-off.
+
+**Merge record (S13-22.1)**
+
+- **Tool:** Codex
+- **Model:** GPT-6
+- **Mode:** Medium
+- **Status:** Closed
+
+**1. Deliverables**
+Merged `docs/s13-22-camera-feed-record` into main with merge commit `284693fb0a91cd693e6fa9a49091f01dd4475523`. Closed the S13-22.1 record.
+
+**2. Functionalities**
+Documentation only. The camera placement build remains open.
+
+**3. Data structures and algorithms**
+No changes to code or data structures.
+
+**4. Testing**
+All 373 tests passed with no skips on fresh database `augmentrart_s13_22_merge_run_184654`. `npm run check`, the web build using the main checkout environment, and `git diff --check` passed.
+
+**5. Criteria and pass test**
+The merge and all gates passed. The S13-22.1 prompt, record and merge record are Closed. S13-22, S13-22.2 and S13-22.3 remain Open.
 
 #### Prompt S13-22.2: build
 
