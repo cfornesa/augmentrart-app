@@ -22290,6 +22290,114 @@ CONFIRMED: `npm test` passed 391/391 with no skips on fresh database `augmentrar
 
 CONFIRMED: the merge was clean and all gates passed. The F15 record and this merge record both read Closed. The owner's deployed iPhone retest remains the proof of the fix.
 
+#### Prompt S13-20.F16: canvas scene capture
+
+- **Kind:** build
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1 requested; runtime identifies as GPT-6
+- **Mode:** Medium requested
+- **Branch:** `fix/s13-20-f16-scene-capture`
+- **Status:** Open
+
+**1. Deliverables**
+
+**CONFIRMED:** Replaced the room and image-view page cloning path with
+`src/web/features/rooms/roomPicture.ts`. Changed
+`CollectionRoom.tsx`, `ImmersiveImage.tsx` and
+`src/web/components/WallOverlay.tsx` to use the redraw. Updated
+`tests/roomCapture.test.ts`, `tests/cameraScreenshot.test.ts`,
+`tests/e2e/roomCapture.public.spec.ts` and
+`tests/e2e/cameraScreenshot.public.spec.ts`. Updated this record,
+`docs/ARCHITECTURE.md` and `docs/DESIGN.md`.
+
+**2. Functionalities**
+
+**CONFIRMED:** The canvas holds room surfaces, the camera feed, facing artwork
+and its title and artist. Controls and status pills stay on the page. The
+image view uses the same redraw. Camera-off capture paints the walls. Piece
+page and exhibit capture are unchanged.
+
+**3. Data structures and algorithms**
+
+**CONFIRMED:** Computed transforms and dimensions place the scene planes.
+Homogeneous clipping removes the part behind the eye. Facing slots carry
+pictures and labels. Subdivided triangles project each texture, painted far
+to near. Camera frames are drawn directly onto the output canvas. Stored data
+and the piece format are unchanged.
+
+**4. Testing**
+
+**CONFIRMED:** `npm test` passed 391/391, no skips, on fresh database
+`augmentrart_s13_20_f16_run_171508`. An earlier run on
+`augmentrart_s13_20_f16_run_170614` passed 388/388 before three projection
+tests were added. `npm run check`, the web build and `git diff --check`
+passed. The build reported the existing large-chunk warning.
+
+Headed Google Chrome 159.0.8154.113, signed out, fake green camera. The
+heading proof, the canvas/WebGL/DOM room fixtures at three widths, and all four
+camera checks passed. Browser checks used the local app and mocked piece
+responses. The local server used fresh database
+`augmentrart_s13_20_f16_run_171716`.
+
+The samples below give scene-relative pixel coordinates and live/saved RGB
+in hexadecimal. Alpha was `ff` throughout. The heading is the world yaw.
+A dash means no matching visible sample was found. At some headings the
+live surfaces occlude the feed or artwork, so no sample of that type exists.
+Artwork samples are the four extremities and centre of the visible red
+artwork. The title sample is a light text pixel. At heading zero, control
+samples are movement buttons followed by a test status pill using the live
+pill style. Controls were hidden only for the reference screenshot.
+
+| Viewport / yaw | Feed | Wall | Floor | Ceiling | Title |
+|---|---|---|---|---|---|
+| 375 / 0 | 5,146:00ff00/00ff00 | — | 5,523:564954/564954 | 5,5:403a4d/403a4d | 119,384:d2d2d6/ffffff |
+| 375 / 90 | — | 10,270:403a4d/403a4d | 5,399:564954/564954 | 5,5:403a4d/403a4d | — |
+| 375 / 135 | 352,79:00ff00/00ff00 | — | 5,503:564954/564954 | 5,5:403a4d/403a4d | — |
+| 375 / 180 | 5,34:00ff00/00ff00 | — | 5,634:564954/564954 | 5,5:403a4d/403a4d | — |
+| 375 / 270 | — | 10,10:403a4d/403a4d | — | 5,5:403a4d/403a4d | — |
+| 375 / 315 | — | 10,10:403a4d/403a4d | — | 5,5:403a4d/403a4d | — |
+| 1280 / 0 | 359,136:00ff00/00ff00 | — | 356,513:564954/564954 | 5,5:403a4d/403a4d | 572,388:e6e6e8/ffffff |
+| 1280 / 90 | 1258,103:00ff00/00ff00 | 350,260:403a4d/403a4d | 339,389:564954/564954 | 5,5:403a4d/403a4d | 309,346:fefefe/ebebed |
+| 1280 / 135 | 1061,5:00ff00/00ff00 | 10,250:403a4d/403a4d | 80,399:564954/564954 | 5,5:403a4d/403a4d | — |
+| 1280 / 180 | 5,24:00ff00/00ff00 | 1090,10:403a4d/403a4d | 5,624:564954/564954 | 5,5:403a4d/403a4d | — |
+| 1280 / 270 | — | 10,10:403a4d/403a4d | — | 5,5:403a4d/403a4d | — |
+| 1280 / 315 | 1258,92:00ff00/00ff00 | 10,10:403a4d/403a4d | 1064,526:564954/564954 | 5,5:403a4d/403a4d | — |
+
+| Viewport / yaw | Artwork samples | Control and pill samples |
+|---|---|---|
+| 375 / 0 | 100,260:ff0000/ff0000; 260,260:ff0000/ff0000; 260,360:ff0000/ff0000; 100,360:ff0000/ff0000; 180,310:ff0000/ff0000 | 92,226:00ff00/00ff00; 40,278:00ff00/00ff00; 144,278:ff0000/ff0000; 92,330:e3bd80/a4815c; 40,382:00ff00/00ff00; 92,382:02f002/00ff00; 144,382:3d394b/d6d5d9; 66,434:00ff00/00ff00; 118,434:00ff00/00ff00; 180,629:564954/564954 |
+| 375 / 90 | — | — |
+| 375 / 135 | — | — |
+| 375 / 180 | — | — |
+| 375 / 270 | — | — |
+| 375 / 315 | — | — |
+| 1280 / 0 | 530,235:ff0000/ff0000; 1255,235:ff0000/ff0000; 1255,365:ff0000/ff0000; 530,365:ff0000/ff0000; 890,300:ff0000/ff0000 | 92,216:403a4d/403a4d; 40,268:403a4d/403a4d; 144,268:403a4d/403a4d; 92,320:403a4d/403a4d; 40,372:403a4d/403a4d; 92,372:403a4d/403a4d; 144,372:403a4d/403a4d; 66,424:403a4d/403a4d; 118,424:403a4d/403a4d; 633,609:564954/564954 |
+| 1280 / 90 | 5,260:ff0000/ff0000; 320,290:ff0000/ff0000; 320,335:ff0000/ff0000; 5,355:ff0000/bb534a; 170,305:ff0000/ff0000 | — |
+| 1280 / 135 | — | — |
+| 1280 / 180 | — | — |
+| 1280 / 270 | — | — |
+| 1280 / 315 | — | — |
+
+Camera off, 1280 / 0, wall region `443,192:3a3644/3e3a4b`. No green
+feed sample. Image view, 1280, artwork
+`430,70:fe0001/ff0000; 850,70:fe0001/ff0000; 850,335:f40706/ff0000; 430,335:f40706/ff0000; 640,200:ff0000/ff0000`. The picture size matched the scene
+bounds after rounding to whole pixels.
+
+**5. Criteria and pass test**
+
+**CONFIRMED:** The automated gates and headed Chrome checks passed. Saved
+pixels retained visible artwork, labels and feed, with no page controls in
+the drawing. The proof has no facing artwork at the turned headings where
+the live room has none. The owner’s physical iPhone retest waits on a
+redeploy. This entry remains Open until merge.
+
+**Ramifications**
+
+- The room redraw must track future CSS geometry and decoration changes.
+- Canvas text, gradients and frame bevels can differ slightly from the live
+  rendering. The physical phone’s real camera read remains **UNPROVEN**.
+- No deployment or GitHub issue changes were made.
+
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
 - **Depends on:** S13-23 merged (true: one view-angle limit is shared by hand Look, Orbit and the turn buttons, and S13-23 settles it). S13-22 first is a sequencing choice: the two share files, not logic.

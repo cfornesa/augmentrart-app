@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { roomCaptureRoute, replaceSceneFrames, cloneRoomScene } from '../src/web/components/WallOverlay.js';
+import { roomCaptureRoute } from '../src/web/components/WallOverlay.js';
+import { clipEye, facesViewer, farToNear } from '../src/web/features/rooms/roomPicture.js';
 
 test('room and exhibit screenshots follow the open view', () => {
   assert.equal(roomCaptureRoute(null), 'room');
@@ -8,61 +9,31 @@ test('room and exhibit screenshots follow the open view', () => {
   assert.equal(roomCaptureRoute(3), 'exhibit');
 });
 
-test('scene replaces each frame in order, retaining its style and empty slots', () => {
-  const replacements: { tag: string; style: { cssText: string }; attrs: Record<string, string> }[] = [];
-  const frames = ['width: 20px', 'width: 30px'].map(cssText => ({
-    style: { cssText }, replaceWith(node: typeof replacements[number]) { replacements.push(node); }
-  }));
-  const previous = globalThis.document;
-  Object.defineProperty(globalThis, 'document', { configurable: true, value: {
-    createElement(tag: string) { return { tag, style: { cssText: '' }, attrs: {} as Record<string, string>,
-      setAttribute(key: string, value: string) { this.attrs[key] = value; } }; }
-  } });
-  try {
-    replaceSceneFrames({ querySelectorAll: () => frames } as unknown as HTMLElement, ['data:image/png;base64,AA==', null]);
-    assert.deepEqual(replacements.map(n => [n.tag, n.style.cssText, n.attrs]), [
-      ['img', 'width: 20px', { src: 'data:image/png;base64,AA==', alt: '' }],
-      ['div', 'width: 30px', {}]
-    ]);
-  } finally {
-    if (previous === undefined) Reflect.deleteProperty(globalThis, 'document');
-    else Object.defineProperty(globalThis, 'document', { configurable: true, value: previous });
-  }
+test('planes behind the eye are discarded and crossing edges are clipped', () => {
+  const a = { x: 0, y: 0, z: 0, u: 0, v: 0, w: 1 };
+  const b = { x: 10, y: 0, z: 900, u: 1, v: 0, w: -1 };
+  const c = { x: 0, y: 10, z: 0, u: 0, v: 1, w: 1 };
+  assert.deepEqual(clipEye([b, b, b]), []);
+  assert.deepEqual(clipEye([a, c]), [a, c]);
+  const clipped = clipEye([a, b, c]);
+  assert.equal(clipped.length, 4);
+  assert.equal(clipped[1]?.w, .05);
+  assert.equal(clipped[2]?.w, .05);
+  assert.ok(Math.abs(clipped[1]!.u - .475) < 1e-8);
 });
 
-test('capture composition excludes the readout while preserving the live scene and its controls', () => {
-  class SceneNode {
-    style = { setProperty() {} };
-    constructor(public name: string, public children: SceneNode[] = []) {}
-    cloneNode(): SceneNode { return new SceneNode(this.name, this.children.map(child => child.cloneNode())); }
-    querySelectorAll(selector: string): SceneNode[] {
-      return this.children.flatMap(child => [
-        ...(selector === '*' || child.name === selector ? [child] : []),
-        ...child.querySelectorAll(selector)
-      ]);
-    }
-    remove(): void { this.removed = true; }
-    removed = false;
-  }
-  // Model removal from the cloned tree, as the DOM does.
-  const originalStyle = globalThis.getComputedStyle;
-  Object.defineProperty(globalThis, 'getComputedStyle', { configurable: true, value: () => ({ length: 0 }) });
-  const scene = new SceneNode('scene', [new SceneNode('wall'), new SceneNode('controls'),
-    new SceneNode('.room-hand-readout'), new SceneNode('iframe')]);
-  try {
-    const copy = cloneRoomScene(scene as unknown as HTMLElement) as unknown as SceneNode;
-    assert.deepEqual(copy.children.filter(node => !node.removed).map(node => node.name), ['wall', 'controls', 'iframe']);
-    assert.equal(scene.children[2]?.removed, false);
-    assert.notEqual(copy.children[0], scene.children[0]);
-  } finally {
-    if (originalStyle === undefined) Reflect.deleteProperty(globalThis, 'getComputedStyle');
-    else Object.defineProperty(globalThis, 'getComputedStyle', { configurable: true, value: originalStyle });
-  }
+test('front-facing slots can carry pictures and labels', () => {
+  const corners = [[0,0],[10,0],[10,10],[0,10]].map(([x,y]) => ({ x: x!, y: y!, z: 0, u: 0, v: 0, w: 1 }));
+  assert.equal(facesViewer(corners), true);
 });
 
-test('a missing live frame does not refuse the room image', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const source = await readFile('src/web/components/WallOverlay.tsx', 'utf8');
-  assert.match(source, /if \(inlined\.includes\(false\)\) return null;/);
-  assert.doesNotMatch(source, /images\.includes\(null\)/);
+test('back-facing and behind-eye slots cannot carry labels', () => {
+  const corners = [[0,0],[10,0],[10,10],[0,10]].map(([x,y]) => ({ x: x!, y: y!, z: 0, u: 0, v: 0, w: 1 }));
+  assert.equal(facesViewer(corners.reverse()), false);
+  assert.equal(facesViewer(corners.map(p => ({ ...p, w: -1 }))), false);
+});
+
+test('surfaces paint from far to near, preserving equal-depth order', () => {
+  const planes = [{ depth: 8, name: 'picture' }, { depth: -20, name: 'wall' }, { depth: 8, name: 'label' }];
+  assert.deepEqual(planes.sort(farToNear).map(p => p.name), ['wall', 'picture', 'label']);
 });

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-test.use({ launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } });
+test.use({ channel: 'chrome', launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } });
 
 async function installGreenCamera(page: Page) {
   await page.addInitScript(() => {
@@ -55,6 +55,21 @@ for (const width of [375, 1280]) for (const surface of ['piece', 'room'] as cons
     });
     await page.getByRole('button', { name: 'Close Camera' }).click();
     const on = await picture(page);
+    if (surface === 'room') {
+      const found = await page.evaluate(async png => {
+        const image = new Image(); image.src = 'data:image/png;base64,' + png; await image.decode();
+        const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
+        const ctx = canvas.getContext('2d')!; ctx.drawImage(image,0,0);
+        const data = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+        for (let y=10;y<canvas.height-10;y++) for (let x=10;x<canvas.width-10;x++) {
+          const i = (y*canvas.width+x)*4;
+          if (data[i]! < 40 && data[i+1]! > 220 && data[i+2]! < 40) return { x: x/image.width, y: y/image.height };
+        }
+        return null;
+      }, on);
+      expect(found).not.toBeNull();
+      if (found) { geometry.x = found.x; geometry.y = found.y; }
+    }
     const pixel = async (png: string) => page.evaluate(async ({ png, geometry }) => {
       const img = new Image(); img.src = 'data:image/png;base64,' + png; await img.decode();
       const canvas = document.createElement('canvas'); canvas.width = img.width; canvas.height = img.height;

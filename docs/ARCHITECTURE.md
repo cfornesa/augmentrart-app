@@ -2186,8 +2186,9 @@ starting position and angle or reloads the overlay frame.
 
 **CONFIRMED** Room documents enable the existing capture responder. The regular
 viewer and exhibit overlay use the frame capture hook. Outside an exhibit, the
-room composes the scene through a foreignObject, replacing live frames with
-their capture replies. Downloads are local; no capture is stored. The exhibit controls rule continues to
+room redraws live geometry onto a canvas, painting the camera directly and
+projecting frame pictures and scene labels. The image view uses the same redraw.
+Downloads are local; no capture is stored. The exhibit controls rule continues to
 govern conditional controls. Instrument and microphone slots remain available
 for S11-02 and S11-03. Downloaded files are unchanged.
 
@@ -2249,7 +2250,7 @@ and wall ZIP assembly retains its existing format and omission lists.
 
 ### S13-14 screenshot camera composition
 
-**CONFIRMED:** The parent composes the piece camera after the sandbox reply using the sibling video’s displayed rectangle, opacity and placement. The room substitutes a still frame inside the cloned camera wall before SVG rendering, retaining the wall’s stacking order. Camera-off capture follows the existing paths. The image view has no camera feed.
+**CONFIRMED:** The parent composes the piece camera after the sandbox reply using the sibling video’s displayed rectangle, opacity and placement. The room originally substituted a still frame inside the cloned camera wall. S13-20.F16 replaces that path with a canvas scene redraw, including direct camera painting and projected labels. Camera-off capture paints the walls. The image view has no camera feed.
 
 **ASSUMPTION:** Real-device Safari frame availability awaits S13-20. The black-frame cause remains UNPROVEN.
 
@@ -2285,3 +2286,14 @@ CONFIRMED: shared viewing controls and a metadata renderer serve piece and colle
 **CONFIRMED in simulated tests:** `src/core/gyroscope.ts` projects the phone's rear axis into yaw and pitch. `useGyroscope` takes a baseline on activation and shares driver changes with room and instrument hand controls through `augmentrart:view-driver`. Frame steering applies the same changes to its existing camera state. The room and gallery use their own angle limits. A camera-ready message prevents a control appearing for an inaccessible 3D camera.
 
 **ASSUMPTION:** Physical iPhone permission and motion feel await the owner's S13-20.7 walk. Embed code grants gyroscope and accelerometer permission to the embedded page.
+
+### S13-20.F16 scene pictures
+
+**CONFIRMED (implementation):** Room and image-view capture project the live
+scene transforms onto a 2D canvas. Planes are clipped at the eye and painted
+far to near. Facing slots receive their frame pictures and projected title
+placards. The camera is drawn directly behind the room surfaces. Page controls
+never enter the drawing. Piece and exhibit capture retain their existing path.
+
+**ASSUMPTION:** Physical iPhone camera read and the deployed retest remain
+unproven. The owner’s retest follows a redeploy.
