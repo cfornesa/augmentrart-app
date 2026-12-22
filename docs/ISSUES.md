@@ -22199,7 +22199,7 @@ State-machine tests stay green; a test per surface that the control shows when o
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-24-microphone-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry, from a fresh clone of the then-current `origin/main`. It proves: the three cases above, per surface and signed out, with the cause of each graded; what Augment Humankind shows a signed-out visitor; which pieces on the live site offer a mic (read-only). Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line is corrected to the proven paths.
@@ -22220,7 +22220,7 @@ None.
 
 **Record (Prompt S13-24.1, Dec 21, 2026).** Read-only, on a fresh clone at `origin/main` `6670437fb4023ee7ba397387a974487b4a51f97e`. No code, suite or browser run, so every claim about what a screen does is from the source. The live site was read with plain GET requests only (public piece and artist data, `engine.js`, response headers). That the deployed build matches the pinned tree is an ASSUMPTION. Line numbers are on the pinned tree.
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -22310,6 +22310,30 @@ None.
 **5. Criteria and pass test**
 
 **Pass test:** this commit is on `docs/s13-24-microphone-record`, pushed, and verified with `git ls-remote`; the diff holds `docs/ISSUES.md` only and `git diff --check` is clean. This record is an implementation go for nothing; Prompt S13-24.2 waits for the owner's sign-off.
+
+#### Merge record S13-24.1: microphone diagnosis
+
+- **Status:** Closed
+
+**1. Deliverables**
+
+Codex (desktop app), GPT Luna 6.1, Medium. Merged `docs/s13-24-microphone-record` into `main` with merge commit `65a6bc1b2127a70b2c76dedcc8940b2e564daa26`. This close-out records the gates and closes S13-24.1.
+
+**2. Functionalities**
+
+The merge carries the read-only diagnosis. No application behavior changes.
+
+**3. Data structures and algorithms**
+
+No changes.
+
+**4. Testing**
+
+Origin and both pinned tips matched. The branch diff held only `docs/ISSUES.md` at +95/−2. All 376 tests passed on fresh database `augmentrart_s13_24_merge_run_223753`. `npm run check` and `npm run build` passed. Vite reported a chunk-size warning. `git diff --check` was clean on the merge result.
+
+**5. Criteria and pass test**
+
+The S13-24.1 prompt, its record and this merge record read Closed. The S13-24 entry remains Open, as do S13-24.2 and S13-24.3.
 
 #### Prompt S13-24.2: build
 
