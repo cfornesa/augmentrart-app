@@ -22054,7 +22054,7 @@ CONFIRMED: the merge was clean and all gates passed. The F13 record and this mer
 - **Model:** GPT Luna 6.1 (requested)
 - **Mode:** Medium
 - **Branch:** `fix/s13-20-f14-iphone-feed`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -22081,7 +22081,36 @@ CONFIRMED: local gates and Chrome pixel proof pass. The owner's iPhone retest is
 **Ramifications**
 
 - The phone result remains UNPROVEN. Desktop framing and camera-off behavior are retained in the shared path. No deployment was performed in this build.
-- S13-20 and this build record stay Open pending the merge and owner retest. Rule R8 and the sandbox rule remain unchanged.
+- This build record closes on merge. S13-20 stays Open pending the owner retest. Rule R8 and the sandbox rule remain unchanged.
+
+#### Prompt S13-20.F14 merge record
+
+- **Kind:** merge record
+- **Tool:** Codex (desktop app)
+- **Model:** GPT-6
+- **Mode:** Medium
+- **Status:** Closed
+
+**1. Deliverables**
+
+CONFIRMED: merged the F14 fix with merge commit `f0d42df54dccb110afdac07566b98494b75f006e`. The branch changed three files, with 91 insertions and 15 deletions.
+
+**2. Functionalities**
+
+The screenshot paths use the shared camera bitmap read with the video fallback. The iPhone fix stands UNPROVEN until the owner's deployed phone retest. S13-20 remains Open pending that retest.
+
+**3. Data structures and algorithms**
+
+No stored data or piece format changes. The shared draw closes the bitmap after use.
+
+**4. Testing**
+
+CONFIRMED: `npm test` passed 391/391 with no skips on fresh database `augmentrart_s13_20_f14_merge_run_155628`. `npm run check`, the web build and `git diff --check` passed. The build warned about chunk size.
+
+**5. Criteria and pass test**
+
+CONFIRMED: the merge was clean and all gates passed. The F14 build record and this merge record both read Closed. The owner's deployed iPhone retest remains the proof of the fix.
+
 
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
