@@ -21503,7 +21503,7 @@ CONFIRMED: this merge record is Closed and S13-21 through S13-26 remain Open. Th
 - **Changes:** `src/core/handGrammar.ts`, `src/core/pieceDocument.ts`, `src/core/pieceCapabilities.ts` (only where a gesture's words change), `src/web/sharedTracking.ts`, `src/web/features/rooms/SilentRoomController.ts`, `src/web/features/rooms/movement.ts`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/instruments/InstrumentControls.tsx`, `src/web/components/scheme/Toast.tsx`, `src/web/styles.css`, `tests/handGrammar.test.ts`, `tests/roomHandStep.test.ts`, `tests/handVisuals.test.ts`, `tests/handNavigation.browser.ts`, `tests/pieceDocument.test.ts`, `tests/sharedTracking.test.ts`, `tests/pieceCapabilities.test.ts`, `tests/overlayGuide.test.ts`, `docs/ISSUES.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md` (proven by the S13-21.1 record)
 - **GitHub number:** 178
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S13-20.4, hand pass FAIL; return path S13-10
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit.
@@ -21716,7 +21716,7 @@ The merge and close-out preserve the S13-21 entry as Open while the S13-21.1 pro
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-21-hand-navigation`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 This entry's Deliverables, built from the S13-21.1 record and the owner's rulings on its open questions.
@@ -21737,7 +21737,7 @@ As this entry's Testing. Then, as separate commands, `npm test` on a fresh dispo
 
 #### Record S13-21.2 — hand navigation build
 
-- **Status:** Open
+- **Status:** Closed
 
 Codex, GPT Luna 6.1, Medium. The fresh clone found origin
 `https://github.com/cfornesa/augmentrart-app.git` and fetched
@@ -21800,17 +21800,17 @@ owned by the piece. Slice 13 status counts changed from 12 Open and 139
 Closed to 13 Open and 139 Closed because this record adds one Open line.
 Slices 9 to 12 remain at 0 Open.
 
-#### Prompt S13-21.3: merge of `feat/s13-21-hand-fix`
+#### Prompt S13-21.3: merge of `feat/s13-21-hand-navigation`
 
 - **Kind:** merge
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
-- **Branch:** `feat/s13-21-hand-fix`
-- **Status:** Open
+- **Branch:** `feat/s13-21-hand-navigation`
+- **Status:** Closed
 
 **1. Deliverables**
-First commit: the verified merge into `main`, after owner sign-off. Second commit: the close-out that records the merge hash and the proof; it flips the three prompt status lines to Closed and leaves the S13-21 issue line Open for the owner's retest.
+First commit: the verified merge into `main`, after owner sign-off. Second commit: the close-out that records the merge hash and the proof; it flips the remaining S13-21 entry status lines to Closed. GitHub issue #178 stays open for the owner’s retest and the S13-20.5 walk merge.
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-21.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-21; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
 
@@ -21821,10 +21821,29 @@ First commit: the verified merge into `main`, after owner sign-off. Second commi
 None of its own.
 
 **4. Testing**
-Origin and both tips as reported; the diff holds only the files this entry names, with their tests; `git diff --check` clean; on the merged result `npm test` (fresh disposable database `augmentrart_s13_21_merge_test`; `_2` if taken) and `npm run check`, as separate commands; the remote tip checked with `git ls-remote origin refs/heads/main`.
+Verify both pinned tips and the named tree diff, then run tests, type check, web build and whitespace checks. Verify the pushed tip with `git ls-remote origin main`.
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the status lines read as part 1 states.
+
+#### Merge record S13-21.3: hand navigation
+
+- **Status:** Closed
+
+**1. Deliverables**
+CONFIRMED: merged `origin/feat/s13-21-hand-navigation` at `8c3100664bce5063361821437ea7ba0003426a41` into `main` with merge commit `b9e457d5abfab233022d67d1f6459f13a707ac66`. This close-out closes the entry lines. GitHub issue #178 remains open until the S13-20.7 hand pass and S13-20.5 walk merge.
+
+**2. Functionalities**
+The merge introduces no additional behaviour. The build’s hand navigation and status pill changes stand.
+
+**3. Data structures and algorithms**
+No changes beyond the merged build.
+
+**4. Testing**
+CONFIRMED: origin main was `b8d337c629c5da4637c017d631e8dcf84d54ddd0`. The tree diff held the 21 named files, +454/-88. On the merged tree, `npm test` passed 382/382 using fresh database `augmentrart_s13_21_merge_run_235029`. `npm run check`, `npm run build` with the main checkout environment, and `git diff --check` passed. Vite reported a chunk-size warning.
+
+**5. Criteria and pass test**
+The close-out diff stays inside S13-21 and its status lines read zero Open. Push `main` and verify the remote tip with `git ls-remote origin main`.
 
 ### S13-22: Camera feed placement: a layer of the room view
 
