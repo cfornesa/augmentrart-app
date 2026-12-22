@@ -21293,6 +21293,70 @@ No migration was run outside the publish flow. Development was not touched. No m
 
 **Not judged, stands with the owner (S13-20.4):** real whole-screen Fullscreen and Escape, audible output, camera and microphone, devices.
 
+#### Prompt S13-20.6: deploy of the fix round and live verification
+
+- **Kind:** deploy and deployed verification (continuation of the S13-20.R2 deploy record)
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.6 (the starter names Claude Sonnet 5.5)
+- **Mode:** the starter names Plan Mode for the record parts; the session ran in auto mode
+- **Branch:** `feat/replit-deploy-slice13-fixes`
+- **Status:** Open
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.6 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177). The record reads Open in this run; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
+
+*Two differences from `main`'s S13-20.6 entry.* That entry names the branch `feat/replit-deploy-slice13-round2` and asks for a walk at 375, 1280 and 1920, signed out and signed in. This run followed its starter: branch `-fixes`, 375 and 1280, signed out. **1920 and signed-in checks were not run.** The S13-20.5 entry also names `-round2`, and `main` already holds a "Prompt S13-20.6" heading, so that merge has to reconcile both.
+
+**Record (Dec 22, 2026).** Grades: CONFIRMED, LIKELY, ASSUMPTION. The walk is automated; no public, willingness-to-pay or WCAG claim rests on it. No source file changed and no finding is fixed here.
+
+**1. Deliverables (record).** (D1) `main` `149f7b032b747ffa997f45aa0836bead4393c4f2` (the slice 13 fix round, S13-21 to S13-26) published to augmentrart.com. (D2) This record (`docs/ISSUES.md` only).
+
+**Result in one line:** published; **not all checks pass.** The room camera feed cannot be seen on the live page (F1), and the same cause hides the room's wall colour.
+
+**2. Functionalities (record).**
+
+*Workspace before sync.* Head `deecbf6`, the unpushed empty "Published your App" commit left by the S13-20.R2 publish, 48 commits behind `origin/main`; nothing uncommitted. CONFIRMED.
+
+*Sync and workspace before publish.* After the Git panel's "Sync Changes" the head was `b6c9f27`, an empty "Published your App" commit on `149f7b0` with no file difference from it. It was not pushed (the panel still offered 1 commit), and GitHub `main` read `149f7b0`. CONFIRMED.
+
+*Migrations and guard.* The fix round added no migration, and no server, package or `.replit` file changed since `866f07f`. The development ledger held 16 rows, latest `0016_artist_atmosphere.sql`, before and after the publish. **Guard: no database change was proposed and no approval screen showed.** The production database was not read in this run. CONFIRMED, except as stated.
+
+*Publish.* Provision, Security checks, Build, Bundle and Promote ran to Live. CONFIRMED.
+
+*GitHub and workspace after publish.* GitHub `main` stayed at `149f7b032b747ffa997f45aa0836bead4393c4f2`; no publish commit reached it. The workspace holds two unpushed empty "Published your App" commits, head `1983edb`. CONFIRMED.
+
+**3. Data structures and algorithms (record).** No migration, schema, code, dependency or format change.
+
+**4. Testing (record).**
+
+*Served files.* A `git archive` export of `149f7b0` was built with `npm ci` and `npm run build`, using the public Clerk key read from the served JavaScript. `index-B4h7eUH-.js` (SHA-256 `858ff54d8437…`), `index-CZlg8LfD.css` (`70cfc5e8dc70…`), `vision_bundle-DgWtOzgL.js` and the monogram SVG match byte for byte. `index.html` differs only by a `https://i.replit.com/script.js` tag the served page carries at the end of the body. CONFIRMED.
+
+*Method.* The owner's installed Google Chrome 159.0.8154.113, headed, a fresh signed-out profile per width, driven by Playwright at 375x812 and 1280x800 (device scale 2). This is not an Incognito window. The camera was Chrome's fake device; no real camera or microphone was used. The pictures were kept in the session's temporary folder, not in the repository.
+
+| # | Check | Result at 375 and 1280 |
+|---|---|---|
+| 1 | Served JavaScript and CSS equal a local build | PASS |
+| 2 | Camera feed placement | PASS for placement: one video, the scene's full size, before `.room-world`, no corner picture; the downloaded screenshot holds the feed. **FAIL on screen:** the feed is not visible (F1) |
+| 3 | Room screenshot frames the pieces with titles | PASS: 360x672 and 1265x640 |
+| 4 | Three.js piece screenshot holds content at the view's size | PASS: cube present; 360x567 (view 360x566) and 1198x598 (view 1198x598) |
+| 5 | Embed pair on the room and on the image view of Blue Hour Garden reads "(Custom)" and "(CMS)" | PASS |
+| 6 | Gyroscope control on the room and immersive piece views, off on load | PASS: room, image view, `/view/…?form=immersive` of Blue Hour Garden and the Three.js piece; see F2 |
+| 7 | Header left edge and menu right edge at 0 | PASS: both 0 at 1280 and at 375, on `/`, `/room`, `/artists`, `/feed`, and the piece and view pages |
+| 8 | No "Try again" button | PASS: none on `/`, `/room`, `/artists`, `/feed`, the image view, or the piece, view and immersive pages checked |
+
+**5. Criteria and pass test (record).** Every check is recorded with its result. **Passed:** 1 and 3 to 8. **Failed:** 2, on screen.
+
+*F1: the live room's back wall covers the feed and the wall colour.* CONFIRMED. `.room-back-wall::after` (`src/web/styles.css`, added by `a2f5e11`, S13-23.2) paints solid `#403a4d` over the back wall. The camera rule `.room-scene:has(> .room-camera-wall video) .room-back-wall { background: transparent; }` does not reach that layer. With the camera on, the wall stays solid grey; removing the layer in the test browser alone showed the feed behind the pieces at both widths. With the camera off, the layer also covers the room's configured wall colour (`#2e4a62` on `/room`, read and compared at 1280). The downloaded screenshot does not draw the layer, so it shows both the colour and the feed. LIKELY: a check on downloaded pixels alone cannot see this fault.
+
+*F2: desktop Chrome shows a Gyroscope button.* CONFIRMED: Chrome 159 on this Mac defines `DeviceOrientationEvent.requestPermission`, which `useGyroscope.ts` reads as "a sensor is here". The button shows with no sensor reading and reads pressed after a click, with no message. LIKELY it then moves nothing. The S13-25 entry says the toggle does not render where there is no sensor.
+
+*Observations (not graded, not fixed).* CONFIRMED (seen in the pictures).
+- A room screenshot taken while the Camera or Piece controls dialog is open draws the pieces and titles over the dialog.
+- R2's O1 (at 375 the piece is drawn over the movement controls), O2 (zoom slider track missing) and O3 (titles larger and tighter than live) still stand.
+
+**Ramifications.** The fix round is live. F1 affects every visitor to the room: the camera feed cannot be seen at the default view, and a chosen wall colour does not show. The S13-20.7 camera retest is expected to fail until F1 is fixed. F2 and F1 need the owner's routing; neither is fixed here.
+
+**Not judged, stands with the owner (S13-20.7):** hand navigation, a real camera, microphone hearing, a physical gyroscope, iPhone Safari, real whole-screen Fullscreen and Escape.
+
 #### Prompt S13-20.4: the owner's retests
 
 - **Kind:** owner pass
