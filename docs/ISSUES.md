@@ -21560,11 +21560,11 @@ CONFIRMED: this merge record is Closed and S13-21 through S13-26 remain Open. Th
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/s13-20-f3-rear-wall`
-- **Status:** Open
+- **Status:** Closed
 
 #### Build record S13-20.F9: rear wall placement
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -21590,7 +21590,37 @@ CONFIRMED for the sampled local headings and widths. The proof reads painted pix
 
 **Ramifications**
 
-The rear plane shares the selected wall colour and clears when the camera is on. The headed proof isolates the room after Chrome crashed in the unrelated sandboxed piece fixture. Hosted sign-in, physical sensors and deployed behavior were not retested. Status stays Open until F10.
+The rear plane shares the selected wall colour and clears when the camera is on. The headed proof isolates the room after Chrome crashed in the unrelated sandboxed piece fixture. Hosted sign-in, physical sensors and deployed behavior were not retested. Status closed by F10.
+
+#### Prompt S13-20.F10: merge the rear wall fix
+
+- **Kind:** merge
+- **Tool:** Codex (desktop app)
+- **Model:** GPT-6
+- **Mode:** chat
+- **Branch:** `main`
+- **Status:** Closed
+
+**1. Deliverables**
+
+CONFIRMED: merge commit `2072a212b5a771507fc833052a6cc6366f2fa8c2` carries the F9 rear wall fix into main.
+
+**2. Functionalities**
+
+The rear wall participates in the room transform and retains the camera behavior recorded in F9. This merge adds no further behavior.
+
+**3. Data structures and algorithms**
+
+No additional data or algorithm changes. The rear plane sits at Z = 1700 px as recorded in F9.
+
+**4. Testing**
+
+CONFIRMED: the first run on `augmentrart_s13_20_f10_merge_run_032445` passed 385/386. `tests/aiRoutes.test.ts:154` failed with fetch failed and UND_ERR_HEADERS_TIMEOUT. Cause UNPROVEN. The isolated file passed 22/22 on `augmentrart_s13_20_f10_recheck1_run_033124`. The full recheck passed 386/386 on `augmentrart_s13_20_f10_recheck2_run_033131`. Type check, web build and merge diff check passed. The build warned about chunk size.
+
+**5. Criteria and pass test**
+
+CONFIRMED: the rechecks passed, the initial timeout occurred once, and the F9 prompt, F9 build record and F10 merge record are Closed. The cause remains UNPROVEN.
+
 
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
