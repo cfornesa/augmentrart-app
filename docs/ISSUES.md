@@ -22297,7 +22297,7 @@ CONFIRMED: the merge was clean and all gates passed. The F15 record and this mer
 - **Model:** GPT Luna 6.1 requested; runtime identifies as GPT-6
 - **Mode:** Medium requested
 - **Branch:** `fix/s13-20-f16-scene-capture`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -22397,6 +22397,42 @@ redeploy. This entry remains Open until merge.
 - Canvas text, gradients and frame bevels can differ slightly from the live
   rendering. The physical phone’s real camera read remains **UNPROVEN**.
 - No deployment or GitHub issue changes were made.
+
+#### Prompt S13-20.F16 merge: canvas scene capture
+
+- **Kind:** merge
+- **Tool:** Codex (desktop app)
+- **Model:** GPT-6
+- **Mode:** Medium
+- **Status:** Closed
+
+**1. Deliverables**
+
+**CONFIRMED:** Merged the F16 scene capture branch into main with merge commit
+`e9008f30afdcb6d9a784f81d273ba54be74d97f8`. The branch changed 11 files
+with 590 insertions and 285 deletions.
+
+**2. Functionalities**
+
+**CONFIRMED:** The merged code redraws room and image-view scenes for capture.
+The owner's deployed iPhone retest remains **UNPROVEN**.
+
+**3. Data structures and algorithms**
+
+**CONFIRMED:** The scene redraw uses projected canvas textures and preserves
+the existing stored data and piece format.
+
+**4. Testing**
+
+**CONFIRMED:** `npm test` passed 391/391 with no skips on fresh database
+`augmentrart_s13_20_f16_merge_run_172814`. `npm run check`, the web build
+and `git diff --check` passed. The build warned about chunk size.
+
+**5. Criteria and pass test**
+
+**CONFIRMED:** The merge was clean and all gates passed. The F16 build record
+and this merge record both read Closed. The physical iPhone proof remains
+**UNPROVEN** until the owner's deployed phone retest.
 
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
