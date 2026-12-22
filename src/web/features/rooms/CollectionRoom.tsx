@@ -449,6 +449,7 @@ export default function CollectionRoom() {
           '--room-ceiling': look.ceiling === ROOM_LOOK_DEFAULTS.ceiling ? undefined : look.ceiling,
           "--wall-length": `${layout.wallLength}px`, transform: `translateZ(${(zoom - .5) * 400}px) translateZ(850px) rotateX(${angle.x}deg) rotateY(${angle.y}deg) translateZ(-850px) translate3d(${-position.x}px,${height}px,${-position.z}px)` } as React.CSSProperties}>
           <div className="room-back-wall" />
+          <div className="room-rear-wall" aria-hidden="true" />
           <div className="room-floor" /><div className="room-ceiling" />
           <div className="room-end room-end--left" /><div className="room-end room-end--right" />
           {pieces.map((piece, i) => <div key={piece.slug} className="room-slot" data-live={overlay === null && selection.live.includes(piece.slug)}

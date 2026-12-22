@@ -21553,6 +21553,45 @@ CONFIRMED: origin and pinned tips matched. The patience diff holds one file, 850
 **5. Criteria and pass test**
 CONFIRMED: this merge record is Closed and S13-21 through S13-26 remain Open. The close-out changes only this planning entry. The remote tip is verified after pushing.
 
+#### Prompt S13-20.F9: fix the missing rear wall
+
+- **Kind:** build
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/s13-20-f3-rear-wall`
+- **Status:** Open
+
+#### Build record S13-20.F9: rear wall placement
+
+- **Status:** Open
+
+**1. Deliverables**
+
+CONFIRMED: the rear wall is a sibling of the back wall in the room world. Its depth now participates in the world transform. The record and code await the F10 merge.
+
+**2. Functionalities**
+
+CONFIRMED in the local headed Chrome fixture: the selected wall colour closes the rear view, and the camera layer shows through the rear wall when active. The back wall camera and screenshot paths remain in place.
+
+**3. Data structures and algorithms**
+
+The rear plane sits at Z = 1700 px, joining the side walls at their rear edge. The old pseudo-element was flattened by its parent. No controller, stored data or API changes.
+
+**4. Testing**
+
+CONFIRMED: 386 tests passed on each fresh database `augmentrart_s13_20_f9_run_025215` and `augmentrart_s13_20_f9_run_025336`. Type check and web build passed, with the existing large-chunk warning.
+
+Headed Google Chrome at 375 and 1280 read scene screenshot pixels against a green background marker. Camera off at each of 0°, 70°, 95°, 135°, 180°, 225°, 270° and 315° showed wall or other room surfaces, with zero marker pixels at both widths. Camera on at 135° and 180° also showed zero marker pixels at both widths. The side wall can cover the feed at 135°. The separate back-wall feed test passed. Pictures at 135° and 180° and room downloads were saved in the temporary proof folder. The room download showed the framed fixture and its title. No Gyroscope button appeared. Hand steering and release passed in the room fixture.
+
+**5. Criteria and pass test**
+
+CONFIRMED for the sampled local headings and widths. The proof reads painted pixels. The full turn on the deployed site remains for the deploy walk.
+
+**Ramifications**
+
+The rear plane shares the selected wall colour and clears when the camera is on. The headed proof isolates the room after Chrome crashed in the unrelated sandboxed piece fixture. Hosted sign-in, physical sensors and deployed behavior were not retested. Status stays Open until F10.
+
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
 - **Depends on:** S13-23 merged (true: one view-angle limit is shared by hand Look, Orbit and the turn buttons, and S13-23 settles it). S13-22 first is a sequencing choice: the two share files, not logic.
