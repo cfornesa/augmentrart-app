@@ -22396,7 +22396,7 @@ Origin and both tips as reported; the diff holds only the files this entry names
 - **Changes:** `src/web/styles.css`, `src/web/App.tsx`, `src/web/components/SiteHeader.tsx`, `src/web/components/WallOverlay.tsx`, `src/web/components/scheme/SettingsPanel.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/download/DownloadButton.tsx`, `src/web/features/identity/AccountPage.tsx`, `tests/siteChrome.test.ts`, `tests/sonicSettings.test.ts`, `tests/downloadBundles.test.ts`, `tests/overlay.browser.ts`, `tests/overlay.mount.tsx`, `tests/e2e/siteChrome.spec.ts`, `tests/e2e/public.spec.ts`, `tests/e2e/directory.spec.ts`, `tests/e2e/roomInstruments.public.spec.ts`, `docs/ISSUES.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md` (paths proven by the S13-26.1 record)
 - **GitHub number:** 183
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S13-20.4 header, toggle and spacing rulings and the scope correction; return paths S13-18 and S13-12
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit.
@@ -22583,11 +22583,11 @@ The first `npm test` on `augmentrart_s13_26_merge_run_193327` passed 374/375. `t
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-26-header-toggles`
-- **Status:** Open
+- **Status:** Closed
 
 **Record (Prompt S13-26.2).**
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -22626,7 +22626,7 @@ The existing menu breakpoint and header height remain. Header edges reach phones
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-26-header-toggles-spacing`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. Second commit: the close-out that records the merge hash and the proof and flips every status line of this issue to Closed.
@@ -22644,6 +22644,30 @@ Origin and both tips as reported; the diff holds only the files this entry names
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the status lines read as part 1 states.
+
+**Merge record (Prompt S13-26.3).**
+
+- **Status:** Closed
+
+**1. Deliverables**
+
+Codex (GPT Luna 6.1, Medium) merged `origin/feat/s13-26-header-toggles` into `main` with merge commit `779fe7605d5a3512c1a1f74ad55c29dcedb0c423`. Origin and both pinned tips matched. The branch diff held 19 files, +310/-70.
+
+**2. Functionalities**
+
+The merge brings the header, slider toggles and spacing changes into `main` with their documentation.
+
+**3. Data structures and algorithms**
+
+The merge adds no changes beyond the build branch.
+
+**4. Testing**
+
+`npm test` passed 376/376 on the fresh database `augmentrart_s13_26_merge_run_220051`. `npm run check` and `npm run build` passed. The build reported the large-chunk warning. `git diff --check` and `git diff --check HEAD^1 HEAD` passed.
+
+**5. Criteria and pass test**
+
+The close-out changes only S13-26 in this file. The entry has zero Open status lines. The pushed `main` tip is verified with `git ls-remote origin main`.
 
 ## Slice 14: Personal spaces and design
 
