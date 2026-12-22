@@ -21505,6 +21505,75 @@ No migration was run outside the publish flow. Development was not touched. No m
 
 **Not judged, stands with the owner (S13-20.7):** hand navigation, a real camera, microphone hearing, a physical gyroscope, iPhone Safari, real whole-screen Fullscreen and Escape.
 
+#### Prompt S13-20.R5: re-deploy with the F14 camera-frame fix and live verification
+
+- **Kind:** re-deploy and deployed verification (continuation of the S13-20.R4 deploy record)
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.6 (the starter names Claude Sonnet 5.5)
+- **Mode:** the starter names Plan Mode for the record parts; the whole session ran in auto mode
+- **Branch:** `feat/replit-deploy-slice13-fixes`
+- **Status:** Open
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R5 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177), appended on this branch only; `main`'s `docs/ISSUES.md` is not changed by this run. The record reads Open; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
+
+**Record (Dec 22, 2026).** Grades: CONFIRMED, LIKELY, ASSUMPTION. The walk is automated; no public, willingness-to-pay or WCAG claim rests on it. No source file changed.
+
+**1. Deliverables (record).** (D1) The tree of `main` `cf2bd2b1359adf03f13ad36c390b0a526f2fe44b` (the S13-20.F14 fix) published to augmentrart.com. (D2) This record.
+
+**Result in one line:** published; the served files equal a local build and the four asked live checks pass; **the iPhone proof is not done and waits on the owner's retest**; one older screenshot fault was found (O4).
+
+**2. Functionalities (record).**
+
+*What the publish carries.* The F14 change: the screenshot capture reads the camera frame through `createImageBitmap(video)`, with the former `drawImage` read as its fallback (`WallOverlay.tsx`), and its updated test. No other file under `src`, `tests` or the package files differs from `f2428466`. CONFIRMED.
+
+*Start.* GitHub `main` read `cf2bd2b1` (`git ls-remote` and a fresh clone; no GitHub connector was available). This branch read `f074be59`. CONFIRMED.
+
+*Workspace before sync.* Head `2cc8631ea6955abff99afc7ab3a62a98fbc29469`, tree `df80f61e`, one unpushed empty "Published your App" commit on `58d0d25`; nothing uncommitted. CONFIRMED.
+
+*Sync and workspace before publish.* The Git panel's fetch, then "Pull" (not "Sync Changes"). No credentials dialog appeared. The head was then `e54142f06cfc9e0836b506dc9a664910a79ba00c`: one empty publish commit on `cf2bd2b`, tree `f47dbed8`, the pinned tree. GitHub `main` still read `cf2bd2b1` after the Pull. CONFIRMED.
+
+*Migration guard.* The publish ran from Build through Promote to Live with no migration proposal and no approval screen. **No database change was proposed.** The development ledger held 16 rows, latest `0016_artist_atmosphere.sql`, before and after. The production database was not read. CONFIRMED.
+
+*After publish.* GitHub `main` stayed at `cf2bd2b1359adf03f13ad36c390b0a526f2fe44b`, so nothing was pushed to it. The workspace head is `55e60f5bba0bc432e7b6f9e950220fdb163ed5ca`, two unpushed empty publish commits on `cf2bd2b`, tree `f47dbed8`, the pinned tree. CONFIRMED.
+
+**3. Data structures and algorithms (record).** No migration, schema, dependency or format change.
+
+**4. Testing (record).**
+
+*Served files.* A `git archive` export of `cf2bd2b` was built with `npm ci` and `npm run build`, using the public Clerk key read from the served JavaScript.
+
+| File | Bytes | SHA-256 (start) | Result (`cmp`) |
+|---|---|---|---|
+| `index-CzOHpzMR.js` | 890108 | `070c03ee32d7` | match |
+| `index-D7cnNUNJ.css` | 70815 | `9ff6d1bb7b8a` | match |
+| `vision_bundle-DgWtOzgL.js` | 154283 | `43bcfc86973c` | match |
+| `augmentrart-monogram-yidKWH2O.svg` | 3816 | `d0581fb53f85` | match |
+| `index.html` | | | differs only by the `https://i.replit.com/script.js` tag at the end of the body |
+
+The first local build did not match because the run read a shortened key from the served file; the rebuild with the full key matches. CONFIRMED.
+
+*Method.* The owner's installed Google Chrome 159.0.8154.113, headed, a fresh signed-out context (0 cookies), driven by Playwright at 1280x800, device scale 2, with Chrome's fake camera. No real camera or microphone was used. Headings were reached with the room's "Turn right" button (5 degrees a click). Saved pictures are the downloads from "Take screenshot". For an old-against-new comparison the test browser served the previous publish's `index-DelHWepK.js` in place of the new script on the live site. Pictures stayed in the session's temporary folder. `npm test` and `npm run check` were not run: this run changes no source file.
+
+| # | Check (signed out, desktop) | Result |
+|---|---|---|
+| 1 | Room screenshot frames the pieces with titles | PASS: 1265x640, heading 0, camera off and on |
+| 2 | Camera feed stands behind the visitor | PASS: hiding only the video changes 47.5% of the scene at heading 135 and 64.1% at 180; the pictures show the feed green on the wall behind |
+| 3 | No "Try again" button | PASS: none on the room (camera off, on, turned) or on the `blue-hour-garden` and `three-js-piece` immersive pages |
+| 4 | No Gyroscope button on the desktop room | PASS: none (also none on the two piece pages) |
+
+*Saved pictures with the camera on, room.* The feed is in the picture at heading 0 (27.8% of pixels feed green) and 180 (72.1%). The previous script gives the same two shares. CONFIRMED. This is desktop Chrome and says nothing about the iPhone.
+
+**5. Criteria and pass test (record).** Served-file comparison: **passed.** Migration guard: **passed.** Live checks 1 to 4: **passed.** iPhone (room and piece-page screenshot, camera on, feed in the saved picture): **not run; stands with the owner. The F14 fix is unproven.**
+
+*Observations (not fixed).*
+
+- **O4. Some room headings save a picture without the room.** At headings 90, 135, 270 and 315 the saved picture is a flat dark frame (with piece titles only at 90 and 270, with nothing at 135 and 315), while the screen shows the room at each of the four, including four hung pieces at 90. Camera on and off give byte-identical files, and so does the previous publish's script, so this publish did not cause it. CONFIRMED for those facts. The cause was not examined. Headings between the six sampled were not checked.
+- **O5. Piece page, desktop.** On `three-js-piece` with the camera on, the saved picture holds no feed green, under both scripts. The video sits behind the piece (`z-index` 0). Whether the feed should show through this piece was not judged.
+
+**Ramifications.** The F14 change is live. The phone retest decides it. For that retest, take the room screenshot facing the pieces (the starting view): at the headings in O4 a missing feed would not tell anything about F14. `main` still reads `cf2bd2b`; the workspace is two empty commits ahead, which a later "Sync Changes" would push to `main`.
+
+**Not judged, stands with the owner (S13-20.7):** the iPhone, hand navigation, a real camera, microphone hearing, a physical gyroscope, real whole-screen Fullscreen and Escape.
+
 #### Prompt S13-20.4: the owner's retests
 
 - **Kind:** owner pass
