@@ -22156,7 +22156,7 @@ The S13-23 entry has zero Open status lines. The close-out diff is confined to S
 - **Changes:** `src/web/features/rooms/roomMicrophone.ts`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/components/WallOverlay.tsx`, `src/web/features/instruments/InstrumentControls.tsx`, `src/web/features/controls/ControlBar.tsx`, `tests/roomMicrophone.test.ts`, `tests/e2e/public.spec.ts`, `docs/ISSUES.md`, `docs/DESIGN.md` (paths proven by the S13-24.1 record; the build touches only what the proven cause and the owner's rulings need)
 - **GitHub number:** 181
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S13-20.4: "the microphone doesn't work. In incognito, I don't see a way to activate the microphone anyhow."; return path S13-12
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit.
@@ -22342,7 +22342,7 @@ The S13-24.1 prompt, its record and this merge record read Closed. The S13-24 en
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-24-microphone`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 This entry's Deliverables, built from the S13-24.1 record and the owner's rulings on its open questions.
@@ -22363,7 +22363,7 @@ As this entry's Testing. Then, as separate commands: `npm run check`; `npm test`
 
 #### Build record S13-24.2: independent microphone
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -22431,7 +22431,7 @@ device failure remains UNPROVEN.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-24-microphone`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. Second commit: the close-out that records the merge hash and the proof and flips every status line of this issue to Closed.
@@ -22449,6 +22449,38 @@ Origin and both tips as reported; the diff holds only the files this entry names
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the status lines read as part 1 states.
+
+#### Merge record S13-24.3: microphone
+
+- **Status:** Closed
+
+**1. Deliverables**
+
+Codex (desktop app), GPT Luna 6.1, Medium. Merged
+`feat/s13-24-microphone` into `main` with merge commit
+`47d8b3f858f7710b7fd4da8994434babfe48090f`. This commit closes S13-24.
+
+**2. Functionalities**
+
+The merge carries the microphone changes and their design record. No
+additional application behaviour was introduced in close-out.
+
+**3. Data structures and algorithms**
+
+The merge adds no further data structures or algorithms.
+
+**4. Testing**
+
+CONFIRMED: origin and both pinned tips matched. The branch diff held the
+nine named files at +243/−20. All 377 tests passed on fresh database
+`augmentrart_s13_24_merge_run_231606`. `npm run check` and
+`npm run build` passed. Vite reported a large-chunk warning.
+`git diff --check` and the merge diff check were clean.
+
+**5. Criteria and pass test**
+
+The S13-24 entry and its prompt and record status lines read Closed.
+The close-out diff is confined to this entry.
 
 ### S13-25: Gyroscope full control of the view, exclusive with hand steering
 
