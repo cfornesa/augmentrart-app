@@ -22112,6 +22112,153 @@ CONFIRMED: `npm test` passed 391/391 with no skips on fresh database `augmentrar
 CONFIRMED: the merge was clean and all gates passed. The F14 build record and this merge record both read Closed. The owner's deployed iPhone retest remains the proof of the fix.
 
 
+#### Prompt S13-20.F15: read-only record: the whole screenshot capture approach
+
+- **Kind:** record
+- **Tool:** Claude Code (desktop app)
+- **Model:** Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5)
+- **Mode:** the prompt names Plan Mode; the session ran in auto mode; no code changed
+- **Branch:** `docs/s13-20-f15-record`
+- **Status:** Open
+
+**1. Deliverables**
+
+This record. Read on a fresh clone at `origin/main` `cf2bd2b1359adf03f13ad36c390b0a526f2fe44b`, with the S13-20.R5 record read from `origin/feat/replit-deploy-slice13-fixes` `ac96eb473a51dbbea13919fce1be1eb63d510f29`. It closes at its merge.
+
+*The clarified spec (owner, Dec 22, 2026; #177).* A screenshot holds the rendered scene and the camera feed. It holds no overlay buttons and no other overlays. This matches the ground accepted after S13-20.R2: screenshots hold the rendered scene, not page controls.
+
+*The evidence set.*
+
+1. iPhone, after F14 published (owner retest): the saved room picture holds the overlay buttons, the movement buttons, the titles and the status pill on a dark ground, with no feed, no room scene and no pieces. The live view held the feed behind the pieces.
+2. Desktop (R5, O4): at room headings 90 and 270 the saved picture holds only titles; at 135 and 315 it is a flat dark frame. The previous publish does the same.
+3. Desktop (R5, O5): the `three-js-piece` page saved no feed, under both scripts.
+
+**2. Functionalities**
+
+None of its own. The traced approach, per surface (CONFIRMED, read, unless graded otherwise).
+
+*Room* (`src/web/components/WallOverlay.tsx`, `renderRoomScene`, 170-262). The room is not drawn on a canvas. It is HTML elements placed with CSS 3D (`CollectionRoom.tsx:443-466`, `styles.css:666-686`). The picture is rebuilt in five steps:
+
+| Step | What it adds | Lines |
+|---|---|---|
+| A. Clone the whole `.room-scene` with computed styles | the scene, **and every page control in it**: button groups, movement cross, zoom slider, open dialog, status pill, status lines. Only the hand readout is removed | 140-156, 175 |
+| B. Read the feed from the live video (`drawCamera`, bitmap first) and put it in the clone as a nested `<img>` | the feed | 159-168, 176-187, 219 |
+| C. Ask each live frame for a PNG; put it in the clone as `<img>`; inline resting thumbnails | the pieces | 192-210, 218-220 |
+| D. Draw the clone as one SVG `foreignObject` image | scene, feed, pieces and controls together | 221-235 |
+| E. Paint **on top** of that picture, at each element's on-screen bounding box: every frame picture, then every title (filled box, then text) | a second copy of the pieces, and the titles | 236-254 |
+
+*Piece page and `/view`* (`useFrameCapture`, `composePieceCamera`): the piece's own sandboxed frame makes the PNG (`src/core/thumbnailCapture.ts`; a canvas piece is read from its canvas, a DOM piece from the frame's document), then the parent draws the live video over or under it on one canvas. No page control is an input. No titles are added.
+
+*Exhibit overlay* (the full-art dialog in the room): the same path as the piece page.
+
+*Image view* (`ImmersiveImage.tsx:44-82`): steps A and D, with page controls removed from the clone. No feed, no step E.
+
+**3. Data structures and algorithms**
+
+No change to stored data, settings or the piece format, and none proposed.
+
+*How the claims were tested.* The live site (served `index-CzOHpzMR.js`, the R5 file), signed out, read only. Google Chrome 159.0.8154.113 headed, and Playwright's WebKit 27.2 build on macOS 27.2, which is **not** iPhone Safari. The camera was a solid green canvas stream put in place of `getUserMedia`. The iOS Simulator was not available (no Xcode). Probe scripts and pictures stayed in the session's temporary folder.
+
+*Graded account of the three faults.* **They do not share one cause.** Faults 1 and 2 come from the same approach, rebuilding the page and then painting over it, but from different steps. Fault 3 is not a capture fault.
+
+| Fault | Claim | Grade | Ground |
+|---|---|---|---|
+| 2, blank desktop headings | Step E causes it. A title behind the visitor, or crossing the eye plane, has a huge bounding box, and its opaque `#211c31` fill covers the picture | **CONFIRMED** (Chrome and WebKit) | Heading 90: one title box 12536x1379 px; heading 135: 34323x2670 px. Saved pixels read `#211c31`. With title painting switched off the room returns. In Chrome the step D picture alone matched the live walls, floor and feed at 0, 90, 135 and 180 |
+| 1, feed missing | Step D: the **first draw** of the SVG image does not hold the nested camera `<img>`. A later draw does. Waiting alone does not help | **CONFIRMED** in macOS WebKit; **LIKELY** on iPhone | First draw at `onload`: no feed 8 of 8, and a redraw right after `decode()` still none. First draw held back 1.5 s: none 4 of 4. A redraw 300 ms or more later: feed every time. Chrome held it on the first draw 8 of 8 |
+| 1, room scene missing | Step D: WebKit's SVG image draws no floor, ceiling or walls of the CSS 3D room | **CONFIRMED** in macOS WebKit; **LIKELY** on iPhone | The saved ground is the scene background colour, also on a later draw |
+| 1, buttons, pill and dark ground present | Step A copies them; step D draws flat elements | **CONFIRMED** (seen in both engines) | Heading 0 in WebKit saved buttons, movement cross and titles on the dark ground with no feed |
+| 1, pieces absent | Why the iPhone lost the pieces, which step E paints directly | **UNPROVEN** | The macOS WebKit picture kept them. A frame that sends no picture would be skipped silently (238) |
+| 3, no feed on `three-js-piece` | The piece's scene has an opaque background (`#101827`) and covers the video mounted behind it, **on screen as well** | **CONFIRMED** (Chrome and WebKit) | The live view shows no feed either; the picture matches it |
+
+*Why F14 did not restore the feed.* CONFIRMED (read): F14 changed how the video is read (step B); the result still travels as a nested image through step D. F12's ranked candidate (the nested image) was the right step. Its wait-based description was not: a delay does not help.
+
+*Two further faults found, same approach.*
+
+- CONFIRMED (Chrome and WebKit): step E paints pieces and titles that are behind the visitor, and paints them over the controls and open dialogs. At heading 180 the desktop picture shows pieces the screen does not.
+- CONFIRMED in macOS WebKit, LIKELY on iPhone: the **image view** saves an empty frame, with the artwork missing (the same first-draw miss). Chrome saves it whole.
+
+*Not explained.* The owner reported the feed present in Mac Safari (F12 evidence); this WebKit build loses it. The F13 report of a missing feed on an iPhone piece surface, over artwork: that path has no SVG step, and the only public piece that offers a camera is `three-js-piece`, which covers its own feed. Both stay UNPROVEN.
+
+*The scene-capture alternative, per surface.*
+
+| Surface | Scene on a readable canvas? | What the read needs | How the feed enters |
+|---|---|---|---|
+| Room | **No.** All HTML elements | Draw the room again onto one 2D canvas at capture, from the live elements' computed transforms and colours. No preserved drawing buffer | `drawCamera` straight onto that canvas, first; back and rear walls left unpainted while it succeeds |
+| Piece page, canvas piece | Yes, inside the sandbox | Already built: read inside the piece's own animation callback, so no `preserveDrawingBuffer` | Unchanged (`composePieceCamera`) |
+| Piece page, DOM piece | No | Already built: the frame's own document. Holds artwork only | Unchanged |
+| Exhibit overlay | As the piece page | None | Unchanged. The overlay offered no camera button for the public 3D piece |
+| Image view | **No** | The same redraw, one image | None |
+
+- CONFIRMED (prototype, not committed): about 40 lines that project the walls, floor, ceiling and frame outlines from the live elements onto a canvas matched the live geometry in Chrome at headings 0, 90, 135, 180, 270 and 315, with no control, no title box and no SVG. In WebKit at 1280 and 375 the same drawing read the green feed through `createImageBitmap(video)` at all six headings. Flat colours only: piece pictures, titles and gradients were not prototyped.
+- LIKELY: piece pictures and titles can be drawn onto their slots with perspective by cutting each into small triangles. Not prototyped.
+- `preserve-3d` is not read by the redraw, so WebKit's SVG limit no longer applies.
+- The F14 read **survives** (it is how the feed enters). Step B's nested image, step D and step E go.
+- Cost: one new module, no dependency. The frame pictures are asked for as today (up to 12 s for a silent frame). Small differences are expected: the frame bevel and shadow, the wall gradient, and canvas text.
+- Rejected: drawing the SVG twice. It would return the feed and images in WebKit but not the room. Rejected: removing only step E. It would clear fault 2 in Chrome and leave fault 1.
+- Also possible, not recommended: an offscreen three.js render (already a dependency, not used by the interface). It gives exact perspective but takes another WebGL context on a phone that already runs live pieces.
+
+*The titles question.* Each title is an HTML `<button class="room-slot__open">` (`CollectionRoom.tsx:462`), a page element that also opens the piece. It sits **inside** the slot in the 3D world, so it moves, shrinks and turns with the room. The overlays (button groups, movement cross, zoom, dialogs, pill, status lines) are fixed to the viewport.
+
+- **Scene (recommended):** draw the name and artist onto the placard under each frame, projected with the slot; never copy the button's focus ring or border states. The saved picture reads as the room does and keeps attribution. Ground: it is a museum label in the room, not a control laid over the view.
+- **Overlay:** the saved picture holds unlabelled frames, with no artist named.
+
+The owner rules this at the build.
+
+*The three differences accepted after S13-20.R2.*
+
+| R2 difference | Under scene capture |
+|---|---|
+| O1, pieces drawn over the movement controls | **Moot**: no controls |
+| O2, zoom slider track missing | **Moot**: no controls |
+| O3, titles larger and tighter | **Replaced**: titles come from the placard's own box and font, projected; only canvas text rendering differs. If titles are ruled overlay, moot |
+
+**4. Testing**
+
+- This record: the diff holds only `docs/ISSUES.md`; `git diff --check` clean. `npm test` and `npm run check` were not run: no source file changed. `npm ci` ran in the clone for the probe tools.
+- Why earlier proofs passed: CONFIRMED that the camera specs run Chrome and Chromium only, never WebKit. LIKELY that the room checks stayed near the starting view (S13-20.R2), where no title box is oversized.
+
+*The build shape* (smallest that moves every surface; an implementation go waits for the owner).
+
+| File | Change |
+|---|---|
+| `src/web/features/rooms/roomPicture.ts` (new) | Draws the room and the image view from the live elements: ground, feed, walls, floor, ceiling, frames, piece pictures, titles (per the ruling), clipped at the eye plane and painted far to near. Holds `useRoomCapture`. If the feed read fails, paint the back and rear walls |
+| `src/web/features/rooms/CollectionRoom.tsx` | Import `useRoomCapture` from the new file |
+| `src/web/features/rooms/ImmersiveImage.tsx` | Capture through the new file |
+| `src/web/components/WallOverlay.tsx` | Remove `renderRoomScene`, `useRoomCapture`, `replaceRoomCameraVideo`, `replaceSceneFrames`, `cloneRoomScene`. Keep `drawCamera`, `composePieceCamera`, `useFrameCapture`, `captureSceneFrame` |
+| `tests/roomCapture.test.ts`, `tests/cameraScreenshot.test.ts` | Drop the tests of the removed functions; test the clipping and paint order |
+| `tests/e2e/roomCapture.public.spec.ts`, `tests/e2e/cameraScreenshot.public.spec.ts` | Assert no controls in the picture; add the heading set |
+| `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/ISSUES.md` | The capture approach and the spec |
+
+Piece page, `/view` and exhibit overlay need **no** code change.
+
+*Proof per surface.* Headed Google Chrome, camera off and on, at 375 and 1280:
+
+| Surface | Set | Pass |
+|---|---|---|
+| Room | headings 0, 45, 90, 135, 180, 225, 270, 315 | The picture matches a live screenshot taken with the overlays hidden, within a stated pixel tolerance; feed green where the screen shows it; no control pixels; no piece that the screen does not show |
+| Image view | centre and one turned view | Artwork present; no controls |
+| Piece page | `three-js-piece` and one DOM piece | Unchanged from today |
+| Exhibit overlay | one canvas piece | Unchanged from today |
+
+Run the room and image-view rows also in the Playwright WebKit build. Then the owner's iPhone retest: room at the starting view and turned around, the `three-js-piece` page, and the image view. Only the phone proves the phone.
+
+**5. Criteria and pass test**
+
+**Pass test for this record:** committed on `docs/s13-20-f15-record`, pushed, and verified with `git ls-remote origin docs/s13-20-f15-record`; the diff holds only `docs/ISSUES.md`. It is a record and an implementation go for nothing.
+
+*The supported approach.* Room and image view: redraw the scene onto a canvas, with the feed painted directly and no page element copied. Piece page, `/view` and exhibit overlay: keep the built path.
+
+*The feed on iPhone Safari.* **UNPROVEN.** The new approach removes the step that loses it in macOS WebKit, but the video read itself has never been isolated on the phone. If the retest still lacks the feed, the untried reads from F13 (`VideoFrame`, `ImageCapture`) come next, and after them a stated limitation: the iPhone room picture holds the scene, with its back walls painted and no feed. The overlays are settled under the spec either way, because the redraw never takes them as input.
+
+**Ramifications**
+
+- S13-20 stays Open. The S13-20.7 iPhone screenshot item does not pass.
+- S13-14 reads Closed; its "exact view" wording is narrowed by the Dec 22 spec (no overlays). This record changes no line outside S13-20.
+- Fault 3 needs no capture work. Whether a background-placement piece with an opaque scene should show the camera at all is a separate display question for the owner.
+- A DOM or `<model-viewer>` piece that holds its own images is captured through an SVG inside its frame, so it may meet the same first-draw miss in WebKit. UNPROVEN: no public piece exercises it.
+- A redraw must be kept in step with the room's look: a new wall, frame or decoration added in CSS is not in the picture until it is drawn too. The heading comparison above is the guard.
+- Rule R8 and the sandbox rule (allow-scripts only) are untouched.
+
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
 - **Depends on:** S13-23 merged (true: one view-angle limit is shared by hand Look, Orbit and the turn buttons, and S13-23 settles it). S13-22 first is a sequencing choice: the two share files, not logic.
