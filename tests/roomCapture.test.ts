@@ -37,3 +37,13 @@ test('surfaces paint from far to near, preserving equal-depth order', () => {
   const planes = [{ depth: 8, name: 'picture' }, { depth: -20, name: 'wall' }, { depth: 8, name: 'label' }];
   assert.deepEqual(planes.sort(farToNear).map(p => p.name), ['wall', 'picture', 'label']);
 });
+
+test('the back wall paints before its slots even when its centre is nearer', () => {
+  const planes = [
+    { depth: -700, kind: 'frame' }, { depth: -500, kind: 'wall' },
+    { depth: -700, kind: 'title' }, { depth: -900, kind: 'frame' },
+  ];
+  assert.deepEqual(planes.sort(farToNear).map(p => [p.kind, p.depth]), [
+    ['wall', -500], ['frame', -900], ['frame', -700], ['title', -700],
+  ]);
+});

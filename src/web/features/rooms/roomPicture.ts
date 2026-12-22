@@ -29,7 +29,11 @@ export function facesViewer(vertices: Vertex[]) {
   }, 0) > 0;
 }
 
-export function farToNear(a: { depth: number }, b: { depth: number }) {
+export function farToNear(a: { depth: number; kind?: string }, b: { depth: number; kind?: string }) {
+  // The back wall supports the slots. Its centre can be nearer than a slot
+  // when the room turns, so paint it before the other room planes.
+  if (a.kind === 'wall' && b.kind !== 'wall') return -1;
+  if (b.kind === 'wall' && a.kind !== 'wall') return 1;
   return a.depth - b.depth;
 }
 
