@@ -21623,8 +21623,8 @@ Origin and both tips as reported; the diff holds only the files this entry names
 
 - **Depends on:** none. No shared logic with S13-21 (both touch `RoomCamera.tsx` and `CollectionRoom.tsx`, in different parts), so no order is forced between them.
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/styles.css` (`.room-camera-wall` rules), `src/web/components/WallOverlay.tsx` (`renderRoomScene`, only if the record shows the capture needs it), tests, `docs/ISSUES.md`, `docs/DESIGN.md` (to be proven by S13-22.1)
-- **GitHub number:** none yet
+- **Changes:** `src/web/features/rooms/CollectionRoom.tsx` (the feed host moves in front of `.room-world` in document order), `src/web/styles.css` (the `.room-scene > .room-camera-wall` rules and the see-through back wall), `tests/handNavigation.browser.ts`, `docs/DESIGN.md` (the room camera sentence), `docs/ISSUES.md`; only if the downloaded-pixel test fails: `src/web/components/WallOverlay.tsx` (`renderRoomScene`) with `tests/cameraScreenshot.test.ts` (proven by the S13-22.1 record)
+- **GitHub number:** 179
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** S13-20.4, "My camera feed no longer shows up properly, it is now in the corner, not acceptable."; return paths S13-10 and S13-14 (E1)
@@ -21668,7 +21668,7 @@ A browser test with a fake camera: the feed covers the view rectangle, the opaci
 - **Tool:** Claude Code
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
-- **Branch:** `docs/s13-22-camera-placement-record`
+- **Branch:** `docs/s13-22-camera-feed-record`
 - **Status:** Open
 
 **1. Deliverables**
@@ -21686,7 +21686,78 @@ None.
 `git diff --check` clean; the diff holds only `docs/ISSUES.md`.
 
 **5. Criteria and pass test**
-**Pass test:** the record is committed, pushed on `docs/s13-22-camera-placement-record` and verified with `git ls-remote`. It is a record and an implementation go for nothing; the build waits for Prompt S13-22.2 and the owner's sign-off.
+**Pass test:** the record is committed, pushed on `docs/s13-22-camera-feed-record` and verified with `git ls-remote`. It is a record and an implementation go for nothing; the build waits for Prompt S13-22.2 and the owner's sign-off.
+
+**Record (S13-22.1, read-only, from a fresh clone at `origin/main` `bea8b2d9b761425b903c1bee2980ba23194ad701`; Claude Code, Claude Sonnet 5.6; no code, suite or browser run).** The original was read in the owner's local checkout `augment-humankind` at `f94dca489a60c0a407edbade412888f3c23ddf1a`, read only. Line numbers are at those two commits.
+
+- **Status:** Open
+
+**Ruling (owner, Dec 21, 2026, in this run): full view, behind.** The room feed fills the screen view behind the pieces, and the back wall turns see-through while the camera is on. The other choice, the feed painted on the back wall as Augment Humankind does it, was put to the owner and not taken. A record of a ruling, not an implementation go.
+
+**1. Deliverables**
+
+*1.1 Today's element, mount and the corner rule.* CONFIRMED (read).
+- `RoomCamera.tsx:51-53` portals `<div className="room-camera-wall">` holding the one `<video muted playsInline>` (opacity from state) into the `wall` node.
+- `CollectionRoom.tsx:441` is that node (state at `:221`, passed at `:507`). It is a direct child of `.room-scene`, after `.room-world` (`:423-439`).
+- `styles.css:669-670` gives the wrapper `position: absolute; inset: 0` and the video `width/height: 100%; object-fit: cover; transform: scaleX(-1)`.
+- **The rule that makes the corner picture** is `styles.css:1236-1241`, `.room-scene > .room-camera-wall`: `inset: auto 12px 62px auto; width: min(180px, 36%); aspect-ratio: 4 / 3; z-index: 3; border-radius: 10px`. It overrides the full-cover rule. It arrived with commit `bfaf895` (S13-10.2).
+- The S13-10.1 finding F1 (a video on the 3D back wall) describes the code before `bfaf895`. It is not the live placement.
+
+*1.2 Augment Humankind's placement.* CONFIRMED (read).
+- Collection room: the exhibit wall (`immersive-gallery.js:5390`, controller at `:5411-5416`, `createGalleryWallCameraController` `:547-597`) puts a mirrored video texture on the back wall's material. The wall is behind the frames (`:2833-2838`). The opacity slider writes `material.opacity` (`:590-594`, wired at `:1992-1996`).
+- Single 3D pieces use a camera-attached quad that fills the view behind the art (`:487-541`, `renderOrder = -1`).
+- LIKELY: the wall texture is stretched to the wall's shape; no fit rule was found.
+
+*How it maps here.*
+- CONFIRMED: the direct twin is `.room-back-wall` (`CollectionRoom.tsx:428`, `styles.css:668`), 600 px high and `count * 440 + 440` px long (`roomLayout.ts:15`). With 8 pieces that is 3960 by 600, so a 4:3 picture would show about its middle 20% with `cover`, or be stretched about 5 times with `fill`.
+- **Build decision (per the ruling):** keep the one wrapper and video. Move the wrapper to be the first child of `.room-scene`, before `.room-world`. Delete the corner rule so it covers the whole scene, with no `z-index`. While it holds a video, make `.room-back-wall` transparent (for example `.room-scene:has(> .room-camera-wall video) .room-back-wall`; `:has` is already used at `styles.css:654`).
+- LIKELY (CSS paint order, not run): from bottom to top, the `.room-scene` background (`#353044`, `styles.css:666`), the feed, `.room-world` (floor, ceiling, end walls, piece slots), then the buttons, status text, toast (`z-index: 5`), hand pill (6), control menus (10) and dialogs (12). `.room-world` and the wrapper both take no pointer events (`:667`, `:669`).
+- The opacity control writes React state in `RoomCamera.tsx:12`, which sets `video.style.opacity`. Nothing is stored. The feed blends over the scene background.
+- What the visitor sees: the feed through the back-wall area and any gap. Floor, ceiling and end walls stay opaque. A custom wall colour is not visible while the camera is on. It does not turn out of view.
+
+*1.3 Default opacity.* CONFIRMED: **100%** for the immersive room. `immersive-chrome.php:817` starts the slider at `value="100"`; `immersive-gallery.js:550` starts the wall controller at `cameraOpacity = 1` (the 3D quad at `:490` too). The regular piece page starts at 35 (`piece-stage.php:165`), which is not the room.
+- CONFIRMED: `RoomCamera.tsx:12` already starts at 100, so **the ruling on Q2 needs no value change**. The planning premise that 100 would hide the room does not hold for a layer behind the pieces, floor, ceiling and end walls. This corrects the second planning finding.
+
+**2. Functionalities**
+
+*2.1 Surfaces (1.5 of the starter).*
+- **Room:** the only surface with the corner picture. CONFIRMED: the corner selector needs `.room-scene`, and `RoomCamera` is used only by `CollectionRoom.tsx:507`.
+- **Piece page and standalone view:** CONFIRMED full cover of the piece frame (`features/instruments/InstrumentControls.tsx:296,304`), default 35 overlay and 100 background (`:16-17`). No corner.
+- **Exhibit overlay:** CONFIRMED the same instrument engine over the exhibit frame (`RoomPiece.tsx:68-71`, mounted from `WallOverlay.tsx:458`). No corner. The room's own feed stays mounted behind the dialog.
+- **Image view:** CONFIRMED no camera feed (`ImmersiveImage.tsx`).
+
+*2.2 Hand steering.* CONFIRMED: `sharedTracking.ts` makes its own detached `<video>` from the shared stream for tracking. The placement change touches only the visible video's presentation, not the stream.
+- Must not change: the `room` and `room-tracking` acquire and release (`RoomCamera.tsx`), the shared stream, the sample mirroring `x = 1 - wrist.x`, the mirrored picture, and the host node staying one stable element (a remount would give a new video with no `srcObject`).
+
+**3. Data structures and algorithms**
+
+No new element, setting or stored value.
+
+*Capture (S13-14 path).*
+- CONFIRMED: `renderRoomScene` (`WallOverlay.tsx:156`) reads `.room-camera-wall video` (`:162`), takes its `getBoundingClientRect()` (`:165`), draws one still of that size, and `replaceRoomCameraVideo` (`:145-154`, called at `:205`) puts the still in the clone at the same place with the cloned opacity. Live frames and titles are drawn after (`:221` onward).
+- CONFIRMED: the composition step does not move. Its inputs change: the rectangle becomes the whole scene view, and the document order places the still under the room.
+- LIKELY: no second fix is needed. The see-through wall is carried by the computed styles that `cloneRoomScene` inlines.
+- ASSUMPTION: the SVG raster paints the 3D room over the still as the screen does. The code notes that it can omit descendants of the 3D transforms (`WallOverlay.tsx:197`). The downloaded-pixel test decides; `WallOverlay.tsx` changes only if it fails.
+
+*Exact file list for S13-22.2* (each CONFIRMED present on the pinned tree with `git cat-file -e`):
+- `src/web/features/rooms/CollectionRoom.tsx`
+- `src/web/styles.css`
+- `tests/handNavigation.browser.ts`
+- `docs/DESIGN.md` (lines 790-793 say "a visible preview that stays in view")
+- `docs/ISSUES.md`
+- Only if the pixel test fails: `src/web/components/WallOverlay.tsx`, `tests/cameraScreenshot.test.ts`
+
+Not needed: `RoomCamera.tsx` (start value and video unchanged). `tests/handVisuals.test.ts:23-28` should pass unchanged if the class, `ref` and `.room-scene > .room-camera-wall` selector stay; if the build drops that selector rule, the file joins the list.
+
+**4. Testing**
+
+This run: `git diff --check` clean; the diff holds only `docs/ISSUES.md`. Nothing else was run.
+
+The build's browser proof belongs in `tests/handNavigation.browser.ts`, which already starts the room camera with a fake device at 375 and 1280. It is a script run against a running server (`HAND_TEST_URL`), not part of `npm test`, so the build names the run. It should check: the video's rectangle equals the scene's; a piece sits over it; the slider changes its opacity; buttons still take clicks; downloaded pixels hold the feed with the camera on and not with it off. ASSUMPTION: a real camera on iPhone Safari behaves the same; the owner's retest decides.
+
+**5. Criteria and pass test**
+
+**Pass test:** this record is committed on `docs/s13-22-camera-feed-record`, pushed and verified with `git ls-remote`. It closes at the S13-22.3 merge. The build waits for Prompt S13-22.2 and the owner's sign-off.
 
 #### Prompt S13-22.2: build
 
