@@ -21621,6 +21621,132 @@ CONFIRMED: the first run on `augmentrart_s13_20_f10_merge_run_032445` passed 385
 
 CONFIRMED: the rechecks passed, the initial timeout occurred once, and the F9 prompt, F9 build record and F10 merge record are Closed. The cause remains UNPROVEN.
 
+#### Prompt S13-20.F11: read-only record: the microphone and the iPhone screenshot save
+
+- **Kind:** record
+- **Tool:** Claude Code (desktop app)
+- **Model:** Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5)
+- **Mode:** the prompt names Plan Mode; documents only
+- **Branch:** `docs/s13-20-f11-record`
+- **Status:** Open
+
+**1. Deliverables**
+
+This record. Read on a fresh clone at `origin/main` `58d0d250004d028202255289e3f8980752f84885`. No code changed; no app, suite or browser was run, so every statement about what a screen or device does is read from the source or from platform documents. It closes at its merge.
+
+*The owner's evidence (S13-20.7 retest, real devices, as relayed in this run's starter).* The microphone does not work on the Mac mini desktop (Chrome and Safari) or on iPhone; the S13-24 pass is that the visitor hears their own voice through the piece's effects. A room screenshot saves nothing on iPhone; the same screenshot works on the desktop. Hand gestures are recorded separately and are not part of this record. ASSUMPTION: the piece tried was Blue Hour Garden (the S13-20.7 pass test names it). NOT RECORDED: which page or view, the words on screen, the input device on the Mac mini, whether Unmute was pressed, and the desktop browser used for the screenshot.
+
+**2. Functionalities**
+
+None of its own. The findings follow.
+
+*Fault 1, the microphone. Two implementations.*
+
+- Path A, `/piece/:slug` and `/view/:slug`: `instruments/InstrumentControls.tsx:378-403` with `instruments/microphone.ts`. It runs inside the separately bundled `/vendor/instruments/engine.js` (`src/server/instrumentAssets.ts`), which has its own copy of Tone and so its own audio context.
+- Path B, room, exhibit overlay, artist wall, atmosphere mic: `rooms/roomMicrophone.ts` with `core/microphoneState.ts`, on the app bundle's Tone context.
+
+*1. Permission.*
+
+- CONFIRMED (read): both call `navigator.mediaDevices.getUserMedia({ audio: true, video: false })` from a Start microphone tap. Path A calls it in the tap's own call stack (`InstrumentControls.tsx:389`, `microphone.ts:20`). Path B calls it after awaiting `Tone.start()` (`roomMicrophone.ts:91-93`).
+- CONFIRMED (read): no constraint beyond `audio: true` is set, so echo cancellation, noise suppression and gain control are the browser's defaults.
+- CONFIRMED (read): on allow, the graph is built. Path A then says "Microphone is muted to prevent feedback. Use headphones before unmuting." and shows Unmute. Path B shows Unmute and says only "Use headphones to prevent speaker feedback."; it does not say the mic is muted.
+- CONFIRMED (read): on deny, both say something. Path A: "Microphone unavailable. Other sound controls still work." Path B: denied, dismissed, no-device and lost each have words.
+- CONFIRMED (read, not run): on `/view`, only the `data-instrument-section="microphone"` node moves into the Microphone dialog (`ControlBar.tsx`, `StandaloneBar`). The path A status element is not in that node (`InstrumentControls.tsx:449-455`), so both the muted note and the failure words appear outside the open dialog.
+- CONFIRMED (read): path B waits on the context resume before asking for the microphone. If that promise never settles, the words stay "Waiting for microphone permission." with no browser ask. UNPROVEN that it happens.
+
+*2. Start and audio context state.*
+
+- CONFIRMED (read): each Start tap calls `Tone.start()` synchronously, and that is `context.resume()` (`tone` 15.1.22, `Global.js`).
+- CONFIRMED (read): Unmute calls no resume. Neither path reads `context.state`, listens for `statechange`, or resumes after the capture starts. Neither reads `track.muted` (a live track that delivers silence).
+- So the code can sit with the context not running while it shows Stop microphone and Unmute: CONFIRMED that nothing would detect or repair it. UNPROVEN that it happens on the owner's devices. WebKit has a non-standard `interrupted` state ([WebKit 273511](https://bugs.webkit.org/show_bug.cgi?id=273511), [web-audio-api 2585](https://github.com/WebAudio/web-audio-api/issues/2585)).
+
+*3. Signal path.*
+
+- Path A, CONFIRMED (read): stream, `MediaStreamAudioSourceNode`, gain (0, then 0.25 on Unmute, `microphone.ts:26-33`), limiter (-12 dB), effects chain, master (Sound volume, default 0.7), destination.
+- Path B, CONFIRMED (read): stream, source, gain (0, then 0.25 on Unmute), limiter, effects, master (Sound volume), destination (`roomMicrophone.ts:23-52`).
+- Sound engine, CONFIRMED (read): since S13-24 neither path is silenced by Sound being off. Sound muted, or volume at zero, does silence it. Path A's suspend of the shared context is skipped while the mic is live or pending (`InstrumentControls.tsx:418`).
+- CONFIRMED (arithmetic): the gain after Unmute is 0.25 x 0.7 = 0.175, about 15 dB below the input, before effects and the limiter. Quiet, not silent. UNPROVEN that the owner heard nothing for this reason.
+- CONFIRMED (read): in the room a change of focused piece, or opening or closing the overlay, stops the mic with no message (`CollectionRoom.tsx:298-309`).
+- No disconnected node or zeroed gain was found that would leave the path silent after Unmute.
+
+*4. Why the fake-device proof passed* (`tests/e2e/public.spec.ts`, S11-03 and S13-24 cases).
+
+| Step | What the proof did | Not exercised |
+|---|---|---|
+| Permission | Replaced `getUserMedia` with a function | The browser prompt, the operating system's microphone permission, a missing device |
+| Stream | An oscillator into `createMediaStreamDestination` | Real hardware, voice, echo cancellation, noise suppression, gain control, a muted track, a device sample rate |
+| Context | Headless Chromium with scripted clicks | Real-device unlock rules, `interrupted`, a route change when capture starts |
+| Output | An analyser on whatever connects to the destination | The speakers or headphones, output routing, how loud it is |
+| Unmute | Pressed by the script | A person who presses Start and does not press Unmute |
+| Engine | `playwright.config.ts` runs Chromium only, also for the "iPhone 13" project | WebKit, so desktop Safari and iPhone Safari |
+
+*5. iPhone Safari.*
+
+- CONFIRMED (read): the context resume is called inside the tap, on both paths. The mic uses Web Audio only, with no media element, so `playsinline` and element autoplay rules do not apply.
+- LIKELY: Safari does not need a tap for `getUserMedia` itself, so path B's ask after the awaited resume is not the fault (no device run).
+- UNPROVEN: the context going `interrupted` or staying suspended when capture starts; the change of audio session moving or lowering the output; the ring/silent switch.
+
+*Fault 1 conclusion.* **The cause is not found. Grade: UNPROVEN.** No code step was found that silences the path on every real device after Unmute. That the cause is outside the app is also UNPROVEN. Ranked candidates:
+
+1. UNPROVEN: the visitor did not reach, or could not tell they had to reach, Unmute. The code facts are CONFIRMED (starts muted; path B does not say so; path A's words sit outside the `/view` dialog). It does not explain silence after Unmute.
+2. UNPROVEN: the context is not running after capture starts, and nothing checks. Most plausible on iPhone.
+3. UNPROVEN: audible path, but too quiet or reduced by the browser's default voice processing.
+4. UNPROVEN: no usable input: no device on the Mac mini (ASSUMPTION: it has no built-in microphone, and what is plugged in is not recorded), operating system permission off, or a muted track. A missing device or a refusal would show words.
+
+*Fix shapes for what stands CONFIRMED* (code faults; none is proven to be the owner's cause):
+
+- Say "muted" in path B: `src/core/microphoneState.ts` (the `live` message).
+- Put path A's status inside the microphone section: `src/web/features/instruments/InstrumentControls.tsx`.
+
+*Next step before any fix for candidates 2 to 4.* One visible readout under the live mic on both paths: context state, track `readyState` and `muted`, input level, output level. The owner reads it once per device after Unmute. Input level zero points to candidate 4; context not `running` to candidate 2; input and output moving with nothing heard to candidate 3 or routing. Files: `instruments/microphone.ts`, `instruments/InstrumentControls.tsx`, `rooms/roomMicrophone.ts`. Without it, the owner can report the same facts in part: the page, the words on screen, whether Unmute was pressed, and whether the browser showed its recording indicator.
+
+*Fault 2, the iPhone screenshot save.*
+
+*1. The save path* (room walking view; CONFIRMED, read):
+
+1. The "Take screenshot" button calls `shot.capture()` (`CollectionRoom.tsx:476`).
+2. `renderRoomScene` (`WallOverlay.tsx:156`) clones the scene, asks each live frame for a PNG by `postMessage` (up to 12 s), inlines the images with `fetch`, serialises to SVG `foreignObject`, draws to a canvas, and calls `canvas.toBlob`. A failure returns null and shows "No picture could be taken."
+3. `useRoomCapture` (`WallOverlay.tsx:258-268`): `URL.createObjectURL(blob)`, a new `<a>` with `href` and `download = 'room-view.png'`, appended to the body, `click()`, removed. The URL is revoked after 60 s.
+4. There is no `navigator.share` call and no device-specific branch anywhere in `src`.
+
+The piece page, `/view`, exhibit and wall use the same anchor hand-off (`WallOverlay.tsx:64-68`). The image view uses a data URL on a detached anchor (`ImmersiveImage.tsx:79`).
+
+*2. How iPhone Safari treats each step.*
+
+- Capture: WebKit once tainted a canvas that drew a `foreignObject` SVG and was fixed for data URLs ([WebKit 180301](https://bugs.webkit.org/show_bug.cgi?id=180301), [whatwg/html 10641](https://github.com/whatwg/html/issues/10641)). LIKELY not the fault. Other WebKit-only rendering failures are UNPROVEN either way.
+- `download` attribute: supported since iOS 13 ([caniuse](https://caniuse.com/download)).
+- Where a download goes: the Files app's Downloads folder, not Photos ([Apple Support](https://support.apple.com/en-us/102440)). CONFIRMED (documented).
+- A scripted `click()` after several awaits: the tap is long over. UNPROVEN whether iPhone Safari then drops the download; developer reports say it can, and no WebKit document read here says so.
+- A share sheet would need a fresh tap: `navigator.share` requires transient user activation ([Web Share](https://www.w3.org/TR/web-share/), [WebKit](https://webkit.org/blog/13862/the-user-activation-api/)). CONFIRMED (documented).
+
+*3. Fault 2 conclusion.* **Cause, grade LIKELY: the save dies at the hand-off, step 3.** The only delivery is a scripted anchor download after the capture, which on iPhone never goes to Photos and may be dropped. Which of the two happened is UNPROVEN. It is not CONFIRMED that the capture itself succeeded on the phone. Two observations settle it: whether "No picture could be taken." appeared, and whether `room-view.png` is in Files, Downloads. If the words appeared, the cause is in step 2 and the fix below does not reach it.
+
+*Smallest fix shape.*
+
+- `src/web/components/WallOverlay.tsx`, `useRoomCapture`: on iOS where `navigator.canShare({ files })` is true, keep the PNG as a `File` and report "ready" instead of clicking the anchor; add a `save()` that calls `navigator.share({ files })` directly. Every other device keeps the anchor path unchanged. The branch tests for iOS, not only `canShare`, because desktop Safari can share files too.
+- `src/web/features/rooms/CollectionRoom.tsx`: a "Save picture" button beside the status words, shown when ready, calling `save()` in the tap. The share sheet offers Save Image (to Photos) and Save to Files.
+- The piece page, `/view`, exhibit and wall share the same hand-off (`useFrameCapture`). The owner did not report them; whether the same change covers them is the owner's ruling.
+
+**3. Data structures and algorithms**
+
+No change, and none proposed to stored data, settings or the piece format. The fix shapes add one transient "picture ready" state and, for diagnosis, a display of values the browser already holds.
+
+**4. Testing**
+
+- This record: the diff holds only `docs/ISSUES.md`; `git diff --check` clean; no code, suite or browser run. Dependencies were installed in the clone only to read library source.
+- For a later build: a browser test that stubs `canShare` and `share` with an iPhone user agent and checks that the desktop still downloads. Chromium stubs cannot prove iPhone behaviour or audible output; both need the owner's devices.
+
+**5. Criteria and pass test**
+
+**Pass test for this record:** committed on `docs/s13-20-f11-record`, pushed, and verified with `git ls-remote origin docs/s13-20-f11-record`; the diff holds only `docs/ISSUES.md`. It is a record and an implementation go for nothing.
+
+**Ramifications**
+
+- S13-24's lines read Closed, and its real-device pass has now failed. This record changes no line outside S13-20; where the finding returns is the owner's ruling.
+- The S13-20.7 microphone and iPhone screenshot items do not pass, so S13-20 stays Open and slice 13 cannot close on them.
+- A microphone build made before the readout would be a guess.
+- A screenshot fix adds one tap on iPhone. Desktop behaviour stays as it is.
+- Rule R8 and the sandbox rule (allow-scripts only) are untouched by these fix shapes.
 
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
