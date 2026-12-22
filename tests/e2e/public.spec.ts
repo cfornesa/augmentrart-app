@@ -437,7 +437,7 @@ test('S9-02 room walks, overlays, camera and image view', async ({ page }, info)
   expect(await world.getAttribute('style')).not.toBe(before);
   expect(await wall.locator('iframe').count()).toBeLessThanOrEqual(budget);
   await wall.getByRole('button', { name: 'Piece controls' }).click();
-  await wall.getByRole('checkbox', { name: 'Mute' }).check();
+  await wall.getByRole('switch', { name: 'Mute' }).check();
   await wall.getByRole('button', { name: 'Piece controls' }).click();
   await wall.getByRole('button', { name: 'View slideshow' }).click();
   const overlay = page.getByRole('dialog', { name: 'Artwork full view' });
@@ -742,7 +742,7 @@ async function walkRoomMicrophone(page: import('@playwright/test').Page) {
     const start = surface.getByRole('button', { name: 'Start microphone' });
     await legible(surface);
     if (await surface.locator('.scheme-settings').count()) {
-      await surface.getByRole('checkbox', { name: 'Sound engine' }).check();
+      await surface.getByRole('switch', { name: 'Sound engine' }).check();
     } else {
       await surface.getByRole('button', { name: 'Sound engine off' }).click();
     }

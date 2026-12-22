@@ -28,7 +28,7 @@ async function walk(page: Page) {
   await expect(page.getByRole('button', { name: 'Piano', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Theremin', exact: true })).toBeVisible();
   expect((await log(page)).filter(entry => entry.startsWith('play:'))).toEqual([]);
-  await page.getByRole('checkbox', { name: 'Sound engine' }).check();
+  await page.getByRole('switch', { name: 'Sound engine' }).check();
   await expect.poll(() => log(page)).toContain('play:true:false:0.7');
   await page.getByRole('button', { name: 'Piano', exact: true }).click();
   await expect(page.locator('.instrument-key').first()).toBeVisible();
@@ -38,7 +38,7 @@ async function walk(page: Page) {
   await expect(page.frameLocator('.room-slot iframe').locator('body')).toHaveAttribute('data-midi', '48');
   await page.getByRole('slider', { name: 'Volume' }).fill('0.3');
   await expect.poll(() => log(page)).toContain('play:true:false:0.3');
-  await page.getByRole('checkbox', { name: 'Mute', exact: true }).check();
+  await page.getByRole('switch', { name: 'Mute', exact: true }).check();
   await expect.poll(async () => (await log(page)).at(-1)).toBe('pause');
   await page.getByRole('button', { name: 'View slideshow' }).click();
   const dialog = page.getByRole('dialog', { name: 'Artwork full view' });

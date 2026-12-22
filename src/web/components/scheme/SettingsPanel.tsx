@@ -56,7 +56,7 @@ export function PanelRow({ name, children }: { name: string; children: ReactNode
 
 export function SettingSwitch({ name, checked, onChange }: { name: string; checked: boolean; onChange(value: boolean): void }) {
   return <button type="button" role="switch" aria-label={name} aria-checked={checked}
-    className="scheme-switch" onClick={() => onChange(!checked)}>{checked ? 'On' : 'Off'}</button>;
+    className="scheme-switch" onClick={() => onChange(!checked)}><span aria-hidden="true" /></button>;
 }
 
 export type SettingDialog = 'sound' | 'piano' | 'camera' | 'microphone';

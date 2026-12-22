@@ -56,6 +56,7 @@ test('sound and mute use switch semantics', () => {
     const html = renderToStaticMarkup(createElement(SettingSwitch, { name, checked: true, onChange() {} }));
     assert.match(html, /role="switch"/);
     assert.match(html, /aria-checked="true"/);
+    assert.match(html, /aria-hidden="true"/);
     assert.doesNotMatch(html, /type="checkbox"/);
   }
 });

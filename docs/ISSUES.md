@@ -22579,28 +22579,45 @@ The first `npm test` on `augmentrart_s13_26_merge_run_193327` passed 374/375. `t
 #### Prompt S13-26.2: build
 
 - **Kind:** build
-- **Tool:** Codex
+- **Tool:** Codex (desktop app)
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
-- **Branch:** `feat/s13-26-header-toggles-spacing`
+- **Branch:** `feat/s13-26-header-toggles`
+- **Status:** Open
+
+**Record (Prompt S13-26.2).**
+
 - **Status:** Open
 
 **1. Deliverables**
-This entry's Deliverables, built from the S13-26.1 record and the owner's rulings on its open questions.
 
-**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-26.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-26; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
+CONFIRMED: The header reaches both viewport edges, with an inward focus outline and the existing 860 px breakpoint. Standalone and image views carry the header. Framed and fullscreen views omit it. The exhibit header sits inside the dialog. Room atmosphere, account and download choices use the shared slider switch, as do Sound and Mute. Spacing changes at 761 px width and 600 px height or above. Design and architecture describe the built rules.
+
+This prompt updates the S13-26 entry with its code and proof. The S13-26.3 merge closes the issue and its prompt records.
 
 **2. Functionalities**
-As this entry's Functionalities.
+
+CONFIRMED: Header navigation stays within the exhibit focus boundary. Escape closes an open menu first, then exits expanded view or closes the exhibit as applicable. Close, Previous and Next remain available. Switches retain their names, checked values and keyboard activation.
 
 **3. Data structures and algorithms**
-As this entry's Data structures and algorithms, corrected by the record.
+
+CONFIRMED: The frame check, fullscreen state and existing expanded classes control header presence. React-generated menu IDs stay unique. Switches use the existing boolean values. No stored data or download selection format changes.
 
 **4. Testing**
-As this entry's Testing. Then, as separate commands: `npm run check`; `npm test` (fresh disposable database `augmentrart_s13_26_header_toggles_spacing_test`; `_2` if taken, never drop or reuse one); `npm run build`; a Playwright run at 375, 768 and 1280 (simulated, so no real-user or WCAG claim); `git diff --check` clean; the diff holds only the named files, tests and the documents.
+
+CONFIRMED: `npm test` passed 376/376 on each fresh database `augmentrart_s13_26_run_195831`, `augmentrart_s13_26_run_200604`, `augmentrart_s13_26_run_200722` and `augmentrart_s13_26_run_201459`. No known one-time failure occurred. `npm run check` and the build with the main checkout’s environment passed. The build reports the existing large-chunk warning.
+
+Chromium, `npx tsx tests/overlay.browser.ts --chrome-proof`, passed at 375, 768, 1280 and 1920 px. Logo left and menu right offsets were 0 px at each width. The walk checked standalone and image routes, framed pages, the embed marker, native fullscreen and the expanded fallback, Close, Escape, focus, Previous and Next. The fixture checked eight atmosphere switches, two account switches and four download switches. `rg -n 'checkbox' src/web` returned no matches (exit 1). At 1280 px the atmosphere margin and padding were 16 px and the admin heading’s top margin was 24 px. At 740 by 360 px the measured spacing matched the pinned stylesheet, with all sampled margins and padding 0 px. These are local Chromium measurements with fixture data.
+
+The public/auth baseline run on `augmentrart_s13_26_run_200816` had 26 passes and 34 failures. The final run on `augmentrart_s13_26_run_202940` also had 26 passes and 34 failures. Project and test names matched the 34 S13-18.2 failures exactly, with zero new or missing failures. The earlier broader filename-filter run on `augmentrart_s13_26_run_200416` was interrupted when the filter was corrected. No database was reused or dropped.
 
 **5. Criteria and pass test**
-**Pass test:** as this entry's Criteria. A build ends with: commit, push `feat/s13-26-header-toggles-spacing`, verify the remote tip with `git ls-remote`, report all three.
+
+CONFIRMED: Local Chromium exercised the header, dialog and switches at the widths recorded above. The owner’s deployed walk remains for S13-20. This branch is pushed for owner sign-off and the S13-26.3 merge.
+
+**Ramifications**
+
+The existing menu breakpoint and header height remain. Header edges reach phones. Added spacing excludes short or narrow viewports. The shared Sound and Mute switches take the slider appearance. No deployment or application schema changes were made.
 
 #### Prompt S13-26.3: merge of `feat/s13-26-header-toggles-spacing`
 

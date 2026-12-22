@@ -565,7 +565,7 @@ Under the **Clicks** group, headed **Controls**: the plain lists from S8-04, eac
 
 ## Standalone view
 
-The piece fills the window with the bar under it and no header or corner links. The "Open on its own" place reads **Piece page**.
+The piece fills the window below the site header, with the bar under it. Embedded and fullscreen views omit the header. The "Open on its own" place reads **Piece page**. CONFIRMED (S13-26.2).
 
 ## Immersive gallery view (2D pieces)
 
@@ -846,3 +846,5 @@ circle. The image view retains its 55-degree limit and the gallery form its
 45-degree limit. Room direction movement retains its 40 ms cadence.
 Camera controls uses a video-camera icon. Take screenshot retains its camera
 icon. Exhibit header icons are centred in their buttons.
+
+**CONFIRMED (S13-26.2)** The home icon and menu meet the screen edges. The header appears on standalone and image views and inside the exhibit dialog. Framed and fullscreen pages omit it. The 860 px menu breakpoint and 64 px header height remain. Sound, Mute, room atmosphere, account and download choices use the same slider switch. Atmosphere and admin spacing applies at widths of at least 761 px and heights of at least 600 px.

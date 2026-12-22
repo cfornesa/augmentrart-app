@@ -61,6 +61,10 @@ test('site chrome menu and layout walk', async ({ browser }) => {
         const header = await page.locator('.chrome-header').boundingBox();
         const home = await page.locator('.chrome-home').boundingBox();
         const navBox = await nav.boundingBox();
+        const edge = narrow ? await menu.boundingBox() : navBox;
+        const viewport = await page.evaluate(() => document.documentElement.clientWidth);
+        expect(home!.x).toBe(0);
+        expect(edge!.x + edge!.width).toBe(viewport);
         if (narrow) {
           const toggle = await menu.boundingBox();
           expectSeparate(home!, toggle!, width);

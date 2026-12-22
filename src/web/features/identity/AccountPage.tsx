@@ -1,3 +1,4 @@
+import { SettingSwitch } from '../../components/scheme/SettingsPanel.js';
 import { useAuth, useUser } from '@clerk/react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -138,18 +139,18 @@ export default function AccountPage({ fetchProfile, saveProfile }: AccountPagePr
         {errors.bio && <p className="field-error" id="bio-error">{errors.bio}</p>}
         <section className="account-page-group" aria-labelledby="your-page-heading">
           <h2 id="your-page-heading">Your page</h2>
-          <label className="account-toggle" htmlFor="directory-listed">
+          <div className="account-toggle">
             <span>Show me in the artist directory</span>
-            <input id="directory-listed" type="checkbox" role="switch" checked={profile.directoryListed} onChange={(event) => { setProfile({ ...profile, directoryListed: event.target.checked }); setSaved(false); setSaveFailed(false); }} />
-          </label>
+            <SettingSwitch name="Show me in the artist directory" checked={profile.directoryListed} onChange={value => { setProfile({ ...profile, directoryListed: value }); setSaved(false); setSaveFailed(false); }} />
+          </div>
           <p className="field-hint">Off unless you turn it on. When on, your name and bio appear on the Artists page. Your artist page and published pieces are public to anyone with the link either way. You can turn this off at any time and you leave the page at once.</p>
           <div className="account-photo-choice">
             {profile.photoUrl && <img className="account-photo-choice__image" src={profile.photoUrl} alt="Your profile photo" />}
             <div>
-              <label className="account-toggle" htmlFor="photo-public">
+              <div className="account-toggle">
                 <span>Show my profile photo on my artist page</span>
-                <input id="photo-public" type="checkbox" role="switch" checked={profile.photoPublic} onChange={(event) => { setProfile({ ...profile, photoPublic: event.target.checked }); setSaved(false); setSaveFailed(false); }} />
-              </label>
+                <SettingSwitch name="Show my profile photo on my artist page" checked={profile.photoPublic} onChange={value => { setProfile({ ...profile, photoPublic: value }); setSaved(false); setSaveFailed(false); }} />
+              </div>
               <p className="field-hint">Your photo comes from your sign-in profile. It shows on your artist page and on the Artists page only when this is on. Change the photo itself in Sign-in and security.</p>
             </div>
           </div>

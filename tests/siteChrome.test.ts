@@ -22,3 +22,12 @@ test('site chrome switches to an inline menu at 860px', async () => {
   assert.match(wide, /\.chrome-menu,\s*\.chrome-menu\[hidden\]\s*\{[^}]*position: static;[^}]*display: flex/);
   assert.match(wide, /border: 1px solid/);
 });
+
+test('multiple headers have distinct menu references', () => {
+  const html = renderToStaticMarkup(createElement(MemoryRouter, null,
+    createElement('div', null, createElement(SiteHeader), createElement(SiteHeader))));
+  const ids = [...html.matchAll(/<nav id="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(ids.length, 2);
+  assert.notEqual(ids[0], ids[1]);
+  for (const id of ids) assert.ok(html.includes('aria-controls="' + id + '"'));
+});

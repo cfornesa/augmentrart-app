@@ -1981,7 +1981,7 @@ cross-origin image access determines whether a picture is available.
 
 **CONFIRMED** `/view/:slug` reads the public piece and uses the same
 `PieceViewer`, `PieceFrame` and `ControlBar` as the piece page. It fills the
-viewport without site corners and links back to the piece page. Open on its
+viewport below the site header and links back to the piece page. Open on its
 own opens this address in a new tab. The regular view's VR entry opens the
 same address for flat and spatial pieces. A WebXR session is outside this
 slice. The bare render endpoint and embed view remain available.
@@ -2271,3 +2271,7 @@ CONFIRMED: shared viewing controls and a metadata renderer serve piece and colle
 ### S13-19 gallery atmosphere
 
 **CONFIRMED** An optional artist JSONB setting stores one audio file ID and microphone configuration. The upload routes check the authenticated artist and the store checks file ownership and role. Public artist responses provide a signed serving URL. The room uses the existing sound state and stops the atmosphere while the exhibit overlay is open. AI generation is deferred to slice 15 planning.
+
+### S13-26 site header and switches
+
+**CONFIRMED (S13-26.2)** The app supplies the header through the viewing context for the exhibit dialog. The header is omitted in frames and hidden during fullscreen or expanded views. The dialog keeps the header within its focus boundary. The shared switch uses a button with switch semantics and retains the existing boolean values. A combined width and height media query adds spacing to the room atmosphere, admin and feed surfaces at 761 px by 600 px or larger. No database or piece format changes.

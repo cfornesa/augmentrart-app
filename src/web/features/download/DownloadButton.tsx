@@ -1,3 +1,4 @@
+import { SettingSwitch } from '../../components/scheme/SettingsPanel.js';
 import { createPortal } from 'react-dom';
 import { OverlayDialogContext, OverlayDialogPanel } from '../../components/WallOverlay.js';
 import { useAuth } from '@clerk/react';
@@ -22,10 +23,10 @@ export function DownloadOptions({ parts, surface, selection, change, download, b
     ['voices', 'AugmentrART voices'], ['camera', 'Camera overlay']] as const;
   const floor = { minHeight: 44, minWidth: 44 };
   return <>
-    {controls.map(([key, label]) => <label key={key} className="scheme-panel-row" style={floor}>
-      <span>{label}</span><input type="checkbox" style={floor} checked={selection[key]}
-        onChange={e => change({ ...selection, [key]: e.target.checked })} />
-    </label>)}
+    {controls.map(([key, label]) => <div key={key} className="scheme-panel-row" style={floor}>
+      <span>{label}</span><SettingSwitch name={label} checked={selection[key]}
+        onChange={value => change({ ...selection, [key]: value })} />
+    </div>)}
     <p>Sizes include the piece, media and selected engine parts. Voice presets share the engine.</p>
     <button type="button" style={floor} disabled={busy || !parts} onClick={() => download(selection)}>
       Full ZIP ({size(selection)})</button>

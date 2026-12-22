@@ -1,27 +1,45 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { chromium } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const piece = { slug: 'test-piece', title: 'Test piece', description: '', artist: { slug: 'artist', name: 'Artist' },
   updatedAt: '', thumbnailUrl: null, version: { versionNumber: 1, htmlCode: '<meta name="augmentrart:download" content="on"><p>Art</p>', cssCode: '', generatedCode: '' } };
+async function expectFocus(page: import('@playwright/test').Page, name: string) {
+  assert.equal(await page.getByRole('button', { name, exact: true }).evaluate(el => el === document.activeElement), true);
+}
+const chromeProof = process.argv.includes('--chrome-proof');
 const server = await createServer({
-  configFile: false, server: { host: '127.0.0.1', port: 4198, strictPort: true },
-  resolve: { alias: { '@clerk/react': fileURLToPath(new URL('./overlay.clerk.ts', import.meta.url)) } },
-  plugins: [{ name: 'overlay-fixture', configureServer(vite) {
+  configFile: false, optimizeDeps: { exclude: ['@clerk/react'] }, server: { host: '127.0.0.1', port: 4198, strictPort: true },
+  resolve: { alias: chromeProof ? { '@clerk/react': fileURLToPath(new URL('./overlay.mount.tsx', import.meta.url)) + '?clerk-stub' } : { '@clerk/react': fileURLToPath(new URL('./overlay.clerk.ts', import.meta.url)) } },
+  plugins: [{ name: 'overlay-fixture',
+    load(id) {
+      if (id.endsWith('overlay.mount.tsx?clerk-stub')) return `
+        const token = async () => 'fixture';
+        export const useAuth = () => ({ isSignedIn: true, getToken: token });
+        export const useUser = () => ({ isLoaded: true, isSignedIn: true, user: null });
+        export const useClerk = () => ({});
+        export const ClerkProvider = () => null, Show = () => null, SignIn = () => null, SignUp = () => null, UserProfile = () => null;
+      `;
+    },
+    configureServer(vite) {
     vite.middlewares.use((req, res, next) => {
       const url = req.url ?? '';
       if (url.startsWith('/api/')) {
         res.setHeader('Content-Type', 'application/json');
         if (req.method === 'HEAD') { res.setHeader('Content-Length', '100'); res.end(); return; }
         const parts = { code: 1, media: 0, chrome: 0, model: 0, engine: 0, trackingEngine: 0, loader: 0, wasm: 0, handModel: 0 };
-        const data = url.includes('/estimate') ? { regular: parts, immersive: parts, regularBinding: null, immersiveBinding: null }
+        const data = chromeProof && url.includes('/atmosphere/') ? { atmosphere: { source: 'file', fileId: '00000000000000000000000000000000', mic: false } }
+          : chromeProof && url.startsWith('/api/pieces?') ? { pieces: [{ ...piece, thumbnailUrl: '/src/web/augmentrart-monogram.svg' }], total: 1 }
+          : chromeProof && url.startsWith('/api/pieces/') ? { piece: { ...piece, thumbnailUrl: '/src/web/augmentrart-monogram.svg' } }
+          : url.includes('/estimate') ? { regular: parts, immersive: parts, regularBinding: null, immersiveBinding: null }
           : url.startsWith('/api/editor/') ? { piece: { status: 'active' }, version: piece.version }
           : url.startsWith('/api/pieces/') ? { piece }
           : url.startsWith('/api/pieces?') ? { pieces: [piece], total: 1 } : {};
         res.end(JSON.stringify(data)); return;
       }
-      if (url.startsWith('/room-fixture') || url.startsWith('/piece-fixture')) {
+      if (url.startsWith('/room-fixture') || url.startsWith('/piece-fixture') || url.startsWith('/chrome-fixture')) {
         res.setHeader('Content-Type', 'text/html');
         res.end('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/src/web/styles.css"></head><body><div id="root"></div><script type="module" src="/tests/overlay.mount.tsx"></script></body></html>'); return;
       }
@@ -32,7 +50,110 @@ const server = await createServer({
 await server.listen();
 const browser = await chromium.launch();
 try {
-  for (const width of [375, 1280]) {
+  if (chromeProof) {
+    const base = 'http://127.0.0.1:4198';
+    for (const width of [375, 768, 1280, 1920]) {
+      const page = await browser.newPage({ viewport: { width, height: 800 } });
+      for (const route of ['/view/test-piece', '/room/image/test-piece', '/chrome-fixture']) {
+        await page.goto(base + route);
+        await page.locator('.chrome-home').waitFor();
+        const edges = await page.evaluate(() => {
+          const home = document.querySelector('.chrome-home')!.getBoundingClientRect();
+          const toggle = document.querySelector('.chrome-toggle')!.getBoundingClientRect();
+          const links = document.querySelectorAll('.chrome-menu > a');
+          const right = innerWidth < 860 ? toggle : links[links.length - 1]!.getBoundingClientRect();
+          return [home.left, document.documentElement.clientWidth - right.right];
+        });
+        assert.deepEqual(edges, [0, 0], route + ' at ' + width);
+      }
+      for (const route of ['/view/test-piece', '/room/image/test-piece', '/room', '/artist/artist/wall']) {
+        await page.setContent('<iframe src="' + base + route + '"></iframe>');
+        const frame = page.frames().at(-1)!;
+        await frame.waitForLoadState();
+        assert.equal(await frame.locator('.chrome-header').count(), 0, 'embedded ' + route);
+      }
+      await page.goto(base + '/room/image/test-piece?embed=1');
+      await page.locator('.image-room__scene').waitFor();
+      assert.equal(await page.locator('.chrome-header').count(), 0);
+      await page.goto(base + '/chrome-fixture');
+      const button = (name: string) => page.getByRole('button', { name, exact: true });
+      await button('Open exhibit').click();
+      const dialog = page.getByRole('dialog', { name: 'Artwork full view' });
+      assert.equal(await dialog.locator('.chrome-header').count(), 1);
+      assert.equal(await page.locator('.chrome-header:visible').count(), 1);
+      await expectFocus(page, 'Close artwork');
+      await page.keyboard.press('Tab');
+      assert.ok(await dialog.evaluate(el => el.contains(document.activeElement)));
+      if (width < 860) {
+        await dialog.getByRole('button', { name: 'Menu' }).click();
+        await page.keyboard.press('Escape');
+        assert.equal(await dialog.getByRole('button', { name: 'Menu' }).getAttribute('aria-expanded'), 'false');
+        assert.equal(await dialog.count(), 1);
+      }
+      await dialog.getByRole('button', { name: 'Next' }).click();
+      await dialog.getByRole('button', { name: 'Previous' }).click();
+      await dialog.getByRole('button', { name: 'Expand view' }).click();
+      await page.waitForFunction(() => !!document.fullscreenElement || !!document.querySelector('.full-art-overlay--fullscreen'));
+      assert.equal(await page.locator('.chrome-header:visible').count(), 0);
+      await dialog.getByRole('button', { name: 'Expand view' }).click();
+      await dialog.evaluate(el => Object.defineProperty(el, 'requestFullscreen', { value: undefined, configurable: true }));
+      await dialog.getByRole('button', { name: 'Expand view' }).click();
+      await page.locator('.full-art-overlay--fullscreen').waitFor();
+      assert.equal(await page.locator('.chrome-header:visible').count(), 0);
+      await page.keyboard.press('Escape');
+      await page.locator('.full-art-overlay--fullscreen').waitFor({ state: 'detached' });
+      await dialog.getByRole('button', { name: 'Close artwork' }).click();
+      await button('Open exhibit').click();
+      await page.keyboard.press('Escape');
+      assert.equal(await dialog.count(), 0);
+      const spacing = () => page.evaluate(() => {
+        const a = document.querySelector('.room-atmosphere-settings')!;
+        const h = document.querySelector('.admin > h1')!;
+        const ac = getComputedStyle(a), hc = getComputedStyle(h);
+        return [ac.marginTop, ac.paddingTop, hc.marginTop];
+      });
+      await page.goto(base + '/chrome-fixture');
+      if (width === 1280) {
+        await page.locator('.room-atmosphere-settings').waitFor();
+        const values = await spacing();
+        assert.deepEqual(values, ['16px', '16px', '24px']);
+        console.log(width, 'spacing', values);
+      }
+      const switches = page.locator('.room-atmosphere-settings [role="switch"]');
+      await page.locator('.room-atmosphere-settings summary').click();
+      await switches.first().click();
+      await switches.nth(7).waitFor();
+      await page.waitForFunction(() => !document.querySelector<HTMLFieldSetElement>('.room-atmosphere-settings fieldset')?.disabled);
+      assert.equal(await switches.count(), 8);
+      await switches.first().focus();
+      await page.keyboard.press('Space');
+      await switches.nth(1).waitFor({ state: 'detached' });
+      assert.equal(await switches.count(), 1);
+      await page.locator('.account-toggle [role="switch"]').first().waitFor();
+      assert.equal(await page.locator('.account-toggle [role="switch"]').count(), 2);
+      assert.equal(await page.locator('[data-fixture-download] [role="switch"]').count(), 4);
+      assert.equal(await page.locator('.room-atmosphere-settings input[type="checkbox"], .account-page input[type="checkbox"], [data-fixture-download] input[type="checkbox"]').count(), 0);
+      const choice = page.locator('[data-fixture-download] [role="switch"]').first();
+      await choice.focus(); await page.keyboard.press('Space');
+      assert.equal(await choice.getAttribute('aria-checked'), 'false');
+      console.log(width, 'edges 0/0; embedded, overlay close/Escape/focus/Prev/Next/fullscreen and switches passed');
+      await page.close();
+    }
+    const page = await browser.newPage({ viewport: { width: 740, height: 360 } });
+    await page.goto(base + '/chrome-fixture');
+    await page.locator('.room-atmosphere-settings').waitFor();
+    const measure = () => page.evaluate(() => ['.room-atmosphere-settings', '.admin > h1'].map(sel => {
+      const s = getComputedStyle(document.querySelector(sel)!);
+      return [s.marginTop, s.marginRight, s.paddingTop, s.paddingRight];
+    }));
+    const actual = await measure();
+    const baseline = execFileSync('git', ['show', 'origin/main:src/web/styles.css'], { encoding: 'utf8' });
+    await page.locator('link[rel="stylesheet"]').evaluateAll(links => links.forEach(link => link.remove()));
+    await page.addStyleTag({ content: baseline });
+    assert.deepEqual(actual, await measure());
+    console.log('740x360 spacing matches pinned CSS', actual);
+    await page.close();
+  } else for (const width of [375, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: 800 } });
     const btn = (name: string) => page.getByRole('button', { name, exact: true });
     await page.goto('http://127.0.0.1:4198/room-fixture');

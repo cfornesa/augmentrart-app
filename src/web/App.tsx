@@ -5,7 +5,7 @@ import { useRoomMicrophone } from './features/rooms/roomMicrophone';
 import ImmersiveImage from './features/rooms/ImmersiveImage';
 import { thumbnailApi } from './features/thumbnails/thumbnailApi';
 import ThumbnailTile from './features/thumbnails/ThumbnailTile';
-import { BrowserRouter, Link, Route, Routes } from 'react-router';
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router';
 import { ThumbnailContext } from './components/GridView';
 import GalleryHome from './screens/GalleryHome';
 import PiecePage, { PieceInfoCard } from './screens/PiecePage';
@@ -79,24 +79,26 @@ function NotFound() {
   );
 }
 
+function SiteChrome({ onNavigate }: { onNavigate?(): void }) {
+  const { search } = useLocation();
+  const configured = Boolean((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_CLERK_PUBLISHABLE_KEY);
+  if (new URLSearchParams(search).has('embed')) return null;
+  return <SiteHeader {...(onNavigate ? { onNavigate } : {})}>
+    {configured && <AuthControls checkAdmin={async (token) => { await adminApi.check(token); }} />}
+  </SiteHeader>;
+}
+
 export default function App() {
   const clerkConfigured = Boolean((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_CLERK_PUBLISHABLE_KEY);
   return (
     <ThumbnailContext.Provider value={ThumbnailTile}>
-    <ViewingContext.Provider value={{ Embed: EmbedCode, Info: ViewingInfo }}>
+    <ViewingContext.Provider value={{ Embed: EmbedCode, Info: ViewingInfo, Header: SiteChrome }}>
     <BrowserRouter>
       {/* The embed page carries none of the site's corners. */}
-      <Routes>
+      {window.self === window.top && <Routes>
         <Route path="/embed/:slug" element={null} />
-        <Route path="/room/image/:slug" element={null} />
-        <Route path="/view/:slug" element={null} />
-        <Route path="*" element={<>
-          <SiteHeader>
-            {clerkConfigured && <AuthControls checkAdmin={async (token) => { await adminApi.check(token); }} />}
-          </SiteHeader>
-          {clerkConfigured && <RoomNotice />}
-        </>} />
-      </Routes>
+        <Route path="*" element={<><SiteChrome />{clerkConfigured && <RoomNotice />}</>} />
+      </Routes>}
       <Routes>
         {clerkConfigured && <>
           <Route path="/sign-in/*" element={<SignInPage />} />
