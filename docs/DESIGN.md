@@ -808,6 +808,17 @@ The focused piece supplies the room's instrument controls. View offers
 Default, Save current view and Reset view where pose controls are available.
 Visitor poses are stored in the browser.
 
+**CONFIRMED (S13-24.2, local simulated microphone proof).** A piece that
+offers a microphone shows a Microphone button on the piece page, standalone
+view and exhibit overlay. Piece controls retains the same dialog. Capture
+starts on a press and begins muted. Unmute routes the visitor's voice through
+the piece's microphone effects even while Sound is off. Mute silences the
+microphone immediately. Sound remains in its chosen state. The room
+atmosphere uses the same microphone path as the room and wall overlays.
+Pieces without a microphone have no microphone control. No voice signal is
+sent into the piece's sandbox. Real-device listening remains the owner's
+S13-20.7 retest.
+
 ### S13-13 download dialog
 
 **CONFIRMED** Eligible owners open Download to choose keyboard/piano,

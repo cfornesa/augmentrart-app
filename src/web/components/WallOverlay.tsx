@@ -406,6 +406,7 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
   }
 
   const [openDialog, setOpenDialog] = useState<OverlayDialog>(null);
+  const directMic = useRef(false);
   const [slot] = useState(() => document.createElement('div'));
   const [slotSections, setSlotSections] = useState({ piano: false, camera: false });
   useEffect(() => {
@@ -435,7 +436,7 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
   const parts = isValidElement<{ children: ReactNode }>(microphone) && microphone.type === Fragment
     ? Children.toArray(microphone.props.children) : [];
   const headerDownload = download ?? (parts.length ? parts[0] : null);
-  const mic = parts.length ? parts.slice(1) : microphone;
+  const mic = parts.length ? (parts.length > 1 ? parts.slice(1) : null) : microphone;
   if (!piece) return null;
   const icon = (path: string) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d={path} /></svg>;
   return createPortal(<OverlayDialogContext.Provider value={{ openDialog, setOpenDialog }}><div ref={view} className={`room-overlay full-art-overlay${fullscreen ? " full-art-overlay--fullscreen" : ""}`} role="dialog" aria-modal="true" aria-label="Artwork full view" tabIndex={-1} onPointerDown={event => event.stopPropagation()}>
@@ -452,6 +453,7 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
       {!renderFrame && <>
         <IconButton name="Take screenshot" icon={icon('M3 7h4l2-3h6l2 3h4v13H3Zm9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z')}
           onClick={() => { setOpenDialog(null); shot.capture(); }} />
+        {mic && <IconButton name="Microphone" icon={icon('M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0Zm-3 6v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8')} onClick={() => { directMic.current = true; setOpenDialog('microphone'); }} />}
         <IconButton name="Piece controls" icon={icon('M4 7h16M4 12h16M4 17h16')} onClick={() => setOpenDialog('settings')} />
         <IconButton name="Hand gesture guide" icon={<span>?</span>} onClick={() => setOpenDialog('guide')} />
       </>}
@@ -467,13 +469,13 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
     </div>}
     <div hidden><div ref={node => { if (node && !slot.parentElement) node.append(slot); }} /></div>
     {openDialog === 'settings' && <OverlayDialogPanel title="Piece controls" close={() => setOpenDialog(null)}>
-      <SettingsLinks open={setOpenDialog} sound piano={slotSections.piano} camera={slotSections.camera} microphone={Boolean(mic)} />
+      <SettingsLinks open={dialog => { directMic.current = false; setOpenDialog(dialog); }} sound piano={slotSections.piano} camera={slotSections.camera} microphone={Boolean(mic)} />
       <button type="button" onClick={() => { setReset(n => n + 1); setOpenDialog(null); }}>Default</button>
       <button type="button" onClick={savePose}>Save current view</button>
       <button type="button" onClick={() => { restorePose(); setOpenDialog(null); }}>Reset view</button>
     </OverlayDialogPanel>}
     {(openDialog === 'sound' || openDialog === 'piano' || openDialog === 'camera' || openDialog === 'microphone') &&
-      <OverlayDialogPanel title={openDialog[0]!.toUpperCase() + openDialog.slice(1)} close={() => setOpenDialog('settings')}>
+      <OverlayDialogPanel title={openDialog[0]!.toUpperCase() + openDialog.slice(1)} close={() => setOpenDialog(openDialog === 'microphone' && directMic.current ? null : 'settings')}>
         {openDialog === 'sound' && <SoundSettings sound={activeSound} change={changeSound} />}
         {openDialog === 'microphone' && mic}
         {openDialog !== 'microphone' && <div className="instrument-dialog" data-active={openDialog}

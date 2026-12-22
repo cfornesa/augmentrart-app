@@ -1,5 +1,5 @@
 import * as Tone from 'tone';
-import { createElement, useMemo, useState } from 'react';
+import { createElement, useEffect, useMemo, useState } from 'react';
 import { MIC_EFFECTS } from '../../../core/sonicPresets.js';
 import type { InstrumentBinding } from '../../../core/instrumentSignals.js';
 import type { RoomSoundState } from '../../components/roomSound.js';
@@ -49,7 +49,7 @@ function connectMicrophone(stream: MediaStream, effects: string[], volume: numbe
     }
     const master = new Tone.Gain(volume); nodes.push(master); output.connect(master); master.toDestination();
     return {
-      unmute(on: boolean) { gain?.gain.rampTo(on ? .25 : 0, .03); },
+      unmute(on: boolean) { if (gain) gain.gain.value = on ? .25 : 0; },
       volume(value: number) { master.gain.rampTo(value, .03); },
       dispose
     };
@@ -126,13 +126,17 @@ export function useRoomMicrophone(binding: InstrumentBinding | null, sound: Room
     setState(next);
     if (next !== 'live') setUnmuted(false);
   }), []);
+  useEffect(() => () => owner.stop(), [owner]);
+  useEffect(() => {
+    owner.volume(sound.muted ? 0 : sound.volume);
+  }, [owner, sound.muted, sound.volume, sound.engineOn]);
   const [effect, setEffect] = useState('');
   const controls = binding?.mic ? createElement('div', { className: 'room-microphone',
     style: { background: '#29263b', color: '#fff', padding: '.5rem', borderRadius: '.5rem', maxWidth: '100%', boxSizing: 'border-box' }
   },
     createElement('button', { onClick: () => {
       if (state === 'starting' || state === 'live') owner.stop();
-      else void owner.press([...new Set([...(binding.effects ?? []), ...(effect ? [effect] : [])])], sound.muted || !sound.engineOn ? 0 : sound.volume);
+      else void owner.press([...new Set([...(binding.effects ?? []), ...(effect ? [effect] : [])])], sound.muted ? 0 : sound.volume);
     } }, state === 'starting' ? 'Cancel microphone' : state === 'live' ? 'Stop microphone' : 'Start microphone'),
     createElement('label', null, 'Microphone effect ', createElement('select', { value: effect, disabled: state === 'live' || state === 'starting', onChange: (event: { target: { value: string } }) => setEffect(event.target.value) },
       createElement('option', { value: '' }, 'None'), ...MIC_EFFECTS.map(item => createElement('option', { key: item.key, value: item.key }, item.name)))),

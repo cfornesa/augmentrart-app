@@ -857,6 +857,98 @@ test.describe('microphone signed in', () => {
   test('S11-03 room and wall microphone', async ({ page }) => { await walkRoomMicrophone(page); });
 });
 
+async function proveIndependentMicrophone(page: import('@playwright/test').Page) {
+  test.setTimeout(120_000);
+  const artist = { slug: 'mic-proof', name: 'Mic proof', bio: '' };
+  const pieces = ['voice', 'plain'].map(slug => ({ slug, title: slug, description: '', artist, thumbnailUrl: '/image-placeholder.png' }));
+  await page.route('**/api/pieces?*', route => route.fulfill({ json: { pieces, total: 2, limit: 100, offset: 0 } }));
+  await page.route('**/api/artists/mic-proof?*', route => route.fulfill({ json: { artist, pieces, hasMore: false } }));
+  await page.route('**/api/pieces/*', route => {
+    const slug = new URL(route.request().url()).pathname.split('/').pop();
+    const piece = pieces.find(p => p.slug === slug);
+    const htmlCode = slug === 'voice' ? '<div id="augmentrart-settings" data-mic="on" data-instrument="synth" data-effects="chorus" data-recurring-audio="/files/0123456789abcdef0123456789abcdef"></div>' : '';
+    return route.fulfill({ json: { piece: { ...piece, version: { htmlCode, cssCode: '', generatedCode: '' } } } });
+  });
+  await page.addInitScript(() => {
+    const proof = window as unknown as { tracks: MediaStreamTrack[]; outputs: AnalyserNode[] };
+    proof.tracks = []; proof.outputs = [];
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function(this: AudioNode, destination: AudioNode | AudioParam, ...args: number[]) {
+      if (destination === this.context.destination) {
+        const analyser = this.context.createAnalyser();
+        Reflect.apply(connect, this, [analyser]); proof.outputs.push(analyser);
+      }
+      return Reflect.apply(connect, this, [destination, ...args]);
+    } as typeof connect;
+    navigator.mediaDevices.getUserMedia = async () => {
+      const context = new AudioContext();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain(); gain.gain.value = .15;
+      const destination = context.createMediaStreamDestination();
+      oscillator.connect(gain); gain.connect(destination); oscillator.start(); void context.resume();
+      const track = destination.stream.getAudioTracks()[0]!;
+      const stop = track.stop.bind(track);
+      track.stop = () => { stop(); oscillator.stop(); void context.close(); };
+      proof.tracks.push(track);
+      return destination.stream;
+    };
+  });
+  const output = () => page.evaluate(() => {
+    const outputs = (window as unknown as { outputs: AnalyserNode[] }).outputs;
+    return Math.max(0, ...outputs.map(analyser => {
+      const samples = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(samples);
+      return Math.max(...samples.map(Math.abs));
+    }));
+  });
+  const tracks = () => page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks.map(t => t.readyState));
+  async function exercise() {
+    const dialog = page.getByRole('dialog', { name: 'Microphone', exact: true });
+    await expect(dialog).toBeVisible();
+    expect(await tracks()).toEqual([]);
+    await dialog.getByRole('button', { name: 'Start microphone' }).click();
+    await expect(dialog.getByRole('button', { name: 'Stop microphone' })).toBeVisible();
+    await expect.poll(tracks).toEqual(['live']);
+    await dialog.getByRole('button', { name: 'Unmute microphone' }).click();
+    await expect.poll(output).toBeGreaterThan(.01);
+    await dialog.getByRole('button', { name: 'Mute microphone' }).click();
+    await expect.poll(output).toBeLessThan(.001);
+    await dialog.getByRole('button', { name: 'Stop microphone' }).click();
+    await expect.poll(tracks).toEqual(['ended']);
+  }
+  for (const route of ['/piece/voice', '/view/voice']) {
+    await page.goto(route);
+    if (route.startsWith('/piece/')) await expect(page.getByRole('button', { name: 'Sound', exact: true })).toHaveAttribute('aria-pressed', 'false');
+    else await expect(page.getByRole('button', { name: 'Sound engine off' })).toHaveAttribute('aria-pressed', 'false');
+    await page.getByRole('button', { name: 'Microphone', exact: true }).click();
+    await exercise();
+    await page.getByRole('button', { name: 'Close Microphone' }).click();
+  }
+  await page.goto('/room');
+  await page.getByRole('button', { name: 'Open voice' }).dispatchEvent('click');
+  const overlay = page.getByRole('dialog', { name: 'Artwork full view' });
+  await expect(overlay.getByRole('button', { name: 'Sound', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await overlay.getByRole('button', { name: 'Microphone', exact: true }).click();
+  await exercise();
+  await page.getByRole('button', { name: 'Close Microphone' }).click();
+  await overlay.getByRole('button', { name: 'Next' }).click();
+  await overlay.getByRole('button', { name: 'Piece controls' }).click();
+  await expect(page.getByRole('dialog', { name: 'Piece controls' }).getByRole('button', { name: 'Microphone' })).toHaveCount(0);
+  await expect(overlay.getByRole('button', { name: 'Microphone', exact: true })).toHaveCount(0);
+}
+
+test.describe('independent microphone signed out', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  test('S13-24 surface and output', async ({ page }) => { await proveIndependentMicrophone(page); });
+});
+
+test.describe('independent microphone signed in', () => {
+  test.use({ storageState: async ({}, use, info) => {
+    await use(path.join(os.tmpdir(), 'augmentrart-app-e2e-auth-state-' + info.project.name + '.json'));
+  } });
+  test('S13-24 surface and output', async ({ page }) => { await proveIndependentMicrophone(page); });
+});
+
 test('regular piece view follows exhibit control declarations', async ({ page }) => {
   await page.route('**/api/pieces/control-test', route => route.fulfill({ json: { piece: {
     slug: 'control-test', title: 'Control test', description: '', artist: { slug: 'artist', name: 'Artist' },

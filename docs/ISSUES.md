@@ -22361,6 +22361,69 @@ As this entry's Testing. Then, as separate commands: `npm run check`; `npm test`
 **5. Criteria and pass test**
 **Pass test:** as this entry's Criteria. A build ends with: commit, push `feat/s13-24-microphone`, verify the remote tip with `git ls-remote`, report all three.
 
+#### Build record S13-24.2: independent microphone
+
+- **Status:** Open
+
+**1. Deliverables**
+
+Codex (desktop app), GPT Luna 6.1, Medium. Built the microphone changes on
+`feat/s13-24-microphone` from pinned main `dd2c8319673746a23e256ec14f0db4eaa45f3ef5`.
+The nine named files carry the implementation, tests and design record.
+
+**2. Functionalities**
+
+CONFIRMED by local simulated browser proof: Start works with Sound off on
+the piece page and standalone view, including a voice and recurring audio.
+Unmute sends the visitor's voice through the piece effects to the output;
+Mute silences it. The room, exhibit and wall microphone path uses its own
+volume independently of the Sound engine. Offered microphones have a surface
+button and retain the Piece controls route. An exhibit without a mic has no
+microphone dialog or button. Capture remains off until pressed.
+
+**3. Data structures and algorithms**
+
+No stored settings or piece messages were added. The room retains its
+microphone state machine and one owner per surface. The piece-page microphone
+uses a separate effects chain to the destination. Sound engine state remains
+independent of microphone capture and output.
+
+**4. Testing**
+
+CONFIRMED: `npm test` passed 377/377 on fresh databases
+`augmentrart_s13_24_run_224358` and `augmentrart_s13_24_run_224817`.
+No known one-time failure appeared. `npm run check` and `npm run build`
+passed. Vite reported the large-chunk warning.
+
+Browser proof used synthetic audio and destination analysers at 375 and
+1280 pixels, signed in and signed out. It checked live tracks, output after
+Unmute, silence after Mute, track release, the surface button and the empty
+overlay case. The focused run passed on `augmentrart_s13_24_run_224839`.
+The sandbox launch on `augmentrart_s13_24_run_224426` failed on macOS
+Mach port permissions. The first unrestricted run on
+`augmentrart_s13_24_run_224442` was interrupted after finding the standalone
+dialog visibility bug. The broader filename filter on
+`augmentrart_s13_24_run_225020` was interrupted and corrected.
+
+The exact public/auth run on `augmentrart_s13_24_run_225136` reported
+30 passes and 34 failures. All 34 failure names and projects match the
+S13-18.2 baseline. The four new microphone cases passed. No new failure
+names appeared. The focused run also verified sign-in setup on both layouts.
+
+**5. Criteria and pass test**
+
+The Curious Visitor can find and start the microphone without an account.
+The Tinkerer can hear their voice through the effects. Local graph evidence
+proves routing and muting. Real-device hearing remains the owner's S13-20.7
+retest. The build remains Open for owner sign-off and S13-24.3.
+
+**Ramifications**
+
+Sound and room loops retain their chosen state. Mic capture begins muted,
+and closing or changing the piece releases the track. No on-screen
+piece reaction or sandbox microphone signal was added. The owner's original
+device failure remains UNPROVEN.
+
 #### Prompt S13-24.3: merge of `feat/s13-24-microphone`
 
 - **Kind:** merge

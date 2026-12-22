@@ -29,7 +29,8 @@ export default function ControlBar({ slug, standalone, fullscreen, toggleFullscr
   if (scheme) return <PieceScheme slug={slug} fullscreen={fullscreen} toggleFullscreen={toggleFullscreen}
     capture={capture} capturing={capturing} captureFailed={captureFailed} download={download}
     instrumentControls={instrumentControls} resetView={resetView} scheme={scheme} {...(viewPiece ? { viewPiece } : {})} />;
-  return <div className="control-bar" aria-label="Piece controls">
+  return <StandaloneBar>{/* Standalone instruments retain their existing controls. */}
+  <div className="control-bar" aria-label="Piece controls">
     {controls.includes('back') && <Link className="button--secondary" to={`/piece/${encodeURIComponent(slug)}`}>Back to piece</Link>}
     {controls.includes('open') && <Link className="button--secondary" to={`/view/${encodeURIComponent(slug)}`} target="_blank" rel="noreferrer">Open on its own ↗</Link>}
     {controls.includes('vr') && <Link className="button--secondary" to={`/view/${encodeURIComponent(slug)}?form=immersive`}>Immersive</Link>}
@@ -39,6 +40,34 @@ export default function ControlBar({ slug, standalone, fullscreen, toggleFullscr
     {controls.includes('fullscreen') && <button className="button--secondary" type="button" onClick={toggleFullscreen}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>}
     {controls.includes('love') && love}
     {controls.includes('capture') && <ScreenshotButton capture={capture} capturing={capturing} captureFailed={captureFailed} />}
+  </div></StandaloneBar>;
+}
+
+function StandaloneBar({ children }: { children: ReactNode }) {
+  const root = useRef<HTMLDivElement>(null), dialog = useRef<HTMLDivElement>(null);
+  const [section, setSection] = useState<HTMLElement | null>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const host = root.current;
+    if (!host) return;
+    const update = () => {
+      const mic = host.querySelector<HTMLElement>('[data-instrument-section="microphone"]');
+      if (mic && !dialog.current?.contains(mic)) { mic.hidden = true; setSection(mic); }
+    };
+    const observer = new MutationObserver(update);
+    observer.observe(host, { childList: true, subtree: true }); update();
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!section || !open || !dialog.current || !section.parentElement) return;
+    const parent = section.parentElement;
+    section.hidden = false; dialog.current.append(section);
+    return () => { section.hidden = true; parent.append(section); };
+  }, [section, open]);
+  return <div ref={root} style={{ display: 'contents' }}>
+    {children}
+    {section && <button type="button" className="button--secondary" onClick={() => setOpen(true)}>Microphone</button>}
+    {open && <OverlayDialogPanel title="Microphone" close={() => setOpen(false)}><div ref={dialog} /></OverlayDialogPanel>}
   </div>;
 }
 
@@ -59,6 +88,7 @@ function PieceScheme({ slug, fullscreen, toggleFullscreen, capture, capturing, c
     instrumentControls?: ReactNode; resetView?: () => void; viewPiece?: PieceDetail; scheme: NonNullable<ControlProps['scheme']>;
   }) {
   const [openDialog, setOpenDialog] = useState<OverlayDialog>(null);
+  const directMic = useRef(false);
   const open = openDialog === 'settings';
 
   const toggle = useRef<HTMLButtonElement>(null);
@@ -118,6 +148,7 @@ function PieceScheme({ slug, fullscreen, toggleFullscreen, capture, capturing, c
     <ButtonGroup side="right">
       <IconButton name="Sound" icon={icon(paths.sound)} pressed={sound?.engineOn}
         onClick={sound ? () => { setOpenDialog(null); changeSound({ ...sound, engineOn: !sound.engineOn }); } : undefined} />
+      {binding?.mic && <IconButton name="Microphone" icon={icon('M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0Zm-3 6v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8')} onClick={() => { directMic.current = true; setOpenDialog('microphone'); }} />}
       <IconButton name="Piece controls" icon={icon(paths.settings)} buttonRef={toggle}
         pressed={open} onClick={hasPanel ? () => setOpenDialog(open ? null : 'settings') : undefined} />
       <IconButton name="Hand gesture guide" icon={<span>?</span>} onClick={() => setOpenDialog('guide')} />
@@ -125,7 +156,7 @@ function PieceScheme({ slug, fullscreen, toggleFullscreen, capture, capturing, c
         onClick={() => { setOpenDialog(null); toggleFullscreen(); }} />
     </ButtonGroup>
     {open && <OverlayDialogPanel title="Piece controls" close={() => setOpenDialog(null)}>
-      <SettingsLinks open={setOpenDialog} sound={Boolean(sound)} piano={Boolean(instrumentControls && scheme.binding && scheme.binding.instrument !== 'none' || scheme.binding?.soundInstrument)}
+      <SettingsLinks open={dialog => { directMic.current = false; setOpenDialog(dialog); }} sound={Boolean(sound)} piano={Boolean(instrumentControls && scheme.binding && scheme.binding.instrument !== 'none' || scheme.binding?.soundInstrument)}
         camera={controls.camera} microphone={Boolean(scheme.binding?.mic)} />
       {(controls.hand || resetView) && <PanelSection title="View">
         {resetView && <><button type="button" onClick={resetView}>Default</button>
@@ -135,7 +166,7 @@ function PieceScheme({ slug, fullscreen, toggleFullscreen, capture, capturing, c
       </PanelSection>}
     </OverlayDialogPanel>}
     {(openDialog === 'sound' || openDialog === 'piano' || openDialog === 'camera' || openDialog === 'microphone') &&
-      <OverlayDialogPanel title={openDialog[0]!.toUpperCase() + openDialog.slice(1)} close={() => setOpenDialog('settings')}>
+      <OverlayDialogPanel title={openDialog[0]!.toUpperCase() + openDialog.slice(1)} close={() => setOpenDialog(openDialog === 'microphone' && directMic.current ? null : 'settings')}>
         {openDialog === 'sound' && sound && <SoundSettings sound={sound} change={changeSound} />}
         <div className="instrument-dialog" data-active={openDialog} ref={node => { if (node && instrumentHost) node.append(instrumentHost); }} />
       </OverlayDialogPanel>}

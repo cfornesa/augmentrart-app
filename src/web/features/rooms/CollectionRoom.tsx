@@ -153,6 +153,7 @@ export default function CollectionRoom() {
   const [angle, setAngle] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(.5);
   const [openDialog, setOpenDialog] = useState<OverlayDialog>(null);
+  const directMic = useRef(false);
   const panel = openDialog === 'settings';
   const [height, setHeight] = useState(0);
   const floating = useFloatRepeat(ROOM_REPEAT_MS, (direction, amount) => setHeight(h => Math.max(-160, Math.min(160, h + direction * amount * 8))));
@@ -302,7 +303,7 @@ export default function CollectionRoom() {
   const onBinding = useCallback((value: InstrumentBinding | null) => { setBinding(value); }, []);
   function changeSound(next: RoomSoundState) {
     soundRef.current = next; setSound(next);
-    microphone.volume(next.muted || !next.engineOn ? 0 : next.volume);
+    microphone.volume(next.muted ? 0 : next.volume);
     if (next.muted || !next.engineOn) audio.current?.stop();
   }
   const shot = useRoomCapture(scene, roomCaptureRoute(overlay));
@@ -456,6 +457,7 @@ export default function CollectionRoom() {
       {shot.capturing && <span className="room-shot-status" role="status">Taking picture…</span>}
       <ButtonGroup side="right">
         <IconButton name="Sound" icon={roomIcon(icons.sound)} pressed={sound.engineOn} onClick={soundAvailable ? () => { setOpenDialog(null); changeSound({ ...sound, engineOn: !sound.engineOn }); } : undefined} />
+        {micControls && <IconButton name="Microphone" icon={roomIcon('M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0Zm-3 6v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8')} onClick={() => { directMic.current = true; setOpenDialog('microphone'); }} />}
         <IconButton name="Piece controls" icon={roomIcon(icons.settings)} buttonRef={panelToggle}
           pressed={panel} onClick={() => setOpenDialog(panel ? null : 'settings')} />
         <IconButton name="Hand gesture guide" icon={<span>?</span>} onClick={() => setOpenDialog('guide')} />
@@ -468,7 +470,7 @@ export default function CollectionRoom() {
         floatDown={{ onPressStart: () => floating.start(-1), onPressEnd: floating.stop }} />
       <ZoomSlider value={zoom} onChange={setZoom} />
       {panel && <OverlayDialogPanel title="Piece controls" close={() => setOpenDialog(null)}>
-        <SettingsLinks open={setOpenDialog} sound={soundAvailable} piano={Boolean(instrumentControls?.sound && overlay === null)}
+        <SettingsLinks open={dialog => { directMic.current = false; setOpenDialog(dialog); }} sound={soundAvailable} piano={Boolean(instrumentControls?.sound && overlay === null)}
           camera microphone={Boolean(micControls)} />
         <PanelSection title="View">
           <button type="button" onClick={resetView}>Default</button>
@@ -490,7 +492,7 @@ export default function CollectionRoom() {
         <p role="status">{selection.live.length} live slots</p>
       </OverlayDialogPanel>}
       {(openDialog === 'sound' || openDialog === 'piano' || openDialog === 'camera' || openDialog === 'microphone') &&
-        <OverlayDialogPanel title={openDialog[0]!.toUpperCase() + openDialog.slice(1)} close={() => setOpenDialog('settings')}>
+        <OverlayDialogPanel title={openDialog[0]!.toUpperCase() + openDialog.slice(1)} close={() => setOpenDialog(openDialog === 'microphone' && directMic.current ? null : 'settings')}>
           {openDialog === 'sound' && <SoundSettings sound={sound} change={changeSound} />}
           {openDialog === 'microphone' && micControls}
           {openDialog === 'camera' && <div ref={setCameraControls} />}
