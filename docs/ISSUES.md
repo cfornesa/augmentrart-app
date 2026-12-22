@@ -22153,8 +22153,8 @@ The S13-23 entry has zero Open status lines. The close-out diff is confined to S
 
 - **Depends on:** none. The build waits for this entry's own record.
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** `src/web/features/rooms/roomMicrophone.ts`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/components/WallOverlay.tsx`, `src/web/features/instruments/InstrumentControls.tsx`, `src/web/features/instruments/microphone.ts`, `src/web/features/wall/ArtistWall.tsx`, `src/web/features/controls/ControlBar.tsx`, tests, `docs/ISSUES.md`, `docs/DESIGN.md` (to be proven by S13-24.1; the build touches only what the proven cause needs)
-- **GitHub number:** none yet
+- **Changes:** `src/web/features/rooms/roomMicrophone.ts`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/components/WallOverlay.tsx`, `src/web/features/instruments/InstrumentControls.tsx`, `src/web/features/controls/ControlBar.tsx`, `tests/roomMicrophone.test.ts`, `tests/e2e/public.spec.ts`, `docs/ISSUES.md`, `docs/DESIGN.md` (paths proven by the S13-24.1 record; the build touches only what the proven cause and the owner's rulings need)
+- **GitHub number:** 181
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** S13-20.4: "the microphone doesn't work. In incognito, I don't see a way to activate the microphone anyhow."; return path S13-12
@@ -22217,6 +22217,99 @@ None.
 
 **5. Criteria and pass test**
 **Pass test:** the record is committed, pushed on `docs/s13-24-microphone-record` and verified with `git ls-remote`. It is a record and an implementation go for nothing; the build waits for Prompt S13-24.2 and the owner's sign-off.
+
+**Record (Prompt S13-24.1, Dec 21, 2026).** Read-only, on a fresh clone at `origin/main` `6670437fb4023ee7ba397387a974487b4a51f97e`. No code, suite or browser run, so every claim about what a screen does is from the source. The live site was read with plain GET requests only (public piece and artist data, `engine.js`, response headers). That the deployed build matches the pinned tree is an ASSUMPTION. Line numbers are on the pinned tree.
+
+- **Status:** Open
+
+**1. Deliverables**
+
+*Facts on the live site (read Dec 21, 2026).*
+
+- CONFIRMED: Blue Hour Garden has its mic setting on (`data-mic="on"`) and is shown in the platform room. Its code has no `<canvas>`, no `getUserMedia` and no `augmentrart:` message listener. It declares no instrument and no recurring audio.
+- CONFIRMED: Blue Hour Garden's artist room also has an atmosphere mic on, with the chorus effect.
+- CONFIRMED: of the 8 public pieces, only Blue Hour Garden has its mic setting on. Of the 4 artist rooms behind them, only its own has an atmosphere mic.
+
+*Two microphone implementations.*
+
+- CONFIRMED: path A, the piece page `/piece/:slug` and the standalone view `/view/:slug`: `src/web/features/instruments/InstrumentControls.tsx:358-392` with `instruments/microphone.ts`. It does not use `microphoneState.ts`.
+- CONFIRMED: path B, the room, the room's exhibit overlay, the artist wall overlay and the atmosphere mic: `useRoomMicrophone` (`rooms/roomMicrophone.ts:122-145`) with `createRoomMicrophone` and `src/core/microphoneState.ts`.
+- This corrects part 3 of this entry: there is not one state machine for every surface.
+
+*Class 1: the microphone does not start.*
+
+| Surface | Start path | What the code shows | Grade |
+|---|---|---|---|
+| Piece page | Piece controls, Microphone, Start microphone (`ControlBar.tsx:121-129`, `137-144`; `InstrumentControls.tsx:359-378`) | For Blue Hour Garden no step blocks `getUserMedia` | LIKELY it starts |
+| Standalone view | Start microphone in the bottom bar (`ControlBar.tsx:37`; `PieceViewer.tsx:42`) | Same | LIKELY it starts |
+| Room | Piece controls, Microphone, Start microphone (`CollectionRoom.tsx:175`, `472`, `495`; `roomMicrophone.ts:83-102`) | Same | LIKELY it starts |
+| Exhibit overlay | Piece controls, Microphone, Start microphone (`WallOverlay.tsx:455`, `470`, `478`) | Same | LIKELY it starts |
+
+- CONFIRMED (read): the live `engine.js` holds the real microphone code, not the download stub (`src/server/instrumentAssets.ts:16-20`). The piece page's response carries no `Permissions-Policy` header.
+- UNPROVEN: the exact step that failed for the owner on Blue Hour Garden. The page, the device, the browser permission and the words on screen are not recorded, and nothing was run.
+- CONFIRMED (code fault, path A, other pieces): on a piece with a voice or recurring audio, the Sound state starts off (`roomSound.ts:2`). The controls receive it (`components/InstrumentControls.tsx:32`), `enabled` becomes false (`instruments/InstrumentControls.tsx:405`), `audio()` returns false (`:92`) and Start microphone returns at `:361` with no message. On the standalone view of a piece with a voice and no recurring audio, no control turns Sound on (`PieceViewer.tsx:40`; `InstrumentControls.tsx:423`), so the mic can never start there. Blue Hour Garden is not affected.
+
+*Class 2: it starts but the piece does not respond.*
+
+- CONFIRMED: no path carries the mic signal to a piece. Both paths end at the speakers (path A: `microphone.ts:28-29`, `InstrumentControls.tsx:368-369`; path B: `roomMicrophone.ts:50`). The only signals sent into a piece are `augmentrart:hand` and `augmentrart:note` (`instrumentSignals.ts:30-32`). A piece is sandboxed with `allow-scripts` only.
+- CONFIRMED: a piece declares `data-mic="on"` (`pieceRegistry.ts:21`) to get the control. There is nothing it can declare or hold to receive the signal. "Responds" can only mean the visitor hears their own voice through the effects.
+- CONFIRMED: both paths start muted (`microphone.ts:26`; `roomMicrophone.ts:24`). Nothing is audible until Unmute microphone is pressed.
+- CONFIRMED (code fault, path B): the room, exhibit overlay and artist wall pass volume 0 to the mic while Sound is off (`roomMicrophone.ts:135`), and Sound is off by default and on every focus or overlay change (`CollectionRoom.tsx:298`). Unmute then gives silence, while the on-screen words only mention headphones. The mic becomes audible once the header Sound button turns Sound on (`CollectionRoom.tsx:303-305`; `ArtistWall.tsx:137-139`).
+- LIKELY one cause of the owner's "doesn't work", if the room or a full view was the page used. ASSUMPTION which page it was.
+
+*Class 3: no control exists for a visitor.*
+
+| Surface | Signed-in owner | Signed-in visitor | Signed-out visitor | Render condition |
+|---|---|---|---|---|
+| Piece page | Yes, two presses deep | Same | Same | `scheme.binding?.mic` (`ControlBar.tsx:129`) |
+| Standalone view | Yes, in the bottom bar | Same | Same | `binding.mic` (`InstrumentControls.tsx:358`) |
+| Standalone immersive view | Yes, two presses deep | Same | Same | `ControlBar.tsx:129` |
+| Room | Yes, two presses deep | Same | Same | atmosphere mic, else the focused piece's mic (`CollectionRoom.tsx:172-175`; `roomMicrophone.ts:130`) |
+| Exhibit overlay (from the room) | Yes, two presses deep | Same | Same | the open piece's mic; see the empty dialog below |
+| Artist wall overlay | Yes, two presses deep | Same | Same | the open piece's mic (`ArtistWall.tsx:28`, `140`) |
+| Full view from the piece page, image view, embed | No | No | No | no mic is passed or built (`ControlBar.tsx:142-143`) |
+
+- CONFIRMED: no render condition for a microphone control reads sign-in. None hides it from a signed-out visitor. Sign-in gates only the settings that offer it (the editor, and `OwnerAtmosphereSettings`, `CollectionRoom.tsx:74-102`). The atmosphere mic reaches visitors in the public artist data (`CollectionRoom.tsx:249-251`; `store.ts:135-149`).
+- LIKELY why none was found in the private window: no Microphone control is visible at first. It sits under Piece controls, and in the room it follows only the focused piece. ASSUMPTION which page was open.
+- ASSUMPTION: the Augment Humankind shape is a "Live mic" control on the piece, visible to any visitor. It rests on the owner's brief as carried into S13-12.2. The S13-12.1 record states that it did not open the original app, and this run did not either.
+
+**2. Functionalities**
+
+*The empty dialog: proven.*
+
+- CONFIRMED (read): the room passes the overlay a fragment of the download control and `micControls` (`CollectionRoom.tsx:516`). With no mic, `micControls` is null, `Children.toArray` drops it, and `parts.slice(1)` is an empty array (`WallOverlay.tsx:435-438`). `Boolean([])` is true (`:470`), so a Microphone row shows and opens a dialog holding nothing but its title and close control (`:475-481`).
+- CONFIRMED: it happens only in the room's exhibit overlay. The artist wall passes no fragment, and the other callers pass no mic.
+- Smallest fix: `WallOverlay.tsx:438` gives no mic when the fragment holds only the download control, for example `parts.length ? (parts.length > 1 ? parts.slice(1) : null) : microphone`.
+
+*The atmosphere mic.*
+
+- CONFIRMED: it is the same code as the piece mic on path B, with one owner in the room (`roomMic ?? binding`, `CollectionRoom.tsx:175`). It applies only to the walking view of an artist room, where it replaces the focused piece's mic and effects. The platform room has none. A fix in `roomMicrophone.ts` reaches the atmosphere mic and the path B piece mic. It does not reach path A.
+
+**3. Data structures and algorithms**
+
+*Build decision per class.* No new stored setting. The mic stays off by default and starts only on a press.
+
+- **Class 1.** Fix the proven path A fault so that Start microphone does not depend on the piece's Sound state (`instruments/InstrumentControls.tsx`). The owner's own failing step is UNPROVEN, so no fix is guessed for it: the build takes the named proof step in part 4.
+- **Class 2.** Fix the proven path B silence, as ruled under question 2. No signal into the piece is built unless question 1 rules otherwise.
+- **Class 3.** No sign-in change. Make the control findable, as ruled under question 3.
+- **Empty dialog.** Apply the one-line fix in part 2.
+
+*Open questions for the owner (no ruling given in this run).*
+
+1. What does "the piece responds" mean? Recommendation: the visitor hears their voice through the effects. A piece that reacts on screen is a new function (a mic signal into the sandbox, and pieces that listen for it) and belongs in slice 14 or 15 planning.
+2. Should Unmute microphone be audible while Sound is off? Recommendation: yes, because the press is itself the request; Mute and Volume still apply, and turning Sound on and then off still silences the mic. The other choice is to keep the silence and say "Turn on Sound to hear the microphone".
+3. Should an offered mic have its own visible button? Recommendation: yes, one Microphone button among the view's buttons, opening the existing dialog, only where offered.
+
+**4. Testing**
+
+- **Build file list (each path proven on the pinned tree):** `src/web/features/rooms/roomMicrophone.ts`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/components/WallOverlay.tsx`, `src/web/features/instruments/InstrumentControls.tsx`, `src/web/features/controls/ControlBar.tsx`, `tests/roomMicrophone.test.ts`, `tests/e2e/public.spec.ts`, `docs/ISSUES.md`, `docs/DESIGN.md`. No new file. `instruments/microphone.ts` and `wall/ArtistWall.tsx` leave the list: the proven causes do not need them. `CollectionRoom.tsx` and `ControlBar.tsx` are needed for the visible button (question 3).
+- **Named proof step (class 1 UNPROVEN).** Before the fix is called done, a browser run with a fake audio device uses a piece like Blue Hour Garden (2D, mic on, no voice, no listener) on the piece page, standalone view, room and exhibit overlay, signed out. On each it records: the audio request is made, the track is live, a signal reaches the output after Unmute with Sound off, and the track ends on close. A fake device cannot prove audible output.
+- **Owner retest.** The owner records the page, signed in or private window, and the words under the button, and listens with headphones after Unmute.
+- CONFIRMED (read): the current room walk presses Start and Unmute but never checks that a signal reaches the output (`tests/e2e/public.spec.ts:666-845`), so it would not catch the path B silence.
+
+**5. Criteria and pass test**
+
+**Pass test:** this commit is on `docs/s13-24-microphone-record`, pushed, and verified with `git ls-remote`; the diff holds `docs/ISSUES.md` only and `git diff --check` is clean. This record is an implementation go for nothing; Prompt S13-24.2 waits for the owner's sign-off.
 
 #### Prompt S13-24.2: build
 
