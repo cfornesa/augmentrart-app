@@ -21626,7 +21626,7 @@ Origin and both tips as reported; the diff holds only the files this entry names
 - **Changes:** `src/web/features/rooms/CollectionRoom.tsx` (the feed host moves in front of `.room-world` in document order), `src/web/styles.css` (the `.room-scene > .room-camera-wall` rules and the see-through back wall), `tests/handNavigation.browser.ts`, `docs/DESIGN.md` (the room camera sentence), `docs/ISSUES.md`; only if the downloaded-pixel test fails: `src/web/components/WallOverlay.tsx` (`renderRoomScene`) with `tests/cameraScreenshot.test.ts` (proven by the S13-22.1 record)
 - **GitHub number:** 179
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S13-20.4, "My camera feed no longer shows up properly, it is now in the corner, not acceptable."; return paths S13-10 and S13-14 (E1)
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit.
@@ -21779,7 +21779,7 @@ No changes to code or data structures.
 All 373 tests passed with no skips on fresh database `augmentrart_s13_22_merge_run_184654`. `npm run check`, the web build using the main checkout environment, and `git diff --check` passed.
 
 **5. Criteria and pass test**
-The merge and all gates passed. The S13-22.1 prompt, record and merge record are Closed. S13-22, S13-22.2 and S13-22.3 remain Open.
+The merge and all gates passed. The S13-22.1 prompt, record and merge record are Closed. S13-22, S13-22.2 and S13-22.3 are Closed by the S13-22.3 merge.
 
 #### Prompt S13-22.2: build
 
@@ -21788,7 +21788,7 @@ The merge and all gates passed. The S13-22.1 prompt, record and merge record are
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-22-camera-feed`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 This entry's Deliverables, built from the S13-22.1 record and the owner's rulings on its open questions.
@@ -21809,8 +21809,10 @@ As this entry's Testing. Then, as separate commands: `npm run check`; `npm test`
 
 **Build record (S13-22.2)**
 
+- **Status:** Closed
+
 **1. Deliverables**
-Moved the stable camera host before the room world, removed the corner placement, and updated the design and browser proof. The build remains Open until the S13-22.3 merge.
+Moved the stable camera host before the room world, removed the corner placement, and updated the design and browser proof. The build is Closed by the S13-22.3 merge.
 
 **2. Functionalities**
 CONFIRMED by simulated browser checks at 375 and 1280. The feed fills the scene behind the pieces. The back wall becomes transparent while video exists. Floor, ceiling and side walls remain solid. The opacity slider still starts at 100% and controls the video. Hand steering reaches ready.
@@ -21839,7 +21841,7 @@ CONFIRMED by the downloaded-pixel test. Capture code required no change. `git di
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-22-camera-placement`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. Second commit: the close-out that records the merge hash and the proof and flips every status line of this issue to Closed.
@@ -21857,6 +21859,25 @@ Origin and both tips as reported; the diff holds only the files this entry names
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the status lines read as part 1 states.
+
+**Merge record (S13-22.3)**
+
+- **Status:** Closed
+
+**1. Deliverables**
+Merged `feat/s13-22-camera-feed` into main with merge commit `189ad91aa1dc5e9f97bd64332a86385a4d16e3fc`. The prompt heading names the earlier placement branch. The verified build branch is the camera-feed branch.
+
+**2. Functionalities**
+Main contains the room camera placement and browser proof. The merge adds no separate behavior.
+
+**3. Data structures and algorithms**
+No additional data structures or algorithms.
+
+**4. Testing**
+CONFIRMED on the merged tree. Origin main and build tips matched the pinned commits. The five-file diff was +104/-14. All 373 tests passed without skips on `augmentrart_s13_22_merge_run_190135`. TypeScript check, web build using the main checkout environment, and diff checks passed. Vite reported a chunk-size warning.
+
+**5. Criteria and pass test**
+The close-out scope and zero Open status lines for S13-22 are checked before push. Both commits are verified on remote main after push.
 
 ### S13-23: Overlay buttons round: held turns, two distinct camera icons, centred exhibit icons
 
