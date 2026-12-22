@@ -21418,6 +21418,93 @@ No migration was run outside the publish flow. Development was not touched. No m
 
 **Not judged, stands with the owner (S13-20.7):** hand navigation, a real camera, microphone hearing, a physical gyroscope, iPhone Safari, real whole-screen Fullscreen and Escape.
 
+#### Prompt S13-20.R4: re-deploy with the F9 rear-wall fix and live verification
+
+- **Kind:** re-deploy and deployed verification (continuation of the S13-20.R3 deploy record)
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.6 (the starter names Claude Sonnet 5.5)
+- **Mode:** the starter names Plan Mode for the record and review parts and Auto Mode for publish and live checks; the whole session ran in auto mode
+- **Branch:** `feat/replit-deploy-slice13-fixes`
+- **Status:** Open
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R4 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177). The record reads Open in this run; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete. The starter asked both to append to the deploy record file and not to change `docs/ISSUES.md`; the owner ruled in the session: append here, on this branch only.
+
+**Record (Dec 22, 2026).** Grades: CONFIRMED, LIKELY, ASSUMPTION. The walk is automated; no public, willingness-to-pay or WCAG claim rests on it. No source file changed.
+
+**1. Deliverables (record).** (D1) The tree of `main` `f2428466a356f5cd561f320c853ea6d7d0e579fe` (the S13-20.F9 rear-wall fix) published to augmentrart.com. (D2) This record (`docs/ISSUES.md` on this branch only).
+
+**Result in one line:** published; **F3 is closed live and all live checks pass; one publish-step finding: GitHub `main` moved during the sync (F4).**
+
+**2. Functionalities (record).**
+
+*Start.* `origin/main` read `f2428466` in a fresh clone before the run touched the workspace. No GitHub connector was available in the session; the tip was read with `git fetch` and `git rev-parse`. CONFIRMED.
+
+*Workspace before sync.* Head `182c216`, three unpushed empty "Published your App" commits on `4d6cee0`, tree `5a05e1a5`; nothing uncommitted. CONFIRMED.
+
+*Sync and workspace before publish.* Replit asked to pass Git credentials to the session; the owner confirmed that dialog. The panel then showed "last fetched just now", and the run clicked "Pull". The head was `58d0d250`, equal to the workspace's `origin/main`: three empty publish commits (`540585e`, `1bcfa67`, `58d0d25`) on `f2428466`, tree `df80f61e`. CONFIRMED.
+
+*F4: the publish commits reached GitHub `main`.* GitHub's branch activity shows `main` moving `f2428466` to `58d0d250` by a push at 09:34:21 UTC under the owner's account. That is before the run's Pull click (about 09:34:33 UTC), while the credentials question was open. CONFIRMED. The three commits change no file (`git diff f2428466 origin/main` is empty; tree `df80f61e` on both). CONFIRMED. LIKELY a "Sync Changes" from the Git panel; the click that pushed was not observed. The run stopped, told the owner, and the owner ruled: publish and record it. `main` was not rewritten.
+
+*Migrations and guard.* No migration, package or `.replit` file changed since `4d6cee0`. The development ledger held 16 rows, latest `0016_artist_atmosphere.sql`, after the sync and after the publish. **Guard: no database change was proposed and no approval screen was seen.** The production database was not read. CONFIRMED, except as stated.
+
+*Publish.* The publish ran to Live. CONFIRMED.
+
+*GitHub and workspace after publish.* GitHub `main` stayed at `58d0d250004d028202255289e3f8980752f84885`; this publish pushed nothing. The workspace head is `2cc8631`, one unpushed empty publish commit on `58d0d25`. CONFIRMED.
+
+**3. Data structures and algorithms (record).** No migration, schema, code, dependency or format change.
+
+**4. Testing (record).**
+
+*Served files.* A `git archive` export of `f2428466` was built with `npm ci` and `npm run build`, using the public Clerk key read from the served JavaScript.
+
+| File | Bytes | SHA-256 (start) | Result (`cmp`) |
+|---|---|---|---|
+| `index-DelHWepK.js` | 889874 | `4b1603fcaf18` | match |
+| `index-D7cnNUNJ.css` | 70815 | `9ff6d1bb7b8a` | match |
+| `vision_bundle-DgWtOzgL.js` | 154283 | `43bcfc86973c` | match |
+| `augmentrart-monogram-yidKWH2O.svg` | 3816 | `d0581fb53f85` | match |
+| `index.html` | | | differs only by the `https://i.replit.com/script.js` tag at the end of the body |
+
+*Method.* The owner's installed Google Chrome 159.0.8154.113, headed, a fresh signed-out profile per width (0 cookies), driven by Playwright at 375x812 and 1280x800, device scale 2. This is not an Incognito window. The camera was Chrome's fake device; no real camera or microphone was used. Headings were reached by clicking the room's "Turn right" button (5 degrees a click). Screen results are read from painted page pixels. To expose bare background the test browser set the scene background to magenta (the fake feed is itself green). The pictures were kept in the session's temporary folder, not in the repository. `npm test` and `npm run check` were not run: this run changes no source file.
+
+| # | Check | Result at 375 and 1280 |
+|---|---|---|
+| 1 | GitHub `main` unchanged at `f2428466` | **Not as asked:** `58d0d250`, same tree (F4) |
+| 2 | Served files equal a local build | PASS |
+| 3 | F3: a full turn shows no bare background | PASS (table below) |
+| 4 | F1, camera on: the feed shows at the sampled back-wall points | PASS: 264 of 273 at 375, 313 of 313 at 1280 paint the feed's green and change when only the video is hidden; 47 and 17 points also changed over 0.7 s. The other 9 at 375 are under the zoom slider (identified in a camera-off pass) |
+| 4b | F1, camera off: the room's wall colour shows | PASS: `#2e4a62` and its gradient shades at 264 of 273 points at 375 (the other 9 are the zoom slider) and 313 of 313 at 1280 |
+| 5 | Room screenshot frames the pieces with titles | PASS: 360x672 and 1265x640 |
+| 6 | No "Try again" button on the room | PASS: none, camera off and on |
+| 7 | F2: no Gyroscope button on the room | PASS: none |
+
+*F3 per heading, camera off.* "Bare" is the count of magenta pixels in the whole scene. "Wall colour" is the share of the scene painted exactly `#2e4a62` (the back wall's gradient shades are not counted in it, so heading 0 reads low). "Without rear wall" is the bare count when the test browser hides `.room-rear-wall` alone.
+
+| Heading | 375 painted | 375 bare / wall colour / without rear wall | 1280 painted | 1280 bare / wall colour / without rear wall |
+|---|---|---|---|---|
+| 0 | wall | 0 / 0% / 0 | wall | 0 / 22.1% / 0 |
+| 70 | wall | 0 / 10.9% / 0 | wall | 0 / 12.5% / 48300 |
+| 95 | wall | 0 / 17% / 29572 | wall | 0 / 29.5% / 640124 |
+| 135 | wall | 0 / 55% / 533112 | wall | 0 / 62.5% / 1979859 |
+| 180 | wall | 0 / 76.9% / 745696 | wall | 0 / 90.2% / 2470514 |
+| 225 | wall | 0 / 85.2% / 0 | wall | 0 / 94.2% / 807926 |
+| 270 | wall | 0 / 85.4% / 0 | wall | 0 / 95.5% / 0 |
+| 315 | wall | 0 / 85.2% / 0 | wall | 0 / 77.6% / 0 |
+
+"Painted: wall" means no bare background; floor and ceiling are painted in the same view. Pictures at 135 and 180 at both widths show the wall, floor and ceiling. CONFIRMED.
+
+*F3, camera on (fake feed).* At 135 and 180, both widths: 0 bare pixels. The feed changes these shares of the scene when the video alone is hidden: at 375, 61.8% (135) and 83.6% (180); at 1280, 61.7% and 78.2%. The rear wall is transparent with the camera on, so the feed shows behind the visitor. CONFIRMED.
+
+*Sensor evidence for check 7.* The machine is a Mac mini. In the page: `navigator.platform` `MacIntel`, `maxTouchPoints` 0, `DeviceOrientationEvent.requestPermission` defined, one `deviceorientation` event with no numeric reading. CONFIRMED.
+
+**5. Criteria and pass test (record).** Every check is recorded with its result. **Passed:** 2 to 7. **Not as asked:** 1 (F4).
+
+*Observations (not graded, not fixed).* CONFIRMED (seen in the 375 screenshot). R2's O1 (the piece is drawn over the movement controls in the screenshot), O2 (zoom slider track missing) and O3 (titles tighter than live) still stand.
+
+**Ramifications.** The rear wall is live and F3 is closed at the eight headings checked. `main` carries three empty Replit commits above `f2428466`; a later merge or deploy starter that names `f2428466` as the tip will find `58d0d250`.
+
+**Not judged, stands with the owner (S13-20.7):** hand navigation, a real camera, microphone hearing, a physical gyroscope, iPhone Safari, real whole-screen Fullscreen and Escape.
+
 #### Prompt S13-20.4: the owner's retests
 
 - **Kind:** owner pass
