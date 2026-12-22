@@ -21883,8 +21883,8 @@ The close-out scope and zero Open status lines for S13-22 are checked before pus
 
 - **Depends on:** none.
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** `src/web/components/scheme/MovementCross.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/features/viewer/PieceViewer.tsx`, `src/web/features/controls/ControlBar.tsx`, `src/web/components/WallOverlay.tsx`, `src/core/pieceDocument.ts` (only if the held turn needs it), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md` (to be proven by S13-23.1)
-- **GitHub number:** none yet
+- **Changes:** `src/web/components/scheme/MovementCross.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/features/viewer/PieceViewer.tsx`, `src/web/features/controls/ControlBar.tsx`, `src/core/pieceDocument.ts` (only if the ruled step changes the world-form turn), `src/web/styles.css`, `tests/overlaySystem.test.ts`, `tests/overlay.browser.ts`, `tests/overlay.mount.tsx`, `tests/pieceDocument.test.ts` (with `pieceDocument.ts`), `tests/handNavigation.browser.ts`, `tests/e2e/cameraScreenshot.public.spec.ts`, `tests/e2e/public.spec.ts`, `docs/ISSUES.md`, `docs/DESIGN.md` (proven by the S13-23.1 record)
+- **GitHub number:** 180
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** S13-20.4: held turns (confirmed again on iPhone), "Two camera icons is quite confusing", "The icons are not properly centered."; return paths S13-11 and S13-12
@@ -21947,6 +21947,78 @@ None.
 
 **5. Criteria and pass test**
 **Pass test:** the record is committed, pushed on `docs/s13-23-overlay-buttons-record` and verified with `git ls-remote`. It is a record and an implementation go for nothing; the build waits for Prompt S13-23.2 and the owner's sign-off.
+
+#### Record S13-23.1: proven paths, current behaviour and build decisions
+
+- **Status:** Open
+
+Read-only, from a fresh clone at `origin/main` `3cc296773da056b06f1c0d4c67ddcb0e749496a9`; Claude Code (desktop app), Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5). No code, suite or browser run: behaviour, geometry and pixel claims come from reading. The original was read in a throwaway clone of `cfornesa/augment-humankind` at `f94dca489a60c0a407edbade412888f3c23ddf1a`. Line numbers are at those two commits. GitHub issue #180.
+
+**1. Deliverables**
+
+*1.1 Turn buttons.*
+- CONFIRMED: one component draws them, `MovementCross.tsx:112` and `:114`, as plain `<button onClick>` with the text glyphs ↶ and ↷. No hold on any surface. Its movement and float buttons use `PressButton` (`:6`), which handles pointer down, up, cancel, leave, lost capture, blur, unmount and keyboard activation.
+- CONFIRMED per surface:
+
+| Surface | Passed at | One press does | Yaw limit | Hold repeat |
+|---|---|---|---|---|
+| Room | `CollectionRoom.tsx:466` (`startMove` then `stop` at once) | 15° (`:312`) | 55° (`:312`) | none |
+| Piece view, gallery form (2D immersive) | `PieceViewer.tsx:216` | 15° | 45° (`:138`) | none |
+| Piece view, world form (3D immersive) | `PieceViewer.tsx:290` posts `turn-left` / `turn-right` | about 19.1° (`pieceDocument.ts:215-216` calls `move(∓15/0.18)`; `:169` turns that by .004 rad per unit) | none | none |
+| Image view | `ImmersiveImage.tsx:128` | 5° (`:33`) | 55° (`:33`) | none (its arrow cross repeats at 90 ms) |
+
+- CONFIRMED: the exhibit overlay (`WallOverlay.tsx:438-485`) carries no Turn button, and neither does the regular piece view. No change there for turns.
+- CONFIRMED (read): the original has no turn buttons. Its immersive movement and float buttons step once at once, then every 90 ms while held (`immersive-gallery.js:875-932`).
+
+*1.2 The piece repeater and the room.*
+- CONFIRMED: S13-11 left `PIECE_REPEAT_MS = 90` local to `PieceViewer.tsx:95`. The gallery cross and arrow keys step once, then `setInterval` (`:141-145`, `:179`). The exported `useFloatRepeat(cadence, move)` (`MovementCross.tsx:75`) does the same, and stops on window blur and unmount. It already runs at 90 ms in the piece forms (`:125`, `:267`), at a literal 90 in the image view (`ImmersiveImage.tsx:21`) and at 40 ms in the room (`CollectionRoom.tsx:158`).
+- CONFIRMED: the room's direction repeater is a separate frame loop gated at `ROOM_REPEAT_MS = 40` (`CollectionRoom.tsx:30`, `:326-340`). Turn must not use it, since the ruling is 90 ms.
+- Build decision: Turn becomes a `PressButton` and repeats through `useFloatRepeat` with its own instance at 90 ms on all four surfaces, ignoring the acceleration amount. No second repeater. The 90 ms constant is exported from `MovementCross.tsx`, because features never import each other. A turn in the room still cancels a glide and stops a held direction.
+
+*1.3 The turn limit.*
+- CONFIRMED: there is no named constant. The room's 55° is written in three places: turn buttons (`CollectionRoom.tsx:312`), hand Look (`:369`) and drag (`:413`). The image view has two (`ImmersiveImage.tsx:33` buttons and arrow keys, `:103` drag). The gallery form's 45° is one (`PieceViewer.tsx:138`, buttons and drag). World forms have no yaw limit (`pieceDocument.ts:169`). Pitch limits are separate and stay.
+- CONFIRMED (read), what stands behind the visitor:
+  - Room: floor, ceiling and both end walls reach behind the turn centre (`styles.css:674-679`); there is no front wall.
+  - Gallery form: back wall, two side walls turned away from the visitor, floor and ceiling (`:620-632`). Nothing of substance behind.
+  - Image view: one flat wall plane and the picture (`:694-696`). Nothing behind.
+- LIKELY, from that and the Q1 ruling: the stop comes off the room only. The image view keeps 55° and the gallery form keeps 45°. World forms already turn the full circle. S13-21 and S13-25 use the same split.
+- CONFIRMED, rotation state: `angle.y` is a number in React state and `angleRef`, drawn as CSS `rotateY` (`CollectionRoom.tsx:428`). Without the clamp it may grow past 360; no wrapping is needed, since movement uses sine and cosine and `.room-world` has no CSS transition. Save current view stores the number and accepts any finite value (`:476-483`). Reset view sets 0 (`:389`). `advanceMotion` returns false only when the angle does not change, so without the clamp a held turn no longer stops at an edge.
+- LIKELY, a risk the build cannot settle alone: the room turns about its CSS origin, not about the visitor's eye. The eye is 850 px in front of that origin (`perspective: 850px`, `styles.css:666`) and the back wall 500 px behind it (`:668`). Past about 90° the wall swings toward the visitor's side; at 180° it would sit between eye and origin, seen mirrored from behind. Removing the clamp alone gives a full spin, not a look behind. Not rendered; open question A.
+
+*1.4 The camera icons.*
+- CONFIRMED: room, `CollectionRoom.tsx:449` "Camera" and `:450` "Take screenshot", both `roomIcon(icons.shot)` (`:35`). Piece views, `ControlBar.tsx:113` and `:114`, both `icon(paths.shot)` (`:47`); Camera renders only where `controls.camera` is true. The exhibit overlay has only Take screenshot (`WallOverlay.tsx:449`, the same path). The image view has only Take screenshot, the glyph ▣ (`ImmersiveImage.tsx:118`).
+- CONFIRMED: there is no icon library (`package.json`). Overlay icons are inline SVG paths, 24 by 24, `stroke="currentColor"`, drawn by `IconButton`. The existing paths are view, camera, sound, settings, expand, download and the arrows; none can stand for controlling the camera.
+- CONFIRMED (read): the original uses a filled camera glyph for Take screenshot (`immersive-chrome.php:403`) and has no separate camera button; its camera rows sit in the sound panel (`:811-817`).
+- Build decision: Take screenshot keeps the camera glyph. Camera gets one new inline video-camera path in the same pattern, in `CollectionRoom.tsx` and `ControlBar.tsx`. Its accessible name becomes "Camera controls". Tests that find it by "Camera" change with it (`tests/overlay.browser.ts:54`, `tests/handNavigation.browser.ts:50` and `:75`, `tests/e2e/cameraScreenshot.public.spec.ts:45` and `:66`).
+
+*1.5 The exhibit header icons.*
+- CONFIRMED markup: `WallOverlay.tsx:440-455` puts `IconButton` (`button.scheme-icon-button > span.scheme-icon > svg`) in `.full-art-header`.
+- CONFIRMED cause: `.full-art-overlay button, .hand-guide button, .embed-pill` (`styles.css:1212`) gives `padding: 8px 16px`, a 1px border and a 24px radius. It outranks `.scheme-icon-button { padding: 0; border: 0 }` (`:971-987`).
+- LIKELY, computed and not measured: in a 48px border-box button the content box is 14px wide, the 24px grid item overflows to the right, and the icon sits 5px right of centre. Vertically it stays centred (30px for 24px). The same rule also gives the pill shape.
+- CONFIRMED scope: every `.scheme-icon-button` in that header, including the download menu button where it renders (`DownloadButton.tsx:106`), in the room's exhibit view and the piece full view alike. The room's and piece views' overlay buttons are not reached: `styles.css:1128` and `:1153` set `padding: 0` with higher specificity, and they are not inside the overlay. The cause is exhibit-only.
+- Build decision: one rule in `styles.css` for `.full-art-header .scheme-icon-button` that restores zero padding, the scheme border and radius. `WallOverlay.tsx` needs no change and leaves the file list.
+
+**2. Functionalities**
+
+None of its own. The build's behaviour is this entry's Deliverables, with the decisions above.
+
+**3. Data structures and algorithms**
+
+No stored value and no new dependency. One exported repeat constant, one repeat helper, one press button.
+
+**4. Testing**
+
+For the build: `tests/overlaySystem.test.ts` covers tap, hold, release, cancel and blur with a fake clock; `tests/overlay.browser.ts` covers pointer and touch at 375 and 1280, the two icons and names, and a header-icon bounding box within 1px. `tests/e2e/public.spec.ts:1172` clicks the room's Turn buttons; `:1082` expects 55° in the image view and stays true if that limit stays. No new test file is needed.
+
+**5. Criteria and pass test**
+
+**Pass test for this record:** `git diff --check` clean; the diff holds only `docs/ISSUES.md`; this status line reads Open; the branch is pushed and `git ls-remote` matches the local tip. It is an implementation go for nothing.
+
+**Open questions for the owner, before S13-23.2** (not ruled; each recommendation is Claude's):
+
+- **A. Room turning.** (1) Remove the stop only, and accept the back wall seen from behind. (2) Also turn about the visitor's eye and extend floor, ceiling and end walls behind it; the straight-ahead view is unchanged, but the room gains new geometry. Recommendation: (2), because only it shows what is behind the visitor.
+- **B. Turn step per repeat.** Today's steps at 90 ms are fast: about 167° a second at 15°, 212° at 19.1°. Recommendation: 5° per step, tap and hold, on every surface (about 56° a second). World forms then need the step changed in `pieceDocument.ts`.
+- **C. Image view and gallery form limits.** Recommendation: keep 55° and 45°, since nothing stands behind.
 
 #### Prompt S13-23.2: build
 
