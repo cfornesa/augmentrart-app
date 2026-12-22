@@ -861,3 +861,10 @@ Camera controls uses a video-camera icon. Take screenshot retains its camera
 icon. Exhibit header icons are centred in their buttons.
 
 **CONFIRMED (S13-26.2)** The home icon and menu meet the screen edges. The header appears on standalone and image views and inside the exhibit dialog. Framed and fullscreen pages omit it. The 860 px menu breakpoint and 64 px header height remain. Sound, Mute, room atmosphere, account and download choices use the same slider switch. Atmosphere and admin spacing applies at widths of at least 761 px and heights of at least 600 px.
+
+
+### S13-25 gyroscope
+
+**CONFIRMED in simulated browser checks:** Rooms show Gyroscope first in the left button group. Image and exhibit views use an icon button, and the gallery and world forms use the text button. Motion starts off and asks permission on activation where required. Hand navigation and motion control turn each other off. The displayed view stays in place on release, and Reset view returns it to its default. Phone movement controls looking only, with a level horizon and each view's existing tilt limits.
+
+**ASSUMPTION:** Physical motion feel and the iPhone permission prompt await the owner's S13-20.7 walk.

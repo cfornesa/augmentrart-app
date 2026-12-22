@@ -17,6 +17,7 @@ import type { InstrumentBinding } from '../../../core/instrumentSignals.js';
 import { fetchArtist, fetchGallery, type GalleryPiece } from '../../api.js';
 import { RoomPiece } from '../../components/RoomPiece.js';
 import { useRoomMicrophone } from './roomMicrophone.js';
+import { useGyroscope, gyroIcon } from '../../components/useGyroscope.js';
 import RoomCamera from './RoomCamera.js';
 import { RoomDownload } from './RoomDownloads.js';
 import { InstrumentControls } from '../../components/InstrumentControls.js';
@@ -217,6 +218,11 @@ export default function CollectionRoom() {
   const animation = useRef<number | null>(null);
   const pointer = useRef<number | null>(null);
   const angleRef = useRef(angle); angleRef.current = angle;
+  const gyro = useGyroscope(({ yaw, pitch }) => {
+    const a = angleRef.current;
+    angleRef.current = { x: Math.max(-28, Math.min(28, a.x + pitch)), y: a.y - yaw };
+    setAngle(angleRef.current);
+  }, overlay === null);
   const scene = useRef<HTMLDivElement>(null);
   const focusedViewer = useRef<HTMLDivElement>(null);
   const { fullscreen, expanded, toggle, exit } = useViewFullscreen(scene);
@@ -456,8 +462,11 @@ export default function CollectionRoom() {
           </div>)}
         </div>
 
+      {gyro.error && <span role="status">Gyroscope permission unavailable.</span>}
       <HandStatusPill status={handStatus} gesture={gesture} />
       <ButtonGroup side="left">
+        <IconButton name="Gyroscope" icon={roomIcon(gyroIcon)} pressed={gyro.active}
+          onClick={gyro.available ? () => void gyro.toggle() : undefined} />
         <IconButton name="View slideshow" icon={roomIcon(icons.view)} onClick={focus ? () => {
           const index = pieces.findIndex(p => p.slug === focus);
           if (index >= 0) void open(index);

@@ -15,6 +15,7 @@ import { capabilities, modeOf } from '../../../core/pieceCapabilities';
 import { overlayKind } from '../../components/roomKinds';
 
 import { MovementCross, ZoomSlider, type Direction as CrossDirection } from '../../components/scheme/index.js';
+import { useGyroscope } from '../../components/useGyroscope.js';
 import type { ViewerProps } from '../../screens/PiecePage';
 
 export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone }: ViewerProps) {
@@ -124,6 +125,10 @@ function GalleryForm({ piece, frame, resetKey, sound, changeSound, download }: P
   const [height, setHeight] = useState(0);
   const floating = useFloatRepeat(PIECE_REPEAT_MS, (direction, amount) => setHeight(h => Math.max(-120, Math.min(120, h + direction * amount * 3))));
   const [open, setOpen] = useState(false);
+  const gyro = useGyroscope(({ yaw, pitch }) => setAngle(a => ({
+    x: Math.max(-28, Math.min(28, a.x + pitch)),
+    y: Math.max(-45, Math.min(45, a.y - yaw)),
+  })), !open);
   const angleRef = useRef(angle.y);
   angleRef.current = angle.y;
   const drag = useRef<{ x: number; y: number } | null>(null);
@@ -211,6 +216,10 @@ function GalleryForm({ piece, frame, resetKey, sound, changeSound, download }: P
     </div>
     <button ref={opener} className="gallery-open" type="button" aria-label={modeOf(piece.version) === 'c2_interactive' ? 'Open interactive view' : 'Open artwork full view'} style={artBounds}
       onPointerDown={e => e.stopPropagation()} onClick={() => { stop(); setOpen(true); }} />
+    {gyro.available && <div className="world-gyro" onPointerDown={e => e.stopPropagation()}>
+      <button type="button" aria-pressed={gyro.active} onClick={() => void gyro.toggle()}>Gyroscope</button>
+      {gyro.error && <span role="status">Gyroscope permission unavailable.</span>}
+    </div>}
     <div className="immersive-tools" onPointerDown={e => e.stopPropagation()}>
       <MovementCross onPressStart={d => start(crossKeys[d])} onPressEnd={stop}
         turnLeft={() => turn(0, -5)} turnRight={() => turn(0, 5)}
@@ -226,26 +235,17 @@ function GalleryForm({ piece, frame, resetKey, sound, changeSound, download }: P
 }
 
 function WorldForm({ piece, frame, resetKey }: MountProps) {
-  const supported = capabilities(piece.version, overlayKind(piece.version), true, 'DeviceOrientationEvent' in window).gyroscope;
-  const [gyro, setGyro] = useState(false);
-  const [gyroError, setGyroError] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
+  const gyro = useGyroscope(change => {
+    frame.current?.contentWindow?.postMessage({ type: 'augmentrart:orientation', ...change }, '*');
+  }, cameraReady);
   useEffect(() => {
-    if (!gyro) return;
-    function orient(event: DeviceOrientationEvent) {
-      if (event.alpha === null || event.beta === null || event.gamma === null) return;
-      frame.current?.contentWindow?.postMessage({ type: 'augmentrart:orientation', alpha: event.alpha, beta: event.beta, gamma: event.gamma }, '*');
+    function receive(event: MessageEvent) {
+      if (event.source === frame.current?.contentWindow && event.data?.type === 'augmentrart:camera-ready') setCameraReady(true);
     }
-    window.addEventListener('deviceorientation', orient);
-    return () => window.removeEventListener('deviceorientation', orient);
-  }, [gyro, frame]);
-  async function toggleGyro() {
-    if (gyro) { setGyro(false); return; }
-    try {
-      const sensor = DeviceOrientationEvent as typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> };
-      if (sensor.requestPermission && await sensor.requestPermission() !== 'granted') { setGyroError(true); return; }
-      setGyroError(false); setGyro(true);
-    } catch { setGyroError(true); }
-  }
+    window.addEventListener('message', receive);
+    return () => window.removeEventListener('message', receive);
+  }, [frame]);
   const world = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(.5);
   function send(key: Direction | null) {
@@ -280,8 +280,8 @@ function WorldForm({ piece, frame, resetKey }: MountProps) {
     }}
     onKeyUp={e => { if (held.current === e.key) { held.current = null; send(null); } }}
     onBlur={() => { if (held.current) { held.current = null; send(null); } }}>
-    {supported && <div className="world-gyro"><button type="button" aria-pressed={gyro} onClick={() => void toggleGyro()}>Gyroscope</button>
-      {gyroError && <span role="status">Gyroscope permission unavailable.</span>}</div>}
+    {gyro.available && <div className="world-gyro"><button type="button" aria-pressed={gyro.active} onClick={() => void gyro.toggle()}>Gyroscope</button>
+      {gyro.error && <span role="status">Gyroscope permission unavailable.</span>}</div>}
     <div className="immersive-world__scale" style={{ transform: `scale(${.5 + zoom})` }}>
       <ImmersiveFrame piece={piece} frame={frame} world />
     </div>

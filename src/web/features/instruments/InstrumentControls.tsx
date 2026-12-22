@@ -9,6 +9,7 @@ import { voiceOverride } from './voiceOverride.js';
 import * as Tone from 'tone';
 import { createEffects } from './effects.js';
 import { createMicrophone } from './microphone.js';
+import { announceViewDriver } from '../../components/useGyroscope.js';
 import { sharedTracking } from '../../sharedTracking.js';
 
 import type { InstrumentBinding, InstrumentSignal } from '../../../core/instrumentSignals.js';
@@ -282,6 +283,14 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     send({ type: 'augmentrart:hand', x: 0, y: 0, present: false });
     camera.textContent = 'Start camera';
   }
+  function stopHandForGyroscope(event: Event) {
+    if ((event as CustomEvent<{ driver: string }>).detail.driver !== 'gyroscope' || !handRequested) return;
+    handRequested = false;
+    if (handButton) handButton.textContent = 'Start hand navigation';
+    stopCamera();
+    if (binding.controls?.camera) void startCamera();
+  }
+  window.addEventListener('augmentrart:view-driver', stopHandForGyroscope);
   const camera = button('Start camera', () => {
     if (stream) stopCamera();
     else { handRequested = false; if (!binding.controls && binding.mode && binding.hand) audio(); void startCamera(); }
@@ -424,6 +433,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
       const next = !handRequested;
       if (stream) stopCamera();
       handRequested = next;
+      if (next) announceViewDriver('hand');
       if (handButton) handButton.textContent = next ? 'Stop hand navigation' : 'Start hand navigation';
       if (next || c.camera) void startCamera();
     });
@@ -453,6 +463,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   function leave() { stopCamera(); stopMic(); stopAudio(); }
   window.addEventListener('pagehide', leave);
   return () => {
+    window.removeEventListener('augmentrart:view-driver', stopHandForGyroscope);
     host.removeEventListener('exhibit-sound', roomSound);
     disposed = true; leave(); window.removeEventListener('pagehide', leave);
     window.clearInterval(activityTimer); window.removeEventListener('message', gestureMessage); pill.unmount(); pillHost.remove();

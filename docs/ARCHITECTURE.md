@@ -2253,7 +2253,7 @@ and wall ZIP assembly retains its existing format and omission lists.
 
 **ASSUMPTION:** Real-device Safari frame availability awaits S13-20. The black-frame cause remains UNPROVEN.
 
-**CONFIRMED (S13-15.2):** `src/core/pieceCapabilities.ts` derives control availability and guide steps from version code and registered settings. A-Frame and Three signals select the 3D defaults, including background camera placement. Weak p5 and SVG signals and undecidable c2 modes retain the exhibit behavior. No engine or mode is stored. The S13-16.2 build derives the gyroscope field from immersive A-Frame mode and device API support. Sensor permission and messages are handled by the parent viewer.
+**CONFIRMED (S13-15.2):** `src/core/pieceCapabilities.ts` derives control availability and guide steps from version code and registered settings. A-Frame and Three signals select the 3D defaults, including background camera placement. Weak p5 and SVG signals and undecidable c2 modes retain the exhibit behavior. No engine or mode is stored. S13-25 extends gyroscope support to rooms and immersive views with a usable view or camera. The parent handles permission and sends relative look changes to the frame.
 
 **LIKELY (S13-15.2):** A melodic voice means an instrument or sound instrument is present. A tracking voice uses the existing binding's mode and hand flag. The latter can be true with no instrument, so a playable theremin control also requires a voice.
 
@@ -2278,3 +2278,10 @@ CONFIRMED: shared viewing controls and a metadata renderer serve piece and colle
 ### S13-26 site header and switches
 
 **CONFIRMED (S13-26.2)** The app supplies the header through the viewing context for the exhibit dialog. The header is omitted in frames and hidden during fullscreen or expanded views. The dialog keeps the header within its focus boundary. The shared switch uses a button with switch semantics and retains the existing boolean values. A combined width and height media query adds spacing to the room atmosphere, admin and feed surfaces at 761 px by 600 px or larger. No database or piece format changes.
+
+
+### S13-25 gyroscope and steering
+
+**CONFIRMED in simulated tests:** `src/core/gyroscope.ts` projects the phone's rear axis into yaw and pitch. `useGyroscope` takes a baseline on activation and shares driver changes with room and instrument hand controls through `augmentrart:view-driver`. Frame steering applies the same changes to its existing camera state. The room and gallery use their own angle limits. A camera-ready message prevents a control appearing for an inaccessible 3D camera.
+
+**ASSUMPTION:** Physical iPhone permission and motion feel await the owner's S13-20.7 walk. Embed code grants gyroscope and accelerometer permission to the embedded page.

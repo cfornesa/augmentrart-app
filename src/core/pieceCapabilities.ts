@@ -69,7 +69,7 @@ export function capabilities(version: Version, kind: 'interactive' | 'preview' =
   return {
     sound, piano, theremin, hand, camera,
     cameraPlacement: placement === 'background' || placement === 'overlay' ? placement : profile.placement,
-    gyroscope: immersive && modeOf(version) === 'aframe' && deviceOrientation,
+    gyroscope: immersive && (profile.known || pieceKind(version) === '2d') && deviceOrientation,
     guideSteps: !immersive && pieceKind(version) === '2d' && kind === 'interactive' ? [...handSteps, ...ownershipSteps] : handSteps,
     binding: effectiveBinding,
     controls,

@@ -13,6 +13,7 @@ test('regular embed has one embed pill, a page link and a selectable field', () 
   const html = renderToStaticMarkup(createElement(EmbedCode, { slug: 'piece' }));
   assert.match(html, /aria-label="Copy embed code"/);
   assert.match(html, /Copy page link/);
+  assert.match(html, /allow=&quot;gyroscope; accelerometer&quot;/);
   assert.match(html, /Selectable embed code/);
   assert.match(html, />Copy embed code<\/button>/);
   assert.doesNotMatch(html, /Copy embed code \(CMS\)/);

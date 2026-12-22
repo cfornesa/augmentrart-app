@@ -7,6 +7,8 @@ import { instrumentBinding } from '../../core/instrumentSignals.js';
 import { fetchPiece, type PieceDetail, type GalleryPiece } from '../api.js';
 import { InstrumentControls } from './InstrumentControls.js';
 import { capabilities } from '../../core/pieceCapabilities.js';
+import { useGyroscope, gyroIcon } from './useGyroscope.js';
+import { IconButton } from './scheme/IconButton.js';
 import { overlayKind } from './roomKinds.js';
 
 // Piece HTML can run scripts before the standard document's error listener.
@@ -28,9 +30,13 @@ export function RoomPiece({ piece, overlay = false, passive = false, approach, r
   const frame = useRef<HTMLIFrameElement | null>(null);
   const [detail, setDetail] = useState<PieceDetail | null>(null);
   const [failed, setFailed] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
+  const gyro = useGyroscope(change => {
+    frame.current?.contentWindow?.postMessage({ type: 'augmentrart:orientation', ...change }, '*');
+  }, Boolean(overlay && detail && pieceKind(detail.version) === '3d' && cameraReady));
   useEffect(() => {
     let current = true;
-    setDetail(null); setFailed(false);
+    setDetail(null); setFailed(false); setCameraReady(false);
     void fetchPiece(piece.slug).then(value => {
       if (!current) return;
       if (!value) { setFailed(true); return; }
@@ -47,6 +53,7 @@ export function RoomPiece({ piece, overlay = false, passive = false, approach, r
   useEffect(() => {
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow) return;
+      if (event.data?.type === 'augmentrart:camera-ready') setCameraReady(true);
       if (event.data?.type === 'augmentrart:piece-error') setFailed(true);
       if (event.data?.type === 'augmentrart:overlay-escape') onEscape?.();
     };
@@ -67,6 +74,11 @@ export function RoomPiece({ piece, overlay = false, passive = false, approach, r
   if (!overlay) return iframe;
   return <div className="exhibit-viewer">
     <div className="exhibit-frame" ref={viewer}>{iframe}</div>
+    {gyro.available && <div className="exhibit-gyro">
+      <IconButton name="Gyroscope" icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d={gyroIcon} /></svg>}
+        pressed={gyro.active} onClick={() => void gyro.toggle()} />
+      {gyro.error && <span role="status">Gyroscope permission unavailable.</span>}
+    </div>}
     {binding && Object.values(controls).some(Boolean) && instrumentSlot && createPortal(
       <InstrumentControls viewer={viewer} {...(sound ? { sound } : {})} binding={{ ...binding, mic: false, slug: piece.slug, controls }} />, instrumentSlot)}
   </div>;

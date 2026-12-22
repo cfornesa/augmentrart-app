@@ -13,7 +13,7 @@ test('engine profiles and interactive canvas fixture', () => {
   assert.notEqual(modeOf(version('<canvas></canvas>')), 'c2_interactive');
   assert.equal(capabilities(version('<a-scene></a-scene>')).gyroscope, false);
   assert.equal(capabilities(version('<a-scene></a-scene>'), 'interactive', true, true).gyroscope, true);
-  assert.equal(capabilities(version('THREE.Scene'), 'interactive', true, true).gyroscope, false);
+  assert.equal(capabilities(version('THREE.Scene'), 'interactive', true, true).gyroscope, true);
   assert.equal(capabilities(version('<a-scene></a-scene>'), 'interactive', false, true).gyroscope, false);
 });
 test('approach includes the boundary and pauses beyond it', () => {

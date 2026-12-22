@@ -33,10 +33,14 @@ try {
         await page.waitForTimeout(100);
         await page.evaluate(() => {
           const event = new Event('deviceorientation');
-          Object.assign(event, { alpha: 30, beta: 20, gamma: 1 });
+          Object.assign(event, { alpha: 0, beta: 90, gamma: 0 });
           window.dispatchEvent(event);
         });
-        await child.waitForFunction(() => Math.abs(window.controls?.yawObject.rotation.y - Math.PI / 6) < .001, null, { timeout: 3000 });
+        await page.evaluate(() => {
+          const event = new Event('deviceorientation');
+          Object.assign(event, { alpha: 30, beta: 90, gamma: 0 }); window.dispatchEvent(event);
+        });
+        await child.waitForFunction(() => Math.abs(window.controls?.yawObject.rotation.y + Math.PI / 6) < .001, null, { timeout: 3000 });
         assert.equal(await page.locator('iframe').first().getAttribute('sandbox'), 'allow-scripts');
       }
       if (kind === 'three') {
