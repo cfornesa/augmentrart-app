@@ -9,22 +9,36 @@ import { RoomPiece } from './RoomPiece.js';
 import type { RoomSoundState } from './roomSound.js';
 
 // Paint the displayed, mirrored cover crop into a rectangle in canvas coordinates.
-export function drawCamera(context: CanvasRenderingContext2D, video: HTMLVideoElement,
+export async function drawCamera(context: CanvasRenderingContext2D, video: HTMLVideoElement,
   rect: { x: number; y: number; width: number; height: number }, opacity: number) {
   if (!video.videoWidth || !video.videoHeight || !rect.width || !rect.height) return;
   const scale = Math.max(rect.width / video.videoWidth, rect.height / video.videoHeight);
   const width = video.videoWidth * scale, height = video.videoHeight * scale;
+  let bitmap: ImageBitmap | undefined;
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const frame = await createImageBitmap(video);
+      if (frame.width && frame.height) bitmap = frame;
+      else frame.close();
+    } catch { /* Use the video element when a bitmap cannot be read. */ }
+  }
   context.save();
-  context.globalAlpha = opacity;
-  context.beginPath(); context.rect(rect.x, rect.y, rect.width, rect.height); context.clip();
-  context.translate(rect.x * 2 + rect.width, 0); context.scale(-1, 1);
-  context.drawImage(video, rect.x + (rect.width - width) / 2, rect.y + (rect.height - height) / 2, width, height);
-  context.restore();
+  try {
+    context.globalAlpha = opacity;
+    context.beginPath(); context.rect(rect.x, rect.y, rect.width, rect.height); context.clip();
+    context.translate(rect.x * 2 + rect.width, 0); context.scale(-1, 1);
+    const args = [rect.x + (rect.width - width) / 2, rect.y + (rect.height - height) / 2, width, height] as const;
+    if (bitmap) {
+      try { context.drawImage(bitmap, ...args); return; }
+      catch { /* Some engines cannot draw the returned bitmap. */ }
+    }
+    context.drawImage(video, ...args);
+  } finally { context.restore(); bitmap?.close(); }
 }
 
-export function paintPieceLayers(background: boolean, paintPiece: () => void, paintCamera: () => void) {
-  if (background) { paintCamera(); paintPiece(); }
-  else { paintPiece(); paintCamera(); }
+export async function paintPieceLayers(background: boolean, paintPiece: () => void, paintCamera: () => void | Promise<void>) {
+  if (background) { await paintCamera(); paintPiece(); }
+  else { paintPiece(); await paintCamera(); }
 }
 
 export async function composePieceCamera(image: string, frame: HTMLIFrameElement | null) {
@@ -40,7 +54,7 @@ export async function composePieceCamera(image: string, frame: HTMLIFrameElement
   const sx = canvas.width / bounds.width, sy = canvas.height / bounds.height;
   const paint = () => drawCamera(context, video, { x: (feed.left - bounds.left) * sx, y: (feed.top - bounds.top) * sy,
     width: feed.width * sx, height: feed.height * sy }, Number(getComputedStyle(video).opacity));
-  paintPieceLayers(video.style.zIndex === '0', () => context.drawImage(piece, 0, 0), paint);
+  await paintPieceLayers(video.style.zIndex === '0', () => context.drawImage(piece, 0, 0), paint);
   return new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No picture')), 'image/png'));
 }
 
@@ -167,7 +181,7 @@ async function renderRoomScene(scene: HTMLElement): Promise<Blob | null> {
     canvas.width = Math.round(feed.width); canvas.height = Math.round(feed.height);
     const context = canvas.getContext('2d');
     if (context && canvas.width && canvas.height) {
-      drawCamera(context, video, { x: 0, y: 0, width: canvas.width, height: canvas.height }, 1);
+      await drawCamera(context, video, { x: 0, y: 0, width: canvas.width, height: canvas.height }, 1);
       cameraImage = canvas.toDataURL('image/png');
     }
   }

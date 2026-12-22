@@ -22047,6 +22047,42 @@ CONFIRMED: `npm test` passed 386/386 with no skips on fresh database `augmentrar
 CONFIRMED: the merge was clean and all gates passed. The F13 record and this merge record both read Closed.
 
 
+#### Prompt S13-20.F14: build record: read the camera frame as a bitmap
+
+- **Kind:** build
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1 (requested)
+- **Mode:** Medium
+- **Branch:** `fix/s13-20-f14-iphone-feed`
+- **Status:** Open
+
+**1. Deliverables**
+
+CONFIRMED: changed `src/web/components/WallOverlay.tsx`, `tests/cameraScreenshot.test.ts` and this entry. F13 said “Fix method: none stands yet.” Under the owner's Dec 22 ruling on #177, the cable test is skipped and the build tests the conditional `createImageBitmap(video)` candidate. Its grade stays UNPROVEN until the owner's phone retest after one redeploy.
+
+**2. Functionalities**
+
+Both screenshot surfaces await the shared camera draw. The bitmap is used when available and nonempty. An unavailable, failed or empty read falls back to the existing video draw. The cover crop, mirror, opacity and layer order stay the same. The camera-off path is unchanged.
+
+**3. Data structures and algorithms**
+
+CONFIRMED: the bitmap is closed after drawing or rejecting an empty frame. A bitmap draw failure also uses the video fallback. No stored data or piece format changes.
+
+**4. Testing**
+
+CONFIRMED: `npm test` passed 391/391 with no skips on fresh database `augmentrart_s13_20_f14_run_154848`. `npm run check`, the web build and `git diff --check` passed. The build warned about chunk size. No recheck was needed.
+
+CONFIRMED: headed Google Chrome, signed out with a fake camera and local fixture data, downloaded both screenshots at 375 and 1280. Pixel samples use PNG coordinates and RGBA. At 375, room `(54,165)` changed from `[64,60,75,255]` with the camera off to `[0,134,0,255]` on. At 1280, room `(442,160)` changed from `[60,56,70,255]` to `[0,136,0,255]`; the wall at `(189,160)` was `[64,58,77,255]` with the camera off. Piece `(108,279)` at 375 and `(359,299)` at 1280 changed from `[40,48,64,255]` to `[26,79,42,255]` over the artwork. Additional sampled points on each surface held the green feed. Room PNG sizes were 360×660 and 1265×640, and piece PNG sizes were 720×1116 and 2396×1196 respectively.
+
+**5. Criteria and pass test**
+
+CONFIRMED: local gates and Chrome pixel proof pass. The owner's iPhone retest is the proof of the fix. If the saved pictures hold the feed, the candidate stands. If they do not, the next untried F13 read is the following round, or the fault closes as a stated WebKit limitation on that proof.
+
+**Ramifications**
+
+- The phone result remains UNPROVEN. Desktop framing and camera-off behavior are retained in the shared path. No deployment was performed in this build.
+- S13-20 and this build record stay Open pending the merge and owner retest. Rule R8 and the sandbox rule remain unchanged.
+
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
 - **Depends on:** S13-23 merged (true: one view-angle limit is shared by hand Look, Orbit and the turn buttons, and S13-23 settles it). S13-22 first is a sequencing choice: the two share files, not logic.
