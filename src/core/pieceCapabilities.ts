@@ -6,7 +6,7 @@ import { explicitSetting, readSetting } from './pieceRegistry.js';
 export const handSteps = [
   { title: 'Look', text: 'Hold your hand open and move smoothly to turn the view. Small tracking movements are filtered.' },
   { title: 'Move', text: 'Point, pinch and hold until Move appears. Move up or down to travel and sideways to strafe.' },
-  { title: 'Orbit', text: 'With an open or closed hand, pinch and hold, then sweep your hand to orbit.' },
+  { title: 'Orbit', text: 'With a closed hand, pinch and hold, then sweep sideways to circle the focused piece in the room. In 3D pieces, this turns the view.' },
   { title: 'Zoom', text: 'While pinched and locked, move your hand toward or away from the camera. Your palm size controls zoom.' },
   { title: 'Stop safely', text: 'Release the pinch or lower your hand out of view to stop.' },
 ];

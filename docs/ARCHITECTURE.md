@@ -2056,7 +2056,7 @@ the signal without storing camera data. Ordinary frames and 2D galleries retain
 their existing behavior. Module-only Three.js cameras remain inaccessible to
 the global camera hook.
 
-**ASSUMPTION** The 400 ms dwell and gesture thresholds need the owner's
+**ASSUMPTION** The 160 ms dwell and gesture thresholds need the owner's
 real-camera check. The automated test camera does not establish hand feel.
 
 
@@ -2222,12 +2222,15 @@ The snapshot has no storage or network path.
 
 ### S13-10 hand navigation
 
-**CONFIRMED** The shared core grammar filters wrist motion, uses pinch hysteresis
-and dwell, and emits a gesture name with its state. Both the room and the
-sandboxed world consume it. The room rejects samples older than 250 ms.
-Zoom consumes palm-scale changes separately from movement. The tracker reports
-readiness after model initialization. The status pill reads this status and the
-grammar's gesture name.
+**CONFIRMED (S13-21.2, simulated proof)** The shared core grammar filters wrist
+motion, uses a 160 ms pinch dwell, and holds the pose chosen at pinch start.
+A gap up to 250 ms preserves the lock without motion. Zoom consumes palm
+changes without resetting a walk. Room and 3D Look use 396° yaw and 252° pitch
+per frame-width and height. Room Orbit circles the focused wall slot within
+room bounds and faces it. The pill shows the action alone, ready for a
+still hand, or NO HAND SEEN after input stops. The readout counts tracker
+samples and shows wrist displacement and implied yaw. The 2D view retains
+its interaction behavior.
 
 
 **CONFIRMED (S13-11.2)** The shared viewing components in `src/web/components/WallOverlay.tsx` provide dialog selection context and the fullscreen hook. `MovementCross.tsx` supplies held float repetition. Surface components retain their own movement cadence and state. The sandbox and piece document format remain unchanged.

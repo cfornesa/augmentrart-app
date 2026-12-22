@@ -21715,7 +21715,7 @@ The merge and close-out preserve the S13-21 entry as Open while the S13-21.1 pro
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
-- **Branch:** `feat/s13-21-hand-fix`
+- **Branch:** `feat/s13-21-hand-navigation`
 - **Status:** Open
 
 **1. Deliverables**
@@ -21730,10 +21730,75 @@ As this entry's Functionalities.
 As this entry's Data structures and algorithms, corrected by the record.
 
 **4. Testing**
-As this entry's Testing. Then, as separate commands: `npm run check`; `npm test` (fresh disposable database `augmentrart_s13_21_hand_fix_test`; `_2` if taken, never drop or reuse one); `npm run build`; a Playwright run at 375, 768 and 1280 (simulated, so no real-user or WCAG claim); `git diff --check` clean; the diff holds only the named files, tests and the documents.
+As this entry's Testing. Then, as separate commands, `npm test` on a fresh disposable database, `npm run check`, `npm run build` with the main checkout environment, a simulated Playwright run at 375 and 1280, and `git diff --check`. The diff holds only the named files, tests and documents.
 
 **5. Criteria and pass test**
-**Pass test:** as this entry's Criteria. A build ends with: commit, push `feat/s13-21-hand-fix`, verify the remote tip with `git ls-remote`, report all three.
+**Pass test:** as this entry's Criteria. A build ends with: commit, push `feat/s13-21-hand-navigation`, verify the remote tip with `git ls-remote`, report all three.
+
+#### Record S13-21.2 — hand navigation build
+
+- **Status:** Open
+
+Codex, GPT Luna 6.1, Medium. The fresh clone found origin
+`https://github.com/cfornesa/augmentrart-app.git` and fetched
+`b8d337c629c5da4637c017d631e8dcf84d54ddd0` as `origin/main`.
+The build branch is `feat/s13-21-hand-navigation`. The prompt and record
+remain Open until the S13-21.3 merge. Owner hand judgement remains in S13-20.7.
+
+**1. Deliverables**
+
+CONFIRMED in the code and simulated proof. The shared grammar holds the
+pinch pose, preserves walking through palm changes and tolerates a missing
+sample for up to 250 ms without motion. Room Orbit circles the focused wall
+slot and faces it. Look uses 396° yaw and 252° pitch per frame-width or
+height in the room and 3D views. The pill shows one value and the readout
+uses tracker samples and live wrist displacement. The guide describes Orbit.
+
+**2. Functionalities**
+
+CONFIRMED in simulation. Look appears on motion, Move and Orbit retain their
+pinch pose, Zoom appears on a palm change, and release stops motion. No hand
+shows NO HAND SEEN, including when the tracker stops delivering samples.
+A present, still hand shows HAND STEERING READY. The 2D view retains its
+existing movement behavior and uses the same pill.
+
+**3. Data structures and algorithms**
+
+CONFIRMED in the code. The grammar latches the pre-pinch pose, retains the
+travel anchor while walking, and keeps the existing zoom threshold and cap.
+The activity label expires after 250 ms and never drives movement. Room
+Orbit retains the chosen slot during the gesture and rotates position and
+yaw around it within room bounds. If no slot is available, Orbit turns.
+The sandbox uses the same grammar and activity functions.
+
+**4. Testing**
+
+CONFIRMED. Focused regressions failed on the pinned behavior and passed
+after the change. Both full runs passed 382 tests with zero skips.
+The databases were `augmentrart_s13_21_run_233740` and
+`augmentrart_s13_21_run_234310`. No database was dropped or reused.
+`npm run check` and the web build with the main checkout environment passed.
+The build reported the existing large-chunk warning.
+
+**5. Criteria and pass test**
+
+CONFIRMED in Playwright at 375 and 1280 pixels. Both widths held Move through
+a finger bend and palm change, kept the lock across 200 ms and ended it at
+400 ms, circled the focused slot at a constant radius, and showed the single
+pill values and release stop. A .1 wrist change produced 8.712° yaw and
+5.544° pitch after the .22 filter in both the room and sandboxed 3D view.
+The pinned grammar comparison matched stationary zoom outputs at the .018
+threshold and .12 cap and matched zero motion on release. `git diff --check`
+passed. These are simulated checks. The owner's real-hand pass remains open.
+
+**Ramifications**
+
+CONFIRMED. No stored piece data, sign-in path or deployment changed. Room
+Orbit is bounded by the room edges and wall layout. A world view without
+an accessible camera cannot steer. The existing 2D interaction remains
+owned by the piece. Slice 13 status counts changed from 12 Open and 139
+Closed to 13 Open and 139 Closed because this record adds one Open line.
+Slices 9 to 12 remain at 0 Open.
 
 #### Prompt S13-21.3: merge of `feat/s13-21-hand-fix`
 

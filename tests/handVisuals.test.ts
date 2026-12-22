@@ -10,7 +10,10 @@ test('persistent pill follows status and names the active gesture', () => {
   const pill = (status: 'off' | 'preparing' | 'ready', gesture?: string) => renderToStaticMarkup(createElement(HandStatusPill, { status, gesture }));
   assert.equal(pill('off'), '');
   assert.match(pill('preparing'), /PREPARING HAND STEERING/);
-  assert.match(pill('ready', 'Move'), /HAND STEERING READY.*Move/);
+  assert.match(pill('ready', 'Move'), />Move</);
+  assert.doesNotMatch(pill('ready', 'Move'), /READY/);
+  assert.match(pill('ready'), /NO HAND SEEN/);
+  assert.match(pill('ready', 'ready'), /HAND STEERING READY/);
 });
 test('guide has five distinct hand illustrations in order', () => {
   assert.deepEqual(handSteps.map(s => s.title), ['Look', 'Move', 'Orbit', 'Zoom', 'Stop safely']);

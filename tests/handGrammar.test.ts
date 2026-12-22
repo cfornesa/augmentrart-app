@@ -36,3 +36,27 @@ test('sandbox steering script runs with the serialized grammar', () => {
     parent, document: { querySelector: () => null }, performance: { now: () => 0 }, requestAnimationFrame: () => {} });
   assert.doesNotThrow(() => events.message!({ source: parent, data: { type: 'augmentrart:hand', present: true, x: .5, y: .5, palmScale: .2, pinch: false } }));
 });
+
+test('pose is held through a pinch, palm changes preserve travel and gaps preserve only the lock', () => {
+  const step = createHandGrammar();
+  const pinch = { ...sample, pinch: true, pinchRatio: .4, pointing: true };
+  step(pinch, 0); step(pinch, 160);
+  const moved = step({ ...pinch, x: .9, pointing: false, palmScale: .204 }, 180);
+  assert.equal(moved.gesture, 'Zoom');
+  const follow = step({ ...pinch, x: .9, pointing: false, palmScale: .204 }, 196);
+  assert.equal(follow.gesture, 'Move'); assert.ok(follow.x > 0);
+  const gap = step({ ...pinch, present: false }, 396);
+  assert.equal(gap.state, 'locked'); assert.equal(gap.x, 0); assert.equal(gap.zoom, 0);
+  assert.equal(step({ ...pinch, x: .9, pointing: false, palmScale: .204 }, 396).gesture, 'Move');
+  assert.equal(step({ ...pinch, present: false }, 647).state, 'idle');
+  assert.equal(step(pinch, 650).state, 'candidate');
+});
+test('orbit pose is captured at pinch start and remains through dwell and lock', () => {
+  const step = createHandGrammar();
+  step({ ...sample, pointing: false }, 0);
+  const pinch = { ...sample, pinch: true, pinchRatio: .4, pointing: false };
+  step(pinch, 16);
+  assert.equal(step({ ...pinch, pointing: true }, 176).gesture, 'Orbit');
+  assert.equal(step({ ...pinch, pointing: true }, 192).gesture, 'Orbit');
+  assert.equal(step({ ...sample, pinchRatio: 1 }, 208).gesture, null);
+});

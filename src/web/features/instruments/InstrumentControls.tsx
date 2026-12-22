@@ -43,12 +43,19 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   viewer.append(pillHost);
   const pill = createRoot(pillHost);
   let handStatus: HandStatus = 'off', gesture: string | null = null;
+  let lastSeen = -Infinity, frameGesture: string | null = null;
   const showPill = () => pill.render(createElement(HandStatusPill, { status: handStatus, gesture }));
+  function updateActivity() {
+    if (performance.now() - lastSeen >= 250) frameGesture = null;
+    const next = performance.now() - lastSeen < 250 ? frameGesture ?? 'ready' : null;
+    if (next !== gesture) { gesture = next; showPill(); }
+  }
+  const activityTimer = window.setInterval(updateActivity, 100);
   function gestureMessage(event: MessageEvent) {
     const frames = viewer.querySelectorAll('iframe');
     if (event.source !== frames[frames.length - 1]?.contentWindow || event.data?.type !== 'augmentrart:gesture') return;
-    const next = ['Look', 'Move', 'Orbit', 'Zoom'].includes(event.data.gesture) ? event.data.gesture : null;
-    if (next !== gesture) { gesture = next; showPill(); }
+    frameGesture = ['Look', 'Move', 'Orbit', 'Zoom'].includes(event.data.gesture) ? event.data.gesture : null;
+    updateActivity();
   }
   window.addEventListener('message', gestureMessage);
   let disposed = false, enabled = true, volume = 0.7, mode: 'piano' | 'theremin' = 'piano';
@@ -258,7 +265,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   let handRequested = false;
   function stopCamera() {
     movementActive = false; generation++;
-    handStatus = 'off'; gesture = null; showPill();
+    handStatus = 'off'; gesture = frameGesture = null; lastSeen = -Infinity; showPill();
     handRequested = false; if (handButton) handButton.textContent = 'Start hand navigation';
     connection?.disconnect(); connection = undefined;
     if (cameraHeld) {
@@ -320,6 +327,9 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
             const wrist = landmarks?.[0];
             const pose = wrist ? cameraPoint(wrist.x, wrist.y, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight) : { x: 0, y: 0 };
             const { x, y } = point ? cameraPoint(point.x, point.y, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight) : { x: 0, y: 0 };
+            lastSeen = point ? performance.now() : -Infinity;
+            if (!point) frameGesture = null;
+            updateActivity();
             const handMessage = { type: 'augmentrart:hand' as const, x, y, present: Boolean(point), palmScale, pinch, pinchRatio, pointing, pose: pinch ? 'pinch' as const : 'open' as const, wrist: pose };
             send(handMessage);
             if (binding.mode && point && enabled && movementActive && audio('Movement')) {
@@ -445,7 +455,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   return () => {
     host.removeEventListener('exhibit-sound', roomSound);
     disposed = true; leave(); window.removeEventListener('pagehide', leave);
-    window.removeEventListener('message', gestureMessage); pill.unmount(); pillHost.remove();
+    window.clearInterval(activityTimer); window.removeEventListener('message', gestureMessage); pill.unmount(); pillHost.remove();
     window.removeEventListener('keydown', keydown); window.removeEventListener('keyup', keyup);
     host.querySelectorAll('[data-instrument-section]').forEach(c => c.remove());
     controls.forEach(c => c.remove()); portableStyle?.remove(); opacityLabel.remove(); keys.remove(); axis.remove(); rangeControls.remove(); status.remove();
