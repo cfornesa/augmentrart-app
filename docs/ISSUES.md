@@ -22439,7 +22439,7 @@ Browser measurements at 375, 768, 1280 and 1920: logo left edge 0 and menu right
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-26-header-toggles-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry, from a fresh clone of the then-current `origin/main`. It proves: which piece surfaces omit or cover the header and why, in the browser, the Blue Hour Garden exhibit view included, and how the header stays usable beside the exhibit dialog's focus trap; the exact blocks that are compressed, at 768 and 1280; the sweep re-run on the then-current tree; the final list of surfaces the build changes, stated before the build prompt is used. Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line is corrected to the proven paths.
@@ -22460,7 +22460,7 @@ None.
 
 **Record (Prompt S13-26.1, Dec 21, 2026).** Claude Code (desktop app); the starter names Claude Sonnet 5.5, the session ran as Claude Sonnet 5.6. Read-only, on a fresh clone at `origin/main` `a4ddb502a55f1edf1730497660fa3919c9708abd` (origin `https://github.com/cfornesa/augmentrart-app.git`, verified, no correction). No code, suite or browser run, so every layout claim is read from source and rules, not measured. The part 1 lines that ask for browser proof and for blocks measured at 768 and 1280 are therefore **not met here**; the S13-26.2 browser run carries them. The branch name is `docs/s13-26-header-toggles-record`, as the starter names it; the prompt lines above are corrected to it. A record, not an implementation go.
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -22551,6 +22551,30 @@ One edge rule (A), one presence rule (B), one header inside the exhibit dialog (
 **5. Criteria and pass test**
 
 **Pass test:** this record is committed, pushed on `docs/s13-26-header-toggles-record` and verified with `git ls-remote`. Its status closes at the S13-26.3 merge. It is an implementation go for nothing.
+
+**Merge record (Prompt S13-26.1).**
+
+- **Status:** Closed
+
+**1. Deliverables**
+
+Codex (GPT Luna 6.1, Medium) merged `origin/docs/s13-26-header-toggles-record` into `main` with merge commit `2ac573114bac6ef80d5e1f50965e70bfd1fbf36a`. Origin and both pinned tips were verified. The branch diff held only `docs/ISSUES.md`, +98/-4.
+
+**2. Functionalities**
+
+The merge carries the read-only record. No application behaviour changes.
+
+**3. Data structures and algorithms**
+
+No changes.
+
+**4. Testing**
+
+The first `npm test` on `augmentrart_s13_26_merge_run_193327` passed 374/375. `tests/identityRoutes.test.ts:62` returned 404, expected 401. The isolated file passed 7/7 on `augmentrart_s13_26_merge_run_193553`. The full re-run passed 375/375 on `augmentrart_s13_26_merge_run_193604`. This was a one-time 404 in the same family as the recorded AI route failures, cause UNPROVEN. Each run used a fresh database. `npm run check`, `npm run build` and `git diff --check` passed. The build reported a chunk-size warning.
+
+**5. Criteria and pass test**
+
+**Pass test:** the S13-26.1 prompt, its record and this merge record read Closed. S13-26 and prompts S13-26.2 and S13-26.3 remain Open.
 
 #### Prompt S13-26.2: build
 
