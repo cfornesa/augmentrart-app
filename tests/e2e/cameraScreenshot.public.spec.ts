@@ -42,7 +42,7 @@ for (const width of [375, 1280]) for (const surface of ['piece', 'room'] as cons
         path === '/api/pieces' ? { pieces: [{ ...piece, artist: piece.artist }], total: 1 } : { look: {} } });
     });
     await page.goto(surface === 'piece' ? '/view/camera-proof?form=immersive' : '/room');
-    await page.locator('button[title="Camera"]').click();
+    await page.locator('button[title="Camera controls"]').click();
     await page.getByRole('button', { name: 'Start camera' }).click();
     await expect(page.getByRole('button', { name: 'Stop camera' })).toBeVisible();
     await expect.poll(() => page.locator('video').evaluate(v => (v as HTMLVideoElement).readyState)).toBeGreaterThanOrEqual(2);
@@ -63,7 +63,7 @@ for (const width of [375, 1280]) for (const surface of ['piece', 'room'] as cons
     }, { png, geometry });
     const green = await pixel(on);
     expect(green[1]).toBeGreaterThan(220); expect(green[0]).toBeLessThan(40);
-    await page.locator('button[title="Camera"]').click();
+    await page.locator('button[title="Camera controls"]').click();
     await page.getByRole('button', { name: 'Stop camera' }).click();
     await page.getByRole('button', { name: 'Close Camera' }).click();
     const off = await picture(page);

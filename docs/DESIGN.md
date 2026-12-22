@@ -690,7 +690,7 @@ The S13-01.1 record corrects the planned placements. CONFIRMED from the record, 
 - The sound icon toggles the engine. Mute and Volume are panel rows (row 7).
 - Visitor synth controls retain voice, Starting octave and Octave count. Piece sonic modes remain piece settings (row 11).
 - Arrows remain the movement keys. WASD remains available for piano notes (row 12).
-- Turn left and Turn right remain keyboard-reachable panel rows, with the existing 15-degree step (row 16).
+- Turn left and Turn right remain keyboard-reachable panel rows, with a 5-degree step and 90 ms hold repeat (row 16).
 - The panel provides a host for the instrument controls' imperative DOM mount (row 18).
 
 CONFIRMED (owner rulings, Dec 20, 2026): Love, Open on its own, VR link, Back, embed pills and the info card belong below or around the viewer as recorded. Image links belong in the full-view overlay and panel. The hand readout and live slots status belong in the panel. Float controls appear only where vertical movement is supported. Surface placement remains pending.
@@ -839,3 +839,10 @@ CONFIRMED: regular views offer one embed pill and immersive views offer the cust
 ### S13-19 room atmosphere
 
 **CONFIRMED** Collection owners can upload, replace or remove a room sound file and configure optional microphone effects from Room atmosphere. Sound starts through the visitor's Sound control. The microphone remains off until the visitor starts it. Exhibit view takes over from the room loop and returns to the previous room sound setting on exit. Group administration is not available in the current room controls.
+
+**CONFIRMED (S13-23.2):** Turn buttons step 5 degrees and repeat every
+90 ms while held. Room yaw turns around the visitor's eye through a full
+circle. The image view retains its 55-degree limit and the gallery form its
+45-degree limit. Room direction movement retains its 40 ms cadence.
+Camera controls uses a video-camera icon. Take screenshot retains its camera
+icon. Exhibit header icons are centred in their buttons.

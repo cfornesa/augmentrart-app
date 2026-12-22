@@ -671,12 +671,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .room-camera-wall video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 .room-camera-controls { position: relative; z-index: 5; padding: .5rem 1rem; background: #252234; }
 .room-camera-controls small, .room-camera-controls [role=status] { font-size: .75rem; }
-.room-floor, .room-ceiling { position: absolute; left: 50%; top: 50%; width: var(--wall-length); height: 1400px; pointer-events: none; }
-.room-floor { transform: translate(-50%, -50%) translateY(300px) translateZ(200px) rotateX(90deg); background: repeating-linear-gradient(90deg,#413746 0 2px,#564954 2px 90px); }
-.room-ceiling { transform: translate(-50%, -50%) translateY(-300px) translateZ(200px) rotateX(90deg); background: #403a4d; }
-.room-end { position: absolute; left: 50%; top: 50%; width: 1400px; height: 600px; background: #403a4d; pointer-events: none; }
-.room-end--left { transform: translate(-50%,-50%) translateX(calc(var(--wall-length) / -2)) translateZ(200px) rotateY(90deg); }
-.room-end--right { transform: translate(-50%,-50%) translateX(calc(var(--wall-length) / 2)) translateZ(200px) rotateY(-90deg); }
+.room-floor, .room-ceiling { position: absolute; left: 50%; top: 50%; width: var(--wall-length); height: 2200px; pointer-events: none; }
+.room-floor { transform: translate(-50%, -50%) translateY(300px) translateZ(600px) rotateX(90deg); background: repeating-linear-gradient(90deg,#413746 0 2px,#564954 2px 90px); }
+.room-ceiling { transform: translate(-50%, -50%) translateY(-300px) translateZ(600px) rotateX(90deg); background: #403a4d; }
+.room-end { position: absolute; left: 50%; top: 50%; width: 2200px; height: 600px; background: #403a4d; pointer-events: none; }
+.room-end--left { transform: translate(-50%,-50%) translateX(calc(var(--wall-length) / -2)) translateZ(600px) rotateY(90deg); }
+.room-end--right { transform: translate(-50%,-50%) translateX(calc(var(--wall-length) / 2)) translateZ(600px) rotateY(-90deg); }
 .room-slot { position: absolute; left: 50%; top: 45%; width: 360px; height: 235px; border: 9px ridge #a4815c; background: #191722; box-shadow: 0 8px 20px #191522; pointer-events: none; }
 .room-slot__surface { width: 100%; height: 100%; overflow: hidden; display: grid; place-items: center; }
 .room-slot__surface iframe, .room-overlay__frame iframe { border: 0; width: 100%; height: 100%; }
@@ -1301,3 +1301,6 @@ body:has(.room-scene--expanded) .chrome-header { display: none; }
   .piece-info-card .metadata-fields > div { grid-template-columns: minmax(0, 1fr); }
   .piece-info-card .metadata-fields > div { gap: 2px; }
 }
+
+.room-back-wall::after { content: ""; position: absolute; inset: 0; transform: translateZ(2200px); background: #403a4d; }
+.full-art-header .scheme-icon-button { padding: 0; border: 0; border-radius: 12px; }

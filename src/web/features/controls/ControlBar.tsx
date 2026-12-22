@@ -44,6 +44,7 @@ export default function ControlBar({ slug, standalone, fullscreen, toggleFullscr
 
 const paths = {
   view: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+  video: 'M3 6h12v12H3Zm12 4 6-4v12l-6-4',
   shot: 'M3 7h4l2-3h6l2 3h4v13H3Zm9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
   sound: 'M3 9h4l5-5v16l-5-5H3Zm12-1q5 4 0 8m3-12q9 8 0 16',
   settings: 'M4 7h16M4 12h16M4 17h16M8 4v6m8-1v6m-6-1v6',
@@ -110,7 +111,7 @@ function PieceScheme({ slug, fullscreen, toggleFullscreen, capture, capturing, c
         : <IconButton name="View piece full size" icon={icon(paths.view)} onClick={() => window.open(`/view/${encodeURIComponent(slug)}`, '_blank', 'noopener,noreferrer')} />}
       {viewPiece && <IconButton name="View slideshow" icon={icon(paths.view)} onClick={() => { setOpenDialog('slideshow'); }} />}
       {download}
-      {controls.camera && <IconButton name="Camera" icon={icon(paths.shot)} onClick={() => setOpenDialog('camera')} />}
+      {controls.camera && <IconButton name="Camera controls" icon={icon(paths.video)} onClick={() => setOpenDialog('camera')} />}
       <IconButton name="Take screenshot" icon={icon(paths.shot)} onClick={capturing ? undefined : () => { setOpenDialog(null); capture(); }} />
     </ButtonGroup>
     {captureFailed && <span className="piece-shot-status" role="status">No picture could be taken.</span>}

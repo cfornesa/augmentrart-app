@@ -65,3 +65,9 @@ test('closing script or style tags in piece code do not cut off the page', () =>
   assert.ok(page.includes('<\\/script>'));
   assert.match(page, /<\/html>\s*$/);
 });
+
+test('world turn messages move five degrees per step', () => {
+  const page = buildPieceDocument({ title: 'A piece', version, worldSteering: true });
+  assert.ok(page.includes('move(-5/0.18,0)'));
+  assert.ok(page.includes('move(5/0.18,0)'));
+});

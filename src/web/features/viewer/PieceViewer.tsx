@@ -213,7 +213,7 @@ function GalleryForm({ piece, frame, resetKey, sound, changeSound, download }: P
       onPointerDown={e => e.stopPropagation()} onClick={() => { stop(); setOpen(true); }} />
     <div className="immersive-tools" onPointerDown={e => e.stopPropagation()}>
       <MovementCross onPressStart={d => start(crossKeys[d])} onPressEnd={stop}
-        turnLeft={() => turn(0, -15)} turnRight={() => turn(0, 15)}
+        turnLeft={() => turn(0, -5)} turnRight={() => turn(0, 5)}
         reset={() => { stop(); setAngle({ x: 0, y: 0 }); setPosition(galleryStart); setZoom(.5); setHeight(0); }}
         floatUp={{ onPressStart: () => floating.start(1), onPressEnd: floating.stop }}
         floatDown={{ onPressStart: () => floating.start(-1), onPressEnd: floating.stop }} />
