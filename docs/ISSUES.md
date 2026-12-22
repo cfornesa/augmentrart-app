@@ -21929,7 +21929,7 @@ Fake-clock tests: tap, hold, release, cancel, blur; a browser test with real poi
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-23-overlay-buttons-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry, from a fresh clone of the then-current `origin/main`. It proves: every surface that renders Turn, and its step and limit today; what a held turn does in Augment Humankind; the icons the original uses for camera and screenshot; the proven cause of the off-centre icons. Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line is corrected to the proven paths.
@@ -21950,7 +21950,7 @@ None.
 
 #### Record S13-23.1: proven paths, current behaviour and build decisions
 
-- **Status:** Open
+- **Status:** Closed
 
 Read-only, from a fresh clone at `origin/main` `3cc296773da056b06f1c0d4c67ddcb0e749496a9`; Claude Code (desktop app), Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5). No code, suite or browser run: behaviour, geometry and pixel claims come from reading. The original was read in a throwaway clone of `cfornesa/augment-humankind` at `f94dca489a60c0a407edbade412888f3c23ddf1a`. Line numbers are at those two commits. GitHub issue #180.
 
@@ -22020,6 +22020,30 @@ For the build: `tests/overlaySystem.test.ts` covers tap, hold, release, cancel a
   **Build note (ASSUMPTION, not rendered):** the extension must leave no gap at 180° from any position the room allows.
 - **B. Turn step.** 5° per step, tap and hold, on every surface that carries Turn. `pieceDocument.ts` and `tests/pieceDocument.test.ts` are therefore in scope. Drag, hand Look and arrow steps are not changed by this ruling.
 - **C. Other limits.** The image view keeps 55° and the piece gallery form keeps 45°.
+
+#### Merge record S13-23.1: overlay buttons record
+
+- **Status:** Closed
+
+**1. Deliverables**
+
+Merged `docs/s13-23-overlay-buttons-record` into main with merge commit `cd9862327b9a9244ecd19576636275657e9d8202`. This closes the record prompt only.
+
+**2. Functionalities**
+
+The merge adds the proven paths and owner rulings to the S13-23 record. Runtime behavior is unchanged.
+
+**3. Data structures and algorithms**
+
+No changes to runtime data structures or algorithms.
+
+**4. Testing**
+
+CONFIRMED. Both pinned tips matched. The branch diff held only `docs/ISSUES.md` at +75/-2. All 373 tests passed without skips on `augmentrart_s13_23_merge_run_191528`. TypeScript check, web build using the main checkout environment, and `git diff --check` passed. Vite reported a chunk-size warning.
+
+**5. Criteria and pass test**
+
+The S13-23.1 prompt, record and merge record are Closed. The S13-23 issue and prompts S13-23.2 and S13-23.3 remain Open. The close-out diff is confined to S13-23.
 
 #### Prompt S13-23.2: build
 
