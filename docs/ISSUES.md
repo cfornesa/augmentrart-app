@@ -22441,7 +22441,7 @@ and this merge record both read Closed. The physical iPhone proof remains
 - **Model:** GPT-6 (runtime; GPT Luna 6.1 requested)
 - **Mode:** Medium
 - **Branch:** `fix/s13-20-f17-camera-off-pieces`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -22523,6 +22523,34 @@ Scene-label bright pixels, live/saved RGB. These samples check text presence wit
 **Ramifications**
 
 The redraw relies on the back wall supporting the slots. Other planes retain their existing depth sort. The browser proof used local fixtures and a fake camera. Physical phone and deployed verification remain unproven. No deployment or GitHub issue changes were made.
+
+#### Prompt S13-20.F17 merge: camera-off pieces in room pictures
+
+- **Kind:** merge
+- **Tool:** Codex (desktop app)
+- **Model:** GPT-6 (runtime; GPT Luna 6.1 requested)
+- **Mode:** Medium
+- **Status:** Closed
+
+**1. Deliverables**
+
+**CONFIRMED:** Merged `fix/s13-20-f17-camera-off-pieces` into main with merge commit `8b76731cf25a6d644872aece2a45be4757f246bf`.
+
+**2. Functionalities**
+
+**CONFIRMED:** The merged change paints the back wall before the remaining room planes, preserving visible camera-off pieces in the saved picture.
+
+**3. Data structures and algorithms**
+
+**CONFIRMED:** The existing plane depth ordering remains for the other planes. No stored data changes.
+
+**4. Testing**
+
+**CONFIRMED:** `npm test` passed 392/392 with no skips on fresh database `augmentrart_s13_20_f17_merge_run_175348`. `npm run check`, the web build and `git diff --check` passed. The build reported a chunk-size warning.
+
+**5. Criteria and pass test**
+
+**CONFIRMED:** The merge was clean and all gates passed. The F17 build record and this merge record read Closed. Physical phone and deployed verification remain unproven.
 
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
