@@ -21362,6 +21362,39 @@ CONFIRMED: 373 tests passed on `augmentrart_s13_20_merge_run_164158`. Type check
 **5. Criteria and pass test**
 CONFIRMED: F5 and F6 are Closed. S13-20 and prompts S13-20.3, S13-20.4 and S13-20.5 remain Open for the deployed walk and owner retests.
 
+#### Prompt S13-20.F7: fix deploy findings F1 and F2
+
+- **Kind:** build
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/s13-20-f1-f2`
+- **Status:** Open
+
+#### Build record S13-20.F7: wall paint and sensor availability
+
+- **Status:** Open
+
+**1. Deliverables**
+CONFIRMED: the room's extended wall uses the selected wall colour and becomes transparent with the camera feed. The shared gyroscope hook waits for a finite orientation reading on desktop. Permission-gated iOS retains the tap to request access. This record and the code stay on the build branch for the F8 merge.
+
+**2. Functionalities**
+CONFIRMED in headed Chrome: the feed and selected colour paint on the room screen at both widths. The extended wall remains in place through a full turn. The shared control stays hidden before a desktop sensor reports, and simulated readings enable the existing motion, permission refusal and hand-steering exclusion paths.
+
+**3. Data structures and algorithms**
+The existing extended plane keeps its transform and uses the room wall variable. The camera selector clears its paint. The shared orientation check accepts three finite values. Touch iOS with a permission API can offer the permission tap before readings arrive. No stored data or API changes.
+
+**4. Testing**
+CONFIRMED: `npm test` passed 386/386 on fresh database `augmentrart_s13_20_f7_run_013221`. No rerun was needed. `npm run check` and `npm run build` passed. The build reported a large-chunk warning.
+
+Headed Google Chrome at 375 and 1280 passed room and immersive-piece motion checks, including absent readings, simulated readings, permission refusal, drag and hand exclusion. The browser proof reads macOS `screencapture` display pixels with Pillow, using a visible calibration marker to locate the viewport. For selected wall `#2e4a62`, both widths read RGB 40,65,86 after display colour conversion. The fake camera read 192,28,151 at 375 and 200,29,158 at 1280. Dragged headings reached 90°, 180°, 270° and 360° with no background gap at the sampled screen point. The downloaded room images measured 360×660 and 1265×640, with 6300 and 6262 orange fixture pixels respectively. The images were inspected for the framed piece and its title.
+
+**5. Criteria and pass test**
+CONFIRMED for the local Chrome fixture at both widths. The display proof checks sampled pixels and four headings. ASSUMPTION: physical iPhone permission and motion still require the owner's device walk. F8 carries close-out after sign-off.
+
+**Ramifications**
+The camera-off back wall uses the selected colour on the extended plane. Camera-on paint is clear on both wall layers. The screenshot path, hand steering, hosted sign-in and stored room settings are unchanged. The iOS permission entry relies on the touch iOS platform and permission API because readings may be withheld until the tap.
+
 #### Prompt S13-20.6: deploy of the fix round and deployed walk
 
 - **Kind:** deploy and deployed walk

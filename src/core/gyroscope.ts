@@ -1,6 +1,18 @@
 export type Orientation = { alpha: number; beta: number; gamma: number };
 export type Look = { yaw: number; pitch: number };
 
+export function hasOrientationReading(reading: { alpha: number | null; beta: number | null; gamma: number | null }): reading is Orientation {
+  return typeof reading.alpha === 'number' && Number.isFinite(reading.alpha) &&
+    typeof reading.beta === 'number' && Number.isFinite(reading.beta) &&
+    typeof reading.gamma === 'number' && Number.isFinite(reading.gamma);
+}
+
+// iOS can withhold every reading until a user grants permission.
+export function isPermissionGatedIOS(platform: string, touchPoints: number, hasPermissionRequest: boolean) {
+  return hasPermissionRequest && touchPoints > 0 &&
+    (/^iP(hone|ad|od)/.test(platform) || (platform === 'MacIntel' && touchPoints > 1));
+}
+
 const radians = Math.PI / 180;
 const degrees = 180 / Math.PI;
 
