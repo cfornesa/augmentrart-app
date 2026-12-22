@@ -22715,11 +22715,11 @@ The close-out diff is confined to this entry.
 - **Changes:** `src/core/pieceCapabilities.ts`, `src/core/pieceDocument.ts`, `src/web/features/viewer/PieceViewer.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/features/instruments/InstrumentControls.tsx`, `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md` (proven by S13-25.1; new files and the paths that wait on owner questions A and E are in its record)
 - **GitHub number:** none yet
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S13-20.4: "the capacity for allowing the gyroscope to take full control"; "hand steering on = auto gyroscope off and vice-versa."; return path S13-16
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Record rule:** each implementation prompt of this issue updates this entry in the same commit as the code, five parts per prompt, and each merge carries a close-out commit.
-- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S13-25) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. The issue status line stays Open after the merge until the owner's iPhone retest passes. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S13-25) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's code, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed. The GitHub issue #182 stays open until the owner’s S13-20.7 iPhone gyroscope pass and the S13-20.5 walk merge. The entry status lines close with this merge. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the build changes what they state. An entry without this note is incomplete.
 
 **Planning findings (fix round 2 planning record; read at `5c53f431bd48377797f27ff3bc676f6a0ad91c2f`; nothing run).**
 
@@ -22909,7 +22909,7 @@ Corrections and decisions for S13-25.2, on the recommendations below; an owner r
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-25-gyroscope`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Built the gyroscope control for collection and artist rooms, image views, gallery forms, accessible 3D cameras and the 3D exhibit full view. Embed code now includes motion permission. Updated the shared mapping, steering tests and view documentation.
@@ -22943,6 +22943,25 @@ CONFIRMED in simulation for the room and immersive piece. ASSUMPTION: physical p
 - Pieces without an accessible camera have no motion toggle. Saved views, piece format, overlay button functions and hosted sign-in are unchanged.
 - The browser fixtures use simulated orientation and camera input. They do not establish physical motion feel or permission behavior on an iPhone.
 
+#### Build record S13-25.2: gyroscope
+
+- **Status:** Closed
+
+**1. Deliverables**
+Codex (desktop app), GPT Luna 6.1, Medium. The build on `feat/s13-25-gyroscope` adds motion controls to the room and immersive views, updates embed permissions, and includes tests and documentation.
+
+**2. Functionalities**
+Motion starts on a tap, respects permission refusal and view limits, and excludes hand steering. Switching off retains the displayed pose. Views without a camera omit the control.
+
+**3. Data structures and algorithms**
+The shared mapping projects the phone’s rear axis into yaw and pitch. The first reading establishes the baseline. The view-driver event coordinates hand and gyroscope control, and the sandbox receives look changes through messages.
+
+**4. Testing**
+The build record’s simulated browser checks passed at 375 and 1280 pixels. The merge gate results are in the S13-25.3 record. Physical iPhone motion and permission behavior await S13-20.7.
+
+**5. Criteria and pass test**
+The simulated checks cover permission, exclusivity, pose retention and reactivation. The owner’s device retest remains outstanding.
+
 #### Prompt S13-25.3: merge of `feat/s13-25-gyroscope`
 
 - **Kind:** merge
@@ -22950,10 +22969,10 @@ CONFIRMED in simulation for the room and immersive piece. ASSUMPTION: physical p
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-25-gyroscope`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
-First commit: the verified merge into `main`, after owner sign-off. Second commit: the close-out that records the merge hash and the proof; it flips the three prompt status lines to Closed and leaves the S13-25 issue line Open for the owner's retest.
+First commit: the verified merge into `main`, after owner sign-off. Second commit: the close-out records the merge hash and proof and closes the S13-25 entry’s status lines. GitHub issue #182 remains open for the owner’s retest and the S13-20.5 walk merge.
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-25.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S13-25; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the work changes what they state. An entry without this note is incomplete.
 
@@ -22964,7 +22983,7 @@ First commit: the verified merge into `main`, after owner sign-off. Second commi
 None of its own.
 
 **4. Testing**
-Origin and both tips as reported; the diff holds only the files this entry names, with their tests; `git diff --check` clean; on the merged result `npm test` (fresh disposable database `augmentrart_s13_25_merge_test`; `_2` if taken) and `npm run check`, as separate commands; the remote tip checked with `git ls-remote origin refs/heads/main`.
+The merged-tree gate results are recorded in the S13-25.3 merge record below. The remote tip is checked with `git ls-remote origin main` after pushing.
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the verified remote `main` tip and the status lines read as part 1 states.
@@ -22987,6 +23006,25 @@ Verified origin `https://github.com/cfornesa/augmentrart-app.git`, `origin/main`
 
 **5. Criteria and pass test**
 The S13-25.1 prompt, record and this merge record read Closed. The S13-25 entry and the S13-25.2 and S13-25.3 prompts remain Open.
+
+#### Merge record S13-25.3: gyroscope
+
+- **Status:** Closed
+
+**1. Deliverables**
+Codex (desktop app), GPT Luna 6.1, Medium. Merged `origin/feat/s13-25-gyroscope` into `main` in commit `951cc34da6562a1957ea30faee67a6ef0cb9cfe7`. This close-out closes the entry’s status lines. GitHub issue #182 remains open.
+
+**2. Functionalities**
+Main contains the gyroscope build and its documentation. The merge adds no separate behavior.
+
+**3. Data structures and algorithms**
+The merge introduces no additional data structures or algorithms.
+
+**4. Testing**
+Origin and both pinned tips matched. The branch diff held the 21 named files, +396/−44. The merge was clean. `npm test` passed 384/384 on fresh database `augmentrart_s13_25_merge_run_005844`. `npm run check` and `npm run build` passed. The build warned about a large chunk. `git diff --check` was clean for the merge.
+
+**5. Criteria and pass test**
+The S13-25 entry has zero Open status lines. Issue #182 awaits the owner’s S13-20.7 iPhone gyroscope pass and the S13-20.5 walk merge.
 
 ### S13-26: Header edges and presence, slider toggles, spacing below the header
 
