@@ -21883,7 +21883,7 @@ The close-out scope and zero Open status lines for S13-22 are checked before pus
 
 - **Depends on:** none.
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** `src/web/components/scheme/MovementCross.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/features/viewer/PieceViewer.tsx`, `src/web/features/controls/ControlBar.tsx`, `src/core/pieceDocument.ts` (only if the ruled step changes the world-form turn), `src/web/styles.css`, `tests/overlaySystem.test.ts`, `tests/overlay.browser.ts`, `tests/overlay.mount.tsx`, `tests/pieceDocument.test.ts` (with `pieceDocument.ts`), `tests/handNavigation.browser.ts`, `tests/e2e/cameraScreenshot.public.spec.ts`, `tests/e2e/public.spec.ts`, `docs/ISSUES.md`, `docs/DESIGN.md` (proven by the S13-23.1 record)
+- **Changes:** `src/web/components/scheme/MovementCross.tsx`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/ImmersiveImage.tsx`, `src/web/features/viewer/PieceViewer.tsx`, `src/web/features/controls/ControlBar.tsx`, `src/core/pieceDocument.ts`, `src/web/styles.css`, `tests/overlaySystem.test.ts`, `tests/overlay.browser.ts`, `tests/overlay.mount.tsx`, `tests/pieceDocument.test.ts`, `tests/handNavigation.browser.ts`, `tests/e2e/cameraScreenshot.public.spec.ts`, `tests/e2e/public.spec.ts`, `docs/ISSUES.md`, `docs/DESIGN.md` (proven by the S13-23.1 record)
 - **GitHub number:** 180
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
@@ -22014,11 +22014,12 @@ For the build: `tests/overlaySystem.test.ts` covers tap, hold, release, cancel a
 
 **Pass test for this record:** `git diff --check` clean; the diff holds only `docs/ISSUES.md`; this status line reads Open; the branch is pushed and `git ls-remote` matches the local tip. It is an implementation go for nothing.
 
-**Open questions for the owner, before S13-23.2** (not ruled; each recommendation is Claude's):
+**Owner rulings on the three open questions (Dec 21, 2026).** All three recommendations accepted. Each is a record for S13-23.2, never an implementation go.
 
-- **A. Room turning.** (1) Remove the stop only, and accept the back wall seen from behind. (2) Also turn about the visitor's eye and extend floor, ceiling and end walls behind it; the straight-ahead view is unchanged, but the room gains new geometry. Recommendation: (2), because only it shows what is behind the visitor.
-- **B. Turn step per repeat.** Today's steps at 90 ms are fast: about 167° a second at 15°, 212° at 19.1°. Recommendation: 5° per step, tap and hold, on every surface (about 56° a second). World forms then need the step changed in `pieceDocument.ts`.
-- **C. Image view and gallery form limits.** Recommendation: keep 55° and 45°, since nothing stands behind.
+- **A. Room turning.** Remove the 55° stop, turn about the visitor's eye, and extend the floor, ceiling and end walls behind it. The straight-ahead view is unchanged; turned views differ from today, at small angles too.
+  **Build note (ASSUMPTION, not rendered):** the extension must leave no gap at 180° from any position the room allows.
+- **B. Turn step.** 5° per step, tap and hold, on every surface that carries Turn. `pieceDocument.ts` and `tests/pieceDocument.test.ts` are therefore in scope. Drag, hand Look and arrow steps are not changed by this ruling.
+- **C. Other limits.** The image view keeps 55° and the piece gallery form keeps 45°.
 
 #### Prompt S13-23.2: build
 
