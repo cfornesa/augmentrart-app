@@ -789,8 +789,9 @@ The visitor’s sound switch starts the loop, with shared mute and volume.
 ### S13-10 hand navigation
 
 **CONFIRMED** A persistent bottom-centre pill shows preparing and ready states
-and the active gesture while hand steering is enabled. The room camera appears
-in a visible preview that stays in view during movement. The five guide steps
+and the active gesture while hand steering is enabled. The room camera fills
+the view behind the pieces while the back wall is transparent. Floor, ceiling
+and side walls remain solid. The opacity control starts at 100%. The five guide steps
 each show an inline hand illustration. Move uses hand up for forward, down for
 back and sideways for strafe. The owner still verifies hand feel on the
 deployed build in S13-20.

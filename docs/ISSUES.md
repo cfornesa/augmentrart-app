@@ -21787,7 +21787,7 @@ The merge and all gates passed. The S13-22.1 prompt, record and merge record are
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
-- **Branch:** `feat/s13-22-camera-placement`
+- **Branch:** `feat/s13-22-camera-feed`
 - **Status:** Open
 
 **1. Deliverables**
@@ -21805,7 +21805,32 @@ As this entry's Data structures and algorithms, corrected by the record.
 As this entry's Testing. Then, as separate commands: `npm run check`; `npm test` (fresh disposable database `augmentrart_s13_22_camera_placement_test`; `_2` if taken, never drop or reuse one); `npm run build`; a Playwright run at 375, 768 and 1280 (simulated, so no real-user or WCAG claim); `git diff --check` clean; the diff holds only the named files, tests and the documents.
 
 **5. Criteria and pass test**
-**Pass test:** as this entry's Criteria. A build ends with: commit, push `feat/s13-22-camera-placement`, verify the remote tip with `git ls-remote`, report all three.
+**Pass test:** as this entry's Criteria. A build ends with: commit, push `feat/s13-22-camera-feed`, verify the remote tip with `git ls-remote`, report all three.
+
+**Build record (S13-22.2)**
+
+**1. Deliverables**
+Moved the stable camera host before the room world, removed the corner placement, and updated the design and browser proof. The build remains Open until the S13-22.3 merge.
+
+**2. Functionalities**
+CONFIRMED by simulated browser checks at 375 and 1280. The feed fills the scene behind the pieces. The back wall becomes transparent while video exists. Floor, ceiling and side walls remain solid. The opacity slider still starts at 100% and controls the video. Hand steering reaches ready.
+
+**3. Data structures and algorithms**
+The existing video, stream and tracking path remain unchanged. CSS positions the host and video across the scene. No setting or stored data was added. The existing S13-14 composition reads the new rectangle and stacking order.
+
+**4. Testing**
+- First full run on `augmentrart_s13_22_run_185221` failed the existing selector assertion. The room-specific selector was retained for clipping.
+- Full runs on `augmentrart_s13_22_run_185239` and `augmentrart_s13_22_run_185800` passed 373/373 with no skips. No reported intermittent AI route failure occurred.
+- `npm run check` and the web build with the main checkout environment passed. Vite reported its chunk-size warning.
+- `npx tsx tests/handNavigation.browser.ts` ran against the local server with a deterministic simulated stream and browser database `augmentrart_s13_22_browser_185301`. At 375 and 1280, geometry, opacity, guide, hand-ready state and downloaded PNG checks passed. The PNG samples showed both mirrored feed colours across multiple back-wall rows. Camera-off ceiling and floor samples matched the baseline. Live pieces can finish loading between captures.
+
+**5. Criteria and pass test**
+CONFIRMED by the downloaded-pixel test. Capture code required no change. `git diff --check` passed. Real camera and iPhone behavior remain for the owner's walk.
+
+**Ramifications**
+- The room feed stays behind the solid room surfaces and pieces. Camera off restores the original back wall and hides the empty host.
+- Piece and exhibit camera placement, shared tracking, opacity defaults and screenshot composition are unchanged.
+- Slice 13 status counts remain 28 Open and 107 Closed. Slices 9 to 12 remain at zero Open.
 
 #### Prompt S13-22.3: merge of `feat/s13-22-camera-placement`
 
