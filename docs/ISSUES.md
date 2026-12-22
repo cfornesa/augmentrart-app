@@ -21500,8 +21500,8 @@ CONFIRMED: this merge record is Closed and S13-21 through S13-26 remain Open. Th
 
 - **Depends on:** S13-23 merged (true: one view-angle limit is shared by hand Look, Orbit and the turn buttons, and S13-23 settles it). S13-22 first is a sequencing choice: the two share files, not logic.
 - **Creates:** tests; any new file is named by the entry's record prompt
-- **Changes:** `src/core/handGrammar.ts`, `src/web/features/rooms/SilentRoomController.ts`, `src/web/features/rooms/movement.ts`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/sharedTracking.ts`, `src/web/components/scheme/Toast.tsx`, `src/web/features/instruments/InstrumentControls.tsx`, `src/core/pieceDocument.ts`, `src/web/components/HandGuide.tsx` (only where a gesture's words change), `src/web/styles.css`, tests, `docs/ISSUES.md`, `docs/DESIGN.md` (to be proven by S13-21.1)
-- **GitHub number:** none yet
+- **Changes:** `src/core/handGrammar.ts`, `src/core/pieceDocument.ts`, `src/core/pieceCapabilities.ts` (only where a gesture's words change), `src/web/sharedTracking.ts`, `src/web/features/rooms/SilentRoomController.ts`, `src/web/features/rooms/movement.ts`, `src/web/features/rooms/CollectionRoom.tsx`, `src/web/features/rooms/RoomCamera.tsx`, `src/web/features/instruments/InstrumentControls.tsx`, `src/web/components/scheme/Toast.tsx`, `src/web/styles.css`, `tests/handGrammar.test.ts`, `tests/roomHandStep.test.ts`, `tests/handVisuals.test.ts`, `tests/handNavigation.browser.ts`, `tests/pieceDocument.test.ts`, `tests/sharedTracking.test.ts`, `tests/pieceCapabilities.test.ts`, `tests/overlayGuide.test.ts`, `docs/ISSUES.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md` (proven by the S13-21.1 record)
+- **GitHub number:** 178
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
 - **Status:** Open
 - **Source anchor:** S13-20.4, hand pass FAIL; return path S13-10
@@ -21566,6 +21566,124 @@ None.
 
 **5. Criteria and pass test**
 **Pass test:** the record is committed, pushed on `docs/s13-21-hand-fix-record` and verified with `git ls-remote`. It is a record and an implementation go for nothing; the build waits for Prompt S13-21.2 and the owner's sign-off.
+
+#### Record S13-21.1: proven paths, current behaviour and build decisions
+
+- **Status:** Open
+
+Read-only, from a fresh clone at `origin/main` `cf59e04da26abce4af3f5f40ea5c209feae77e94`; Claude Code (desktop app), Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5). No code, suite or browser was run: behaviour comes from reading, and figures are arithmetic on the code. The original was read, files only, in the owner's local checkout of Augment Humankind (`f94dca489a60c0a407edbade412888f3c23ddf1a`); it is evidence outside the pinned main. GitHub issue #178. This record was pushed on `docs/s13-21-hand-navigation-record` (the branch the run's starter names; the prompt line below says `docs/s13-21-hand-fix-record`). It closes at the S13-21.3 merge. Issue #178 itself closes only when the S13-20.7 retest records the owner's hand pass and the S13-20.5 walk merge lands; the S13-21.3 merge closes this entry's lines, not the issue.
+
+**The owner's evidence (S13-20.4, group 1; the pill quote is from this run's starter).** "Unsatisfactory." "Only zoom in and out work properly it appears. The other hand gesture controls don't work as well if at all. Rotate has only worked in a limited capacity." "Stop and drift works." "Hand steering ready is stuck" (recorded under group 4; the starter calls it F-4b). The pill read "HAND STEERING READY · Look" while the raised hand stood in the feed. The Dec 19 comment (#151, 7877575550) holds no dead zone, smoothing or per-gesture pass value; S13-20.7 is the judge.
+
+**1. Deliverables: the proven paths**
+
+*1.0 What S13-22 and S13-23 changed in the hand path.*
+- CONFIRMED (diff, `464aaea`): S13-22 moved only the camera host in `CollectionRoom.tsx`. No hand code.
+- CONFIRMED (diff, `a2f5e11`): S13-23 removed the 55° clamp from hand Look (`CollectionRoom.tsx:370`), turned the view about the visitor's eye, and set button turns to 5° (`CollectionRoom.tsx:313`; `pieceDocument.ts:215-216`). The hand gain, grammar and controller are unchanged.
+- CONFIRMED (diff from the S13-10 build `bfaf895`): `handGrammar.ts`, `SilentRoomController.ts`, `movement.ts`, `RoomCamera.tsx`, `sharedTracking.ts` and `Toast.tsx` are unchanged since. The guide's words moved to `src/core/pieceCapabilities.ts:6-12` (S13-15).
+
+*1.1 Look and rotate (room).*
+- CONFIRMED path: tracker sample (`sharedTracking.ts:56-71`), mirrored wrist (`RoomCamera.tsx:39-41`), grammar (`handGrammar.ts:36-50`: EMA .22 per sample, look dead zone .008 on the smoothed wrist, anchor advances on emission), `SilentRoomController.ts:12` (adds the delta), `:24-27` (frame loop takes it, dropped if 250 ms old), `CollectionRoom.tsx:369-370` (yaw += x × 150, pitch += y × 150, pitch held in ±28°).
+- CONFIRMED: there is **no top speed** on this path. Turn is displacement, not rate: **150° of yaw for a wrist move of one full frame width** (.15 is 22.5°, .5 is 75°). The speed is 150 × the hand's speed in frame widths per second.
+- CONFIRMED: `handTurnTarget` and `roomHandStep` (the 108°/s cap, the .04 zone, the .12 s easing, `movement.ts:36-62`) have no caller in `src`; only `tests/roomHandStep.test.ts` uses them. The rejected 12.4°/s at .15 belongs to that dead path.
+- CONFIRMED: the mapping is relative with no held rate. Bringing the hand back turns the view back. The only clutch is to lower the hand out of frame, or pinch, then start again (`handGrammar.ts:26-30,45`). One sweep cannot turn past about 150°, so a full circle needs repeated clutching that nothing tells the visitor about. **LIKELY this is the "limited capacity".** The original has the same relative form at 396°/width and 252°/height (`sonic-controller.js:1474-1490`), 2.6 times AugmentrART's gain.
+- CONFIRMED: removing the 55° clamp did not raise the gain; it only stopped cutting long sweeps.
+- CONFIRMED: smoothing is per sample, not per time (the original scales it by elapsed time, `:1655`). LIKELY a small lag. One absent sample while unpinched resets the anchor and loses the movement across the gap.
+- **Build decision:** keep the relative mapping and its release behaviour; raise the room gain to the original's 396°/width yaw and 252°/height pitch as named constants (ASSUMPTION until the owner tries them); keep the ±28° pitch limit; no new rate mode. Direction stays as built (hand right is the Turn right direction); it is not a reported fault. The guide's Look step says that lowering the hand and raising it again continues the turn.
+
+*1.2 Move (pinch and hold, lock, follow).*
+- CONFIRMED path: pinch enters at ratio ≤ .42, leaves at ≥ .62 (`handGrammar.ts:39-40`); 160 ms candidate, then lock (`:52-59`); offset from the lock point × 4, dead zone .12 (wrist offset .03), clamped ±1 (`:70-72`); `SilentRoomController.ts:22` calls `moveRoom`; full speed 180 units/s from offset .25. Signs are correct since S13-10 (hand up is forward).
+- **M-a, the pose is re-read on every locked sample.** CONFIRMED: `pointing` is computed live from index and middle finger distances (`sharedTracking.ts:69`), read at the lock and again on every later sample (`handGrammar.ts:58,69`). Any sample that reads not pointing is **Orbit**, and the room then turns instead of walking (`SilentRoomController.ts:21`). The index finger bends to meet the thumb in a pinch. The original fixes the mode from a stable pose **before** the pinch and never re-reads it (`sonic-controller.js:1554-1603,1667,1688`), for exactly this reason by its own comment. **LIKELY the main cause** that Move fails or flickers while zoom works, since zoom is decided before pose matters (`handGrammar.ts:61-68`).
+- **M-b, a palm change resets the travel anchor.** CONFIRMED: palm size (wrist to middle knuckle, 3D) is not smoothed (`handGrammar.ts:12-15` filters x and y only). A change of 1.8% since the last zoom step emits Zoom and sets `anchor = current` (`:63-67`), so the walk offset returns to zero and that sample does not move. Moving the hand up or down changes its angle and distance to the camera. The original compares sample to sample and never moves the travel anchor for zoom (`sonic-controller.js:1725-1746`). Mechanism CONFIRMED; how often it fires on the owner's hand ASSUMPTION.
+- **M-c, one absent sample drops the lock.** CONFIRMED: only `candidate` survives a gap (`handGrammar.ts:28`). The next pinch needs ratio ≤ .42 and 160 ms again, from a new anchor. Effect LIKELY; the owner's absent rate is not measured.
+- **Build decision:** (a) latch the pose before the pinch and hold it until release; (b) a zoom step no longer clears a walk in progress: the travel anchor resets on zoom only while the travel offset is inside the dead zone, so a still-handed zoom behaves as today; (c) a locked state survives an absent gap of up to 250 ms with zero motion. Unchanged: pinch band, dwell, dead zone, gain.
+
+*1.3 Orbit.*
+- CONFIRMED: the S13-10.1 finding O1 ("no gesture of its own") is **partly superseded**. S13-10.2 added an Orbit label chosen by pose (`handGrammar.ts:58,69`).
+- CONFIRMED: it still has no orbit motion. In the room it feeds the same view angle as Look, as a held rate of up to 150°/s (`SilentRoomController.ts:21`; `CollectionRoom.tsx:369-371`). In a world frame it calls the same `move()` as Look, up to about 41°/s (`pieceDocument.ts:167-177,301`). Only a `<model-viewer>` piece circles its model, and Look does that too. So Orbit looks like Look, as the entry says, and a pose misread sends Move here.
+- CONFIRMED, the original: A-Frame orbit is a camera rotation (`piece-runtime.js:2563-2567`); three pieces and the gallery room circle a target point, from sample-to-sample wrist deltas × 3.2 and × 2.4 (`piece-runtime.js:3281-3289`; `immersive-gallery.js:453-458`; `sonic-controller.js:1732-1739`).
+- **The gap the build must name:** "Orbit, visibly different from Look" needs a new motion, circling a point. AugmentrART's room has no orbit point today.
+- **Build decision:** room Orbit circles the focused piece, keeping it ahead: the sweep changes the position on an arc and the yaw together, inside the room's existing bounds. World frames with no target (A-Frame, three) keep rotation, and the record names that as a gap. Open question A.
+
+*1.4 Zoom and stop (both pass; do not break).*
+- CONFIRMED zoom path: locked, `handGrammar.ts:61-68` emits `palm / last palm − 1` once it reaches .018, capped at .12; `SilentRoomController.ts:13`; `CollectionRoom.tsx:512-513` adds it to the zoom slider (0 to 1). It passes because it needs only a locked pinch and a palm change: no pose, no anchor, no offset. A still hand emits nothing.
+- CONFIRMED stop: release gives idle and zero on that sample (`handGrammar.ts:41-44`); no hand clears the look delta (`SilentRoomController.ts:11`); 250 ms with no sample stops room and frame (`SilentRoomController.ts:17,20,25`; `pieceDocument.ts:297`).
+- **Build decision:** the .018 threshold, .12 cap, accumulation reference, release band and 250 ms guards do not change. The existing zoom and stop tests stay green unchanged.
+
+*1.5 The status pill.*
+- CONFIRMED, the planning finding stands: `Toast.tsx:8-13` prints HAND STEERING READY in every `ready` state and only appends the gesture name.
+- CONFIRMED: Look is named whenever an unpinched hand is present, moving or not (`handGrammar.ts:43-44`). A still raised hand reads "READY Look" while nothing moves: the owner's conflict.
+- CONFIRMED: Zoom is named only on the single sample that emits it, so the label flickers back to Move or Orbit.
+- CONFIRMED, two ways to be stuck on ready: (i) the words never give way (`Toast.tsx:11`); (ii) if detection throws, the tracker stops and tells no listener (`sharedTracking.ts:61-62`), so the status stays `ready` with no samples. How often (ii) happens: ASSUMPTION.
+
+| State today | Pill reads |
+|---|---|
+| Hand steering off | nothing |
+| Model and camera starting | PREPARING HAND STEERING |
+| No hand in view, or tracker stopped | HAND STEERING READY |
+| Unpinched hand, still or moving | HAND STEERING READY + Look |
+| Pinched, under 160 ms | HAND STEERING READY |
+| Locked | HAND STEERING READY + Move, Orbit or Zoom |
+| Released | READY for one sample, then READY + Look |
+| Hand lowered | HAND STEERING READY |
+
+- **Build decision (smallest shape):** one pill value, one string. The gesture is named only while in use: Look for 250 ms after a look delta, Zoom for 250 ms after a zoom step, Move or Orbit while locked. Label hold never changes what moves.
+
+| State after the build | Pill reads |
+|---|---|
+| Off | nothing |
+| Preparing | PREPARING HAND STEERING |
+| No hand seen | NO HAND SEEN |
+| Hand seen, no action (still, or pinch not yet locked) | HAND STEERING READY |
+| Action | LOOK, MOVE, ORBIT or ZOOM, alone |
+| Action ended or released | HAND STEERING READY, at once on release |
+| Tracker stopped | pill gone; the existing "Hand navigation unavailable" note shows |
+
+NO HAND SEEN is needed (LIKELY): without it a lost hand and a still hand read the same, and the owner cannot tell a tracking fault from a threshold fault.
+
+*1.6 Readout values the owner can report.*
+- CONFIRMED: today only **Absent samples %** and **Delegate** are usable. "Frame rate" counts screen animation frames, not tracker samples (`CollectionRoom.tsx:365`). "Wrist offset" and "Implied turn" read the delta that the frame loop empties every frame (`SilentRoomController.ts:18,24-27`), so they sit near zero and mean nothing.
+- **Build decision:** the existing readout shows, for the last sample: tracker samples per second, absent %, state and gesture, pointing yes or no, pinch ratio, palm change since the last zoom step, wrist offset from the lock point. It replaces the two dead lines. High absent % or a pose or pinch value that flips is a tracking fault; steady values with a gesture that does too little is a threshold fault.
+
+*1.7 Piece views, by form.*
+
+| Form | Hand steers the view? | Same faults? | Evidence |
+|---|---|---|---|
+| World form (3D immersive: A-Frame, three, other 3D) | yes | **Yes**: pose, palm reset, dropped lock, pill. Look is weaker still: 57° per frame width | `PieceViewer.tsx:61-66,86`; `pieceDocument.ts:107,206-213,295-303`; `lookX × 250` then `× .004` rad at `:298,169` |
+| Exhibit overlay, 3D piece | yes | Yes, same script | `RoomPiece.tsx:60-71` |
+| Regular view and exhibit overlay, 2D piece; 2D gallery form | no; the piece's own code gets the samples | Pill only: reads READY, no gesture ever arrives | `worldSteering` set only at `PieceViewer.tsx:86` and `RoomPiece.tsx:14,66`; `InstrumentControls.tsx:47-52` |
+| Image view | no hand control | none | `ImmersiveImage.tsx` mounts the guide only |
+| Room's focused piece | off; hand steers the room | room rows above | `CollectionRoom.tsx:506` |
+
+- CONFIRMED: a world frame posts its gesture even when it found no camera to steer (`pieceDocument.ts:212`), so a module-only Three.js piece can read Look or Move while nothing moves. **Build decision:** post no gesture when `find()` fails. The grammar, gain and pill decisions apply to world frames; the model-viewer branch of Move turns rather than walks (`pieceDocument.ts:274-275`) and stays so.
+
+**2. Functionalities**
+
+None of its own. The build's behaviour is this entry's Deliverables with the decisions above.
+
+**3. Data structures and algorithms**
+
+No stored value and no new dependency. The grammar keeps its four states. Added inside them: a latched pose, a gap allowance for `locked`, and label hold times.
+
+**4. Testing**
+
+Nothing was run for this record. For the build, write each test first and see it fail on the current code. These cover what is UNPROVEN on the owner's hand; the readout (1.6) is the named proof step for the real rates:
+- P1 (pose): a lock that starts pointing stays Move when later pinched samples read not pointing.
+- P2 (palm): a walking offset keeps walking through a 2% palm change; a still-handed zoom emits exactly what it emits today.
+- P3 (gap): one absent sample while locked gives zero motion and keeps the lock; over 250 ms resets.
+- P4 (tracker stop): a detection error turns the status off.
+- Pill: every row of the second table and each transition. Room: the look gain, and Orbit keeping the focused piece ahead.
+
+**Build file list for S13-21.2** (each path CONFIRMED on the pinned tree with `git cat-file -e`): the `Changes` line of this entry, as corrected. `HandGuide.tsx` leaves (the words are in `pieceCapabilities.ts`). `docs/ARCHITECTURE.md` joins: line 2059 still states a 400 ms dwell.
+
+**5. Criteria and pass test**
+
+**Pass test for this record:** `git diff --check` clean; the diff holds only `docs/ISSUES.md`; this status line reads Open; the branch is pushed and `git ls-remote` matches the local tip. It is an implementation go for nothing.
+
+**Open questions for the owner (recommendations, not rulings).**
+- **A. Room Orbit.** Circle the focused piece (recommended), or leave Orbit as a turn and say so in the guide? The first is a new motion; the second does not meet "visibly different from Look".
+- **B. Look gain.** The original's 396°/width and 252°/height (recommended), or keep 150 and rely on clutching?
+- **C. Pill words.** NO HAND SEEN, and the action name alone (recommended), or other words?
 
 #### Prompt S13-21.2: build
 
