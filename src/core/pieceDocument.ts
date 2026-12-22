@@ -212,8 +212,8 @@ const WORLD_STEERING_SCRIPT = `(function(){
       parent.postMessage({type:'augmentrart:gesture',gesture:hand.gesture},'*');
     }
     if(e.data.type==='augmentrart:view-motion'){
-      if(e.data.motion==='turn-left') move(-15/0.18,0);
-      if(e.data.motion==='turn-right') move(15/0.18,0);
+      if(e.data.motion==='turn-left') move(-5/0.18,0);
+      if(e.data.motion==='turn-right') move(5/0.18,0);
       if(e.data.motion==='float' && find() && target.kind!=='model'){
         target.item.position.y+=e.data.amount;
       }

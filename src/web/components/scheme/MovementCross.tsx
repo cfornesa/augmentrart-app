@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, type PointerEvent } from 'react';
 
+export const TURN_REPEAT_MS = 90;
 export type Direction = 'forward' | 'back' | 'left' | 'right';
 type PressHandlers = { onPressStart: () => void; onPressEnd: () => void };
 
@@ -7,6 +8,7 @@ function PressButton({ name, className, icon, onPressStart, onPressEnd }: PressH
   name: string; className: string; icon: string;
 }) {
   const active = useRef<{ id: number; button: HTMLButtonElement } | null>(null);
+  const keyboard = useRef(false);
   const handlers = useRef({ onPressStart, onPressEnd });
   handlers.current = { onPressStart, onPressEnd };
 
@@ -42,7 +44,20 @@ function PressButton({ name, className, icon, onPressStart, onPressEnd }: PressH
   return (
     <button type="button" className={`scheme-press-button ${className}`} aria-label={name}
       onPointerDown={start} onPointerUp={finish} onPointerCancel={finish}
-      onLostPointerCapture={end} onPointerLeave={finish} onBlur={end}
+      onLostPointerCapture={end} onPointerLeave={finish} onBlur={() => {
+        end();
+        if (keyboard.current) { keyboard.current = false; handlers.current.onPressEnd(); }
+      }}
+      onKeyDown={event => {
+        if (event.key !== ' ' && event.key !== 'Enter') return;
+        event.preventDefault();
+        if (!keyboard.current) { keyboard.current = true; handlers.current.onPressStart(); }
+      }}
+      onKeyUp={event => {
+        if (event.key !== ' ' && event.key !== 'Enter') return;
+        event.preventDefault();
+        if (keyboard.current) { keyboard.current = false; handlers.current.onPressEnd(); }
+      }}
       onPointerMove={(event) => {
         const rect = event.currentTarget.getBoundingClientRect();
         if (event.clientX < rect.left || event.clientX > rect.right ||
@@ -93,6 +108,12 @@ export function useFloatRepeat(cadence: number, move: (direction: number, amount
   return { start, stop };
 }
 
+function TurnButton({ name, icon, turn }: { name: string; icon: string; turn: () => void }) {
+  const repeat = useFloatRepeat(TURN_REPEAT_MS, () => turn());
+  return <PressButton name={name} className="" icon={icon}
+    onPressStart={() => repeat.start(1)} onPressEnd={repeat.stop} />;
+}
+
 export function MovementCross({ onPressStart, onPressEnd, floatUp, floatDown, turnLeft, turnRight, reset }: {
   onPressStart?: (direction: Direction) => void;
   onPressEnd?: (direction: Direction) => void;
@@ -109,9 +130,9 @@ export function MovementCross({ onPressStart, onPressEnd, floatUp, floatDown, tu
         ))}
       </div>
       {(turnLeft || turnRight || reset) && <div className="scheme-float">
-        {turnLeft && <button type="button" className="scheme-press-button" aria-label="Turn left" onClick={turnLeft}>↶</button>}
+        {turnLeft && <TurnButton name="Turn left" icon="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12" turn={turnLeft} />}
         {reset && <button type="button" className="scheme-press-button" aria-label="Reset view" onClick={reset}>⌂</button>}
-        {turnRight && <button type="button" className="scheme-press-button" aria-label="Turn right" onClick={turnRight}>↷</button>}
+        {turnRight && <TurnButton name="Turn right" icon="m16 5 5 5-5 5m5-5H10a6 6 0 0 0 0 12" turn={turnRight} />}
       </div>}
       {(floatUp || floatDown) && <div className="scheme-float">
         {floatUp && <PressButton name="Float up" className="" icon="M5 16l7-8 7 8" {...floatUp} />}

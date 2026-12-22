@@ -22071,6 +22071,34 @@ As this entry's Testing. Then, as separate commands: `npm run check`; `npm test`
 **5. Criteria and pass test**
 **Pass test:** as this entry's Criteria. A build ends with: commit, push `feat/s13-23-overlay-buttons`, verify the remote tip with `git ls-remote`, report all three.
 
+#### Build record S13-23.2
+
+- **Status:** Open
+
+**1. Deliverables**
+
+CONFIRMED: Turn repeats on the room and piece views. Room geometry extends behind the eye, camera controls has a video icon, and exhibit header padding is corrected.
+
+**2. Functionalities**
+
+Turn steps 5 degrees and repeats every 90 ms. Room yaw is unrestricted. Image and gallery yaw retain their 55 and 45 degree limits. Direction movement remains at 40 ms.
+
+**3. Data structures and algorithms**
+
+The existing press and repeat helpers handle turns. The room transform rotates around the eye at 850 px. No stored data changes.
+
+**4. Testing**
+
+CONFIRMED: npm test passed 374 tests on augmentrart_s13_23_run_191944. A second run on augmentrart_s13_23_run_192120 failed the new world-steering test because its fixture omitted worldSteering. The corrected run on augmentrart_s13_23_run_192143 passed 375 tests. TypeScript check and web build passed with a Vite chunk-size warning. Browser proof results follow.
+
+**5. Criteria and pass test**
+
+CONFIRMED at 375 and 1280 px: room tap 5 degrees, two-second hold 115 degrees, keyboard hold reached 235 degrees, and release stopped repeat. Gallery tap 5 degrees and hold reached its 45 degree limit. Exhibit icon offsets were 0 px at both widths. Browser proof passed at both widths. Camera controls and Take screenshot remain separately named.
+
+**Ramifications**
+
+ASSUMPTION: The rear wall closes the room behind the visitor. Turned views change with the eye-centred rotation. The image retains its 55 degree limit and the gallery retains 45 degrees.
+
 #### Prompt S13-23.3: merge of `feat/s13-23-overlay-buttons`
 
 - **Kind:** merge

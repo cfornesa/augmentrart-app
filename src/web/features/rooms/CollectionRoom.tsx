@@ -32,6 +32,7 @@ const start = { x: 0, z: 0 };
 const directionKeys: Record<Direction, RoomDirection> = { forward: 'ArrowUp', back: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
 const icons = {
   view: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+  video: 'M3 6h12v12H3Zm12 4 6-4v12l-6-4',
   shot: 'M3 7h4l2-3h6l2 3h4v13H3Zm9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
   sound: 'M3 9h4l5-5v16l-5-5H3Zm12-1q5 4 0 8m3-12q9 8 0 16',
   settings: 'M4 7h16M4 12h16M4 17h16M8 4v6m8-1v6m-6-1v6',
@@ -309,7 +310,7 @@ export default function CollectionRoom() {
   function advanceMotion(key: Motion) {
     if (key === 'TurnLeft' || key === 'TurnRight') {
       const previous = angleRef.current;
-      const y = Math.max(-55, Math.min(55, previous.y + (key === 'TurnLeft' ? -15 : 15)));
+      const y = previous.y + (key === 'TurnLeft' ? -5 : 5);
       if (y === previous.y) return false;
       angleRef.current = { ...previous, y }; setAngle(angleRef.current); return true;
     }
@@ -366,7 +367,7 @@ export default function CollectionRoom() {
       if (overlay === null) {
         setGesture(current => { const next = controller.gesture(now); return current === next ? current : next; });
         const look = controller.look(now);
-        if (look.x || look.y) setAngle(a => ({ x: Math.max(-28, Math.min(28, a.x + look.y*150)), y: Math.max(-55, Math.min(55, a.y + look.x*150)) }));
+        if (look.x || look.y) setAngle(a => ({ x: Math.max(-28, Math.min(28, a.x + look.y*150)), y: a.y + look.x*150 }));
         setPosition(p => controller.step(p, angleRef.current.y, extent, elapsed, now));
       }
       animation = requestAnimationFrame(tick);
@@ -410,7 +411,7 @@ export default function CollectionRoom() {
           cancelGlide(); dragged.current = false; drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerMove={e => { const d = drag.current; if (!d) return;
           if (Math.abs(e.clientX-d.x) + Math.abs(e.clientY-d.y) > 2) dragged.current = true;
-          setAngle(a => ({ x: Math.max(-28, Math.min(28, a.x + (e.clientY-d.y)*.18)), y: Math.max(-55, Math.min(55, a.y + (e.clientX-d.x)*.18)) }));
+          setAngle(a => ({ x: Math.max(-28, Math.min(28, a.x + (e.clientY-d.y)*.18)), y: a.y + (e.clientX-d.x)*.18 }));
           drag.current = { x: e.clientX, y: e.clientY }; }}
         onClick={e => {
           if (dragged.current || (e.target as HTMLElement).closest('button, a, iframe, input, select, .scheme-settings, .scheme-zoom')) return;
@@ -425,7 +426,7 @@ export default function CollectionRoom() {
           '--room-wall': look.wall === ROOM_LOOK_DEFAULTS.wall ? undefined : look.wall,
           '--room-floor': look.floor === ROOM_LOOK_DEFAULTS.floor ? undefined : look.floor,
           '--room-ceiling': look.ceiling === ROOM_LOOK_DEFAULTS.ceiling ? undefined : look.ceiling,
-          "--wall-length": `${layout.wallLength}px`, transform: `translateZ(${(zoom - .5) * 400}px) rotateX(${angle.x}deg) rotateY(${angle.y}deg) translate3d(${-position.x}px,${height}px,${-position.z}px)` } as React.CSSProperties}>
+          "--wall-length": `${layout.wallLength}px`, transform: `translateZ(${(zoom - .5) * 400}px) translateZ(850px) rotateX(${angle.x}deg) rotateY(${angle.y}deg) translateZ(-850px) translate3d(${-position.x}px,${height}px,${-position.z}px)` } as React.CSSProperties}>
           <div className="room-back-wall" />
           <div className="room-floor" /><div className="room-ceiling" />
           <div className="room-end room-end--left" /><div className="room-end room-end--right" />
@@ -446,7 +447,7 @@ export default function CollectionRoom() {
           const index = pieces.findIndex(p => p.slug === focus);
           if (index >= 0) void open(index);
         } : undefined} />
-        <IconButton name="Camera" icon={roomIcon(icons.shot)} onClick={() => setOpenDialog('camera')} />
+        <IconButton name="Camera controls" icon={roomIcon(icons.video)} onClick={() => setOpenDialog('camera')} />
         <IconButton name="Take screenshot" icon={roomIcon(icons.shot)} onClick={shot.capturing ? undefined : () => void shot.capture()} />
         <span className="overlay-trigger" onClickCapture={e => { e.preventDefault(); e.stopPropagation(); setOpenDialog('download'); }}>
           <RoomDownload icon={roomIcon(icons.download)} />
@@ -463,7 +464,7 @@ export default function CollectionRoom() {
           onClick={() => { setOpenDialog(null); void toggle(); }} />
       </ButtonGroup>
       <MovementCross onPressStart={direction => startMove(directionKeys[direction])} onPressEnd={stop}
-        turnLeft={() => { startMove('TurnLeft'); stop(); }} turnRight={() => { startMove('TurnRight'); stop(); }} reset={() => { resetView(); setHeight(0); }}
+        turnLeft={() => { cancelGlide(); stop(); advanceMotion('TurnLeft'); }} turnRight={() => { cancelGlide(); stop(); advanceMotion('TurnRight'); }} reset={() => { resetView(); setHeight(0); }}
         floatUp={{ onPressStart: () => floating.start(1), onPressEnd: floating.stop }}
         floatDown={{ onPressStart: () => floating.start(-1), onPressEnd: floating.stop }} />
       <ZoomSlider value={zoom} onChange={setZoom} />

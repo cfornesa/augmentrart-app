@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { floatAmount, MovementCross } from '../src/web/components/scheme/MovementCross.js';
+import { floatAmount, MovementCross, TURN_REPEAT_MS } from '../src/web/components/scheme/MovementCross.js';
 import { OverlayDialogPanel } from '../src/web/components/WallOverlay.js';
 
 test('float speed follows hold length and caps', () => {
@@ -26,3 +26,5 @@ test('dialog shell exposes its name and close control', () => {
   assert.match(html, /role="dialog" aria-label="Download"/);
   assert.match(html, /aria-label="Close Download"/);
 });
+
+test('turn repeat uses the piece cadence', () => assert.equal(TURN_REPEAT_MS, 90));

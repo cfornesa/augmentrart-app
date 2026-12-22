@@ -47,7 +47,7 @@ try {
     await page.getByRole('button', { name: 'Close guide' }).click();
     const start = page.getByRole('button', { name: 'Start camera', exact: true });
     const offPixels = await capturePixels(page);
-    await page.getByRole('button', { name: 'Camera', exact: true }).click();
+    await page.getByRole('button', { name: 'Camera controls', exact: true }).click();
     await start.click();
     await expect(page.locator('.room-camera-wall video')).toBeVisible();
     await expect.poll(() => page.locator('.room-camera-wall video').evaluate(v => (v as HTMLVideoElement).readyState)).toBeGreaterThan(1);
@@ -72,7 +72,7 @@ try {
     expect(rowsWith(0, 5, cyan)).toBeGreaterThanOrEqual(2);
     expect(rowsWith(5, 10, magenta)).toBeGreaterThanOrEqual(2);
     expect(offPixels.some(p => cyan(p) || magenta(p))).toBe(false);
-    await page.getByRole('button', { name: 'Camera', exact: true }).click();
+    await page.getByRole('button', { name: 'Camera controls', exact: true }).click();
     let unblock!: () => void;
     const gate = new Promise<void>(resolve => { unblock = resolve; });
     await page.route('**/vendor/instruments/model.task', async route => { await gate; await route.continue(); });
