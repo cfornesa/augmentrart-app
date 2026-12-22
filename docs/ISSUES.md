@@ -22434,6 +22434,96 @@ and `git diff --check` passed. The build warned about chunk size.
 and this merge record both read Closed. The physical iPhone proof remains
 **UNPROVEN** until the owner's deployed phone retest.
 
+#### Prompt S13-20.F17: camera-off pieces in room pictures
+
+- **Kind:** build
+- **Tool:** Codex (desktop app)
+- **Model:** GPT-6 (runtime; GPT Luna 6.1 requested)
+- **Mode:** Medium
+- **Branch:** `fix/s13-20-f17-camera-off-pieces`
+- **Status:** Open
+
+**1. Deliverables**
+
+**CONFIRMED:** `roomPicture.ts` paints the back wall before the other room planes. `roomCapture.test.ts` covers the turned-wall ordering. This record accompanies the change.
+
+**2. Functionalities**
+
+**CONFIRMED:** Camera-off pictures retain the facing pieces seen in the live room, including the five visible at desktop heading 90. The camera-on feed, facing labels, scene bounds and exclusion of page controls remain in place. Image-view capture is unchanged.
+
+**3. Data structures and algorithms**
+
+**CONFIRMED:** Before this change, every plane was sorted by the world-space z of its centre. At a turn the large back wall can have a greater centre z than slots attached to it. The old ascending sort paints those slots first and then covers them with the wall. With a readable feed the wall is omitted, so that overpaint cannot occur. The new comparator paints the back wall first, then retains centre-depth ordering for the remaining planes. No stored data changes.
+
+**4. Testing**
+
+**CONFIRMED:** `npm test` passed 392/392, no skips, on fresh database `augmentrart_s13_20_f17_run_174354`. `npm run check`, the web build with the main checkout environment, and `git diff --check` passed. The build reported the existing chunk-size warning.
+
+Headed Google Chrome 159.0.8154.113 used a fresh signed-out context, a fake green camera and nine locally mocked, individually coloured pieces against the built local preview. Live scene screenshots hid page controls for comparison. Downloads were read back as PNG pixels. Scene-relative coordinates below use CSS pixels. Live screenshot bounds were 360×661 and 1265×641, with saved bounds 360×660 and 1265×640 after rounding the scene size. No page controls appeared in the saved images. Proof images are in `/private/tmp/augmentrart-f17-proof/`.
+
+Piece samples below give the live and saved RGB value through the piece colour key. Each coordinate matched the listed colour in both images. Alpha was ff. A dash means no solid piece interior was visible in the live scene.
+
+| Piece | RGB |
+|---|---|
+| Piece 0 | `ff0000` |
+| Piece 1 | `00ffff` |
+| Piece 2 | `ff00ff` |
+| Piece 3 | `ffff00` |
+| Piece 4 | `ff8000` |
+| Piece 5 | `8000ff` |
+| Piece 6 | `00ff80` |
+| Piece 7 | `ff4080` |
+| Piece 8 | `4080ff` |
+| Feed | `00ff00` |
+
+| Camera / width / heading | Live pieces and sampled coordinates |
+|---|---|
+| off / 375 / 0 | Piece 0 (180,330) `ff0000` |
+| off / 375 / 30 | Piece 1 (66,330) `00ffff`; Piece 2 (180,330) `ff00ff` |
+| off / 375 / 90 | — |
+| off / 375 / 135 | — |
+| off / 375 / 180 | — |
+| off / 375 / 270 | — |
+| off / 375 / 315 | — |
+| off / 1280 / 0 | Piece 0 (633,321) `ff0000`; Piece 1 (810,321) `00ffff`; Piece 2 (1086,321) `ff00ff` |
+| off / 1280 / 30 | Piece 0 (267,321) `ff0000`; Piece 1 (540,321) `00ffff`; Piece 2 (633,321) `ff00ff`; Piece 3 (795,321) `ffff00`; Piece 4 (942,321) `ff8000`; Piece 5 (1059,321) `8000ff`; Piece 6 (1155,321) `00ff80`; Piece 7 (1236,321) `ff4080` |
+| off / 1280 / 90 | Piece 4 (30,321) `ff8000`; Piece 5 (141,321) `8000ff`; Piece 6 (216,321) `00ff80`; Piece 7 (273,321) `ff4080`; Piece 8 (315,321) `4080ff` |
+| off / 1280 / 135 | — |
+| off / 1280 / 180 | — |
+| off / 1280 / 270 | — |
+| off / 1280 / 315 | — |
+| on / 1280 / 0 | Piece 0 (633,321) `ff0000`; Piece 1 (810,321) `00ffff`; Piece 2 (1086,321) `ff00ff`; Feed (687,399) `00ff00` |
+| on / 1280 / 90 | Piece 4 (30,321) `ff8000`; Piece 5 (141,321) `8000ff`; Piece 6 (216,321) `00ff80`; Piece 7 (273,321) `ff4080`; Piece 8 (315,321) `4080ff`; Feed (822,321) `00ff00` |
+
+Scene-label bright pixels, live/saved RGB. These samples check text presence within projected label bounds. Duplicate coordinates are listed once per view.
+
+| Camera / width / heading | Point and live/saved RGB |
+|---|---|
+| off / 375 / 0 | (217,385) `eaeaec/fdfdfd` |
+| off / 375 / 30 | (33,381) `ffffff/ffffff`; (242,375) `ffffff/ffffff` |
+| off / 375 / 90 | — |
+| off / 375 / 135 | — |
+| off / 375 / 180 | — |
+| off / 375 / 270 | — |
+| off / 375 / 315 | — |
+| off / 1280 / 0 | (656,390) `f6f6f6/ffffff`; (932,390) `f7f7f8/fdfdfd`; (1223,390) `f5f5f6/ffffff` |
+| off / 1280 / 30 | (190,397) `ffffff/ffffff`; (486,385) `ffffff/ffffff`; (677,378) `ffffff/ffffff`; (829,371) `ffffff/ffffff`; (975,367) `ffffff/ffffff`; (1106,361) `ffffff/ffffff`; (1171,358) `ffffff/ffffff`; (1260,355) `ffffff/ffffff` |
+| off / 1280 / 90 | (301,347) `ffffff/ffffff`; (1,371) `ffffff/f9f9f9`; (96,363) `ffffff/ffffff`; (201,356) `ffffff/ffffff`; (253,351) `ffffff/ffffff` |
+| off / 1280 / 135 | — |
+| off / 1280 / 180 | — |
+| off / 1280 / 270 | — |
+| off / 1280 / 315 | — |
+| on / 1280 / 0 | (656,390) `f6f6f6/ffffff`; (932,390) `f7f7f8/fdfdfd`; (1223,390) `f5f5f6/ffffff` |
+| on / 1280 / 90 | (301,347) `ffffff/ffffff`; (1,371) `ffffff/f9f9f9`; (96,363) `ffffff/ffffff`; (201,356) `ffffff/ffffff`; (253,351) `ffffff/ffffff` |
+
+**5. Criteria and pass test**
+
+**CONFIRMED:** All sampled live piece interiors survived in the downloads at both widths and all seven headings. At 90 degrees on desktop all five visible pieces matched. Camera-on desktop pictures at 0 and 90 retained the feed, facing pieces and scene labels. The camera-off phone view at 90 had no visible piece interiors in this fixture. The build record stays Open until merge.
+
+**Ramifications**
+
+The redraw relies on the back wall supporting the slots. Other planes retain their existing depth sort. The browser proof used local fixtures and a fake camera. Physical phone and deployed verification remain unproven. No deployment or GitHub issue changes were made.
+
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
 - **Depends on:** S13-23 merged (true: one view-angle limit is shared by hand Look, Orbit and the turn buttons, and S13-23 settles it). S13-22 first is a sequencing choice: the two share files, not logic.
