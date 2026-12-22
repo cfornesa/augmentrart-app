@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { drawCamera, paintPieceLayers, composePieceCamera, replaceRoomCameraVideo } from '../src/web/components/WallOverlay.js';
 
-test('camera cover crop is mirrored and painted at the requested opacity', () => {
+test('camera cover crop is mirrored and painted at the requested opacity', async () => {
   const calls: unknown[][] = [];
   const ctx = {
     globalAlpha: 1,
@@ -14,17 +14,43 @@ test('camera cover crop is mirrored and painted at the requested opacity', () =>
     restore() { calls.push(['restore']); }
   };
   const video = { videoWidth: 640, videoHeight: 480 };
-  drawCamera(ctx as unknown as CanvasRenderingContext2D, video as HTMLVideoElement,
+  await drawCamera(ctx as unknown as CanvasRenderingContext2D, video as HTMLVideoElement,
     { x: 10, y: 20, width: 100, height: 100 }, .35);
   assert.deepEqual(calls, [['save'], ['rect', 10, 20, 100, 100], ['translate', 120, 0],
     ['scale', -1, 1], ['draw', .35, video, 10 + (100 - 640 * (100 / 480)) / 2, 20, 640 * (100 / 480), 100], ['restore']]);
 });
 
-for (const background of [true, false]) test('piece placement order ' + background, () => {
+for (const background of [true, false]) test('piece placement order ' + background, async () => {
   const calls: string[] = [];
-  paintPieceLayers(background, () => calls.push('piece'), () => calls.push('camera'));
+  await paintPieceLayers(background, () => calls.push('piece'), async () => { await Promise.resolve(); calls.push('camera'); });
   assert.deepEqual(calls, background ? ['camera', 'piece'] : ['piece', 'camera']);
 });
+
+for (const mode of ['bitmap', 'unavailable', 'throws', 'empty', 'draw throws'] as const) {
+  test('camera frame read: ' + mode, async () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap');
+    let closed = 0;
+    const bitmap = { width: mode === 'empty' ? 0 : 640, height: 480, close() { closed++; } };
+    const video = { videoWidth: 640, videoHeight: 480 };
+    const draws: unknown[] = [];
+    const context = { save() {}, restore() {}, beginPath() {}, rect() {}, clip() {}, translate() {}, scale() {},
+      drawImage(source: unknown) {
+        if (mode === 'draw throws' && source === bitmap) throw new Error('unsupported bitmap');
+        draws.push(source);
+      } };
+    try {
+      Object.defineProperty(globalThis, 'createImageBitmap', { configurable: true, value: mode === 'unavailable' ? undefined :
+        async (source: unknown) => { assert.equal(source, video); if (mode === 'throws') throw new Error('read failed'); return bitmap; } });
+      await drawCamera(context as unknown as CanvasRenderingContext2D, video as HTMLVideoElement,
+        { x: 0, y: 0, width: 100, height: 100 }, 1);
+      assert.deepEqual(draws, [mode === 'bitmap' ? bitmap : video]);
+      assert.equal(closed, ['bitmap', 'empty', 'draw throws'].includes(mode) ? 1 : 0);
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'createImageBitmap', original);
+      else Reflect.deleteProperty(globalThis, 'createImageBitmap');
+    }
+  });
+}
 
 test('camera off preserves original PNG bytes', async () => {
   const bytes = Buffer.from([137, 80, 78, 71, 0, 255]);
