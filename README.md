@@ -8,7 +8,7 @@ AugmentrART: a universe gallery for showcasing interactive, AI-assisted art. You
 
 AugmentrART is a place where creators build interactive pieces and show them in their own rooms and worlds. It is designed around pro-worker principles: creators keep control of their work, and they keep, publish, and export it on their own terms.
 
-A piece is HTML, CSS, and JavaScript with metadata. Pieces live in collection rooms. Visitors walk a room, open a piece, and experience it as its maker intended, on the web first, across browser, desktop, and mobile.
+A piece is HTML, CSS, and JavaScript with metadata. Pieces live in collection rooms. Visitors walk a room, open a piece, and experience it as its maker intended, on the web first, in desktop and mobile browsers.
 
 ## What you can do
 
