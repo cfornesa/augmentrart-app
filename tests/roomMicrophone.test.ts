@@ -55,3 +55,19 @@ test('track loss, refusal and cancellation release resources', async () => {
   assert.equal(late.track.readyState, 'ended');
   assert.equal(pending.states.at(-1), 'idle');
 });
+
+test('microphone mute and volume control the independent graph', async () => {
+  const { track, stream } = trackDouble();
+  const calls: Array<boolean | number | string[]> = [];
+  const mic = createRoomMicrophone(() => {}, {
+    startAudio: async () => {}, acquire: async () => stream,
+    connect: (_stream, effects, volume) => {
+      calls.push(effects, volume);
+      return { unmute: on => calls.push(on), volume: value => calls.push(value), dispose() {} };
+    }
+  });
+  await mic.press(['chorus'], .7);
+  mic.unmute(true); mic.volume(.4); mic.unmute(false); mic.stop();
+  assert.deepEqual(calls, [['chorus'], .7, true, .4, false]);
+  assert.equal(track.readyState, 'ended');
+});

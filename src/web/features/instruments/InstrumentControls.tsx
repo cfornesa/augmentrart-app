@@ -358,15 +358,15 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   if (binding.mic && !portable && !(typeof __DOWNLOAD_BUILD__ !== 'undefined' && __DOWNLOAD_BUILD__)) {
     micButton = button('Start microphone', () => {
       if (micActive || micPending) { stopMic(); return; }
-      if (!audio() || !chain) return;
+      void Tone.start().catch(() => { status.textContent = 'Sound could not start.'; });
       const current = ++micGeneration;
       micPending = true; status.textContent = '';
+      if (micButton) micButton.textContent = 'Cancel microphone';
       const frames = viewer.querySelectorAll('iframe');
       const frame = frames[frames.length - 1];
       micObserver = new MutationObserver(() => { if (!frame?.isConnected) stopMic(); });
       micObserver.observe(document, { childList: true, subtree: true });
-      micChain = createEffects(micEffect ? [micEffect] : [], 1, false);
-      micChain.master.connect(chain.input);
+      micChain = createEffects([...new Set([...(binding.effects ?? []), ...(micEffect ? [micEffect] : [])])], micMuted ? 0 : volume);
       void microphone.start(micChain.input).then(started => {
         if (!started || current !== micGeneration || disposed) return;
         micPending = false; micActive = true;
@@ -380,6 +380,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     unmuteButton = button('Unmute microphone', () => {
       const unmute = unmuteButton?.textContent === 'Unmute microphone';
       microphone.unmute(unmute);
+      if (micChain) micChain.master.gain.value = unmute && !micMuted ? volume : 0;
       if (unmuteButton) unmuteButton.textContent = unmute ? 'Mute microphone' : 'Unmute microphone';
     });
     unmuteButton.hidden = true;
@@ -393,15 +394,16 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
   }
   function stopAudio() {
     stopSteps();
-    stopMic();
     if (piano || theremin || chain) {
       piano?.dispose(); theremin?.dispose(); movementFilter?.dispose(); movementFilter = null; piano = null; theremin = null; chain?.dispose(); chain = null;
-      void (Tone.getContext().rawContext as AudioContext).suspend().catch(() => {});
+      if (!micActive && !micPending) void (Tone.getContext().rawContext as AudioContext).suspend().catch(() => {});
     }
   }
+  let micMuted = false;
   function roomSound(event: Event) {
     const state = (event as CustomEvent<import('../../components/roomSound.js').RoomSoundState>).detail;
-    enabled = !state.muted && state.engineOn; volume = state.volume; updateVolume();
+    enabled = !state.muted && state.engineOn; volume = state.volume; micMuted = state.muted; updateVolume();
+    if (micChain) micChain.master.gain.value = micMuted ? 0 : volume;
     if (!state.engineOn) { releaseAxis(); stopAudio(); }
   }
   if (binding.controls) host.addEventListener('exhibit-sound', roomSound);
@@ -423,7 +425,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     sound.hidden = slider.hidden = true;
     if (!c.sound && automatic) automatic.hidden = true;
   }
-  const stop = button('Stop', () => { stopCamera(); keys.hidden = true; axis.hidden = true; releaseAxis(); stopAudio(); });
+  const stop = button('Stop', () => { stopCamera(); stopMic(); keys.hidden = true; axis.hidden = true; releaseAxis(); stopAudio(); });
   host.append(opacityLabel, rangeControls, keys, axis, status);
   const sections: Record<string, Node[]> = {
     sound: [sound, slider, ...voiceSelectors.map(select => select.parentElement!)],
@@ -438,7 +440,7 @@ export function mountInstrument(host: HTMLElement, viewer: HTMLElement, binding:
     const section = document.createElement('div'); section.dataset.instrumentSection = name;
     section.append(...nodes); host.append(section);
   }
-  function leave() { stopCamera(); stopAudio(); }
+  function leave() { stopCamera(); stopMic(); stopAudio(); }
   window.addEventListener('pagehide', leave);
   return () => {
     host.removeEventListener('exhibit-sound', roomSound);
