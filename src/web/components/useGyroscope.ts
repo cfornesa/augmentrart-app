@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { lookChange, orientationLook, type Look } from '../../core/gyroscope.js';
+import { hasOrientationReading, isPermissionGatedIOS, lookChange, orientationLook, type Look } from '../../core/gyroscope.js';
 
 const driverEvent = 'augmentrart:view-driver';
 type Driver = 'hand' | 'gyroscope';
@@ -16,7 +16,8 @@ export function useGyroscope(onLook: (change: Look) => void, enabled = true) {
   const previous = useRef<Look | null>(null);
   const pending = useRef(0);
   const [available, setAvailable] = useState(() =>
-    typeof window !== 'undefined' && typeof (window.DeviceOrientationEvent as Sensor | undefined)?.requestPermission === 'function');
+    typeof window !== 'undefined' && isPermissionGatedIOS(navigator.platform, navigator.maxTouchPoints,
+      typeof (window.DeviceOrientationEvent as Sensor | undefined)?.requestPermission === 'function'));
   const [active, setActive] = useState(false);
   const [error, setError] = useState(false);
   const stop = useCallback(() => { pending.current++; previous.current = null; setActive(false); }, []);
@@ -34,8 +35,7 @@ export function useGyroscope(onLook: (change: Look) => void, enabled = true) {
   useEffect(() => {
     if (!enabled) return;
     function orient(event: DeviceOrientationEvent) {
-      if (event.alpha === null || event.beta === null || event.gamma === null ||
-          ![event.alpha, event.beta, event.gamma].every(Number.isFinite)) return;
+      if (!hasOrientationReading(event)) return;
       setAvailable(true);
       if (!active || !enabled) return;
       const next = orientationLook({ alpha: event.alpha, beta: event.beta, gamma: event.gamma });
