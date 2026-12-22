@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { drawCamera, paintPieceLayers, composePieceCamera, replaceRoomCameraVideo } from '../src/web/components/WallOverlay.js';
+import { drawCamera, paintPieceLayers, composePieceCamera } from '../src/web/components/WallOverlay.js';
 
 test('camera cover crop is mirrored and painted at the requested opacity', async () => {
   const calls: unknown[][] = [];
@@ -56,25 +56,4 @@ test('camera off preserves original PNG bytes', async () => {
   const bytes = Buffer.from([137, 80, 78, 71, 0, 255]);
   const blob = await composePieceCamera('data:image/png;base64,' + bytes.toString('base64'), null);
   assert.deepEqual(Buffer.from(await blob.arrayBuffer()), bytes);
-});
-
-test('room camera replacement stays in the wall and retains opacity', () => {
-  const image = { style: { cssText: '', transform: '', objectFit: '' }, src: '', alt: '' };
-  let replacement: unknown;
-  const video = {
-    style: { cssText: 'opacity: 0.35; transform: scaleX(-1);' },
-    replaceWith(node: unknown) { replacement = node; }
-  };
-  const copy = {
-    querySelector(selector: string) {
-      assert.equal(selector, '.room-camera-wall video');
-      return video;
-    },
-    ownerDocument: { createElement(tag: string) { assert.equal(tag, 'img'); return image; } }
-  };
-  replaceRoomCameraVideo(copy as unknown as HTMLElement, 'data:image/png;base64,frame');
-  assert.equal(replacement, image);
-  assert.equal(image.style.cssText, video.style.cssText);
-  assert.equal(image.style.transform, 'none');
-  assert.equal(image.src, 'data:image/png;base64,frame');
 });

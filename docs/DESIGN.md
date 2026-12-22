@@ -765,7 +765,7 @@ camera, movement and sound share a row. Instrument and microphone mounts remain
 available for their later builds.
 
 **CONFIRMED** Outside an exhibit, a screenshot downloads the visible room scene
-as room-view.png, including controls and live pieces. The overlay downloads its
+as room-view.png, including live pieces and scene labels, without page controls. The overlay downloads its
 own frame. An unavailable scene or exhibit capture shows a plain note. Focused
 range sliders retain their native arrow controls. The piece thumbnail stays
 unchanged.
@@ -868,3 +868,11 @@ icon. Exhibit header icons are centred in their buttons.
 **CONFIRMED in simulated browser checks:** Rooms show Gyroscope first in the left button group. Image and exhibit views use an icon button, and the gallery and world forms use the text button. Motion starts off and asks permission on activation where required. Hand navigation and motion control turn each other off. The displayed view stays in place on release, and Reset view returns it to its default. Phone movement controls looking only, with a level horizon and each view's existing tilt limits.
 
 **ASSUMPTION:** Physical motion feel and the iPhone permission prompt await the owner's S13-20.7 walk.
+
+### S13-20.F16 scene labels in screenshots
+
+**CONFIRMED (implementation):** Room screenshots retain the artwork and the
+title and artist on each facing placard. The scene and camera fill the saved
+view at its displayed size. Buttons, dialogs and status pills remain on the
+page. The image view saves its artwork and surroundings. Physical iPhone
+camera behavior awaits the owner’s deployed retest.

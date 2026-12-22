@@ -1,10 +1,11 @@
+import { useRoomCapture } from './roomPicture.js';
 import { useGyroscope, gyroIcon } from '../../components/useGyroscope.js';
 import { useFloatRepeat } from '../../components/scheme/MovementCross.js';
 import { HandGuideDialog } from '../../components/HandGuide.js';
 import { useEffect, useRef, useState } from 'react';
 import { fetchGallery, type GalleryPiece } from '../../api.js';
 import { Link, useParams } from 'react-router';
-import { cloneRoomScene, ViewingEmbed, Metadata, useViewFullscreen, OverlayDialogPanel, type OverlayDialog } from '../../components/WallOverlay.js';
+import { ViewingEmbed, Metadata, useViewFullscreen, OverlayDialogPanel, type OverlayDialog } from '../../components/WallOverlay.js';
 import { ButtonGroup, IconButton, MovementCross, ZoomSlider, PanelSection, type Direction } from '../../components/scheme/index.js';
 
 const IMAGE_REPEAT_MS = 90;
@@ -24,7 +25,7 @@ export default function ImmersiveImage() {
   const { fullscreen, expanded, toggle } = useViewFullscreen(scene);
   const [height, setHeight] = useState(0);
   const floating = useFloatRepeat(90, (direction, amount) => setHeight(h => Math.max(-100, Math.min(100, h + direction * amount * 5))));
-  const [shotFailed, setShotFailed] = useState(false);
+  const shot = useRoomCapture(scene, 'room', slug + '.png');
 
   const repeat = useRef<number | null>(null);
   function stop() {
@@ -43,42 +44,6 @@ export default function ImmersiveImage() {
     repeat.current = window.setInterval(() => orbit(direction), IMAGE_REPEAT_MS);
   }
   const drag = useRef<{ x: number; y: number } | null>(null);
-  async function capture() {
-    if (!scene.current) return;
-    setShotFailed(false);
-    try {
-      const rect = scene.current.getBoundingClientRect();
-      const width = Math.round(rect.width), height = Math.round(rect.height);
-      const copy = cloneRoomScene(scene.current);
-      copy.querySelectorAll('.scheme-button-group, .immersive-tools, .scheme-settings, [role="status"]').forEach(node => node.remove());
-      const img = copy.querySelector('img');
-      if (!img) throw new Error('Missing image');
-      const response = await fetch(img.src);
-      if (!response.ok) throw new Error('Image unavailable');
-      const blob = await response.blob();
-      img.src = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result)); reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-      copy.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
-      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height +
-        '"><foreignObject width="' + width + '" height="' + height + '">' +
-        new XMLSerializer().serializeToString(copy) + '</foreignObject></svg>';
-      const rendered = new Image();
-      await new Promise<void>((resolve, reject) => {
-        rendered.onload = () => resolve(); rendered.onerror = reject;
-        rendered.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-      });
-      const canvas = document.createElement('canvas');
-      canvas.width = width; canvas.height = height;
-      const context = canvas.getContext('2d');
-      if (!context) throw new Error('Canvas unavailable');
-      context.drawImage(rendered, 0, 0);
-      const link = document.createElement('a');
-      link.href = canvas.toDataURL('image/png'); link.download = slug + '.png'; link.click();
-    } catch { setShotFailed(true); }
-  }
   useEffect(() => {
     let current = true;
     setLoading(true); setPiece(null);
@@ -122,10 +87,10 @@ export default function ImmersiveImage() {
         <IconButton name="Gyroscope" icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d={gyroIcon} /></svg>}
           pressed={gyro.active} onClick={gyro.available ? () => void gyro.toggle() : undefined} />
         {!embedded && <Link className="scheme-back" to="/room">Back to room</Link>}
-        <IconButton name="Take screenshot" icon={<span>▣</span>} onClick={() => void capture()} />
+        <IconButton name="Take screenshot" icon={<span>▣</span>} onClick={() => void shot.capture()} />
       </ButtonGroup>
       {gyro.error && <span role="status">Gyroscope permission unavailable.</span>}
-      {shotFailed && <span className="piece-shot-status" role="status">No picture could be taken.</span>}
+      {shot.captureFailed && <span className="piece-shot-status" role="status">No picture could be taken.</span>}
       <ButtonGroup side="right">
         <IconButton name="Image controls" icon={<span>⚙</span>} pressed={openDialog === 'settings'} onClick={() => setOpenDialog(openDialog === 'settings' ? null : 'settings')} />
         <IconButton name="Hand gesture guide" icon={<span>?</span>} onClick={() => setOpenDialog('guide')} />

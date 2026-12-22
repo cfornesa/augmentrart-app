@@ -1,3 +1,4 @@
+import { useRoomCapture } from './roomPicture.js';
 import { LOOK_YAW, LOOK_PITCH } from '../../../core/handGrammar.js';
 import { useAuth } from '@clerk/react';
 import { isGalleryAtmosphere, roomAtmospherePath, type GalleryAtmosphere } from '../../../core/galleryAtmosphere.js';
@@ -22,7 +23,7 @@ import RoomCamera from './RoomCamera.js';
 import { RoomDownload } from './RoomDownloads.js';
 import { InstrumentControls } from '../../components/InstrumentControls.js';
 import type { ExhibitControls } from '../../../core/exhibitControls.js';
-import WallOverlay, { ViewingEmbed, CollectionMetadata, useLoopingAudio, useRoomCapture, roomCaptureRoute, useViewFullscreen, OverlayDialogPanel, type OverlayDialog } from '../../components/WallOverlay.js';
+import WallOverlay, { ViewingEmbed, CollectionMetadata, useLoopingAudio, roomCaptureRoute, useViewFullscreen, OverlayDialogPanel, type OverlayDialog } from '../../components/WallOverlay.js';
 import { ButtonGroup, IconButton, MovementCross, ZoomSlider, PanelSection, PanelRow, type Direction } from '../../components/scheme/index.js';
 import { createSilentRoomController } from './SilentRoomController.js';
 import { orbitRoom, isRoomDirection, moveRoom, roomDirectionStep, type RoomDirection } from './movement.js';
