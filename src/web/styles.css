@@ -783,7 +783,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 max(16px, calc((100vw - 1200px) / 2));
+  padding: 0;
   background: #252234;
 }
 .chrome-home, .chrome-toggle {
@@ -799,7 +799,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
 .chrome-menu {
   position: absolute;
   top: 100%;
-  right: max(16px, calc((100vw - 1200px) / 2));
+  right: 0;
   width: min(280px, 100%);
   padding: 8px;
   background: #252234;
@@ -817,7 +817,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offs
   cursor: pointer;
   text-align: left;
 }
-.chrome-header :focus-visible { outline: 2px solid #cdbfff; outline-offset: 2px; }
+.chrome-header :focus-visible { outline: 2px solid #cdbfff; outline-offset: -3px; }
 @media (min-width: 860px) {
   .chrome-toggle { display: none; }
   .chrome-menu, .chrome-menu[hidden] {
@@ -1266,8 +1266,7 @@ body:has(.room-scene--expanded) .chrome-header { display: none; }
 .guide-backdrop { pointer-events: none; background: transparent; }
 .guide-backdrop .hand-guide { pointer-events: auto; }
 
-.scheme-switch { min-width: 3.5rem; border-radius: 2rem; padding: .4rem .7rem; cursor: pointer; }
-.scheme-switch[aria-checked="true"] { background: #6755bc; color: white; }
+
 .scheme-setting-links { display: flex; flex-wrap: wrap; gap: .5rem; }
 .instrument-dialog [data-instrument-section] { display: none; }
 .instrument-dialog[data-active="sound"] [data-instrument-section="sound"],
@@ -1304,3 +1303,43 @@ body:has(.room-scene--expanded) .chrome-header { display: none; }
 
 .room-back-wall::after { content: ""; position: absolute; inset: 0; transform: translateZ(2200px); background: #403a4d; }
 .full-art-header .scheme-icon-button { padding: 0; border: 0; border-radius: 12px; }
+
+/* The header belongs to the dialog while an exhibit is open. */
+body:has(.full-art-overlay) #root .chrome-header,
+body:has(:fullscreen) .chrome-header,
+body:has(.piece-viewer--fullscreen, .room-scene--expanded, .full-art-overlay--fullscreen) .chrome-header { display: none; }
+.full-art-overlay > .chrome-header { position: relative; flex: 0 0 var(--site-header-height); }
+.full-art-overlay .chrome-toggle, .full-art-overlay .chrome-menu > button {
+  background: transparent; color: inherit; border: 0; padding: 0 12px; border-radius: 4px;
+}
+.full-art-overlay .chrome-toggle { padding: 0; }
+@media (min-width: 860px) {
+  .full-art-overlay .chrome-menu > button { border: 1px solid currentColor; }
+}
+.standalone-view > .piece-viewer--standalone { height: calc(100dvh - var(--site-header-height)); }
+body:has(.piece-viewer--fullscreen) .standalone-view > .piece-viewer--standalone { height: 100dvh; }
+
+button.scheme-switch, .room-page button.scheme-switch, .full-art-overlay button.scheme-switch {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 56px; width: 56px; min-width: 56px; height: 44px; min-height: 44px;
+  padding: 0; border: 0; border-radius: 24px; background: transparent; cursor: pointer;
+}
+button.scheme-switch > span {
+  position: relative; width: 44px; height: 24px; border-radius: 14px;
+  background: #575260; border: 1px solid #aaa1b7;
+}
+button.scheme-switch > span::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+  background: white; border-radius: 50%;
+}
+button.scheme-switch[aria-checked="true"] > span { background: #6755bc; }
+button.scheme-switch[aria-checked="true"] > span::after { left: 23px; }
+button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset: 1px; }
+@media (min-width: 761px) and (min-height: 600px) {
+  .room-atmosphere-settings { margin: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+  .room-atmosphere-settings fieldset { margin: 12px 0; padding: 12px; }
+  .room-atmosphere-settings summary { cursor: pointer; }
+  .room-page [role="status"], .room-help { margin: 8px 16px; }
+  .admin > h1 { margin-top: 24px; }
+  .feed { padding-top: 24px; }
+}

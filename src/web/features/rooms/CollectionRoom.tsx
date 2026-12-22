@@ -1,7 +1,7 @@
 import { useAuth } from '@clerk/react';
 import { isGalleryAtmosphere, roomAtmospherePath, type GalleryAtmosphere } from '../../../core/galleryAtmosphere.js';
 import { MIC_EFFECTS } from '../../../core/sonicPresets.js';
-import { SettingsLinks, SoundSettings } from '../../components/scheme/SettingsPanel.js';
+import { SettingsLinks, SoundSettings, SettingSwitch } from '../../components/scheme/SettingsPanel.js';
 import { useFloatRepeat } from '../../components/scheme/MovementCross.js';
 import { HandStatusPill, type HandStatus } from '../../components/scheme/Toast.js';
 import { HandGuideDialog } from '../../components/HandGuide.js';
@@ -62,7 +62,7 @@ const HandReadout = memo(function HandReadout({ readout, controller }: { readout
   </aside>;
 });
 
-function OwnerAtmosphereSettings({ slug, onChange }: { slug: string; onChange(value: GalleryAtmosphere | null): void }) {
+export function OwnerAtmosphereSettings({ slug, onChange }: { slug: string; onChange(value: GalleryAtmosphere | null): void }) {
   const { getToken, isSignedIn } = useAuth();
   const [setting, setSetting] = useState<GalleryAtmosphere | null>(null);
   const [owner, setOwner] = useState(false);
@@ -119,15 +119,14 @@ function OwnerAtmosphereSettings({ slug, onChange }: { slug: string; onChange(va
       }} /></label>
       {setting && <>
         <button type="button" onClick={() => void act(() => save(null))}>Remove atmosphere</button>
-        <label>Microphone <input type="checkbox" checked={Boolean(mic)} onChange={event => {
-          const enabled = event.target.checked;
+        <div className="scheme-panel-row"><span>Microphone</span><SettingSwitch name="Microphone" checked={Boolean(mic)} onChange={enabled => {
           void act(() => save({ ...setting, mic: enabled ? { effects: [] } : false }));
-        }} /></label>
-        {mic && MIC_EFFECTS.map(effect => <label key={effect.key}><input type="checkbox" checked={mic.effects.includes(effect.key)}
-          onChange={event => {
-            const effects = event.target.checked ? [...mic.effects, effect.key] : mic.effects.filter(key => key !== effect.key);
+        }} /></div>
+        {mic && MIC_EFFECTS.map(effect => <div key={effect.key} className="scheme-panel-row"><span>{effect.name}</span><SettingSwitch name={effect.name} checked={mic.effects.includes(effect.key)}
+          onChange={enabled => {
+            const effects = enabled ? [...mic.effects, effect.key] : mic.effects.filter(key => key !== effect.key);
             void act(() => save({ ...setting, mic: { effects } }));
-          }} />{effect.name}</label>)}
+          }} /></div>)}
       </>}
     </fieldset><p role="status">{message}</p>
   </details>;

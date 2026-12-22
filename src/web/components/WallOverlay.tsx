@@ -428,15 +428,19 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
   function selectPiece(next: number) { if (next !== index) { stopSound(); select(next); } }
   function closeOverlay() { if (!renderFrame) stopSound(); close(); }
   const { fullscreen, toggle } = useViewFullscreen(view);
-  useDialogFocus(view, closeOverlay);
+  useDialogFocus(view, () => {
+    if (fullscreen) { void toggle(); return; }
+    closeOverlay();
+  });
   const parts = isValidElement<{ children: ReactNode }>(microphone) && microphone.type === Fragment
     ? Children.toArray(microphone.props.children) : [];
   const headerDownload = download ?? (parts.length ? parts[0] : null);
   const mic = parts.length ? parts.slice(1) : microphone;
   if (!piece) return null;
   const icon = (path: string) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d={path} /></svg>;
-  return createPortal(<OverlayDialogContext.Provider value={{ openDialog, setOpenDialog }}><div ref={view} className="room-overlay full-art-overlay" role="dialog" aria-modal="true" aria-label="Artwork full view" tabIndex={-1} onPointerDown={event => event.stopPropagation()}>
+  return createPortal(<OverlayDialogContext.Provider value={{ openDialog, setOpenDialog }}><div ref={view} className={`room-overlay full-art-overlay${fullscreen ? " full-art-overlay--fullscreen" : ""}`} role="dialog" aria-modal="true" aria-label="Artwork full view" tabIndex={-1} onPointerDown={event => event.stopPropagation()}>
     <span data-focus-start tabIndex={0} aria-hidden="true" />
+    {!fullscreen && window.self === window.top && viewing.Header && <viewing.Header onNavigate={closeOverlay} />}
     <header className="full-art-header">
       <strong>{piece.title}</strong>
       <IconButton name="Sound" icon={icon('M3 9h4l5-5v16l-5-5H3Zm12-1q5 4 0 8')} pressed={activeSound.engineOn}
@@ -521,6 +525,7 @@ export type EmbedControl = import('react').ComponentType<{
 export const ViewingContext = createContext<{
   Embed?: EmbedControl;
   Info?: import('react').ComponentType<{ piece: PieceDetail }>;
+  Header?: import('react').ComponentType<{ onNavigate?(): void }>;
 }>({});
 
 export function ViewingEmbed(props: { slug: string; immersive?: boolean; embedPath?: string; pagePath?: string }) {

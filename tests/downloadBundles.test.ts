@@ -119,7 +119,8 @@ test('dialog renders selections, sized actions and 44 pixel controls', async () 
     parts: { regular: parts, immersive: parts, regularBinding: binding, immersiveBinding: binding },
     surface: 'regular', selection: FULL_SELECTION, change() {}, download() {}, busy: false, failed: false
   }));
-  assert.equal((html.match(/type="checkbox"/g) ?? []).length, 4);
+  assert.equal((html.match(/role="switch"/g) ?? []).length, 4);
+  assert.doesNotMatch(html, /type="checkbox"/);
   assert.match(html, /Full ZIP \(about /);
   assert.match(html, /Non-Camera ZIP \(about /);
   assert.ok(html.includes('min-height:44px'));
