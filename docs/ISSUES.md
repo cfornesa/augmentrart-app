@@ -21548,7 +21548,7 @@ Recorded sample sequences for each gesture, including a pinch hold with one drop
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/s13-21-hand-fix-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record section in this entry, from a fresh clone of the then-current `origin/main`. It proves: for each gesture, where it fails today and why, in the room and in the piece forms; how Augment Humankind handles Orbit, Move and its status words; which readout values the owner can report to separate a threshold fault from a tracking fault; the full list of pill states. Each claim is graded CONFIRMED, LIKELY or ASSUMPTION at the claim, and the `Changes` line is corrected to the proven paths.
@@ -21569,7 +21569,7 @@ None.
 
 #### Record S13-21.1: proven paths, current behaviour and build decisions
 
-- **Status:** Open
+- **Status:** Closed
 
 Read-only, from a fresh clone at `origin/main` `cf59e04da26abce4af3f5f40ea5c209feae77e94`; Claude Code (desktop app), Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5). No code, suite or browser was run: behaviour comes from reading, and figures are arithmetic on the code. The original was read, files only, in the owner's local checkout of Augment Humankind (`f94dca489a60c0a407edbade412888f3c23ddf1a`); it is evidence outside the pinned main. GitHub issue #178. This record was pushed on `docs/s13-21-hand-navigation-record` (the branch the run's starter names; the prompt line below says `docs/s13-21-hand-fix-record`). It closes at the S13-21.3 merge. Issue #178 itself closes only when the S13-20.7 retest records the owner's hand pass and the S13-20.5 walk merge lands; the S13-21.3 merge closes this entry's lines, not the issue.
 
@@ -21684,6 +21684,30 @@ Nothing was run for this record. For the build, write each test first and see it
 - **A. Room Orbit.** Circle the focused piece (recommended), or leave Orbit as a turn and say so in the guide? The first is a new motion; the second does not meet "visibly different from Look".
 - **B. Look gain.** The original's 396°/width and 252°/height (recommended), or keep 150 and rely on clutching?
 - **C. Pill words.** NO HAND SEEN, and the action name alone (recommended), or other words?
+
+#### Merge record S13-21.1: hand navigation record
+
+- **Kind:** merge
+- **Tool:** Codex (desktop app)
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/s13-21-hand-navigation-record`
+- **Status:** Closed
+
+**1. Deliverables**
+Merged the S13-21.1 record into `main` in `bdf024349696afe6baabd5abb3c81cf82107faea`. The close-out closes the prompt and record lines. S13-21 and its build and build-merge prompts remain Open.
+
+**2. Functionalities**
+The merge adds the read-only record of gesture paths and build decisions. No application behaviour changes.
+
+**3. Data structures and algorithms**
+No changes.
+
+**4. Testing**
+The branch diff was `docs/ISSUES.md` only, +120/−2. The merged tree passed `npm test` with 377 tests on fresh database `augmentrart_s13_21_merge_run_232752`, followed by `npm run check`, the web build and `git diff --check`. Vite reported a chunk-size warning during the successful build.
+
+**5. Criteria and pass test**
+The merge and close-out preserve the S13-21 entry as Open while the S13-21.1 prompt, record and merge record read Closed. The remote tip is verified after push.
 
 #### Prompt S13-21.2: build
 
