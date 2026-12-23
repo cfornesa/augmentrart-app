@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { parseMediaRefs } from '../../../core/mediaRules.js';
+import { mediaIncompatibilityMessage, parseMediaRefs } from '../../../core/mediaRules.js';
 import { normalizePieceTitle } from '../../../core/pieceRules.js';
 import { invalidVersionField } from '../../../core/versionRules.js';
-import type { EditorStore } from '../../db/editorStore.js';
+import { MediaIncompatibleError, type EditorStore } from '../../db/editorStore.js';
 import type { OwnerLookup } from '../../db/ownerLookup.js';
 import { artistIdOrRespond } from '../../requireArtist.js';
 
@@ -45,7 +45,13 @@ export function createEditorRoutes(store: EditorStore, readers: EditorReaders): 
       if (result === 'invalid_media_refs') return response.status(400).json({ error: result });
       if (result === 'stale') return response.status(409).json({ error: 'stale' });
       return response.status(201).json(result);
-    } catch { return serverError(response); }
+    } catch (cause) {
+      if (cause instanceof MediaIncompatibleError) {
+        const { title, reason } = cause.problem;
+        return response.status(422).json({ error: 'media_incompatible', title, reason, message: mediaIncompatibilityMessage(cause.problem) });
+      }
+      return serverError(response);
+    }
   });
   router.post('/editor/pieces/:slug/undo', async (request, response) => {
     try {

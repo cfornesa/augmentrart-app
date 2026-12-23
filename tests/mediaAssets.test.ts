@@ -94,6 +94,32 @@ test('migration preserves old versions and media references survive all version 
     const oldRestored = await editor.restore(owner!, 'media-piece', old.id);
     assert.ok(typeof oldRestored !== 'string'); assert.deepEqual(oldRestored.version.mediaRefs, []);
     assert.equal(await editor.save(owner!, 'media-piece', oldRestored.version.id, code, undefined, [ref]), 'invalid_media_refs');
+    const model = await files.insert({ id: 'e'.repeat(32), artistId: owner!, objectName: 'media/model',
+      role: 'model', contentType: 'model/gltf-binary', sizeBytes: 10, originalName: 'moon.glb' });
+    await files.confirm(model.id, owner!, 'Moon', 'A moon');
+    const modelRef = { fileId: model.id, intent: 'moon', sortOrder: 0 };
+    const modelCode = { ...code, htmlCode: '<model-viewer></model-viewer>' };
+    const refusal = await fetch(`${base}/api/editor/pieces/media-piece/versions`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...modelCode, baseVersionId: oldRestored.version.id, mediaRefs: [modelRef] }),
+    });
+    assert.equal(refusal.status, 422);
+    assert.deepEqual(await refusal.json(), { error: 'media_incompatible', title: 'Moon', reason: 'piece_2d',
+      message: 'Moon is a 3D model, and this piece is 2D. Set Piece kind to 3D, save, then add it.' });
+    const unchanged = await editor.read(owner!, 'media-piece');
+    assert.equal(unchanged?.version.id, oldRestored.version.id);
+    const set3d = await editor.save(owner!, 'media-piece', oldRestored.version.id, {
+      ...code, htmlCode: '<div id="augmentrart-settings" data-piece-kind="3d" hidden></div><main>New</main>',
+    });
+    assert.ok(typeof set3d !== 'string');
+    const addedModel = await editor.save(owner!, 'media-piece', set3d.version.id, {
+      ...modelCode, htmlCode: '<div id="augmentrart-settings" data-piece-kind="3d" hidden></div>' + modelCode.htmlCode,
+    }, undefined, [modelRef]);
+    assert.ok(typeof addedModel !== 'string');
+    assert.deepEqual(addedModel.version.mediaRefs, [modelRef]);
+    const carriedModel = await editor.save(owner!, 'media-piece', addedModel.version.id, code, undefined, [modelRef]);
+    assert.ok(typeof carriedModel !== 'string');
+    assert.deepEqual(carriedModel.version.mediaRefs, [modelRef]);
     const workspace = new PostgresWorkspaceStore(pool);
     const fresh = await workspace.createDraft(owner!, 'Fresh media draft');
     assert.deepEqual((await editor.read(owner!, fresh.slug))?.version.mediaRefs, []);

@@ -158,3 +158,43 @@ test('an owner uploaded picture can be captured in the sandbox', async ({ page }
     await page.request.delete(`/api/uploads/${fileId}`, { headers });
   }
 });
+
+test('media refusal keeps unsaved code and a confirmed model can be added after saving 3D', async ({ page }) => {
+  const { cubeGlbBytes } = await import('../fixtures/uploadBytes.js');
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
+  const authorization = await bearerHeader(page);
+  const headers = { Authorization: authorization };
+  const title = `Moon ${Date.now()}`;
+  const upload = await page.request.post('/api/uploads?role=model&name=moon.glb', {
+    headers: { ...headers, 'Content-Type': 'application/octet-stream' }, data: cubeGlbBytes(),
+  });
+  expect(upload.status()).toBe(201);
+  const fileId = (await upload.json()).file.id as string;
+  let slug = '';
+  try {
+    expect((await page.request.post(`/api/uploads/${fileId}/confirm`, { headers, data: { title, altText: 'A moon' } })).status()).toBe(200);
+    await page.goto('/workspace');
+    await page.getByRole('button', { name: 'New piece' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /Blank/ }).click();
+    await expect(page).toHaveURL(/\/workspace\/piece\/[^/]+$/);
+    slug = new URL(page.url()).pathname.split('/').at(-1)!;
+    await page.getByLabel('HTML code').fill('<h1>Unsaved flat piece</h1>');
+    await page.getByRole('button', { name: 'Add media' }).click();
+    await page.getByRole('button', { name: `Add ${title}` }).click();
+    await expect(page.getByRole('alert')).toContainText(`${title} is a 3D model, and this piece is 2D.`);
+    await expect(page.getByLabel('HTML code')).toHaveValue('<h1>Unsaved flat piece</h1>');
+    await page.getByLabel('Piece kind', { exact: true }).selectOption('3d');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('status')).toContainText('Saved as version');
+    await page.getByRole('button', { name: `Add ${title}` }).click();
+    await page.getByLabel('What is it for?').fill('Moon surface');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('status')).toContainText('Saved as version');
+    const saved = await (await page.request.get(`/api/editor/pieces/${slug}`, { headers })).json();
+    expect(saved.version.mediaRefs).toEqual([{ fileId, intent: 'Moon surface', sortOrder: 0 }]);
+  } finally {
+    if (slug) await page.request.delete(`/api/workspace/pieces/${slug}`, { headers });
+    await page.request.delete(`/api/uploads/${fileId}`, { headers });
+  }
+});

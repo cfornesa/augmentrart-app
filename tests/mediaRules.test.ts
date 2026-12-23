@@ -32,3 +32,27 @@ test('confirmation and reference rules enforce limits, order and identity', () =
   assert.equal(parseMediaRefs(Array.from({ length: 11 }, (_, i) => ({ fileId: String(i).padStart(32, '0'), intent: '' }))), null);
   assert.equal(parseMediaRefs([{ fileId: '../x', intent: '' }]), null);
 });
+
+import { incompatibleMedia, mediaIncompatibilityMessage } from '../src/core/mediaRules.js';
+
+test('media compatibility checks only new models and ignores settings as content', () => {
+  const code = (htmlCode = '', cssCode = '', generatedCode = '') => ({ htmlCode, cssCode, generatedCode });
+  const setting = (kind: string) => `<div id="augmentrart-settings" data-piece-kind="${kind}" hidden></div>`;
+  const image = { fileId: 'a', title: 'Cloud', role: 'image' as const };
+  const model = { fileId: 'b', title: 'Moon', role: 'model' as const };
+  const two = code('<h1>Flat</h1>'), three = code('<a-scene></a-scene>');
+  const inserted = code('<model-viewer></model-viewer>');
+  const refused = { title: 'Moon', reason: 'piece_2d' as const };
+  assert.equal(incompatibleMedia(two, two, [image]), null);
+  assert.equal(incompatibleMedia(three, three, [image]), null);
+  assert.equal(incompatibleMedia(three, inserted, [model]), null);
+  assert.equal(incompatibleMedia(code(), inserted, [model]), null);
+  assert.equal(incompatibleMedia(code(setting('auto')), inserted, [model]), null);
+  assert.deepEqual(incompatibleMedia(two, inserted, [model]), refused);
+  assert.deepEqual(incompatibleMedia(code(setting('2d')), code(setting('2d') + inserted.htmlCode), [model]), refused);
+  assert.equal(incompatibleMedia(code(setting('3d')), code(setting('3d')), [model]), null);
+  for (const content of [code('', 'body{}'), code('', '', 'draw()')])
+    assert.deepEqual(incompatibleMedia(content, inserted, [model]), refused);
+  assert.equal(incompatibleMedia(two, two, []), null);
+  assert.equal(mediaIncompatibilityMessage(refused), 'Moon is a 3D model, and this piece is 2D. Set Piece kind to 3D, save, then add it.');
+});

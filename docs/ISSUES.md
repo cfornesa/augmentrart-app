@@ -25671,6 +25671,28 @@ Gate (core, one function of base code, resulting code and references). Content m
 **Ramifications**
 For users: one picker with words about each asset. Behaviour narrows for models on drawn 2D pieces. Can break: a false refusal from the kind pattern; the Piece kind setting is the way out. Forecloses nothing.
 
+**Build result, local branch `feat/media-picker`**
+
+**1. Deliverables**
+**CONFIRMED** Added shared MediaPicker, wired the editor and save path, updated the gate, styles, tests and design. No render helper, AI prompt or create screen changed.
+
+**2. Functionalities**
+**CONFIRMED** The picker lists confirmed images and models, counts pending confirmations, stages inserts and intent, and supports moving and removing references without altering code on removal. Refusals preserve editor state.
+
+**3. Data structures and algorithms**
+**CONFIRMED** One core gate checks newly added model references against the base and resulting code. The server checks ownership and confirmation inside the save transaction and returns 422 media_incompatible with title and reason. Carried references are not checked again.
+
+**4. Testing**
+**CONFIRMED** `npm test` passed 398 tests with 0 skipped on a fresh local database. `npm run check` and `npm run build` passed. The browser fixture passed keyboard, 44 px targets, intent, ordering, removal and refusal preservation at 375 and 1280 px. The editor and uploads Playwright command skipped all 12 tests because VITE_CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY and E2E_CLERK_USER_EMAIL were absent.
+
+**5. Criteria and pass test**
+**CONFIRMED** The local gate matrix and database ownership and save tests passed. The full pass test remains open until the signed-in editor and uploads specs run. The branch is unpushed.
+
+**Ramifications**
+**CONFIRMED** The browser proof uses a local authentication and API fixture. A configured signed-in run remains necessary. The issue and prompt stay Open.
+
+**E2E continuation, CONFIRMED:** Full editor 8 passed, 2 failed, 0 skipped; uploads 2 passed, 0 failed, 0 skipped. The thumbnail rerun failed on both projects with the same 20-second first-thumbnail timeout at branch dcb1a65 and pin b8ebb17a, proving a pre-existing failure. Muse carries it to slice 14 review.
+
 #### Prompt S14-02.2: merge of `feat/media-picker`
 
 - **Kind:** merge

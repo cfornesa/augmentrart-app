@@ -1,4 +1,4 @@
-import { addedMediaIds, parseMediaRefs, type MediaRef } from '../../core/mediaRules.js';
+import { addedMediaIds, incompatibleMedia, parseMediaRefs, type MediaAsset, type MediaIncompatibility, type MediaRef } from '../../core/mediaRules.js';
 import { isSettingOnlyChange, readSetting, writeSetting } from '../../core/pieceRegistry.js';
 import { storePool } from './pool.js';
 import { Pool, type PoolClient } from 'pg';
@@ -9,6 +9,9 @@ export type EditorCurrentVersion = VersionCode & { id: number; versionNumber: nu
 export type EditorPiece = { slug: string; title: string; status: 'draft' | 'active' | 'archived' };
 export type EditorView = { piece: EditorPiece; version: EditorCurrentVersion; versions: EditorVersion[] };
 export type EditorWriteResult = EditorView | 'not_found' | 'stale' | 'nothing_to_undo' | 'current_version' | 'invalid_media_refs';
+export class MediaIncompatibleError extends Error {
+  constructor(readonly problem: MediaIncompatibility) { super('media_incompatible'); }
+}
 export type EditorSaveProvenance = { prompt: string; vendor: string; model: string };
 export type EditorStore = {
   read(artistId: number, slug: string): Promise<EditorView | null>;
@@ -90,11 +93,20 @@ export class PostgresEditorStore implements EditorStore {
         const previous = await client.query<{ media_refs: MediaRef[] }>('SELECT media_refs FROM piece_versions WHERE id = $1', [baseVersionId]);
         const added = addedMediaIds(parsed, previous.rows[0]?.media_refs ?? []);
         if (added.length) {
-          const live = await client.query(
-            `SELECT id FROM files WHERE id = ANY($1::text[]) AND artist_id = $2 AND deleted_at IS NULL
+          const live = await client.query<{ id: string; title: string; role: MediaAsset['role'] }>(
+            `SELECT id, title, role FROM files WHERE id = ANY($1::text[]) AND artist_id = $2 AND deleted_at IS NULL
              AND role IN ('image', 'model') AND confirmed_at IS NOT NULL FOR SHARE`, [added, artistId],
           );
           if (live.rowCount !== added.length) return 'invalid_media_refs';
+          const base = await client.query<{ html_code: string; css_code: string; generated_code: string }>(
+            'SELECT html_code, css_code, generated_code FROM piece_versions WHERE id = $1', [baseVersionId],
+          );
+          const old = base.rows[0]!;
+          const problem = incompatibleMedia(
+            { htmlCode: old.html_code, cssCode: old.css_code, generatedCode: old.generated_code }, code,
+            live.rows.map(file => ({ fileId: file.id, title: file.title, role: file.role })),
+          );
+          if (problem) throw new MediaIncompatibleError(problem);
         }
         checkedRefs = parsed;
       }
