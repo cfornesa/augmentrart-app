@@ -21741,6 +21741,73 @@ Camera-off feed green was 0% at all six headings.
 
 **Not judged, stands with the owner (S13-20.7):** the iPhone, hand navigation, a real camera, microphone hearing, a physical gyroscope, real whole-screen Fullscreen and Escape.
 
+#### Prompt S13-20.R8: re-deploy with the F19 screenshot status texts and live verification
+
+- **Kind:** re-deploy and deployed verification (continuation of the S13-20.R7 deploy record)
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome for the publish
+- **Model:** Claude Sonnet 5.6 (the starter names Claude Sonnet 5.5)
+- **Mode:** the starter names Plan Mode for the record parts; the whole session ran in auto mode
+- **Branch:** `feat/replit-deploy-slice13-fixes`
+- **Status:** Open
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R8 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177), appended on this branch only; `main`'s `docs/ISSUES.md` is not changed by this run. The record reads Open; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
+
+**Record (Dec 22, 2026).** Grades: CONFIRMED, LIKELY, ASSUMPTION. The walk is automated; no public, willingness-to-pay or WCAG claim rests on it. No source file changed.
+
+**1. Deliverables (record).** (D1) The tree of `main` `1c3bd3f86ae35d12d5d6190045fdcecb8e7c36f1` (the S13-20.F19 fix merge close-out) published to augmentrart.com. (D2) This record.
+
+**Result in one line:** published; the served files equal a local build; the five asked desktop checks pass; **the iPhone split test waits on the owner's one tap, and the iPhone exhibit save cause stands UNPROVEN**.
+
+**2. Functionalities (record).**
+
+*What the publish carries.* The F19 fix: the exhibit overlay's screenshot control shows "Taking picture…" while a capture runs and "No picture could be taken." after a capture fails. Between `42c5ced` and `1c3bd3f` the files changed are `src/web/components/WallOverlay.tsx`, `tests/overlaySystem.test.ts` and `docs/ISSUES.md`. CONFIRMED.
+
+*Start.* GitHub `main` read `1c3bd3f8` (tree `81260c1d91755367a0d47829761b810b599a1f52`) and this branch `ee2080fc` (`git ls-remote`, then a fresh clone for this record; no GitHub connector was used). CONFIRMED.
+
+*Workspace before sync.* Head `c5c5ef8b36ba1c377285ca9eb2618df26e2f2f3d`, tree `075d8ed8`, four unpushed publish commits; nothing to commit. CONFIRMED.
+
+*Sync and workspace before publish.* The Git panel's fetch, then "Pull" (not "Sync Changes"). No credentials dialog was seen. The head was then `08699d4c687173edd44a128bb724e7f28d1d8133`, four commits ahead of `1c3bd3f`, tree `81260c1d`, the pinned tree. CONFIRMED.
+
+*Migration guard.* The publish ran to Live with no migration proposal and no approval screen seen. **No database change was proposed.** The development ledger held 16 rows, latest `0016_artist_atmosphere.sql`, before the Pull and after the publish. The production database was not read. CONFIRMED.
+
+*After publish.* GitHub `main` stayed at `1c3bd3f86ae35d12d5d6190045fdcecb8e7c36f1`. The workspace head is `cfa3f1c8949a404c9cfa97061b08abfe3fff9aa8`, five unpushed publish commits on `1c3bd3f`, tree `81260c1d`, the pinned tree. CONFIRMED.
+
+**3. Data structures and algorithms (record).** No migration, schema, dependency or format change.
+
+**4. Testing (record).**
+
+*Served files.* A `git archive` export of `1c3bd3f` was built with `npm ci` and `npm run build`. The Clerk publishable key was read from the served JavaScript; its length (54) and SHA-256 equal those of the workspace environment's `VITE_CLERK_PUBLISHABLE_KEY`. CONFIRMED.
+
+| File | Bytes | SHA-256 (start) | Result (`cmp`) |
+|---|---|---|---|
+| `index-D9ZdDWHD.js` | 891328 | `41deb6897589` | match |
+| `index-D7cnNUNJ.css` | 70815 | `9ff6d1bb7b8a` | match |
+| `vision_bundle-DgWtOzgL.js` | 154283 | `43bcfc86973c` | match |
+| `augmentrart-monogram-yidKWH2O.svg` | 3816 | `d0581fb53f85` | match |
+| `index.html` | | | differs only by the `https://i.replit.com/script.js` tag at the end of the body |
+
+*Method.* The owner's installed Google Chrome, headed, a fresh signed-out context (the "Sign in" link showed), driven by `playwright-core` at 1280x800, device scale 2, with Chrome's fake camera. No real camera was used. Heading 90 was reached with "Turn right" (5 degrees a click) and read back from the room's transform. Each saved picture is the "Take screenshot" download, read by eye and counted for feed-green pixels; status texts were collected from the page while each capture ran. Pictures stayed in the session's temporary folder. No page error was raised. `npm test` and `npm run check` were not run: this run changes no source file.
+
+| # | Check (signed out, desktop) | Result |
+|---|---|---|
+| 1 | Exhibit view opened from the room, "Take screenshot" (`blue-hour-garden`, `three-js-piece`) | PASS: both saved a 1265x320 picture; "Taking picture…" was seen; no failure text |
+| 2 | Room screenshot, camera on, heading 0 | PASS: 1265x640; scene, feed (27.8% feed green), three facing pieces with titles; no overlay buttons or pill |
+| 2 | Room screenshot, camera on, heading 90 | PASS: 1265x640; scene, feed (21.4%), the four facing pieces with titles; no overlay buttons or pill |
+| 3 | Room screenshot, camera off, heading 90 | PASS: the four pieces the live view shows, with titles and the wall colour; no feed |
+| 4 | Image view (`/room/image/blue-hour-garden`) screenshot | PASS: 1280x424, holds the artwork, no overlay buttons |
+| 5 | No "Try again" button or text on the checked surfaces; no Gyroscope button on the desktop room view | PASS: none |
+
+**5. Criteria and pass test (record).** Served-file comparison: **passed.** Migration guard: **passed.** Live checks 1 to 5: **passed.** iPhone (open one piece from the room into the exhibit view, tap "Take screenshot" once, note the piece and the words that appear): **not run; stands with the owner. UNPROVEN.**
+
+*Observations (not fixed).*
+
+- A click on a room piece that is not in focus walks to it; a second click opens the exhibit view. CONFIRMED (seen). The owner's phone tap should start from the open exhibit view.
+- **O7** (R7): the floor's board lines still come out as zigzags in the heading 0 picture. CONFIRMED (seen).
+
+**Ramifications.** The F19 change is live. A desktop save says nothing about the iPhone. The owner's one tap splits the cause as the F18 record sets out; until then no fix for the phone save is claimed. `main` still reads `1c3bd3f`; the workspace is five publish commits ahead, which a later "Sync Changes" would push to `main`.
+
+**Not judged, stands with the owner (S13-20.7):** the iPhone, hand navigation, a real camera, microphone hearing, a physical gyroscope, real whole-screen Fullscreen and Escape.
+
 #### Prompt S13-20.4: the owner's retests
 
 - **Kind:** owner pass
