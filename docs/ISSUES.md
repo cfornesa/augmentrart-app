@@ -26181,9 +26181,93 @@ The merge and this close-out are on main. The file has 540 status lines. Slices 
 **Ramifications**
 Users see no change. The review record is on main. The S14-08 fix and deploy remain separate work.
 
+### S14-08: AI changes may remove or replace a file (review finding B1)
+
+(Added Dec 23, 2026 from the S14-06.1 review, at the owner's request for a fix entry. Numbered after S14-07, and it runs before it. It is the slice's ninth entry, one over the sizing rule of about eight.)
+
+- **Depends on:** S14-06 merged
+- **Creates:** none
+- **Changes:** `src/server/features/ai/routes.ts`, `src/core/mediaRules.ts`, `src/core/aiInstructions.ts`, `tests/aiRoutes.test.ts`, `tests/mediaAi.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where they state the rule
+- **GitHub number:** not yet created
+- **Milestone:** 14, "Slice 14: Media assets and editor insertion"
+- **Status:** Open
+- **Source anchor:** S14-06.1 finding B1; the S14-04 "must not break" line, "an AI change never removes existing `/files/` addresses because no reference is listed"
+- **Target user profiles:** Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** server only; no screen change.
+- **What changes for existing users and pieces:** "Change it" can again remove or swap recurring audio, and any picture or model that is not in the piece's media list, when the artist asks. A listed picture or model stays protected: the artist removes it from the list and saves first. No stored piece changes.
+- **What must not break:** a create with no references still saves no `/files/` address; "Make clicks land where I click" still removes no address; setting changes stay setting-only; refusals before a run and run limits are unchanged; Undo takes back a change
+- **Maintainability criteria:** one address check in core, given the addresses it protects; the policy text is in one function
+- **Smallest space:** no new field, setting, check or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S14-08) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+**Rule (owner ruling, Dec 23, 2026; a ruling, not a go to build): listed references only.** In an ordinary AI change the server requires only the addresses of the current version's listed references to survive. Listed means a live, ready file in the version's media list, the same set the AI is given. An address that is not listed may be removed or replaced. A create with no references and the click repair keep their present checks. The edit policy text asks the model to keep listed addresses, and to keep every other existing `/files/` address unless the request asks to remove or replace it. The cost: a model that drops an unlisted file unasked is not stopped by the server, and the artist uses Undo.
+
+**Not in this entry:** review findings N1, N3 and N4. N2 (an unlisted address is not protected by the server) is the ruled behaviour here; this entry closes only its policy-text gap.
+
+#### Prompt S14-08.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/ai-media-removal`
+- **Status:** Open
+
+**1. Deliverables**
+The files listed above, in one commit, pushed.
+
+**Stop line:** stop once the pass test passes. No other review finding, no screen change, no live provider call.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-08.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-08; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+With or without listed media, the artist can clear or swap the recurring audio and remove or replace an unlisted picture or model through "Change it". An AI change that drops a listed file is not saved.
+
+**3. Data structures and algorithms**
+No new structure. In the edit route, an ordinary change checks that each listed reference's address present in the base code is present in the result, whether or not other media is listed. The click repair keeps the check on every existing address. The create route is unchanged. `mediaInstructions` in edit mode states the rule above, with and without references.
+
+**4. Testing**
+Success tests first. Through the edit route, failing at the current head: on a piece with no references, clearing recurring audio (target `settings`), swapping it for another uploaded file, and removing a picture (target `html`) each answer 201 and save; on a piece with a listed picture, removing an unlisted one does the same. Refused with 502 and nothing saved: a change that drops a listed address (accepted at the current head); a click repair that drops any address; a create with no references whose answer names a `/files/` address. `npm test` with zero skips on a fresh disposable database (`augmentrart_s14_08_build_run_HHMMSS`) and `npm run check`, as separate commands; `git diff --check` clean.
+
+**5. Criteria and pass test**
+**Pass test:** all pass, the branch tip is verified with `git ls-remote`, and the diff holds only the named files.
+
+**Ramifications**
+For users: an ability that existed before slice 14 returns. Can break: an unasked removal of an unlisted file, taken back with Undo. A request to remove a listed file by "Change it" is refused after a run is counted, with the general bad-answer sentence; this entry changes no screen. S14-07 should ask one AI change that clears recurring audio.
+
+#### Prompt S14-08.2: merge of `fix/ai-media-removal`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/ai-media-removal`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `fix/ai-media-removal` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-08 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-08.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-08; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_08_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
 ### S14-07: Replit deploy and deployed walk (slice 14), with the owner's read
 
-- **Depends on:** S14-06 merged and no blocking finding left open
+- **Depends on:** S14-06 and S14-08 merged and no blocking finding left open
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the deploy and walk record)
 - **GitHub number:** 191
