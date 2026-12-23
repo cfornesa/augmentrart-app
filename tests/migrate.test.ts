@@ -100,6 +100,8 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
       'files.id:text', 'files.artist_id:integer', 'files.object_name:text', 'files.role:text',
       'files.content_type:text', 'files.size_bytes:integer', 'files.original_name:text',
       'files.created_at:timestamp with time zone', 'files.deleted_at:timestamp with time zone',
+      'files.title:text', 'files.alt_text:text', 'files.confirmed_at:timestamp with time zone',
+      'piece_versions.media_refs:jsonb',
       'ai_runs.id:integer', 'ai_runs.artist_id:integer', 'ai_runs.kind:text', 'ai_runs.status:text', 'ai_runs.error:text',
       'ai_runs.model:text', 'ai_runs.input_tokens:integer', 'ai_runs.output_tokens:integer',
       'ai_runs.started_at:timestamp with time zone', 'ai_runs.finished_at:timestamp with time zone',

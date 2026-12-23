@@ -896,3 +896,7 @@ title and artist on each facing placard. The scene and camera fill the saved
 view at its displayed size. Buttons, dialogs and status pills remain on the
 page. The image view saves its artwork and surroundings. Physical iPhone
 camera behavior awaits the owner’s deployed retest.
+
+### Upload confirmation (S14-01)
+
+**CONFIRMED** The uploads screen shows pictures and models as Draft until the artist saves a title and required alt text. Ready files offer Edit details. Existing pictures and models also start as drafts. Audio needs no confirmation. The form and file actions remain available at phone and desktop widths.

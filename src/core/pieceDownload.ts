@@ -94,7 +94,7 @@ function dataUrl(blob){return new Promise(function(resolve,reject){
  var reader=new FileReader();reader.onload=function(){resolve(reader.result)};reader.onerror=reject;reader.readAsDataURL(blob);
 })}
 for(var path of paths){
- var type=path.endsWith('.js')?'text/javascript':path.endsWith('.png')?'image/png':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.glb')?'model/gltf-binary':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.wav')?'audio/wav':path.endsWith('.ogg')?'audio/ogg':'application/octet-stream';
+ var type=path.endsWith('.js')?'text/javascript':path.endsWith('.png')?'image/png':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.gif')?'image/gif':path.endsWith('.webp')?'image/webp':path.endsWith('.glb')?'model/gltf-binary':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.wav')?'audio/wav':path.endsWith('.ogg')?'audio/ogg':'application/octet-stream';
  var url;
  try {
   if(location.protocol==='file:')throw Error('Local file');

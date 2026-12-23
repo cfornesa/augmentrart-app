@@ -1,3 +1,4 @@
+import { confirmationFields, mediaState } from '../../../core/mediaRules.js';
 import type { Store } from '../../db/store.js';
 import { isGalleryAtmosphere } from '../../../core/galleryAtmosphere.js';
 import { Router, raw, json } from 'express';
@@ -11,7 +12,8 @@ import { checkFileToken, issueFileToken } from '../../fileToken.js';
 export type UploadReaders = { readUserId(request: unknown): Promise<string | null> | string | null; lookup: OwnerLookup; configured: boolean };
 
 function publicFile(file: import('../../db/fileStore.js').FileRecord) {
-  return { id: file.id, name: file.originalName, role: file.role, contentType: file.contentType, sizeBytes: file.sizeBytes, createdAt: file.createdAt };
+  return { id: file.id, name: file.originalName, role: file.role, contentType: file.contentType, sizeBytes: file.sizeBytes, createdAt: file.createdAt, title: file.title ?? null, altText: file.altText ?? null,
+    state: mediaState(file.role, file.confirmedAt) };
 }
 
 export function createUploadRoutes(store: FileStore | undefined, storage: FileStorage | undefined, readers: UploadReaders, secret = process.env.CLERK_SECRET_KEY, artists?: Store) {
@@ -74,6 +76,17 @@ export function createUploadRoutes(store: FileStore | undefined, storage: FileSt
     try {
       const files = await store.listLiveForArtist(response.locals.artistId as number);
       return response.json({ files: files.reverse().map((file) => ({ ...publicFile(file), usedIn: file.usedIn, access: issueFileToken(file.id, secret ?? '') })), maxBytes: MAX_UPLOAD_BYTES });
+    } catch { return response.status(500).json({ error: 'server_error' }); }
+  });
+  router.post('/uploads/:id/confirm', guard, json({ limit: '8kb' }), async (request, response) => {
+    if (!store) return response.status(503).json({ error: 'storage_unavailable' });
+    const id = request.params.id;
+    if (typeof id !== 'string' || !/^[a-f0-9]{32}$/.test(id)) return response.status(404).json({ error: 'not_found' });
+    const fields = confirmationFields(request.body);
+    if (!fields) return response.status(400).json({ error: 'invalid' });
+    try {
+      const file = await store.confirm(id, response.locals.artistId as number, fields.title, fields.altText);
+      return file ? response.json({ file: publicFile(file) }) : response.status(404).json({ error: 'not_found' });
     } catch { return response.status(500).json({ error: 'server_error' }); }
   });
   router.delete('/uploads/:id', guard, async (request, response) => {

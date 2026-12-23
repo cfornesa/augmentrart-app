@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { parseMediaRefs } from '../../../core/mediaRules.js';
 import { normalizePieceTitle } from '../../../core/pieceRules.js';
 import { invalidVersionField } from '../../../core/versionRules.js';
 import type { EditorStore } from '../../db/editorStore.js';
@@ -35,10 +36,13 @@ export function createEditorRoutes(store: EditorStore, readers: EditorReaders): 
       if (!Number.isInteger(request.body?.baseVersionId) || request.body.baseVersionId < 1) return response.status(400).json({ error: 'invalid', field: 'baseVersionId' });
       const field = invalidVersionField(request.body);
       if (field) return response.status(400).json({ error: 'invalid', field });
+      const refs = request.body.mediaRefs === undefined ? undefined : parseMediaRefs(request.body.mediaRefs);
+      if (refs === null) return response.status(400).json({ error: 'invalid_media_refs' });
       const result = await store.save(id, request.params.slug!, request.body.baseVersionId, {
         htmlCode: request.body.htmlCode, cssCode: request.body.cssCode, generatedCode: request.body.generatedCode,
-      });
+      }, undefined, refs);
       if (result === 'not_found') return notFound(response);
+      if (result === 'invalid_media_refs') return response.status(400).json({ error: result });
       if (result === 'stale') return response.status(409).json({ error: 'stale' });
       return response.status(201).json(result);
     } catch { return serverError(response); }

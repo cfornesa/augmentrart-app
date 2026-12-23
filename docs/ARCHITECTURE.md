@@ -2307,3 +2307,11 @@ never enter the drawing. Piece and exhibit capture retain their existing path.
 
 **ASSUMPTION:** Physical iPhone camera read and the deployed retest remain
 unproven. The owner’s retest follows a redeploy.
+
+### Media assets and version references (S14-01)
+
+**CONFIRMED** Migration 0017 adds nullable title, alt text and confirmation time to files, accepts GIF and WebP content types, and adds a JSONB media reference list to each piece version with an empty default. Image and model files are drafts until confirmed. Audio remains available without confirmation.
+
+**CONFIRMED** The owner-only `POST /api/uploads/:id/confirm` accepts a title and alt text and can update them after confirmation. References contain `fileId`, `intent` and the zero-based `sortOrder`. The shared version writer copies the parent list by default, and restore copies the selected version's list. New references require a live, confirmed image or model owned by the artist. Carried references remain valid for saving after file deletion. Public piece responses and file-serving permissions remain unchanged.
+
+**ASSUMPTION** Confirmation text is limited to 120 characters for the title and 500 for alt text. A version permits 10 references, each with up to 200 characters of intent.

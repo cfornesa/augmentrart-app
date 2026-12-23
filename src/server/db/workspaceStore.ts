@@ -1,3 +1,4 @@
+import { writePieceVersion } from './editorStore.js';
 import { storePool } from './pool.js';
 import { Pool } from 'pg';
 import { makePieceSlug } from '../../core/pieceRules.js';
@@ -47,12 +48,7 @@ export class PostgresWorkspaceStore implements WorkspaceStore {
            VALUES ($1, $2, $3, 'draft', $4) RETURNING id`, [slug, artistId, title, template.library],
         );
         const pieceId = inserted.rows[0]!.id;
-        const version = await client.query<{ id: number }>(
-          `INSERT INTO piece_versions (piece_id, version_number, html_code, css_code, generated_code, prompt, vendor, model)
-           VALUES ($1, 1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-          [pieceId, code.htmlCode, code.cssCode, code.generatedCode, provenance?.prompt ?? null, provenance?.vendor ?? null, provenance?.model ?? null],
-        );
-        await client.query('UPDATE pieces SET current_version_id = $1 WHERE id = $2', [version.rows[0]!.id, pieceId]);
+        await writePieceVersion(client, pieceId, null, code, provenance);
         await client.query('COMMIT');
         return { slug };
       } catch (error) {

@@ -6,10 +6,13 @@ export type UploadedFile = {
   sizeBytes: number;
   createdAt: string;
   access: string;
+  title: string | null;
+  altText: string | null;
+  state: 'draft' | 'ready';
   usedIn: { slug: string; title: string; status: 'draft' | 'active' | 'archived' }[];
 };
 
-import { ApiError as UploadsApiError, requestJson, apiFetch } from '../../request.js';
+import { ApiError as UploadsApiError, requestJson } from '../../request.js';
 export { UploadsApiError };
 
 // With `deleteId`, deletes that file instead of listing, as the profile call does for the account.
@@ -34,4 +37,8 @@ export async function uploadFile(token: string, file: File, role: 'image' | 'mod
     const result = await response.json().catch(() => ({})) as { error?: string };
     throw new UploadsApiError(response.status, result.error ?? 'request_failed');
   }
+}
+
+export async function confirmUpload(token: string, id: string, title: string, altText: string): Promise<void> {
+  await requestJson(`/api/uploads/${encodeURIComponent(id)}/confirm`, token, 'POST', { title, altText });
 }
