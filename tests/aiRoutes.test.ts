@@ -473,3 +473,74 @@ test('a flat create answer with a model is rejected without saving', async () =>
     assert.equal(data.saved.length, 0);
   });
 });
+
+const oldMediaPath = '/files/' + 'a'.repeat(32);
+const newMediaPath = '/files/' + 'b'.repeat(32);
+const audioSettings = (path: string) => '<div id="augmentrart-settings" data-click-placement="exact" data-recurring-audio="' + path + '" hidden></div>';
+
+for (const [name, target, before, after] of [
+  ['clear recurring audio', 'settings', audioSettings(oldMediaPath), audioSettings('')],
+  ['swap recurring audio', 'settings', audioSettings(oldMediaPath), audioSettings(newMediaPath)],
+  ['remove an unlisted picture', 'html', '<main>Art<img src="' + oldMediaPath + '"></main>', '<main>Art</main>'],
+] as const) test('ordinary changes can ' + name, async () => {
+  await withServer(async (url, data) => {
+    setHtml(data, before);
+    const response = await postEdit(url, 'my-world', { baseVersionId: 7, target, prompt: target === 'settings' ? 'Change recurring audio' : 'Remove the picture' });
+    assert.equal(response.status, 201);
+    assert.equal(data.editSaves[0]?.code.htmlCode, after);
+    assert.deepEqual(data.finished, [{ id: 1, status: 'done', error: undefined }]);
+  }, { editResult: { ok: true, value: { edits: [{ field: 'htmlCode', find: before, replace: after }] }, inputTokens: 1, outputTokens: 1 } });
+});
+
+test('ordinary changes protect listed addresses while allowing unlisted pictures to be removed', async () => {
+  const listed = '/files/' + 'a'.repeat(32);
+  const unlisted = '/files/' + 'b'.repeat(32);
+  const before = '<main><img src="' + listed + '"><img src="' + unlisted + '"></main>';
+  for (const [after, status] of [
+    ['<main><img src="' + listed + '"></main>', 201],
+    ['<main><img src="' + unlisted + '"></main>', 502],
+  ] as const) await withServer(async (url, data) => {
+    setHtml(data, before);
+    const read = data.editorStore.read;
+    data.editorStore.read = async (id, slug) => {
+      const view = await read(id, slug);
+      return view && { ...view, version: { ...view.version, mediaRefs: [{ fileId: 'a'.repeat(32), intent: 'Sky', sortOrder: 0 }] } };
+    };
+    data.workspaceStore.resolveMedia = async (_id, refs) => refs.map(ref => ({ ...ref, title: 'Cloud', altText: 'Cloud', role: 'image' }));
+    const response = await postEdit(url);
+    assert.equal(response.status, status);
+    assert.equal(data.editSaves.length, status === 201 ? 1 : 0);
+    assert.deepEqual(await response.json().then(body => status === 502 ? body : null), status === 502 ? { error: 'ai_bad_output' } : null);
+    if (status === 502) assert.deepEqual(data.finished, [{ id: 1, status: 'failed', error: 'ai_bad_output' }]);
+  }, { editResult: { ok: true, value: { edits: [{ field: 'htmlCode', find: before, replace: after }] }, inputTokens: 1, outputTokens: 1 } });
+});
+
+test('click repair refuses removal of any file address', async () => {
+  const path = '/files/' + 'c'.repeat(32);
+  const helper = 'window.augmentrartPoint(event, area);';
+  const before = helper + ' const picture = "' + path + '";';
+  await withServer(async (url, data) => {
+    data.editorStore.read = async () => ({
+      piece: { slug: 'my-world', title: 'My World', status: 'draft' },
+      version: { id: 7, versionNumber: 1, htmlCode: '<main>Art</main>', cssCode: '', generatedCode: before }, versions: [],
+    });
+    const response = await fetch(url + '/api/ai/pieces/my-world/repairs/click-placement', {
+      method: 'POST', headers: { authorization: 'Bearer user-1', 'content-type': 'application/json' },
+      body: JSON.stringify({ baseVersionId: 7 }),
+    });
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: 'ai_bad_output' });
+    assert.equal(data.editSaves.length, 0);
+    assert.deepEqual(data.finished, [{ id: 1, status: 'failed', error: 'ai_bad_output' }]);
+  }, { editResult: { ok: true, value: { edits: [{ field: 'generatedCode', find: before, replace: helper }] }, inputTokens: 1, outputTokens: 1 } });
+});
+
+test('create without references refuses a file address', async () => {
+  await withServer(async (url, data) => {
+    const response = await post(url);
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: 'ai_bad_output' });
+    assert.equal(data.saved.length, 0);
+    assert.deepEqual(data.finished, [{ id: 1, status: 'failed', error: 'ai_bad_output' }]);
+  }, { result: { ok: true, value: { ...answer, htmlCode: '<img src="/files/' + 'a'.repeat(32) + '">' }, inputTokens: 1, outputTokens: 1 } });
+});

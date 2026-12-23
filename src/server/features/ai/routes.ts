@@ -185,7 +185,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       }
       if (repair && !hasValidSetting(applied.code.htmlCode)) applied.code.htmlCode = writeSetting(applied.code.htmlCode, 'exact');
       const field = invalidVersionField(applied.code);
-      if (field || !mediaOutputValid(applied.code, media) || (!media.length && !preservesFileAddresses(baseCode, applied.code))) {
+      if (field || !mediaOutputValid(applied.code, media) || !preservesFileAddresses(baseCode, applied.code, repair ? undefined : media.map(ref => '/files/' + ref.fileId))) {
         await finishRun(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
         return response.status(502).json({ error: 'ai_bad_output' });
       }
