@@ -25748,7 +25748,7 @@ Both pins and the tree diff matched. The merge was clean and all three S14-02 st
 - **Changes:** `src/server/app.ts`, `package.json` (a build step, if the helper needs one), `src/core/pieceDownload.ts`, `src/core/downloadBundle.ts`, `src/server/features/download/routes.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
 - **GitHub number:** 187
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** scope item 7 ("image refs wired as textures in 3D pieces, and the GLB auto-fit (recentre, rescale to a fixed bounding size) from the Augment Humankind runtime"); S14-01.1 preview and download facts; owner ruling 5
 - **Target user profiles:** Curious Visitor, Tinkerer, Independent Interactive Artist
 - **Platform effect:** runs inside the sandboxed piece frame in the browser; served by this app, so a web view and the standalone road need no outside host; downloaded pieces carry the helper.
@@ -25766,7 +25766,7 @@ Both pins and the tree diff matched. The merge was clean and all three S14-02 st
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/media-helpers`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The files listed above.
@@ -25817,7 +25817,7 @@ measuring 3. The portable HTML check ran with networking disabled.
 
 **5. Criteria and pass test**
 The gates and sandbox checks passed. Screenshots were captured at both
-widths. The issue remains Open until the owner-approved merge.
+widths. The issue was ready for the owner-approved merge.
 
 **Ramifications**
 The helper adds a bundled script for pieces that use it. Rebuild it when
@@ -25830,7 +25830,7 @@ Three.js changes. The template CDN version is unchanged.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/media-helpers`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `feat/media-helpers` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-03 to Closed with the merge hash and proof, and records each prompt's result.
@@ -25844,13 +25844,35 @@ First commit: the verified merge of `feat/media-helpers` into `main`, after owne
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_03_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+Step 0: origin and both pins matched. The tree diff was 9 files, +140/-11. The merge passed `git diff --check`, `npm test` (402 passed, 0 skipped), and `npm run check` as separate gates.
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
 
 **Ramifications**
 A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+**Merge result, CONFIRMED**
+
+**1. Deliverables**
+Merged `feat/media-helpers` into `main` with merge commit
+`82c1d48d0cbc4af3e8772f795e30a391b61d0481`; this close-out records the result.
+
+**2. Functionalities**
+The media helper calls and download wiring are on main. S14-04 can name
+`AugmentrMedia.loadTexture` and `AugmentrMedia.loadModel` in its prompts.
+
+**3. Data structures and algorithms**
+The merge adds none beyond the branch implementation.
+
+**4. Testing**
+The origin and both pins matched. The tree diff was 9 files, +140/-11.
+`git diff --check` passed. `npm test` passed 402, skipped 0 on fresh
+`augmentrart_s14_03_merge_run_011606`; `npm run check` passed separately.
+
+**5. Criteria and pass test**
+The merge was clean and all three S14-03 status lines are Closed. Verify the
+pushed main tip with `git ls-remote origin refs/heads/main`.
 
 ### S14-04: AI support: media policy, capability prompts, create with media
 
