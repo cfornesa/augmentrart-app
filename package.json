@@ -6,12 +6,14 @@
   "scripts": {
     "dev:server": "tsx watch src/server/index.ts",
     "dev:web": "vite",
-    "build": "vite build",
+    "build": "vite build && npm run build:media",
     "start": "tsx src/server/index.ts",
     "db:setup": "tsx src/server/db/setup.ts",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "build:media": "rolldown src/core/mediaHelper.js --format iife --file dist/vendor/media-helper.js",
+    "predev:server": "npm run build:media"
   },
   "dependencies": {
     "@clerk/express": "^2.1.105",

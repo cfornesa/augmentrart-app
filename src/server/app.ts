@@ -35,6 +35,7 @@ import { createDownloadRoutes } from './features/download/routes.js';
 
 const webDirectory = fileURLToPath(new URL('../../dist/web/', import.meta.url));
 const indexFile = fileURLToPath(new URL('../../dist/web/index.html', import.meta.url));
+const mediaVendorDirectory = fileURLToPath(new URL('../../dist/vendor/', import.meta.url));
 const vendorDirectory = fileURLToPath(new URL('../../node_modules/@google/model-viewer/dist/', import.meta.url));
 
 export function createApp(
@@ -75,6 +76,10 @@ export function createApp(
     response.set('Cache-Control', 'public, max-age=0, must-revalidate');
     response.sendFile('model-viewer-umd.min.js', { root: vendorDirectory });
   });
+  app.get('/vendor/media-helper.js', (_request, response) => {
+    response.set('Cache-Control', 'public, max-age=0, must-revalidate');
+    response.sendFile('media-helper.js', { root: mediaVendorDirectory });
+  });
   if (uploads) app.use(createFileRoutes(uploads.store, uploads.storage));
   if (identity?.configured && identity.publishableKey) {
     const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
@@ -114,7 +119,7 @@ export function createApp(
   if (editor) {
     app.use('/api', createDownloadRoutes({
       pieces: editor.store, downloads, files: uploads?.store, storage: uploads?.storage,
-      modelScriptPath: `${vendorDirectory}model-viewer-umd.min.js`,
+      modelScriptPath: `${vendorDirectory}model-viewer-umd.min.js`, mediaScriptPath: `${mediaVendorDirectory}media-helper.js`,
     }, readersFor(editor.lookup)));
   }
   if (publishing) {
