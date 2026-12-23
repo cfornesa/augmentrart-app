@@ -26368,7 +26368,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Changes:** `src/core/aiInstructions.ts`, `src/server/features/ai/routes.ts`, `tests/aiRoutes.test.ts`, `tests/mediaAi.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where they state the rule; the P4 files are completed from the S14-09.1 record
 - **GitHub number:** #193
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the S14-07.1 walk record, pass lines P4 and P5, both FAILED and CONFIRMED on the AI-prompt path (the editor path passed for both). The record stands on `docs/slice-14-deploy` at `119e24d17efb799f1190b376a996fed05a7e6d77` until S14-07.2 merges it.
 - **Target user profiles:** Aspiring Creator first (the AI create path), then Tinkerer and Independent Interactive Artist
 - **Platform effect:** server only; no screen change planned.
@@ -26403,7 +26403,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium, read-only
 - **Branch:** `fix/ai-3d-create`, cut from `main`; the record is its only commit in this prompt
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The diagnosis record under this prompt in `docs/ISSUES.md`, committed and pushed, remote tip verified with `git ls-remote`. When the P4 cause is graded LIKELY or CONFIRMED, the record also completes S14-09.2's marked section and file list.
@@ -26467,6 +26467,8 @@ For users: nothing changes. Cost: none beyond the one permitted run, which is me
 - The parse check does not catch an `import()` of the helper inside an async function: it parses and then fails in the sandbox. As first written, the P4 section covered this in the instructions only.
 - "Use model-viewer when appropriate" never tells the model to load `/vendor/model-viewer.min.js`, which is also outside the named exceptions. LIKELY such an answer would pass the 3D check and show nothing. Not observed.
 
+**Close-out result (S14-09.1).** The diagnosis is recorded and closed with the fix merge. P4 remains LIKELY. The P5 syntax and sandbox findings are CONFIRMED.
+
 #### Prompt S14-09.2: build
 
 - **Kind:** build
@@ -26474,7 +26476,7 @@ For users: nothing changes. Cost: none beyond the one permitted run, which is me
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/ai-3d-create`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Both halves and their tests in one commit, pushed, remote tip verified with `git ls-remote`.
@@ -26518,6 +26520,8 @@ For users: an AI create or AI edit whose code cannot run, or imports a file of t
 
 **5. Criteria and pass test.** The new refusal and instruction assertions failed at the branch head and passed after the fix. Positive cases already passed at the head and remain passing. The 414 prior tests passed. Live model adherence remains UNPROVEN until the re-walk. No provider call was made.
 
+**Close-out result (S14-09.2).** The build merged with all six named files. The merge gates passed. Live model adherence remains UNPROVEN until the S14-07 re-walk.
+
 #### Prompt S14-09.3: merge of `fix/ai-3d-create`
 
 - **Kind:** merge
@@ -26525,7 +26529,7 @@ For users: an AI create or AI edit whose code cannot run, or imports a file of t
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/ai-3d-create`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `fix/ai-3d-create` into `main`, after owner sign-off. Second commit: the close-out that flips the four status lines of S14-09 to Closed with the merge hash and proof, and records each prompt's result.
@@ -26549,6 +26553,18 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 
 **Ramifications (S14-09).** The slice close waits on this fix. After the fix merge the re-walk is narrow (P4, P5, and P9 for the new AI pieces) and belongs to S14-07's completion, not to this entry. The owner's judgment list runs after that re-walk.
 
+
+**Close-out record (S14-09.3, Dec 23, 2026).** Tool Codex, requested model GPT Luna 6.1, mode Medium.
+
+**1. Deliverables.** CONFIRMED: merge `7ac84aa46252b3c010a044730987a1df84d7b29c` joins `ab08a13b6f1d668aea46d5eab65cb2d69efdca2b` and `f1009fcdc0b0d88a3432056e980116574fed39ff` in that order. This close-out is its direct child and changes only this entry. The close-out hash is available with `git log -1 --format=%H -- docs/ISSUES.md` at this commit.
+
+**2. Functionalities.** The diagnosis, build and merge prompts are closed. Main carries the classic script parse check and local import check on both AI paths, and the corrected 3D media instructions. Live model adherence remains UNPROVEN until the S14-07 re-walk.
+
+**3. Data structures and algorithms.** None added by the merge or close-out.
+
+**4. Testing.** CONFIRMED: origin and both pins matched. The branch diff had exactly the six named files. `git diff --check` passed on the merge and close-out. `npm test` passed 436, failed 0, skipped 0 on fresh disposable database `augmentrart_s14_09_merge_run_142725`, set inline. `npm run check` passed separately. On the flips-only basis, 4 lines moved from Open to Closed within S14-09. The total remains 547 status lines. Slice 14 has 3 Open and 29 Closed.
+
+**5. Criteria and pass test.** The pass test requires both commits on remote main, verified with `git ls-remote origin refs/heads/main`, and all four S14-09 status lines Closed. No deploy, re-walk or GitHub issue change is part of this close-out. The branch remains in place.
 
 **Entry merge record (S14-09, Dec 23, 2026).** Tool Codex, model GPT-6 (runtime variant unavailable), mode Medium. This entry merge is separate from S14-09.1 to S14-09.3.
 
