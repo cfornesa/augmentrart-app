@@ -25381,9 +25381,720 @@ The close-out changes only S13-26 in this file. The entry has zero Open status l
 
 **Entry condition:** slice 13 closed.
 
-**Exit shape:** users insert media into pieces under the standing rule, and the five proof pieces work. ASSUMPTION; the slice 14 planning pass fixes the pass lines.
+**Exit shape:** users insert media into pieces under the standing rule, and the five proof pieces work. The exact pass lines stand in S14-07.
 
-**Planning point:** the slice 14 planning pass comes next and writes the full entries, from the then-current `main`. The slice's GitHub issues are created after that plan merges, joining milestone 14 at creation.
+**Planning point:** the slice 14 planning pass wrote the entries below. The slice's GitHub issues are created after that plan merges, joining milestone 14 at creation.
+
+### S14-00: Slice 14 planning pass
+
+- **Depends on:** slice 13 closed (0 Open / 193 Closed); the Dec 22, 2026 pass 6 reconciliation merged at `8e0e1c426f67895cfa7aeb0b8513d46f03fcbdf0`
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the slice 14 section), `docs/DESIGN.md` (slice 14 section), `docs/ARCHITECTURE.md` (a slice 14 planned note)
+- **GitHub number:** at creation, from #184
+- **Milestone:** 14, "Slice 14: Media assets and editor insertion"
+- **Status:** Open
+- **Source anchor:** the slice 14 scope list above, written by the reconciliation commit `7b9e69a75dfcf5120990f1e66f1d96902d00bdf1`: "users insert media assets (2D and 3D) into a piece"
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** none (documents only); each later entry states its own.
+- **What changes for existing users and pieces:** Nothing.
+- **What must not break:** only the three named documents are edited; slices 9 to 13 read 32, 49, 37, 25 and 193 Closed and 0 Open
+- **Maintainability criteria:** each scope item sits in a named entry (table in the planning record); order stated once
+- **Smallest space:** no code, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S14-00) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S14-00: planning
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, documents only
+- **Branch:** `docs/slice-14-planning`
+- **Status:** Open
+
+**1. Deliverables**
+The entry set S14-00 to S14-07 in this section, the slice 14 design note in `docs/DESIGN.md` and the planned note in `docs/ARCHITECTURE.md`, in one commit. GitHub issues are created after the planning merge (Muse), in entry order, in milestone 14. No issue is created here.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-00 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-00; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+A reader can tell what slice 14 builds, in what order, what the owner ruled, and what AugmentrART holds today. No code.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+Documents only; no suite run is claimed. `git diff --check` is clean; `git diff --stat` against the pinned head shows only the three documents; region counts are in the planning record.
+
+**5. Criteria and pass test**
+**Pass test:** pushed on `docs/slice-14-planning`, remote tip verified with `git ls-remote`.
+
+**Ramifications**
+For users: nothing changes on the live site. A wrong inventory fact would size every entry wrong; the graded inventory in S14-01.1 and the source anchors guard that. Forecloses nothing.
+
+#### Prompt S14-00.1: merge of `docs/slice-14-planning`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-14-planning`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge into `main`, after owner sign-off. Second commit: the close-out that flips the S14-00 status lines to Closed with the merge hash and proof. Muse then creates the eight GitHub issues and records their real numbers in the `GitHub number` lines.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-00.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-00; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds the plan. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the three documents; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_00_merge_test`, or the `_2` name) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the verified remote `main` tip and every S14-00 status line reads Closed.
+
+**Ramifications**
+Nothing on the live site. A parallel documents lane may have moved `main`; merge order is settled at merge time by Muse.
+
+**Planning record (S14-00, Dec 22, 2026).** Fresh clone `/private/tmp/augmentrart-slice14-planning`; origin `https://github.com/cfornesa/augmentrart-app.git` (no correction needed); planned against `main` at `8e0e1c426f67895cfa7aeb0b8513d46f03fcbdf0`; branch `docs/slice-14-planning`. Entries written: S14-00, S14-01, S14-02, S14-03, S14-04, S14-05, S14-06, S14-07 (eight, at the cap).
+
+**Owner rulings, Dec 22, 2026** (rulings to record, not a go to build). CONFIRMED:
+
+1. **Upload and confirm** follows the Augment Humankind form. Upload stores the file as a draft. A confirm step adds a title and a required alt text and makes the file ready. Only ready media can be picked in the editor. There is no preview-before-store step.
+2. **A model is refused on a 2D piece with content,** or a piece set to 2D. An empty piece accepts either. The message says how to set the piece to 3D.
+3. **At AI create, picking a model makes the request 3D.** No new control.
+4. **"In the editor"** proof pieces may use any editor tool: the change box (an AI edit) or the code tabs.
+5. **Auto-fit size:** recentre the model and rescale it so its largest dimension is 3 units. CONFIRMED from the Augment Humankind record (owner, on the plan view).
+
+**Grades.** CONFIRMED: the scope list text, the rulings, the inventory facts so marked, the named existing paths. LIKELY: a p5 WEBGL piece reads 2D. ASSUMPTION: the GitHub numbers from #184 (183 issues stood on Dec 22, 2026), the reference and alt-text limits, new file names, the three.js version clash in S14-03. UNPROVEN until S14-07: that a live model follows the capability prompts.
+
+**Grouping decision, one line per group** (the suggested grouping adopted with two stated adjustments).
+- **S14-01 references:** inventory record, the one migration, GIF and WebP, draft and confirm, the reference shape and its write paths. Adjustment: confirm is built here because the picker reads only ready media.
+- **S14-02 editor:** picker, intent, order, and the gate at pick and save.
+- **S14-03 render:** the app-served media helper, image textures, GLB auto-fit, 2D image rendering. Adjustment: it stands before the AI entry because the capability prompts name the helper.
+- **S14-04 AI:** media policy and capability prompts, create-screen picker, gate before generation.
+- **S14-05 proof:** the five proof piece types, each by the editor path and the AI path.
+- **S14-06 review and S14-07 deploy and walk:** the standard separate entries.
+
+**Order.** Dependencies: S14-01 before S14-02, S14-03 and S14-04; S14-03 before S14-04; S14-02 before S14-04 (the shared picker); S14-05 after S14-02 to S14-04; S14-06 then S14-07. Sequencing choice, not a dependency: S14-02 before S14-03.
+
+**The scope list and its entries.**
+
+| Scope item | Entry |
+|---|---|
+| 1. Standing rule | S14-02 (gate), S14-04 (generation), pass lines in S14-07 |
+| 2. Upload and confirm | S14-01 |
+| 3. Media references on piece versions | S14-01 |
+| 4. Editor picker | S14-02 |
+| 5. Gate | S14-02 (pick, save), S14-04 (before generation) |
+| 6. AI support | S14-04 |
+| 7. Render helpers | S14-03 |
+| 8. Proof pieces | S14-05 (automated), S14-07 (deployed, owner's read) |
+| 9. Inventory first | S14-01.1 |
+
+**Counts (run on the branch tree before commit).** Pattern `^- \*\*Status:\*\* ` (grep -E, line start). Regions: slice 9 from `## S9-00: Slice 9 planning pass` to the line before `## S10-00`; slice 10 from `## S10-00` to the line before `### S11-00: Slice 11 planning pass`; slice 11 from there to the line before `## Slice 12: Quality and defects`; slice 12 from `## Slice 12: Quality and defects` to the line before `## Slice 13: Viewing surface redesign`; slice 13 from there to the line before `## Slice 14: Media assets and editor insertion`; slice 14 from there to the line before `## Slice 15: Personal spaces and design`. Slice 9: 0 Open / 32 Closed; slice 10: 0 / 49; slice 11: 0 / 37; slice 12: 0 / 25; slice 13: 0 / 193 (all unchanged). Slice 14: 25 Open / 0 Closed. Whole file: 540 (515 before). Per entry, issue line plus prompt lines: S14-00 3, S14-01 4, S14-02 3, S14-03 3, S14-04 3, S14-05 3, S14-06 3, S14-07 3; total 25. Prompts: 17, each with five parts (85 part headings in the region, pattern `^\*\*[1-5]\. `).
+
+### S14-01: Media references: inventory, formats, draft and confirm, the reference shape
+
+- **Depends on:** S14-00 merged
+- **Creates:** `src/core/mediaRules.ts`, `src/server/db/migrations/0017_media_assets.sql` (next free number at merge), tests for both
+- **Changes:** `src/core/uploadRules.ts`, `src/server/db/fileStore.ts`, `src/server/db/editorStore.ts`, `src/server/db/workspaceStore.ts`, `src/server/features/uploads/routes.ts`, `src/server/features/editor/routes.ts`, `src/server/features/download/routes.ts`, `src/core/pieceDownload.ts`, `src/web/features/uploads/UploadsPage.tsx`, `src/web/features/uploads/uploadsApi.ts`, the tests that name these, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** at creation, from #184
+- **Milestone:** 14, "Slice 14: Media assets and editor insertion"
+- **Status:** Open
+- **Source anchor:** scope item 2 ("a media upload and confirm flow, building on the upload path AugmentrART already holds. Formats as in Augment Humankind: images JPEG, PNG, GIF, WebP; 3D models GLB and glTF only"), item 3 ("media ID, intent text (what the asset is for) and sort order. No position, scale or rotation fields") and item 9 ("a read-only inventory"); owner ruling 1
+- **Target user profiles:** Aspiring Creator, Independent Interactive Artist, Tinkerer; the Curious Visitor must see no change
+- **Platform effect:** browser form changes on the uploads screen; web only, so desktop, mobile and the standalone road follow it unchanged; piece code format unchanged.
+- **What changes for existing users and pieces:** New image and model uploads start as drafts until confirmed with a title and alt text. **Files uploaded before this slice also read as drafts:** pieces that use them render exactly as before, but each needs one confirm before it can be picked. Audio needs no confirm. Versions written before this slice read an empty reference list.
+- **What must not break:** the existing upload path, its roles and its 10 MB cap keep working for the files they serve today (audio pickers and gallery atmosphere included); existing pieces render exactly as before; `/files/:id` access rules are unchanged; `npm run db:setup` runs twice with no change; no file or row is deleted
+- **Maintainability criteria:** file states and reference checks are plain functions in core; one place writes references; no second media table
+- **Smallest space:** one migration, one route, one core module
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S14-01) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S14-01.1: read-only inventory
+
+- **Kind:** record
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** read-only; the record is the only document change
+- **Branch:** `docs/slice-14-planning`
+- **Status:** Open
+
+**1. Deliverables**
+A record of what AugmentrART holds, read at `8e0e1c426f67895cfa7aeb0b8513d46f03fcbdf0` in the S14-00 pass. The S14-01.2 build re-checks it on the then-current `main` and reports any change before editing.
+
+- **Upload path.** CONFIRMED: one request, `POST /api/uploads?role=&name=` (`src/server/features/uploads/routes.ts`), raw bytes, signed-in artist only. Bytes are inspected in `src/core/uploadRules.ts`; a role that does not match the bytes is refused.
+- **Roles, formats, cap.** CONFIRMED: roles `image`, `model`, `audio`; formats PNG, JPEG, GLB, self-contained glTF, MP3, WAV, Ogg; 10 MB a file; the list returns up to 500 files. **GIF and WebP are not accepted** (code and the `files` check constraint, `0009_files.sql`, `0015_audio_uploads.sql`).
+- **Confirm and preview.** CONFIRMED: no draft state, confirm step, title or alt text exists. The uploads screen shows a thumbnail of a stored picture and a delete confirm. The "preview and confirm behaviour" named for slice 4 in the planning starter does not exist on this tree beyond that.
+- **File store and serving.** CONFIRMED: `src/server/storage/appStorage.ts` or `diskStorage.ts` (when `FILE_STORE_DIR` is set); rows in `files`. `GET /files/:id` is public only while a published piece's current code by the same artist names it (or it is that piece's thumbnail); otherwise it needs a one-file token that lasts an hour.
+- **Piece kinds.** CONFIRMED: no kind is stored. `pieceKind()` (`src/core/pieceKind.ts`) returns the `piece-kind` setting when it is `2d` or `3d`; otherwise `3d` when the code holds `a-scene`, `model-viewer`, `THREE.` or a three import; otherwise `2d`. Templates: `threejs` and `aframe` read 3D; `blank`, `svg`, `p5` and `c2` read 2D. LIKELY: a p5 WEBGL piece reads 2D (read from the pattern, not run).
+- **Media references on versions.** CONFIRMED: none. `piece_versions` holds code, prompt, vendor, model and thumbnail. A file is used by writing `/files/<id>` in code; `insertPicture` and `insertModel` (`src/core/pieceInsert.ts`) do that for the editor's two Add buttons.
+- **Version write paths.** CONFIRMED: `writePieceVersion` (`src/server/db/editorStore.ts`; used by save, AI edit, restore and `src/server/db/publishingStore.ts`); a separate insert in `src/server/db/workspaceStore.ts` (new draft, AI create); the seed in `src/server/db/setup.ts`.
+- **AI prompt assembly.** CONFIRMED: instructions in `src/core/aiInstructions.ts`; the request is built in `src/server/ai/generate.ts`; routes in `src/server/features/ai/routes.ts`; providers: Mistral (`src/server/ai/providers/mistral.ts`) and a test stub. The create instructions say "Do not load external libraries or network resources", and the app serves no three.js to pieces (it serves `model-viewer` at `/vendor/model-viewer.min.js`).
+- **Preview and download.** CONFIRMED: previews add access tokens to literal `/files/<id>` text (`src/core/fileAccess.ts`); downloads inline or bundle the same addresses (`src/core/pieceDownload.ts`, `src/server/features/download/routes.ts`).
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-01.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+Later entries are sized on fact. No code.
+
+**3. Data structures and algorithms**
+None built. The facts name the structures that exist: the `files` table, the `piece_versions` table and the prompt path.
+
+**4. Testing**
+Read by file and line at the pinned head; nothing run. The S14-01.2 build repeats the reads.
+
+**5. Criteria and pass test**
+**Pass test:** every fact above is graded, and every later entry traces to one or states its assumption. Written in the S14-00 pass; closes with this issue.
+
+**Ramifications**
+A wrong fact here missizes later entries. The re-check in S14-01.2 limits that. Nothing changes for users.
+
+#### Prompt S14-01.2: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-references`
+- **Status:** Open
+
+**1. Deliverables**
+The files listed above. Migration `0017_media_assets.sql`, proven needed by S14-01.1: widen the `files` content-type check for `image/gif` and `image/webp`; add `files.title`, `files.alt_text`, `files.confirmed_at`; add `piece_versions.media_refs JSONB NOT NULL DEFAULT '[]'`. No new table.
+
+**Stop line:** stop once the pass test passes. No picker, gate screen, helper or prompt change here.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-01.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+An artist uploads a picture or model, sees it as a draft, gives it a title and alt text, and it reads as ready. GIF and WebP upload like PNG. A save can carry a list of references; every later version keeps it.
+
+**3. Data structures and algorithms**
+States: draft (`confirmed_at` null) and ready. `POST /api/uploads/:id/confirm` with `title` (1 to 120 characters) and `altText` (1 to 500, ASSUMPTION), owner only, image and model only; confirming again updates the two words. Byte inspection gains the GIF and WebP signatures. Reference: `{ fileId, intent, sortOrder }`; `sortOrder` is the index in the list; limits 10 references and 200 characters of intent (ASSUMPTION; they stop an unbounded prompt and row). `writePieceVersion` copies the parent's list unless one is given; restore passes the restored version's list; a save without `mediaRefs` keeps the list. A newly added reference must be a live, ready image or model file of the same artist; a carried one is not re-checked, so a deleted file never blocks a save. References are returned to the owner's editor only, never by a public route. The delete warning also names pieces whose current version references the file. Downloads name `.gif` and `.webp` correctly.
+
+**4. Testing**
+`npm test` on a fresh disposable database `augmentrart_s14_01_test` (or `_2`), `npm run check`, `npm run build`, `npm run db:setup` twice. Cases: GIF and WebP accepted, a RIFF WAV still audio; draft then confirm; confirm refused for another artist and for audio; empty alt refused; references carried by save, AI edit, restore and publish-with-save; an old version reads `[]`; public piece responses hold no reference or intent; existing upload and file-route tests unchanged in outcome.
+
+**5. Criteria and pass test**
+**Pass test:** all of the above pass with no skipped database test, and the uploads screen passes a screenshot check at 375 and 1280 (draft, confirm form, ready).
+
+**Ramifications**
+Build cost: one migration and about ten files. Keep cost: two file states. Can break: a write path that drops the list; the carried-reference cases guard it. Existing files needing a confirm is the visible price of ruling 1. The App Storage adapter is proven only by S14-07.
+
+#### Prompt S14-01.3: merge of `feat/media-references`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-references`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `feat/media-references` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-01 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-01.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_01_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+### S14-02: Editor picker, intent, order and the compatibility gate
+
+- **Depends on:** S14-01 merged
+- **Creates:** a shared picker component in `src/web/components/` (name set by the build; it stands outside the features because the editor and create screens both use it and features never import each other)
+- **Changes:** `src/core/mediaRules.ts` (the gate), `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/FilePicker.tsx`, `src/web/features/editor/editorApi.ts`, `src/server/features/editor/routes.ts`, `src/server/db/editorStore.ts`, `src/web/styles.css`, tests (including `tests/e2e/editor.spec.ts` and `tests/e2e/uploads.spec.ts`), `docs/ISSUES.md`, `docs/DESIGN.md`
+- **GitHub number:** at creation, from #184
+- **Milestone:** 14, "Slice 14: Media assets and editor insertion"
+- **Status:** Open
+- **Source anchor:** scope item 4 ("pick confirmed media, write the intent per asset, order the set") and item 5 ("an incompatible pick is rejected before generation or save, with a message that names the asset and the reason"); item 1 ("3D pieces can host both 2D and 3D assets; 2D pieces can host only 2D assets"); owner ruling 2
+- **Target user profiles:** Aspiring Creator, Independent Interactive Artist, Tinkerer
+- **Platform effect:** editor screen at phone and desktop width; web only, no browser-only feature.
+- **What changes for existing users and pieces:** The "Add a picture" and "Add a 3D model" buttons become one media picker that lists ready media and uses the same insertion functions. **A model can no longer be added to a 2D piece that has content** (it turned such a piece 3D before).
+- **What must not break:** the gate never rejects a compatible pick; a rejected pick loses no work the artist holds in the editor; existing pieces render exactly as before, with or without references; the recurring-audio control is unchanged; inserted markup is the same as today apart from the alt words
+- **Maintainability criteria:** one gate function in core used by screen and server; one picker
+- **Smallest space:** no new table, setting or dependency; the existing Piece kind setting is the way to set 3D
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S14-02) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S14-02.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-picker`
+- **Status:** Open
+
+**1. Deliverables**
+The files listed above.
+
+**Stop line:** stop once the pass test passes. No helper, prompt or create-screen change.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-02.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+The artist opens the picker, sees ready pictures and models (a line says how many wait for confirm, with a link), picks, writes what each asset is for, reorders with Move up and Move down, and removes an asset from the list (the code stays as it is). Picking inserts the asset as today and records the reference. A refused pick shows one sentence naming the asset and the reason.
+
+**3. Data structures and algorithms**
+Gate (core, one function of base code, resulting code and references). Content means any of: HTML with the settings element removed, CSS, or JS is not blank. A model reference is refused when the resulting code is set to 2D, or has content and reads 2D by `pieceKind()`; a newly picked model is also refused when the base code has content and reads 2D. An empty piece accepts either. Images are always accepted. The check runs at pick (screen) and at save (server, `422 media_incompatible` with the asset title and reason). Message form: "<title> is a 3D model, and this piece is 2D. Set Piece kind to 3D, save, then add it."
+
+**4. Testing**
+`npm test` (database `augmentrart_s14_02_test` or `_2`), `npm run check`, `npm run build`, the editor and uploads e2e specs. Gate cases: image on 2D and 3D; model on 3D, empty, 2D with content, set to 2D, set to 3D; carried references; refusal keeps unsaved state; a draft or another artist's file cannot be picked or saved.
+
+**5. Criteria and pass test**
+**Pass test:** all pass, and the picker and message pass a screenshot check at 375 and 1280 with keyboard use and 44 px targets.
+
+**Ramifications**
+For users: one picker with words about each asset. Behaviour narrows for models on drawn 2D pieces. Can break: a false refusal from the kind pattern; the Piece kind setting is the way out. Forecloses nothing.
+
+#### Prompt S14-02.2: merge of `feat/media-picker`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-picker`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `feat/media-picker` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-02 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-02.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_02_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+### S14-03: Render helpers: image textures, GLB auto-fit, 2D images
+
+- **Depends on:** S14-01 merged (staged after S14-02 by choice)
+- **Creates:** one app-served media helper (source and build step set by the build prompt, ASSUMPTION on names) served under `/vendor/`; `src/core/mediaFit.ts` (the fit arithmetic); tests
+- **Changes:** `src/server/app.ts`, `package.json` (a build step, if the helper needs one), `src/core/pieceDownload.ts`, `src/core/downloadBundle.ts`, `src/server/features/download/routes.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
+- **GitHub number:** at creation, from #184
+- **Milestone:** 14, "Slice 14: Media assets and editor insertion"
+- **Status:** Open
+- **Source anchor:** scope item 7 ("image refs wired as textures in 3D pieces, and the GLB auto-fit (recentre, rescale to a fixed bounding size) from the Augment Humankind runtime"); S14-01.1 preview and download facts; owner ruling 5
+- **Target user profiles:** Curious Visitor, Tinkerer, Independent Interactive Artist
+- **Platform effect:** runs inside the sandboxed piece frame in the browser; served by this app, so a web view and the standalone road need no outside host; downloaded pieces carry the helper.
+- **What changes for existing users and pieces:** Nothing for existing pieces. New 3D code may use the helper.
+- **What must not break:** existing pieces render exactly as before, with or without references; the `model-viewer` route and element are unchanged; the steering and capture scripts still work; downloads of existing pieces are unchanged; bad piece code still shows the plain error
+- **Maintainability criteria:** one helper with two named calls; fit arithmetic in core with a test
+- **Smallest space:** the `three` package already in `package.json`; no CDN
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S14-03) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S14-03.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-helpers`
+- **Status:** Open
+
+**1. Deliverables**
+The files listed above.
+
+**Stop line:** stop once the pass test passes. No prompt or picker change. Stop and report if the helper cannot load inside `sandbox="allow-scripts"`.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-03.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-03; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+Piece code can load a picture as a texture in a 3D scene and load a GLB or glTF that arrives centred and sized. A 2D piece shows a picture with a plain `<img>` or canvas draw from its `/files/<id>` address; no helper is needed there.
+
+**3. Data structures and algorithms**
+Helper calls (names set by the build): load an image as a texture; load a model with auto-fit. **Auto-fit:** recentre the model on the origin and rescale it uniformly so its largest dimension is 3 units. CONFIRMED from the Augment Humankind record. A model with zero size is left unscaled. `model-viewer` frames its own model and is not changed. The helper sets `window.THREE` so world steering still finds the camera. ASSUMPTION: a piece that also loads the template's CDN three.js 0.160.1 can clash with the served 0.183.2; the build proves the rule and records it. Downloads inline or bundle the helper as they do `model-viewer`.
+
+**4. Testing**
+`npm test` (database `augmentrart_s14_03_test` or `_2`), `npm run check`, `npm run build`. Fit cases: off-centre model, very large, very small, zero size. A browser check: in a sandboxed piece frame, a texture and a GLB load from a private file with a preview token and from a public file; a downloaded copy shows them offline.
+
+**5. Criteria and pass test**
+**Pass test:** all pass, with screenshots at 375 and 1280 and the measured largest dimension reading 3.
+
+**Ramifications**
+Build cost: one bundled script and the download wiring. Keep cost: the helper must be rebuilt when `three` moves. Can break: cross-origin texture loading from the opaque frame; the browser check covers it. Page weight rises only for pieces that use the helper.
+
+#### Prompt S14-03.2: merge of `feat/media-helpers`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-helpers`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `feat/media-helpers` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-03 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-03.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-03; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_03_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+### S14-04: AI support: media policy, capability prompts, create with media
+
+- **Depends on:** S14-02 and S14-03 merged
+- **Creates:** tests for the prompt blocks
+- **Changes:** `src/core/aiInstructions.ts`, `src/core/mediaRules.ts`, `src/server/ai/generate.ts`, `src/server/ai/stub.ts`, `src/server/features/ai/routes.ts`, `src/web/features/create/CreatePage.tsx`, `src/web/features/create/createApi.ts`, `src/server/db/workspaceStore.ts`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** at creation, from #184
+- **Milestone:** 14, "Slice 14: Media assets and editor insertion"
+- **Status:** Open
+- **Source anchor:** scope item 6 ("the media policy prompt (no selected refs means no media references in generated code) and per-kind capability prompts ... under any model, service or AI profile") and item 5 ("rejected before generation or save"); owner ruling 3; S14-01.1 AI facts
+- **Target user profiles:** Aspiring Creator, Tinkerer, Independent Interactive Artist
+- **Platform effect:** create screen at phone and desktop width; the AI call stays on the server.
+- **What changes for existing users and pieces:** The create screen can pick ready media with intent. An AI change to a piece uses its current references.
+- **What must not break:** AI generation with no selected refs produces code with no media references, as today; an AI change never removes existing `/files/` addresses because no reference is listed; run limits are unchanged; a refused pick costs no run
+- **Maintainability criteria:** prompt blocks are text in core, outside any provider file; a new provider needs no media code
+- **Smallest space:** no new provider, model or limit; BYOK and AI profiles stay slice 16
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S14-04) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S14-04.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-ai`
+- **Status:** Open
+
+**1. Deliverables**
+The files listed above.
+
+**Stop line:** stop once the pass test passes with the stub. No live provider call.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-04.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-04; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+The artist picks media on the create screen, writes one plain prompt, and gets a piece that uses those assets. The same references steer "Change it". Picking a model makes the request 3D.
+
+**3. Data structures and algorithms**
+Policy block: with no references, add no media references (in an edit, keep the ones already in the code). Capability blocks, added only for the kinds picked: how to show a picture in a 2D piece; how to use a picture as a texture and load a GLB through the S14-03 helper, including the 3-unit auto-fit, in a 3D piece; `model-viewer` where it suits. Each reference is listed with its literal address `/files/<id>`, title, alt text and intent, in order, and code must write the address as that literal text. The create rule "Do not load external libraries or network resources" stays; the app-served helper and the listed files are named as the only exceptions. Order on the server: validate references, run the gate, then reserve the run. A generated piece with a model reference that reads 2D is not saved (`ai_bad_output`). References are stored on the new version; deleted files are left out of the prompt.
+
+**4. Testing**
+`npm test` (database `augmentrart_s14_04_test` or `_2`), `npm run check`, `npm run build`. With the stub: the request text with no references names no media; with each kind it holds the addresses, intents, order and the matching block only; an incompatible edit is refused with no run counted; the same request text reaches any configured provider.
+
+**5. Criteria and pass test**
+**Pass test:** all pass, and the create screen passes a screenshot check at 375 and 1280. Whether a live model follows the prompts is UNPROVEN until S14-07.
+
+**Ramifications**
+For users: assets by prompt. Longer prompts cost more tokens per run. Can break: a model ignoring the address rule, which shows as a missing asset; Undo takes a change back. Forecloses nothing for slice 16 profiles.
+
+#### Prompt S14-04.2: merge of `feat/media-ai`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-ai`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `feat/media-ai` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-04 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-04.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-04; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_04_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+### S14-05: Proof pieces: the five types, editor path and AI path
+
+- **Depends on:** S14-02, S14-03 and S14-04 merged
+- **Creates:** one e2e spec for media proof pieces and small test assets in `tests/fixtures/` (made by the runner; no downloaded art)
+- **Changes:** `tests/e2e/` (the new spec), `src/server/ai/stub.ts` (media answers), `docs/ISSUES.md`
+- **GitHub number:** at creation, from #184
+- **Milestone:** 14, "Slice 14: Media assets and editor insertion"
+- **Status:** Open
+- **Source anchor:** scope item 8 ("a 3D piece with 2D and 3D assets; a second 3D piece of the same kind; a 2D piece with a 2D background asset; a second 2D piece of the same kind; a piece with no external assets), each created in the editor and by AI prompt"); owner ruling 4
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** none; tests only.
+- **What changes for existing users and pieces:** Nothing.
+- **What must not break:** the existing suite passes; no live data is written
+- **Maintainability criteria:** one spec, ten cases, shared fixtures
+- **Smallest space:** no new dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S14-05) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S14-05.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `test/media-proof`
+- **Status:** Open
+
+**1. Deliverables**
+The spec and fixtures.
+
+**Stop line:** stop once the pass test passes. A product fault found here is reported, not fixed here.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-05.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+Ten automated cases: each of the five types built in the editor and by AI prompt (stub), published, and opened on its public page.
+
+**3. Data structures and algorithms**
+Fixtures: a PNG, a GIF or WebP, and a small GLB, confirmed through the app.
+
+**4. Testing**
+The spec on the disposable database `augmentrart_s14_05_test` (or `_2`) with the folder file store; `npm test`, `npm run check`. Each case asserts the asset requests answer 200 for a signed-out visitor, or, for the no-asset type, that no `/files/` address exists.
+
+**5. Criteria and pass test**
+**Pass test:** ten of ten pass. This is simulation: it proves the paths, not the look or a live model, and no public claim rests on it.
+
+**Ramifications**
+Keep cost: one e2e spec. It guards the standing rule against later change. Nothing changes for users.
+
+#### Prompt S14-05.2: merge of `test/media-proof`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `test/media-proof`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `test/media-proof` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-05 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-05.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_05_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+### S14-06: Slice 14 review
+
+- **Depends on:** S14-01 to S14-05 merged (or closed by recorded decision)
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the review record) only
+- **GitHub number:** at creation, from #184
+- **Milestone:** 14, "Slice 14: Media assets and editor insertion"
+- **Status:** Open
+- **Source anchor:** the slice 14 scope list and the S14-01 to S14-05 build records
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** none (read-only review of the merged code).
+- **What changes for existing users and pieces:** Nothing. A fix the review finds gets its own entry, or joins a named build entry only by an owner ruling recorded at that time.
+- **What must not break:** nothing is edited but the review record
+- **Maintainability criteria:** one record, findings graded and ranked
+- **Smallest space:** no code, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S14-06) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S14-06.1: review
+
+- **Kind:** review
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read-only; the record is the only document change
+- **Branch:** `docs/slice-14-review`
+- **Status:** Open
+
+**1. Deliverables**
+A review of the merged slice 14: each scope item against its build; the gate on every write path; references absent from public responses; draft files never pickable; the no-reference prompt; the helper inside the sandbox; old versions and existing files.
+
+**Stop line:** read and report. No build.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-06.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-06; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+None of its own.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Fixed-string searches in a fresh clone of `main`; `npm test` (database `augmentrart_s14_06_test` or `_2`) and `npm run check` as separate commands; `git diff --check` clean; the diff holds only `docs/ISSUES.md`.
+
+**5. Criteria and pass test**
+**Pass test:** the record is committed on `docs/slice-14-review`, verified with `git ls-remote`, findings graded, blocking ones named, and what could not be checked listed.
+
+**Ramifications**
+Cost: one read pass. Stops a faulty gate or a leaked intent line from reaching the deploy. Nothing changes for users.
+
+#### Prompt S14-06.2: merge of `docs/slice-14-review`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-14-review`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-14-review` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-06 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-06.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-06; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_06_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+### S14-07: Replit deploy and deployed walk (slice 14), with the owner's read
+
+- **Depends on:** S14-06 merged and no blocking finding left open
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the deploy and walk record)
+- **GitHub number:** at creation, from #184
+- **Milestone:** 14, "Slice 14: Media assets and editor insertion"
+- **Status:** Open
+- **Source anchor:** the slice 14 exit shape: "users insert media into pieces under the standing rule, and the five proof pieces work", made exact below; scope items 1 and 8
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** the deployed web app, walked at phone and desktop width.
+- **What changes for existing users and pieces:** Slice 14 becomes live. Each existing picture or model needs one confirm before it can be picked.
+- **What must not break:** pieces published before the deploy render as before; no production row or stored file is deleted; no database change is made except by `npm run db:setup`
+- **Maintainability criteria:** one walk record with a line per pass line
+- **Smallest space:** no code
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S14-07) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S14-07.1: deploy and deployed walk
+
+- **Kind:** deploy and deployed walk
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `docs/slice-14-deploy`
+- **Status:** Open
+
+**1. Deliverables**
+The deploy of `main` to augmentrart.com and the walk record. Production schema changes proposed by Replit's publish step are declined; `0017` is applied by `npm run db:setup`. The owner performs the publish and sign-in steps that are theirs.
+
+**Pass lines.** On the deployed build:
+- P1. Upload stores a picture and a model as drafts; neither can be picked until confirmed with a title and alt text. GIF or WebP and GLB or glTF are accepted.
+- P2. A model picked on a 2D piece with content is refused, naming the model and the reason, and unsaved work is kept.
+- P3. A 3D piece holds a picture and a model; a 2D piece holds a picture.
+- P4. Proof piece 1, a 3D piece with 2D and 3D assets: works in the editor path and by AI prompt.
+- P5. Proof piece 2, a second 3D piece of the same kind: both paths.
+- P6. Proof piece 3, a 2D piece with a 2D background asset: both paths.
+- P7. Proof piece 4, a second 2D piece of the same kind: both paths.
+- P8. Proof piece 5, no external assets: both paths, and its code holds no `/files/` address.
+- P9. Each published proof piece shows its assets to a signed-out visitor, at 375 and 1280.
+- P10. Pieces published before the deploy look and run as before.
+
+**Owner step:** the owner's own judgment on inserting assets in the editor and on the five proof pieces, in the editor and by AI prompt. A failed owner check is a finding, not a pass.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-07.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-07; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+The slice works on the live site, or each failure is named.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+Each pass line is walked and recorded with its grade. Live AI runs are metered and count against 10 a day for the artist; five create runs plus editor changes may need two days, and the record says how many ran. The record includes the migration ledger read and the file-store proof.
+
+**5. Criteria and pass test**
+**Pass test:** P1 to P10 pass and the owner states a pass on the owner step. Anything not run is named as not run. No claim of WCAG conformance, public demand or willingness to pay rests on this walk.
+
+**Ramifications**
+For users: slice 14 is live. Can break: the production migration or App Storage serving of the new formats; P10 and P9 show it. Cost: a deploy and metered AI runs. Rolling back the code leaves the new columns unused and harmless.
+
+#### Prompt S14-07.2: merge of `docs/slice-14-deploy`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-14-deploy`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-14-deploy` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-07 to Closed with the merge hash and proof, and records each prompt's result. The record states the slice 14 result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-07.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-07; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_07_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
 
 ## Slice 15: Personal spaces and design
 
