@@ -22552,6 +22552,105 @@ The redraw relies on the back wall supporting the slots. Other planes retain the
 
 **CONFIRMED:** The merge was clean and all gates passed. The F17 build record and this merge record read Closed. Physical phone and deployed verification remain unproven.
 
+#### Prompt S13-20.F18: read-only record: the exhibit view screenshot saves nothing on iPhone
+
+- **Kind:** record
+- **Tool:** Claude Code (desktop app)
+- **Model:** Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5)
+- **Mode:** the prompt names Plan Mode; documents only
+- **Branch:** `docs/s13-20-f18-record`
+- **Status:** Open
+
+**1. Deliverables**
+
+This record. Read on a fresh clone at `origin/main` `42c5ced8d69c7253d5aa8110ab0713c45c815e64`. No code changed, and no test, suite or build was run. It closes at its merge.
+
+*The owner's evidence (Dec 22, 2026, on the R7 publish, iPhone, signed out, as relayed in this run's starter).* Room screenshots save and hold the scene, the feed, the pieces and the titles, camera on (starting view and turned) and camera off (turned). The image view screenshot saves and holds the artwork. A piece page screenshot saved (`blue-hour-garden.png`). In the exhibit view (the full view that opens when a visitor taps a piece inside the room) the screenshot action saves nothing, on repeated attempts, with no error message reported. NOT RECORDED: which piece was open in the exhibit view, the iOS version, the iPhone model, and whether a camera was on in that view.
+
+**Root cause of the missing file: UNPROVEN.** The code holds one CONFIRMED fault that explains the silence. No step was found that explains why no file arrives, and the fault did not reproduce in the iOS Simulator.
+
+**2. Functionalities**
+
+None of its own. The graded answers follow.
+
+*Question 1: the exhibit view's capture path* (CONFIRMED, read; `src/web/components/WallOverlay.tsx` unless named).
+
+1. `src/web/features/rooms/CollectionRoom.tsx:543` mounts `WallOverlay` with no `renderFrame`, so the overlay shows its own Take screenshot button (312-313).
+2. The button calls `shot.capture()`, from `useFrameCapture(frame, piece?.slug)` (285, hook at 63). `frame` is the `RoomPiece` iframe, `sandbox="allow-scripts"`, its document built with `thumbnailCapture` (`src/web/components/RoomPiece.tsx`).
+3. The hook posts `augmentrart:capture` with `view: true` (103) and waits 12 s (101).
+4. Inside the frame, `src/core/thumbnailCapture.ts` draws the picture: a canvas piece from its live canvas inside its animation callback; a DOM piece from its document through an SVG `foreignObject`. It answers with a PNG data URL, or `null`.
+5. `composePieceCamera` (44) draws a camera video over or under the picture, only if a video stands in the exhibit frame.
+6. The save step (80 onward): an object URL, a new `<a download="<slug>.png">` appended to the body, `click()`, removed; the URL is revoked after 60 s.
+
+*Question 2: how it differs.*
+
+- Piece page (CONFIRMED): the same hook, the same compose step and the same anchor. It differs in the button (`ControlBar.tsx:145`), the frame (`PieceFrame` against `RoomPiece`, which adds an Escape listener and an error listener, and for 3D pieces the world steering script), the dialog around it, and **the status text**. The piece page shows "No picture could be taken." (`ControlBar.tsx:147`). The exhibit view renders neither `captureFailed` nor `capturing`.
+- **Where the text was lost** (CONFIRMED, read in the commit diff): `fd92250` (S13-11, "Build shared viewing overlay controls and fullscreen fallback") replaced `<ScreenshotButton {...shot} />`, which carried both texts, with a bare `IconButton`. This stands against the slice 12 "must not break" line that the overlay keeps "shows \"No picture could be taken.\" when nothing can be drawn". The e2e case that expects the text in the overlay (`tests/e2e/public.spec.ts:1106`, "hold, keyboard and screenshots") is listed as baseline failing, signed out and signed in (the S13-18 baseline table), and is **LIKELY** hiding this. That case was not run here.
+- Room (CONFIRMED): a different draw. `src/web/features/rooms/roomPicture.ts` redraws the room from the live elements and asks each frame for a picture with `room: true`. Its save step is the same anchor hand-off, before F16 and now.
+
+*Question 3: candidate causes of "nothing saves".*
+
+| Candidate | Grade | Ground |
+|---|---|---|
+| (a) The save hand-off fails on iPhone Safari for this surface | UNPROVEN, unlikely | The same anchor code saves on the room and the piece page on the owner's phone. F11 graded the scripted download link LIKELY; F12 superseded that, the room download completed. Simulator (supporting): from the exhibit view Safari showed its download prompt |
+| (b) The capture throws or returns empty before the save step | UNPROVEN | No step was found that throws here and not on the piece page. Silent routes in this view: a `null` reply; no reply in 12 s; a reply over 2.8 MB, dropped at line 74 (unlikely at phone size); a compose step that throws. A canvas that never draws again fails the same way on the piece page. Simulator (supporting): a picture was produced for both pieces tried |
+| (c) The control is wired to a different or dead handler | Wiring CONFIRMED correct. The tap reaching it on the owner's iPhone is UNPROVEN | Read at 312-313 and 285. Simulator (supporting): a tap on the control reached the handler and the save step |
+| (d) The view shows no progress and no failure text | **CONFIRMED** (code) | It explains "no error message" and makes every failing branch look like "nothing saves". It is not itself why no file arrives |
+| (e) The piece tried in the exhibit view is not the piece saved on the piece page | UNPROVEN | The exhibit piece is not recorded |
+
+*Simulator check (supporting evidence only; this is not the phone result).* iOS Simulator, iOS 27.3, Safari, simulated iPhone 18 Pro, the live site, signed out, camera off, Dec 22, 2026.
+
+| Surface | Piece | Result |
+|---|---|---|
+| Exhibit view | Blue Hour Garden | Safari asked to download `blue-hour-garden.png`; Download accepted |
+| Exhibit view, straight after a saved room picture | Blue Hour Garden | the same prompt |
+| Exhibit view | 1st Three.js piece | Safari asked to download `three-js-piece.png`, twice |
+| Piece page | Blue Hour Garden | Safari asked to download `blue-hour-garden.png` |
+| Room | | Safari asked to download `room-view.png` |
+
+The fault did **not** reproduce. The saved PNG files were not opened, so their content is not checked. A simulator shares no memory limit, camera or iOS build with the owner's phone.
+
+*Question 5: other surfaces on the same path.*
+
+- The same overlay button with no status text (CONFIRMED, read): the room exhibit view; the artist wall (`src/web/features/wall/ArtistWall.tsx:135`); the gallery grid dialog (`src/web/components/GridView.tsx:16`, on the gallery home and the artist page); the slideshow dialog on the piece page and `/view` (`src/web/features/controls/ControlBar.tsx:173`).
+- The same hook with a status text: the piece page's and `/view`'s own button.
+- Not on this path: the immersive gallery overlay (it passes `renderFrame` and has no button), the room and the image view (`roomPicture.ts`), and a downloaded piece file (its own script, `src/core/pieceDownload.ts`).
+- Whether any of the other overlay mounts fails on a phone: UNPROVEN.
+
+**3. Data structures and algorithms**
+
+No change to stored data, settings or the piece format, and none proposed.
+
+*Question 4: the fix shape.* **No fix for the save itself stands yet.** The smallest step that stands is to restore the `capturing` and `captureFailed` text in `src/web/components/WallOverlay.tsx`, with its test. That repairs this path and gives back the recorded behaviour. One phone tap after that build then splits the causes:
+
+| What the phone shows | What it points at |
+|---|---|
+| "Taking picture…" then "No picture could be taken." | the capture, candidate (b) |
+| "Taking picture…" ends with no message and no file | the save hand-off, candidate (a) |
+| Nothing appears at all | the tap or the handler, candidate (c) |
+
+A file that saves on that retest would be a pass of the retest and would leave the earlier cause unexplained. The room's redraw is not reused: the exhibit artwork is an opaque sandboxed frame, so a redraw would still need the same frame reply and the same anchor.
+
+*What stays UNPROVEN until the phone retest:* the cause, and any claim that the exhibit view saves on the owner's iPhone. A desktop or simulator check can prove the wiring, the status text and a browser download. It cannot prove the phone's result.
+
+**4. Testing**
+
+- This record: the diff holds only `docs/ISSUES.md`; `git diff --check` clean. `npm test` and `npm run check` were not run: no source file changed. No database was used.
+- The simulator check above read the live site and changed nothing on it. The downloads stayed inside the simulator.
+
+**5. Criteria and pass test**
+
+**Pass test for this record:** committed on `docs/s13-20-f18-record`, pushed, and verified with `git ls-remote origin docs/s13-20-f18-record`; the diff holds only `docs/ISSUES.md`. It is a record and an implementation go for nothing.
+
+**Ramifications**
+
+- The exhibit view screenshot item does not pass, so S13-20 stays Open and slice 13 cannot close on it.
+- A status-text build changes all four overlay mounts named under question 5, not the room exhibit alone.
+- Restoring the text may move the baseline-failing "room controls" e2e case; whether it then passes is not known.
+- A later build should not claim the save is fixed on the strength of a desktop or simulator run.
+- At the next retest, the owner's note of the piece opened and the words shown settles candidate (e) and the split above.
+- Rule R8 and the sandbox rule (allow-scripts only) are untouched.
+
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
 - **Depends on:** S13-23 merged (true: one view-angle limit is shared by hand Look, Orbit and the turn buttons, and S13-23 settles it). S13-22 first is a sequencing choice: the two share files, not logic.
