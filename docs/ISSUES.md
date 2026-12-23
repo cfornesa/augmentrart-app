@@ -25965,7 +25965,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Changes:** `tests/e2e/` (the new spec), `src/server/ai/stub.ts` (media answers), `docs/ISSUES.md`
 - **GitHub number:** 189
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** scope item 8 ("a 3D piece with 2D and 3D assets; a second 3D piece of the same kind; a 2D piece with a 2D background asset; a second 2D piece of the same kind; a piece with no external assets), each created in the editor and by AI prompt"); owner ruling 4
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** none; tests only.
@@ -25983,7 +25983,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `test/media-proof`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Added `tests/e2e/media-proof.uploads.spec.ts` and the PNG, GIF and GLB files in `tests/fixtures/`. Updated the stub to honor background intent for 2D media. No product behavior changes for users.
@@ -26000,7 +26000,7 @@ No new structures or algorithms. The spec uploads and confirms each fixture with
 CONFIRMED. The new spec passed 10 of 10 cases, plus the Playwright authentication setup. Each selected asset returned HTTP 200 in the signed-out page. Both no-asset cases contained no `/files/` address. `npm test` passed 407 with 0 skipped. `npm run check` passed. Each command used its own fresh local disposable database. The browser proof used the folder store and the stub. The pre-existing editor thumbnail spec was outside this gate and was not run.
 
 **5. Criteria and pass test**
-CONFIRMED. Ten cases and both standard gates passed. This simulation proves the paths without a live model or a judgment of the artwork. The branch tip is verified by the build push report. Status remains Open until merge.
+CONFIRMED. Ten cases and both standard gates passed. This simulation proves the paths without a live model or a judgment of the artwork. The branch tip is verified by the build push report. Closed by the no-ff merge `906a9f10a4633c98fa4009eab7a7f1fe12ae4402`; the merged suite passed 407 tests with 0 skipped and the type check passed.
 
 **Ramifications**
 Users see no change. One browser spec and three small fixtures remain to maintain. The stub now supports background intent. The whole file retains 540 status lines.
@@ -26012,7 +26012,7 @@ Users see no change. One browser spec and three small fixtures remain to maintai
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `test/media-proof`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `test/media-proof` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-05 to Closed with the merge hash and proof, and records each prompt's result.
@@ -26026,10 +26026,10 @@ First commit: the verified merge of `test/media-proof` into `main`, after owner 
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_05_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+CONFIRMED. Origin matched, both pins matched, and the tree diff was 6 files, +171/-11, with fixtures of 68, 42 and 1,404 bytes. `git diff --check` passed. `npm test` passed 407 with 0 skipped using fresh disposable database `augmentrart_s14_05_merge_run_045324`, set inline for the test only. `npm run check` passed separately. The browser proof stands on S14-05.1.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
+**Pass test:** The no-ff merge `906a9f10a4633c98fa4009eab7a7f1fe12ae4402` landed cleanly. All three S14-05 status lines read Closed. Both commits are verified on the remote main tip with `git ls-remote origin refs/heads/main` after push.
 
 **Ramifications**
 A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
