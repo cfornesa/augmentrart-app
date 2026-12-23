@@ -19,8 +19,8 @@ createRoot(document.getElementById('root')!).render(
       <Route path="/piece/:slug" element={<PiecePage Controls={Controls} Viewer={Viewer} />} />
       <Route path="/embed/:slug" element={<EmbedPage />} />
       <Route path="/artist/:slug/wall" element={<ArtistWall useMicrophone={useMicrophone} />} />
-      <Route path="/picker" element={<FilePicker role="image" files={null} failed disabled={false}
-        onAdd={() => {}} onRetry={() => {}} onClose={() => {}} onLeave={() => {}} />} />
+      <Route path="/picker" element={<FilePicker files={null} failed disabled={false} refs={[]} refusal=""
+        onPick={() => {}} onRefsChange={() => {}} onRetry={() => {}} onClose={() => {}} onLeave={() => {}} />} />
     </Routes>
   </MemoryRouter>
 );

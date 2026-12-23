@@ -37,3 +37,28 @@ export function addedMediaIds(next: readonly MediaRef[], previous: readonly Medi
   const carried = new Set(previous.map(ref => ref.fileId));
   return next.filter(ref => !carried.has(ref.fileId)).map(ref => ref.fileId);
 }
+
+import { pieceKind } from './pieceKind.js';
+import { explicitSetting } from './pieceRegistry.js';
+import type { VersionCode } from './versionRules.js';
+
+export type MediaAsset = { fileId: string; title: string; role: 'image' | 'model' };
+export type MediaIncompatibility = { title: string; reason: 'piece_2d' };
+
+function hasContent(code: VersionCode): boolean {
+  const html = code.htmlCode.replace(/<div\b(?=[^>]*\bid\s*=\s*(["'])augmentrart-settings\1)[^>]*>[\s\S]*?<\/div\s*>/gi, '');
+  return Boolean(html.trim() || code.cssCode.trim() || code.generatedCode.trim());
+}
+
+// Check newly added references only. Existing references remain editable.
+export function incompatibleMedia(base: VersionCode, result: VersionCode, added: readonly MediaAsset[]): MediaIncompatibility | null {
+  const model = added.find(asset => asset.role === 'model');
+  if (!model) return null;
+  const resultIs2d = pieceKind(result) === '2d' && (hasContent(result) || explicitSetting(result.htmlCode, 'piece-kind') === '2d');
+  const baseIs2d = hasContent(base) && pieceKind(base) === '2d';
+  return resultIs2d || baseIs2d ? { title: model.title, reason: 'piece_2d' } : null;
+}
+
+export function mediaIncompatibilityMessage(problem: MediaIncompatibility): string {
+  return `${problem.title} is a 3D model, and this piece is 2D. Set Piece kind to 3D, save, then add it.`;
+}

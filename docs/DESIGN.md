@@ -712,8 +712,8 @@ Scope level only; the slice 14 planning pass sets screens and words. The scope l
 **Planned by S14-00 (Dec 22, 2026; not built).** Full entries are in `docs/ISSUES.md`, S14-00 to S14-07. These stay inside the built tokens, site chrome and accessibility floor.
 
 - **Uploads screen:** a new picture or model reads "Draft" with one short form, Title and Alt text (required), and a Confirm button; then it reads "Ready". There is no preview before storing. Audio is unchanged.
-- **Picker:** one "Add media" control in the editor, in place of "Add a picture" and "Add a 3D model", and the same component on the create screen. It lists ready media by title, takes a plain "What is it for?" line per asset, and orders the set with Move up and Move down. A line says how many files wait for confirm, with a link. No layers panel, no numeric fields.
-- **Gate message:** one sentence beside the picker, announced to assistive technology, naming the asset and the reason: "<title> is a 3D model, and this piece is 2D. Set Piece kind to 3D, save, then add it." The editor's unsaved work is kept.
+- **Picker (S14-02.1, local build):** **CONFIRMED** One "Add media" control in the editor, in place of "Add a picture" and "Add a 3D model", and the same component on the create screen. It lists ready media by title, takes a plain "What is it for?" line per asset, and orders the set with Move up and Move down. A line says how many files wait for confirm, with a link. No layers panel, no numeric fields.
+- **Gate message (S14-02.1, local build):** **CONFIRMED** One sentence beside the picker, announced to assistive technology, naming the asset and the reason: "<title> is a 3D model, and this piece is 2D. Set Piece kind to 3D, save, then add it." The editor's unsaved work is kept. Picking stages code and references until Save. Removing a reference leaves code unchanged. The server checks new references on save and returns 422 with the title and reason for an incompatible model. **CONFIRMED**
 
 ## Slice 15: personal spaces and design (not yet built)
 

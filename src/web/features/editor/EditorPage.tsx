@@ -1,3 +1,6 @@
+import { incompatibleMedia, mediaIncompatibilityMessage, type MediaRef } from '../../../core/mediaRules.js';
+import type { MediaPickerProps, PickerFile } from '../../components/MediaPicker.js';
+import { MediaSaveError } from './editorApi.js';
 import { instrumentLabel } from '../../../core/sonicPresets.js';
 import { AI_SENTENCES } from '../../aiSentences.js';
 import { VERSION_CODE_LIMIT } from '../../../core/versionRules.js';
@@ -10,13 +13,13 @@ import { CLICK_HELPER_SCRIPT } from '../../../core/clickHelper';
 import { hasClickHelper, readSetting, writeSetting, PIECE_SETTINGS, type ClickPlacement } from '../../../core/pieceRegistry';
 type EditorState = { htmlCode: string; cssCode: string; generatedCode: string };
 type EditorVersion = EditorState & { id: number; versionNumber: number; parentVersionId: number | null; createdAt: string };
-type EditorView = { piece: { slug: string; title: string; status: 'draft' | 'active' | 'archived' }; version: EditorState & { id: number; versionNumber: number; thumbnailFileId?: string | null }; versions: EditorVersion[] };
-type EditorFile = { id: string; name: string; role: 'image' | 'model' | 'audio'; access: string };
+type EditorView = { piece: { slug: string; title: string; status: 'draft' | 'active' | 'archived' }; version: EditorState & { id: number; versionNumber: number; thumbnailFileId?: string | null; mediaRefs?: MediaRef[] }; versions: EditorVersion[] };
+type EditorFile = PickerFile;
 type Api = {
   files(token: string): Promise<EditorFile[]>;
   read(token: string, slug: string): Promise<EditorView>;
   rename(token: string, slug: string, title: string): Promise<{ piece: EditorView['piece'] }>;
-  save(token: string, slug: string, baseVersionId: number, state: EditorState): Promise<EditorView>;
+  save(token: string, slug: string, baseVersionId: number, state: EditorState, refs?: MediaRef[]): Promise<EditorView>;
   edit(token: string, slug: string, baseVersionId: number, target: string, prompt: string): Promise<EditorView>;
   undo(token: string, slug: string): Promise<EditorView>;
   restore(token: string, slug: string, versionId: number): Promise<EditorView>;
@@ -25,7 +28,7 @@ type Api = {
   repairClicks(token: string, slug: string, baseVersionId: number): Promise<EditorView>;
 };
 type PreviewProps = { title: string; srcDoc: string; hasEarlier: boolean; onUndo: () => void; onLeave: (event: MouseEvent<HTMLAnchorElement>) => void };
-type PickerProps = { role: EditorFile['role']; files: EditorFile[] | null; failed: boolean; disabled: boolean; onAdd: (file: EditorFile) => void; onRetry: () => void; onClose: () => void; onLeave: (event: MouseEvent<HTMLAnchorElement>) => void };
+
 function isApiError(error: unknown): error is Error & { status: number; code: string } { return error instanceof Error && 'status' in error && 'code' in error; }
 const blank: EditorState = { htmlCode: '', cssCode: '', generatedCode: '' };
 const same = (a: EditorState, b: EditorState) => a.htmlCode === b.htmlCode && a.cssCode === b.cssCode && a.generatedCode === b.generatedCode;
@@ -62,7 +65,7 @@ function mergeFiles(current: EditorFile[] | null, next: EditorFile[]): EditorFil
   });
 }
 
-export default function EditorPage({ api, Preview, Picker, makePreviewDocument, thumbnails, Tile }: { api: Api; Preview: ComponentType<PreviewProps>; Picker: ComponentType<PickerProps>; makePreviewDocument: (state: EditorState, title: string, access?: Record<string, string>) => string;
+export default function EditorPage({ api, Preview, Picker, makePreviewDocument, thumbnails, Tile }: { api: Api; Preview: ComponentType<PreviewProps>; Picker: ComponentType<MediaPickerProps>; makePreviewDocument: (state: EditorState, title: string, access?: Record<string, string>) => string;
   thumbnails: { capture(token: string, id: number, code: EditorState, title: string, access: Record<string, string>): Promise<string | null>; url(token: string, id: number): Promise<string | null> };
   Tile: ComponentType<{ url?: string | null }> }) {
   const { slug = '' } = useParams();
@@ -84,13 +87,16 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
   const [files, setFiles] = useState<EditorFile[] | null>(null);
   const [filesFailed, setFilesFailed] = useState(false);
   const [filesChecked, setFilesChecked] = useState(0);
-  const [picking, setPicking] = useState<EditorFile['role'] | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [refs, setRefs] = useState<MediaRef[]>([]);
+  const [savedRefs, setSavedRefs] = useState<MediaRef[]>([]);
+  const [refusal, setRefusal] = useState('');
   const [aiOff, setAiOff] = useState(false);
   const [fixing, setFixing] = useState(false);
   const [clickError, setClickError] = useState('');
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const captureAttempts = useRef(new Set<number>());
-  const dirty = !same(state, saved);
+  const dirty = !same(state, saved) || JSON.stringify(refs) !== JSON.stringify(savedRefs);
   const access = useMemo(() => Object.fromEntries((files ?? []).map((file) => [file.id, file.access])), [files]);
 
   useEffect(() => {
@@ -141,7 +147,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
       const [result] = await Promise.all([api.read(token, slug), loadFiles()]);
       // A failed status read leaves the button on; the repair call itself still answers.
       void api.aiStatus(token).then((status) => setAiOff(!status.configured)).catch(() => {});
-      setView(result); setState(result.version); setSaved(result.version); setTitle(result.piece.title);
+      setView(result); setState(result.version); setSaved(result.version); setRefs(result.version.mediaRefs ?? []); setSavedRefs(result.version.mediaRefs ?? []); setTitle(result.piece.title);
     } catch (cause) {
       if (isApiError(cause) && cause.status === 401) navigate('/sign-in');
       else setError(isApiError(cause) && cause.code === 'no_artist' ? 'no_artist' : isApiError(cause) && cause.status === 404 ? 'not_found' : 'failure');
@@ -171,7 +177,10 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
     setBusy(true); setError(''); setEditError(''); setClickError(''); setMessage('');
     try { const token = await getToken(); if (!token) { navigate('/sign-in'); return; } await action(token); }
     catch (cause) {
-      if (isApiError(cause) && cause.status === 409 && cause.code === 'stale') setError('stale');
+      if (cause instanceof MediaSaveError) {
+        setRefusal(mediaIncompatibilityMessage(cause.problem)); setPicking(true);
+      }
+      else if (isApiError(cause) && cause.status === 409 && cause.code === 'stale') setError('stale');
       else if (isApiError(cause) && cause.status === 413) setError('too_large');
       else setError('failure');
     } finally { setBusy(false); }
@@ -180,8 +189,8 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
     if (!view || !dirty) return;
     if ([state.htmlCode, state.cssCode, state.generatedCode].some(code => code.length > VERSION_CODE_LIMIT)) { setError('code_limit'); return; }
     await withToken(async (token) => {
-      const next = await api.save(token, slug, view.version.id, state);
-      setView(next); setState(next.version); setSaved(next.version); captureSaved(next, token); setMessage(`Saved as version ${next.version.versionNumber}.`);
+      const next = await api.save(token, slug, view.version.id, state, refs);
+      setRefusal(''); setView(next); setState(next.version); setSaved(next.version); setRefs(next.version.mediaRefs ?? []); setSavedRefs(next.version.mediaRefs ?? []); captureSaved(next, token); setMessage(`Saved as version ${next.version.versionNumber}.`);
     });
   }
   async function changeIt() {
@@ -197,7 +206,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
         if (matches.length === 1) request += ` (Uploaded audio reference /files/${matches[0]!.id})`;
       }
       const next = await api.edit(token, slug, view.version.id, target, request);
-      setView(next); setState(next.version); setSaved(next.version); captureSaved(next, token);
+      setView(next); setState(next.version); setSaved(next.version); setRefs(next.version.mediaRefs ?? []); setSavedRefs(next.version.mediaRefs ?? []); captureSaved(next, token);
       setPrompt(''); setMessage(`Changed. Saved as version ${next.version.versionNumber}. Undo takes it back.`);
     } catch (cause) {
       const code = isApiError(cause) ? cause.code : 'connection';
@@ -211,31 +220,33 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
       const next = await api.repairClicks(token, slug, view.version.id);
-      setView(next); setState(next.version); setSaved(next.version); captureSaved(next, token);
+      setView(next); setState(next.version); setSaved(next.version); setRefs(next.version.mediaRefs ?? []); setSavedRefs(next.version.mediaRefs ?? []); captureSaved(next, token);
       setMessage(`Fixed. Saved as version ${next.version.versionNumber}. Undo takes it back.`);
     } catch (cause) {
       setClickError(isApiError(cause) ? cause.code : 'connection');
     } finally { setBusy(false); setFixing(false); }
   }
-  async function add(file: EditorFile) {
-    if (!view || dirty) return;
-    await withToken(async (token) => {
-      const next = await api.save(token, slug, view.version.id, (file.role === 'model' ? insertModel : insertPicture)(state, file));
-      setView(next); setState(next.version); setSaved(next.version); captureSaved(next, token); setPicking(null); setMessage(`Added. Saved as version ${next.version.versionNumber}.`);
-    });
+  function add(file: PickerFile) {
+    if (busy || file.role === 'audio' || file.state !== 'ready' || refs.some(ref => ref.fileId === file.id)) return;
+    const next = (file.role === 'model' ? insertModel : insertPicture)(state, { id: file.id, name: file.altText ?? file.title ?? file.name });
+    const problem = incompatibleMedia(state, next, [{ fileId: file.id, title: file.title ?? file.name, role: file.role }]);
+    if (problem) { setRefusal(mediaIncompatibilityMessage(problem)); return; }
+    setRefusal(''); setMessage('');
+    setState(next); setRefs(current => [...current, { fileId: file.id, intent: '', sortOrder: current.length }]);
+    setMessage('Added to the piece. Save to keep it.');
   }
-  function togglePicker(role: EditorFile['role']) {
-    if (picking !== role) void loadFiles();
-    setPicking(picking === role ? null : role);
+  function togglePicker() {
+    if (!picking) void loadFiles();
+    setPicking(!picking); setRefusal('');
   }
   async function undo() {
     await withToken(async (token) => {
-      const next = await api.undo(token, slug); setView(next); setState(next.version); setSaved(next.version); captureSaved(next, token); setMessage('');
+      const next = await api.undo(token, slug); setView(next); setState(next.version); setSaved(next.version); setRefs(next.version.mediaRefs ?? []); setSavedRefs(next.version.mediaRefs ?? []); captureSaved(next, token); setMessage('');
     });
   }
   async function restore(versionId: number) {
     await withToken(async (token) => {
-      const next = await api.restore(token, slug, versionId); setView(next); setState(next.version); setSaved(next.version); captureSaved(next, token); setMessage(`Restored as version ${next.version.versionNumber}.`);
+      const next = await api.restore(token, slug, versionId); setView(next); setState(next.version); setSaved(next.version); setRefs(next.version.mediaRefs ?? []); setSavedRefs(next.version.mediaRefs ?? []); captureSaved(next, token); setMessage(`Restored as version ${next.version.versionNumber}.`);
     });
   }
   async function remove(versionId: number) {
@@ -340,9 +351,11 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
         <section className="editor__code" aria-label="Code view"><div className="editor__tabs" role="tablist">{tabs.map((item) => <button key={item.key} role="tab" aria-selected={tab === item.key} disabled={busy} onClick={() => { setTab(item.key); setTarget(item.key === 'htmlCode' ? 'html' : item.key === 'cssCode' ? 'css' : 'js'); }}>{item.title}</button>)}</div>
           <textarea aria-label={`${currentTab.title} code`} spellCheck={false} readOnly={busy} value={state[tab]} onChange={(event) => { setState((value) => ({ ...value, [tab]: event.target.value })); setEditError(''); }} />
         </section>
-        <div className="editor__actions"><button className="button" disabled={!dirty || busy} onClick={() => void save()}>Save</button><button className="button--secondary" disabled={busy || !hasEarlier} onClick={() => void undo()}>Undo</button><Link className="button--secondary" to={`/workspace/piece/${encodeURIComponent(slug)}/publish`} onClick={leave}>Publish…</Link><button className="button--secondary editor__add" disabled={dirty || busy} aria-expanded={picking === 'image'} aria-controls="editor-picker" onClick={() => togglePicker('image')}>Add a picture</button><button className="button--secondary editor__add" disabled={dirty || busy} aria-expanded={picking === 'model'} aria-controls="editor-picker" onClick={() => togglePicker('model')}>Add a 3D model</button></div>
-        {dirty && <p className="editor__hint">Save your changes first.</p>}
-        {picking && <Picker role={picking} files={files && files.filter((file) => file.role === picking)} failed={filesFailed && !files} disabled={dirty || busy} onAdd={(file) => void add(file)} onRetry={() => void loadFiles()} onClose={() => setPicking(null)} onLeave={leave} />}
+        <div className="editor__actions"><button className="button" disabled={!dirty || busy} onClick={() => void save()}>Save</button><button className="button--secondary" disabled={busy || !hasEarlier} onClick={() => void undo()}>Undo</button><Link className="button--secondary" to={`/workspace/piece/${encodeURIComponent(slug)}/publish`} onClick={leave}>Publish…</Link><button className="button--secondary editor__add" disabled={busy} aria-expanded={picking} aria-controls="editor-picker" onClick={togglePicker}>Add media</button></div>
+        {dirty && <p className="editor__hint">Save to keep your changes.</p>}
+        {picking && <Picker files={files} failed={filesFailed && !files} disabled={busy} refs={refs} refusal={refusal}
+          onPick={add} onRefsChange={next => { setRefs(next); setMessage(''); }} onRetry={() => void loadFiles()}
+          onClose={() => { setPicking(false); setRefusal(''); }} onLeave={leave} />}
         <section className="editor__versions"><h2>Earlier versions</h2><ul>{view.versions.filter((item) => item.id !== view.version.id).map((version) => <li key={version.id}><span>Version {version.versionNumber} · {new Date(version.createdAt).toLocaleString()}</span><button className="button--secondary" disabled={busy} onClick={() => void restore(version.id)}>Restore</button><button className="button--secondary" disabled={busy} onClick={() => void remove(version.id)}>Remove</button></li>)}</ul></section>
       </div>
     </div>

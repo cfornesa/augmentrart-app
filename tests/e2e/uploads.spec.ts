@@ -50,13 +50,22 @@ async function upload(page: Page, role: 'image' | 'model', name: string, buffer:
   await expect(row).toBeVisible();
   const response = await page.request.get('/api/uploads', { headers: { Authorization: await bearerHeader(page) } });
   const body = await response.json() as { files: Array<{ id: string; name: string }> };
-  return body.files.find((file) => file.name === name)!.id;
+  const id = body.files.find((file) => file.name === name)!.id;
+  const authorization = await bearerHeader(page);
+  const confirmed = await page.request.post(`/api/uploads/${id}/confirm`, {
+    headers: { Authorization: authorization }, data: { title: name, altText: name },
+  });
+  expect(confirmed.status()).toBe(200);
+  return id;
 }
 
 async function addFile(page: Page, role: 'image' | 'model', name: string) {
-  await page.getByRole('button', { name: role === 'image' ? 'Add a picture' : 'Add a 3D model' }).click();
+  await page.getByRole('button', { name: 'Add media' }).click();
   await page.getByRole('button', { name: `Add ${name}` }).click();
-  await expect(page.getByRole('status')).toContainText('Added.');
+  await expect(page.getByText('What is it for?')).toBeVisible();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Saved as version');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
 }
 
 async function publish(page: Page, slug: string) {

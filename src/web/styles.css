@@ -1345,3 +1345,14 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 }
 
 .exhibit-gyro { position: absolute; top: 16px; left: 16px; z-index: 4; }
+
+.media-picker__selected li { flex-wrap: wrap; }
+.media-picker__selected label { flex: 1 1 100%; }
+.media-picker__selected input { display: block; width: 100%; min-height: 44px; }
+.media-picker__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.editor__picker button, .editor__picker a { min-height: 44px; min-width: 44px; }
+.editor__picker a { display: inline-flex; align-items: center; }
+@media (max-width: 480px) {
+  .editor__picker li { flex-wrap: wrap; }
+  .media-picker__actions { width: 100%; }
+}

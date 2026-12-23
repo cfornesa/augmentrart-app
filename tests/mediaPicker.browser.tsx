@@ -1,0 +1,37 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter, Routes, Route } from 'react-router';
+import EditorPage from '../src/web/features/editor/EditorPage.js';
+import MediaPicker from '../src/web/components/MediaPicker.js';
+import { MediaSaveError } from '../src/web/features/editor/editorApi.js';
+import { addedMediaIds, incompatibleMedia, type MediaRef } from '../src/core/mediaRules.js';
+
+const files = [
+  { id: 'a'.repeat(32), name: 'cloud.png', title: 'Cloud', altText: 'A cloud', role: 'image' as const, state: 'ready' as const, access: '' },
+  { id: 'b'.repeat(32), name: 'moon.glb', title: 'Moon', altText: 'A moon', role: 'model' as const, state: 'ready' as const, access: '' },
+  { id: 'c'.repeat(32), name: 'draft.png', title: null, altText: null, role: 'image' as const, state: 'draft' as const, access: '' },
+  { id: 'd'.repeat(32), name: 'sound.wav', title: null, altText: null, role: 'audio' as const, state: 'ready' as const, access: '' },
+];
+const code = { htmlCode: '<h1>Flat</h1>', cssCode: '', generatedCode: '' };
+let view = { piece: { slug: 'test', title: 'Test', status: 'draft' as const },
+  version: { ...code, id: 1, versionNumber: 1, mediaRefs: [] as MediaRef[] },
+  versions: [{ ...code, id: 1, versionNumber: 1, parentVersionId: null as number | null, createdAt: new Date(0).toISOString() }] };
+const api = {
+  files: async () => files, read: async () => view, rename: async () => ({ piece: view.piece }),
+  aiStatus: async () => ({ configured: false }),
+  save: async (_token: string, _slug: string, _base: number, next: typeof code, refs: MediaRef[]) => {
+    const added = addedMediaIds(refs, view.version.mediaRefs);
+    const problem = incompatibleMedia(view.version, next, files.filter(file => added.includes(file.id) && file.role !== 'audio')
+      .map(file => ({ fileId: file.id, title: file.title ?? file.name, role: file.role as 'image' | 'model' })));
+    if (problem) throw new MediaSaveError(problem);
+    view = { ...view, version: { ...next, id: view.version.id + 1, versionNumber: view.version.versionNumber + 1, mediaRefs: refs } };
+    return view;
+  },
+  edit: async () => view, undo: async () => view, restore: async () => view, remove: async () => {}, repairClicks: async () => view,
+};
+const empty = () => null;
+const thumbnails = { capture: async () => null, url: async () => null };
+const props = { api, Picker: MediaPicker, Preview: empty, Tile: empty, thumbnails, makePreviewDocument: () => '' };
+createRoot(document.getElementById('root')!).render(<MemoryRouter initialEntries={[location.pathname]}><Routes>
+  <Route path="/workspace/piece/:slug" element={<EditorPage {...props} />} />
+</Routes></MemoryRouter>);
