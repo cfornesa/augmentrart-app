@@ -44,6 +44,25 @@ try {
     await picker.getByRole('button', { name: 'Add Cloud' }).focus();
     await page.keyboard.press('Space');
     await picker.getByLabel('What is it for?').fill('Sky');
+    const behind = picker.getByRole('radio', { name: 'Behind the piece for Cloud' });
+    await behind.focus(); await page.keyboard.press('Space');
+    await picker.getByRole('button', { name: 'Top left for Cloud' }).focus();
+    await page.keyboard.press('Enter');
+    await picker.getByRole('button', { name: 'Right 5% for Cloud', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await picker.getByRole('radio', { name: 'Background for Cloud', exact: true }).focus();
+    await page.keyboard.press('Space');
+    await expect(picker.getByRole('radio', { name: 'Show whole picture for Cloud' })).toBeChecked();
+    await picker.getByRole('radio', { name: 'Fill the frame for Cloud' }).focus();
+    await page.keyboard.press('Space');
+    const picture = page.frameLocator('iframe[title="Piece preview"]').locator('img[data-media-id]');
+    await expect(picture).toHaveCSS('object-fit', 'cover');
+    const targets = await picker.locator('button, a, .media-picker__radio').evaluateAll(nodes => nodes.map(node => {
+      const r = node.getBoundingClientRect(); return [r.width, r.height];
+    }));
+    if (targets.some(([w, h]) => w < 44 || h < 44)) throw new Error('Small placement target: ' + JSON.stringify(targets));
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Saved as version' })).toBeVisible();
     const inserted = await page.getByLabel('HTML code').inputValue();
     await picker.getByRole('button', { name: 'Remove Cloud from list' }).click();
     await expect(page.getByLabel('HTML code')).toHaveValue(inserted);
@@ -62,7 +81,7 @@ try {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Saved as version' })).toBeVisible();
     await picker.getByRole('button', { name: 'Add Cloud' }).click();
-    await picker.getByRole('button', { name: 'Move up Cloud' }).click();
+    await picker.getByRole('button', { name: 'Send back Cloud' }).click();
     await expect(picker.getByRole('list', { name: 'Selected media' }).getByRole('listitem').first()).toContainText('Cloud');
     const withCloud = await page.getByLabel('HTML code').inputValue();
     await picker.getByRole('button', { name: 'Remove Cloud from list' }).click();

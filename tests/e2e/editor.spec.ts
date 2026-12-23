@@ -189,10 +189,13 @@ test('media refusal keeps unsaved code and a confirmed model can be added after 
     await expect(page.getByRole('status')).toContainText('Saved as version');
     await page.getByRole('button', { name: `Add ${title}` }).click();
     await page.getByLabel('What is it for?').fill('Moon surface');
+    await page.getByRole('radio', { name: `Behind the piece for ${title}` }).check();
+    await page.getByRole('button', { name: `Top left for ${title}` }).click();
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('status')).toContainText('Saved as version');
     const saved = await (await page.request.get(`/api/editor/pieces/${slug}`, { headers })).json();
-    expect(saved.version.mediaRefs).toEqual([{ fileId, intent: 'Moon surface', sortOrder: 0 }]);
+    expect(saved.version.mediaRefs).toEqual([{ fileId, intent: 'Moon surface', sortOrder: 0, placement: { layer: 'behind', x: 0, y: 0 } }]);
+    expect(saved.version.htmlCode).toContain('data-media-id="' + fileId + '"');
   } finally {
     if (slug) await page.request.delete(`/api/workspace/pieces/${slug}`, { headers });
     await page.request.delete(`/api/uploads/${fileId}`, { headers });

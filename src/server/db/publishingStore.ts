@@ -1,6 +1,6 @@
 import { storePool } from './pool.js';
 import { Pool } from 'pg';
-import { writePieceVersion } from './editorStore.js';
+import { VersionCodeLimitError, writePieceVersion } from './editorStore.js';
 import { isAllowedStatusMove, canPublish } from '../../core/publishRules.js';
 import type { VersionCode } from '../../core/versionRules.js';
 import type { PieceStatus } from '../../core/piece.js';
@@ -72,6 +72,7 @@ export class PostgresPublishingStore implements PublishingStore {
       return written(result.rows[0]!);
     } catch (error) {
       await client.query('ROLLBACK');
+      if (error instanceof VersionCodeLimitError) return 'not_allowed';
       throw error;
     } finally { client.release(); }
   }

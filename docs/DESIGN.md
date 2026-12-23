@@ -740,6 +740,8 @@ Scope level only; the slice 15 planning pass sets screens and words. Editor plac
 - Every control is keyboard-usable, at least 44 px, and names its file. The create screen has no placement control.
 - No scale or rotation.
 
+**S15-01 build record.** CONFIRMED on the build branch: the editor media list provides the placement controls and notes above. A clear action returns the item to its code placement. The create screen has no placement controls. Scene application and the library remain future entries.
+
 **Media library (`/workspace/uploads`).**
 
 - Filters: All, Pictures, 3D models, Audio, and "Needs confirm". Search. Sort by date, name or size. Grid or list. 24 a page. The total comes with the page.

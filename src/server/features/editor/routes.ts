@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { mediaIncompatibilityMessage, parseMediaRefs } from '../../../core/mediaRules.js';
 import { normalizePieceTitle } from '../../../core/pieceRules.js';
 import { invalidVersionField } from '../../../core/versionRules.js';
-import { MediaIncompatibleError, type EditorStore } from '../../db/editorStore.js';
+import { MediaIncompatibleError, VersionCodeLimitError, type EditorStore } from '../../db/editorStore.js';
 import type { OwnerLookup } from '../../db/ownerLookup.js';
 import { artistIdOrRespond } from '../../requireArtist.js';
 
@@ -46,6 +46,7 @@ export function createEditorRoutes(store: EditorStore, readers: EditorReaders): 
       if (result === 'stale') return response.status(409).json({ error: 'stale' });
       return response.status(201).json(result);
     } catch (cause) {
+      if (cause instanceof VersionCodeLimitError) return response.status(400).json({ error: 'invalid', field: 'htmlCode' });
       if (cause instanceof MediaIncompatibleError) {
         const { title, reason } = cause.problem;
         return response.status(422).json({ error: 'media_incompatible', title, reason, message: mediaIncompatibilityMessage(cause.problem) });

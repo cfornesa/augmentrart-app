@@ -2357,6 +2357,8 @@ Order among placed items is `sortOrder`. No placement means the code renders as 
 
 **One source.** A core function writes one managed block into `htmlCode` on every write that takes new code, and tags the matching `img` or `model-viewer` with `data-media-id`. Every surface builds from the code, so preview, viewer, room, wall, embed and download need no new path. The block holds no `/files/` address, so file publicity rules do not change. It is rebuilt on each save and counts toward the code limit.
 
+**S15-01 build record.** CONFIRMED on the build branch: `applyPlacement` rebuilds the marked style and hidden `augmentrart-placement` data element on each version write. The element's `data-items` holds ordered file IDs, placements and sort order. Matching page elements receive `data-media-id`. The block counts toward the code limit. The editor applies the same function for preview. S15-02 will apply the data to 3D scenes.
+
 **3D scenes.** `AugmentrMedia.loadModel(address)` also reads the file ID from the address and applies that file's placement to an inner group, so code that moves the returned group keeps working. Textures are placed by piece code. Downloads that replace an address with data must keep the ID (S15-02 tests it).
 
 **Library listing.** `GET /api/uploads` takes `kind`, `state`, `q`, `sort`, `offset` or `ids`, is scoped to one owner argument, and returns 24 rows with the total from the same statement. "Used in" is computed for the returned rows. No unbounded list and no new index at the planned scale (332 files and above). There is one `files` store.

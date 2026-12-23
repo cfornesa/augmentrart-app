@@ -41,7 +41,7 @@ export function mediaInstructions(refs: readonly PromptMedia[], mode: 'create' |
       : 'Include no media references in the generated code.';
   const blocks = [policy, 'The app-served /vendor/media-helper.js and the listed files are the only exceptions to the rule against external libraries or network resources.'];
   if (refs.some(ref => ref.role === 'image')) {
-    blocks.push('For a 2D piece show a picture with an img element. For a 3D piece load a picture as a texture with window.AugmentrMedia.loadTexture(address).');
+    blocks.push('For a 2D piece show a picture with an img element. For a background picture show the whole picture unless the artist asks to fill the frame. For a 3D piece load a picture as a texture with window.AugmentrMedia.loadTexture(address).');
   }
   if (refs.some(ref => ref.role === 'model')) {
     blocks.push('Make this a 3D piece. Load a model with window.AugmentrMedia.loadModel(address). It returns a promise of a centred group auto-fitted to 3 units.');

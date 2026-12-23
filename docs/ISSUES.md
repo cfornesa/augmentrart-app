@@ -26926,6 +26926,20 @@ Reference: `{fileId, intent, sortOrder, placement?}` with `placement = {layer: "
 **Ramifications**
 For users: the gem case and the crop can be fixed without code. Can break: piece code that sets its own strong styles on a media element is overridden by placement; the artist removes placement to undo it. Hand edits inside the managed block are lost on the next save. A large item can be moved or put behind but not shrunk (ruling 3). Keep cost: one block to maintain. Portable: plain JSON.
 
+**Build record S15-01.1, Codex, requested GPT Luna 6.1, Medium.** Status remains Open until owner sign-off and merge. CONFIRMED: the fresh clone matched the pinned main and the build uses `feat/media-placement`.
+
+**1. Deliverables.** Added the placement parser and managed block, editor controls, background-picture AI instruction, persistence checks and tests. Updated the placement notes in DESIGN and ARCHITECTURE. No migration or 3D helper change.
+
+**2. Functionalities.** The editor media list offers Over the piece, Behind the piece and picture-only Background. Placement starts off. Position buttons and 5% nudges, background fit, ordering and clearing are keyboard usable. Preview uses the same block as saved pieces. The create screen has no placement controls. Texture placement remains with the piece code.
+
+**3. Data structures and algorithms.** CONFIRMED: the optional placement is stored in the existing media reference JSONB. The parser accepts whole percentages and fixed layer and fit values. The core function tags matching page elements and rebuilds one block from the ordered references. It stores scene data in a hidden element for S15-02. The code limit is checked after the block is added. Settings-only saves retain the thumbnail when placement is unchanged.
+
+**4. Testing.** CONFIRMED: `npm test` passed 441, failed 0, skipped 0 on fresh database `augmentrart_s15_01_run_175727`. `npm run check` and `npm run build` passed. The local Chromium fixture passed keyboard, 44 px target and preview checks at 375 and 1280 px. The editor Playwright spec skipped all 10 tests because Clerk test credentials were absent.
+
+**5. Criteria and pass test.** CONFIRMED: unit and database tests cover validation, unchanged code without placement, idempotence, order, size, undo, restore, AI save, publish, thumbnail retention and portable media tags. The local fixture covers placement controls and preview. NOT CHECKED: signed-in editor and viewer walk. S15-02 scene application remains pending.
+
+**Ramifications.** Managed block edits are overwritten on save. A solid canvas can hide a picture behind it. The local browser fixture uses an API stub. The signed-in pass test remains unproven until the configured editor spec runs. The issue and prompt stay Open for merge.
+
 #### Prompt S15-01.2: merge of `feat/media-placement`
 
 - **Kind:** merge

@@ -91,6 +91,36 @@ test('migration preserves old versions and media references survive all version 
     assert.equal(await files.softDelete(ready.id, owner!), true);
     const carried = await editor.save(owner!, 'media-piece', published.version.id, code, undefined, [ref]);
     assert.ok(typeof carried !== 'string'); assert.deepEqual(carried.version.mediaRefs, [ref]);
+    const picture = await makeFile('f', owner!);
+    await files.confirm(picture.id, owner!, 'Picture', 'A picture');
+    const placedRef = { fileId: picture.id, intent: 'background', sortOrder: 0, placement: { layer: 'background' as const, fit: 'contain' as const } };
+    const pictureCode = { ...code, htmlCode: `<div id="augmentrart-settings" data-click-placement="exact" hidden></div><img src="/files/${picture.id}">` };
+    const tooLarge = await fetch(`${base}/api/editor/pieces/media-piece/versions`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...code, htmlCode: 'x'.repeat(100_000), baseVersionId: carried.version.id, mediaRefs: [placedRef] }),
+    });
+    assert.equal(tooLarge.status, 400);
+    assert.deepEqual(await tooLarge.json(), { error: 'invalid', field: 'htmlCode' });
+    const placed = await editor.save(owner!, 'media-piece', carried.version.id, pictureCode, undefined, [placedRef]);
+    assert.ok(typeof placed !== 'string');
+    assert.match(placed.version.htmlCode, /object-fit:contain/);
+    await pool.query('UPDATE piece_versions SET thumbnail_file_id = $1 WHERE id = $2', [picture.id, placed.version.id]);
+    const settings = await editor.save(owner!, 'media-piece', placed.version.id, {
+      ...placed.version, htmlCode: placed.version.htmlCode.replace('data-click-placement="exact"', 'data-click-placement="top"'),
+    });
+    assert.ok(typeof settings !== 'string'); assert.equal(settings.version.thumbnailFileId, picture.id);
+    const changed = await editor.save(owner!, 'media-piece', settings.version.id, settings.version, undefined, [{ ...placedRef, placement: { layer: 'over', x: 25, y: 75 } }]);
+    assert.ok(typeof changed !== 'string');
+    const undoPlacement = await editor.undo(owner!, 'media-piece');
+    assert.ok(typeof undoPlacement !== 'string'); assert.deepEqual(undoPlacement.version.mediaRefs, [placedRef]);
+    const restoredPlacement = await editor.restore(owner!, 'media-piece', changed.version.id);
+    assert.ok(typeof restoredPlacement !== 'string'); assert.deepEqual(restoredPlacement.version.mediaRefs, changed.version.mediaRefs);
+    const aiPlacement = await editor.save(owner!, 'media-piece', restoredPlacement.version.id, restoredPlacement.version, { prompt: 'edit', vendor: 'test', model: 'test' });
+    assert.ok(typeof aiPlacement !== 'string'); assert.deepEqual(aiPlacement.version.mediaRefs, changed.version.mediaRefs);
+    await publishing.saveAndPublish(owner!, 'media-piece', aiPlacement.version.id, aiPlacement.version);
+    const publishedPlacement = await editor.read(owner!, 'media-piece');
+    assert.deepEqual(publishedPlacement?.version.mediaRefs, changed.version.mediaRefs);
+    assert.equal(publishedPlacement?.version.htmlCode, aiPlacement.version.htmlCode);
     const oldRestored = await editor.restore(owner!, 'media-piece', old.id);
     assert.ok(typeof oldRestored !== 'string'); assert.deepEqual(oldRestored.version.mediaRefs, []);
     assert.equal(await editor.save(owner!, 'media-piece', oldRestored.version.id, code, undefined, [ref]), 'invalid_media_refs');

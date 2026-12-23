@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Routes, Route } from 'react-router';
 import EditorPage from '../src/web/features/editor/EditorPage.js';
 import MediaPicker from '../src/web/components/MediaPicker.js';
+import { applyPlacement } from '../src/core/mediaPlacement.js';
+import { previewDocument } from '../src/web/features/editor/previewDocument.js';
 import { MediaSaveError } from '../src/web/features/editor/editorApi.js';
 import { addedMediaIds, incompatibleMedia, type MediaRef } from '../src/core/mediaRules.js';
 
@@ -24,14 +26,15 @@ const api = {
     const problem = incompatibleMedia(view.version, next, files.filter(file => added.includes(file.id) && file.role !== 'audio')
       .map(file => ({ fileId: file.id, title: file.title ?? file.name, role: file.role as 'image' | 'model' })));
     if (problem) throw new MediaSaveError(problem);
-    view = { ...view, version: { ...next, id: view.version.id + 1, versionNumber: view.version.versionNumber + 1, mediaRefs: refs } };
+    view = { ...view, version: { ...applyPlacement(next, refs), id: view.version.id + 1, versionNumber: view.version.versionNumber + 1, mediaRefs: refs } };
     return view;
   },
   edit: async () => view, undo: async () => view, restore: async () => view, remove: async () => {}, repairClicks: async () => view,
 };
 const empty = () => null;
+const preview = ({ srcDoc }: { srcDoc: string }) => <iframe title="Piece preview" sandbox="allow-scripts" srcDoc={srcDoc} />;
 const thumbnails = { capture: async () => null, url: async () => null };
-const props = { api, Picker: MediaPicker, Preview: empty, Tile: empty, thumbnails, makePreviewDocument: () => '' };
+const props = { api, Picker: MediaPicker, Preview: preview, Tile: empty, thumbnails, makePreviewDocument: previewDocument };
 createRoot(document.getElementById('root')!).render(<MemoryRouter initialEntries={[location.pathname]}><Routes>
   <Route path="/workspace/piece/:slug" element={<EditorPage {...props} />} />
 </Routes></MemoryRouter>);

@@ -1,6 +1,19 @@
 import type { UploadRole } from './uploadRules.js';
 
-export type MediaRef = { fileId: string; intent: string; sortOrder: number };
+export type Placement = { layer: 'over' | 'behind'; x: number; y: number } | { layer: 'background'; fit: 'contain' | 'cover' };
+export type MediaRef = { fileId: string; intent: string; sortOrder: number; placement?: Placement };
+
+function parsePlacement(value: unknown): Placement | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const p = value as Record<string, unknown>;
+  const keys = Object.keys(p);
+  if (p.layer === 'background' && keys.length === 2 && (p.fit === 'contain' || p.fit === 'cover'))
+    return { layer: p.layer, fit: p.fit };
+  const percent = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 100;
+  if ((p.layer === 'over' || p.layer === 'behind') && keys.length === 3 && percent(p.x) && percent(p.y))
+    return { layer: p.layer, x: p.x, y: p.y };
+  return null;
+}
 export type MediaState = 'draft' | 'ready';
 export const MAX_MEDIA_REFS = 10;
 export const MAX_MEDIA_INTENT = 200;
@@ -28,7 +41,10 @@ export function parseMediaRefs(value: unknown): MediaRef[] | null {
     if (typeof fileId !== 'string' || !/^[a-f0-9]{32}$/.test(fileId) || seen.has(fileId) ||
         typeof intent !== 'string' || Array.from(intent.trim()).length > MAX_MEDIA_INTENT) return null;
     seen.add(fileId);
-    refs.push({ fileId, intent: intent.trim(), sortOrder });
+    const rawPlacement = (item as Record<string, unknown>).placement;
+    const placement = rawPlacement === undefined ? undefined : parsePlacement(rawPlacement);
+    if (placement === null) return null;
+    refs.push({ fileId, intent: intent.trim(), sortOrder, ...(placement ? { placement } : {}) });
   }
   return refs;
 }
