@@ -974,12 +974,12 @@ piece frame                                  unchanged, sandboxed
 
 ### Amendment: artist keys after the allocation (ruled, not yet built)
 
-Ruled Dec 16, 2026. **This changes the slice 5 one-key rule.** The text above and "Run limits" below still describe what is built. Build home: slice 15 (was slice 9 before the Dec 17, 2026 reconciliation). CONFIRMED (owner ruling, Dec 16, 2026).
+Ruled Dec 16, 2026. **This changes the slice 5 one-key rule.** The text above and "Run limits" below still describe what is built. Build home: slice 16 (was slice 9 before the Dec 17, 2026 reconciliation). CONFIRMED (owner ruling, Dec 16, 2026).
 
 - **The app key stays the default** and pays for runs inside each artist's allocation: the standing limits of 10 runs per artist and 50 app-wide in any 24 hours, one run in flight per artist.
 - **BYOK opens only after an artist meets their allocation.** The artist may then run on their own saved AI profile and key.
 - **AI profiles follow the Creatrweb pattern:** per-user `user_ai_vendor_settings` and `user_ai_vendor_keys`; keys encrypted; a read-back returns `hasKey` only; per-task default slots for piece generation, text improve and alt text; a per-run override is honoured; stale defaults are cleared. The react-node TypeScript profile pattern is not used, because its profiles never select the provider. Source facts are from the Dec 16, 2026 reference study, not re-read here.
-- **Left to slice 15 planning:** the table shapes here, the BYOK run-counting rule, and the new server encryption secret, which is named by name only.
+- **Left to slice 16 planning:** the table shapes here, the BYOK run-counting rule, and the new server encryption secret, which is named by name only.
 - AI calls still go only through `src/server/ai/`.
 
 ## Cost
@@ -1124,7 +1124,7 @@ listed in README. Deleted artists and deleted pieces never supply files.
 `features` accepts a comma-separated list of `instruments`, `camera` and
 `hand movements`. An empty value excludes all. The same rule applies to
 `/api/download/pieces/:slug`. With no choice, ZIPs include declared features
-and the single-file route retains its opt-in. The menu is slice 14 work.
+and the single-file route retains its opt-in. The menu is slice 15 work.
 Authenticated HEAD requests return the exact file size in Content-Length.
 The single-file control compares sizes with and without opt-in before download.
 
@@ -1893,7 +1893,7 @@ The publishing store locks the owned piece, checks its state and base version,
 and uses the editor's shared version write in the same transaction as activation.
 Drafts become active, active pieces remain live, and archived pieces are refused.
 The separate save and status routes remain available. The editor's combined
-button is slice 14 work and has no caller for this endpoint yet.
+button is slice 15 work and has no caller for this endpoint yet.
 
 CONFIRMED by route and store tests. AI reservations count statuses other than
 `not_sent` within 24 hours, against 10 per artist and 50 app-wide. Failures
@@ -2274,7 +2274,7 @@ CONFIRMED: shared viewing controls and a metadata renderer serve piece and colle
 
 ### S13-19 gallery atmosphere
 
-**CONFIRMED** An optional artist JSONB setting stores one audio file ID and microphone configuration. The upload routes check the authenticated artist and the store checks file ownership and role. Public artist responses provide a signed serving URL. The room uses the existing sound state and stops the atmosphere while the exhibit overlay is open. AI generation is deferred to slice 15 planning.
+**CONFIRMED** An optional artist JSONB setting stores one audio file ID and microphone configuration. The upload routes check the authenticated artist and the store checks file ownership and role. Public artist responses provide a signed serving URL. The room uses the existing sound state and stops the atmosphere while the exhibit overlay is open. AI generation is deferred to slice 16 planning.
 
 ### S13-26 site header and switches
 
