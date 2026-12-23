@@ -26276,7 +26276,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Changes:** `docs/ISSUES.md` (the deploy and walk record)
 - **GitHub number:** 191
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the slice 14 exit shape: "users insert media into pieces under the standing rule, and the five proof pieces work", made exact below; scope items 1 and 8
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** the deployed web app, walked at phone and desktop width.
@@ -26294,7 +26294,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `docs/slice-14-deploy`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The deploy of `main` to augmentrart.com and the walk record. Production schema changes proposed by Replit's publish step are declined; `0017` is applied by `npm run db:setup`. The owner performs the publish and sign-in steps that are theirs.
@@ -26442,7 +26442,7 @@ For users: slice 14 is live. Can break: the production migration or App Storage 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-14-deploy`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `docs/slice-14-deploy` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-07 to Closed with the merge hash and proof, and records each prompt's result. The record states the slice 14 result.
@@ -26463,6 +26463,20 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 
 **Ramifications**
 A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+**Close-out record (S14-07.2, Dec 23, 2026).** Tool Codex, requested model GPT Luna 6.1, mode Medium.
+
+**1. Deliverables.** CONFIRMED: `docs/slice-14-deploy` merged into `main` as `2300ea7f1ff614a31140e353ea6b9c6c903155c4`. Its parents are `6bd8f066a5e76c55b4f0170fa125d72c18f94d2a` and `c26b9365c5479aef6b9a55780fd780c16b3e3fdb`, in that order. This close-out records the slice result in `docs/ISSUES.md` only.
+
+**2. Functionalities.** S14-07.1 deployed and walked the site. P4 and P5 failed on the AI path; the S14-09 fix and re-walk passed those lines. The broken piece was repaired and published under the owner's ruling. The owner's closing judgment stands, “these findings tell the story”, with remaining items folded into slice 15 planning unless better fitted to slice 14. All three S14-07 status lines are Closed.
+
+**3. Data structures and algorithms.** None. This merge records work already live.
+
+**4. Testing.** CONFIRMED: on the merged tree, `npm test` passed 436, failed 0, skipped 0, using fresh disposable database `augmentrart_s14_07_merge_run_160821` set inline for that command only. `npm run check` and `git diff --check` passed. The close-out flips exactly three status lines within S14-07. The file has 547 status lines, with slice 14 at 0 Open / 32 Closed. Slices 9–13 remain at 0 Open and 32, 49, 37, 25 and 193 Closed respectively.
+
+**5. Criteria and pass test.** The walk and re-walk evidence stands on S14-07.1. The merge and this close-out must be on remote `main`, verified with `git ls-remote origin refs/heads/main`. No deploy or GitHub issue change is part of this merge.
+
+**Ramifications.** The site is unchanged. Slice 14 closes on its walk, fix, repair and owner judgments. The remaining findings enter slice 15 planning. The branch stays in place.
 
 ### S14-09: AI 3D creates refused or broken (walk findings P4 and P5)
 
