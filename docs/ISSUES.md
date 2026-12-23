@@ -22559,7 +22559,7 @@ The redraw relies on the back wall supporting the slots. Other planes retain the
 - **Model:** Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5)
 - **Mode:** the prompt names Plan Mode; documents only
 - **Branch:** `docs/s13-20-f18-record`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -22650,6 +22650,38 @@ A file that saves on that retest would be a pass of the retest and would leave t
 - A later build should not claim the save is fixed on the strength of a desktop or simulator run.
 - At the next retest, the owner's note of the piece opened and the words shown settles candidate (e) and the split above.
 - Rule R8 and the sandbox rule (allow-scripts only) are untouched.
+
+#### Prompt S13-20.F18 merge: exhibit screenshot record
+
+- **Kind:** merge
+- **Tool:** Codex (desktop app)
+- **Model:** GPT-6 (runtime; GPT Luna 6.1 requested)
+- **Mode:** Medium
+- **Status:** Closed
+
+**1. Deliverables**
+
+**CONFIRMED:** Merged `docs/s13-20-f18-record` into main with merge commit `14298a97035f4ee04c85268a7dcf6e0436aa5b58`. The branch diff contained only `docs/ISSUES.md`, with 99 additions and no deletions.
+
+**2. Functionalities**
+
+**CONFIRMED:** The merge records the exhibit screenshot investigation. No application behavior changed. The phone save failure remains unproven.
+
+**3. Data structures and algorithms**
+
+**CONFIRMED:** No stored data or algorithms changed.
+
+**4. Testing**
+
+**CONFIRMED:** `npm test` passed 392/392 with no skips on fresh database `augmentrart_s13_20_f18_merge_run_182932`. `npm run check`, the web build and `git diff --check` passed. The build reported a chunk-size warning.
+
+**5. Criteria and pass test**
+
+**CONFIRMED:** The merge was clean and all gates passed. The F18 record and this merge record both read Closed.
+
+**Ramifications**
+
+The record leaves S13-20 open. The owner's iPhone retest remains necessary to establish the screenshot result. No deployment or GitHub issue changes were made.
 
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
