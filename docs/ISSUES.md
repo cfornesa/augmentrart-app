@@ -26190,7 +26190,7 @@ Users see no change. The review record is on main. The S14-08 fix and deploy rem
 - **Changes:** `src/server/features/ai/routes.ts`, `src/core/mediaRules.ts`, `src/core/aiInstructions.ts`, `tests/aiRoutes.test.ts`, `tests/mediaAi.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where they state the rule
 - **GitHub number:** #192
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S14-06.1 finding B1; the S14-04 "must not break" line, "an AI change never removes existing `/files/` addresses because no reference is listed"
 - **Target user profiles:** Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** server only; no screen change.
@@ -26212,7 +26212,7 @@ Users see no change. The review record is on main. The S14-08 fix and deploy rem
 - **Model:** GPT-6 (runtime variant unavailable)
 - **Mode:** Medium
 - **Branch:** `fix/ai-media-removal`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The files listed above, in one commit, pushed.
@@ -26233,7 +26233,7 @@ Success tests first. Through the edit route, failing at the current head: on a p
 CONFIRMED: The three unlisted-file success cases failed against the pin before the fix. The listed-file refusal also failed at the pin. All new cases passed after the fix. The full suite passed 414 tests, with 0 failed and 0 skipped, on `augmentrart_s14_08_build_run_054949`. `npm run check` and `git diff --check` passed.
 
 **5. Criteria and pass test**
-**Pass test:** CONFIRMED for the route cases, suite and type check. The branch tip and file scope are verified with the build report. No live provider call was made. The requested routing names GPT Luna 6.1, while this runtime identifies as GPT-6.
+**Result:** CONFIRMED on the merged tree. The route cases, suite and type check passed. The branch tip and six-file scope match the build report. No live provider call was made. The requested routing names GPT Luna 6.1, while this runtime identifies as GPT-6.
 
 **Ramifications**
 For users: an ability that existed before slice 14 returns. Can break: an unasked removal of an unlisted file, taken back with Undo. A request to remove a listed file by "Change it" is refused after a run is counted, with the general bad-answer sentence; this entry changes no screen. S14-07 should ask one AI change that clears recurring audio.
@@ -26245,7 +26245,7 @@ For users: an ability that existed before slice 14 returns. Can break: an unaske
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/ai-media-removal`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `fix/ai-media-removal` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-08 to Closed with the merge hash and proof, and records each prompt's result.
@@ -26259,15 +26259,15 @@ First commit: the verified merge of `fix/ai-media-removal` into `main`, after ow
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_08_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+CONFIRMED: origin and both pins matched. The diff contained six named files, 94 additions and 11 deletions. `git diff --check` passed. `npm test` passed 414 tests with 0 failures and 0 skips on fresh disposable database `augmentrart_s14_08_merge_run_055620`, set inline. `npm run check` passed separately. The default PostgreSQL connection worked directly despite the `psql -l` catalog mismatch.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
+**Result:** CONFIRMED: no-ff merge `88d442cb7c38e32179501450f35a4b280d8ccf5d` and this close-out record every status line of the issue as Closed. The pass test requires both commits on the remote `main` tip, verified with `git ls-remote origin refs/heads/main`.
 
 **Ramifications**
 A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
 
-**Entry merge record (S14-08, Dec 23, 2026).** Tool Codex, model GPT Luna 6.1, mode Medium. The S14-08 entry was merged into main in commit `7511003ce0d9c2148dd146b3ef8d0d941cbe3227`. The issue and both prompts remain Open.
+**Entry merge record (S14-08, Dec 23, 2026).** Tool Codex, model GPT-6 (runtime variant unavailable), mode Medium. The build at `9b3a264f464ff39cb828d2bb5cdd45161688a233` was merged into main in `88d442cb7c38e32179501450f35a4b280d8ccf5d`. The issue and both prompts are Closed. B1 is fixed on main. S14-07 can proceed after the remote verification and Muse closes #192.
 
 ### S14-07: Replit deploy and deployed walk (slice 14), with the owner's read
 
