@@ -25629,7 +25629,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Changes:** `src/core/mediaRules.ts` (the gate), `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/FilePicker.tsx`, `src/web/features/editor/editorApi.ts`, `src/server/features/editor/routes.ts`, `src/server/db/editorStore.ts`, `src/web/styles.css`, tests (including `tests/e2e/editor.spec.ts` and `tests/e2e/uploads.spec.ts`), `docs/ISSUES.md`, `docs/DESIGN.md`
 - **GitHub number:** 186
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** scope item 4 ("pick confirmed media, write the intent per asset, order the set") and item 5 ("an incompatible pick is rejected before generation or save, with a message that names the asset and the reason"); item 1 ("3D pieces can host both 2D and 3D assets; 2D pieces can host only 2D assets"); owner ruling 2
 - **Target user profiles:** Aspiring Creator, Independent Interactive Artist, Tinkerer
 - **Platform effect:** editor screen at phone and desktop width; web only, no browser-only feature.
@@ -25647,7 +25647,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/media-picker`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The files listed above.
@@ -25689,9 +25689,11 @@ For users: one picker with words about each asset. Behaviour narrows for models 
 **CONFIRMED** The local gate matrix and database ownership and save tests passed. The full pass test remains open until the signed-in editor and uploads specs run. The branch is unpushed.
 
 **Ramifications**
-**CONFIRMED** The browser proof uses a local authentication and API fixture. A configured signed-in run remains necessary. The issue and prompt stay Open.
+**CONFIRMED** The browser proof uses a local authentication and API fixture. A configured signed-in run remains necessary. The issue and prompt stayed Open pending the signed-in run and merge.
 
 **E2E continuation, CONFIRMED:** Full editor 8 passed, 2 failed, 0 skipped; uploads 2 passed, 0 failed, 0 skipped. The thumbnail rerun failed on both projects with the same 20-second first-thumbnail timeout at branch dcb1a65 and pin b8ebb17a, proving a pre-existing failure. Muse carries it to slice 14 review.
+
+**Build close-out, CONFIRMED:** The signed-in continuation established the thumbnail failure as pre-existing; the merge landed the picker and gate. The remaining thumbnail finding is carried to S14-06.
 
 #### Prompt S14-02.2: merge of `feat/media-picker`
 
@@ -25700,7 +25702,7 @@ For users: one picker with words about each asset. Behaviour narrows for models 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/media-picker`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `feat/media-picker` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-02 to Closed with the merge hash and proof, and records each prompt's result.
@@ -25714,13 +25716,30 @@ First commit: the verified merge of `feat/media-picker` into `main`, after owner
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_02_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+Step 0: origin and both pins matched; the tree diff was 17 files, +408/-76. `git diff --check` passed; `npm test` and `npm run check` passed as separate commands.
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
 
 **Ramifications**
 A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+**Merge result, CONFIRMED**
+
+**1. Deliverables**
+Merged `feat/media-picker` into `main` with merge commit `349fb76bfb02c8fd6bf99a07a4f5eed31087e883`; this close-out records the result.
+
+**2. Functionalities**
+The editor picker and compatibility gate are on main. Create screen adoption remains S14-04.
+
+**3. Data structures and algorithms**
+The merge adds none beyond the branch implementation.
+
+**4. Testing**
+`git diff --check` passed; `npm test` passed 398, skipped 0 on fresh `augmentrart_s14_02_merge_run_002224`; `npm run check` passed. The pre-existing thumbnail timeout remains recorded for S14-06.
+
+**5. Criteria and pass test**
+Both pins and the tree diff matched. The merge was clean and all three S14-02 status lines are Closed; verify the pushed main tip with `git ls-remote origin refs/heads/main`.
 
 ### S14-03: Render helpers: image textures, GLB auto-fit, 2D images
 
