@@ -42,7 +42,7 @@ async function makePiece(page: Page) {
 
 async function upload(page: Page, role: 'image' | 'model', name: string, buffer: Buffer) {
   await page.goto('/workspace/uploads');
-  await page.getByLabel(role === 'image' ? 'Picture (PNG or JPEG)' : '3D model (GLB or glTF)').check();
+  await page.getByLabel(role === 'image' ? 'Picture (PNG, JPEG, GIF or WebP)' : '3D model (GLB or glTF)').check();
   await page.locator('#uploads-file').setInputFiles({ name, mimeType: 'application/octet-stream', buffer });
   await page.getByRole('button', { name: 'Upload' }).click();
   await expect(page.getByRole('status')).toContainText('Uploaded.');
@@ -86,10 +86,10 @@ test('uploads, attaches, publishes, protects, and soft-deletes pictures, models,
     fileIds.push(modelId);
 
     await page.goto('/workspace/uploads');
-    await page.getByLabel('Picture (PNG or JPEG)').check();
+    await page.getByLabel('Picture (PNG, JPEG, GIF or WebP)').check();
     await page.locator('#uploads-file').setInputFiles({ name: 'wrong.svg', mimeType: 'image/svg+xml', buffer: textBytes() });
     await page.getByRole('button', { name: 'Upload' }).click();
-    await expect(page.getByRole('alert')).toContainText('That file is not a PNG, JPEG, GLB or glTF');
+    await expect(page.getByRole('alert')).toContainText('That file is not a PNG, JPEG, GIF, WebP, GLB or glTF');
     await expect(page.getByText('wrong.svg', { exact: true })).toHaveCount(0);
 
     await page.locator('#uploads-file').setInputFiles({ name: 'model.png', mimeType: 'image/png', buffer: cubeGlbBytes() });

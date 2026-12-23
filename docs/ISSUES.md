@@ -25568,26 +25568,30 @@ A wrong fact here missizes later entries. The re-check in S14-01.2 limits that. 
 - **Status:** Open
 
 **1. Deliverables**
-The files listed above. Migration `0017_media_assets.sql`, proven needed by S14-01.1: widen the `files` content-type check for `image/gif` and `image/webp`; add `files.title`, `files.alt_text`, `files.confirmed_at`; add `piece_versions.media_refs JSONB NOT NULL DEFAULT '[]'`. No new table.
+CONFIRMED: migration 0017 adds file title, alt text and confirmation time, accepts GIF and WebP, and adds the version media reference list. The upload confirmation route and screen, version writes, download extensions and tests are included. Architecture and design records match the implementation.
 
-**Stop line:** stop once the pass test passes. No picker, gate screen, helper or prompt change here.
+**Stop line:** no picker, compatibility gate, render helper or AI prompt change. The issue stays Open until the owner-approved merge.
 
-**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-01.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+**Documentation (ISSUES.md constant-update rule).** This prompt records its result here. The merge carries the close-out that flips the issue's status lines to Closed with the merge hash and proof.
 
 **2. Functionalities**
-An artist uploads a picture or model, sees it as a draft, gives it a title and alt text, and it reads as ready. GIF and WebP upload like PNG. A save can carry a list of references; every later version keeps it.
+Pictures and models start as drafts and become ready after the owner saves a title and alt text. Audio needs no confirmation. Existing files remain available to pieces. Save, AI edit, restore and publish-with-save retain references. Delete warnings include pieces using a reference.
 
 **3. Data structures and algorithms**
-States: draft (`confirmed_at` null) and ready. `POST /api/uploads/:id/confirm` with `title` (1 to 120 characters) and `altText` (1 to 500, ASSUMPTION), owner only, image and model only; confirming again updates the two words. Byte inspection gains the GIF and WebP signatures. Reference: `{ fileId, intent, sortOrder }`; `sortOrder` is the index in the list; limits 10 references and 200 characters of intent (ASSUMPTION; they stop an unbounded prompt and row). `writePieceVersion` copies the parent's list unless one is given; restore passes the restored version's list; a save without `mediaRefs` keeps the list. A newly added reference must be a live, ready image or model file of the same artist; a carried one is not re-checked, so a deleted file never blocks a save. References are returned to the owner's editor only, never by a public route. The delete warning also names pieces whose current version references the file. Downloads name `.gif` and `.webp` correctly.
+CONFIRMED: references contain fileId, intent and zero-based sortOrder. The shared writer copies the parent list by default and restore supplies the selected list. New references require a live, confirmed image or model owned by the artist. Carried references are not rechecked after deletion. Public responses exclude references and file access rules stay unchanged.
+
+**ASSUMPTION:** title and alt text limits are 120 and 500 characters. A version allows 10 references with up to 200 characters of intent each.
 
 **4. Testing**
-`npm test` on a fresh disposable database `augmentrart_s14_01_test` (or `_2`), `npm run check`, `npm run build`, `npm run db:setup` twice. Cases: GIF and WebP accepted, a RIFF WAV still audio; draft then confirm; confirm refused for another artist and for audio; empty alt refused; references carried by save, AI edit, restore and publish-with-save; an old version reads `[]`; public piece responses hold no reference or intent; existing upload and file-route tests unchanged in outcome.
+CONFIRMED: npm test passed 397/397 with zero skips on fresh disposable database `augmentrart_s14_01_build_run_054119`. npm run check and npm run build passed. Two db:setup runs produced identical row snapshots. Tests cover GIF and WebP upload and download, RIFF WAV audio, confirmation ownership and validation, all four version write paths, old versions, invalid and deleted references, public response privacy, and delete warnings.
+
+CONFIRMED: six local preview screenshots used simulated file data and authentication. At 375 and 1280 pixels the draft shows Confirm file, the form shows Title and Alt text with Save details and Cancel, and the ready row shows the title, Ready and Edit details. The phone actions stack and desktop actions sit beside the file details.
 
 **5. Criteria and pass test**
-**Pass test:** all of the above pass with no skipped database test, and the uploads screen passes a screenshot check at 375 and 1280 (draft, confirm form, ready).
+CONFIRMED: all requested gates passed with no skipped database tests. The origin matched and the main pin was `8c18aa8c0e65454bc3006af72d6f1d64caae7e6f`. The inventory matched S14-01.1 on that tree.
 
 **Ramifications**
-Build cost: one migration and about ten files. Keep cost: two file states. Can break: a write path that drops the list; the carried-reference cases guard it. Existing files needing a confirm is the visible price of ruling 1. The App Storage adapter is proven only by S14-07.
+Existing pictures and models need one confirmation before future picking. Reference persistence is shared across version writes. The App Storage adapter remains subject to the deployed walk in S14-07.
 
 #### Prompt S14-01.3: merge of `feat/media-references`
 

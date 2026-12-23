@@ -113,7 +113,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
       const ids = referencedFileIds(view.version);
       if (ids.size && (!files || !storage)) throw new Error('storage_unavailable');
       const paths = new Map<string, string>();
-      const extensions: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'model/gltf-binary': 'glb',
+      const extensions: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'model/gltf-binary': 'glb',
         'model/gltf+json': 'gltf', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/ogg': 'ogg' };
       if (ids.size) for (const file of await files!.listLiveForArtist(owner.artistId)) {
         if (!ids.has(file.id)) continue;

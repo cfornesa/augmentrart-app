@@ -27,6 +27,12 @@ function makeFixture() {
       records.push(record);
       return record;
     },
+    async confirm(id, artistId, title, altText) {
+      const record = records.find(file => file.id === id && file.artistId === artistId && file.role !== 'audio' && !deletedIds.has(id));
+      if (!record) return null;
+      Object.assign(record, { title, altText, confirmedAt: new Date().toISOString() });
+      return record;
+    },
     async listLiveForArtist(artistId) { return records.filter((record) => record.artistId === artistId && !deletedIds.has(record.id)).map((record) => ({ ...record, usedIn: [] })); },
     async softDelete(id, artistId) {
       const record = records.find((file) => file.id === id && file.artistId === artistId && !deletedIds.has(file.id));
@@ -205,5 +211,34 @@ test('a disconnected client destroys the file stream', async () => {
     await received;
     await closed;
     assert.equal(source.destroyed, true);
+  });
+});
+
+test('media uploads start as drafts and only the owner can confirm pictures and models', async () => {
+  await withServer(async (url) => {
+    const headers = { authorization: 'Bearer owner', 'content-type': 'application/octet-stream' };
+    const upload = async (bytes: Buffer, role: string) => {
+      const response = await fetch(`${url}/api/uploads?role=${role}`, { method: 'POST', headers, body: new Uint8Array(bytes) });
+      assert.equal(response.status, 201);
+      return (await response.json() as { file: { id: string; state: string; contentType: string } }).file;
+    };
+    const gif = await upload(Buffer.from('GIF89a'), 'image');
+    const webp = await upload(Buffer.from('RIFF0000WEBPVP8X'), 'image');
+    const audio = await upload(Buffer.from('RIFF0000WAVE'), 'audio');
+    const model = await upload(glbBytes(), 'model');
+    assert.equal(gif.state, 'draft'); assert.equal(webp.contentType, 'image/webp');
+    assert.equal(audio.state, 'ready'); assert.equal(model.state, 'draft');
+    const confirm = (id: string, token: string, title: string, altText: string) => fetch(`${url}/api/uploads/${id}/confirm`, {
+      method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ title, altText }),
+    });
+    assert.equal((await confirm(gif.id, 'other', 'A', 'B')).status, 404);
+    assert.equal((await confirm(audio.id, 'owner', 'A', 'B')).status, 404);
+    assert.equal((await confirm(gif.id, 'owner', 'A', ' ')).status, 400);
+    const ready = await confirm(gif.id, 'owner', 'First', 'A picture');
+    assert.equal((await ready.json() as { file: { state: string } }).file.state, 'ready');
+    const updated = await confirm(gif.id, 'owner', 'Second', 'A new description');
+    assert.deepEqual((await updated.json() as { file: { title: string; altText: string } }).file.title, 'Second');
+    const list = await (await fetch(`${url}/api/uploads`, { headers })).json() as { files: { id: string; title: string; altText: string }[] };
+    assert.equal(list.files.find(file => file.id === gif.id)?.altText, 'A new description');
   });
 });

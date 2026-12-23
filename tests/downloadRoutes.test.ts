@@ -59,10 +59,10 @@ test('only the owner downloads published permitted pieces with own live media in
     const [owner, other] = [artists.rows[0]!.id, artists.rows[1]!.id];
     const fileStore = new PostgresFileStore(pool);
     const storage = new DiskFileStorage(directory);
-    async function upload(id: string, artistId: number, role: 'image' | 'model', bytes: Buffer) {
+    async function upload(id: string, artistId: number, role: 'image' | 'model', bytes: Buffer, imageType: 'image/png' | 'image/gif' | 'image/webp' = 'image/png') {
       const objectName = `uploads/${artistId}/${id}`;
       await storage.put(objectName, bytes);
-      await fileStore.insert({ id, artistId, objectName, role, contentType: role === 'image' ? 'image/png' : 'model/gltf-binary', sizeBytes: bytes.length, originalName: 'file' });
+      await fileStore.insert({ id, artistId, objectName, role, contentType: role === 'image' ? imageType : 'model/gltf-binary', sizeBytes: bytes.length, originalName: 'file' });
     }
     const [picture, model, foreign, gone] = ['1', '2', '3', '4'].map((digit) => digit.repeat(32)) as [string, string, string, string];
     const picturePixels = pngBytes(40);
@@ -71,12 +71,15 @@ test('only the owner downloads published permitted pieces with own live media in
     await upload(picture, owner, 'image', picturePixels);
     await upload(model, owner, 'model', cubeGlbBytes());
     await upload(foreign, other, 'image', foreignPixels);
+    const gif = '5'.repeat(32), webp = '6'.repeat(32);
+    await upload(gif, owner, 'image', Buffer.from('GIF89a'), 'image/gif');
+    await upload(webp, owner, 'image', Buffer.from('RIFF0000WEBPVP8X'), 'image/webp');
     await upload(gone, owner, 'image', gonePixels);
     await fileStore.softDelete(gone, owner);
 
     let code = { htmlCode: '<h1>Mine</h1>', cssCode: 'h1{color:red}', generatedCode: 'window.ready = 1;' };
     code = insertModel(insertPicture(code, { id: picture, name: 'p' }), { id: model, name: 'm' });
-    code.htmlCode += `\n<img src="/files/${foreign}"><img src="/files/${gone}">`;
+    code.htmlCode += `\n<img src="/files/${gif}"><img src="/files/${webp}"><img src="/files/${foreign}"><img src="/files/${gone}">`;
     async function addPiece(slug: string, status: string, deleted = false) {
       const piece = await pool.query<{ id: number }>('INSERT INTO pieces (slug, artist_id, title, status, deleted_at) VALUES ($1,$2,$1,$3,$4) RETURNING id', [slug, owner, status, deleted ? new Date() : null]);
       const version = await pool.query<{ id: number }>('INSERT INTO piece_versions (piece_id, version_number, html_code, css_code, generated_code) VALUES ($1,1,$2,$3,$4) RETURNING id', [piece.rows[0]!.id, code.htmlCode, code.cssCode, code.generatedCode]);
@@ -129,6 +132,10 @@ test('only the owner downloads published permitted pieces with own live media in
       assert.deepEqual(Buffer.from(zip['assets/media/' + picture + '.png']!), picturePixels);
       assert.deepEqual(Buffer.from(zip['assets/media/' + model + '.glb']!), cubeGlbBytes());
       assert.ok(body.includes('assets/media/' + picture + '.png'));
+      assert.deepEqual(Buffer.from(zip['assets/media/' + gif + '.gif']!), Buffer.from('GIF89a'));
+      assert.deepEqual(Buffer.from(zip['assets/media/' + webp + '.webp']!), Buffer.from('RIFF0000WEBPVP8X'));
+      assert.ok(body.includes('assets/media/' + gif + '.gif'));
+      assert.ok(body.includes('assets/media/' + webp + '.webp'));
       assert.ok(!body.includes('i.replit.com'));
       assert.ok(body.includes(escapeHtml(`src="/files/${foreign}"`)));
       assert.ok(body.includes(escapeHtml(`src="/files/${gone}"`)));
