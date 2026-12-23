@@ -26716,6 +26716,775 @@ CONFIRMED: the merge has parents `5add7afb1a99bcb9834f8c8d0b397e9b16efa318` and 
 
 **Planning inputs:** the Augment Humankind feature inventory, `augment-humankind-feature-inventory-2026-12-23.md` (in the owner's files, not in this repository), and these findings from the slice 14 walk: status words (Ready, Draft) too quiet; the audio state gap; the runs-line wording; the thumbnail gap; the ZIP size estimate; the 2D crop; the duplicate piece title.
 
+**Planned by S15-00 (Dec 23, 2026; not built).** Entries S15-00 to S15-07 follow, grouped by issue, in dependency order. Constant-update rule for this slice: the planning commit is this prompt's `docs/ISSUES.md` update; every later slice 15 prompt carries its own same-commit update, and each merge carries the close-out commit that flips its issue to Closed. Every entry repeats the rule.
+
+**Owner rulings, Dec 23, 2026** (rulings to record, not a go to build). CONFIRMED:
+
+1. Slice 15 holds, in order: placement (front/back order and position, designed fresh in AugmentrART's design language), then the media library on the Augment Humankind shape (kind filters and search, grid or list, sort, per-asset title, description and alt text, replace in place with references by ID surviving, and the draft, confirm, ready lifecycle). Scale and rotation are not in the slice unless raised as a ruling question.
+2. The slice 14 walk findings fold in: status words too quiet, audio state gap, runs-line wording, thumbnail gap, ZIP size estimate, 2D background crop, duplicate piece title.
+3. **Flags.** The capability-registry pattern is recorded in `docs/ARCHITECTURE.md` as the pattern for any future flag. No flag is built in slice 15 (no entry needs one). The visitor-facing toggle surface is deferred to the admin and workspace parity slice. Where a registry flag and a surface toggle could both speak, the registry wins.
+4. **Parity.** Each slice 15 feature states its standing for admin users, creators, groups and visitors (matrix below). Groups defer to a later group slice, unnumbered; they do not join slice 17.
+5. **Exploration reflection** (Augment Humankind, Dec 23, 2026; the gap list is in the owner's files): canonical counts, capture feedback, one term and one control per concept, the same defaults across engines, the picker limit placed, and embed attribution deferred to slice 17.
+
+**Open ruling questions** (entries are written on the recommendation; each stays open until the owner rules).
+
+1. **Duplicate title, what is refused?** Recommended: one artist cannot hold two pieces that are not deleted with the same title, ignoring case; a typed title is refused, an app-supplied one is numbered; existing duplicates are untouched.
+2. **Does replace keep the previous file?** Recommended: yes, with restore. Older piece versions show the new file. Storage grows.
+3. **Scale and rotation?** Recommended: not in slice 15. A large item can be moved or put behind, not shrunk.
+4. **Background default?** Recommended: "Show whole picture". New AI pieces do the same unless asked to fill. Existing pieces are unchanged.
+
+**What AugmentrART holds today** (read at `d99c4a03e269d51d0362baf73bf0deb385b384b1`). CONFIRMED unless graded:
+
+- References: `piece_versions.media_refs` holds `{fileId, intent, sortOrder}`, at most 10 (`src/core/mediaRules.ts`). List order moves nothing on screen.
+- Placement: only fixed inline styles in `src/core/pieceInsert.ts`.
+- Files: one `files` table, with title, alt text and confirmation time; no description and no replace. `listLiveForArtist` takes the oldest 500 (`src/server/db/fileStore.ts`).
+- Serving: `/files/:id` sends the ID as its ETag (`src/server/features/uploads/routes.ts`).
+- Thumbnails: captured only from the editor; the publish page never captures. LIKELY the cause of the missing tiles.
+- ZIP estimate: `estimateSize` adds uncompressed bytes and counts media twice (`src/core/downloadBundle.ts`); the ZIP is compressed.
+- Titles: slugs are unique, titles are not.
+- Roles: no role column. Visitor (no session), creator (a signed-in user with a live `artists` row), admin (the one user named by `ADMIN_CLERK_USER_ID`). No group record.
+
+**Scope map.**
+
+| Item | Entry |
+|---|---|
+| 1. Placement: order and position | S15-01 (page elements), S15-02 (3D scenes) |
+| 2. Media library | S15-03 (browse, picker), S15-04 (details, replace) |
+| 3. Status words too quiet | S15-03 |
+| 4. Audio state gap | S15-03 |
+| 5. Runs-line wording | S15-05 |
+| 6. Thumbnail gap | S15-05 |
+| 7. ZIP size estimate | S15-05 |
+| 8. 2D background crop | S15-01 |
+| 9. Duplicate piece title | S15-05 |
+| 10. Library naming observation | Sent to slice 17: it is about which code library the AI create screen names, not media or placement |
+| 11. Duplicate audio entry | S15-04 (upload warning; the existing two entries are not changed) |
+
+**Order.** S15-01 before S15-02; S15-03 before S15-04; S15-05 is independent; then S15-06 and S15-07. Placement is built first. Eight entries, at the slice cap; S15-03 has two build prompts. No split is proposed.
+
+**Audience parity matrix.** "Admin" means acting on other people's content; on their own content the admin is a creator. `/workspace/uploads` is a creator surface: own files only, by `files.artist_id`, with no role value. "Parity program" is the unnumbered admin and workspace parity program. "Group slice" is a later group slice, unnumbered (new design on the collection substrate).
+
+| Feature | Admin | Creator | Group | Visitor |
+|---|---|---|---|---|
+| Placement in editor | Deferred: parity program | Full | Deferred: group slice | Partial: sees the placed result; no controls |
+| Placement in 3D scenes | Deferred: parity program | Full | Deferred: group slice | Partial: sees the result |
+| Library browse and picker search | Deferred: parity program | Full (own files) | Deferred: group slice | N/A: files are private |
+| Library details and replace | Deferred: parity program | Full (own files) | Deferred: group slice | Partial: sees replaced media on published pieces |
+| Upload warning | N/A: uploads nothing for others | Full | Deferred: group slice | N/A: cannot upload |
+| Runs line | N/A: no view of others' runs | Full | Deferred: group slice | N/A: cannot create |
+| Thumbnail capture and feedback | Partial: existing backfill; no new screen | Full | Deferred: group slice | Full: sees the tiles |
+| ZIP estimate | Deferred: parity program | Full (where download is offered today) | Deferred: group slice | N/A: no download control |
+| Duplicate title rule | Deferred: parity program | Full | Deferred: group slice | N/A: cannot name pieces |
+
+**Keeping later audiences possible.** Placement and references name files by ID only. Library queries take one owner-scope argument. File revisions are keyed by file ID. The title rule is checked in code, not by a database constraint. Admin access to others' files, when built, needs its own authorized route; owner checks are not loosened.
+
+**Exploration items and their homes.**
+
+| Item | Home |
+|---|---|
+| Canonical counts | S15-03 |
+| Capture feedback | S15-05, verified in S15-07 |
+| One term and one control per concept | S15-01, S15-03, S15-05; terms in `docs/DESIGN.md` |
+| Same defaults across engines | S15-01, S15-02 |
+| Picker limit | S15-03 |
+| Embed attribution | Slice 17 |
+
+No slice 15 action: Augment Humankind's open cron endpoints and missing AI caps (slice 15 adds no cron or AI surface), its engine version-history differences, and its `/exhibits`, feed and OAuth items.
+
+**Later shells (slice 18).** All slice 15 data is plain JSON or rows, and no control needs a mouse or a desktop screen. Nothing for a shell is built.
+
+### S15-00: Slice 15 planning pass
+
+- **Depends on:** slice 14 closed (0 Open / 32 Closed); the Dec 23, 2026 pass 7 insert merged at `d99c4a03e269d51d0362baf73bf0deb385b384b1`
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the slice 15 section and two recorded lines under slice 17), `docs/DESIGN.md` (slice 15 section), `docs/ARCHITECTURE.md` (a slice 15 planned section)
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
+- **Status:** Open
+- **Source anchor:** the slice 15 scope summary above, the owner rulings of Dec 23, 2026 recorded below, and the amendment of the same day
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** none (documents only); each later entry states its own.
+- **What changes for existing users and pieces:** Nothing.
+- **What must not break:** only the three named documents are edited; no earlier status line changes; history sections stay as written
+- **Authorization and input checks:** none built; each later entry names its own.
+- **Accessibility:** none built; WCAG 2.2 AA is the standing bar for each later entry.
+- **Audience parity:** not applicable: documents only. The slice matrix stands below.
+- **Maintainability criteria:** each scope item sits in one named entry (scope map below); order stated once
+- **Smallest space:** no code, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S15-00) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; each later prompt carries its own same-commit `docs/ISSUES.md` update, and the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S15-00: planning
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** Plan Mode, Medium; documents only after "Write It"
+- **Branch:** `docs/slice-15-planning`
+- **Status:** Open
+
+**1. Deliverables**
+The entry set S15-00 to S15-07 in this section, the slice 15 design section in `docs/DESIGN.md` and the planned section in `docs/ARCHITECTURE.md`, in one commit. GitHub issues are created after the planning merge, in entry order, in milestone 19. No issue is created or edited in this pass.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-00 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-00; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+A reader can tell what slice 15 builds, in what order, what the owner ruled, what is still open and what AugmentrART holds today. No code.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+Documents only; `npm test` and `npm run check` are NOT CHECKED. `git diff --check` is clean; `git diff --stat` against the pin shows only the three documents; status and part counts are in the planning record.
+
+**5. Criteria and pass test**
+**Pass test:** 25 new Open status lines, 572 in the file, the 547 earlier lines unchanged; 17 prompts with five parts each (85 part headings); pushed on `docs/slice-15-planning`, remote tip verified with `git ls-remote`.
+
+**Ramifications**
+For users: nothing changes on the live site. A wrong inventory fact would size every entry wrong; each build prompt re-reads the facts it rests on. Forecloses nothing.
+
+#### Prompt S15-00.1: merge of `docs/slice-15-planning`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-15-planning`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-15-planning` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S15-00 to Closed with the merge hash and proof, and records each prompt's result. The eight GitHub issues are then created in milestone 19 and their real numbers recorded in the `GitHub number` lines.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-00.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-00; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s15_00_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S15-00 reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+**Planning record (S15-00, Dec 23, 2026).** Fresh clone made for this run; origin `https://github.com/cfornesa/augmentrart-app.git`; planned against `main` at `d99c4a03e269d51d0362baf73bf0deb385b384b1`; branch `docs/slice-15-planning`. Tool Claude Code, running model `claude-sonnet-5-6` (the starter names Claude Sonnet 5.5). Status-line pattern `^- \*\*Status:\*\* ` (grep -E, line start): 547 before, 572 after; the 25 new lines are all in slice 15 and all Open (per entry, issue line plus prompt lines: S15-00 3, S15-01 3, S15-02 3, S15-03 4, S15-04 3, S15-05 3, S15-06 3, S15-07 3). 17 prompts, each with five parts. NOT CHECKED: `npm test`, `npm run check`, the live site and production data (the duplicate audio rows and the thumbnail cause rest on the S14-07 record and a code read).
+
+### S15-01: Placement: data shape, editor controls, page elements
+
+- **Depends on:** S15-00 merged
+- **Creates:** `src/core/mediaPlacement.ts` and its tests
+- **Changes:** `src/core/mediaRules.ts`, `src/core/pieceInsert.ts`, `src/core/aiInstructions.ts`, `src/server/db/editorStore.ts`, `src/server/db/publishingStore.ts`, `src/server/features/editor/routes.ts`, `src/web/components/MediaPicker.tsx`, `src/web/features/editor/EditorPage.tsx`, `src/web/styles.css`, the tests that name these, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
+- **Status:** Open
+- **Source anchor:** slice 15 ruling "Placement: media references gain placement in the editor, front/back order and position"; walk findings "the gem hides the centre" and "the 2D background crop"
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** editor screen at phone and desktop width; web only; no pointer-only or desktop-only control, so a later shell can use it unchanged.
+- **What changes for existing users and pieces:** Each media item in the editor list gains placement controls. A piece with no placement renders exactly as before. "Move up" and "Move down" become "Send back" and "Bring forward". New AI pieces that use a picture as a background show the whole picture unless asked to fill.
+- **What must not break:** pieces with no placement render byte for byte as before; save, undo, restore, publish and AI edit keep placement with its version; a settings-only save still keeps its thumbnail; `/files/:id` access rules are unchanged (the block holds no file address); the model gate is unchanged
+- **Authorization and input checks:** only the piece owner saves (existing `requireArtist` and owner check on the editor and publishing routes). Placement is validated in `parseMediaRefs`: `layer` and `fit` from fixed lists, `x` and `y` whole numbers 0 to 100, unknown keys refused (`400`). The block is written only from validated values and 32-character hex file IDs, so no user text enters it. No path reads another artist's media.
+- **Accessibility:** every control is a button or radio, reachable and usable by keyboard, at least 44 px, with the file name in its accessible name; no drag and no number field; a change is announced in text.
+- **Audience parity:** admin (others' pieces): deferred to the parity program. Creator: full. Group: deferred to a later group slice, unnumbered. Visitor: partial, sees the placed result on published pieces, no controls.
+- **Maintainability criteria:** one core function writes the block; screen and server share one parser; placement controls appear in exactly one place (the media list); one term per concept, as listed in `docs/DESIGN.md`
+- **Smallest space:** one core module, one optional field on the existing reference, no migration, no new dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S15-01) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; each later prompt carries its own same-commit `docs/ISSUES.md` update, and the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S15-01.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-placement`
+- **Status:** Open
+
+**1. Deliverables**
+The placement field, `applyPlacement`, the controls in the media list, the one AI instruction line for background pictures, and tests.
+
+**Stop line:** stop once the pass test passes. No 3D helper change (S15-02), no scale, rotation or drag, no library change.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-01.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+Per listed item: "Over the piece", "Behind the piece" or "Background"; for the first two, a 3×3 position grid and four nudge buttons of 5 percent; for Background, "Show whole picture" or "Fill the frame". "Bring forward" and "Send back" order the items and replace Move up and Move down. Placement is off until the artist chooses; the first choice is Over the piece, centre, and Background starts on Show whole picture (open ruling 4). Models have no Background. The create screen shows no placement control. A picture that the code uses as a texture says "Placed by the piece code." A line says a picture behind the piece does not show through a solid canvas. Removing an item removes its placement; the code element stays as first written.
+
+**3. Data structures and algorithms**
+Reference: `{fileId, intent, sortOrder, placement?}` with `placement = {layer: "over"|"behind", x, y} | {layer: "background", fit: "contain"|"cover"}`, stored in the existing `piece_versions.media_refs` JSONB. `applyPlacement(code, refs)` removes any earlier managed block, then writes one block into `htmlCode` when at least one reference has placement: a marked style element keyed by `[data-media-id="<id>"]`, and a hidden data element listing the same values for S15-02. It adds `data-media-id` to the `img` or `model-viewer` whose address names that file. Order among placed items follows `sortOrder`. The function is idempotent and ignores the block in content and setting comparisons. It runs on every write that takes new code, with the references that write will carry (an AI edit carries the parent's). The code size limit is checked after it. Cost: at most 10 records and about 2 KB a version, whatever the library size.
+
+**4. Testing**
+`npm test` (database `augmentrart_s15_01_test` or `_2`), `npm run check`, `npm run build`, the editor e2e spec. Cases: parser limits and refusals; no placement leaves code byte-identical; idempotence; each layer and fit; element with and without `data-media-id`; AI edit, restore, undo and publish keep placement; settings-only save keeps the thumbnail; downloads keep placement; keyboard and 44 px at 375 and 1280.
+
+**5. Criteria and pass test**
+**Pass test:** all pass; a picture can be put behind a model, moved off centre and set as a background that shows whole, at both widths, by keyboard only. Defaults are identical for 2D and 3D pieces.
+
+**Ramifications**
+For users: the gem case and the crop can be fixed without code. Can break: piece code that sets its own strong styles on a media element is overridden by placement; the artist removes placement to undo it. Hand edits inside the managed block are lost on the next save. A large item can be moved or put behind but not shrunk (open ruling 3). Keep cost: one block to maintain. Portable: plain JSON.
+
+#### Prompt S15-01.2: merge of `feat/media-placement`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-placement`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `feat/media-placement` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S15-01 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-01.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s15_01_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S15-01 reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+### S15-02: Placement of models in 3D scenes (helper contract)
+
+- **Depends on:** S15-01 merged
+- **Creates:** tests
+- **Changes:** `src/core/mediaHelper.js`, `src/core/mediaPlacement.ts`, `src/core/pieceDownload.ts` and `src/server/features/download/routes.ts` only if the download test fails, `src/web/components/MediaPicker.tsx`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
+- **Status:** Open
+- **Source anchor:** walk finding "the gem covers the middle of the sunrise picture" (a 3D piece whose models load through `AugmentrMedia.loadModel`)
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** piece runtime inside the sandboxed frame; same in browser, embed, download and a later shell.
+- **What changes for existing users and pieces:** An artist can move a helper-loaded model and put it behind. Pieces with no placement render as before.
+- **What must not break:** `loadTexture` and `loadModel` keep their signatures and return types; code that sets the returned group's position still works; the 3-unit auto-fit is unchanged; templates with their own `window.THREE` still work; downloads still include the helper only when the piece loads it
+- **Authorization and input checks:** no new route. The helper reads only the data element in its own document and accepts only the validated shape; a bad or missing value means no placement. The sandbox stays `allow-scripts` only.
+- **Accessibility:** the same controls as S15-01; no new one.
+- **Audience parity:** admin: deferred to the parity program. Creator: full. Group: deferred to a later group slice, unnumbered. Visitor: partial, sees the result.
+- **Maintainability criteria:** the mapping from percent to scene units is one plain function with tests; the contract is extended, not replaced
+- **Smallest space:** a change inside the existing helper; no new global, route, field or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S15-02) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; each later prompt carries its own same-commit `docs/ISSUES.md` update, and the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S15-02.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/scene-placement`
+- **Status:** Open
+
+**1. Deliverables**
+The helper change, the mapping function, the editor words for scene items, and tests including a browser check of a model moved and put behind.
+
+**Stop line:** stop once the pass test passes. No texture placement, scale, rotation or camera-relative placement.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-02.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+When a piece loads a model by address, the saved placement for that file applies with no change to piece code. The position grid and Over/Behind work as in the page form. Stated in the editor: positions follow the scene's own directions, so a turned camera changes how they look; a picture used as a texture is placed by the piece code.
+
+**3. Data structures and algorithms**
+`loadModel(address)` reads the 32-character file ID in the address, looks it up in the data element, and applies the placement to an inner group between the returned group and the auto-fit group. `x` and `y` map linearly from 0–100 to -3 to 3 units (50 is no move, up is positive). "Over" adds no depth change; "Behind" moves 3 units back. ASSUMPTION: these distances read well with a default camera; the build checks them on the walk pieces' code and records any change.
+
+**4. Testing**
+`npm test`, `npm run check`, `npm run build`; a browser check of a moved model, a model behind a textured plane, a piece that repositions the returned group, a template with its own THREE, and no placement. **Downloads:** each ZIP form and any inlined form is checked; where an address is replaced by data and the ID is lost, the build keeps the ID and records how.
+
+**5. Criteria and pass test**
+**Pass test:** all pass; in a copy of the walk's gem scene the sunrise word can be read after the gem is moved or put behind, by editor controls only; defaults match S15-01 for 2D and 3D.
+
+**Ramifications**
+For users: the walk's scene fault has an editor fix. Can break: AI code that moves or replaces the inner objects directly would not be affected by placement; the control then does nothing visible. UNPROVEN until the deployed walk on real AI pieces. Keep cost: one mapping.
+
+#### Prompt S15-02.2: merge of `feat/scene-placement`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/scene-placement`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `feat/scene-placement` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S15-02 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-02.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s15_02_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S15-02 reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+### S15-03: Media library: browse, count, picker paging and search
+
+- **Depends on:** S15-00 merged (independent of S15-01 and S15-02; the picker prompt merges after S15-01 when both touch `MediaPicker.tsx`)
+- **Creates:** tests; a shared status badge in `src/web/components/`
+- **Changes:** `src/server/db/fileStore.ts`, `src/server/features/uploads/routes.ts`, `src/server/features/download/routes.ts`, `src/web/features/uploads/UploadsPage.tsx`, `src/web/features/uploads/uploadsApi.ts`, `src/web/components/MediaPicker.tsx`, `src/web/features/editor/EditorPage.tsx`, `src/web/features/create/CreatePage.tsx`, `src/web/App.tsx`, `src/web/styles.css`, the tests that name these, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
+- **Status:** Open
+- **Source anchor:** slice 15 ruling "a library surface for a user's own media … kind filters and search; grid/list, sort"; walk findings "status words too quiet" and "audio state gap"; exploration items 1 and 5
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** `/workspace/uploads` and both pickers at phone and desktop width; web only.
+- **What changes for existing users and pieces:** "Your files" becomes "Media library", shown 24 at a time with filters, search, sort and grid or list. Ready and Draft stand out. Audio shows a state. The picker searches and pages. Files beyond the first 500 stop being invisible.
+- **What must not break:** upload, confirm and delete work as today; the delete warning still names the pieces; thumbnail files stay out of every list; editor previews, the recurring-audio control, AI audio matching by name and downloads still find every file a piece uses; `/files/:id` rules are unchanged
+- **Authorization and input checks:** every list is scoped to the signed-in artist (`requireArtist`, `artist_id`). The store takes one owner-scope argument. `kind`, `state`, `sort` come from fixed lists; `offset` is a whole number of at least 0; `q` is at most 120 characters with `%`, `_` and the escape character escaped; `ids` is at most 100 valid IDs, and an ID the artist does not own returns nothing. Parameters are always bound, never joined into SQL.
+- **Accessibility:** status is words plus a shape, never colour alone, at 4.5:1 contrast; filters, sort, view switch and pages are keyboard-usable with visible focus and 44 px targets; the result count is announced; grid and list carry the same information and names.
+- **Audience parity:** admin (others' files): deferred to the parity program. Creator: full, own files. Group: deferred to a later group slice, unnumbered. Visitor: not applicable, files are private.
+- **Maintainability criteria:** **one count:** the total comes from the same query that returns the page, and every surface that shows a library count uses it; there is one `files` store and it stays one; one term per concept across editor, library and publish
+- **Smallest space:** one paged query on the existing table; no new table, index, dependency or image processing
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S15-03) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; each later prompt carries its own same-commit `docs/ISSUES.md` update, and the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S15-03.1: build: the library page
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-library`
+- **Status:** Open
+
+**1. Deliverables**
+The paged query and route, the library page, the status badge and tests.
+
+**Stop line:** stop once the pass test passes. No picker change (S15-03.2), no edit or replace (S15-04).
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-03.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-03; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+Kind filters (All, Pictures, 3D models, Audio), a "Needs confirm" filter, search over title, file name and alt text (description joins in S15-04), sort by date (default, newest first), name or size, grid or list, previous and next. The choices are held in the page address. Each file reads "Ready" or "Draft: needs title and alt text"; audio reads "Ready" with "Audio needs no confirm step". Empty and no-match states have their own words.
+
+**3. Data structures and algorithms**
+`GET /api/uploads?kind=&state=&q=&sort=&offset=` returns `{files, total, maxBytes}`, 24 a page. One statement returns the total even when the page is empty. "Used in" is computed for the returned rows only. Grid pictures are the original files, loaded lazily; worst case 24 × 10 MB a page. Cost at 332 files and above: one filtered count and sort over one artist's rows on the existing `artist_id` index, plus the use search for 24 rows.
+
+**4. Testing**
+`npm test` (database `augmentrart_s15_03_test` or `_2`), `npm run check`, `npm run build`, the uploads e2e spec. Cases: 0, 1, 24, 25, 332 and 501 files; every filter and sort; wildcard characters in search; offset past the end keeps the total; another artist's files never appear; thumbnails never appear; keyboard and 375 and 1280.
+
+**5. Criteria and pass test**
+**Pass test:** all pass; the shown total equals the number of matching rows in every case.
+
+**Ramifications**
+For users: a long library is usable and states are clear. Can break: an old bookmark still lands on the same address. A grid page of large pictures is slow on a phone. Keep cost: one query.
+
+#### Prompt S15-03.2: build: picker paging and search
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-picker-paging`
+- **Status:** Open
+
+**1. Deliverables**
+The editor and create pickers on the paged query with search and kind filter, lookups by ID, and tests. The branch starts from the tip of `feat/media-library`.
+
+**Stop line:** stop once the pass test passes. No library page change and no new insert behaviour.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-03.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-03; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+The picker pages ready pictures and models and searches them. Its "files wait for confirm" line uses the same query's total. Files a piece already uses are found by ID wherever they sit. The recurring-audio choice shows the newest 100 audio files, the current one, and "Show more audio".
+
+**3. Data structures and algorithms**
+The same route with `state=ready`, `kind=image,model`, or `ids=` for files named in code or references, in groups of 100. Downloads ask for the referenced IDs, not a capped list. The unpaged list is removed once no caller is left.
+
+**4. Testing**
+`npm test`, `npm run check`, `npm run build`, the editor and uploads e2e specs. Cases: a piece using file 501 previews, lists its name, picks and downloads; the waiting count matches the library; the create screen picker behaves the same; features still do not import each other.
+
+**5. Criteria and pass test**
+**Pass test:** all pass; no surface loses a file because of a list limit.
+
+**Ramifications**
+For users: the picker no longer loads every file at once. Can break: preview access for a file typed by hand into the code, if the ID lookup misses it; a test covers it. Keep cost: one route for every list.
+
+#### Prompt S15-03.3: merge of `feat/media-picker-paging`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-picker-paging`
+- **Status:** Open
+
+**1. Deliverables**
+First, after owner sign-off, the verified merges into `main` of `feat/media-library` and then `feat/media-picker-paging`. Last, the close-out commit that flips every status line of S15-03 to Closed with both merge hashes and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-03.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-03; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s15_03_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both merges and the close-out are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S15-03 reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+### S15-04: Media library: details, replace in place, upload warning
+
+- **Depends on:** S15-03 merged
+- **Creates:** `src/server/db/migrations/0018_file_revisions.sql` (next free number at merge), tests
+- **Changes:** `src/core/uploadRules.ts`, `src/core/mediaRules.ts`, `src/server/db/fileStore.ts`, `src/server/features/uploads/routes.ts`, `src/web/features/uploads/UploadsPage.tsx`, `src/web/features/uploads/uploadsApi.ts`, `src/web/styles.css`, the tests that name these, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
+- **Status:** Open
+- **Source anchor:** slice 15 ruling "per-asset edit (title, description, alt text), replace in place (references by ID survive replacement), and the upload lifecycle"; the S14-07 duplicate audio entry
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** `/workspace/uploads` at phone and desktop width; web only.
+- **What changes for existing users and pieces:** Every file can have a title and description; pictures and models keep alt text. A file can be replaced and the previous one restored. A second upload with the same name and size asks first. The two existing audio entries stay as they are.
+- **What must not break:** upload, confirm and delete work as today; every reference and address keeps working after a replace; no file, row or stored object is deleted; publicity of a file is decided as today; `npm run db:setup` runs twice with no change
+- **Authorization and input checks:** details, replace and restore are owner-only (`requireArtist`, `artist_id` in the statement, row locked). Thumbnail files are refused. Replace runs the same byte inspection and 10 MB cap as upload and refuses a different kind. Title 1 to 120 characters, description at most 2000 (ASSUMPTION), alt text 1 to 500 for pictures and models. Another artist's file answers `404`.
+- **Accessibility:** forms have labels and text errors; the replace and restore warnings move focus to the safe choice, as the delete question does; success is announced.
+- **Audience parity:** admin (others' files): deferred to the parity program; upload warning not applicable, the admin uploads nothing for others. Creator: full, own files. Group: deferred to a later group slice, unnumbered. Visitor: partial, sees replaced media on published pieces; cannot upload.
+- **Maintainability criteria:** revisions are keyed by file ID, not owner; the storage write and the row change stay in the existing store and storage adapters
+- **Smallest space:** one migration (two columns, one table), three routes, no dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S15-04) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; each later prompt carries its own same-commit `docs/ISSUES.md` update, and the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S15-04.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-replace`
+- **Status:** Open
+
+**1. Deliverables**
+Migration, details, replace and restore routes, the screens, the upload warning and tests.
+
+**Stop line:** stop once the pass test passes. No trash view, import from address, AI description, poster or copy-address control.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-04.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-04; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+Edit details for any kind; description is searchable. "Replace file" shows the current alt text to re-check, names the pieces that use the file and says when visitors will see the change at once; thumbnails do not change. "Restore previous file" undoes the last replace. A same-name, same-size upload asks "Upload anyway?".
+
+**3. Data structures and algorithms**
+Migration: `files.description TEXT NOT NULL DEFAULT ''`, `files.revision INTEGER NOT NULL DEFAULT 1`, and `file_revisions(file_id, revision, object_name, content_type, size_bytes, original_name, replaced_at)` unique on file and revision. Replace writes the new object first, then moves the old values into `file_revisions` and updates the row in one transaction. Restore does the same swap back, so nothing is lost. `/files/:id` sends an ETag of ID plus revision. `POST /api/uploads` answers `409 possible_duplicate` for a live file of the same artist with the same name and size, unless the artist repeats with `again=1`. Details: `POST /api/uploads/:id/details`; replace: `PUT /api/uploads/:id/content`; restore: `POST /api/uploads/:id/restore`.
+
+**4. Testing**
+`npm test` (database `augmentrart_s15_04_test` or `_2`), `npm run check`, `npm run build`, two `npm run db:setup` runs with identical rows, the uploads e2e spec. Cases: ownership refusals; kind mismatch; thumbnail refused; old ETag gets the new bytes; storage failure leaves the old file; restore twice; download uses the current file; duplicate asked, then accepted.
+
+**5. Criteria and pass test**
+**Pass test:** all pass; a published piece shows the replaced picture without any code change, and the previous one after restore.
+
+**Ramifications**
+For users: one fix reaches every piece that uses the file, including older versions (open ruling 2). Can break: a replaced model of a different size still auto-fits, but placement tuned for the old one may look different. Cost: storage grows with each replace. Rolling back the code leaves the new columns and table unused.
+
+#### Prompt S15-04.2: merge of `feat/media-replace`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/media-replace`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `feat/media-replace` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S15-04 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-04.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-04; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s15_04_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S15-04 reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+### S15-05: Walk fixes: runs line, thumbnails, ZIP estimate, duplicate title
+
+- **Depends on:** S15-00 merged (independent of the other entries)
+- **Creates:** tests
+- **Changes:** `src/web/features/create/CreatePage.tsx`, `src/web/features/publishing/PublishPage.tsx`, `src/web/App.tsx`, `src/core/downloadBundle.ts`, `src/server/features/download/routes.ts`, `src/core/pieceRules.ts`, `src/server/db/editorStore.ts`, `src/server/db/workspaceStore.ts`, `src/server/features/editor/routes.ts`, `src/server/features/workspace/routes.ts`, `src/server/features/ai/routes.ts`, the tests that name these, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
+- **Status:** Open
+- **Source anchor:** S14-07 judgment items 3 (runs line), 6 (thumbnails), 7 (ZIP sizes) and 12 (two pieces, one title); exploration items 2 and 3
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** create, publish, download and editor screens at phone and desktop width; web only.
+- **What changes for existing users and pieces:** The runs line states the rolling rule. Publishing makes a thumbnail and says whether it worked. ZIP size estimates are close to the real size. A second piece cannot take a title the artist already uses; existing duplicates stay.
+- **What must not break:** publishing succeeds even when capture fails; the sandbox stays `allow-scripts` only; run limits and counting are unchanged; ZIP contents are unchanged; New draft with no typed title still works every time; no existing piece is renamed or unpublished
+- **Authorization and input checks:** thumbnail upload keeps its owner check; the estimate route stays owner-only; title checks read only the signed-in artist's pieces and run inside the write transaction with the artist row locked, so two requests cannot both pass.
+- **Accessibility:** capture states and refusals are text, announced politely; no focus is stolen.
+- **Audience parity:** runs line: admin not applicable (no view of others' runs), creator full, group deferred to a later group slice (unnumbered), visitor not applicable. Thumbnails: admin partial (the existing backfill covers any published piece; no new admin screen), creator full, group deferred the same way, visitor full (sees tiles). ZIP estimate: admin deferred to the parity program, creator full where download is offered today, group deferred, visitor not applicable. Duplicate title: admin deferred to the parity program, creator full, group deferred, visitor not applicable.
+- **Maintainability criteria:** one term per concept ("runs", "thumbnail") across screens; one title rule in core; the number 10 comes from `AI_LIMITS`
+- **Smallest space:** no migration, table, setting or dependency; no database constraint for titles
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S15-05) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; each later prompt carries its own same-commit `docs/ISSUES.md` update, and the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S15-05.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/slice-15-walk`
+- **Status:** Open
+
+**1. Deliverables**
+The four fixes and their tests.
+
+**Stop line:** stop once the pass test passes. No change to run limits, capture method, ZIP contents or any existing row.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-05.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+Create reads "You have N of 10 runs left. Each run comes back 24 hours after you use it." Publishing from the publish page shows "Making the thumbnail", then "Thumbnail saved" or "Thumbnail could not be made. Open the editor to try again." Download menus show sizes near the real ZIP. A typed title the artist already uses is refused with "You already have a piece called <title>. Choose another title."; a title the app supplies (default draft name or AI title) gets " 2", " 3" (open ruling 1).
+
+**3. Data structures and algorithms**
+Capture on publish reuses `thumbnailApi.capture` when the current version has no thumbnail, passed in from `App.tsx` so features do not import each other. LIKELY cause of the nine missing tiles: capture runs only from the editor; the build confirms it before changing anything. ZIP estimate: each part is measured compressed at the ZIP writer's level (6); fixed engine assets are measured once and kept in memory. Titles compare trimmed and ignoring case among the artist's pieces that are not deleted.
+
+**4. Testing**
+`npm test` (database `augmentrart_s15_05_test` or `_2`), `npm run check`, `npm run build`, publishing, create and editor e2e specs, and the known thumbnail e2e test (it failed before slice 14; report its state). Cases: capture success, failure and timeout still publish; estimate within 10 percent of the built ZIP for a media piece and an instrument piece (ASSUMPTION threshold); duplicate refused on rename and typed draft title, numbered for default and AI titles, allowed across artists and after delete.
+
+**5. Criteria and pass test**
+**Pass test:** all pass, and the capture states are seen in a browser.
+
+**Ramifications**
+For users: clearer words and fewer blank tiles. Can break: a 3D piece that loads models late may still capture blank; the message and the editor retry remain. Estimate cost rises because parts are compressed per request. An admin restoring a deleted piece can still recreate a duplicate title.
+
+#### Prompt S15-05.2: merge of `fix/slice-15-walk`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/slice-15-walk`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `fix/slice-15-walk` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S15-05 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-05.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s15_05_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S15-05 reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+### S15-06: Slice 15 review
+
+- **Depends on:** S15-01 to S15-05 merged (or closed by recorded decision)
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the review record) only
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
+- **Status:** Open
+- **Source anchor:** the slice 15 scope map, parity matrix and the S15-01 to S15-05 build records
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** none (read-only review of the merged code).
+- **What changes for existing users and pieces:** Nothing. A fix the review finds gets its own entry, or joins a named build entry only by an owner ruling recorded at that time.
+- **What must not break:** nothing is edited but the review record
+- **Authorization and input checks:** the review checks each owner check, input limit and the file publicity rule.
+- **Accessibility:** the review checks keyboard use, names, target size and status words against WCAG 2.2 AA, and makes no conformance claim.
+- **Audience parity:** the review checks each cell of the slice matrix against the build.
+- **Maintainability criteria:** one record, findings graded and ranked
+- **Smallest space:** no code, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S15-06) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; each later prompt carries its own same-commit `docs/ISSUES.md` update, and the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S15-06.1: review
+
+- **Kind:** review
+- **Tool:** OpenCode Go
+- **Model:** Claude Haiku 5.5
+- **Mode:** read-only; the record is the only document change
+- **Branch:** `docs/slice-15-review`
+- **Status:** Open
+
+**1. Deliverables**
+A review of the merged slice 15: each scope item against its build; placement on every write path and every surface; one count; owner checks on every new query and route; no list limit left without a home; one term per concept; portable data for later shells.
+
+**Stop line:** read and report. No build.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-06.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-06; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+Findings, each with file and line, a plain failure case, and blocking or not.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+Reads of the merged tree; `npm test` and `npm run check` run on a fresh disposable database, or are named as not run.
+
+**5. Criteria and pass test**
+**Pass test:** every scope item and matrix cell has a result; each finding is graded.
+
+**Ramifications**
+A blocking finding holds the deploy. Nothing changes for users.
+
+#### Prompt S15-06.2: merge of `docs/slice-15-review`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-15-review`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-15-review` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S15-06 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-06.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-06; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s15_06_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S15-06 reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+### S15-07: Replit deploy and deployed walk (slice 15), with the owner's read
+
+- **Depends on:** S15-06 merged and no blocking finding left open
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the deploy and walk record)
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
+- **Status:** Open
+- **Source anchor:** the slice 15 entry pass tests and the S14-07 walk findings this slice took in
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** the deployed web app, walked at phone and desktop width.
+- **What changes for existing users and pieces:** Slice 15 becomes live. The nine pieces without a thumbnail get one by the existing admin backfill.
+- **What must not break:** pieces published before the deploy render as before; no production row or stored object is deleted; no database change is made except by `npm run db:setup`
+- **Authorization and input checks:** sign-in is proven by the walk on the live site; a signed-out pass checks that no private file or library is reachable.
+- **Accessibility:** keyboard walk of placement and the library; no WCAG conformance claim.
+- **Audience parity:** the walk covers the creator and visitor cells; admin covers only the thumbnail backfill.
+- **Maintainability criteria:** one walk record with a line per pass line
+- **Smallest space:** no code
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S15-07) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; each later prompt carries its own same-commit `docs/ISSUES.md` update, and the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S15-07.1: deploy and deployed walk
+
+- **Kind:** deploy and deployed walk
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium
+- **Branch:** `docs/slice-15-deploy`
+- **Status:** Open
+
+**1. Deliverables**
+The deploy of `main` to augmentrart.com and the walk record. Production schema changes proposed by Replit's publish step are declined; the new migration is applied by `npm run db:setup`. The owner performs the publish, sign-in and backfill steps that are theirs.
+
+**Pass lines.** On the deployed build:
+- P1. On a 2D piece, a picture is moved and set as a whole-picture background with editor controls only; the published view matches the preview.
+- P2. On a 3D piece with a picture and a model, the model is moved or put behind so the picture's centre reads.
+- P3. The library filters, searches, sorts, switches view and pages; its total matches the rows.
+- P4. The picker searches and picks; a file's status words and the audio state read clearly.
+- P5. Details are edited; a file is replaced, seen changed signed out, and restored.
+- P6. A repeat upload asks first.
+- P7. The runs line reads as written.
+- P8. Publishing shows the thumbnail message, success or failure, and the tile appears; after the backfill no published piece lacks one, or each that does is named with its cause.
+- P9. A ZIP estimate is within 10 percent of the downloaded size.
+- P10. A duplicate title is refused and the existing duplicates are unchanged.
+- P11. Pieces published before the deploy look and run as before, signed out, at 375 and 1280, including one embed.
+
+**Owner step:** the owner's own judgment on placement and the library. A failed owner check is a finding, not a pass.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-07.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-07; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+The slice works on the live site, or each failure is named.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+Each pass line is walked and recorded with its grade. Any live AI run is metered and counted. The record includes the migration ledger read and the file-store proof.
+
+**5. Criteria and pass test**
+**Pass test:** P1 to P11 pass and the owner states a pass on the owner step. Anything not run is named as not run. No claim of WCAG conformance, public demand or willingness to pay rests on this walk.
+
+**Ramifications**
+For users: slice 15 is live. Can break: the production migration, or serving of replaced files. Cost: a deploy. Rolling back the code leaves the new columns and table unused.
+
+#### Prompt S15-07.2: merge of `docs/slice-15-deploy`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-15-deploy`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-15-deploy` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S15-07 to Closed with the merge hash and proof, and records each prompt's result. The record states the slice 15 result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-07.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-07; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s15_07_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S15-07 reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
 ## Slice 16: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.
@@ -26788,6 +27557,11 @@ Numbered 16 before the Dec 23, 2026 pass 7 insert. Lines here that also record h
 2. **Functional requirement:** all embeds can use all functions of the embedded collection or piece, no exceptions (issue #177, comment 7930624983).
 3. **Principle:** a piece's interactive elements are atomic and transportable (issue #177, comment 7930654069).
 4. **The deferred gallery atmosphere AI source** from S13-19, with its two prerequisites: expose Tone.js to piece code, and a code-only answer shape with validation.
+
+**Recorded from the slice 15 planning pass (S15-00, Dec 23, 2026), for slice 17 planning.** A record, not an implementation go.
+
+1. **Library naming** (S14-07 observation): the create screen names no code library; for media and 3D work the instructions direct the helper and a Three.js scene, otherwise the model picks.
+2. **Embed attribution:** an embedded piece carries no title, author or link back (exploration item, Dec 23, 2026).
 
 ## Slice 18: Platform shells proof
 

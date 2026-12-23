@@ -725,6 +725,36 @@ Scope level only; the slice 15 planning pass sets screens and words. Editor plac
 
 **Planning inputs:** the Augment Humankind feature inventory, `augment-humankind-feature-inventory-2026-12-23.md` (in the owner's files, not in this repository), and these findings from the slice 14 walk: status words (Ready, Draft) too quiet; the audio state gap; the runs-line wording; the thumbnail gap; the ZIP size estimate; the 2D crop; the duplicate piece title.
 
+**Planned by S15-00 (Dec 23, 2026; not built).** Full entries are in `docs/ISSUES.md`, S15-00 to S15-07. These stay inside the built tokens, site chrome and accessibility floor (WCAG 2.2 AA as the bar; no conformance claim). Items marked "open" await an owner ruling.
+
+**Terms.** One word for one thing, on every screen: **Media library** (the surface), **file** (an item in it), **Ready**, **Draft**, **Over the piece**, **Behind the piece**, **Background**, **Bring forward**, **Send back**, **runs**, **thumbnail**.
+
+**Placement, in the editor's media list only.** No layers panel, no numeric field, no drag.
+
+- Per item: "Over the piece", "Behind the piece" or "Background" (pictures only).
+- Over and Behind: a 3×3 position grid and four small-step buttons.
+- Background: "Show whole picture" (default, open) or "Fill the frame".
+- "Bring forward" and "Send back" order the items. They replace "Move up" and "Move down".
+- Nothing moves until the artist chooses. Defaults are the same for 2D and 3D pieces. Models have no Background, because they are not flat pictures.
+- Plain lines where placement cannot act: "Placed by the piece code." for a picture used as a texture; a note that nothing shows from behind a solid canvas; a note that scene positions follow the scene's directions.
+- Every control is keyboard-usable, at least 44 px, and names its file. The create screen has no placement control.
+- No scale or rotation (open).
+
+**Media library (`/workspace/uploads`).**
+
+- Filters: All, Pictures, 3D models, Audio, and "Needs confirm". Search. Sort by date, name or size. Grid or list. 24 a page. The total comes with the page.
+- Status: a bold badge of words and shape, never colour alone: "Ready", or "Draft: needs title and alt text". Audio reads "Ready" with "Audio needs no confirm step".
+- Details: title and description for every file; alt text for pictures and models.
+- Replace file: names the pieces using it, says visitors see the change at once, and shows the alt text to re-check. "Restore previous file" undoes (open).
+- A same-name, same-size upload asks "Upload anyway?".
+- The picker in the editor and on the create screen searches and pages the same list.
+
+**Other screens.**
+
+- Create: "You have N of 10 runs left. Each run comes back 24 hours after you use it."
+- Publishing: "Making the thumbnail", then "Thumbnail saved" or "Thumbnail could not be made. Open the editor to try again."
+- Title refusal (open): "You already have a piece called <title>. Choose another title."
+
 ## Slice 16: personal spaces and design (not yet built)
 
 - **Site layer,** set by the owner: home, gallery, feed, posts, site chrome, default theme.

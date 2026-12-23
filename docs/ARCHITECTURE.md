@@ -2341,3 +2341,37 @@ helper only when the piece loads it.
 **CONFIRMED:** Core builds the media policy and capability text for the shared AI request path. The server resolves owned, confirmed files in selection order and checks compatibility before reserving a run. Deleted files are omitted from edit prompts. A model reference requires a 3D result before saving. The draft writer stores selected references on the first version; edits carry the current version's references forward.
 
 **ASSUMPTION:** Live model adherence remains unproven until S14-07.
+
+### Planned by S15-00 (not built): placement and media library
+
+Planned Dec 23, 2026; full entries in `docs/ISSUES.md`, S15-00 to S15-07. Nothing here exists yet.
+
+**Placement data.** An optional field on the existing media reference, so it is versioned with no migration:
+
+```ts
+placement?: { layer: 'over' | 'behind'; x: number; y: number }   // whole percent, 0 to 100
+          | { layer: 'background'; fit: 'contain' | 'cover' }
+```
+
+Order among placed items is `sortOrder`. No placement means the code renders as written. The server validates the shape; only fixed words, bounded numbers and hex file IDs reach the output.
+
+**One source.** A core function writes one managed block into `htmlCode` on every write that takes new code, and tags the matching `img` or `model-viewer` with `data-media-id`. Every surface builds from the code, so preview, viewer, room, wall, embed and download need no new path. The block holds no `/files/` address, so file publicity rules do not change. It is rebuilt on each save and counts toward the code limit.
+
+**3D scenes.** `AugmentrMedia.loadModel(address)` also reads the file ID from the address and applies that file's placement to an inner group, so code that moves the returned group keeps working. Textures are placed by piece code. Downloads that replace an address with data must keep the ID (S15-02 tests it).
+
+**Library listing.** `GET /api/uploads` takes `kind`, `state`, `q`, `sort`, `offset` or `ids`, is scoped to one owner argument, and returns 24 rows with the total from the same statement. "Used in" is computed for the returned rows. No unbounded list and no new index at the planned scale (332 files and above). There is one `files` store.
+
+**Replace in place.** Planned migration `0018` (next free) adds `files.description`, `files.revision` and a `file_revisions` table keyed by file ID. Old objects are kept. The file ETag becomes ID plus revision. All library reads and writes are owner-only; thumbnail files are excluded.
+
+**Titles.** Checked in core and in the write transaction, per owner, with no database constraint (open ruling).
+
+### Feature flags: the capability-registry pattern
+
+Recorded Dec 23, 2026 (owner ruling). It governs any future flag. **No flag and no registry is built**, and slice 15 needs none.
+
+- Each flag names its dependencies and its default.
+- A flag that is off blocks new content only. Published content stays live.
+- **Precedence:** where a registry flag and a surface toggle could both speak, the registry wins. A toggle can only narrow what the registry allows; it cannot turn on what the registry has off.
+- No toggle may promise more than its setting delivers.
+- The visitor-facing toggle surface belongs to the admin and workspace parity program.
+- The future registry is not `src/core/pieceRegistry.ts` (per-piece settings, which are surface toggles) and not `src/core/pieceCapabilities.ts` (what a piece declares).
