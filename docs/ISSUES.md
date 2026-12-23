@@ -26265,6 +26265,8 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 **Ramifications**
 A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
 
+**Entry merge record (S14-08, Dec 23, 2026).** Tool Codex, model GPT Luna 6.1, mode Medium. The S14-08 entry was merged into main in commit `7511003ce0d9c2148dd146b3ef8d0d941cbe3227`. The issue and both prompts remain Open.
+
 ### S14-07: Replit deploy and deployed walk (slice 14), with the owner's read
 
 - **Depends on:** S14-06 and S14-08 merged and no blocking finding left open
