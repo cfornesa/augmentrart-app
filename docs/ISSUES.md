@@ -26372,7 +26372,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Source anchor:** the S14-07.1 walk record, pass lines P4 and P5, both FAILED and CONFIRMED on the AI-prompt path (the editor path passed for both). The record stands on `docs/slice-14-deploy` at `119e24d17efb799f1190b376a996fed05a7e6d77` until S14-07.2 merges it.
 - **Target user profiles:** Aspiring Creator first (the AI create path), then Tinkerer and Independent Interactive Artist
 - **Platform effect:** server only; no screen change planned.
-- **What changes for existing users and pieces:** Nothing stored changes. The aim: an AI 3D create either works or is refused, and no AI create saves a piece that cannot run.
+- **What changes for existing users and pieces:** Nothing stored changes. The aim: an AI 3D create either works or is refused, and no AI create and no AI edit saves a piece whose code cannot run.
 - **What must not break:** the 2D AI creates and the no-asset create (proven live in the same walk, P6 to P8); the editor path for all five proof kinds; the S14-08 rule (listed references only); refusals before a run, and the run limits
 - **Maintainability criteria:** prompt text stays in core, outside any provider file; the output check is one plain function with its own test cases
 - **Smallest space:** no new field, setting, screen or dependency
@@ -26385,6 +26385,8 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **(b) P5.** An AI 3D create saved the draft `spring-jewel-spinner`, which shows "This piece could not run." Its JavaScript starts with `await import('/vendor/media-helper.js')`. The piece document runs that field in a classic script tag (`src/core/pieceDocument.ts`), where a top-level `await` is a syntax error. The piece instructions do not say the field is a classic script (finding F1).
 
 **Owner ruling (Dec 23, 2026; a ruling, not a go to build):** the owner's own walk of slice 14 waits until this fix is merged and P4 and P5 are walked again. S14-07.2 and the slice close wait behind it.
+
+**Owner ruling (Dec 23, 2026), on the two limits the entry drafting report flagged: both widenings adopted.** (1) The server's output check parses the generated piece code as a classic script, without running it, and refuses an answer whose code does not parse; a top-level `await` is one case of that refusal, not the whole check. (2) The same check covers AI edits ("Change it") as well as AI creates. The fault class is one: AI-saved code that cannot run.
 
 **Not in this entry:** the added picture hiding most of the 3D model (F3; a look judgment, waiting on the owner's walk); the missing thumbnails on new published pieces (F5; the known thumbnail item, its link to the carried test item graded ASSUMPTION); the editor background note on P6 and P7 (F4; both lines passed with a note); the first Save click after a title edit saving only the title (observation only; LIKELY older than this slice).
 
@@ -26431,28 +26433,28 @@ For users: nothing changes. Cost: none beyond the one permitted run, which is me
 **1. Deliverables**
 Both halves and their tests in one commit, pushed, remote tip verified with `git ls-remote`.
 
-*Await half (shape settled).* The AI instructions forbid top-level `await` in generated piece code and direct the model to wrap async work in an async function that the code calls. The server's output check refuses a generated piece whose code holds a top-level `await`, so a disobedient answer is refused and not saved broken.
+*Parse check half (shape settled).* The AI instructions forbid top-level `await` in generated piece code and direct the model to wrap async work in an async function that the code calls. As the backstop to that instruction, the server parses the generated piece code as a classic script, without running it, and refuses the answer when the parse fails, on both AI paths: creates and edits ("Change it"). A top-level `await` is one case the parse refuses. So no AI create and no AI edit saves a piece whose code cannot run.
 
 *P4 half (**diagnosis-dependent**).* The fix for the cause the S14-09.1 record grades. **File list: to be completed from that record before this prompt runs.** The build stops if the grade is below LIKELY, or if the cause sits outside the AI create path.
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-09.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-09; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
 
 **2. Functionalities**
-An artist's AI 3D create with media gives a piece that runs, or a refusal with nothing saved.
+An artist's AI 3D create with media gives a piece that runs, or a refusal with nothing saved. An AI create or AI edit whose code does not parse is refused, and nothing is saved.
 
 **3. Data structures and algorithms**
-No new structure. The create route's output check gains the top-level `await` refusal, answered as `ai_bad_output` like the other output checks. The check must pass `await` inside an async function, and the word `await` inside a string or a comment. It reads the code and never runs it.
+No new structure. The output checks of the create route and the edit route gain the parse check: the generated piece code is parsed as a classic script and never run, and a failed parse is answered as `ai_bad_output` like the other output checks, with nothing saved. Code that holds `await` inside an async function parses and passes, as does the word `await` inside a string or a comment. The parse runs on code the server already holds. No new dependency is named; if the build finds it needs one, it stops for a ruling.
 
 **4. Testing**
-Success tests first, with the stub, for both halves, failing at the head before the fix, in the test files the S14-04 build used (`tests/aiRoutes.test.ts`, `tests/mediaAi.test.ts`). Await cases: a top-level `await` answer is refused with 502 and nothing saved; `await` inside an async function saves; the instruction text holds the rule. `npm test` with zero skips on a fresh disposable database (`augmentrart_s14_09_build_run_HHMMSS`), set inline on that one command, and `npm run check`, as separate commands; `git diff --check` clean. No live provider call.
+Success tests first, with the stub, for both halves, failing at the head before the fix, in the test files the S14-04 build used (`tests/aiRoutes.test.ts`, `tests/mediaAi.test.ts`). Parse check cases, each refusal answering 502 with nothing saved: a create whose code holds a top-level `await` is refused; a create whose code holds a syntax error other than `await` is refused; an edit whose code holds a top-level `await` is refused; an edit whose code holds another syntax error is refused; an edit whose code parses is saved; a create whose code parses is saved. Also: `await` inside an async function, or inside a string or a comment, saves; the instruction text holds the rule. `npm test` with zero skips on a fresh disposable database (`augmentrart_s14_09_build_run_HHMMSS`), set inline on that one command, and `npm run check`, as separate commands; `git diff --check` clean. No live provider call.
 
 **5. Criteria and pass test**
 **Pass test:** the new cases failed before the fix and pass after it, and the suite and type check pass. Whether a live model follows the new text stays UNPROVEN until the re-walk.
 
-**Stop line:** stop once the pass test passes. No other walk finding, no screen change.
+**Stop line:** stop once the pass test passes. No other walk finding, no screen change. A need for a new dependency is a stop and a ruling.
 
 **Ramifications**
-For users: a broken 3D piece is refused instead of saved. Can break: a refusal still costs a counted run; a check that reads too widely refuses good code.
+For users: an AI create or AI edit whose code cannot run is refused instead of saved. Can break: a refusal still costs a counted run; a check that reads too widely refuses good code.
 
 #### Prompt S14-09.3: merge of `fix/ai-3d-create`
 
