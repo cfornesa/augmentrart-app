@@ -1,5 +1,6 @@
 import { incompatibleMedia, parseMediaRefs, mediaOutputValid, preservesFileAddresses, type PromptMedia } from '../../../core/mediaRules.js';
 import { Router } from 'express';
+import { Script } from 'node:vm';
 import { normalizePieceTitle } from '../../../core/pieceRules.js';
 import { codeIsWithinEditLimit, isAiTarget, validatePrompt } from '../../../core/aiRules.js';
 import { CLICK_REPAIR_PROMPT, CLICK_REPAIR_REQUEST } from '../../../core/aiInstructions.js';
@@ -79,7 +80,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       }
 
       const field = invalidVersionField(generated.value);
-      if (field || !mediaOutputValid(generated.value, media) || (!media.length && !preservesFileAddresses(generated.value, empty))) {
+      if (field || !scriptsValid(generated.value, request.get('host')) || !mediaOutputValid(generated.value, media) || (!media.length && !preservesFileAddresses(generated.value, empty))) {
         await finishRun(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
         return response.status(502).json({ error: 'ai_bad_output' });
       }
@@ -185,7 +186,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       }
       if (repair && !hasValidSetting(applied.code.htmlCode)) applied.code.htmlCode = writeSetting(applied.code.htmlCode, 'exact');
       const field = invalidVersionField(applied.code);
-      if (field || !mediaOutputValid(applied.code, media) || !preservesFileAddresses(baseCode, applied.code, repair ? undefined : media.map(ref => '/files/' + ref.fileId))) {
+      if (field || !scriptsValid(applied.code, request.get('host')) || !mediaOutputValid(applied.code, media) || !preservesFileAddresses(baseCode, applied.code, repair ? undefined : media.map(ref => '/files/' + ref.fileId))) {
         await finishRun(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
         return response.status(502).json({ error: 'ai_bad_output' });
       }
@@ -214,6 +215,36 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
   });
 
   return router;
+}
+
+function scriptsValid(code: { htmlCode: string; generatedCode: string }, host: string | undefined): boolean {
+  // Body markup can contain inline scripts as well as the media helper's script tag.
+  const scripts = [code.generatedCode];
+  for (const match of code.htmlCode.matchAll(/<!--[\s\S]*?-->|<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
+    if (match[1] !== undefined) scripts.push(match[1]);
+  }
+  for (const script of scripts) {
+    try { new Script(script); }
+    catch { return false; }
+
+    // Tokenize only enough to recognize literal dynamic imports outside strings and comments.
+    const tokens = script.match(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|[\w$]+|[^\s]/g) ?? [];
+    const significant = tokens.filter(token => !token.startsWith('//') && !token.startsWith('/*'));
+    for (let i = 0; i < significant.length; i++) {
+      if (significant[i] !== 'import' || significant[i - 1] === '.' || significant[i + 1] !== '(') continue;
+      const literal = significant[i + 2];
+      if (!literal || (literal[0] !== '"' && literal[0] !== "'")) continue;
+      if (significant[i + 3] !== ')' && significant[i + 3] !== ',') continue;
+      const target = literal.slice(1, -1).replace(/\\(?:x([\da-f]{2})|u([\da-f]{4})|([\s\S]))/gi, (_, hex: string | undefined, unicode: string | undefined, escaped: string) =>
+        hex || unicode ? String.fromCharCode(parseInt(hex ?? unicode!, 16)) : ({ n: '\n', r: '\r', t: '\t', '\n': '', '\r': '' }[escaped] ?? escaped));
+      if (target.startsWith('./') || target.startsWith('../') || (target.startsWith('/') && !target.startsWith('//'))) return false;
+      try {
+        const address = new URL(target, 'http://' + (host ?? 'invalid.local'));
+        if ((target.startsWith('//') || /^https?:\/\//i.test(target)) && host && address.host.toLowerCase() === host.toLowerCase()) return false;
+      } catch { /* A non-URL literal is outside the local target rule. */ }
+    }
+  }
+  return true;
 }
 
 function sendReservationError(response: import('express').Response, reservation: Extract<Reservation, { ok: false }>): void {

@@ -54,3 +54,31 @@ test('edit policy protects listed files and allows requested changes to other fi
     assert.match(policy, /keep every other existing \/files\/ address unless the request asks to remove or replace it/i);
   }
 });
+
+test('media instructions explain the 3D helper and scene', () => {
+  for (const refs of [[image], [model], [image, model]]) {
+    const instructions = mediaInstructions(refs, 'create');
+    assert.ok(instructions.includes('<script src="/vendor/media-helper.js"></script>'));
+    assert.match(instructions, /exception.*script|script.*exception/i);
+    assert.match(instructions, /never.*import/i);
+    assert.match(instructions, /window\.THREE/);
+    assert.match(instructions, /window\.AugmentrMedia/);
+    assert.match(instructions, /new THREE\.Scene\(\)/);
+    assert.match(instructions, /new THREE\.WebGLRenderer\(\)/);
+    assert.match(instructions, /camera/i);
+    assert.match(instructions, /lights/i);
+    assert.match(instructions, /group.*scene/i);
+    assert.match(instructions, /render.*loop/i);
+    assert.match(instructions, /async function/i);
+    assert.doesNotMatch(instructions, /model-viewer/i);
+  }
+});
+
+test('general instructions forbid top-level await and explain async calls', async () => {
+  const { CREATE_SYSTEM_INSTRUCTIONS, editSystemInstructions } = await import('../src/core/aiInstructions.js');
+  for (const instructions of [CREATE_SYSTEM_INSTRUCTIONS, editSystemInstructions('js')]) {
+    assert.match(instructions, /top-level await/i);
+    assert.match(instructions, /async function/i);
+    assert.match(instructions, /call/i);
+  }
+});

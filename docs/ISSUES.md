@@ -26366,7 +26366,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Depends on:** S14-07.1's deploy (both faults are live-site behaviour)
 - **Creates:** none
 - **Changes:** `src/core/aiInstructions.ts`, `src/server/features/ai/routes.ts`, `tests/aiRoutes.test.ts`, `tests/mediaAi.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where they state the rule; the P4 files are completed from the S14-09.1 record
-- **GitHub number:** not yet created
+- **GitHub number:** #193
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
 - **Status:** Open
 - **Source anchor:** the S14-07.1 walk record, pass lines P4 and P5, both FAILED and CONFIRMED on the AI-prompt path (the editor path passed for both). The record stands on `docs/slice-14-deploy` at `119e24d17efb799f1190b376a996fed05a7e6d77` until S14-07.2 merges it.
@@ -26387,6 +26387,12 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 **Owner ruling (Dec 23, 2026; a ruling, not a go to build):** the owner's own walk of slice 14 waits until this fix is merged and P4 and P5 are walked again. S14-07.2 and the slice close wait behind it.
 
 **Owner ruling (Dec 23, 2026), on the two limits the entry drafting report flagged: both widenings adopted.** (1) The server's output check parses the generated piece code as a classic script, without running it, and refuses an answer whose code does not parse; a top-level `await` is one case of that refusal, not the whole check. (2) The same check covers AI edits ("Change it") as well as AI creates. The fault class is one: AI-saved code that cannot run.
+
+**Owner ruling (Dec 23, 2026), both points adopted on the diagnosis record's two open items (see the S14-09.1 record, "For the owner").** (1) Beside the parse check, the server gains an import check, on creates and on edits, answered as `ai_bad_output` with nothing saved; its scope is the one set by the Choice A ruling below. (2) The build removes "Use model-viewer when appropriate" from the media capability text.
+
+**Owner ruling (Dec 23, 2026), Choice A: the import check is narrowed to app-served targets.** It refuses a dynamic `import()` call with a local target (a string literal starting with `/`, `./` or `../`, or naming the app's own origin). Reason: the proven failure belongs to local addresses (no CORS header, frame origin `null`); remote imports are lawful in existing pieces, and an edit answer carries the whole code back. Accepted residual: the check cannot read a target held in a variable; the model writes literal addresses, and the instructions ban the local import pattern too.
+
+**Production count (Dec 23, 2026; Replit production database view, read-only, SELECT only; taken with this ruling).** Of 56 stored piece versions, 1 holds an `import(` call in its code fields: 1 with a local target, 0 with a remote target, 0 with a target that is not a literal. It is a text match, so it does not tell a call from the same text in a string or comment. No piece code or account data was read into this record. CONFIRMED.
 
 **Not in this entry:** the added picture hiding most of the 3D model (F3; a look judgment, waiting on the owner's walk); the missing thumbnails on new published pieces (F5; the known thumbnail item, its link to the carried test item graded ASSUMPTION); the editor background note on P6 and P7 (F4; both lines passed with a note); the first Save click after a title edit saving only the title (observation only; LIKELY older than this slice).
 
@@ -26421,6 +26427,46 @@ No code change and no test run. At most one live AI run, only if code and log to
 **Ramifications**
 For users: nothing changes. Cost: none beyond the one permitted run, which is metered and counts against the artist's daily limit.
 
+**Record (S14-09.1, Dec 23, 2026; no status line changed).** Tool Claude Code, regular mode, Medium, driving the owner's Chrome for the Replit workspace. Fresh clone `/private/tmp/augmentrart-s14-09-diagnosis`; origin `https://github.com/cfornesa/augmentrart-app.git` (no correction needed); `main` at `ab08a13b6f1d668aea46d5eab65cb2d69efdca2b` as pinned; branch `fix/ai-3d-create`. The source on this pin equals the deployed pin `4c5650318e169f88afda6814f7d36c3a938ca1ad` (the diff between them is `docs/ISSUES.md` only). CONFIRMED.
+
+**1. Deliverables (record).** This record, the GitHub number #193, and S14-09.2's P4 section and file list, in `docs/ISSUES.md` only.
+
+**2. Functionalities (record).**
+
+*Production log* (Replit Production Database view, read-only mode, SELECT only). `ai_runs` 5 and 6: `create`, `failed`, `ai_bad_output`, model `mistral-small-latest`, 510 input tokens each, 610 and 796 output tokens, 4 and 5 seconds. The log holds no field for which check failed, and the route writes no log line for a refusal. CONFIRMED.
+
+*The checks that can answer `ai_bad_output` on a create, in run order.* CONFIRMED (code).
+1. `src/server/ai/generate.ts`: the answer text does not parse as JSON.
+2. `checkCreateAnswer` (`src/core/aiRules.ts`): the value is not an object with four string fields. (All three code fields empty is `ai_empty`.) Before both, a refusal, length stop, provider error or empty text each answers its own code.
+3. `routes.ts:81-82` `invalidVersionField`: a code field over 100,000 characters.
+4. `routes.ts:82` `mediaOutputValid`: a model reference and `pieceKind` reads `2d`.
+5. `routes.ts:82` `preservesFileAddresses`: runs only with no media, against empty code, so it cannot fail a create.
+6. `routes.ts:87-91`: the title is rejected. A string cut to 80 characters cannot be rejected by `normalizePieceTitle`, so this cannot fire.
+
+*Instruction text for a 3D create with media.* `CREATE_SYSTEM_INSTRUCTIONS`, then `mediaInstructions(media, 'create')` (`src/core/aiInstructions.ts`): "Use the selected files for their stated intents. Write each address as literal text in the code."; "The app-served /vendor/media-helper.js and the listed files are the only exceptions to the rule against external libraries or network resources."; with a picture, "For a 3D piece load a picture as a texture with AugmentrMedia.loadTexture(address) after loading /vendor/media-helper.js."; with a model, "Make this a 3D piece. Load /vendor/media-helper.js before calling AugmentrMedia.loadModel(address). It returns a promise of a centred group auto-fitted to 3 units. Use model-viewer when appropriate."; then one JSON line per file. No line says how to load the helper, that it sets `window.THREE`, that the group is a Three.js object, or that the piece must build a scene, camera and renderer. CONFIRMED.
+
+*Kind detection.* `src/core/pieceKind.ts`: without an artist override, `3d` needs `<a-scene`, `<model-viewer`, the text `THREE.`, or a `three` import in the HTML or JavaScript fields. CONFIRMED.
+
+*Await facts.*
+- `src/core/pieceDocument.ts:56` puts `generatedCode` in a classic `<script>`, so a top-level `await` is a syntax error. CONFIRMED on this tree.
+- The instructions say nothing about `await`, `async`, `import` or module scripts. **No line invites `await import('/vendor/media-helper.js')` by name or example.** The nearest lines are "so never write a doctype or html, head, body, style or script tags in any of them" and "Load /vendor/media-helper.js before calling AugmentrMedia.loadModel(address). It returns a promise …": together they ask for a load and forbid the tag that does it. That this pushes the model to `await import` is LIKELY (the P5 piece and the run below both open with it).
+- **A second fault under it:** `import()` of the helper fails in the sandbox even inside an async function. `/vendor/media-helper.js` is served with no `Access-Control-Allow-Origin`, and the frame's origin is `null`. In a `sandbox="allow-scripts"` `srcdoc` frame on augmentrart.com, `import()` of it failed ("Failed to fetch dynamically imported module") while a classic `<script src>` loaded it and set `AugmentrMedia` and `THREE`. CONFIRMED.
+
+*The one live run.* **Reason:** the log gives only `ai_bad_output`, which checks 1, 2 and 4 can each write at these token counts, and another create through the site shows no raw answer. **Run:** one call from the Replit workspace shell through the workspace's `generate.ts` and Mistral provider with its own key (not printed or recorded). Five AI source files there hash-matched the pin. It wrote no `ai_runs` row, so it did not use a daily run; it was metered on the provider key. It saved nothing; its three temporary files were removed. **Count: 1.** The P4 prompt and intents are not stored for a failed run, so they were reconstructed with the same two files and their titles and alt texts.
+**Result:** finish `stop`, 502 input and 403 output tokens, checks 1 to 3 passed, `pieceKind` `2d`, so check 4 would refuse it. The deciding parts: `htmlCode` is one empty `div`; the JavaScript opens `await import('/vendor/media-helper.js');`, then `await AugmentrMedia.loadModel(…)`, then `container.appendChild(gemModel)`, treating the group as a page element; it builds no scene and never writes `THREE.`; it does not parse as a classic script.
+
+**P4 cause: LIKELY.** The model is not told how to show the loaded model in a Three.js scene, so it writes code with no 3D marker, and `mediaOutputValid` (check 4) refuses it. The refusal is correct: such a piece would show no model. **Evidence:** log runs 5 and 6 (a normal finish, `ai_bad_output`); the instruction text above; the one run. **Not CONFIRMED:** the two real answers were not stored, the prompt is a reconstruction (502 against 510 input tokens) and it is one run. Checks 1 and 2 are not excluded; the run passed both under the strict JSON schema.
+
+**3. Data structures and algorithms (record).** None built.
+
+**4. Testing (record).** No code change and no `npm test` or `npm run check`. Read-only probes: the log SELECTs, the header read and sandbox-frame check above, and the one live run.
+
+**5. Criteria and pass test (record).** **Met:** the P4 cause is graded LIKELY with its evidence, and the await facts are stated.
+
+**For the owner (not built, not ruled).**
+- The parse check does not catch an `import()` of the helper inside an async function: it parses and then fails in the sandbox. As first written, the P4 section covered this in the instructions only.
+- "Use model-viewer when appropriate" never tells the model to load `/vendor/model-viewer.min.js`, which is also outside the named exceptions. LIKELY such an answer would pass the 3D check and show nothing. Not observed.
+
 #### Prompt S14-09.2: build
 
 - **Kind:** build
@@ -26435,18 +26481,22 @@ Both halves and their tests in one commit, pushed, remote tip verified with `git
 
 *Parse check half (shape settled).* The AI instructions forbid top-level `await` in generated piece code and direct the model to wrap async work in an async function that the code calls. As the backstop to that instruction, the server parses the generated piece code as a classic script, without running it, and refuses the answer when the parse fails, on both AI paths: creates and edits ("Change it"). A top-level `await` is one case the parse refuses. So no AI create and no AI edit saves a piece whose code cannot run.
 
-*P4 half (**diagnosis-dependent**).* The fix for the cause the S14-09.1 record grades. **File list: to be completed from that record before this prompt runs.** The build stops if the grade is below LIKELY, or if the cause sits outside the AI create path.
+*Import check (owner rulings, Dec 23, 2026), part of the same half.* Beside the parse check, the server refuses a generated answer whose piece code holds a dynamic `import()` call with a local target (a string literal starting with `/`, `./` or `../`, or naming the app's own origin), on both AI paths: creates and edits ("Change it"). It is answered as `ai_bad_output`, with nothing saved. Remote targets are not refused by this check (an address starting `//` names another host, so it is remote unless that host is the app's own). Reason: a local import parses and then fails in the piece's sandboxed frame.
+
+*P4 half (**diagnosis-dependent**; completed from the S14-09.1 record, cause graded LIKELY, inside the AI create path).* In `src/core/aiInstructions.ts`, the capability text for pictures and models in a 3D piece states how to do it: put exactly `<script src="/vendor/media-helper.js"></script>` in `htmlCode`, named as the one allowed exception to the no-script-tags rule; never load a file of this app with `import` or `import()` (it fails in the sandbox); the helper sets `window.THREE` and `window.AugmentrMedia`; build the scene in the JavaScript with `new THREE.Scene()`, a camera, lights and a `new THREE.WebGLRenderer()`, add the loaded group to the scene (it is not a page element) and render in a loop; await the helper calls inside an async function that the code calls. Remove the sentence "Use model-viewer when appropriate" from the media capability text: that text never tells the model to load `/vendor/model-viewer.min.js`. The removal is scoped to the media text. The 3D check in `routes.ts` stays as it is.
+
+**File list (P4 half):** `src/core/aiInstructions.ts`, `tests/mediaAi.test.ts` (the instruction text holds these rules and the media text holds no model-viewer sentence; failing before the fix). `src/server/features/ai/routes.ts` and `tests/aiRoutes.test.ts` belong to the parse check half, the import check included.
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-09.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-09; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
 
 **2. Functionalities**
-An artist's AI 3D create with media gives a piece that runs, or a refusal with nothing saved. An AI create or AI edit whose code does not parse is refused, and nothing is saved.
+An artist's AI 3D create with media gives a piece that runs, or a refusal with nothing saved. An AI create or AI edit whose code does not parse, or holds a dynamic `import()` call with a local target, is refused, and nothing is saved.
 
 **3. Data structures and algorithms**
-No new structure. The output checks of the create route and the edit route gain the parse check: the generated piece code is parsed as a classic script and never run, and a failed parse is answered as `ai_bad_output` like the other output checks, with nothing saved. Code that holds `await` inside an async function parses and passes, as does the word `await` inside a string or a comment. The parse runs on code the server already holds. No new dependency is named; if the build finds it needs one, it stops for a ruling.
+No new structure. The output checks of the create route and the edit route gain the parse check: the generated piece code is parsed as a classic script and never run, and a failed parse is answered as `ai_bad_output` like the other output checks, with nothing saved. Beside it, the same two routes gain the import check: piece code that holds a dynamic `import()` call with a local target (a string literal starting with `/`, `./` or `../`, or naming the app's own origin) is answered the same way, with nothing saved. Remote targets are not refused by this check. Code that holds `await` inside an async function parses and passes, as does the word `await` inside a string or a comment. The parse runs on code the server already holds. No new dependency is named; if the build finds it needs one, it stops for a ruling.
 
 **4. Testing**
-Success tests first, with the stub, for both halves, failing at the head before the fix, in the test files the S14-04 build used (`tests/aiRoutes.test.ts`, `tests/mediaAi.test.ts`). Parse check cases, each refusal answering 502 with nothing saved: a create whose code holds a top-level `await` is refused; a create whose code holds a syntax error other than `await` is refused; an edit whose code holds a top-level `await` is refused; an edit whose code holds another syntax error is refused; an edit whose code parses is saved; a create whose code parses is saved. Also: `await` inside an async function, or inside a string or a comment, saves; the instruction text holds the rule. `npm test` with zero skips on a fresh disposable database (`augmentrart_s14_09_build_run_HHMMSS`), set inline on that one command, and `npm run check`, as separate commands; `git diff --check` clean. No live provider call.
+Success tests first, with the stub, for both halves, failing at the head before the fix, in the test files the S14-04 build used (`tests/aiRoutes.test.ts`, `tests/mediaAi.test.ts`). Parse check cases, each refusal answering 502 with nothing saved: a create whose code holds a top-level `await` is refused; a create whose code holds a syntax error other than `await` is refused; an edit whose code holds a top-level `await` is refused; an edit whose code holds another syntax error is refused; an edit whose code parses is saved; a create whose code parses is saved. Import check cases, each refusal answering 502 with nothing saved, and each call inside an async function: a create that imports the media helper address is refused; a create that imports a `/vendor/` address is refused; an edit that imports a `/files/` address is refused; a create that imports a remote module (`https://` address) is saved; an edit whose code imports a remote module is saved; the word `import` inside a string or a comment is saved. Also: `await` inside an async function, or inside a string or a comment, saves; the instruction text holds the rule; the media text holds no model-viewer sentence. `npm test` with zero skips on a fresh disposable database (`augmentrart_s14_09_build_run_HHMMSS`), set inline on that one command, and `npm run check`, as separate commands; `git diff --check` clean. No live provider call.
 
 **5. Criteria and pass test**
 **Pass test:** the new cases failed before the fix and pass after it, and the suite and type check pass. Whether a live model follows the new text stays UNPROVEN until the re-walk.
@@ -26454,7 +26504,19 @@ Success tests first, with the stub, for both halves, failing at the head before 
 **Stop line:** stop once the pass test passes. No other walk finding, no screen change. A need for a new dependency is a stop and a ruling.
 
 **Ramifications**
-For users: an AI create or AI edit whose code cannot run is refused instead of saved. Can break: a refusal still costs a counted run; a check that reads too widely refuses good code.
+For users: an AI create or AI edit whose code cannot run, or imports a file of this app with `import()`, is refused instead of saved. Can break: a refusal still costs a counted run; a check that reads too widely refuses good code.
+
+**Build record (S14-09.2, Dec 23, 2026).** Status remains Open. Tool Codex, requested model GPT Luna 6.1, mode Medium. Fresh clone `/private/tmp/augmentrart-s14-09-build` had the required origin `https://github.com/cfornesa/augmentrart-app.git`. CONFIRMED: main `ab08a13b6f1d668aea46d5eab65cb2d69efdca2b` and branch `14dfbcf608b9dba3f6e0e55681e61746de6d5cbf` matched.
+
+**1. Deliverables.** Updated the two AI route checks, core instruction text and their tests. Updated ARCHITECTURE.md's output-check rule. DESIGN.md describes media support and compatibility without stating this output-check rule, so it is unchanged. This record lands with the build. No status line changed.
+
+**2. Functionalities.** Creates and edits refuse invalid classic scripts and literal local dynamic imports with 502 `ai_bad_output` and no save. The media instructions specify the helper script exception, Three.js scene and async calls, and remove the model-viewer suggestion. The 3D kind check is unchanged.
+
+**3. Data structures and algorithms.** One server function compiles scripts using Node's `vm.Script` without execution and scans literal import targets outside strings, templates and comments. `htmlCode` is inserted into the document and can carry executable inline scripts, so their bodies receive the same checks as `generatedCode`. The helper's external script tag remains allowed. Variable import targets remain outside the check. No dependency or field was added.
+
+**4. Testing.** Stub tests before the fix failed for create and edit top-level await and syntax errors, create helper and vendor imports, edit files imports, relative imports, both own-origin forms, both inline HTML cases and both instruction tests. Each passed afterward. Valid create and edit scripts, async await, words in strings and comments, remote imports and protocol-relative remote imports passed both before and after. CONFIRMED: `npm test` passed 436, failed 0, skipped 0 on fresh database `augmentrart_s14_09_build_run_142317`. `npm run check` passed. The final diff check is recorded with the commit verification.
+
+**5. Criteria and pass test.** The new refusal and instruction assertions failed at the branch head and passed after the fix. Positive cases already passed at the head and remain passing. The 414 prior tests passed. Live model adherence remains UNPROVEN until the re-walk. No provider call was made.
 
 #### Prompt S14-09.3: merge of `fix/ai-3d-create`
 
