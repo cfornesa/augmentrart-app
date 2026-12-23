@@ -1,3 +1,4 @@
+import { incompatibleMedia, parseMediaRefs, mediaOutputValid, preservesFileAddresses, type PromptMedia } from '../../../core/mediaRules.js';
 import { Router } from 'express';
 import { normalizePieceTitle } from '../../../core/pieceRules.js';
 import { codeIsWithinEditLimit, isAiTarget, validatePrompt } from '../../../core/aiRules.js';
@@ -56,13 +57,20 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       const prompt = request.body?.prompt;
       const invalid = validatePrompt(prompt);
       if (invalid) return response.status(400).json({ error: 'invalid', field: invalid });
+      const refs = parseMediaRefs(request.body?.mediaRefs === undefined ? [] : request.body.mediaRefs);
+      if (!refs) return response.status(400).json({ error: 'invalid', field: 'mediaRefs' });
+      const media = refs.length ? await workspaceStore.resolveMedia?.(id, refs) : [];
+      if (!media || media.length !== refs.length) return response.status(400).json({ error: 'invalid', field: 'mediaRefs' });
+      const empty = { htmlCode: '', cssCode: '', generatedCode: '' };
+      const problem = incompatibleMedia(empty, empty, media);
+      if (problem) return response.status(422).json({ error: 'media_incompatible', ...problem });
       if (!dependencies.configured) return response.status(503).json({ error: 'ai_not_configured' });
 
       const reserved = await aiStore.reserve(id, 'create', dependencies.model);
       if (!reserved.ok) return sendReservationError(response, reserved);
       reservation = reserved;
 
-      const generated = await generator.create(prompt as string);
+      const generated = await generator.create(prompt as string, media);
       usage = generated;
       if (!generated.ok) {
         await finishRun(reservation.id, generated.reachedProvider ? 'failed' : 'not_sent', generated.error,
@@ -71,7 +79,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       }
 
       const field = invalidVersionField(generated.value);
-      if (field) {
+      if (field || !mediaOutputValid(generated.value, media) || (!media.length && !preservesFileAddresses(generated.value, empty))) {
         await finishRun(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
         return response.status(502).json({ error: 'ai_bad_output' });
       }
@@ -88,6 +96,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
           cssCode: generated.value.cssCode,
           generatedCode: generated.value.generatedCode,
         },
+        ...(refs.length ? { mediaRefs: refs } : {}),
         provenance: { prompt, vendor: dependencies.provider, model: dependencies.model },
       });
       await finishRun(reservation.id, 'done', undefined, generated.inputTokens, generated.outputTokens);
@@ -127,6 +136,11 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       if (!current) return response.status(404).json({ error: 'not_found' });
       if (current.version.id !== baseVersionId) return response.status(409).json({ error: 'stale' });
       if (!codeIsWithinEditLimit(current.version)) return response.status(413).json({ error: 'piece_too_large' });
+      const refs = parseMediaRefs(current.version.mediaRefs ?? []);
+      if (!refs) return response.status(400).json({ error: 'invalid', field: 'mediaRefs' });
+      const media: PromptMedia[] = refs.length ? (await workspaceStore.resolveMedia?.(id, refs) ?? []) : [];
+      const problem = incompatibleMedia(current.version, current.version, media);
+      if (problem) return response.status(422).json({ error: 'media_incompatible', ...problem });
       if (!dependencies.configured) return response.status(503).json({ error: 'ai_not_configured' });
 
       const reserved = await aiStore.reserve(id, 'edit', dependencies.model);
@@ -143,7 +157,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
         return response.status(422).json({ error: 'needs_click_repair' });
       }
       if (target === 'settings') baseCode.htmlCode = writeSetting(baseCode.htmlCode, readSetting(baseCode.htmlCode));
-      const generated = await generator.edit({ ...baseCode, title: current.piece.title }, target, prompt as string);
+      const generated = await generator.edit({ ...baseCode, title: current.piece.title }, target, prompt as string, media);
       usage = generated;
       if (!generated.ok) {
         await finishRun(reservation.id, generated.reachedProvider ? 'failed' : 'not_sent', generated.error,
@@ -171,7 +185,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       }
       if (repair && !hasValidSetting(applied.code.htmlCode)) applied.code.htmlCode = writeSetting(applied.code.htmlCode, 'exact');
       const field = invalidVersionField(applied.code);
-      if (field) {
+      if (field || !mediaOutputValid(applied.code, media) || (!media.length && !preservesFileAddresses(baseCode, applied.code))) {
         await finishRun(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
         return response.status(502).json({ error: 'ai_bad_output' });
       }

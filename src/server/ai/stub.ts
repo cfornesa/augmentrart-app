@@ -19,6 +19,18 @@ export function createFixtureProvider(): AiProvider {
           return { text: JSON.stringify({ edits: [{ field: 'htmlCode', find: element, replace: updated }] }), inputTokens: 12, outputTokens: 24, finish: 'stop' };
         }
       }
+      const media = request.system.split('Selected files (in order):\n')[1]?.split('\n').map(line => JSON.parse(line) as { address: string; title: string; role: string }) ?? [];
+      if (request.kind === 'create' && media.length) {
+        const model = request.system.includes('AugmentrMedia.loadModel(address)');
+        const answer = {
+          title: 'A Media World',
+          htmlCode: model ? '<a-scene></a-scene><script src="/vendor/media-helper.js"></script>'
+            : media.map(item => '<img src="' + item.address + '" alt="">').join(''),
+          cssCode: '',
+          generatedCode: model ? media.map(item => 'AugmentrMedia.' + (item.role === 'model' ? 'loadModel' : 'loadTexture') + '(' + JSON.stringify(item.address) + ');').join('\n') : '',
+        };
+        return { text: JSON.stringify(answer), inputTokens: 12, outputTokens: 24, finish: 'stop' };
+      }
       const answer = request.kind === 'create'
         ? { title: 'A Small Imagined World', htmlCode: '<main>Made from a thought</main>', cssCode: 'body { color: #fff; background: #18213b; }', generatedCode: '' }
         : request.prompt.includes('[stub:repair]') || request.prompt.includes('Requested edit: Repair click placement.')

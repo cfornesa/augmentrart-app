@@ -1,3 +1,4 @@
+import type { PromptMedia } from './mediaRules.js';
 import { PIECE_SETTINGS } from './pieceRegistry.js';
 import type { AiTarget } from './aiRules.js';
 
@@ -28,4 +29,22 @@ When the requested edit is exactly "${CLICK_REPAIR_REQUEST}", use these internal
 ${CLICK_REPAIR_PROMPT}`;
   if (target === 'settings') return `Change only registered attributes on the augmentrart-settings element. Return find-and-replace edits against HTML. Preserve all other code. Allowed settings: ${PIECE_SETTINGS.map(item => `${item.name} (${item.attribute}): ${item.values.join('|')}; default ${item.default}`).join('. ')}. For recurring audio, use an uploaded audio file path /files/ followed by its 32-character lowercase hexadecimal ID, or an empty value to clear it. Sound effects are a comma-separated ordered list of bitcrusher, flanger and ringmodulator, without repeats. An empty value disables effects. For immersive settings, same inherits the regular value. Piece kind is an artist override.`;
   return `Make only the requested change to the ${target} target. Return find-and-replace edits against the supplied code. Use as few edits as possible; one is usually enough. Keep each find as short as possible: copy exactly a part of one line, without its leading spaces. Use an empty find only to append. Do not change unrelated code.`;
+}
+
+export function mediaInstructions(refs: readonly PromptMedia[], mode: 'create' | 'edit'): string {
+  const policy = refs.length
+    ? 'Use the selected files for their stated intents. Write each address as literal text in the code.'
+    : mode === 'create' ? 'Include no media references in the generated code.'
+      : 'Keep all existing /files/ addresses in the code when no media is selected.';
+  const blocks = [policy, 'The app-served /vendor/media-helper.js and the listed files are the only exceptions to the rule against external libraries or network resources.'];
+  if (refs.some(ref => ref.role === 'image')) {
+    blocks.push('For a 2D piece show a picture with an img element. For a 3D piece load a picture as a texture with AugmentrMedia.loadTexture(address) after loading /vendor/media-helper.js.');
+  }
+  if (refs.some(ref => ref.role === 'model')) {
+    blocks.push('Make this a 3D piece. Load /vendor/media-helper.js before calling AugmentrMedia.loadModel(address). It returns a promise of a centred group auto-fitted to 3 units. Use model-viewer when appropriate.');
+  }
+  if (refs.length) blocks.push('Selected files (in order):\n' + refs.map(ref => JSON.stringify({
+    address: '/files/' + ref.fileId, title: ref.title, altText: ref.altText, intent: ref.intent, role: ref.role,
+  })).join('\n'));
+  return blocks.join('\n');
 }

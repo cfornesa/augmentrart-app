@@ -1,3 +1,6 @@
+import MediaPicker, { type PickerFile } from '../../components/MediaPicker.js';
+import { type MediaRef } from '../../../core/mediaRules.js';
+import { fetchCreateMedia } from './createApi.js';
 import { AI_SENTENCES as sentences } from '../../aiSentences.js';
 import { useAuth } from '@clerk/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -7,7 +10,7 @@ import { Link, useNavigate } from 'react-router';
 type AiStatus = { configured: boolean; remainingToday: number };
 type CreateApi = {
   fetchAiStatus(token: string): Promise<AiStatus>;
-  createAiPiece(token: string, prompt: string): Promise<{ slug: string }>;
+  createAiPiece(token: string, prompt: string, refs?: MediaRef[]): Promise<{ slug: string }>;
 };
 function isApiError(error: unknown): error is Error & { status: number; code: string } { return error instanceof Error && 'status' in error && 'code' in error; }
 
@@ -17,6 +20,18 @@ const anythingElse = 'We could not do that. Try again.';
 export default function CreatePage({ api }: { api: CreateApi }) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const navigate = useNavigate();
+  const [picking, setPicking] = useState(false);
+  const [files, setFiles] = useState<PickerFile[] | null>(null);
+  const [filesFailed, setFilesFailed] = useState(false);
+  const [refs, setRefs] = useState<MediaRef[]>([]);
+  async function loadFiles() {
+    setFilesFailed(false);
+    try {
+      const token = await getToken();
+      if (!token) { navigate('/sign-in'); return; }
+      setFiles(await fetchCreateMedia(token));
+    } catch { setFilesFailed(true); }
+  }
   const [words, setWords] = useState('');
   const [running, setRunning] = useState(false);
   const [errorCode, setErrorCode] = useState('');
@@ -66,7 +81,7 @@ export default function CreatePage({ api }: { api: CreateApi }) {
     try {
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
-      const piece = await api.createAiPiece(token, words);
+      const piece = await api.createAiPiece(token, words, refs);
       if (here.current) navigate(`/workspace/piece/${encodeURIComponent(piece.slug)}`);
     } catch (cause) {
       if (!here.current || leftForAccount(cause)) return;
@@ -90,6 +105,11 @@ export default function CreatePage({ api }: { api: CreateApi }) {
     <main className="create page-shell">
       <Link className="create__back" to="/workspace">Back to your workspace</Link>
       <h1>Make a piece</h1>
+      <button className="button--secondary" disabled={running} aria-expanded={picking} aria-controls="editor-picker"
+        onClick={() => { setPicking(!picking); if (!picking && !files) void loadFiles(); }}>Add media</button>
+      {picking && <MediaPicker files={files} failed={filesFailed} disabled={running} refs={refs} refusal=""
+        onPick={file => setRefs(current => [...current, { fileId: file.id, intent: '', sortOrder: current.length }])}
+        onRefsChange={setRefs} onRetry={() => void loadFiles()} onClose={() => setPicking(false)} onLeave={() => {}} />}
       <form className="create__form" onSubmit={(event) => void make(event)}>
         <label htmlFor="create-words">Describe the piece you want to see</label>
         <textarea id="create-words" rows={6} placeholder="A night ocean where each tap sends out a ring of light." value={words} readOnly={running} onChange={(event) => setWords(event.target.value)} />

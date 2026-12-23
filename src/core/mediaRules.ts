@@ -62,3 +62,17 @@ export function incompatibleMedia(base: VersionCode, result: VersionCode, added:
 export function mediaIncompatibilityMessage(problem: MediaIncompatibility): string {
   return `${problem.title} is a 3D model, and this piece is 2D. Set Piece kind to 3D, save, then add it.`;
 }
+
+export type PromptMedia = MediaRef & { title: string; altText: string; role: 'image' | 'model' };
+
+export function mediaOutputValid(code: VersionCode, refs: readonly PromptMedia[]): boolean {
+  return !refs.some(ref => ref.role === 'model') || pieceKind(code) === '3d';
+}
+
+export function preservesFileAddresses(base: VersionCode, result: VersionCode): boolean {
+  const addresses = (code: VersionCode) => new Set(
+    (code.htmlCode + '\n' + code.cssCode + '\n' + code.generatedCode).match(/\/files\/[a-f0-9]{32}(?![a-f0-9])/g) ?? [],
+  );
+  const next = addresses(result);
+  return [...addresses(base)].every(address => next.has(address));
+}
