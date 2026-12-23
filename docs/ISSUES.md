@@ -21654,6 +21654,93 @@ Camera-off feed green was 0% at all six headings.
 
 **Not judged, stands with the owner (S13-20.7):** the iPhone, hand navigation, a real camera, microphone hearing, a physical gyroscope, real whole-screen Fullscreen and Escape.
 
+#### Prompt S13-20.R7: re-deploy with the F17 paint-order fix and live verification
+
+- **Kind:** re-deploy and deployed verification (continuation of the S13-20.R6 deploy record)
+- **Tool:** Claude Code (desktop app), driving the owner's Chrome for the publish
+- **Model:** Claude Sonnet 5.6 (the starter names Claude Sonnet 5.5)
+- **Mode:** the starter names Plan Mode for the record parts; the whole session ran in auto mode
+- **Branch:** `feat/replit-deploy-slice13-fixes`
+- **Status:** Open
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R7 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177), appended on this branch only; `main`'s `docs/ISSUES.md` is not changed by this run. The record reads Open; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
+
+**Record (Dec 22, 2026).** Grades: CONFIRMED, LIKELY, ASSUMPTION. The walk is automated; no public, willingness-to-pay or WCAG claim rests on it. No source file changed.
+
+**1. Deliverables (record).** (D1) The tree of `main` `42c5ced8d69c7253d5aa8110ab0713c45c815e64` (the S13-20.F17 merge close-out) published to augmentrart.com. (D2) This record.
+
+**Result in one line:** published; the served files equal a local build; the camera-off room pictures now hold the pieces the screen shows (R6's O6 was not seen); **the iPhone proof waits on the owner's retest and is UNPROVEN**.
+
+**2. Functionalities (record).**
+
+*What the publish carries.* The F17 paint-order fix: the scene redraw paints the back wall first. Between `7897516` and `42c5ced` the files changed are `src/web/features/rooms/roomPicture.ts`, `tests/roomCapture.test.ts` and `docs/ISSUES.md`. CONFIRMED.
+
+*Start.* GitHub `main` read `42c5ced8` and this branch `d83b735d` (`git ls-remote`; no GitHub connector was used). CONFIRMED.
+
+*Workspace before sync.* Head `33a0c00449cf0b5ea760a11defd354e18f78849e`, tree `d8d17d12`, three unpushed publish commits; nothing to commit. CONFIRMED.
+
+*Sync and workspace before publish.* The Git panel's fetch, then "Pull" (not "Sync Changes"). No credentials dialog appeared. The head was then `748ae8a841f2e8dd95cde5afb304f59a58ddae32`, three commits ahead of `42c5ced`, tree `075d8ed8478f71f72c3320db775e3096ba015836`, the pinned tree. CONFIRMED.
+
+*Migration guard.* The publish ran to Live with no migration proposal and no approval screen seen. **No database change was proposed.** The development ledger held 16 rows, latest `0016_artist_atmosphere.sql`, before the Pull and after the publish. The production database was not read. CONFIRMED.
+
+*After publish.* GitHub `main` stayed at `42c5ced8d69c7253d5aa8110ab0713c45c815e64`. The workspace head is `c5c5ef8b36ba1c377285ca9eb2618df26e2f2f3d`, four unpushed publish commits on `42c5ced`, tree `075d8ed8`, the pinned tree. CONFIRMED.
+
+**3. Data structures and algorithms (record).** No migration, schema, dependency or format change.
+
+**4. Testing (record).**
+
+*Served files.* A `git archive` export of `42c5ced` was built with `npm ci` and `npm run build`. The Clerk publishable key was read from the served JavaScript; its length (54) and SHA-256 equal those of the workspace environment's `VITE_CLERK_PUBLISHABLE_KEY`. CONFIRMED.
+
+| File | Bytes | SHA-256 (start) | Result (`cmp`) |
+|---|---|---|---|
+| `index-DLEzHcNx.js` | 890896 | `5b302d7c979e` | match |
+| `index-D7cnNUNJ.css` | 70815 | `9ff6d1bb7b8a` | match |
+| `vision_bundle-DgWtOzgL.js` | 154283 | `43bcfc86973c` | match |
+| `augmentrart-monogram-yidKWH2O.svg` | 3816 | `d0581fb53f85` | match |
+| `index.html` | | | differs only by the `https://i.replit.com/script.js` tag at the end of the body |
+
+*Method.* The owner's installed Google Chrome 159.0.8154.113, headed, signed out (a fresh context with 0 cookies for camera on and another for camera off), driven by Playwright at 1280x800, device scale 2, with Chrome's fake camera. No real camera was used. Headings were reached with "Turn right" (5 degrees a click) and read back from the room's transform. Each saved picture is the "Take screenshot" download (1265x640 for the room), read by eye beside a capture of the live scene and counted for feed-green pixels. Pictures stayed in the session's temporary folder. No page error was raised. `npm test` and `npm run check` were not run: this run changes no source file.
+
+*Room, camera on.*
+
+| Heading | Saved picture, against the screen | Feed green | Overlay buttons or pill |
+|---|---|---|---|
+| 0 | scene, feed, three facing pieces with titles | 27.8% | none |
+| 90 | scene, feed, four facing pieces with titles | 21.4% | none |
+| 135 | scene and feed; no piece faces the visitor | 63.3% | none |
+| 180 | scene and feed; no piece faces the visitor | 79.5% | none |
+| 270 | wall only, as on the screen; no feed on screen or in the picture | 0% | none |
+| 315 | scene and feed; no piece faces the visitor | 10.8% | none |
+
+*Room, camera off.*
+
+| Heading | Saved picture, against the screen | Overlay buttons or pill |
+|---|---|---|
+| 0 | wall colour, no feed; all three pieces on screen, with titles | none |
+| 30 | wall colour, no feed; all eight pieces on screen, with titles | none |
+| 90 | wall colour, no feed; all four pieces on screen, with titles | none |
+
+*The piece count at 90.* The starter and the F17 build record name five visible pieces at desktop heading 90. That figure comes from the F17 build's local nine-piece fixture. The live room holds eight pieces (`/api/pieces`), and at 1280x800 the page's own geometry puts four of them inside the scene at 90 (Glass Garden, Moss & Metric, Soft Signal, Tidal Orbit). All four are in the picture. CONFIRMED.
+
+*Other checks.*
+
+| Check | Result |
+|---|---|
+| Image view (`/room/image/blue-hour-garden`) screenshot holds the artwork, no overlay buttons | PASS: 1280x424 |
+| No "Try again" button or text on the room (nine saved states) or the image view | PASS: none |
+| No Gyroscope button on the desktop room view | PASS: none (none on the image view either) |
+
+**5. Criteria and pass test (record).** Served-file comparison: **passed.** Migration guard: **passed.** Camera-on room screenshot, six headings: **passed** where the screen shows the named content; no piece faces the visitor at 135 to 315, and at 270 neither screen nor picture shows the feed. Camera-off room screenshot at 0, 30 and 90 holds every piece the live view shows, with the wall colour: **passed** (four pieces at 90, not five; see above). Image view, "Try again" and Gyroscope: **passed.** iPhone (room screenshots with the camera on at the starting view and one turned heading, one with the camera off at a turned heading, and the image view): **not run; stands with the owner. The iPhone proof is UNPROVEN.**
+
+*Observations (not fixed).*
+
+- **O7. The saved picture draws some detail roughly.** The floor's straight board lines come out as zigzags, and small far titles are uneven. CONFIRMED (seen, desktop). The cause is LIKELY the triangle-by-triangle redraw; it was not examined, and whether the previous publish did the same was not compared.
+- **R6's O6** (camera-off pictures losing pieces at turned headings) was not seen at 30 or 90. CONFIRMED for those two headings.
+
+**Ramifications.** The F17 change is live. The phone retest decides the iPhone proof. O7 changes no pass result here; the owner can judge it before the S13-20.5 walk. `main` still reads `42c5ced`; the workspace is four publish commits ahead, which a later "Sync Changes" would push to `main`.
+
+**Not judged, stands with the owner (S13-20.7):** the iPhone, hand navigation, a real camera, microphone hearing, a physical gyroscope, real whole-screen Fullscreen and Escape.
+
 #### Prompt S13-20.4: the owner's retests
 
 - **Kind:** owner pass
