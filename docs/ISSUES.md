@@ -25986,26 +25986,24 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Status:** Open
 
 **1. Deliverables**
-The spec and fixtures.
+Added `tests/e2e/media-proof.uploads.spec.ts` and the PNG, GIF and GLB files in `tests/fixtures/`. Updated the stub to honor background intent for 2D media. No product behavior changes for users.
 
-**Stop line:** stop once the pass test passes. A product fault found here is reported, not fixed here.
-
-**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-05.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+**Documentation (ISSUES.md constant-update rule).** This record is S14-05.1 under S14-05. The merge carries the close-out that flips the issue status lines to Closed with the merge hash and proof.
 
 **2. Functionalities**
-Ten automated cases: each of the five types built in the editor and by AI prompt (stub), published, and opened on its public page.
+CONFIRMED in the desktop browser proof. Both the editor and the AI stub publish a 3D piece with PNG and GLB, a second with GIF and GLB, a 2D PNG background, a 2D GIF background, and a piece without external assets. Each public page opens in a signed-out browser context.
 
 **3. Data structures and algorithms**
-Fixtures: a PNG, a GIF or WebP, and a small GLB, confirmed through the app.
+No new structures or algorithms. The spec uploads and confirms each fixture with a title and alt text, then uses the media picker. The existing media references and stub provide the code paths.
 
 **4. Testing**
-The spec on the disposable database `augmentrart_s14_05_test` (or `_2`) with the folder file store; `npm test`, `npm run check`. Each case asserts the asset requests answer 200 for a signed-out visitor, or, for the no-asset type, that no `/files/` address exists.
+CONFIRMED. The new spec passed 10 of 10 cases, plus the Playwright authentication setup. Each selected asset returned HTTP 200 in the signed-out page. Both no-asset cases contained no `/files/` address. `npm test` passed 407 with 0 skipped. `npm run check` passed. Each command used its own fresh local disposable database. The browser proof used the folder store and the stub. The pre-existing editor thumbnail spec was outside this gate and was not run.
 
 **5. Criteria and pass test**
-**Pass test:** ten of ten pass. This is simulation: it proves the paths, not the look or a live model, and no public claim rests on it.
+CONFIRMED. Ten cases and both standard gates passed. This simulation proves the paths without a live model or a judgment of the artwork. The branch tip is verified by the build push report. Status remains Open until merge.
 
 **Ramifications**
-Keep cost: one e2e spec. It guards the standing rule against later change. Nothing changes for users.
+Users see no change. One browser spec and three small fixtures remain to maintain. The stub now supports background intent. The whole file retains 540 status lines.
 
 #### Prompt S14-05.2: merge of `test/media-proof`
 
