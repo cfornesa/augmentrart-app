@@ -22683,6 +22683,41 @@ A file that saves on that retest would be a pass of the retest and would leave t
 
 The record leaves S13-20 open. The owner's iPhone retest remains necessary to establish the screenshot result. No deployment or GitHub issue changes were made.
 
+#### Prompt S13-20.F19: restore exhibit screenshot status texts
+
+- **Kind:** build
+- **Tool:** Codex (desktop app)
+- **Model:** GPT-6 (runtime; GPT Luna 6.1 requested)
+- **Mode:** Medium
+- **Branch:** `fix/s13-20-f19-screenshot-status`
+- **Status:** Open
+
+**1. Deliverables**
+
+**CONFIRMED:** Restore the status spans in `src/web/components/WallOverlay.tsx`, test the exhibit screenshot control in `tests/overlaySystem.test.ts`, and record this build here. The pinned origin/main was `e2ebce636e507214d4995edd06584d3569414a38`.
+
+**2. Functionalities**
+
+**CONFIRMED:** The exhibit control announces “Taking picture…” during capture and “No picture could be taken.” on failure. The slideshow dialog is mounted by `ControlBar.tsx` and uses the shared overlay. Its own controls remain unchanged.
+
+**3. Data structures and algorithms**
+
+**CONFIRMED:** The overlay uses the existing capture state. The hook, request, compose and save steps remain unchanged. No stored data changes.
+
+**4. Testing**
+
+**CONFIRMED:** The control render test checks both status texts and their absence when idle. `npm test` passed 393/393 with no skips on fresh database `augmentrart_s13_20_f19_run_183434`. `npm run check` and the web build passed. The build reported a chunk-size warning.
+
+**CONFIRMED:** Headed Chrome, signed out on the local build, opened a room exhibit and saved `blue-hour-choir.png`. No screenshot status text remained after the save. This proves the desktop path only.
+
+**5. Criteria and pass test**
+
+Both status spans must render in their respective states, and all requested gates must pass. The desktop download proof covers the desktop path only.
+
+**Ramifications**
+
+**UNPROVEN:** The iPhone save cause remains unknown. One phone tap after the owner redeploys can distinguish failure text pointing at capture, progress ending quietly without a file pointing at the save hand-off, and nothing appearing pointing at the tap or handler. This build restores feedback only. The record closes at merge.
+
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
 - **Depends on:** S13-23 merged (true: one view-angle limit is shared by hand Look, Orbit and the turn buttons, and S13-23 settles it). S13-22 first is a sequencing choice: the two share files, not logic.
