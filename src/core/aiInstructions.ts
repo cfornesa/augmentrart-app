@@ -32,10 +32,11 @@ ${CLICK_REPAIR_PROMPT}`;
 }
 
 export function mediaInstructions(refs: readonly PromptMedia[], mode: 'create' | 'edit'): string {
-  const policy = refs.length
-    ? 'Use the selected files for their stated intents. Write each address as literal text in the code.'
-    : mode === 'create' ? 'Include no media references in the generated code.'
-      : 'Keep all existing /files/ addresses in the code when no media is selected.';
+  const policy = mode === 'edit'
+    ? 'Keep listed addresses. Keep every other existing /files/ address unless the request asks to remove or replace it.' +
+      (refs.length ? ' Use the selected files for their stated intents. Write each address as literal text in the code.' : '')
+    : refs.length ? 'Use the selected files for their stated intents. Write each address as literal text in the code.'
+      : 'Include no media references in the generated code.';
   const blocks = [policy, 'The app-served /vendor/media-helper.js and the listed files are the only exceptions to the rule against external libraries or network resources.'];
   if (refs.some(ref => ref.role === 'image')) {
     blocks.push('For a 2D piece show a picture with an img element. For a 3D piece load a picture as a texture with AugmentrMedia.loadTexture(address) after loading /vendor/media-helper.js.');

@@ -69,10 +69,11 @@ export function mediaOutputValid(code: VersionCode, refs: readonly PromptMedia[]
   return !refs.some(ref => ref.role === 'model') || pieceKind(code) === '3d';
 }
 
-export function preservesFileAddresses(base: VersionCode, result: VersionCode): boolean {
+export function preservesFileAddresses(base: VersionCode, result: VersionCode, protectedAddresses?: readonly string[]): boolean {
   const addresses = (code: VersionCode) => new Set(
     (code.htmlCode + '\n' + code.cssCode + '\n' + code.generatedCode).match(/\/files\/[a-f0-9]{32}(?![a-f0-9])/g) ?? [],
   );
   const next = addresses(result);
-  return [...addresses(base)].every(address => next.has(address));
+  return [...addresses(base)].filter(address => !protectedAddresses || protectedAddresses.includes(address))
+    .every(address => next.has(address));
 }

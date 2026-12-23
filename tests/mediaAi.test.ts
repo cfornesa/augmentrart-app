@@ -11,7 +11,7 @@ test('media instructions select capabilities and preserve literal addresses and 
   const none = mediaInstructions([], 'create');
   assert.match(none, /no media references/);
   assert.doesNotMatch(none, /\/files\/[a-f0-9]{32}|loadTexture|loadModel/);
-  assert.match(mediaInstructions([], 'edit'), /Keep all existing \/files\//);
+  assert.match(mediaInstructions([], 'edit'), /Keep every other existing \/files\//);
   const picture = mediaInstructions([image], 'create');
   assert.match(picture, /img element/);
   assert.match(picture, /loadTexture/);
@@ -45,4 +45,12 @@ test('model output must be 3D and edits retain existing file addresses', () => {
   const withFile = { ...flat, htmlCode: '<img src="/files/' + image.fileId + '">' };
   assert.equal(preservesFileAddresses(withFile, flat), false);
   assert.equal(preservesFileAddresses(withFile, withFile), true);
+});
+
+test('edit policy protects listed files and allows requested changes to other files', () => {
+  for (const refs of [[], [image]]) {
+    const policy = mediaInstructions(refs, 'edit');
+    assert.match(policy, /keep listed addresses/i);
+    assert.match(policy, /keep every other existing \/files\/ address unless the request asks to remove or replace it/i);
+  }
 });

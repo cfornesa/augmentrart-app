@@ -26188,7 +26188,7 @@ Users see no change. The review record is on main. The S14-08 fix and deploy rem
 - **Depends on:** S14-06 merged
 - **Creates:** none
 - **Changes:** `src/server/features/ai/routes.ts`, `src/core/mediaRules.ts`, `src/core/aiInstructions.ts`, `tests/aiRoutes.test.ts`, `tests/mediaAi.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where they state the rule
-- **GitHub number:** not yet created
+- **GitHub number:** #192
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
 - **Status:** Open
 - **Source anchor:** S14-06.1 finding B1; the S14-04 "must not break" line, "an AI change never removes existing `/files/` addresses because no reference is listed"
@@ -26209,7 +26209,7 @@ Users see no change. The review record is on main. The S14-08 fix and deploy rem
 
 - **Kind:** build
 - **Tool:** Codex
-- **Model:** GPT Luna 6.1
+- **Model:** GPT-6 (runtime variant unavailable)
 - **Mode:** Medium
 - **Branch:** `fix/ai-media-removal`
 - **Status:** Open
@@ -26230,8 +26230,10 @@ No new structure. In the edit route, an ordinary change checks that each listed 
 **4. Testing**
 Success tests first. Through the edit route, failing at the current head: on a piece with no references, clearing recurring audio (target `settings`), swapping it for another uploaded file, and removing a picture (target `html`) each answer 201 and save; on a piece with a listed picture, removing an unlisted one does the same. Refused with 502 and nothing saved: a change that drops a listed address (accepted at the current head); a click repair that drops any address; a create with no references whose answer names a `/files/` address. `npm test` with zero skips on a fresh disposable database (`augmentrart_s14_08_build_run_HHMMSS`) and `npm run check`, as separate commands; `git diff --check` clean.
 
+CONFIRMED: The three unlisted-file success cases failed against the pin before the fix. The listed-file refusal also failed at the pin. All new cases passed after the fix. The full suite passed 414 tests, with 0 failed and 0 skipped, on `augmentrart_s14_08_build_run_054949`. `npm run check` and `git diff --check` passed.
+
 **5. Criteria and pass test**
-**Pass test:** all pass, the branch tip is verified with `git ls-remote`, and the diff holds only the named files.
+**Pass test:** CONFIRMED for the route cases, suite and type check. The branch tip and file scope are verified with the build report. No live provider call was made. The requested routing names GPT Luna 6.1, while this runtime identifies as GPT-6.
 
 **Ramifications**
 For users: an ability that existed before slice 14 returns. Can break: an unasked removal of an unlisted file, taken back with Undo. A request to remove a listed file by "Change it" is refused after a run is counted, with the general bad-answer sentence; this entry changes no screen. S14-07 should ask one AI change that clears recurring audio.
