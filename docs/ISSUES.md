@@ -26083,6 +26083,55 @@ Fixed-string searches in a fresh clone of `main`; `npm test` (database `augmentr
 **Ramifications**
 Cost: one read pass. Stops a faulty gate or a leaked intent line from reaching the deploy. Nothing changes for users.
 
+**Record (S14-06.1, review run Dec 23, 2026; no status line changed here, the flip comes in the S14-06.2 merge close-out).** Tool Claude Code, running model `claude-sonnet-5-6` (the run's starter named Claude Sonnet 5.5; this entry routed OpenCode Go, at its usage limit by owner report, Dec 23, 2026). Read-only. Fresh clone `/private/tmp/augmentrart-s14-06-review`; origin `https://github.com/cfornesa/augmentrart-app.git` (no correction needed); `main` at `653f22a153913bfe9ccf910e231a9e1b55c85630` as pinned; branch `docs/slice-14-review` cut from it. Grades: CONFIRMED = read at the named file and line, or run; LIKELY = read, behaviour not run; ASSUMPTION = neither; FAILED = the build does not do what the item says. Line numbers are at the pinned head.
+
+**Result: one blocking finding, B1. S14-07 depends on no blocking finding being left open.**
+
+**1. Deliverables**
+
+This record. No code, other document or status line changed.
+
+**2. Functionalities**
+
+**Blocking**
+
+- **B1. CONFIRMED (run).** An AI change to a piece with no media references is refused whenever it removes or replaces any `/files/` address (`src/server/features/ai/routes.ts:188`). On the real route with fake stores and generator, clearing the recurring audio (target `settings`) and removing a picture (target `html`) each answered 502 `ai_bad_output`, with a run reserved and nothing saved. The `settings` instructions allow an empty value to clear the audio (`src/core/aiInstructions.ts:30`), and `EditorPage.tsx` still adds uploaded audio to such a request. The pre-slice route at `8e0e1c426f67895cfa7aeb0b8513d46f03fcbdf0` had no address check (LIKELY it accepted both; not run). It affects pieces made before slice 14. The artist is told "The AI did not send back a piece." The Controls select and the code tabs still work, and no data is lost. Named blocking because it takes away an existing ability and spends a daily run; the owner may rule otherwise.
+
+**Non-blocking**
+
+- **N1. CONFIRMED.** A save that turns a piece 2D while it carries a model reference is accepted, since only added references are checked (`src/server/db/editorStore.ts:94-110`; `tests/mediaAssets.test.ts:121-123` asserts it). The S14-02.1 text refuses "a model reference" when the resulting code is set to 2D; its build note says carried references are not checked. Every later AI change on that piece is then refused with 422 (`ai/routes.ts:142-143`, run), and the editor shows "We could not do that. Try again." because `editSentences` has no `media_incompatible` line (`EditorPage.tsx`), so the asset and reason are not named. Setting Piece kind to 3D in Controls and saving clears it.
+- **N2. CONFIRMED.** With one or more references listed, nothing protects an address that is not listed: an AI change that dropped one answered 201 and saved (run). The policy text then does not ask the model to keep other addresses (`aiInstructions.ts:35-38`).
+- **N3. LIKELY (read; live model not run).** The create instructions forbid script tags (`aiInstructions.ts:6`), while the capability blocks say to load `/vendor/media-helper.js` (`aiInstructions.ts:41,44`) without saying how. The stub answers with a script tag (`src/server/ai/stub.ts:27`). A model that obeys the ban and loads the helper from JavaScript would run online, but the download inlines only a literal tag (`src/core/pieceDownload.ts:10`), so the downloaded copy would lack the helper. Watch at P4 and P5.
+- **N4. CONFIRMED (read).** The S14-05 AI path for a 3D piece saves `<a-scene></a-scene>`, the helper tag and load calls, with no A-Frame and no renderer (`stub.ts:26-32`), and the spec asserts the asset responses are 200. It proves fetch, not that a visitor sees the assets. P9 carries that.
+
+**Review items**
+
+1. **Scope against build: FAILED** on S14-04 (B1). S14-01 upload, draft, confirm and references: CONFIRMED (read; its tests pass). S14-02 picker, intent, order and insert: LIKELY (read), with deviation N1. S14-03 helper, fit and downloads: CONFIRMED for loading and fit (item 6), LIKELY for downloads. S14-04 policy, capability blocks, ordering and refusal before reservation: CONFIRMED (read; tests pass), except B1, N2 and N3; the S14-04 "must not break" line on `/files/` addresses is over-applied by B1 and under-applied by N2. S14-05: LIKELY; the spec holds five cases by two paths (`tests/e2e/media-proof.uploads.spec.ts`), and its recorded 10 of 10 was not rerun.
+2. **One gate on every write path: FAILED as worded, not blocking.** CONFIRMED: the rule function is `incompatibleMedia` (`src/core/mediaRules.ts:54-61`), called at editor pick (`EditorPage.tsx:232`), save (`editorStore.ts:105`), AI create (`ai/routes.ts:65`) and AI edit (`ai/routes.ts:142`). The create-screen pick calls no gate (`CreatePage.tsx:110-111`), and the AI create call passes empty code, so it can never refuse. Both follow owner rulings 2 and 3 (an empty piece accepts either; a picked model makes the request 3D). At create the working check is `mediaOutputValid` after generation (`ai/routes.ts:82`), which restates "a model needs 3D" in the same core module. See N1.
+3. **No reference in public responses: CONFIRMED.** `grep -nF` for `mediaRefs` and `media_refs` in `src/server/db/store.ts`, `feedStore.ts` and `publicPiece.ts` finds nothing; the public piece query names its columns (`store.ts:54-61`, `:75-85`); downloads write code fields only; `tests/mediaAssets.test.ts:86` asserts it. Intent is sent to the AI service, so a model could copy it into piece code, which is public (ASSUMPTION; not observed).
+4. **Draft files never pickable: CONFIRMED.** `grep -nF 'confirmed_at IS NOT NULL'` hits the save query (`editorStore.ts:98`) and the AI resolve query (`workspaceStore.ts:28`); the picker lists `state === 'ready'` only (`src/web/components/MediaPicker.tsx:16`) and editor pick rejects others (`EditorPage.tsx:230`). Carried references are not rechecked, by the recorded design.
+5. **No-reference prompt: CONFIRMED.** `mediaInstructions` with an empty list gives the policy line and the helper exception line, with no `/files/` address (`aiInstructions.ts:34-49`); existing addresses in an edit are enforced at `ai/routes.ts:188` (see B1).
+6. **Helper in the sandbox: CONFIRMED (run).** The app's own `/vendor/media-helper.js` route (`src/server/app.ts:79-82`), in a headless Chromium iframe with `sandbox="allow-scripts"` (origin `null`), loaded the PNG and GLB fixtures from public `/files/` addresses through `AugmentrMedia.loadTexture` and `loadModel`; the model's largest dimension read 3. The names match `aiInstructions.ts:41,44` and `mediaHelper.js:7,10`.
+7. **Old versions and existing files: CONFIRMED** (read). The column is `NOT NULL DEFAULT '[]'` (`0017_media_assets.sql:8`) and the read falls back to `[]` (`editorStore.ts:52`). The piece document builder is unchanged since the planning pin, and file serving does not require confirmation. In downloads, the helper is added only for code that names it; the ZIP page's inline type list gained GIF and WebP. AI changes to existing pieces are not unchanged: see B1.
+
+**3. Data structures and algorithms**
+
+None built. **Carried item, the editor thumbnail test** (`tests/e2e/editor.spec.ts`, "saved canvas thumbnails follow undo and restore and broken pieces keep the tile"): **LIKELY pre-existing, not slice 14's.** The S14-02 record shows the same 20-second timeout at `b8ebb17a` and on its branch; `git diff b8ebb17a HEAD` is empty for the thumbnail core, server, web and store files and `pieceDocument.ts`. Not rerun (no sign-in keys in this clone). **It does not block the S14-07 deploy:** the deploy does not introduce it and no pass line P1 to P10 depends on it. Its cause is undiagnosed, so a missing thumbnail on the walk should be recorded as its own finding.
+
+**4. Testing**
+
+- **CONFIRMED:** `npm test` passed 407, failed 0, skipped 0, on fresh local database `augmentrart_s14_06_review_run_050410`, checked absent first and kept. The default connection asked for no password; `psql -l` itself errors on a client and server version mismatch (`daticulocale`), so plain queries proved the connection. `npm run check` passed separately.
+- **CONFIRMED:** searches with `grep -nF` for items 2 to 6 as cited above, plus named-file reads. The B1, N1 (AI refusal), N2 and item 6 runs used throwaway scripts outside the repository.
+- **Could not check:** the signed-in Playwright specs (media proof, editor, uploads, the thumbnail test); the picker and create-screen browser fixtures and their screenshots (not rerun); whether a live model follows the capability prompts; downloaded copies of media pieces; migration `0017` and App Storage serving in production; screen-reader or phone-hardware behaviour.
+
+**5. Criteria and pass test**
+
+Every review item and the carried item is graded, B1 is named blocking, and the unchecked points are listed. Commit and remote tip are verified in the run's report. Status lines in this file: 540; the S14-06 lines stay Open.
+
+**Ramifications**
+
+For users, nothing changes by this record. B1 needs its own entry, or an owner ruling that joins it to a named build entry or accepts it, before S14-07. This review builds no fix.
+
 #### Prompt S14-06.2: merge of `docs/slice-14-review`
 
 - **Kind:** merge
