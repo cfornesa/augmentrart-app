@@ -25508,7 +25508,7 @@ Nothing on the live site. A parallel documents lane may have moved `main`; merge
 - **Changes:** `src/core/uploadRules.ts`, `src/server/db/fileStore.ts`, `src/server/db/editorStore.ts`, `src/server/db/workspaceStore.ts`, `src/server/features/uploads/routes.ts`, `src/server/features/editor/routes.ts`, `src/server/features/download/routes.ts`, `src/core/pieceDownload.ts`, `src/web/features/uploads/UploadsPage.tsx`, `src/web/features/uploads/uploadsApi.ts`, the tests that name these, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 185
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** scope item 2 ("a media upload and confirm flow, building on the upload path AugmentrART already holds. Formats as in Augment Humankind: images JPEG, PNG, GIF, WebP; 3D models GLB and glTF only"), item 3 ("media ID, intent text (what the asset is for) and sort order. No position, scale or rotation fields") and item 9 ("a read-only inventory"); owner ruling 1
 - **Target user profiles:** Aspiring Creator, Independent Interactive Artist, Tinkerer; the Curious Visitor must see no change
 - **Platform effect:** browser form changes on the uploads screen; web only, so desktop, mobile and the standalone road follow it unchanged; piece code format unchanged.
@@ -25526,7 +25526,7 @@ Nothing on the live site. A parallel documents lane may have moved `main`; merge
 - **Model:** Claude Sonnet 5.5
 - **Mode:** read-only; the record is the only document change
 - **Branch:** `docs/slice-14-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A record of what AugmentrART holds, read at `8e0e1c426f67895cfa7aeb0b8513d46f03fcbdf0` in the S14-00 pass. The S14-01.2 build re-checks it on the then-current `main` and reports any change before editing.
@@ -25553,7 +25553,7 @@ None built. The facts name the structures that exist: the `files` table, the `pi
 Read by file and line at the pinned head; nothing run. The S14-01.2 build repeats the reads.
 
 **5. Criteria and pass test**
-**Pass test:** every fact above is graded, and every later entry traces to one or states its assumption. Written in the S14-00 pass; closes with this issue.
+**Pass test:** every fact above is graded, and every later entry traces to one or states its assumption. CONFIRMED: the build rechecked the inventory and the merge closed this record.
 
 **Ramifications**
 A wrong fact here missizes later entries. The re-check in S14-01.2 limits that. Nothing changes for users.
@@ -25565,7 +25565,7 @@ A wrong fact here missizes later entries. The re-check in S14-01.2 limits that. 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/media-references`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 CONFIRMED: migration 0017 adds file title, alt text and confirmation time, accepts GIF and WebP, and adds the version media reference list. The upload confirmation route and screen, version writes, download extensions and tests are included. Architecture and design records match the implementation.
@@ -25588,7 +25588,7 @@ CONFIRMED: npm test passed 397/397 with zero skips on fresh disposable database 
 CONFIRMED: six local preview screenshots used simulated file data and authentication. At 375 and 1280 pixels the draft shows Confirm file, the form shows Title and Alt text with Save details and Cancel, and the ready row shows the title, Ready and Edit details. The phone actions stack and desktop actions sit beside the file details.
 
 **5. Criteria and pass test**
-CONFIRMED: all requested gates passed with no skipped database tests. The origin matched and the main pin was `8c18aa8c0e65454bc3006af72d6f1d64caae7e6f`. The inventory matched S14-01.1 on that tree.
+CONFIRMED: all requested gates passed with no skipped database tests. The origin matched and the main pin was `8c18aa8c0e65454bc3006af72d6f1d64caae7e6f`. The inventory matched S14-01.1 on that tree. The merge `63c0cd0b9462799f38cd7be07e661fb46dc64b9d` passed 397 tests with zero skips.
 
 **Ramifications**
 Existing pictures and models need one confirmation before future picking. Reference persistence is shared across version writes. The App Storage adapter remains subject to the deployed walk in S14-07.
@@ -25600,7 +25600,7 @@ Existing pictures and models need one confirmation before future picking. Refere
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/media-references`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `feat/media-references` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-01 to Closed with the merge hash and proof, and records each prompt's result.
@@ -25614,7 +25614,7 @@ First commit: the verified merge of `feat/media-references` into `main`, after o
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_01_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+CONFIRMED: origin and both pins matched. The tree diff was 21 files, +406/-55. The merge `63c0cd0b9462799f38cd7be07e661fb46dc64b9d` passed `git diff --check`, `npm run check`, and `npm test` as separate gates. The test run used fresh local database `augmentrart_s14_01_merge_run_235027` and passed 397/397 with zero skips. The local default connection supplied the database route.
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
