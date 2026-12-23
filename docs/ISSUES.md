@@ -26366,7 +26366,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Depends on:** S14-07.1's deploy (both faults are live-site behaviour)
 - **Creates:** none
 - **Changes:** `src/core/aiInstructions.ts`, `src/server/features/ai/routes.ts`, `tests/aiRoutes.test.ts`, `tests/mediaAi.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where they state the rule; the P4 files are completed from the S14-09.1 record
-- **GitHub number:** not yet created
+- **GitHub number:** #193
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
 - **Status:** Open
 - **Source anchor:** the S14-07.1 walk record, pass lines P4 and P5, both FAILED and CONFIRMED on the AI-prompt path (the editor path passed for both). The record stands on `docs/slice-14-deploy` at `119e24d17efb799f1190b376a996fed05a7e6d77` until S14-07.2 merges it.
@@ -26421,6 +26421,46 @@ No code change and no test run. At most one live AI run, only if code and log to
 **Ramifications**
 For users: nothing changes. Cost: none beyond the one permitted run, which is metered and counts against the artist's daily limit.
 
+**Record (S14-09.1, Dec 23, 2026; no status line changed).** Tool Claude Code, regular mode, Medium, driving the owner's Chrome for the Replit workspace. Fresh clone `/private/tmp/augmentrart-s14-09-diagnosis`; origin `https://github.com/cfornesa/augmentrart-app.git` (no correction needed); `main` at `ab08a13b6f1d668aea46d5eab65cb2d69efdca2b` as pinned; branch `fix/ai-3d-create`. The source on this pin equals the deployed pin `4c5650318e169f88afda6814f7d36c3a938ca1ad` (the diff between them is `docs/ISSUES.md` only). CONFIRMED.
+
+**1. Deliverables (record).** This record, the GitHub number #193, and S14-09.2's P4 section and file list, in `docs/ISSUES.md` only.
+
+**2. Functionalities (record).**
+
+*Production log* (Replit Production Database view, read-only mode, SELECT only). `ai_runs` 5 and 6: `create`, `failed`, `ai_bad_output`, model `mistral-small-latest`, 510 input tokens each, 610 and 796 output tokens, 4 and 5 seconds. The log holds no field for which check failed, and the route writes no log line for a refusal. CONFIRMED.
+
+*The checks that can answer `ai_bad_output` on a create, in run order.* CONFIRMED (code).
+1. `src/server/ai/generate.ts`: the answer text does not parse as JSON.
+2. `checkCreateAnswer` (`src/core/aiRules.ts`): the value is not an object with four string fields. (All three code fields empty is `ai_empty`.) Before both, a refusal, length stop, provider error or empty text each answers its own code.
+3. `routes.ts:81-82` `invalidVersionField`: a code field over 100,000 characters.
+4. `routes.ts:82` `mediaOutputValid`: a model reference and `pieceKind` reads `2d`.
+5. `routes.ts:82` `preservesFileAddresses`: runs only with no media, against empty code, so it cannot fail a create.
+6. `routes.ts:87-91`: the title is rejected. A string cut to 80 characters cannot be rejected by `normalizePieceTitle`, so this cannot fire.
+
+*Instruction text for a 3D create with media.* `CREATE_SYSTEM_INSTRUCTIONS`, then `mediaInstructions(media, 'create')` (`src/core/aiInstructions.ts`): "Use the selected files for their stated intents. Write each address as literal text in the code."; "The app-served /vendor/media-helper.js and the listed files are the only exceptions to the rule against external libraries or network resources."; with a picture, "For a 3D piece load a picture as a texture with AugmentrMedia.loadTexture(address) after loading /vendor/media-helper.js."; with a model, "Make this a 3D piece. Load /vendor/media-helper.js before calling AugmentrMedia.loadModel(address). It returns a promise of a centred group auto-fitted to 3 units. Use model-viewer when appropriate."; then one JSON line per file. No line says how to load the helper, that it sets `window.THREE`, that the group is a Three.js object, or that the piece must build a scene, camera and renderer. CONFIRMED.
+
+*Kind detection.* `src/core/pieceKind.ts`: without an artist override, `3d` needs `<a-scene`, `<model-viewer`, the text `THREE.`, or a `three` import in the HTML or JavaScript fields. CONFIRMED.
+
+*Await facts.*
+- `src/core/pieceDocument.ts:56` puts `generatedCode` in a classic `<script>`, so a top-level `await` is a syntax error. CONFIRMED on this tree.
+- The instructions say nothing about `await`, `async`, `import` or module scripts. **No line invites `await import('/vendor/media-helper.js')` by name or example.** The nearest lines are "so never write a doctype or html, head, body, style or script tags in any of them" and "Load /vendor/media-helper.js before calling AugmentrMedia.loadModel(address). It returns a promise …": together they ask for a load and forbid the tag that does it. That this pushes the model to `await import` is LIKELY (the P5 piece and the run below both open with it).
+- **A second fault under it:** `import()` of the helper fails in the sandbox even inside an async function. `/vendor/media-helper.js` is served with no `Access-Control-Allow-Origin`, and the frame's origin is `null`. In a `sandbox="allow-scripts"` `srcdoc` frame on augmentrart.com, `import()` of it failed ("Failed to fetch dynamically imported module") while a classic `<script src>` loaded it and set `AugmentrMedia` and `THREE`. CONFIRMED.
+
+*The one live run.* **Reason:** the log gives only `ai_bad_output`, which checks 1, 2 and 4 can each write at these token counts, and another create through the site shows no raw answer. **Run:** one call from the Replit workspace shell through the workspace's `generate.ts` and Mistral provider with its own key (not printed or recorded). Five AI source files there hash-matched the pin. It wrote no `ai_runs` row, so it did not use a daily run; it was metered on the provider key. It saved nothing; its three temporary files were removed. **Count: 1.** The P4 prompt and intents are not stored for a failed run, so they were reconstructed with the same two files and their titles and alt texts.
+**Result:** finish `stop`, 502 input and 403 output tokens, checks 1 to 3 passed, `pieceKind` `2d`, so check 4 would refuse it. The deciding parts: `htmlCode` is one empty `div`; the JavaScript opens `await import('/vendor/media-helper.js');`, then `await AugmentrMedia.loadModel(…)`, then `container.appendChild(gemModel)`, treating the group as a page element; it builds no scene and never writes `THREE.`; it does not parse as a classic script.
+
+**P4 cause: LIKELY.** The model is not told how to show the loaded model in a Three.js scene, so it writes code with no 3D marker, and `mediaOutputValid` (check 4) refuses it. The refusal is correct: such a piece would show no model. **Evidence:** log runs 5 and 6 (a normal finish, `ai_bad_output`); the instruction text above; the one run. **Not CONFIRMED:** the two real answers were not stored, the prompt is a reconstruction (502 against 510 input tokens) and it is one run. Checks 1 and 2 are not excluded; the run passed both under the strict JSON schema.
+
+**3. Data structures and algorithms (record).** None built.
+
+**4. Testing (record).** No code change and no `npm test` or `npm run check`. Read-only probes: the log SELECTs, the header read and sandbox-frame check above, and the one live run.
+
+**5. Criteria and pass test (record).** **Met:** the P4 cause is graded LIKELY with its evidence, and the await facts are stated.
+
+**For the owner (not built, not ruled).**
+- The parse check does not catch an `import()` of the helper inside an async function: it parses and then fails in the sandbox. The P4 section below forbids `import` in the instructions only.
+- "Use model-viewer when appropriate" never tells the model to load `/vendor/model-viewer.min.js`, which is also outside the named exceptions. LIKELY such an answer would pass the 3D check and show nothing. Not observed.
+
 #### Prompt S14-09.2: build
 
 - **Kind:** build
@@ -26435,7 +26475,9 @@ Both halves and their tests in one commit, pushed, remote tip verified with `git
 
 *Parse check half (shape settled).* The AI instructions forbid top-level `await` in generated piece code and direct the model to wrap async work in an async function that the code calls. As the backstop to that instruction, the server parses the generated piece code as a classic script, without running it, and refuses the answer when the parse fails, on both AI paths: creates and edits ("Change it"). A top-level `await` is one case the parse refuses. So no AI create and no AI edit saves a piece whose code cannot run.
 
-*P4 half (**diagnosis-dependent**).* The fix for the cause the S14-09.1 record grades. **File list: to be completed from that record before this prompt runs.** The build stops if the grade is below LIKELY, or if the cause sits outside the AI create path.
+*P4 half (**diagnosis-dependent**; completed from the S14-09.1 record, cause graded LIKELY, inside the AI create path).* In `src/core/aiInstructions.ts`, the capability text for pictures and models in a 3D piece states how to do it: put exactly `<script src="/vendor/media-helper.js"></script>` in `htmlCode`, named as the one allowed exception to the no-script-tags rule; never use `import` or `import()` (it fails in the sandbox); the helper sets `window.THREE` and `window.AugmentrMedia`; build the scene in the JavaScript with `new THREE.Scene()`, a camera, lights and a `new THREE.WebGLRenderer()`, add the loaded group to the scene (it is not a page element) and render in a loop; await the helper calls inside an async function that the code calls. The 3D check in `routes.ts` stays as it is.
+
+**File list (P4 half):** `src/core/aiInstructions.ts`, `tests/mediaAi.test.ts` (the instruction text holds these rules; failing before the fix). `src/server/features/ai/routes.ts` and `tests/aiRoutes.test.ts` belong to the parse check half.
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-09.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-09; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
 
