@@ -26041,7 +26041,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Changes:** `docs/ISSUES.md` (the review record) only
 - **GitHub number:** 190
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the slice 14 scope list and the S14-01 to S14-05 build records
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** none (read-only review of the merged code).
@@ -26059,7 +26059,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Model:** Claude Haiku 5.5
 - **Mode:** read-only; the record is the only document change
 - **Branch:** `docs/slice-14-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A review of the merged slice 14: each scope item against its build; the gate on every write path; references absent from public responses; draft files never pickable; the no-reference prompt; the helper inside the sandbox; old versions and existing files.
@@ -26139,7 +26139,7 @@ For users, nothing changes by this record. B1 needs its own entry, or an owner r
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-14-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `docs/slice-14-review` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-06 to Closed with the merge hash and proof, and records each prompt's result.
@@ -26160,6 +26160,26 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 
 **Ramifications**
 A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+**Close-out record (S14-06.2, Dec 23, 2026).** Tool Codex, model GPT Luna 6.1, mode Medium. The fresh clone's origin was `https://github.com/cfornesa/augmentrart-app.git`. Both pins matched. Merge commit `e593be319a2931b0dac2396e3280bdb006fe2539` has parents `653f22a153913bfe9ccf910e231a9e1b55c85630` and `ac30ef1038fa8795226ff9e6be9f4d8ff7a8f07e`.
+
+**1. Deliverables**
+Merged the review record into main and closed the three S14-06 status lines. B1 remains recorded with its S14-08 fix entry. The S14-06.1 findings and grades stand.
+
+**2. Functionalities**
+None. The merge changes no application behaviour.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+The branch diff contained only `docs/ISSUES.md`, 49 additions and zero removals. `git diff --check` passed. `npm test` passed 407, failed 0, skipped 0 on fresh disposable database `augmentrart_s14_06_merge_run_052016`. The local default connection worked without a password. `psql -l` reported a catalog version mismatch, and a direct connection succeeded. `npm run check` passed separately.
+
+**5. Criteria and pass test**
+The merge and this close-out are on main. The file has 540 status lines. Slices 9–13 have 0 Open and 32, 49, 37, 25 and 193 Closed respectively. Slice 14 has 3 Open and 22 Closed. The push and remote tip are verified in the run report.
+
+**Ramifications**
+Users see no change. The review record is on main. The S14-08 fix and deploy remain separate work.
 
 ### S14-07: Replit deploy and deployed walk (slice 14), with the owner's read
 
