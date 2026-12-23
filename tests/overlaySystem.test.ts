@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { floatAmount, MovementCross, TURN_REPEAT_MS } from '../src/web/components/scheme/MovementCross.js';
-import { OverlayDialogPanel } from '../src/web/components/WallOverlay.js';
+import { ExhibitScreenshotControl, OverlayDialogPanel } from '../src/web/components/WallOverlay.js';
 
 test('float speed follows hold length and caps', () => {
   assert.equal(floatAmount(0), 1);
@@ -28,3 +28,11 @@ test('dialog shell exposes its name and close control', () => {
 });
 
 test('turn repeat uses the piece cadence', () => assert.equal(TURN_REPEAT_MS, 90));
+
+test('exhibit screenshot control announces capture progress and failure', () => {
+  const render = (capturing: boolean, captureFailed: boolean) => renderToStaticMarkup(
+    h(ExhibitScreenshotControl, { capture() {}, capturing, captureFailed }));
+  assert.match(render(true, false), /<span role="status">Taking picture…<\/span>/);
+  assert.match(render(false, true), /<span role="status">No picture could be taken\.<\/span>/);
+  assert.doesNotMatch(render(false, false), /role="status"/);
+});

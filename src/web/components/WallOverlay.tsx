@@ -137,6 +137,16 @@ export function ScreenshotButton({ capture, capturing, captureFailed }: ReturnTy
     {captureFailed && <span role="status">No picture could be taken.</span>}</>;
 }
 
+export function ExhibitScreenshotControl({ capture, capturing, captureFailed }: ReturnType<typeof useFrameCapture>) {
+  return <>
+    <IconButton name="Take screenshot" icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M3 7h4l2-3h6l2 3h4v13H3Zm9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" /></svg>}
+      onClick={capture} />
+    {capturing && <span role="status">Taking picture…</span>}
+    {captureFailed && <span role="status">No picture could be taken.</span>}
+  </>;
+}
+
 export type OverlayDialog = 'settings' | 'sound' | 'piano' | 'microphone' | 'camera' | 'download' | 'guide' | 'slideshow' | null;
 export const OverlayDialogContext = createContext<{
   openDialog: OverlayDialog; setOpenDialog(dialog: OverlayDialog): void
@@ -309,8 +319,8 @@ export default function WallOverlay({ pieces, index, select, close, sound, chang
       <IconButton name="Expand view" icon={icon('M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5')} pressed={fullscreen}
         onClick={() => { setOpenDialog(null); void toggle(); }} />
       {!renderFrame && <>
-        <IconButton name="Take screenshot" icon={icon('M3 7h4l2-3h6l2 3h4v13H3Zm9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z')}
-          onClick={() => { setOpenDialog(null); shot.capture(); }} />
+        <ExhibitScreenshotControl capture={() => { setOpenDialog(null); shot.capture(); }}
+          capturing={shot.capturing} captureFailed={shot.captureFailed} />
         {mic && <IconButton name="Microphone" icon={icon('M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0Zm-3 6v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8')} onClick={() => { directMic.current = true; setOpenDialog('microphone'); }} />}
         <IconButton name="Piece controls" icon={icon('M4 7h16M4 12h16M4 17h16')} onClick={() => setOpenDialog('settings')} />
         <IconButton name="Hand gesture guide" icon={<span>?</span>} onClick={() => setOpenDialog('guide')} />
