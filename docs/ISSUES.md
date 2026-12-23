@@ -26800,7 +26800,7 @@ No slice 15 action: Augment Humankind's open cron endpoints and missing AI caps 
 - **Changes:** `docs/ISSUES.md` (the slice 15 section and two recorded lines under slice 17), `docs/DESIGN.md` (slice 15 section), `docs/ARCHITECTURE.md` (a slice 15 planned section)
 - **GitHub number:** not yet created
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the slice 15 scope summary above, the owner rulings of Dec 23, 2026 recorded below, and the amendment of the same day
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** none (documents only); each later entry states its own.
@@ -26821,7 +26821,7 @@ No slice 15 action: Augment Humankind's open cron endpoints and missing AI caps 
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, Medium; documents only after "Write It"
 - **Branch:** `docs/slice-15-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The entry set S15-00 to S15-07 in this section, the slice 15 design section in `docs/DESIGN.md` and the planned section in `docs/ARCHITECTURE.md`, in one commit. GitHub issues are created after the planning merge, in entry order, in milestone 19. No issue is created or edited in this pass.
@@ -26850,7 +26850,7 @@ For users: nothing changes on the live site. A wrong inventory fact would size e
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-15-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `docs/slice-15-planning` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S15-00 to Closed with the merge hash and proof, and records each prompt's result. The eight GitHub issues are then created in milestone 19 and their real numbers recorded in the `GitHub number` lines.
