@@ -7,7 +7,7 @@ import type { Readable } from 'node:stream';
 import { FILE_ADDRESS } from '../../../core/fileAccess.js';
 import { readSetting } from '../../../core/pieceRegistry.js';
 import { pieceKind } from '../../../core/pieceKind.js';
-import { buildPieceDownload, inlinePieceMedia, referencedFileIds, usesModelScript, type InlineFile, type PieceView } from '../../../core/pieceDownload.js';
+import { buildPieceDownload, inlinePieceMedia, referencedFileIds, usesModelScript, usesMediaScript, type InlineFile, type PieceView } from '../../../core/pieceDownload.js';
 import type { EditorStore, EditorView } from '../../db/editorStore.js';
 import type { DownloadStore } from '../../db/downloadStore.js';
 import type { FileStore } from '../../db/fileStore.js';
@@ -17,7 +17,7 @@ import { requireArtist } from '../../requireArtist.js';
 import { bundleZip, downloadExclusion } from './bundle.js';
 
 export type DownloadReaders = { readUserId(request: unknown): Promise<string | null> | string | null; lookup: OwnerLookup; configured: boolean };
-export type DownloadDependencies = { pieces: EditorStore; downloads?: DownloadStore; files?: FileStore; storage?: FileStorage; modelScriptPath: string };
+export type DownloadDependencies = { pieces: EditorStore; downloads?: DownloadStore; files?: FileStore; storage?: FileStorage; modelScriptPath: string; mediaScriptPath?: string };
 
 async function toBase64(stream: Readable): Promise<string> {
   const chunks: Buffer[] = [];
@@ -26,7 +26,7 @@ async function toBase64(stream: Readable): Promise<string> {
 }
 
 export function createDownloadRoutes(deps: DownloadDependencies, readers: DownloadReaders): Router {
-  const { pieces, downloads, files, storage, modelScriptPath } = deps;
+  const { pieces, downloads, files, storage, modelScriptPath, mediaScriptPath } = deps;
   const router = Router();
   async function mediaFor(view: EditorView, artistId: number, shared = false) {
     const wanted = referencedFileIds(view.version);
@@ -38,7 +38,8 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
       }
     }
     const modelScript = usesModelScript(view.version) ? (shared ? '' : await readFile(modelScriptPath, 'utf8')) : undefined;
-    return inlinePieceMedia(view.version, media, modelScript, shared);
+    const mediaScript = usesMediaScript(view.version) && mediaScriptPath ? (shared ? '' : await readFile(mediaScriptPath, 'utf8')) : undefined;
+    return inlinePieceMedia(view.version, media, modelScript, shared, mediaScript);
   }
   function pieceUrl(request: Request, slug: string) {
     const protocol = request.get('x-forwarded-proto') === 'https' ? 'https' : request.protocol;
@@ -55,6 +56,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
     const records = ids.size && files ? (await files.listLiveForArtist(artistId)).filter(file => ids.has(file.id)) : [];
     const sizes = await portableSizes();
     const modelBytes = usesModelScript(view.version) ? (await stat(modelScriptPath)).size : 0;
+    const helperBytes = usesMediaScript(view.version) && mediaScriptPath ? (await stat(mediaScriptPath)).size : 0;
     const code = [view.version.htmlCode, view.version.cssCode, view.version.generatedCode]
       .reduce((sum, text) => sum + Buffer.byteLength(text), 0);
     const empty = { htmlCode: '', cssCode: '', generatedCode: '' };
@@ -62,7 +64,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
       title: view.piece.title, version: empty, view: form, pieceUrl: '', singleZip: true
     }));
     const parts = { ...sizes, code, media: records.reduce((sum, file) => sum + file.sizeBytes, 0),
-      model: modelBytes, chrome: chrome('regular') };
+      model: modelBytes + helperBytes, chrome: chrome('regular') };
     const immersiveParts = { ...parts, chrome: chrome(pieceKind(view.version) === '3d' ? 'world' : 'gallery') };
     const sized: SizedPiece = { regular: parts, immersive: immersiveParts,
       regularBinding: instrumentBinding(view.version.htmlCode),
@@ -129,6 +131,10 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
         entries.set('assets/model-viewer.js', await readFile(modelScriptPath));
         version.htmlCode = version.htmlCode.replace(/\/vendor\/model-viewer\.min\.js/g, 'assets/model-viewer.js');
       }
+      if (usesMediaScript(view.version) && mediaScriptPath) {
+        entries.set('assets/media-helper.js', await readFile(mediaScriptPath));
+        version.htmlCode = version.htmlCode.replace(/\/vendor\/media-helper\.js/g, 'assets/media-helper.js');
+      }
       const assets = selected.engine ? await portableAssets(selected.tracking) : undefined;
       if (assets) {
         entries.set('assets/instruments.js', assets.script);
@@ -143,7 +149,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
       // separate browser fallback for file://; HTTP exports read the actual files.
       const portableFiles: Record<string, string> = Object.create(null);
       for (const [name, content] of entries) {
-        if ((!name.startsWith('assets/media/') && name !== 'assets/model-viewer.js') || typeof content === 'string') continue;
+        if ((!name.startsWith('assets/media/') && name !== 'assets/model-viewer.js' && name !== 'assets/media-helper.js') || typeof content === 'string') continue;
         portableFiles[name] = Buffer.from(content).toString('base64');
       }
       const trackingData = { loader: assets?.loader ?? '', binary: assets?.binary ?? '', model: assets?.model ?? '' };
@@ -156,7 +162,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
       if (selection.theremin) included.push('hand movements');
       const document = buildPieceDownload({ title: view.piece.title, version, contentsCode: view.version, view: form,
         pieceUrl: url.includes('i.replit.com') ? '#' : url, instrumentAssets: assets, binding: selected.binding,
-        shared: true, features: included, singleZip: true, portableFiles: [...paths.values(), ...(usesModelScript(view.version) ? ['assets/model-viewer.js'] : [])] });
+        shared: true, features: included, singleZip: true, portableFiles: [...paths.values(), ...(usesModelScript(view.version) ? ['assets/model-viewer.js'] : []), ...(usesMediaScript(view.version) && mediaScriptPath ? ['assets/media-helper.js'] : [])] });
       entries.set(view.piece.slug + '.html', document);
       const omitted = Object.entries(selection).filter(([, on]) => !on).map(([key]) => key).join(', ') || 'None';
       const zip = bundleZip(entries, [], 'Piece: ' + view.piece.title.replace(/[\r\n]/g, ' ') + '\nExcluded selections: ' + omitted + '\nFor editing, serve the extracted folder over local HTTP to read the current media files. Local file browsing uses portable-data.js as a fallback.');
@@ -178,6 +184,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
       const omitted: { title: string; reason: string }[] = [];
       let assets: Awaited<ReturnType<typeof portableAssets>> | undefined;
       let sharedModel = false;
+      let sharedMedia = false;
       for (const candidate of await downloads.listCandidates(owner.artistId, request.params.kind === 'collection')) {
         if (candidate.deleted) { omitted.push({ title: candidate.title, reason: 'Deleted' }); continue; }
         // A collection may show other artists' public work. Only the owner can download it.
@@ -191,12 +198,14 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
           if (!assets || (bundle.hand && !assets.model)) assets = await portableAssets(bundle.hand);
         }
         if (usesModelScript(view.version)) sharedModel = true;
+        if (usesMediaScript(view.version)) sharedMedia = true;
         const document = buildPieceDownload({ title: view.piece.title, version: await mediaFor(view, owner.artistId, true),
           contentsCode: view.version, view: pieceKind(view.version) === '3d' ? 'world' : 'gallery', pieceUrl: pieceUrl(request, view.piece.slug),
           instrumentAssets: bundle.engine ? assets : undefined, binding: bundle.binding, shared: true, features: choice });
         entries.set(`pieces/${view.piece.slug}.html`, document);
       }
       if (assets) entries.set('assets/instruments.js', assets.script);
+      if (sharedMedia && mediaScriptPath) entries.set('assets/media-helper.js', await readFile(mediaScriptPath, 'utf8'));
       if (sharedModel) entries.set('assets/model-viewer.js', await readFile(modelScriptPath, 'utf8'));
       const zip = bundleZip(entries, omitted);
       response.attachment(`${request.params.kind}.zip`);

@@ -2315,3 +2315,20 @@ unproven. The owner’s retest follows a redeploy.
 **CONFIRMED** The owner-only `POST /api/uploads/:id/confirm` accepts a title and alt text and can update them after confirmation. References contain `fileId`, `intent` and the zero-based `sortOrder`. The shared version writer copies the parent list by default, and restore copies the selected version's list. New references require a live, confirmed image or model owned by the artist. Carried references remain valid for saving after file deletion. Public piece responses and file-serving permissions remain unchanged.
 
 **ASSUMPTION** Confirmation text is limited to 120 characters for the title and 500 for alt text. A version permits 10 references, each with up to 200 characters of intent.
+
+### S14-03 media helper
+
+**CONFIRMED:** The build bundles Three.js 0.183.2 and its GLTFLoader into
+`/vendor/media-helper.js`. Load the classic script before using
+`AugmentrMedia.loadTexture(address)` or `AugmentrMedia.loadModel(address)`.
+Both return promises. The model call returns a centred group whose largest
+bounding dimension is 3, or leaves zero-size models unscaled. The address may
+include a private preview token. Plain 2D images need no helper.
+
+**CONFIRMED:** With the template's Three.js 0.160.1 loaded first, the helper
+preserves the existing `window.THREE` and uses its bundled 0.183.2 internally.
+The browser check measured the returned model with the older global's
+Box3 and retained the same global. Load the template first when using both.
+Without an existing global the helper supplies its own for world steering.
+The build must be regenerated when Three.js changes. Downloads include the
+helper only when the piece loads it.

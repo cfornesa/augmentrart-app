@@ -25790,6 +25790,39 @@ Helper calls (names set by the build): load an image as a texture; load a model 
 **Ramifications**
 Build cost: one bundled script and the download wiring. Keep cost: the helper must be rebuilt when `three` moves. Can break: cross-origin texture loading from the opaque frame; the browser check covers it. Page weight rises only for pieces that use the helper.
 
+**Build result, CONFIRMED**
+
+**1. Deliverables**
+The helper is served at `/vendor/media-helper.js`. Its calls are
+`AugmentrMedia.loadTexture` and `AugmentrMedia.loadModel`. The build bundles
+Three.js and GLTFLoader and includes the helper in downloads that use it.
+
+**2. Functionalities**
+The calls return promises for a texture and a fitted model group. The 2D and
+model-viewer paths remain unchanged.
+
+**3. Data structures and algorithms**
+The core fit calculation offsets the bounding-box centre and scales the
+largest dimension to 3. Zero-size boxes keep scale 1. With the template
+loaded first, the helper preserves the 0.160.1 global and uses its bundled
+0.183.2 internally. The mixed-version browser check measured the model
+through the older global. Without a global the helper supplies its own.
+
+**4. Testing**
+`npm test` passed 402, skipped 0, on a fresh disposable database.
+`npm run check` and `npm run build` passed. Fit tests covered off-centre,
+large, small and zero-size boxes. Chromium loaded private token and public
+textures and a GLB in an allow-scripts sandbox at 375 and 1280 pixels,
+measuring 3. The portable HTML check ran with networking disabled.
+
+**5. Criteria and pass test**
+The gates and sandbox checks passed. Screenshots were captured at both
+widths. The issue remains Open until the owner-approved merge.
+
+**Ramifications**
+The helper adds a bundled script for pieces that use it. Rebuild it when
+Three.js changes. The template CDN version is unchanged.
+
 #### Prompt S14-03.2: merge of `feat/media-helpers`
 
 - **Kind:** merge
