@@ -25392,7 +25392,7 @@ The close-out changes only S13-26 in this file. The entry has zero Open status l
 - **Changes:** `docs/ISSUES.md` (the slice 14 section), `docs/DESIGN.md` (slice 14 section), `docs/ARCHITECTURE.md` (a slice 14 planned note)
 - **GitHub number:** at creation, from #184
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the slice 14 scope list above, written by the reconciliation commit `7b9e69a75dfcf5120990f1e66f1d96902d00bdf1`: "users insert media assets (2D and 3D) into a piece"
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** none (documents only); each later entry states its own.
@@ -25410,7 +25410,7 @@ The close-out changes only S13-26 in this file. The entry has zero Open status l
 - **Model:** Claude Sonnet 5.5
 - **Mode:** Plan Mode, documents only
 - **Branch:** `docs/slice-14-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The entry set S14-00 to S14-07 in this section, the slice 14 design note in `docs/DESIGN.md` and the planned note in `docs/ARCHITECTURE.md`, in one commit. GitHub issues are created after the planning merge (Muse), in entry order, in milestone 14. No issue is created here.
@@ -25439,7 +25439,7 @@ For users: nothing changes on the live site. A wrong inventory fact would size e
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-14-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. Second commit: the close-out that flips the S14-00 status lines to Closed with the merge hash and proof. Muse then creates the eight GitHub issues and records their real numbers in the `GitHub number` lines.
