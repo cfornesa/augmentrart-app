@@ -1317,6 +1317,16 @@ Features do not import each other; the reaction button reaches the piece page, p
 
 No piece format change and no new file type. All rules are in core; screens show data and send actions; calls are relative `/api` paths with a token header. A desktop or mobile app would use the same API, and a shell that does not load pages from our server needs the server address setting already named in slice 5. LIKELY. S6-12 lists anything that would block a web view.
 
+## Slice 14 media assets (planned, not built)
+
+Planned by S14-00, Dec 22, 2026; entries in `docs/ISSUES.md`, S14-00 to S14-07. The text above still describes what is built.
+
+- **File states:** image and model uploads are stored as drafts and become ready when the owner adds a title and alt text. Migration `0017` adds `files.title`, `files.alt_text`, `files.confirmed_at`, widens the content-type check for GIF and WebP, and adds `piece_versions.media_refs`. No new table.
+- **Media reference:** `media_refs` is a JSON list of `{ fileId, intent, sortOrder }`, default empty, so older versions read as no references. No position, scale or rotation: placement lives in the piece code. Every version write path carries it. It is never in a public response. Public file access still follows the code, not the list.
+- **Gate:** one core function (file kind against `pieceKind()`), run at pick, at save and before generation (before a run is reserved). A model is refused on a 2D piece with content; an empty piece accepts either.
+- **AI:** media policy and per-kind capability text live in core, apart from any provider. Generated code writes each asset's literal `/files/<id>` address, which preview tokens and downloads depend on.
+- **Media helper:** served by this app under `/vendor/`, loads image textures and GLB or glTF models; a loaded model is recentred and rescaled so its largest dimension is 3 units.
+
 ---
 
 # Future work standing rules

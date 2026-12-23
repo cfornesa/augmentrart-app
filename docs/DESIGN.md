@@ -709,6 +709,12 @@ Scope level only; the slice 14 planning pass sets screens and words. The scope l
 - **Proof pieces:** the five Augment Humankind types (a 3D piece with 2D and 3D assets; a second 3D piece of the same kind; a 2D piece with a 2D background asset; a second 2D piece of the same kind; a piece with no external assets), each created in the editor and by AI prompt.
 - **Inventory first:** the slice opens with a read-only inventory of what AugmentrART already holds (upload path, file store, any existing media reference shape).
 
+**Planned by S14-00 (Dec 22, 2026; not built).** Full entries are in `docs/ISSUES.md`, S14-00 to S14-07. These stay inside the built tokens, site chrome and accessibility floor.
+
+- **Uploads screen:** a new picture or model reads "Draft" with one short form, Title and Alt text (required), and a Confirm button; then it reads "Ready". There is no preview before storing. Audio is unchanged.
+- **Picker:** one "Add media" control in the editor, in place of "Add a picture" and "Add a 3D model", and the same component on the create screen. It lists ready media by title, takes a plain "What is it for?" line per asset, and orders the set with Move up and Move down. A line says how many files wait for confirm, with a link. No layers panel, no numeric fields.
+- **Gate message:** one sentence beside the picker, announced to assistive technology, naming the asset and the reason: "<title> is a 3D model, and this piece is 2D. Set Piece kind to 3D, save, then add it." The editor's unsaved work is kept.
+
 ## Slice 15: personal spaces and design (not yet built)
 
 - **Site layer,** set by the owner: home, gallery, feed, posts, site chrome, default theme.
