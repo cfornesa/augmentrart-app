@@ -25390,7 +25390,7 @@ The close-out changes only S13-26 in this file. The entry has zero Open status l
 - **Depends on:** slice 13 closed (0 Open / 193 Closed); the Dec 22, 2026 pass 6 reconciliation merged at `8e0e1c426f67895cfa7aeb0b8513d46f03fcbdf0`
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the slice 14 section), `docs/DESIGN.md` (slice 14 section), `docs/ARCHITECTURE.md` (a slice 14 planned note)
-- **GitHub number:** at creation, from #184
+- **GitHub number:** 184
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
 - **Status:** Closed
 - **Source anchor:** the slice 14 scope list above, written by the reconciliation commit `7b9e69a75dfcf5120990f1e66f1d96902d00bdf1`: "users insert media assets (2D and 3D) into a piece"
@@ -25463,6 +25463,8 @@ Nothing on the live site. A parallel documents lane may have moved `main`; merge
 
 **Planning record (S14-00, Dec 22, 2026).** Fresh clone `/private/tmp/augmentrart-slice14-planning`; origin `https://github.com/cfornesa/augmentrart-app.git` (no correction needed); planned against `main` at `8e0e1c426f67895cfa7aeb0b8513d46f03fcbdf0`; branch `docs/slice-14-planning`. Entries written: S14-00, S14-01, S14-02, S14-03, S14-04, S14-05, S14-06, S14-07 (eight, at the cap).
 
+**Record (S14-00, run Dec 22, 2026).** Planning written on `docs/slice-14-planning` at `6975ef48`, merged `4f5c9a2f` and closed out at `78fc86a1`; gates npm test 393/393 and npm run check passed on the merged tree. Counts: S14 22 Open / 3 Closed; whole file 540 status lines. Eight issues created in milestone 14, #184 to #191. #184 closed with proof comment 7976257306. The owner ruled five points on Dec 22, 2026: draft-then-confirm in the Augment Humankind form (title and required alt text, ready before picking); a model refused on a 2D piece with content or set to 2D, an empty piece accepts either; at AI create a picked model makes the request 3D; editor proof pieces may use any editor tool; GLB auto-fit rescales the largest dimension to 3 units.
+
 **Owner rulings, Dec 22, 2026** (rulings to record, not a go to build). CONFIRMED:
 
 1. **Upload and confirm** follows the Augment Humankind form. Upload stores the file as a draft. A confirm step adds a title and a required alt text and makes the file ready. Only ready media can be picked in the editor. There is no preview-before-store step.
@@ -25504,7 +25506,7 @@ Nothing on the live site. A parallel documents lane may have moved `main`; merge
 - **Depends on:** S14-00 merged
 - **Creates:** `src/core/mediaRules.ts`, `src/server/db/migrations/0017_media_assets.sql` (next free number at merge), tests for both
 - **Changes:** `src/core/uploadRules.ts`, `src/server/db/fileStore.ts`, `src/server/db/editorStore.ts`, `src/server/db/workspaceStore.ts`, `src/server/features/uploads/routes.ts`, `src/server/features/editor/routes.ts`, `src/server/features/download/routes.ts`, `src/core/pieceDownload.ts`, `src/web/features/uploads/UploadsPage.tsx`, `src/web/features/uploads/uploadsApi.ts`, the tests that name these, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** at creation, from #184
+- **GitHub number:** 185
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
 - **Status:** Open
 - **Source anchor:** scope item 2 ("a media upload and confirm flow, building on the upload path AugmentrART already holds. Formats as in Augment Humankind: images JPEG, PNG, GIF, WebP; 3D models GLB and glTF only"), item 3 ("media ID, intent text (what the asset is for) and sort order. No position, scale or rotation fields") and item 9 ("a read-only inventory"); owner ruling 1
@@ -25621,7 +25623,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Depends on:** S14-01 merged
 - **Creates:** a shared picker component in `src/web/components/` (name set by the build; it stands outside the features because the editor and create screens both use it and features never import each other)
 - **Changes:** `src/core/mediaRules.ts` (the gate), `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/FilePicker.tsx`, `src/web/features/editor/editorApi.ts`, `src/server/features/editor/routes.ts`, `src/server/db/editorStore.ts`, `src/web/styles.css`, tests (including `tests/e2e/editor.spec.ts` and `tests/e2e/uploads.spec.ts`), `docs/ISSUES.md`, `docs/DESIGN.md`
-- **GitHub number:** at creation, from #184
+- **GitHub number:** 186
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
 - **Status:** Open
 - **Source anchor:** scope item 4 ("pick confirmed media, write the intent per asset, order the set") and item 5 ("an incompatible pick is rejected before generation or save, with a message that names the asset and the reason"); item 1 ("3D pieces can host both 2D and 3D assets; 2D pieces can host only 2D assets"); owner ruling 2
@@ -25699,7 +25701,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Depends on:** S14-01 merged (staged after S14-02 by choice)
 - **Creates:** one app-served media helper (source and build step set by the build prompt, ASSUMPTION on names) served under `/vendor/`; `src/core/mediaFit.ts` (the fit arithmetic); tests
 - **Changes:** `src/server/app.ts`, `package.json` (a build step, if the helper needs one), `src/core/pieceDownload.ts`, `src/core/downloadBundle.ts`, `src/server/features/download/routes.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`
-- **GitHub number:** at creation, from #184
+- **GitHub number:** 187
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
 - **Status:** Open
 - **Source anchor:** scope item 7 ("image refs wired as textures in 3D pieces, and the GLB auto-fit (recentre, rescale to a fixed bounding size) from the Augment Humankind runtime"); S14-01.1 preview and download facts; owner ruling 5
@@ -25777,7 +25779,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Depends on:** S14-02 and S14-03 merged
 - **Creates:** tests for the prompt blocks
 - **Changes:** `src/core/aiInstructions.ts`, `src/core/mediaRules.ts`, `src/server/ai/generate.ts`, `src/server/ai/stub.ts`, `src/server/features/ai/routes.ts`, `src/web/features/create/CreatePage.tsx`, `src/web/features/create/createApi.ts`, `src/server/db/workspaceStore.ts`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** at creation, from #184
+- **GitHub number:** 188
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
 - **Status:** Open
 - **Source anchor:** scope item 6 ("the media policy prompt (no selected refs means no media references in generated code) and per-kind capability prompts ... under any model, service or AI profile") and item 5 ("rejected before generation or save"); owner ruling 3; S14-01.1 AI facts
@@ -25855,7 +25857,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Depends on:** S14-02, S14-03 and S14-04 merged
 - **Creates:** one e2e spec for media proof pieces and small test assets in `tests/fixtures/` (made by the runner; no downloaded art)
 - **Changes:** `tests/e2e/` (the new spec), `src/server/ai/stub.ts` (media answers), `docs/ISSUES.md`
-- **GitHub number:** at creation, from #184
+- **GitHub number:** 189
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
 - **Status:** Open
 - **Source anchor:** scope item 8 ("a 3D piece with 2D and 3D assets; a second 3D piece of the same kind; a 2D piece with a 2D background asset; a second 2D piece of the same kind; a piece with no external assets), each created in the editor and by AI prompt"); owner ruling 4
@@ -25933,7 +25935,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Depends on:** S14-01 to S14-05 merged (or closed by recorded decision)
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the review record) only
-- **GitHub number:** at creation, from #184
+- **GitHub number:** 190
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
 - **Status:** Open
 - **Source anchor:** the slice 14 scope list and the S14-01 to S14-05 build records
@@ -26011,7 +26013,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Depends on:** S14-06 merged and no blocking finding left open
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the deploy and walk record)
-- **GitHub number:** at creation, from #184
+- **GitHub number:** 191
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
 - **Status:** Open
 - **Source anchor:** the slice 14 exit shape: "users insert media into pieces under the standing rule, and the five proof pieces work", made exact below; scope items 1 and 8
