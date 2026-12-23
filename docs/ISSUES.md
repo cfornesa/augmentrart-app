@@ -25691,6 +25691,8 @@ For users: one picker with words about each asset. Behaviour narrows for models 
 **Ramifications**
 **CONFIRMED** The browser proof uses a local authentication and API fixture. A configured signed-in run remains necessary. The issue and prompt stay Open.
 
+**E2E continuation, CONFIRMED:** Full editor 8 passed, 2 failed, 0 skipped; uploads 2 passed, 0 failed, 0 skipped. The thumbnail rerun failed on both projects with the same 20-second first-thumbnail timeout at branch dcb1a65 and pin b8ebb17a, proving a pre-existing failure. Muse carries it to slice 14 review.
+
 #### Prompt S14-02.2: merge of `feat/media-picker`
 
 - **Kind:** merge
