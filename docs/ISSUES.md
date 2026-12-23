@@ -26359,6 +26359,132 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 **Ramifications**
 A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
 
+### S14-09: AI 3D creates refused or broken (walk findings P4 and P5)
+
+(Added Dec 23, 2026 from the S14-07.1 deployed walk, as a fix entry. It runs before S14-07.2 and the slice close.)
+
+- **Depends on:** S14-07.1's deploy (both faults are live-site behaviour)
+- **Creates:** none
+- **Changes:** `src/core/aiInstructions.ts`, `src/server/features/ai/routes.ts`, `tests/aiRoutes.test.ts`, `tests/mediaAi.test.ts`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md` and `docs/DESIGN.md` where they state the rule; the P4 files are completed from the S14-09.1 record
+- **GitHub number:** not yet created
+- **Milestone:** 14, "Slice 14: Media assets and editor insertion"
+- **Status:** Open
+- **Source anchor:** the S14-07.1 walk record, pass lines P4 and P5, both FAILED and CONFIRMED on the AI-prompt path (the editor path passed for both). The record stands on `docs/slice-14-deploy` at `119e24d17efb799f1190b376a996fed05a7e6d77` until S14-07.2 merges it.
+- **Target user profiles:** Aspiring Creator first (the AI create path), then Tinkerer and Independent Interactive Artist
+- **Platform effect:** server only; no screen change planned.
+- **What changes for existing users and pieces:** Nothing stored changes. The aim: an AI 3D create either works or is refused, and no AI create saves a piece that cannot run.
+- **What must not break:** the 2D AI creates and the no-asset create (proven live in the same walk, P6 to P8); the editor path for all five proof kinds; the S14-08 rule (listed references only); refusals before a run, and the run limits
+- **Maintainability criteria:** prompt text stays in core, outside any provider file; the output check is one plain function with its own test cases
+- **Smallest space:** no new field, setting, screen or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S14-09) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+**The two faults, as the walk recorded them.**
+
+- **(a) P4.** An AI create for a 3D piece with a model and a picture was refused twice with `ai_bad_output` ("The AI did not send back a piece. Nothing was saved."), at 610 and 796 output tokens. Each attempt used a daily run. The route does not record which check failed, and the cause is not known (finding F2). Two candidates to start from, which the walk record does not name and which are not a closed list: an answer that was not usable JSON, and an answer that did not read as a 3D piece.
+- **(b) P5.** An AI 3D create saved the draft `spring-jewel-spinner`, which shows "This piece could not run." Its JavaScript starts with `await import('/vendor/media-helper.js')`. The piece document runs that field in a classic script tag (`src/core/pieceDocument.ts`), where a top-level `await` is a syntax error. The piece instructions do not say the field is a classic script (finding F1).
+
+**Owner ruling (Dec 23, 2026; a ruling, not a go to build):** the owner's own walk of slice 14 waits until this fix is merged and P4 and P5 are walked again. S14-07.2 and the slice close wait behind it.
+
+**Not in this entry:** the added picture hiding most of the 3D model (F3; a look judgment, waiting on the owner's walk); the missing thumbnails on new published pieces (F5; the known thumbnail item, its link to the carried test item graded ASSUMPTION); the editor background note on P6 and P7 (F4; both lines passed with a note); the first Save click after a title edit saving only the title (observation only; LIKELY older than this slice).
+
+#### Prompt S14-09.1: diagnosis
+
+- **Kind:** diagnosis
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** regular mode, Medium, read-only
+- **Branch:** `fix/ai-3d-create`, cut from `main`; the record is its only commit in this prompt
+- **Status:** Open
+
+**1. Deliverables**
+The diagnosis record under this prompt in `docs/ISSUES.md`, committed and pushed, remote tip verified with `git ls-remote`. When the P4 cause is graded LIKELY or CONFIRMED, the record also completes S14-09.2's marked section and file list.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-09.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-09; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+The P4 cause is named or returned to the owner as unsettled. The await fault's two facts are stated: how the document runs the code, and what the instructions say today about async code.
+
+**3. Data structures and algorithms**
+None built. Read, in this scope: the production AI-run log's error codes for the failed 3D creates; the create route's output checks in `src/server/features/ai/routes.ts`, in order, with the answer parsing before them; the exact instruction text sent for a 3D create with media (`src/core/aiInstructions.ts`); the piece-kind detection the answer must satisfy; the script form in `src/core/pieceDocument.ts`.
+
+**4. Testing**
+No code change and no test run. At most one live AI run, only if code and log together cannot settle the cause. The record states the reason before the run and counts it.
+
+**5. Criteria and pass test**
+**Pass test:** the P4 cause is graded CONFIRMED or LIKELY with its evidence named, and the await facts are stated.
+
+**Stop line:** no code change. A cause that stays below LIKELY returns to the owner.
+
+**Ramifications**
+For users: nothing changes. Cost: none beyond the one permitted run, which is metered and counts against the artist's daily limit.
+
+#### Prompt S14-09.2: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/ai-3d-create`
+- **Status:** Open
+
+**1. Deliverables**
+Both halves and their tests in one commit, pushed, remote tip verified with `git ls-remote`.
+
+*Await half (shape settled).* The AI instructions forbid top-level `await` in generated piece code and direct the model to wrap async work in an async function that the code calls. The server's output check refuses a generated piece whose code holds a top-level `await`, so a disobedient answer is refused and not saved broken.
+
+*P4 half (**diagnosis-dependent**).* The fix for the cause the S14-09.1 record grades. **File list: to be completed from that record before this prompt runs.** The build stops if the grade is below LIKELY, or if the cause sits outside the AI create path.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-09.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-09; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+An artist's AI 3D create with media gives a piece that runs, or a refusal with nothing saved.
+
+**3. Data structures and algorithms**
+No new structure. The create route's output check gains the top-level `await` refusal, answered as `ai_bad_output` like the other output checks. The check must pass `await` inside an async function, and the word `await` inside a string or a comment. It reads the code and never runs it.
+
+**4. Testing**
+Success tests first, with the stub, for both halves, failing at the head before the fix, in the test files the S14-04 build used (`tests/aiRoutes.test.ts`, `tests/mediaAi.test.ts`). Await cases: a top-level `await` answer is refused with 502 and nothing saved; `await` inside an async function saves; the instruction text holds the rule. `npm test` with zero skips on a fresh disposable database (`augmentrart_s14_09_build_run_HHMMSS`), set inline on that one command, and `npm run check`, as separate commands; `git diff --check` clean. No live provider call.
+
+**5. Criteria and pass test**
+**Pass test:** the new cases failed before the fix and pass after it, and the suite and type check pass. Whether a live model follows the new text stays UNPROVEN until the re-walk.
+
+**Stop line:** stop once the pass test passes. No other walk finding, no screen change.
+
+**Ramifications**
+For users: a broken 3D piece is refused instead of saved. Can break: a refusal still costs a counted run; a check that reads too widely refuses good code.
+
+#### Prompt S14-09.3: merge of `fix/ai-3d-create`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/ai-3d-create`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `fix/ai-3d-create` into `main`, after owner sign-off. Second commit: the close-out that flips the four status lines of S14-09 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S14-09.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S14-09; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_09_merge_run_HHMMSS`, set inline on that one command; never drop or reuse one) and `npm run check` pass as separate commands. Counts are stated on the flips only: four lines move from Open to Closed. The scope check governs: every flipped line stands inside this entry's span, from the `### S14-09` heading to the line before `## Slice 15`.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
+
+**Ramifications**
+A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+**Ramifications (S14-09).** The slice close waits on this fix. After the fix merge the re-walk is narrow (P4, P5, and P9 for the new AI pieces) and belongs to S14-07's completion, not to this entry. The owner's judgment list runs after that re-walk.
+
 ## Slice 15: Personal spaces and design
 
 (The old slice 10, moved whole, with the Dec 17, 2026 additions below. It became slice 11 by the Dec 17, 2026 slice 10 insert, slice 12 by the Dec 18, 2026 slice 11 insert, slice 13 by the Dec 19, 2026 split, slice 14 by the Dec 19, 2026 pass 5 insert, and slice 15 by the Dec 22, 2026 pass 6 insert. Its AI, sharing and profile items moved to slice 16 (numbered 15 before the Dec 22, 2026 pass 6 insert) by the split. Its overlay button layout and control bar organisation items (old items 1 and 12) moved to slice 13 by the pass 5 insert; item numbers here are kept so that pointers hold, and items 1 and 12 are marked below.)
