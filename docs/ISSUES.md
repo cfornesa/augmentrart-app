@@ -22690,7 +22690,7 @@ The record leaves S13-20 open. The owner's iPhone retest remains necessary to es
 - **Model:** GPT-6 (runtime; GPT Luna 6.1 requested)
 - **Mode:** Medium
 - **Branch:** `fix/s13-20-f19-screenshot-status`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -22717,6 +22717,39 @@ Both status spans must render in their respective states, and all requested gate
 **Ramifications**
 
 **UNPROVEN:** The iPhone save cause remains unknown. One phone tap after the owner redeploys can distinguish failure text pointing at capture, progress ending quietly without a file pointing at the save hand-off, and nothing appearing pointing at the tap or handler. This build restores feedback only. The record closes at merge.
+
+#### Prompt S13-20.F19 merge: screenshot status fix
+
+- **Kind:** merge
+- **Tool:** Codex (desktop app)
+- **Model:** GPT-6 (runtime; GPT Luna 6.1 requested)
+- **Mode:** Medium
+- **Status:** Closed
+
+**1. Deliverables**
+
+**CONFIRMED:** Merged `fix/s13-20-f19-screenshot-status` into main with merge commit `0e8d5208690ef140cc3ad2cc408f9f290ad01b24`.
+
+**2. Functionalities**
+
+**CONFIRMED:** The exhibit screenshot control displays capture progress and failure status. Slideshow controls remain unchanged.
+
+**3. Data structures and algorithms**
+
+**CONFIRMED:** The existing capture state supplies both status texts. No stored data or algorithms changed in the merge.
+
+**4. Testing**
+
+**CONFIRMED:** `npm test` passed 393/393 with no skips on fresh database `augmentrart_s13_20_f19_merge_run_183809`. `npm run check`, the web build and `git diff --check` passed. The build reported a chunk-size warning.
+
+**5. Criteria and pass test**
+
+**CONFIRMED:** The merge was clean, all gates passed, and the F19 build and merge records both read Closed.
+
+**Ramifications**
+
+**UNPROVEN:** The iPhone save outcome still requires the owner's deployed retest. No deployment or GitHub issue changes were made.
+
 
 ### S13-21: Hand navigation, second fix round: the gestures and the status pill
 
