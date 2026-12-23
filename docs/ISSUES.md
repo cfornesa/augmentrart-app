@@ -25881,7 +25881,7 @@ pushed main tip with `git ls-remote origin refs/heads/main`.
 - **Changes:** `src/core/aiInstructions.ts`, `src/core/mediaRules.ts`, `src/server/ai/generate.ts`, `src/server/ai/stub.ts`, `src/server/features/ai/routes.ts`, `src/web/features/create/CreatePage.tsx`, `src/web/features/create/createApi.ts`, `src/server/db/workspaceStore.ts`, tests, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 188
 - **Milestone:** 14, "Slice 14: Media assets and editor insertion"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** scope item 6 ("the media policy prompt (no selected refs means no media references in generated code) and per-kind capability prompts ... under any model, service or AI profile") and item 5 ("rejected before generation or save"); owner ruling 3; S14-01.1 AI facts
 - **Target user profiles:** Aspiring Creator, Tinkerer, Independent Interactive Artist
 - **Platform effect:** create screen at phone and desktop width; the AI call stays on the server.
@@ -25899,12 +25899,12 @@ pushed main tip with `git ls-remote origin refs/heads/main`.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/media-ai`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The files listed above, plus focused route, prompt and browser tests.
 
-**Result:** Built on `feat/media-ai`; issue remains Open until merge.
+**Result:** Built on `feat/media-ai` and merged to `main` in `276d182eab4e3eafe2243e6822ed4c57f1e28ec6`.
 
 **Stop line:** stop once the pass test passes with the stub. No live provider call.
 
@@ -25934,7 +25934,7 @@ For users: assets by prompt. Longer prompts cost more tokens per run. Can break:
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/media-ai`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `feat/media-ai` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S14-04 to Closed with the merge hash and proof, and records each prompt's result.
@@ -25948,10 +25948,12 @@ First commit: the verified merge of `feat/media-ai` into `main`, after owner sig
 None of its own.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s14_04_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+Origin and both pins matched. The tree diff was 15 files, +258/-19. `git diff --check` passed. `npm test` passed 407, skipped 0 on fresh `augmentrart_s14_04_merge_run_012702`; `npm run check` passed separately.
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of this issue reads Closed.
+
+**Result:** Clean no-ff merge `276d182eab4e3eafe2243e6822ed4c57f1e28ec6`. The close-out records the build and merge proofs. Live model compliance remains unproven until S14-07.
 
 **Ramifications**
 A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
