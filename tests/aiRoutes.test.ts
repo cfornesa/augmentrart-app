@@ -544,3 +544,60 @@ test('create without references refuses a file address', async () => {
     assert.deepEqual(data.finished, [{ id: 1, status: 'failed', error: 'ai_bad_output' }]);
   }, { result: { ok: true, value: { ...answer, htmlCode: '<img src="/files/' + 'a'.repeat(32) + '">' }, inputTokens: 1, outputTokens: 1 } });
 });
+
+for (const [name, path, code, status] of [
+  ['create top-level await', 'create', 'await fetch("https://example.com");', 502],
+  ['create syntax error', 'create', 'const = ;', 502],
+  ['edit top-level await', 'edit', 'await fetch("https://example.com");', 502],
+  ['edit syntax error', 'edit', 'const = ;', 502],
+  ['create valid script', 'create', 'const value = 1;', 201],
+  ['edit valid script', 'edit', 'const value = 1;', 201],
+  ['async function await', 'create', 'async function f() { await work(); }', 201],
+  ['await in strings and comments', 'edit', 'const word = "await"; // await\n/* await */', 201],
+  ['media helper import', 'create', 'async function f() { await import("/vendor/media-helper.js"); }', 502],
+  ['vendor import', 'create', 'async function f() { await import("/vendor/other.js"); }', 502],
+  ['files import', 'edit', 'async function f() { await import("/files/item.js"); }', 502],
+  ['remote create import', 'create', 'async function f() { await import("https://example.com/mod.js"); }', 201],
+  ['remote edit import', 'edit', 'async function f() { await import("https://example.com/mod.js"); }', 201],
+  ['import in strings and comments', 'edit', 'const word = "import("; // import("/x")\n/* import("/x") */', 201],
+  ['relative import', 'create', 'import("../module.js");', 502],
+  ['protocol-relative remote import', 'create', 'import("//example.com/module.js");', 201],
+] as const) test('AI script check: ' + name, async () => {
+  await withServer(async (url, data) => {
+    const response = path === 'create' ? await post(url) :
+      await postEdit(url, 'my-world', { baseVersionId: 7, target: 'js', prompt: 'Change the code' });
+    assert.equal(response.status, status);
+    assert.equal(data.saved.length + data.editSaves.length, status === 201 ? 1 : 0);
+    if (status === 502) {
+      assert.deepEqual(await response.json(), { error: 'ai_bad_output' });
+      assert.deepEqual(data.finished, [{ id: 1, status: 'failed', error: 'ai_bad_output' }]);
+    }
+  }, path === 'create'
+    ? { result: { ok: true, value: { ...answer, generatedCode: code }, inputTokens: 1, outputTokens: 1 } }
+    : { editResult: { ok: true, value: { edits: [{ field: 'generatedCode', find: 'document.body.dataset.ready = "yes";', replace: code }] }, inputTokens: 1, outputTokens: 1 } });
+});
+
+for (const [name, htmlCode] of [
+  ['inline script syntax', '<script>await work();</script>'],
+  ['inline script import', '<script>import("/vendor/other.js");</script>'],
+] as const) test('AI HTML check: ' + name, async () => {
+  await withServer(async (url, data) => {
+    const response = await post(url);
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: 'ai_bad_output' });
+    assert.equal(data.saved.length, 0);
+  }, { result: { ok: true, value: { ...answer, htmlCode }, inputTokens: 1, outputTokens: 1 } });
+});
+
+for (const target of ['absolute', 'protocol-relative'] as const) test('AI script check: own origin ' + target, async () => {
+  await withServer(async (url, data) => {
+    data.generator.create = async () => ({
+      ok: true, value: { ...answer, generatedCode: 'import(' + JSON.stringify(target === 'absolute' ? url + '/module.js' : url.replace(/^http:/, '') + '/module.js') + ');' },
+      inputTokens: 1, outputTokens: 1,
+    });
+    const response = await post(url);
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: 'ai_bad_output' });
+    assert.equal(data.saved.length, 0);
+  });
+});

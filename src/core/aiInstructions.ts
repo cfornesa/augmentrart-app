@@ -6,7 +6,8 @@ export const CREATE_SYSTEM_INSTRUCTIONS = `Create one self-contained interactive
 The app builds the page from your fields, so never write a doctype or html, head, body, style or script tags in any of them.
 htmlCode: only the elements that go inside the page body.
 cssCode: only CSS rules.
-generatedCode: only JavaScript, which runs after the HTML is on the page. Never repeat HTML or CSS here.
+generatedCode: only JavaScript, which runs as a classic script after the HTML is on the page. Never repeat HTML or CSS here.
+Never use top-level await. Wrap async work in an async function and call that function from the code.
 Anything a tap is meant to show must have a visible size on screen.
 For click positions, use window.augmentrartPoint(event, element). Set a named area in the augmentrart settings element only when the person asks for it in plain words.
 Be imaginative. Before anyone touches it, the piece must already show a clearly visible, moving scene.`;
@@ -25,6 +26,7 @@ export const CLICK_REPAIR_PROMPT = `Repair this piece so clicks land where the a
 
 export function editSystemInstructions(target: AiTarget): string {
   if (target === 'js') return `Make only the requested change to the js target. Return find-and-replace edits against the supplied code. Preserve unrelated code.
+Never use top-level await. Wrap async work in an async function and call that function from the code.
 When the requested edit is exactly "${CLICK_REPAIR_REQUEST}", use these internal repair instructions:
 ${CLICK_REPAIR_PROMPT}`;
   if (target === 'settings') return `Change only registered attributes on the augmentrart-settings element. Return find-and-replace edits against HTML. Preserve all other code. Allowed settings: ${PIECE_SETTINGS.map(item => `${item.name} (${item.attribute}): ${item.values.join('|')}; default ${item.default}`).join('. ')}. For recurring audio, use an uploaded audio file path /files/ followed by its 32-character lowercase hexadecimal ID, or an empty value to clear it. Sound effects are a comma-separated ordered list of bitcrusher, flanger and ringmodulator, without repeats. An empty value disables effects. For immersive settings, same inherits the regular value. Piece kind is an artist override.`;
@@ -39,10 +41,13 @@ export function mediaInstructions(refs: readonly PromptMedia[], mode: 'create' |
       : 'Include no media references in the generated code.';
   const blocks = [policy, 'The app-served /vendor/media-helper.js and the listed files are the only exceptions to the rule against external libraries or network resources.'];
   if (refs.some(ref => ref.role === 'image')) {
-    blocks.push('For a 2D piece show a picture with an img element. For a 3D piece load a picture as a texture with AugmentrMedia.loadTexture(address) after loading /vendor/media-helper.js.');
+    blocks.push('For a 2D piece show a picture with an img element. For a 3D piece load a picture as a texture with window.AugmentrMedia.loadTexture(address).');
   }
   if (refs.some(ref => ref.role === 'model')) {
-    blocks.push('Make this a 3D piece. Load /vendor/media-helper.js before calling AugmentrMedia.loadModel(address). It returns a promise of a centred group auto-fitted to 3 units. Use model-viewer when appropriate.');
+    blocks.push('Make this a 3D piece. Load a model with window.AugmentrMedia.loadModel(address). It returns a promise of a centred group auto-fitted to 3 units.');
+  }
+  if (refs.some(ref => ref.role === 'image' || ref.role === 'model')) {
+    blocks.push('For a 3D piece put exactly <script src="/vendor/media-helper.js"></script> in htmlCode. This is the one allowed exception to the no-script-tags rule. Never use import or import() for this app’s files; it fails in the sandbox. The helper sets window.THREE and window.AugmentrMedia. In JavaScript create new THREE.Scene(), a camera, lights and a new THREE.WebGLRenderer(). Add the loaded group to the scene; the group is not a page element. Render in a loop. Await helper calls inside an async function and call that function from the code.');
   }
   if (refs.length) blocks.push('Selected files (in order):\n' + refs.map(ref => JSON.stringify({
     address: '/files/' + ref.fileId, title: ref.title, altText: ref.altText, intent: ref.intent, role: ref.role,

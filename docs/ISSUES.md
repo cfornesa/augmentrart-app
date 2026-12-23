@@ -26506,6 +26506,18 @@ Success tests first, with the stub, for both halves, failing at the head before 
 **Ramifications**
 For users: an AI create or AI edit whose code cannot run, or imports a file of this app with `import()`, is refused instead of saved. Can break: a refusal still costs a counted run; a check that reads too widely refuses good code.
 
+**Build record (S14-09.2, Dec 23, 2026).** Status remains Open. Tool Codex, requested model GPT Luna 6.1, mode Medium. Fresh clone `/private/tmp/augmentrart-s14-09-build` had the required origin `https://github.com/cfornesa/augmentrart-app.git`. CONFIRMED: main `ab08a13b6f1d668aea46d5eab65cb2d69efdca2b` and branch `14dfbcf608b9dba3f6e0e55681e61746de6d5cbf` matched.
+
+**1. Deliverables.** Updated the two AI route checks, core instruction text and their tests. Updated ARCHITECTURE.md's output-check rule. DESIGN.md describes media support and compatibility without stating this output-check rule, so it is unchanged. This record lands with the build. No status line changed.
+
+**2. Functionalities.** Creates and edits refuse invalid classic scripts and literal local dynamic imports with 502 `ai_bad_output` and no save. The media instructions specify the helper script exception, Three.js scene and async calls, and remove the model-viewer suggestion. The 3D kind check is unchanged.
+
+**3. Data structures and algorithms.** One server function compiles scripts using Node's `vm.Script` without execution and scans literal import targets outside strings, templates and comments. `htmlCode` is inserted into the document and can carry executable inline scripts, so their bodies receive the same checks as `generatedCode`. The helper's external script tag remains allowed. Variable import targets remain outside the check. No dependency or field was added.
+
+**4. Testing.** Stub tests before the fix failed for create and edit top-level await and syntax errors, create helper and vendor imports, edit files imports, relative imports, both own-origin forms, both inline HTML cases and both instruction tests. Each passed afterward. Valid create and edit scripts, async await, words in strings and comments, remote imports and protocol-relative remote imports passed both before and after. CONFIRMED: `npm test` passed 436, failed 0, skipped 0 on fresh database `augmentrart_s14_09_build_run_142317`. `npm run check` passed. The final diff check is recorded with the commit verification.
+
+**5. Criteria and pass test.** The new refusal and instruction assertions failed at the branch head and passed after the fix. Positive cases already passed at the head and remain passing. The 414 prior tests passed. Live model adherence remains UNPROVEN until the re-walk. No provider call was made.
+
 #### Prompt S14-09.3: merge of `fix/ai-3d-create`
 
 - **Kind:** merge

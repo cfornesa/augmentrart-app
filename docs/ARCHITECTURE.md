@@ -1071,7 +1071,7 @@ Nothing is saved on any failure. Every answer is `{ "error": <code> }`, with `fi
 | 422 | `ai_no_change` | a pair matches nowhere, or nothing changed |
 | 429 | `daily_limit` / `app_limit` / `busy` | artist cap, app cap, too many in flight |
 | 502 | `ai_unavailable` | the provider failed or could not be reached |
-| 502 | `ai_bad_output` | the answer is not the expected shape, edits a field it may not, or a field is over the size limit |
+| 502 | `ai_bad_output` | the answer is not the expected shape, edits a field it may not, exceeds a size limit, fails classic-script parsing, or dynamically imports a local target |
 | 502 | `ai_empty` | all three code fields are blank |
 | 502 | `ai_too_long` | the answer hit the output limit |
 | 503 | `ai_not_configured` | no key, or a stub set beside a real key |
@@ -1082,7 +1082,8 @@ The shared guard's answers (401, 404 `no_artist`, 410, 503 `auth_not_configured`
 ## Safety
 
 - AI output is untrusted piece code. It goes into the same frame (`sandbox="allow-scripts"` only) and the same publish flow as hand-written code. The server never runs it, and nothing runs it outside the frame. CONFIRMED [starter5].
-- Code of the right shape that fails when it runs is saved, and the frame shows "This piece could not run." A new piece has no earlier version to undo to, so the way back is to make another or to edit the code.
+- On AI creates and edits, the server compiles the JavaScript field and inline HTML scripts as classic scripts without running them. A syntax error or a literal dynamic import of an app-local target answers `ai_bad_output` before saving. Remote imports remain allowed by this check. Targets held in variables are not checked. CONFIRMED [S14-09.2].
+- Code of the right shape that fails when it runs can still be saved, and the frame shows "This piece could not run." A new piece has no earlier version to undo to, so the way back is to make another or to edit the code.
 - The instructions ask for self-contained code with no outside address or library. That is asked, not enforced; the network risk the owner accepted in slice 3 stands. CONFIRMED (owner ruling, Dec 14, 2026).
 - **Sent to the provider:** the prompt and, for an edit, the piece's title and code. No name, email, Clerk id or file token (the saved code never holds a token). The screens say in one line that the words go to an AI service. No further consent step is added. CONFIRMED (owner ruling, Dec 14, 2026).
 
