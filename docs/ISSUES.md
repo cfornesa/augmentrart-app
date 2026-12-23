@@ -26487,6 +26487,26 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 
 **Ramifications (S14-09).** The slice close waits on this fix. After the fix merge the re-walk is narrow (P4, P5, and P9 for the new AI pieces) and belongs to S14-07's completion, not to this entry. The owner's judgment list runs after that re-walk.
 
+
+**Entry merge record (S14-09, Dec 23, 2026).** Tool Codex, model GPT-6 (runtime variant unavailable), mode Medium. This entry merge is separate from S14-09.1 to S14-09.3.
+
+**1. Deliverables**
+CONFIRMED: merge `aad1fe747f11551ca49a53a992759999c679c3c9` brings the fix entry into main. This close-out is the commit containing this record. Its hash is available with `git log -1 --format=%H -- docs/ISSUES.md` at this commit. No status lines flip and the GitHub number remains not yet created.
+
+**2. Functionalities**
+The parse check proves parse-level only. Code that parses and then fails while running still saves. The entry's aim line names the fault class, and the check's proven reach is the parse.
+
+An AI edit on an already-broken piece is refused while the answer does not parse, and each refusal spends a counted run. The code tabs remain the repair path for such a piece.
+
+**3. Data structures and algorithms**
+None changed. This merge carries one document.
+
+**4. Testing**
+CONFIRMED: origin and both pins matched. `git diff --check` passed on the merge and close-out. `npm test` passed 414 with 0 failures and 0 skips on fresh disposable database `augmentrart_s14_09_entry_merge_run_135228`, set inline. `npm run check` passed separately. Counts after the merge and close-out are 547 status lines on the flips-only basis, with slice 14 at 7 Open and 25 Closed. The close-out changes only this entry's merge record.
+
+**5. Criteria and pass test**
+CONFIRMED: the merge has parents `5add7afb1a99bcb9834f8c8d0b397e9b16efa318` and `36043985324f2725f4d81d04c5dbd71f48eedbec` in that order. The pass test requires the close-out on remote main, verified with `git ls-remote origin refs/heads/main`. The fix's own merge prompt S14-09.3 will flip the entry's lines when the fix merges.
+
 ## Slice 15: Personal spaces and design
 
 (The old slice 10, moved whole, with the Dec 17, 2026 additions below. It became slice 11 by the Dec 17, 2026 slice 10 insert, slice 12 by the Dec 18, 2026 slice 11 insert, slice 13 by the Dec 19, 2026 split, slice 14 by the Dec 19, 2026 pass 5 insert, and slice 15 by the Dec 22, 2026 pass 6 insert. Its AI, sharing and profile items moved to slice 16 (numbered 15 before the Dec 22, 2026 pass 6 insert) by the split. Its overlay button layout and control bar organisation items (old items 1 and 12) moved to slice 13 by the pass 5 insert; item numbers here are kept so that pointers hold, and items 1 and 12 are marked below.)
