@@ -20794,7 +20794,7 @@ Step 0: origin and both tips as reported; the diff holds only the files the entr
 - **Changes:** `docs/ISSUES.md` (the review, walk and retest records) only; the deploy changes no source file
 - **GitHub number:** 177
 - **Milestone:** 13, "Slice 13: Viewing surface redesign"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the S13-06 and S13-07 pattern; source items D4, E1, G3, G6
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** Live site on Replit at augmentrart.com; owner devices.
@@ -21093,7 +21093,7 @@ None. The merged source sweep found no “Try again” button. The 41 remaining 
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `feat/replit-deploy-slice13-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The fixes deployed to augmentrart.com (migrations, if any, stated and checked read-only against both databases before the publish), and the walk record at exact 375, 1280 and 1920, signed out and signed in, with every owner check in his words. Includes the live checks: the fallback text beside the pills on the deployed piece page (G3); the missing 375 label (G6); the real-click Fullscreen (B1); "Try again" absent (B10); every overlay button clicked (dead-control rule); whole-screen fullscreen on devices (Q5).
@@ -21239,7 +21239,7 @@ The merge and gates passed. The close-out keeps S13-20.4 and this record Closed 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/s13-20-fixes-walk`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge into `main`, after owner sign-off. The branches and records it merges include the S13-20.6 deploy and walk record (`feat/replit-deploy-slice13-round2`) and the S13-20.7 owner retest round 2 record (`docs/s13-20-owner-retests-round2`), with `feat/s13-20-fixes-walk`; it runs after both. Where S13-20.7 records a pass, the close-out also closes the S13-21 and S13-25 issue lines (Q8). **Second commit:** the close-out that flips every status line of this issue to **Closed** and records the merge hash and the proof. The same commits keep `docs/ISSUES.md` (and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` where the build changed what they state) matching the built result.
@@ -21426,7 +21426,7 @@ CONFIRMED: the F7 prompt, F7 build record and F8 merge record are Closed. The cl
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `feat/replit-deploy-slice13-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Runs after S13-21 to S13-26 are merged (true: they are what it deploys). The fix round deployed to augmentrart.com by the standing deploy pattern of S13-20.3 (migrations, if any, stated and checked read-only against both databases before the publish), and the walk record at exact 375 and 1280, signed out.
@@ -21452,7 +21452,7 @@ The S13-20.3 method and its standing passes, plus each fix entry's live checks.
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode
 - **Branch:** `docs/s13-20-owner-retests-round2`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Runs after S13-20.6 (true: it tests the deployed build). The owner's own retests, recorded in his words: the items of S13-20.4 group 1 (hand pass in the room), group 2 (camera feed and screenshot) and group 5 (iPhone), plus the header, toggle and spacing reads. **Added by the owner (Dec 21, 2026), both group 4 findings:** the microphone retest on Blue Hour Garden, signed in and in a private window (S13-24's pass test), and the exhibit header icon centring (part of S13-23's).
@@ -22757,7 +22757,7 @@ Both status spans must render in their respective states, and all requested gate
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `feat/replit-deploy-slice13-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The fixes deployed to augmentrart.com (migrations, if any, stated and checked read-only against both databases before the publish), and the walk record at exact 375, 1280 and 1920, signed out and signed in, with every owner check in his words. Includes the live checks: the fallback text beside the pills on the deployed piece page (G3); the missing 375 label (G6); the real-click Fullscreen (B1); "Try again" absent (B10); every overlay button clicked (dead-control rule); whole-screen fullscreen on devices (Q5).
@@ -22854,7 +22854,7 @@ No migration was run outside the publish flow. Development was not touched. No m
 - **Model:** Claude Sonnet 5.5 (as named by the starter)
 - **Mode:** regular mode, Medium
 - **Branch:** `feat/replit-deploy-slice13-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R1 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177). The record reads Open in this run; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
 
@@ -22914,7 +22914,7 @@ No migration was run outside the publish flow. Development was not touched. No m
 - **Model:** Claude Sonnet 5.6 (the starter names Claude Sonnet 5.5)
 - **Mode:** regular mode, Medium
 - **Branch:** `feat/replit-deploy-slice13-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R2 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177). The record reads Open in this run; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
 
@@ -22964,7 +22964,7 @@ No migration was run outside the publish flow. Development was not touched. No m
 - **Model:** Claude Sonnet 5.6 (the starter names Claude Sonnet 5.5)
 - **Mode:** the starter names Plan Mode for the record parts; the session ran in auto mode
 - **Branch:** `feat/replit-deploy-slice13-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.6 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177). The record reads Open in this run; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
 
@@ -23028,7 +23028,7 @@ No migration was run outside the publish flow. Development was not touched. No m
 - **Model:** as named by the starter
 - **Mode:** the starter names Plan Mode for the record parts; the session ran in auto mode
 - **Branch:** `feat/replit-deploy-slice13-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R3 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177). The record reads Open in this run; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
 
@@ -23089,7 +23089,7 @@ No migration was run outside the publish flow. Development was not touched. No m
 - **Model:** Claude Sonnet 5.6 (the starter names Claude Sonnet 5.5)
 - **Mode:** the starter names Plan Mode for the record and review parts and Auto Mode for publish and live checks; the whole session ran in auto mode
 - **Branch:** `feat/replit-deploy-slice13-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R4 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177). The record reads Open in this run; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete. The starter asked both to append to the deploy record file and not to change `docs/ISSUES.md`; the owner ruled in the session: append here, on this branch only.
 
@@ -23176,7 +23176,7 @@ No migration was run outside the publish flow. Development was not touched. No m
 - **Model:** Claude Sonnet 5.6 (the starter names Claude Sonnet 5.5)
 - **Mode:** the starter names Plan Mode for the record parts; the whole session ran in auto mode
 - **Branch:** `feat/replit-deploy-slice13-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R5 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177), appended on this branch only; `main`'s `docs/ISSUES.md` is not changed by this run. The record reads Open; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
 
@@ -23245,7 +23245,7 @@ The first local build did not match because the run read a shortened key from th
 - **Model:** Claude Sonnet 5.6 (the starter names Claude Sonnet 5.5)
 - **Mode:** the starter names Plan Mode for the record parts; the whole session ran in auto mode
 - **Branch:** `feat/replit-deploy-slice13-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R6 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177), appended on this branch only; `main`'s `docs/ISSUES.md` is not changed by this run. The record reads Open; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
 
@@ -23325,7 +23325,7 @@ Camera-off feed green was 0% at all six headings.
 - **Model:** Claude Sonnet 5.6 (the starter names Claude Sonnet 5.5)
 - **Mode:** the starter names Plan Mode for the record parts; the whole session ran in auto mode
 - **Branch:** `feat/replit-deploy-slice13-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R7 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177), appended on this branch only; `main`'s `docs/ISSUES.md` is not changed by this run. The record reads Open; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
 
@@ -23412,7 +23412,7 @@ Camera-off feed green was 0% at all six headings.
 - **Model:** Claude Sonnet 5.6 (the starter names Claude Sonnet 5.5)
 - **Mode:** the starter names Plan Mode for the record parts; the whole session ran in auto mode
 - **Branch:** `feat/replit-deploy-slice13-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S13-20.R8 in `docs/ISSUES.md`, grouped under S13-20 (GitHub #177), appended on this branch only; `main`'s `docs/ISSUES.md` is not changed by this run. The record reads Open; the S13-20.5 walk merge carries the close-out. An entry without this note is incomplete.
 
@@ -23479,7 +23479,7 @@ Camera-off feed green was 0% at all six headings.
 - **Model:** GPT-6
 - **Mode:** Medium
 - **Branch:** none (written on main at the walk merge)
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -23521,7 +23521,7 @@ With this record and the walk merge, S13-20 closes. The Chrome hand difference a
 - **Model:** GPT-6
 - **Mode:** Medium
 - **Branch:** none (written on main at the walk merge)
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 
@@ -23537,7 +23537,11 @@ None. Only the S13-20 entry in docs/ISSUES.md changes.
 
 **4. Testing**
 
-Gates pending on the bring-over tree.
+The bring-over tree passed the gates after the authorized rechecks.
+
+- First `npm test` on `augmentrart_s13_20_5_run_190658` passed 390/393. Three failures in `tests/reactionRoutes.test.ts` at lines 61, 75 and 87 returned 404 instead of 401, 404 instead of 200, and `not found` instead of JSON. The file was outside the starter's named retry list.
+- The isolated file passed 3/3 on `augmentrart_s13_20_5_recheck1_run_190855`. The full recheck passed 393/393 on `augmentrart_s13_20_5_recheck2_run_190902`. The first three failures stand as a one-time failure in a new file with the same 404 shape. Cause UNPROVEN.
+- `npm run check` passed. The web build passed using the main checkout's environment, with a large-chunk warning. `git diff --check` passed.
 
 **5. Criteria and pass test**
 
