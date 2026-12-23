@@ -26726,12 +26726,12 @@ CONFIRMED: the merge has parents `5add7afb1a99bcb9834f8c8d0b397e9b16efa318` and 
 4. **Parity.** Each slice 15 feature states its standing for admin users, creators, groups and visitors (matrix below). Groups defer to a later group slice, unnumbered; they do not join slice 17.
 5. **Exploration reflection** (Augment Humankind, Dec 23, 2026; the gap list is in the owner's files): canonical counts, capture feedback, one term and one control per concept, the same defaults across engines, the picker limit placed, and embed attribution deferred to slice 17.
 
-**Open ruling questions** (entries are written on the recommendation; each stays open until the owner rules).
+**Owner rulings on the four questions this plan raised** (Dec 23, 2026, after the plan was pushed: the owner accepted all four recommendations). CONFIRMED. A record, not a go to build.
 
-1. **Duplicate title, what is refused?** Recommended: one artist cannot hold two pieces that are not deleted with the same title, ignoring case; a typed title is refused, an app-supplied one is numbered; existing duplicates are untouched.
-2. **Does replace keep the previous file?** Recommended: yes, with restore. Older piece versions show the new file. Storage grows.
-3. **Scale and rotation?** Recommended: not in slice 15. A large item can be moved or put behind, not shrunk.
-4. **Background default?** Recommended: "Show whole picture". New AI pieces do the same unless asked to fill. Existing pieces are unchanged.
+1. **Duplicate title.** One artist cannot hold two pieces that are not deleted with the same title, ignoring case; a typed title is refused, an app-supplied one is numbered; existing duplicates are untouched.
+2. **Replace keeps the previous file,** with restore. Older piece versions show the new file. Storage grows.
+3. **Scale and rotation** are not in slice 15. A large item can be moved or put behind, not shrunk.
+4. **Background default** is "Show whole picture". New AI pieces do the same unless asked to fill. Existing pieces are unchanged.
 
 **What AugmentrART holds today** (read at `d99c4a03e269d51d0362baf73bf0deb385b384b1`). CONFIRMED unless graded:
 
@@ -26829,7 +26829,7 @@ The entry set S15-00 to S15-07 in this section, the slice 15 design section in `
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-00 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-00; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
 
 **2. Functionalities**
-A reader can tell what slice 15 builds, in what order, what the owner ruled, what is still open and what AugmentrART holds today. No code.
+A reader can tell what slice 15 builds, in what order, what the owner ruled and what AugmentrART holds today. No code.
 
 **3. Data structures and algorithms**
 None built.
@@ -26912,7 +26912,7 @@ The placement field, `applyPlacement`, the controls in the media list, the one A
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-01.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
 
 **2. Functionalities**
-Per listed item: "Over the piece", "Behind the piece" or "Background"; for the first two, a 3×3 position grid and four nudge buttons of 5 percent; for Background, "Show whole picture" or "Fill the frame". "Bring forward" and "Send back" order the items and replace Move up and Move down. Placement is off until the artist chooses; the first choice is Over the piece, centre, and Background starts on Show whole picture (open ruling 4). Models have no Background. The create screen shows no placement control. A picture that the code uses as a texture says "Placed by the piece code." A line says a picture behind the piece does not show through a solid canvas. Removing an item removes its placement; the code element stays as first written.
+Per listed item: "Over the piece", "Behind the piece" or "Background"; for the first two, a 3×3 position grid and four nudge buttons of 5 percent; for Background, "Show whole picture" or "Fill the frame". "Bring forward" and "Send back" order the items and replace Move up and Move down. Placement is off until the artist chooses; the first choice is Over the piece, centre, and Background starts on Show whole picture (ruling 4). Models have no Background. The create screen shows no placement control. A picture that the code uses as a texture says "Placed by the piece code." A line says a picture behind the piece does not show through a solid canvas. Removing an item removes its placement; the code element stays as first written.
 
 **3. Data structures and algorithms**
 Reference: `{fileId, intent, sortOrder, placement?}` with `placement = {layer: "over"|"behind", x, y} | {layer: "background", fit: "contain"|"cover"}`, stored in the existing `piece_versions.media_refs` JSONB. `applyPlacement(code, refs)` removes any earlier managed block, then writes one block into `htmlCode` when at least one reference has placement: a marked style element keyed by `[data-media-id="<id>"]`, and a hidden data element listing the same values for S15-02. It adds `data-media-id` to the `img` or `model-viewer` whose address names that file. Order among placed items follows `sortOrder`. The function is idempotent and ignores the block in content and setting comparisons. It runs on every write that takes new code, with the references that write will carry (an AI edit carries the parent's). The code size limit is checked after it. Cost: at most 10 records and about 2 KB a version, whatever the library size.
@@ -26924,7 +26924,7 @@ Reference: `{fileId, intent, sortOrder, placement?}` with `placement = {layer: "
 **Pass test:** all pass; a picture can be put behind a model, moved off centre and set as a background that shows whole, at both widths, by keyboard only. Defaults are identical for 2D and 3D pieces.
 
 **Ramifications**
-For users: the gem case and the crop can be fixed without code. Can break: piece code that sets its own strong styles on a media element is overridden by placement; the artist removes placement to undo it. Hand edits inside the managed block are lost on the next save. A large item can be moved or put behind but not shrunk (open ruling 3). Keep cost: one block to maintain. Portable: plain JSON.
+For users: the gem case and the crop can be fixed without code. Can break: piece code that sets its own strong styles on a media element is overridden by placement; the artist removes placement to undo it. Hand edits inside the managed block are lost on the next save. A large item can be moved or put behind but not shrunk (ruling 3). Keep cost: one block to maintain. Portable: plain JSON.
 
 #### Prompt S15-01.2: merge of `feat/media-placement`
 
@@ -27198,7 +27198,7 @@ Migration: `files.description TEXT NOT NULL DEFAULT ''`, `files.revision INTEGER
 **Pass test:** all pass; a published piece shows the replaced picture without any code change, and the previous one after restore.
 
 **Ramifications**
-For users: one fix reaches every piece that uses the file, including older versions (open ruling 2). Can break: a replaced model of a different size still auto-fits, but placement tuned for the old one may look different. Cost: storage grows with each replace. Rolling back the code leaves the new columns and table unused.
+For users: one fix reaches every piece that uses the file, including older versions (ruling 2). Can break: a replaced model of a different size still auto-fits, but placement tuned for the old one may look different. Cost: storage grows with each replace. Rolling back the code leaves the new columns and table unused.
 
 #### Prompt S15-04.2: merge of `feat/media-replace`
 
@@ -27267,7 +27267,7 @@ The four fixes and their tests.
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-05.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
 
 **2. Functionalities**
-Create reads "You have N of 10 runs left. Each run comes back 24 hours after you use it." Publishing from the publish page shows "Making the thumbnail", then "Thumbnail saved" or "Thumbnail could not be made. Open the editor to try again." Download menus show sizes near the real ZIP. A typed title the artist already uses is refused with "You already have a piece called <title>. Choose another title."; a title the app supplies (default draft name or AI title) gets " 2", " 3" (open ruling 1).
+Create reads "You have N of 10 runs left. Each run comes back 24 hours after you use it." Publishing from the publish page shows "Making the thumbnail", then "Thumbnail saved" or "Thumbnail could not be made. Open the editor to try again." Download menus show sizes near the real ZIP. A typed title the artist already uses is refused with "You already have a piece called <title>. Choose another title."; a title the app supplies (default draft name or AI title) gets " 2", " 3" (ruling 1).
 
 **3. Data structures and algorithms**
 Capture on publish reuses `thumbnailApi.capture` when the current version has no thumbnail, passed in from `App.tsx` so features do not import each other. LIKELY cause of the nine missing tiles: capture runs only from the editor; the build confirms it before changing anything. ZIP estimate: each part is measured compressed at the ZIP writer's level (6); fixed engine assets are measured once and kept in memory. Titles compare trimmed and ignoring case among the artist's pieces that are not deleted.

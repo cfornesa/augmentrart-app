@@ -2363,7 +2363,7 @@ Order among placed items is `sortOrder`. No placement means the code renders as 
 
 **Replace in place.** Planned migration `0018` (next free) adds `files.description`, `files.revision` and a `file_revisions` table keyed by file ID. Old objects are kept. The file ETag becomes ID plus revision. All library reads and writes are owner-only; thumbnail files are excluded.
 
-**Titles.** Checked in core and in the write transaction, per owner, with no database constraint (open ruling).
+**Titles.** Checked in core and in the write transaction, per owner, with no database constraint (owner ruling, Dec 23, 2026).
 
 ### Feature flags: the capability-registry pattern
 
