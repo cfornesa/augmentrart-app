@@ -26330,6 +26330,111 @@ Each pass line is walked and recorded with its grade. Live AI runs are metered a
 **Ramifications**
 For users: slice 14 is live. Can break: the production migration or App Storage serving of the new formats; P10 and P9 show it. Cost: a deploy and metered AI runs. Rolling back the code leaves the new columns unused and harmless.
 
+**Record (S14-07.1, Dec 23, 2026; no status line changed here, the flip comes in the S14-07.2 merge close-out).** Tool Claude Code, running model `claude-sonnet-5-6` (the entry names Claude Sonnet 5.5), driving the owner's Chrome. Fresh clone `/private/tmp/augmentrart-s14-07-deploy`; origin `https://github.com/cfornesa/augmentrart-app.git` (no correction needed); `main` at `4c5650318e169f88afda6814f7d36c3a938ca1ad` as pinned. Grades: CONFIRMED = seen on the deployed build or read at the named file and line; LIKELY; ASSUMPTION; FAILED = the build does not do what the line says. The walk is automated or simulated; no public, willingness-to-pay or WCAG claim rests on it. No source file changed.
+
+**Result: P4 and P5 FAILED on the AI-prompt path. P1 to P3 and P6 to P11 pass, with the notes below. The owner step is not yet given, so the pass test is not met.**
+
+**1. Deliverables (record).**
+
+*Deploy.* The workspace Git tab fetched and pulled `main`; the owner pressed Republish. Replit deployment `894d1cd1`, listening at 12:21:44 UTC, Dec 23, 2026. Served `index-CD1znf9A.js` (896658 bytes, SHA-256 `c177eb10443e…`), `index-B30WrbG0.css` (71247 bytes, `437b923bccd2…`) and `/vendor/media-helper.js` are byte-for-byte equal to a local `npm ci` and `npm run build` of the pin made with the public Clerk key read from the served file. CONFIRMED. GitHub `main` read the pin after the Pull and before the publish. At the end of the walk it read `5add7afb1a99bcb9834f8c8d0b397e9b16efa318`: five empty "Published your App" commits from earlier publishes (authored Dec 22, 2026) on the pin, with the identical tree `d3f9c9b1`. CONFIRMED. They were unpushed workspace commits; this run did not press Push or Sync Changes, and what pushed them is not known. The log shows `healthcheck / returned status 500` lines while the new instance started; the previous deployment's log holds the same line. CONFIRMED (log); that they are harmless is LIKELY.
+
+*Migration ledger (read-only SELECTs, production).*
+
+| When | Ledger rows | Newest | files | pieces | piece_versions | ai_runs |
+|---|---|---|---|---|---|---|
+| Before publish | 16 | `0016_artist_atmosphere.sql` | 24 | 17 | 37 | 4 |
+| After publish | 17 | `0017_media_assets.sql` | 24 | 17 | 37 | 4 |
+
+`0017` was applied by the deployment's `npm run db:setup`. No other database change was made and no file or row was deleted. CONFIRMED. No migration proposal or approval screen was reported by the owner; LIKELY none showed. The development ledger held 16 rows before the publish, matching production; it was not re-read afterwards.
+
+*File-store proof.* Signed out, the four new files served 200 from the deployed build as `image/webp`, `image/gif`, `model/gltf-binary` and `model/gltf+json`, and the two models rendered. CONFIRMED.
+
+**2. Functionalities (record).**
+
+- **P1. PASS, CONFIRMED.** A WebP, a GIF, a GLB and a glTF uploaded as Draft. The editor picker offered none of them ("5 files wait for confirm"). Saving details with an empty alt text was refused by the form. After title and alt text each read Ready and could be picked. The older `s7-walk.png` now reads Draft: the migration's stated effect, one confirm before it can be picked. It was not confirmed. An empty title was not tried.
+- **P2. PASS, CONFIRMED.** On a 2D piece with an unsaved heading, picking a model showed "Proof gem is a 3D model, and this piece is 2D. Set Piece kind to 3D, save, then add it." The heading stayed in the code box and Save stayed usable.
+- **P3. PASS, CONFIRMED.** Two 3D pieces saved with a picture and a model; two 2D pieces saved with a picture.
+- **P4. FAILED, CONFIRMED (AI path). Editor path passes.** Editor: `/view/blank-piece-7` (GLB and WebP). AI prompt with the same two files: two attempts, both "The AI did not send back a piece. Nothing was saved." (`ai_bad_output`, 610 and 796 output tokens). Each used a daily run. No third attempt.
+- **P5. FAILED, CONFIRMED (AI path). Editor path passes.** Editor: `/view/blank-piece-8` (glTF and GIF). AI prompt: saved as the draft `spring-jewel-spinner`, which shows "This piece could not run." and was not published. Its JavaScript starts with `await import('/vendor/media-helper.js')`; the app runs that field as a classic script (`src/core/pieceDocument.ts:56`), where top-level `await` is a syntax error.
+- **P6. PASS with a note, CONFIRMED.** Editor: `/view/blank-piece-9`. AI: `/view/sunrise-drift`. **Note:** the picker places a picture centred at 60 percent, not as a background. The editor piece's background needed its HTML rewritten by hand (in this walk, set into the code box by a page script).
+- **P7. PASS with the same note, CONFIRMED.** Editor: `/view/blank-piece-10`. AI: `/view/spring-meadow-petals`.
+- **P8. PASS, CONFIRMED.** Editor: `/view/blank-piece-11`. AI: `/view/quiet-night-sky`. Neither page's code holds a `/files/` address.
+- **P9. PASS for the eight published proof pieces, CONFIRMED.** Fresh signed-out Chromium contexts on the owner's Mac (not a Chrome Incognito window) at 375x812 and 1280x800: every listed file answered 200, no page or console error, assets seen in the screenshots. **Not run** for the AI-made 3D pieces of P4 and P5: none is published.
+- **P10. PASS, CONFIRMED.** The eight pieces public before the deploy, signed out at 375 and 1280, before and after: all 200, no errors, no overflow. Six of the 16 pictures were byte-equal; the others differed only in animation position, by eye. Signed-in views of them were not compared.
+- **P11. PASS on the second attempt, CONFIRMED.** A draft with no media, recurring audio set in Controls and saved. "Remove the recurring audio from this piece." answered "The AI could not make that change. Nothing changed." (`ai_no_change`). "Set the recurring audio setting to empty." answered "Changed. Saved as version 3.", with `data-recurring-audio=""`.
+
+*Findings.*
+- **F1 (P5).** An AI-made piece that uses a media helper can be saved with code that cannot run, and the piece instructions do not say the JavaScript field is a classic script (`src/core/aiInstructions.ts`). Cause CONFIRMED for this piece.
+- **F2 (P4).** AI create with a model and a picture was refused twice. The route does not record which check failed; the cause is not known.
+- **F3.** In the editor path the added picture sits over the middle of the model and hides most of it (`src/core/pieceInsert.ts`). CONFIRMED.
+- **F4.** The editor offers no way to make a picture the background without editing code (P6, P7). CONFIRMED.
+- **F5.** Seven of the eight published proof pieces have no thumbnail. Cause unknown; the walk left each editor within seconds of saving. Whether it relates to the carried thumbnail test item is an ASSUMPTION.
+
+*Observations.*
+- After a title edit, the first click on Save only saves the title (the box renames on blur and disables Save). CONFIRMED as seen; LIKELY older than this slice.
+- The pieces that use `model-viewer` show the camera and hand controls with the line "Module-only Three.js cameras cannot be steered automatically."
+
+*Left on production.* Four uploads; eight published proof pieces (public, and in the platform room by default); two drafts, `spring-jewel-spinner` and "P11 audio check". Public pieces went from 8 to 16. Nothing was deleted.
+
+**3. Data structures and algorithms (record).** One migration applied by the deployment: `0017`. No code, dependency or format change.
+
+**4. Testing (record).** As above. **Live AI runs: 8 today** (six creates, two changes), read from production `ai_runs`: 5 done, 3 failed. The limit of 10 a day was not reached, so no line waits for another day. `npm test` and `npm run check` were not run: this run changes no source file. The test files were generated for this walk, not the repo fixtures. The pre-existing thumbnail e2e test was not run.
+
+**5. Criteria and pass test (record).** **Not met:** P4 and P5 fail on the AI path, and the owner step is not yet given. **Not run:** P9 for the two AI-made 3D proof pieces; a Chrome Incognito pass; phone hardware.
+
+**Ramifications (record).** For users, slice 14 is live and pictures and models need one confirm. The editor path works for all five types; AI creation of 3D pieces with a model did not produce a working piece in this walk. F1 and F2 need their own entry or an owner ruling before slice 14 can be called met; this prompt fixes nothing.
+
+**Re-walk (S14-07 completion, Dec 23, 2026): the S14-09 fix re-deployed, then P4, P5 and P9 walked again.** No status line changed here. This section supersedes the P4 and P5 grades above and adds to P9; the other lines were not walked again. No source file changed.
+
+*Deploy.* Replit was synced to `main` `3690532e13a5e838225130c6232138fa149d2258` through the Git tab (Fetch and Pull), and the owner published (the owner reports deployment `894d1cd1`, the same id as the first walk). The Publishing panel showed the app Live, published after that Pull. CONFIRMED. The live script, style sheet and media helper match a local build of that tree byte for byte; the fix changes server code only, so those three files are unchanged and do not by themselves show the new server is running. That the publish carried the new server code is LIKELY. GitHub `main` also holds one later empty "Published your App" commit, with no file difference.
+
+*Ledger and counts.* After the publish and before any create: ledger 17 rows, newest `0017_media_assets.sql`, 30 files, 27 pieces, 56 versions, 12 AI runs, all as before the publish. No schema change was applied. CONFIRMED. After the two creates: ledger 17, 30 files, 29 pieces, 58 versions, 14 AI runs.
+
+*Run budget.* 8 counted runs in the last 24 hours before the publish, so 2 remained. Both were used; there was no third.
+
+*P4: **pass**, CONFIRMED.* The walk's first request, word for word and with its two intents, with "Proof gem" (GLB) and "Proof sunrise" (WebP). The run is `done` with no error, 647 input and 674 output tokens. It saved "Evening Gem with Sunrise Panel". The deciding lines: the HTML loads `/vendor/media-helper.js` with a plain script tag; the script has no `import`, builds `new THREE.Scene()`, awaits `window.AugmentrMedia.loadModel` and `loadTexture` inside an `async function`, and calls `scene.add(gemGroup)`.
+
+*P5: **pass**, CONFIRMED.* The walk's other 3D request, word for word and with its two intents, with "Proof jewel" (glTF) and "Proof meadow" (GIF). The run is `done` with no error, 634 input and 571 output tokens. It saved "Spring Jewel Spinner" as `spring-jewel-spinner-2`; the broken draft `spring-jewel-spinner` was not touched. Same shape: plain script tag, no `import`, a `THREE` scene with `scene.add(jewelGroup)`, inside an `async function`. Both pieces ran signed out, with model and picture visible and moving, so P4's piece also meets the run-as-visitor check.
+
+*P9 for the two new pieces: **pass**, CONFIRMED.* Both were published without a description, then opened in fresh signed-out Chromium contexts at 375×812 and 1280×800 (`/view/evening-gem-with-sunrise-panel`, `/view/spring-jewel-spinner-2`). No page, console or request error; no "could not run"; no sideways overflow. Every named file answered 200: the media helper as `text/javascript`, the gem as `model/gltf-binary`, the sunrise as `image/webp`, the jewel as `model/gltf+json`, the meadow as `image/gif`. This covers these two pieces only; the two failed runs of the first walk saved nothing, and the broken draft is not published.
+
+*Left on production.* Two more published pieces, public and in the platform room by default. Nothing was changed or deleted.
+
+*Limits.* One run each shows the fix worked for these two requests; it does not show that every 3D request will. `npm test` and `npm run check` were not run: no source file changed. The owner's judgment list is still open.
+
+**Repair (S14-07 judgment item 7, Dec 23, 2026).** No status line changed here. The owner ruled that the broken piece must be repaired before slice 14 counts as done. The piece `spring-jewel-spinner` was repaired in place through the editor's code tabs and saved as version 2; version 1 is kept. No AI run, deploy or app code change. No other piece was opened for edit.
+
+*As found.* A draft showing "This piece could not run." The JavaScript began with a top-level `await import('/vendor/media-helper.js');`; the HTML was only `<div id="scene"></div>`. CONFIRMED.
+
+*Change.* The HTML gained `<script src="/vendor/media-helper.js"></script>`. In the JavaScript the import line was removed and the rest was wrapped unaltered in `async function main()`, followed by `main();`. CSS, scene, media references and title are unchanged.
+
+*Verification.* After a reload the editor read back the script tag, no `import`, and the awaits inside `main()`; the preview runs. CONFIRMED. The piece is still a draft, so its public address answers "not found" to a signed-out visitor, and **the public visitor view was not run**; publishing is the owner's decision. As a substitute, the saved code (the JavaScript matched by SHA-256) was built with the app's `buildPieceDocument` and run in a `sandbox="allow-scripts"` frame on augmentrart.com, in a fresh signed-out browser at 1280×800: the jewel shows and turns over the meadow ground; the helper, model and picture answered 200; no errors. CONFIRMED for that frame.
+
+*Seen, not changed.* The sky is black: this code never sets a scene background, and its `model-viewer` style rule has no effect.
+
+*Publish and visitor check (Dec 23, 2026).* The owner then ruled: publish the repaired piece and check it at its real address. `spring-jewel-spinner` was published without a description; nothing else about it changed, and no other piece was touched. In a fresh signed-out Chromium context at 1280×800, `https://augmentrart.com/view/spring-jewel-spinner` answered 200; the jewel shows and turns over the meadow ground; the media helper, instruments engine, model (`model/gltf+json`) and picture (`image/gif`) answered 200; no error, no "could not run", no "We could not find that". **Pass, CONFIRMED.** This replaces "the public visitor view was not run" above. The piece is now public and in the platform room by default.
+
+**Owner judgments and later checks (Dec 23, 2026).** Given after the walk: the owner's judgments in the Muse conversation, and Muse's own reads (uploads page, home page, ZIP downloads, visitor views, editor, and the Augment Humankind admin). No status line changed here; no fix is part of this record.
+
+1. *Status words (owner, judgment item 1).* "Ready" and "Draft" on the uploads page are too quiet; they should be far more attention-grabbing. A design finding; no fix in this slice.
+2. *Uploads page (Muse read, CONFIRMED).* The four Proof files read "Ready". `s7-walk.png` reads "Draft"; its title and alt text fields sit behind the Confirm action and are not visible in the list. The two audio entries named "Art Studio 1.mp3" are identical in name, size and date, and carry no status word and no Edit details control: the draft/ready rule does not reach audio, and the page does not say so.
+3. *Create screen wording (CONFIRMED).* The runs line reads "You have 0 runs left today." The limit is 10 runs per artist in a rolling 24 hours, not a calendar day. The words and the rule do not match.
+4. *Library naming (owner observation, not a ruling).* The create screen names no library. For media and 3D work the instructions direct the helper and a Three.js scene; otherwise the model picks. Open.
+5. *The gem (owner ruling): hiding the centre is a fault.* In "Evening Gem with Sunrise Panel" the gem covers the middle of the sunrise picture; only "SU…ISE" of its word shows. The editor has no front/back or position control, and media list order does not move an object in the scene; place comes from the piece code. The owner wants the editor to place layers in front or behind and to set position. A finding for a later slice (home in item 9).
+6. *Thumbnails (Muse count, CONFIRMED).* Muse counted 18 home tiles: 9 with a thumbnail, 9 reading "No picture yet". The nine without are all slice 14 pieces: editor proofs 1 to 4, both new AI 3D pieces, "Sunrise Drift", "Spring Meadow Petals" and "Quiet Night Sky". Editor proof 5 has a thumbnail. This matches the first walk's note and the owner's own sighting. A later signed-out read, after `spring-jewel-spinner` was published, showed 19 tiles, 10 with a thumbnail (that piece has one) and the same 9 without. CONFIRMED.
+7. *ZIP sizes (Muse download, CONFIRMED).* For "Evening Gem with Sunrise Panel" the Full ZIP is 1,100,288 bytes and the Non-Camera ZIP 1,100,296 bytes, 8 bytes larger. The piece declares no camera feature, so neither bundle carries the portable engine, and near-equal sizes are correct; the camera adds size only on pieces that declare it. A separate fault: both buttons estimate "about 4.7 MB" against a real size near 1.1 MB.
+8. *2D background crop (Muse view, CONFIRMED).* "Sunrise Drift" and "Spring Meadow Petals" use their picture as a full cover background; the crop cuts the picture's word ("SUNRISE", "MEADOW") at the bottom edge, and the circles run past the top and bottom edges. A look finding; no ruling on the crop was asked or given.
+9. *Slice home for the new scope (owner ruling, choice C).* Slice 14 closes on its own scope. A new in-between slice takes number 15 and holds the placement capability and the media library first. The admin and workspace parity program (an admin interface on the Augment Humankind model for admin users; workspace-style forms of the same functions for individual users) becomes its own later slice. The existing slices move up by one: Personal spaces and design to 16, Sharing and AI to 17, Platform shells proof to 18, Store and standalone release to 19. Planning runs in the future-slices conversation; this record renumbers nothing. Design direction: AugmentrART's current implementation is the better designed; Augment Humankind's editors are the more robustly implemented; the two are to be combined in ways that limit conflicts, and AugmentrART's versioned saves stand over Augment Humankind's replace-without-backup refine.
+10. *Augment Humankind editor map (Muse exploration, CONFIRMED by read).* Its piece editor has no placement UI either: no front/back control, layer list, numeric position fields or drag canvas; position, rotation and scale live only as code attributes, and its one Position field is list order. Its robustness traits: piece versions, a live preview on the edit screen, a separate managed media library, a status flow and a thumbnail capture button.
+11. *Steering line (observation).* Both new AI 3D pieces show "Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically." under the view. Steering was not tested in the re-walk.
+12. *Two pieces, one title (noticed, unruled).* Two public pieces are titled "Spring Jewel Spinner": the repaired original (black sky) and `spring-jewel-spinner-2` (blue sky). Both are in the platform room; neither was changed for this. Whether one is unpublished or retitled is the owner's call, still open; it does not block the merge.
+
+*Closing judgment (owner, Dec 23, 2026).* Asked for pass or fail on walk items 1 to 6, the owner answered: "It looks like these findings tell the story. We can fold in any remaining items into slice 15 unless they're better fit for this one."
+
+- The findings as recorded are the owner's judgment record for items 1 to 6. No separate pass or fail grade per item will be given, and none is needed: the slice's pass test stands on the walk and re-walk lines.
+- Item 1 stands with the owner's ruling that the status words are too quiet. Items 2 and 3 stand with the gem finding and the owner's fault ruling. Items 4 and 5 stand with the crop finding. Item 6 stands as both pieces running, one finished in look and one minimal by the proof's design.
+- Every remaining open item from the walk folds into the slice 15 planning unless it fits slice 14 better, and none holds slice 14 open: the status-word treatment, the audio state gap and the duplicate audio entry, the runs-line wording, the library-naming observation, the thumbnail gap, the ZIP size estimate, the 2D background crop and the duplicate piece title. The placement capability and the media library already have their slice 15 home by the choice C ruling.
+
 #### Prompt S14-07.2: merge of `docs/slice-14-deploy`
 
 - **Kind:** merge
