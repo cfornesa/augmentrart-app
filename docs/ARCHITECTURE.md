@@ -2332,3 +2332,9 @@ Box3 and retained the same global. Load the template first when using both.
 Without an existing global the helper supplies its own for world steering.
 The build must be regenerated when Three.js changes. Downloads include the
 helper only when the piece loads it.
+
+### S14-04 media AI
+
+**CONFIRMED:** Core builds the media policy and capability text for the shared AI request path. The server resolves owned, confirmed files in selection order and checks compatibility before reserving a run. Deleted files are omitted from edit prompts. A model reference requires a 3D result before saving. The draft writer stores selected references on the first version; edits carry the current version's references forward.
+
+**ASSUMPTION:** Live model adherence remains unproven until S14-07.

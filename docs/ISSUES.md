@@ -25902,7 +25902,9 @@ pushed main tip with `git ls-remote origin refs/heads/main`.
 - **Status:** Open
 
 **1. Deliverables**
-The files listed above.
+The files listed above, plus focused route, prompt and browser tests.
+
+**Result:** Built on `feat/media-ai`; issue remains Open until merge.
 
 **Stop line:** stop once the pass test passes with the stub. No live provider call.
 
@@ -25915,7 +25917,9 @@ The artist picks media on the create screen, writes one plain prompt, and gets a
 Policy block: with no references, add no media references (in an edit, keep the ones already in the code). Capability blocks, added only for the kinds picked: how to show a picture in a 2D piece; how to use a picture as a texture and load a GLB through the S14-03 helper, including the 3-unit auto-fit, in a 3D piece; `model-viewer` where it suits. Each reference is listed with its literal address `/files/<id>`, title, alt text and intent, in order, and code must write the address as that literal text. The create rule "Do not load external libraries or network resources" stays; the app-served helper and the listed files are named as the only exceptions. Order on the server: validate references, run the gate, then reserve the run. A generated piece with a model reference that reads 2D is not saved (`ai_bad_output`). References are stored on the new version; deleted files are left out of the prompt.
 
 **4. Testing**
-`npm test` (database `augmentrart_s14_04_test` or `_2`), `npm run check`, `npm run build`. With the stub: the request text with no references names no media; with each kind it holds the addresses, intents, order and the matching block only; an incompatible edit is refused with no run counted; the same request text reaches any configured provider.
+`npm test` (fresh disposable databases `augmentrart_s14_04_build_run_012302` and `augmentrart_s14_04_build_run_012357`), `npm run check`, `npm run build`. With the stub: the request text with no references names no media; with each kind it holds the addresses, intents, order and the matching block only; an incompatible edit is refused with no run counted; the same request text reaches any configured provider.
+
+**Result:** 407 passed, 0 skipped; check and build passed. Stub and injected provider tests cover policy, capability blocks, ordering, refusal before reservation, output validation and request equality. Simulated screenshots passed at 375 and 1280. The first run failed because a global stub override affected injected provider tests; the second run omitted it.
 
 **5. Criteria and pass test**
 **Pass test:** all pass, and the create screen passes a screenshot check at 375 and 1280. Whether a live model follows the prompts is UNPROVEN until S14-07.

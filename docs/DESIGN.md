@@ -900,3 +900,7 @@ camera behavior awaits the owner’s deployed retest.
 ### Upload confirmation (S14-01)
 
 **CONFIRMED** The uploads screen shows pictures and models as Draft until the artist saves a title and required alt text. Ready files offer Edit details. Existing pictures and models also start as drafts. Audio needs no confirmation. The form and file actions remain available at phone and desktop widths.
+
+### S14-04 create with media
+
+**CONFIRMED in simulated browser checks:** Make a piece opens the shared Media picker. Artists select ready pictures and models, write each intent, reorder the list and describe the piece in one prompt. Selecting a model requests a 3D piece without another control. The create screen was checked at 375 and 1280 pixels.

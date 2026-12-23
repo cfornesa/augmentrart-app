@@ -443,3 +443,33 @@ test('non-Settings edits cannot change any registered control', async () => {
     }, { editResult: { ok: true, value: { edits: [{ field: 'htmlCode', find: before, replace: after }] }, inputTokens: 1, outputTokens: 1 } });
   }
 });
+
+test('incompatible media edit is refused before reserving a run', async () => {
+  await withServer(async (url, data) => {
+    let reservations = 0;
+    data.aiStore.reserve = async () => { reservations++; return { ok: true, id: 1 }; };
+    const fileId = 'b'.repeat(32);
+    const read = data.editorStore.read;
+    data.editorStore.read = async (id, slug) => {
+      const view = await read(id, slug);
+      return view && { ...view, version: { ...view.version, mediaRefs: [{ fileId, intent: 'Planet', sortOrder: 0 }] } };
+    };
+    data.workspaceStore.resolveMedia = async (_id, refs) => refs.map(ref => ({ ...ref, title: 'Moon', altText: 'Round', role: 'model' }));
+    const response = await postEdit(url);
+    assert.equal(response.status, 422);
+    assert.deepEqual(await response.json(), { error: 'media_incompatible', title: 'Moon', reason: 'piece_2d' });
+    assert.equal(reservations, 0);
+    assert.equal(data.editCalls, 0);
+  });
+});
+
+test('a flat create answer with a model is rejected without saving', async () => {
+  await withServer(async (url, data) => {
+    const fileId = 'b'.repeat(32);
+    data.workspaceStore.resolveMedia = async (_id, refs) => refs.map(ref => ({ ...ref, title: 'Moon', altText: 'Round', role: 'model' }));
+    const response = await post(url, { prompt: 'A moon', mediaRefs: [{ fileId, intent: 'Planet' }] });
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: 'ai_bad_output' });
+    assert.equal(data.saved.length, 0);
+  });
+});

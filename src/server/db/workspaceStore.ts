@@ -1,3 +1,4 @@
+import type { MediaRef, PromptMedia } from '../../core/mediaRules.js';
 import { writePieceVersion } from './editorStore.js';
 import { storePool } from './pool.js';
 import { Pool } from 'pg';
@@ -7,8 +8,10 @@ import type { AiPieceCode } from '../../core/aiRules.js';
 
 export type WorkspacePiece = { slug: string; title: string; status: 'draft' | 'active' | 'archived'; updatedAt: string };
 export type WorkspaceStore = {
+  resolveMedia?(artistId: number, refs: MediaRef[]): Promise<PromptMedia[]>;
   listOwnPieces(artistId: number): Promise<WorkspacePiece[]>;
   createDraft(artistId: number, title: string, templateId?: string, content?: {
+    mediaRefs?: MediaRef[];
     code?: AiPieceCode;
     provenance?: { prompt: string; vendor: string; model: string };
   }): Promise<{ slug: string }>;
@@ -17,6 +20,19 @@ export type WorkspaceStore = {
 
 export class PostgresWorkspaceStore implements WorkspaceStore {
   constructor(private readonly pool: Pool) {}
+
+  async resolveMedia(artistId: number, refs: MediaRef[]): Promise<PromptMedia[]> {
+    if (!refs.length) return [];
+    const result = await this.pool.query<{ id: string; title: string; alt_text: string; role: 'image' | 'model' }>(
+      `SELECT id, title, alt_text, role FROM files WHERE id = ANY($1::text[]) AND artist_id = $2
+       AND deleted_at IS NULL AND confirmed_at IS NOT NULL AND role IN ('image', 'model')`,
+      [refs.map(ref => ref.fileId), artistId],
+    );
+    return refs.flatMap(ref => {
+      const file = result.rows.find(row => row.id === ref.fileId);
+      return file ? [{ ...ref, title: file.title, altText: file.alt_text, role: file.role }] : [];
+    });
+  }
 
   async listOwnPieces(artistId: number): Promise<WorkspacePiece[]> {
     const result = await this.pool.query<{
@@ -32,6 +48,7 @@ export class PostgresWorkspaceStore implements WorkspaceStore {
   }
 
   async createDraft(artistId: number, title: string, templateId?: string, content?: {
+    mediaRefs?: MediaRef[];
     code?: AiPieceCode;
     provenance?: { prompt: string; vendor: string; model: string };
   }): Promise<{ slug: string }> {
@@ -48,7 +65,7 @@ export class PostgresWorkspaceStore implements WorkspaceStore {
            VALUES ($1, $2, $3, 'draft', $4) RETURNING id`, [slug, artistId, title, template.library],
         );
         const pieceId = inserted.rows[0]!.id;
-        await writePieceVersion(client, pieceId, null, code, provenance);
+        await writePieceVersion(client, pieceId, null, code, provenance, null, content?.mediaRefs);
         await client.query('COMMIT');
         return { slug };
       } catch (error) {
