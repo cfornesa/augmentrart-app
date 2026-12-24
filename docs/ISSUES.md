@@ -28014,6 +28014,136 @@ The first `npm test` attempt on `augmentrart_s15_08_draft_merge_205350` failed b
 **Ramifications**
 No deployment was performed. The draft branch remains in place, and neither test database was dropped.
 
+### S15-09: Thumbnail backfill fix
+
+- **Depends on:** the S15-07.1 deployed walk record in the S15-07 entry, on branch `docs/slice-15-deploy` at `4f656593aa62c1d6556e3ef97a9c780269689397` (line P8 FAIL, its backfill table and findings; the same record stands on issue #201 as a Muse comment)
+- **Creates:** none
+- **Changes:** `src/web/features/thumbnails/thumbnailApi.ts`, `src/web/features/admin/AdminPage.tsx`, `src/web/App.tsx` only if the wiring there must change, the one of `src/core/thumbnailCapture.ts`, `src/web/features/thumbnails/thumbnailApi.ts` or `src/server/features/thumbnails/routes.ts` that the 415 diagnosis names, the tests named in S15-09.1, and `docs/ISSUES.md`
+- **GitHub number:** 203
+- **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
+- **Status:** Open
+- **Source anchor:** S15-07.1 walk line P8 and finding 1, and the owner's ruling of Dec 23, 2026 adding the "run stopped early" line
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist. The fix serves the admin step directly and every profile that reads piece tiles.
+- **Platform effect:** the web app: the admin page's thumbnail backfill, and possibly thumbnail capture or its checks, as the diagnosis names.
+- **What changes for existing users and pieces:** the admin backfill can finish a long run, and it says what it saved, what it skipped and why, and whether it stopped early. Published pieces without a thumbnail can gain one when the backfill is run. Piece code and versions are not changed, and existing thumbnails are not replaced.
+- **What must not break:** the publish-time thumbnail path (`thumbnailApi.capture` and the editor capture) keeps its current behaviour and messages; the 456-test suite; the server check still refuses a body that is not a PNG within the size limits, unless the diagnosis proves the check itself misreads a valid capture, in which case the fix shape below governs.
+- **Authorization and input checks:** no new route or input. The admin check on the candidate and backfill store routes stays as it is.
+- **Accessibility:** the result counts and the "run stopped early" line are readable as status text; no WCAG conformance claim.
+- **Audience parity:** admin only for the backfill; visitors and creators see only the tiles. No group work.
+- **Maintainability criteria:** each fix has a test that names it and fails without the fix
+- **Smallest space:** no migration, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S15-09) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; each later prompt carries its own same-commit `docs/ISSUES.md` update, and the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+**The failure, as proven** (S15-07.1 walk). The admin backfill ran twice on the live site and saved nothing.
+
+- CONFIRMED: blank pieces 7 and 8: the thumbnail upload was refused with 415 in both runs.
+- CONFIRMED: blank piece 9: the capture produced no image. Blank piece 10: no image in the first run, not reached in the second.
+- CONFIRMED: each run ended when the request for the next piece returned 403, 19 and 16 seconds after the run began. Sunrise Drift, Spring Meadow Petals, Quiet Night Sky and the second Spring Jewel Spinner were never reached.
+- CONFIRMED: after the walk, 8 publicly listed pieces still lack a thumbnail, plus two unlisted pieces (blank pieces 2 and 3).
+- LIKELY: the page's one sign-in token expired mid-run.
+- NOT CHECKED: why the captures for blank pieces 7 and 8 fail the server check.
+
+**Code anchors** (read on the tree of `0a5e46236d2135d87cb5ed99642cb9817979d68f`). CONFIRMED in code unless graded.
+
+- `src/web/features/admin/AdminPage.tsx`, `fillThumbnails`: takes one token from `getToken()` and passes it to the backfill; any throw sets one generic failure state ("We could not load this. Try again.") with no counts and no names.
+- `src/web/features/thumbnails/thumbnailApi.ts`: `backfill(token)` reuses that token for every candidate and store request. `runThumbnailBackfill` collects per-piece capture and store failures and continues, but `next(after)` has no error handling, so a 403 there throws out of the run and the collected results are lost. `storeThumbnail` throws without the HTTP status.
+- `src/server/features/thumbnails/routes.ts`: the candidate and backfill store routes answer 403, not 401, when the token does not resolve to the admin. The store route answers 415 unless the body is a true PNG, at most 640 by 640 pixels and 2 MB, with image data.
+- `src/core/thumbnailCapture.ts`: the `model-viewer` path sends the model's own `toDataURL` image without scaling to 640; the other paths a backfill takes are scaled to 640 or fixed at 640 by 480. Whether blank pieces 7 and 8 take that path is NOT CHECKED.
+
+**Scope** (the fixes).
+
+- **F1. Fresh token and one retry.** `thumbnailApi.ts`: the backfill takes a token source it can call again, not one fixed token. A candidate or store request that fails with 401 or 403 is retried once with a fresh token. The store request must carry its HTTP status for this. LIKELY the fresh token must be requested uncached (`getToken({ skipCache: true })`).
+- **F2. Partial results are kept.** A candidate request that still fails ends the run by returning the partial results (saved count and the per-piece failures so far), marked as stopped early. It never throws them away.
+- **F3. The page shows the result.** `AdminPage.tsx`: the wiring passes the token source. Whenever the run returns, including a run that ended early, the page shows the saved count, the skipped count and each failed piece's name and cause. The generic failure message remains only for a failure before the run starts. `src/web/App.tsx` changes only if the wiring there must.
+- **F4. "Run stopped early" line** (owner ruling, Dec 23, 2026; a ruling, not a go to build). When the run returns partial results because a step failed after its retry, the page shows a line saying the run stopped early, next to the counts and the failure list. It stands in `AdminPage.tsx`. A failed store does not end a run; it is recorded per piece and the run continues.
+- **F5. The 415, diagnosis first.** Before any fix for it, reproduce the capture for blank pieces 7 and 8 (their saved code, run locally) and record the actual image type and dimensions produced. Candidate causes to test: dimensions above 640 on one axis (for example a `devicePixelRatio`-scaled canvas), or bytes that are not a PNG. The fix then follows the proven cause, inside `src/core/thumbnailCapture.ts`, `thumbnailApi.ts` or `routes.ts` (the capture, the client check, or the server check), one of them as the evidence names. If the proven cause sits outside those three files, the build stops and reports instead of widening on its own.
+- **Kept:** a no-image capture is recorded with its cause and the run continues (`runThumbnailBackfill` does this today); the page shows it.
+
+**Where this entry stands.** S15-09 is a tenth entry over the slice's stated cap of eight; the slice "Order" paragraph is not edited by the pass that drafted it. The S15-07 entry's "Depends on" line is not edited. The live re-run of the backfill and the P8 re-grade belong to S15-07's record, not to this entry; S15-07.2 does not merge until that re-grade is recorded.
+
+#### Prompt S15-09.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `fix/thumbnail-backfill`
+- **Status:** Open
+
+**1. Deliverables**
+Fixes F1 to F5 as written above, their tests, and this entry's build record with the diagnosis (the image type and dimensions captured for blank pieces 7 and 8, and the proven cause). Scope is the files the entry's "Changes" line names. Tests: `tests/thumbnailsBackfill.test.ts` extended for the token retry, the partial-results return and the store-refusal record; the capture or server test that the diagnosis names; the admin page result display, including the "run stopped early" line, where an existing test home fits (no unit test mounts `AdminPage` today; the mocked-auth mount pattern of `tests/uploadsGuard.mount.tsx` with `tests/e2e/public.spec.ts` is the nearest).
+
+**Working rules (the Karpathy four).** Think before coding: state assumptions, and stop and ask when unsure. Simplicity first: the smallest change that meets each pass line. Surgical changes: touch only the files in scope. Goal-driven execution: write the failing test first, then make it pass.
+
+**Order and stop line.** The F5 diagnosis comes first, before any fix for the 415. If the proven cause sits outside the three files F5 names, stop and report. At the end: commit and push the branch. No merge, no deploy, no live backfill run, nothing deleted.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-09.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-09; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+A backfill run survives an expired token; a run that cannot go on still reports what it did and says it stopped early; each skipped piece is named with its cause; the captures for blank pieces 7 and 8 save, or are named with their proven cause.
+
+**3. Data structures and algorithms**
+No new stored data. The backfill takes a token source in place of a token string. Each authorized request retries once, with a fresh token, on 401 or 403. The run result gains a stopped-early marker beside `saved`, `skipped` and `failures`, set only when a candidate request still fails after its retry. The publish-time path keeps its own single token and its current errors.
+
+**4. Testing**
+Each fix is proven by a test that fails before the change and passes after; the record names both runs. The marker is proven set on an early end and absent on a full run. Every test run uses one fresh disposable database with a unique time-suffixed name, created through the local Postgres default connection via the `postgres` maintenance database, with `DATABASE_URL` set inline on that test command only; a name is never reused and no database is dropped. `npm test` (the 456 existing tests and the new ones) and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** a backfill run over a test set that holds a long capture list, a first token that expires, one refused capture and one no-image capture completes the run; the result reports the saved count and every skipped piece with its cause. A run whose candidate request fails after the retry returns its partial results, and the page shows them with the "run stopped early" line. The captures for blank pieces 7 and 8 either save or are named with their proven cause. The full suite and check pass; the work is committed and pushed, and the remote tip is verified with `git ls-remote`.
+
+**Ramifications**
+Can break: publish-time thumbnails, if the shared capture or store code changes; the server's refusal of bad bodies, if the check is touched. Production tiles change only when the backfill is run live after a deploy, which S15-07 records.
+
+#### Prompt S15-09.2: merge of `fix/thumbnail-backfill`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/thumbnail-backfill`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `fix/thumbnail-backfill` into `main`, after owner sign-off. Second commit: the close-out on `docs/ISSUES.md` only that flips every status line of S15-09 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-09.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-09; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds the backfill fix. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. The merged tree equals the branch tree. `npm test` runs on the merged tree on one fresh disposable database per test run, with a unique time-suffixed name, created through the local Postgres default connection via the `postgres` maintenance database, with `DATABASE_URL` set inline for the test command only; never reused, never dropped. `npm run check` passes as a separate command.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are pushed, the `main` tip is verified with `git ls-remote origin refs/heads/main`, and every status line of S15-09 reads Closed.
+
+**Ramifications**
+The live re-run and the P8 re-grade follow a deploy and are recorded under S15-07. The branch stays in place; nothing is deleted.
+
+#### S15-09 draft record
+
+**1. Deliverables**
+This entry, on branch `docs/s15-09-entry` from main `0a5e46236d2135d87cb5ed99642cb9817979d68f` (the tree equals that of `b2bd93317f68c82e8d046dc52e9f4e0532499580`). `docs/ISSUES.md` only. GitHub issue #203 already existed; no GitHub write. Run by Claude Code (desktop app), Plan Mode, Medium reasoning; model that ran: Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5).
+
+**2. Functionalities**
+None. Documents only. The owner added the "run stopped early" line to the build scope on the plan view, then released the plan.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+The remote tips of `main` and `docs/slice-15-deploy` matched their pins. The code anchors matched the pinned tree in substance; the facts added beyond the prompt are under "Code anchors" and F1. Status counts move from 576 total to 579; slice 15 from 3 Open / 26 Closed to 6 Open / 26 Closed; slice 14 stays 0 Open / 32 Closed. No test suite was run and no database was used. NOT CHECKED: the cause of the 415; the capture path of blank pieces 7 to 10; why blank pieces 9 and 10 give no image.
+
+**5. Criteria and pass test**
+**Pass test:** the diff is one added block in `docs/ISSUES.md` inside the slice 15 section; three status lines are added, all Open, and none is flipped; the branch is pushed and its tip verified with `git ls-remote`.
+
+**Ramifications**
+Nothing is built, merged or deployed. S15-07 stays Open.
+
 ## Slice 16: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.
