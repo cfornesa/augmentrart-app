@@ -27862,6 +27862,26 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 **Ramifications**
 The S15-07 deploy runs only after this merge. The branch stays in place; nothing is deleted.
 
+#### Draft-merge close-out
+
+**1. Deliverables**
+Merge commit `9ff324577b862d9c4295dc5a69abd5bd429e525b` brings `docs/s15-08-entry` into `main`; this close-out records its proof. The S15-08, S15-08.1 and S15-08.2 status lines remain Open.
+
+**2. Functionalities**
+The merged tree contains the S15-08 draft entry. No application behaviour changes in this documentation merge.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+The first `npm test` attempt on `augmentrart_s15_08_draft_merge_205350` failed before tests ran because dependencies were not installed in the fresh clone (`tsx: command not found`). After `npm ci`, `npm test` passed all 454 tests on fresh database `augmentrart_s15_08_draft_merge_205504`; `npm run check` passed separately against that database. `git diff --check` passed. The merged tree equals the draft branch tree.
+
+**5. Criteria and pass test**
+**Pass test:** the merge commit and this close-out are on pushed `main`, and the remote tip is verified with `git ls-remote`. Status counts remain 575 total; slice 15 at 6 Open / 22 Closed; slice 14 at 0 Open / 32 Closed.
+
+**Ramifications**
+No deployment was performed. The draft branch remains in place, and neither test database was dropped.
+
 ## Slice 16: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.
