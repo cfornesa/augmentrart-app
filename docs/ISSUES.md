@@ -27439,7 +27439,7 @@ The next slice 15 prompt starts from `main` with the built result and its record
 - **Changes:** `docs/ISSUES.md` (the review record) only
 - **GitHub number:** 200
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the slice 15 scope map, parity matrix and the S15-01 to S15-05 build records
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** none (read-only review of the merged code).
@@ -27460,7 +27460,7 @@ The next slice 15 prompt starts from `main` with the built result and its record
 - **Model:** Claude Haiku 5.5
 - **Mode:** read-only; the record is the only document change
 - **Branch:** `docs/slice-15-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A review of the merged slice 15: each scope item against its build; placement on every write path and every surface; one count; owner checks on every new query and route; no list limit left without a home; one term per concept; portable data for later shells.
@@ -27623,7 +27623,7 @@ Each of the first four stops at its first failure, so later fixtures and asserti
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-15-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `docs/slice-15-review` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S15-06 to Closed with the merge hash and proof, and records each prompt's result.
@@ -27644,6 +27644,38 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 
 **Ramifications**
 A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+**Merge result S15-06.2 (Dec 24, 2026). CONFIRMED**
+
+**1. Deliverables**
+Merged `docs/slice-15-review` into `main` with no-ff merge commit
+`941232a5aa0856d8cd29fad3cfc53cc89ee8cd88`. This close-out records the merge,
+the gates and the completed S15-06 status lines.
+
+**2. Functionalities**
+The slice 15 review record is on `main`. No application behavior changes.
+
+**3. Data structures and algorithms**
+None. The merge and close-out change `docs/ISSUES.md` only.
+
+**4. Testing**
+Both remote pins matched. The branch was one commit above pinned `main`, and its
+diff named only `docs/ISSUES.md`; `git diff --check` passed. The merged tree
+matched the review branch tree exactly. `npm test` passed 454, skipped 0, on
+fresh `augmentrart_s15_06_merge_204608`; `npm run check` passed separately.
+The database name supersedes the entry's fixed name under the standing
+one-fresh-database-per-run owner rule.
+
+**5. Criteria and pass test**
+The merge and both gates passed. The three S15-06 status lines are Closed.
+Before close-out: 572 total status lines; slice 15 6 Open / 19 Closed; slice
+14 0 Open / 32 Closed. After close-out: 572 total; slice 15 3 Open / 22
+Closed; slice 14 0 Open / 32 Closed. Both commits were pushed to `main`, and
+the remote tip was verified with `git ls-remote`.
+
+**Ramifications**
+S15-07 can start from a `main` whose review record and merge proof match the
+merged tree. The review branch stays in place; nothing was deleted.
 
 ### S15-07: Replit deploy and deployed walk (slice 15), with the owner's read
 
