@@ -28021,7 +28021,7 @@ No deployment was performed. The draft branch remains in place, and neither test
 - **Changes:** `src/web/features/thumbnails/thumbnailApi.ts`, `src/web/features/admin/AdminPage.tsx`, `src/web/App.tsx` only if the wiring there must change, the one of `src/core/thumbnailCapture.ts`, `src/web/features/thumbnails/thumbnailApi.ts` or `src/server/features/thumbnails/routes.ts` that the 415 diagnosis names, the tests named in S15-09.1, and `docs/ISSUES.md`
 - **GitHub number:** 203
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S15-07.1 walk line P8 and finding 1, and the owner's ruling of Dec 23, 2026 adding the "run stopped early" line
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist. The fix serves the admin step directly and every profile that reads piece tiles.
 - **Platform effect:** the web app: the admin page's thumbnail backfill, and possibly thumbnail capture or its checks, as the diagnosis names.
@@ -28069,7 +28069,7 @@ No deployment was performed. The draft branch remains in place, and neither test
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `fix/thumbnail-backfill`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Fixes F1 to F5 as written above, their tests, and this entry's build record with the diagnosis (the image type and dimensions captured for blank pieces 7 and 8, and the proven cause). Scope is the files the entry's "Changes" line names. Tests: `tests/thumbnailsBackfill.test.ts` extended for the token retry, the partial-results return and the store-refusal record; the capture or server test that the diagnosis names; the admin page result display, including the "run stopped early" line, where an existing test home fits (no unit test mounts `AdminPage` today; the mocked-auth mount pattern of `tests/uploadsGuard.mount.tsx` with `tests/e2e/public.spec.ts` is the nearest).
@@ -28136,7 +28136,7 @@ The model-viewer capture now scales oversized images, including when used for pu
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/thumbnail-backfill`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `fix/thumbnail-backfill` into `main`, after owner sign-off. Second commit: the close-out on `docs/ISSUES.md` only that flips every status line of S15-09 to Closed with the merge hash and proof, and records each prompt's result.
@@ -28197,6 +28197,39 @@ Both remote pins matched. After `npm ci`, `npm test` passed 456 of 456 tests on 
 
 **Ramifications**
 No deployment or GitHub issue writes were performed. The draft branch and test database remain in place.
+
+#### S15-09.2 merge close-out
+
+**1. Deliverables**
+
+CONFIRMED: merge commit `d28e65dc7e8889554c13765800e5384fa7dc1182` merges `fix/thumbnail-backfill` into `main`. The merged tree equals the branch tree. This close-out updates S15-09, S15-09.1 and S15-09.2 to Closed. Tool: Codex. Runtime model: GPT-6. Mode: Medium.
+
+**2. Functionalities**
+
+The merged backfill fix handles token retries, bounded model captures and result reporting. The merge adds no application behaviour of its own.
+
+**3. Data structures and algorithms**
+
+No additional data structures or algorithms in the merge.
+
+**4. Testing**
+
+CONFIRMED: both remote pins matched, the diff contained only the seven named files, and `git diff --check` passed. `npm ci` completed before testing. `npm run check` passed.
+
+The first full run on `augmentrart_s15_09_merge_000125` passed 461 of 462. “AI script check: own origin absolute” returned 404 instead of 502. The second on `augmentrart_s15_09_merge_000145` passed 461 of 462. “refusal, cut-off, empty, malformed, oversized, provider failure and timeout save nothing” returned 404 instead of 504.
+
+Both tests in `tests/aiRoutes.test.ts` passed separately, one of one each. “AI script check: own origin absolute” ran on `augmentrart_s15_09_merge_iso_000336`. “refusal, cut-off, empty, malformed, oversized, provider failure and timeout save nothing” ran on `augmentrart_s15_09_merge_iso_000343`.
+
+The third full run on `augmentrart_s15_09_merge_000351` passed 462 of 462 with zero skips. Each run used its own fresh disposable local database. LIKELY: the AI-route failures are intermittent. Cause NOT CHECKED.
+
+**5. Criteria and pass test**
+
+**Pass test:** the isolated tests and third full run passed, the check passed, and the close-out changes only this entry. Status counts are 579 total, slice 15 at 3 Open / 29 Closed and slice 14 at 0 Open / 32 Closed. The remaining Open lines are S15-07, S15-07.1 and S15-07.2. Verify the pushed main tip with `git ls-remote`.
+
+**Ramifications**
+
+Deployment and the live backfill are NOT CHECKED. They follow under S15-07. No GitHub issue writes were made. The branch and all test databases remain in place.
+
 
 ## Slice 16: Personal spaces and design
 
