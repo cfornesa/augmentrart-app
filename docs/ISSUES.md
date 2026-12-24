@@ -28095,6 +28095,40 @@ Each fix is proven by a test that fails before the change and passes after; the 
 **Ramifications**
 Can break: publish-time thumbnails, if the shared capture or store code changes; the server's refusal of bad bodies, if the check is touched. Production tiles change only when the backfill is run live after a deploy, which S15-07 records.
 
+#### S15-09.1 build record
+
+**1. Deliverables**
+
+CONFIRMED: Codex, requested model GPT Luna 6.1, regular implementation mode, Medium reasoning. Fresh clone at `/private/tmp/augmentrart-s15-09-KxbbEf`, pinned main `81094fe99e7269b81355e841c85918c02ce40f24`, branch `fix/thumbnail-backfill`. Changed the thumbnail capture script, thumbnail API, admin page and their tests. The new mocked-auth mount is `tests/adminBackfill.mount.tsx`. `src/web/App.tsx` passes `thumbnailApi.backfill` unchanged and needed no edit.
+
+**2. Functionalities**
+
+CONFIRMED locally: the public GETs for `blank-piece-7` and `blank-piece-8` both returned model-viewer pieces. Their saved HTML, public model and image assets were loaded in local Chromium with the app's UMD bundle and sandbox capture script. At device scale 1 the PNGs measured 640×480, 18,358 bytes and 18,236 bytes respectively. At scale 2 they measured 1280×960, 50,347 bytes and 50,040 bytes. The blank default-code case returned no image at either scale. PNG byte counts can vary with the rendered frame.
+
+CONFIRMED: the model-viewer path returned its own PNG without scaling. At scale 2 it violates the server's 640-pixel dimension limit and reproduces the 415 condition, while the PNG type and 2 MB size limit pass. The fix is in `src/core/thumbnailCapture.ts`. LIKELY: this explains the live walk's 415. NOT CHECKED: the original walk's device scale and captured bytes, so its precise payload was not observed. No live write or backfill was made.
+
+The admin page now shows counts, named failures and the stopped-early line. The publish-time API retains its token and error message.
+
+**3. Data structures and algorithms**
+
+CONFIRMED: each backfill request obtains a token and retries once with `skipCache: true` on 401 or 403. Store errors carry the HTTP status. A candidate failure returns the accumulated results with `stoppedEarly`, while a store failure is recorded and the run continues. No new stored data.
+
+**4. Testing**
+
+CONFIRMED: on the pinned implementation, `tests/thumbnailsBackfill.test.ts` failed for “candidate retries 401 with an uncached token”, “candidate retries 403 with an uncached token”, “store retries 401 with an uncached token”, “store retries 403 with an uncached token” and “candidate failure preserves partial results and marks the run stopped early”. The store tests initially failed because the retry helper did not exist. All five passed after the fix. “store refusal is recorded and a full run continues without a stopped marker” passed before and after.
+
+CONFIRMED: Chromium's “model-viewer thumbnail capture bounds high-DPR PNG dimensions” and “mocked admin shows backfill counts, failures and stopped early status” failed before and passed after. The admin test covers counts, failure names and the stopped-early line together. Targeted unit databases were `augmentrart_s15_09_run_233426` and `augmentrart_s15_09_run_233530`. Browser databases were `augmentrart_s15_09_run_233434` and `augmentrart_s15_09_run_233541`.
+
+The first full run, `augmentrart_s15_09_run_233609`, passed 460 of 462 with two unrelated AI route test failures, “non Settings targets cannot change placement” and “AI script check: own origin absolute”. The rerun on fresh database `augmentrart_s15_09_run_233652` passed 462 of 462 with zero skips. `npm run check` and `git diff --check` passed. The branch has 579 status lines. Counting the first status under each issue and prompt heading gives slice 15 at 6 Open / 26 Closed and slice 14 at 0 Open / 32 Closed. NOT CHECKED: the cause of the intermittent AI failures.
+
+**5. Criteria and pass test**
+
+CONFIRMED: targeted tests and local model captures pass after scaling. The latter produced 640×480 PNGs at both device scales. At scale 2 the recorded sizes were 22,127 and 22,065 bytes. The full suite passed on the fresh database named above. The issue and prompt remain Open for the signed-off merge.
+
+**Ramifications**
+
+The model-viewer capture now scales oversized images, including when used for publishing. The server's validation remains unchanged. No merge, deploy or live backfill was performed. The deployed result remains NOT CHECKED.
+
 #### Prompt S15-09.2: merge of `fix/thumbnail-backfill`
 
 - **Kind:** merge

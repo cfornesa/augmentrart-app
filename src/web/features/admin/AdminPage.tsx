@@ -20,12 +20,14 @@ type AdminApi = {
   setPieceDeleted(token: string, slug: string, deleted: boolean): Promise<AdminPiece>;
 };
 type Pending = { kind: 'artist'; row: AdminArtist } | { kind: 'piece'; row: AdminPiece } | { kind: 'post'; row: AdminPost };
+type BackfillResult = { saved: number; skipped: number; failures: { title: string; cause: string }[]; stoppedEarly?: true };
+type ThumbnailTokenSource = (options?: { skipCache: boolean }) => Promise<string | null>;
 
 function NotFound() {
   return <main className="admin page-shell"><p>We could not find that.</p><Link className="button--secondary" to="/">Back to AugmentrART</Link></main>;
 }
 
-export default function AdminPage({ api, backfill }: { api: AdminApi; backfill: (token: string) => Promise<{ saved: number; skipped: number; failures: { title: string; cause: string }[] }> }) {
+export default function AdminPage({ api, backfill }: { api: AdminApi; backfill: (source: ThumbnailTokenSource) => Promise<BackfillResult> }) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const [look, setLook] = useState<RoomLook>(ROOM_LOOK_DEFAULTS);
   const [lookStatus, setLookStatus] = useState('');
@@ -38,7 +40,7 @@ export default function AdminPage({ api, backfill }: { api: AdminApi; backfill: 
   const [artistFilter, setArtistFilter] = useState('');
   const [pieceFilter, setPieceFilter] = useState('');
   const [pending, setPending] = useState<Pending | null>(null);
-  const [backfillResult, setBackfillResult] = useState('');
+  const [backfillResult, setBackfillResult] = useState<BackfillResult | null>(null);
   const [backfillFailures, setBackfillFailures] = useState<{ title: string; cause: string }[]>([]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -76,12 +78,12 @@ export default function AdminPage({ api, backfill }: { api: AdminApi; backfill: 
   }
 
   async function fillThumbnails() {
-    setBusy(true); setFailed(false); setBackfillResult(''); setBackfillFailures([]);
+    setBusy(true); setFailed(false); setBackfillResult(null); setBackfillFailures([]);
     try {
       const token = await getToken();
       if (!token) throw new Error('unauthorized');
-      const result = await backfill(token);
-      setBackfillResult(`Thumbnails saved: ${result.saved}. Skipped: ${result.skipped}.`);
+      const result = await backfill(getToken);
+      setBackfillResult(result);
       setBackfillFailures(result.failures);
     } catch { setFailed(true); }
     finally { setBusy(false); }
@@ -146,7 +148,8 @@ export default function AdminPage({ api, backfill }: { api: AdminApi; backfill: 
     </section>
     <section className="admin__section"><h2>Thumbnails</h2>
       <button className="button--secondary" disabled={busy} onClick={() => void fillThumbnails()}>{busy ? 'Working…' : 'Fill missing thumbnails'}</button>
-      {backfillResult && <p role="status">{backfillResult}</p>}
+      {backfillResult && <p role="status">Thumbnails saved: {backfillResult.saved}. Skipped: {backfillResult.skipped}.
+        {backfillResult.stoppedEarly && <><br />Run stopped early</>}</p>}
       {backfillFailures.length > 0 && <ul>{backfillFailures.map((failure, index) => <li key={index}>{failure.title} — {failure.cause}</li>)}</ul>}
     </section>
     {failed && <p className="admin__error" role="alert">We could not load this. Try again.</p>}

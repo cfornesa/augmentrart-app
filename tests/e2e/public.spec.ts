@@ -1357,3 +1357,46 @@ test('mocked uploads page ignores double Replace and Restore presses in flight',
     expect(snapshot).toMatchObject({ current: 'original', previous: 'replacement-1', next: 2, replaceCalls: 1, restoreCalls: 1 });
   } finally { server.close(); await vite.close(); }
 });
+
+test('model-viewer thumbnail capture bounds high-DPR PNG dimensions', async ({ page }) => {
+  const { buildPieceDocument } = await import('../../src/core/pieceDocument.js');
+  const doc = buildPieceDocument({ title: 'High DPR model', thumbnailCapture: true, version: {
+    htmlCode: '<model-viewer></model-viewer>', cssCode: '', generatedCode: `
+      const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=960;
+      canvas.getContext('2d').fillRect(0,0,1280,960);
+      const model=document.querySelector('model-viewer');model.loaded=true;model.toDataURL=()=>canvas.toDataURL('image/png');`,
+  } });
+  const result = await page.evaluate(async doc => {
+    const frame = document.createElement('iframe'); frame.setAttribute('sandbox', 'allow-scripts'); frame.srcdoc = doc;
+    return await new Promise<{ width: number; height: number; type: string }>(resolve => {
+      function receive(event: MessageEvent) {
+        if (event.source !== frame.contentWindow || event.data?.type !== 'augmentrart:thumbnail' || !event.data.image) return;
+        removeEventListener('message', receive); frame.remove();
+        const bytes = Uint8Array.from(atob(event.data.image.slice(22)), c => c.charCodeAt(0));
+        const view = new DataView(bytes.buffer);
+        resolve({ width: view.getUint32(16), height: view.getUint32(20), type: event.data.image.slice(5, 21) });
+      }
+      addEventListener('message', receive);
+      frame.onload = () => frame.contentWindow?.postMessage({ type: 'augmentrart:capture', request: 'model-test' }, '*');
+      document.body.append(frame);
+    });
+  }, doc);
+  expect(result).toEqual({ width: 640, height: 480, type: 'image/png;base64' });
+});
+
+test('mocked admin shows backfill counts, failures and stopped early status', async ({ page }) => {
+  const app = express();
+  const vite = await createServer({ configFile: false, server: { middlewareMode: true },
+    plugins: [{ name: 'admin-backfill-auth', enforce: 'pre', resolveId(id) { if (id === '@clerk/react') return resolvePath('tests/walkFixesAuth.ts'); } }] });
+  app.get('/admin-proof', (_request, response) => response.type('html').send(
+    '<!doctype html><html><body><div id="root"></div><script type="module" src="/tests/adminBackfill.mount.tsx"></script></body></html>'));
+  app.use(vite.middlewares);
+  const server = app.listen(0); await once(server, 'listening');
+  try {
+    await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/admin-proof`);
+    await page.getByRole('button', { name: 'Fill missing thumbnails' }).click();
+    await expect(page.getByRole('status')).toContainText('Thumbnails saved: 2. Skipped: 1.');
+    await expect(page.getByText('Quiet Night Sky — No image')).toBeVisible();
+    await expect(page.getByText('Run stopped early')).toBeVisible();
+  } finally { server.close(); await vite.close(); }
+});
