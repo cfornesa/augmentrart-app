@@ -27684,7 +27684,7 @@ merged tree. The review branch stays in place; nothing was deleted.
 - **Changes:** `.replit` (S15-07.0 setting), `docs/ISSUES.md` (the deploy and walk record)
 - **GitHub number:** 201
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the slice 15 entry pass tests and the S14-07 walk findings this slice took in
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** the deployed web app, walked at phone and desktop width.
@@ -27775,7 +27775,7 @@ All later publishes skip Replit's database step. Schema changes use `npm run db:
 - **Model:** Claude Sonnet 5.5
 - **Mode:** regular mode, Medium
 - **Branch:** `docs/slice-15-deploy`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The deploy of `main` to augmentrart.com and the walk record. Production schema changes proposed by Replit's publish step are declined; the new migration is applied by `npm run db:setup`. The owner performs the publish, sign-in and backfill steps that are theirs.
@@ -27940,30 +27940,30 @@ NOT CHECKED in this lane: the run's request statuses and duration; how the six n
 
 - **Kind:** merge
 - **Tool:** Codex
-- **Model:** GPT Luna 6.1
+- **Model:** GPT-6 (starter named GPT Luna 6.1)
 - **Mode:** Medium
 - **Branch:** `docs/slice-15-deploy`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
-First commit: the verified merge of `docs/slice-15-deploy` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S15-07 to Closed with the merge hash and proof, and records each prompt's result. The record states the slice 15 result.
+CONFIRMED: merge commit `b2840ee5da1b9f1a434466b707cde99a19d07e72` merged the pinned branch into `main`. This close-out records the owner's sign-off to close slice 15 on the existing evidence.
 
-**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-07.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-07; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+**Documentation (ISSUES.md constant-update rule).** This prompt's result and status are recorded here in the close-out commit, grouped under S15-07.
 
 **2. Functionalities**
-`main` holds this issue. No behaviour of its own.
+CONFIRMED: P8 PASS with finding. The CSS background capture gap remains for slice 16 planning. P3 paging NOT RUN by the owner's earlier ruling. The owner's judgment items 1 to 6 are NOT CHECKED at close. The owner signed off on closing with these limits recorded. The Clerk development keys finding remains for a later slice.
 
 **3. Data structures and algorithms**
-None of its own.
+CONFIRMED: the merge changed only `docs/ISSUES.md`. No application or database schema changes were made by this merge.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s15_07_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+CONFIRMED: both remote pins matched. The merge was conflict-free and `git diff --check` passed. `npm test` passed 462/462, 0 failed and 0 skipped, on fresh disposable database `augmentrart_s15_07_merge_003809`, supplied inline. No rerun was needed. `npm run check` passed separately.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S15-07 reads Closed.
+CONFIRMED: the merged record contains S15-09 and the S15-07 walk and re-grade, with GitHub number 201. The owner signed off on closure with P8 PASS with finding, P3 paging NOT RUN and judgment items 1 to 6 NOT CHECKED. The close-out flips the three remaining status lines to Closed.
 
 **Ramifications**
-A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+The CSS background capture gap and Clerk development keys finding carry forward. The keyboard walk was NOT RUN. The re-grade did not check request statuses or duration, the appearance of the six new tiles, or the publish-time thumbnail path. The branch and disposable database remain in place.
 
 ### S15-08: Review fixes R1 to R5
 
