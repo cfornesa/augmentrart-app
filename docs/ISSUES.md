@@ -27220,7 +27220,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Changes:** `src/core/uploadRules.ts`, `src/core/mediaRules.ts`, `src/server/db/fileStore.ts`, `src/server/features/uploads/routes.ts`, `src/web/features/uploads/UploadsPage.tsx`, `src/web/features/uploads/uploadsApi.ts`, `src/web/styles.css`, the tests that name these, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 198
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** slice 15 ruling "per-asset edit (title, description, alt text), replace in place (references by ID survive replacement), and the upload lifecycle"; the S14-07 duplicate audio entry
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** `/workspace/uploads` at phone and desktop width; web only.
@@ -27241,7 +27241,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/media-replace`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Migration, details, replace and restore routes, the screens, the upload warning and tests.
@@ -27286,7 +27286,7 @@ For users: one fix reaches every piece that uses the file, including older versi
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/media-replace`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `feat/media-replace` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S15-04 to Closed with the merge hash and proof, and records each prompt's result.
@@ -27304,6 +27304,20 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S15-04 reads Closed.
+
+**Merge record S15-04.2.** CONFIRMED: merged `feat/media-replace` commit `c5ec57ffba6d5ff3aeac7bae59d25d6bd89d6df8` into pinned `main` with merge commit `74fbf18a9abd9f636f9559c137e3b6f127e4c7ed`. The merged tree hash equals the build branch tree hash `9b238b7c0bceb3b629b5490d4c34aa063abfad9e`.
+
+**1. Deliverables.** CONFIRMED: the merge commit contains all 16 build-branch files, including migration `0018_file_revisions.sql`; this close-out records the merge proof and closes the three S15-04 status lines.
+
+**2. Functionalities.** CONFIRMED: `main` now contains S15-04's media details, replace, restore and duplicate upload warning behavior from the build branch.
+
+**3. Data structures and algorithms.** CONFIRMED: the merge preserves the branch tree exactly; no merge resolution changed its data structures or algorithms.
+
+**4. Testing.** CONFIRMED: on the merged tree, `npm test` passed 451/451 using fresh disposable database `augmentrart_s15_04_merge_192658`; `npm run check` and `git diff --check` passed. `npm run db:setup` ran twice, and normalized data-only `pg_dump` row fingerprints matched (`73b2cea256e158d43bfe885f03895a496431695f274b3ef7636e594966cb7d4f`; sequence counters and pg_dump's random restrict token excluded). NOT CHECKED: signed-in uploads e2e and the published-piece walk; Clerk credentials are absent in this lane, and these proofs carry to S15-07.
+
+**5. Criteria and pass test.** CONFIRMED: merged tree equals the build branch; all 451 tests, type check, setup idempotence and whitespace check passed. The merge commit is `74fbf18a9abd9f636f9559c137e3b6f127e4c7ed`; the close-out commit records the results and flips exactly the S15-04, S15-04.1 and S15-04.2 status lines to Closed.
+
+**Ramifications.** CONFIRMED: no new behavior or data change was introduced by the merge lane; the build branch remains in place. NOT CHECKED: the signed-in uploads e2e and published-piece walk remain for S15-07.
 
 **Ramifications**
 A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
