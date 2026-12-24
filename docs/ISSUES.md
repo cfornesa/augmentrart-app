@@ -27329,7 +27329,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Changes:** `src/web/features/create/CreatePage.tsx`, `src/web/features/publishing/PublishPage.tsx`, `src/web/App.tsx`, `src/core/downloadBundle.ts`, `src/server/features/download/routes.ts`, `src/core/pieceRules.ts`, `src/server/db/editorStore.ts`, `src/server/db/workspaceStore.ts`, `src/server/features/editor/routes.ts`, `src/server/features/workspace/routes.ts`, `src/server/features/ai/routes.ts`, the tests that name these, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** 199
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** S14-07 judgment items 3 (runs line), 6 (thumbnails), 7 (ZIP sizes) and 12 (two pieces, one title); exploration items 2 and 3
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** create, publish, download and editor screens at phone and desktop width; web only.
@@ -27350,7 +27350,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/slice-15-walk`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The four fixes and their tests.
@@ -27395,7 +27395,7 @@ For users: clearer words and fewer blank tiles. Can break: a 3D piece that loads
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/slice-15-walk`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `fix/slice-15-walk` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S15-05 to Closed with the merge hash and proof, and records each prompt's result.
@@ -27416,6 +27416,21 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 
 **Ramifications**
 A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+
+**Merge record S15-05.2, Codex, requested GPT Luna 6.1, Medium.** CONFIRMED: merge commit `23787c0c05d6de2ead19a028b2cd3f793960fd70` merges `fix/slice-15-walk` at `467fae24224c46cce0ee772e54d690a21a4e8fd4` into pinned `main` `5e198a80c5cf85d330f9c2b8c97e6b021b5388aa`. The merged tree equals the build branch tree exactly. The close-out commit records the merge proof and closes S15-05, S15-05.1 and S15-05.2. The branch remains in place.
+
+**1. Deliverables.** CONFIRMED: the verified merge is on `main`; this record closes the three S15-05 status lines and records the prompt results.
+
+**2. Functionalities.** CONFIRMED: `main` now holds the runs wording, publish-time thumbnail attempt and feedback, compressed ZIP estimates, and duplicate-title rule described in S15-05.1. This merge adds no behavior of its own.
+
+**3. Data structures and algorithms.** None added by the merge.
+
+**4. Testing.** CONFIRMED: the merge run used fresh disposable database `augmentrart_s15_05_merge_195938` under the standing fresh-per-run rule, which supersedes the fixed database names in this entry's text. `npm test` passed 454/454; `npm run check` passed; `git diff --check` was clean. NOT CHECKED: capture e2e comparison, whose five failures are pre-existing on pinned main and the build branch; carried to S15-06 and S15-07. NOT CHECKED: signed-in editor, publishing and AI suites; carried to S15-07.
+
+**5. Criteria and pass test.** CONFIRMED: the merged tree equals the build branch, both required commands passed on the merged tree, and all three S15-05 status lines read Closed. The final pass test is that both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`.
+
+**Ramifications**
+The next slice 15 prompt starts from `main` with the built result and its record. No deployment was performed; the branch remains in place.
 
 ### S15-06: Slice 15 review
 
