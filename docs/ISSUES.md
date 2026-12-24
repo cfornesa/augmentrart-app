@@ -26971,7 +26971,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Changes:** `src/core/mediaHelper.js`, `src/core/mediaPlacement.ts`, `src/core/pieceDownload.ts` and `src/server/features/download/routes.ts` only if the download test fails, `src/web/components/MediaPicker.tsx`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** not yet created
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** walk finding "the gem covers the middle of the sunrise picture" (a 3D piece whose models load through `AugmentrMedia.loadModel`)
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** piece runtime inside the sandboxed frame; same in browser, embed, download and a later shell.
@@ -26992,7 +26992,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/scene-placement`
-- **Status:** Open (build complete, awaiting owner sign-off)
+- **Status:** Closed
 
 **1. Deliverables**
 The helper change, the mapping function, the editor words for scene items, and tests including a browser check of a model moved and put behind.
@@ -27016,7 +27016,7 @@ When a piece loads a model by address, the saved placement for that file applies
 **Ramifications**
 For users: the walk's scene fault has an editor fix. Can break: AI code that moves or replaces the inner objects directly would not be affected by placement; the control then does nothing visible. UNPROVEN until the deployed walk on real AI pieces. Keep cost: one mapping.
 
-**Build record S15-02.1.** Codex, requested GPT Luna 6.1, Medium. CONFIRMED: the fresh clone matched the pinned main and the branch is `feat/scene-placement`. The issue remains open for owner sign-off and merge.
+**Build record S15-02.1.** Codex, requested GPT Luna 6.1, Medium. CONFIRMED: the fresh clone matched the pinned main and the branch is `feat/scene-placement`. The build awaited owner sign-off and was closed by S15-02.2.
 
 **1. Deliverables.** Extended the media helper and the shared placement module, updated editor wording and portable model addresses, and added unit and browser proofs. Updated the helper contract and design notes.
 
@@ -27037,27 +27037,27 @@ For users: the walk's scene fault has an editor fix. Can break: AI code that mov
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/scene-placement`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
-First commit: the verified merge of `feat/scene-placement` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S15-02 to Closed with the merge hash and proof, and records each prompt's result.
+Merged `feat/scene-placement` into `main` with merge commit `abb6605160ddbc54da8413585f88d13fd95104d8`, followed by this close-out.
 
-**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-02.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+**Documentation (ISSUES.md constant-update rule).** This close-out records S15-02.2 and closes all three S15-02 status lines.
 
 **2. Functionalities**
-`main` holds this issue. No behaviour of its own.
+`main` includes the S15-02 scene placement build. The merge adds no behavior of its own.
 
 **3. Data structures and algorithms**
-None of its own.
+No changes beyond the build. The merged tree matches the branch tree exactly, `5bcaf51c23c48bcda4142f08d31080a6d8efa935`.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s15_02_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+CONFIRMED: both remote pins matched. The branch was one commit above main, with exactly the nine named files, +287/−16. `git diff --check` passed. Fresh disposable database `augmentrart_s15_02_merge_181341` was created for this run and set inline for `npm test`, which passed 445, failed 0, skipped 0. `npm run check` passed separately. NOT CHECKED: the original published walk piece and the deployed signed-in editor. The build's browser proof used a generated sunrise scene. S15-07 covers the deployed walk.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S15-02 reads Closed.
+CONFIRMED: the merged tree equals the branch tree. Three S15-02 status lines moved from Open to Closed. The total stayed 572 and slice 15 moved from 19 Open / 6 Closed to 16 Open / 9 Closed. The pass test requires both commits on the remote main tip, verified with `git ls-remote origin refs/heads/main`.
 
 **Ramifications**
-A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
+The branch remains in place. No deployment was run.
 
 ### S15-03: Media library: browse, count, picker paging and search
 
