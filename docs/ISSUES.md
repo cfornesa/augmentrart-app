@@ -28726,7 +28726,7 @@ S16-05 starts after this merge, because they share files.
 - **Depends on:** S16-00 merged
 - **Creates:** tests
 - **Changes:** `src/web/features/identity/AuthControls.tsx`, `src/web/features/workspace/WorkspacePage.tsx`, the tests that name these, and the documents as needed
-- **GitHub number:** not yet created
+- **GitHub number:** #207
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
 - **Status:** Open
 - **Source anchor:** slice 15 walk finding 4; R25
@@ -28749,7 +28749,7 @@ S16-05 starts after this merge, because they share files.
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `feat/library-menu`
-- **Status:** Open
+- **Status:** Built, awaiting owner sign-off and merge
 
 **1. Deliverables**
 The menu link, the workspace wording and their test.
@@ -28770,6 +28770,14 @@ A failing-first test for the signed-in and signed-out menu; a look at 375 and 12
 
 **Ramifications**
 The inline menu gains one item and may move to the hamburger at a wider width than today; the build checks this.
+
+**Build result (CONFIRMED locally).**
+
+1. **Deliverables** Added Media library to signed-in site navigation and renamed the workspace link.
+2. **Functionalities** The link opens the existing private `/workspace/uploads` route. Signed-out navigation omits it. Route checks remain unchanged.
+3. **Data structures and algorithms** One router link, no data or state changes.
+4. **Testing** The signed-in menu test failed first on the missing link and passed after the change. Local Chromium with a Clerk stub checked 375, 859, 860 and 1280px, keyboard activation and header overflow. The inline menu starts at 860px before and after. `npm test` passed 464 tests with no skips on `augmentrart_s16_run_153048`. `npm run check` passed.
+5. **Criteria and pass test** Passed locally. The branch push and remote tip are verified in the build handoff. Owner sign-off and the separate merge remain open. Hosted sign-in was not walked.
 
 #### Prompt S16-03.2: merge of `feat/library-menu`
 

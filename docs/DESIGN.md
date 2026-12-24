@@ -983,3 +983,5 @@ camera behavior awaits the owner’s deployed retest.
 ### S16-01 thumbnail completion
 
 **CONFIRMED (S16-01.1 build):** Publishing announces “Picture thumbnail saved.” or “Title tile saved.” with the publication sentence in one status region. Unpublishing clears the thumbnail message. A failed capture uses a title tile when storage succeeds. Publication continues if thumbnail storage fails.
+
+**S16-03.1 build record.** CONFIRMED on the build branch: signed-in site menus and the workspace link use “Media library” for `/workspace/uploads`. The menu switches to inline at 860px. The signed-out route guard is unchanged.
