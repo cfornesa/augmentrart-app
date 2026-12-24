@@ -28728,7 +28728,7 @@ S16-05 starts after this merge, because they share files.
 - **Changes:** `src/web/features/identity/AuthControls.tsx`, `src/web/features/workspace/WorkspacePage.tsx`, the tests that name these, and the documents as needed
 - **GitHub number:** #207
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** slice 15 walk finding 4; R25
 - **Target user profiles:** Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** the site menu and workspace at phone and desktop width.
@@ -28749,7 +28749,7 @@ S16-05 starts after this merge, because they share files.
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `feat/library-menu`
-- **Status:** Built, awaiting owner sign-off and merge
+- **Status:** Closed
 
 **1. Deliverables**
 The menu link, the workspace wording and their test.
@@ -28779,6 +28779,8 @@ The inline menu gains one item and may move to the hamburger at a wider width th
 4. **Testing** The signed-in menu test failed first on the missing link and passed after the change. Local Chromium with a Clerk stub checked 375, 859, 860 and 1280px, keyboard activation and header overflow. The inline menu starts at 860px before and after. `npm test` passed 464 tests with no skips on `augmentrart_s16_run_153048`. `npm run check` passed.
 5. **Criteria and pass test** Passed locally. The branch push and remote tip are verified in the build handoff. Owner sign-off and the separate merge remain open. Hosted sign-in was not walked.
 
+**Merge result:** Included in d9d14a66eeeb3b12393da32d62d1f22053168570.
+
 #### Prompt S16-03.2: merge of `feat/library-menu`
 
 - **Kind:** merge
@@ -28786,24 +28788,30 @@ The inline menu gains one item and may move to the hamburger at a wider width th
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/library-menu`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `feat/library-menu` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-03 to Closed with the merge hash and proof, and records each prompt's result.
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-03.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-03; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
 
+Result: Merged `feat/library-menu` in d9d14a66eeeb3b12393da32d62d1f22053168570; this commit records the close-out.
+
 **2. Functionalities**
-`main` holds this issue. No behaviour of its own.
+Result: `main` includes the signed-in media library menu and workspace label.
 
 **3. Data structures and algorithms**
-None of its own.
+Result: No data structures or algorithms changed.
 
 **4. Testing**
 Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. `npm test` on one fresh disposable database `augmentrart_s16_run_HHMMSS`, set inline on that command, never reused; `npm run check` separately.
 
+Result: Gate 0 passed at the pinned tips (5 files, +64/−3, clean diff check). All 464 tests passed on fresh disposable database `augmentrart_s16_run_155413`; `npm run check` passed separately.
+
 **5. Criteria and pass test**
 **Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S16-03 reads Closed.
+
+**Result:** Merge d9d14a66eeeb3b12393da32d62d1f22053168570 has the pinned main and branch tip as its parents. Close-out records all three statuses as Closed.
 
 **Ramifications**
 Small; no data change.
