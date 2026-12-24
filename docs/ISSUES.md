@@ -27681,7 +27681,7 @@ merged tree. The review branch stays in place; nothing was deleted.
 
 - **Depends on:** S15-06 merged and no blocking finding left open
 - **Creates:** none
-- **Changes:** `docs/ISSUES.md` (the deploy and walk record)
+- **Changes:** `.replit` (S15-07.0 setting), `docs/ISSUES.md` (the deploy and walk record)
 - **GitHub number:** not yet created
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
 - **Status:** Open
@@ -27697,6 +27697,56 @@ merged tree. The review branch stays in place; nothing was deleted.
 - **Smallest space:** no code
 - **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S15-07) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; each later prompt carries its own same-commit `docs/ISSUES.md` update, and the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
 - **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S15-07.0: pre-deploy config, turn off Replit-managed migrations
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `config/replit-migrations-off`
+- **Status:** Open
+
+**1. Deliverables**
+Add the tracked Replit setting below to `.replit`, immediately after `[deployment]` and before `[agent]`, and record this prompt's work here in the same commit. The first publish was canceled because Replit's publish flow offered no way to decline, skip or continue past its database step, and its generated SQL did not match the app's `0018_file_revisions.sql`. The read-only S15-07 deploy-lane proof found production untouched: migration ledger 17 rows ending at `0017_media_assets.sql`; files 31; pieces 29; versions 59; 9 published pieces without a thumbnail; no `files.description` or `files.revision` columns; and no `file_revisions` table. The owner ruled on Dec 23, 2026 that this setting must enter `main` first through a branch and merge before another publish.
+
+```text
+[deployment.database]
+replitManagedMigrations = false
+```
+
+The setting is permanent: every later publish skips Replit's database step. The app's `npm run db:setup` remains the only schema route.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-07.0 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and build record in five parts, grouped under S15-07. The merge carries the close-out commit that flips this prompt's status line to Closed.
+
+**2. Functionalities**
+Replit Publish no longer compares production and development databases, generates SQL, validates it or applies schema changes. Application startup continues to run `npm run db:setup` for migrations.
+
+**3. Data structures and algorithms**
+One TOML boolean under `[deployment.database]`; no application or database data structure changes.
+
+**4. Testing**
+Parse `.replit` with Python `tomllib` before and after; run `git diff --check`; `npm ci`; probe `pg_isready`; create one fresh disposable local database and run `npm test` with its `DATABASE_URL` inline; run `npm run check` separately. Check that the diff contains exactly `.replit` and `docs/ISSUES.md`, and that exactly one status line was added while S15-07, S15-07.1 and S15-07.2 remain Open. Never drop or reuse the test database.
+
+**5. Criteria and pass test**
+**Pass test:** the pinned `.replit` parses (or, if it does not, record that and verify the exact two-line diff); the edited file parses and `deployment.database.replitManagedMigrations` is `false`; the two-file scope, status-line counts, tests and check pass; the branch is pushed and its remote tip verified with `git ls-remote`.
+
+**Ramifications**
+For every later publish, Replit will skip its database step, so schema changes depend on the app's `db:setup` path. This keeps Replit-generated SQL out of deployment and means an unavailable or failing startup migration blocks the application from using its intended schema. Production remains untouched by this config change.
+
+**Build record S15-07.0, Codex, requested GPT Luna 6.1, Regular implementation mode, Medium reasoning.**
+
+**1. Deliverables.** Added the setting to `.replit` and recorded this prompt's build result in this entry. No other files changed.
+
+**2. Functionalities.** The tracked deployment configuration disables Replit-managed migrations; application `db:setup` remains the schema route.
+
+**3. Data structures and algorithms.** One TOML boolean was added under `[deployment.database]`; no application or database data structures changed.
+
+**4. Testing.** CONFIRMED: pinned and edited `.replit` both parse with Python `tomllib`; the edited setting is `false`. `npm ci` passed. `pg_isready` reported accepting connections. `npm test` passed 456, failed 0, skipped 0 on fresh disposable database `augmentrart_s15_07_0_run_034801`; `npm run check` passed. `git diff --check` is clean. The diff against pinned main contains only `.replit` and `docs/ISSUES.md` (54 insertions, 1 deletion). Status-pattern count is 575 on the pin and 576 on this branch; slice 15 gains one Open line and slice 14 is unchanged. The S15-07, S15-07.1 and S15-07.2 status lines remain Open.
+
+**5. Criteria and pass test.** CONFIRMED: the requested two-line TOML setting parses and is false; all requested local checks pass; exactly two files differ and exactly one status line was added. NOT YET CHECKED: commit, push and remote branch tip.
+
+**Ramifications.** Each later publish skips Replit's database step. Startup migrations remain necessary for schema changes.
 
 #### Prompt S15-07.1: deploy and deployed walk
 

@@ -9,6 +9,9 @@ build = ["sh", "-c", "npm ci && npm run build"]
 run = ["sh", "-c", "npm run db:setup && npm start"]
 deploymentTarget = "autoscale"
 
+[deployment.database]
+replitManagedMigrations = false
+
 [agent]
 expertMode = true
 
