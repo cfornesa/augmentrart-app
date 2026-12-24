@@ -425,6 +425,7 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .uploads__delete, .uploads__question .button, .uploads__question .button--secondary { min-height: 44px; background-color: transparent; font: inherit; font-weight: 600; cursor: pointer; }
 .uploads__question .button { background-color: #ece5ff; }
 .uploads__question { flex: 0 0 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.uploads__replace-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .uploads__question p { flex: 0 0 100%; margin: 0; overflow-wrap: anywhere; line-height: 1.55; }
 button:focus-visible, a:focus-visible { outline: 2px solid #cdbfff; outline-offset: 3px; }
 /* Posts: one column, about 700 pixels, for the list, the writing screen and the post page. */

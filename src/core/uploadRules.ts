@@ -81,3 +81,8 @@ export function uploadDeleteWarning(usedIn: readonly { title: string; status: st
   const visitors = usedIn.some(piece => piece.status === 'active') ? ' Visitors will see the gap at once.' : '';
   return `Delete this file? Pieces that use it will show a gap where it was. Used now in: ${titles}. You cannot undo this yet.${visitors}`;
 }
+
+export function uploadReplaceWarning(usedIn: readonly { title: string; status: string }[]): string {
+  const pieces = usedIn.length ? ` Pieces using this file: ${usedIn.map(piece => piece.title).join(', ')}.` : '';
+  return `Replace this file? Visitors will see the change at once.${pieces} Thumbnails do not change.`;
+}

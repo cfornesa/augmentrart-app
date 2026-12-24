@@ -27218,7 +27218,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Depends on:** S15-03 merged
 - **Creates:** `src/server/db/migrations/0018_file_revisions.sql` (next free number at merge), tests
 - **Changes:** `src/core/uploadRules.ts`, `src/core/mediaRules.ts`, `src/server/db/fileStore.ts`, `src/server/features/uploads/routes.ts`, `src/web/features/uploads/UploadsPage.tsx`, `src/web/features/uploads/uploadsApi.ts`, `src/web/styles.css`, the tests that name these, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** not yet created
+- **GitHub number:** 198
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
 - **Status:** Open
 - **Source anchor:** slice 15 ruling "per-asset edit (title, description, alt text), replace in place (references by ID survive replacement), and the upload lifecycle"; the S14-07 duplicate audio entry
@@ -27264,6 +27264,20 @@ Migration: `files.description TEXT NOT NULL DEFAULT ''`, `files.revision INTEGER
 
 **Ramifications**
 For users: one fix reaches every piece that uses the file, including older versions (ruling 2). Can break: a replaced model of a different size still auto-fits, but placement tuned for the old one may look different. Cost: storage grows with each replace. Rolling back the code leaves the new columns and table unused.
+
+**Build record S15-04.1.** Codex, GPT Luna 6.1, Medium. CONFIRMED: a fresh clone matched pinned main `f1e27fee3f050923d2195f5c16cedc1901a41fb9`; migration `0018_file_revisions.sql` was free; the branch is `feat/media-replace`. Status remains Open until owner sign-off and merge.
+
+**1. Deliverables.** CONFIRMED: migration, owner-scoped details, replace and restore routes, revision-aware file serving, library controls, duplicate warning and tests are on the build branch.
+
+**2. Functionalities.** CONFIRMED: any file kind can have a title and description; pictures and models retain required alt text. Description joins library search. Replace keeps the file ID and thumbnail unchanged, lists pieces that use it and can be undone. Duplicate name and size receives a confirmation path.
+
+**3. Data structures and algorithms.** CONFIRMED: migration 0018 adds `files.description`, `files.revision`, and file-keyed historical object metadata. A replacement object is written before a row-locked transaction stores the prior metadata and updates the file row. Restore swaps metadata and records the current content, allowing the restore itself to be undone. ETags include file ID and revision.
+
+**4. Testing.** CONFIRMED: `npm test` passed 451/451 on fresh disposable database `augmentrart_s15_04_run_191027`; `npm run check` and `npm run build` passed. Two `npm run db:setup` runs left identical row fingerprints. Route and store tests cover duplicate acceptance, owner refusals, kind mismatch, storage failure preserving served bytes, thumbnail refusal, description search, revision swaps and two-way restore. NOT CHECKED: the signed-in uploads e2e proof; Playwright skipped all six cases because `VITE_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `E2E_CLERK_USER_EMAIL` are not configured.
+
+**5. Criteria and pass test.** CONFIRMED: the full test suite, type check, production build and setup idempotence pass. NOT CHECKED: the signed-in uploads e2e and published-piece visual walk because local Clerk test credentials are absent. The deployed published-piece walk is not part of this build prompt.
+
+**Ramifications.** CONFIRMED: replacement retains older storage objects and increases storage use; rollback leaves the additive migration unused. NOT CHECKED: signed-in browser proof.
 
 #### Prompt S15-04.2: merge of `feat/media-replace`
 

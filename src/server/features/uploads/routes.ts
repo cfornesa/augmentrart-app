@@ -1,4 +1,4 @@
-import { confirmationFields, mediaState } from '../../../core/mediaRules.js';
+import { confirmationFields, detailsFields, mediaState } from '../../../core/mediaRules.js';
 import type { Store } from '../../db/store.js';
 import { isGalleryAtmosphere } from '../../../core/galleryAtmosphere.js';
 import { Router, raw, json } from 'express';
@@ -12,7 +12,7 @@ import { checkFileToken, issueFileToken } from '../../fileToken.js';
 export type UploadReaders = { readUserId(request: unknown): Promise<string | null> | string | null; lookup: OwnerLookup; configured: boolean };
 
 function publicFile(file: import('../../db/fileStore.js').FileRecord) {
-  return { id: file.id, name: file.originalName, role: file.role, contentType: file.contentType, sizeBytes: file.sizeBytes, createdAt: file.createdAt, title: file.title ?? null, altText: file.altText ?? null,
+  return { id: file.id, name: file.originalName, role: file.role, contentType: file.contentType, sizeBytes: file.sizeBytes, createdAt: file.createdAt, title: file.title ?? null, description: file.description ?? '', altText: file.altText ?? null, hasPrevious: file.hasPrevious ?? false,
     state: mediaState(file.role, file.confirmedAt) };
 }
 
@@ -54,6 +54,11 @@ export function createUploadRoutes(store: FileStore | undefined, storage: FileSt
     if (inspected.file.role !== role) return response.status(415).json({ error: 'role_mismatch' });
     if (!store || !storage) return response.status(503).json({ error: 'storage_unavailable' });
     const artistId = response.locals.artistId as number;
+    const originalName = trimUploadName(request.query.name);
+    try {
+      if (request.query.again !== '1' && await store.hasDuplicate(artistId, originalName, bytes.length))
+        return response.status(409).json({ error: 'possible_duplicate' });
+    } catch { return response.status(500).json({ error: 'server_error' }); }
     const id = makeFileId();
     const objectName = makeObjectName(artistId, id, inspected.file.extension);
     try {
@@ -62,13 +67,56 @@ export function createUploadRoutes(store: FileStore | undefined, storage: FileSt
     try {
       const file = await store.insert({
         id, artistId, objectName, role: role as UploadRole, contentType: inspected.file.contentType,
-        sizeBytes: bytes.length, originalName: trimUploadName(request.query.name),
+        sizeBytes: bytes.length, originalName,
       });
       return response.status(201).json({ file: publicFile(file) });
     } catch {
       try { await storage.remove(objectName); } catch { /* preserve the database failure response */ }
       return response.status(500).json({ error: 'server_error' });
     }
+  });
+
+  router.post('/uploads/:id/details', guard, json({ limit: '8kb' }), async (request, response) => {
+    if (!store) return response.status(503).json({ error: 'storage_unavailable' });
+    const id = request.params.id;
+    if (typeof id !== 'string' || !/^[a-f0-9]{32}$/.test(id)) return response.status(404).json({ error: 'not_found' });
+    try {
+      const current = await store.findLiveForLiveArtist(id);
+      if (!current || current.artistId !== response.locals.artistId || await store.isThumbnail(id)) return response.status(404).json({ error: 'not_found' });
+      const fields = detailsFields(request.body, current.role);
+      if (!fields) return response.status(400).json({ error: 'invalid' });
+      const file = await store.updateDetails(id, current.artistId, fields.title, fields.description, fields.altText);
+      return file ? response.json({ file: publicFile(file) }) : response.status(404).json({ error: 'not_found' });
+    } catch { return response.status(500).json({ error: 'server_error' }); }
+  });
+
+  router.put('/uploads/:id/content', guard, raw({ type: '*/*', limit: MAX_UPLOAD_BYTES }), async (request, response) => {
+    if (!store || !storage) return response.status(503).json({ error: 'storage_unavailable' });
+    const id = request.params.id;
+    if (typeof id !== 'string' || !/^[a-f0-9]{32}$/.test(id)) return response.status(404).json({ error: 'not_found' });
+    const bytes = request.body;
+    if (!Buffer.isBuffer(bytes) || !bytes.length) return response.status(415).json({ error: 'wrong_type' });
+    const inspected = inspectUploadBytes(bytes);
+    if ('error' in inspected) return response.status(415).json({ error: inspected.error });
+    try {
+      const current = await store.findLiveForLiveArtist(id);
+      if (!current || current.artistId !== response.locals.artistId || await store.isThumbnail(id)) return response.status(404).json({ error: 'not_found' });
+      if (current.role !== inspected.file.role) return response.status(415).json({ error: 'role_mismatch' });
+      const objectName = makeObjectName(current.artistId, makeFileId(), inspected.file.extension);
+      try { await storage.put(objectName, bytes); } catch { return response.status(503).json({ error: 'storage_unavailable' }); }
+      const file = await store.replaceContent(id, current.artistId, { objectName, contentType: inspected.file.contentType, sizeBytes: bytes.length, originalName: trimUploadName(request.query.name) || current.originalName });
+      return file ? response.json({ file: publicFile(file) }) : response.status(404).json({ error: 'not_found' });
+    } catch { return response.status(500).json({ error: 'server_error' }); }
+  });
+
+  router.post('/uploads/:id/restore', guard, async (request, response) => {
+    if (!store) return response.status(503).json({ error: 'storage_unavailable' });
+    const id = request.params.id;
+    if (typeof id !== 'string' || !/^[a-f0-9]{32}$/.test(id)) return response.status(404).json({ error: 'not_found' });
+    try {
+      const file = await store.restorePrevious(id, response.locals.artistId as number);
+      return file ? response.json({ file: publicFile(file) }) : response.status(404).json({ error: 'not_found' });
+    } catch { return response.status(500).json({ error: 'server_error' }); }
   });
 
   router.get('/uploads', guard, async (request, response) => {
@@ -124,8 +172,9 @@ export function createFileRoutes(store: FileStore | undefined, storage: FileStor
       if (!found) return notFound();
       const tokenAllowed = checkFileToken(id!, typeof request.query.access === 'string' ? request.query.access : undefined, secret);
       if (!found.isPublic && !tokenAllowed) return notFound();
-      response.set({ 'Content-Type': found.file.contentType, 'Content-Length': String(found.file.sizeBytes), 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Access-Control-Allow-Origin': '*', ETag: `"${id}"`, 'Cache-Control': found.isPublic ? 'no-cache' : 'private, no-store' });
-      if (request.get('If-None-Match') === `"${id}"`) return response.status(304).end();
+      const etag = `"${id}-${found.file.revision ?? 1}"`;
+      response.set({ 'Content-Type': found.file.contentType, 'Content-Length': String(found.file.sizeBytes), 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Access-Control-Allow-Origin': '*', ETag: etag, 'Cache-Control': found.isPublic ? 'no-cache' : 'private, no-store' });
+      if (request.get('If-None-Match') === etag) return response.status(304).end();
       const stream = await storage.read(found.file.objectName);
       stream.on('error', () => { if (!response.headersSent) response.status(404).json({ error: 'not_found' }); else response.destroy(); });
       response.on('close', () => stream.destroy());

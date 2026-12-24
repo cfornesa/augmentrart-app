@@ -17,6 +17,9 @@ export type FileRecord = {
   title?: string | null;
   altText?: string | null;
   confirmedAt?: string | null;
+  description?: string;
+  revision?: number;
+  hasPrevious?: boolean;
 };
 
 export type NewFileRecord = Omit<FileRecord, 'createdAt' | 'title' | 'altText' | 'confirmedAt'>;
@@ -36,6 +39,11 @@ export const LIBRARY_PAGE_SIZE = 24;
 export interface FileStore {
   insert(file: NewFileRecord): Promise<FileRecord>;
   confirm(id: string, artistId: number, title: string, altText: string): Promise<FileRecord | null>;
+  updateDetails(id: string, artistId: number, title: string, description: string, altText: string | null): Promise<FileRecord | null>;
+  hasDuplicate(artistId: number, originalName: string, sizeBytes: number): Promise<boolean>;
+  isThumbnail(id: string): Promise<boolean>;
+  replaceContent(id: string, artistId: number, content: Pick<NewFileRecord, 'objectName' | 'contentType' | 'sizeBytes' | 'originalName'>): Promise<FileRecord | null>;
+  restorePrevious(id: string, artistId: number): Promise<FileRecord | null>;
   listLibrary(artistId: number, query: LibraryQuery): Promise<{ files: ListedFile[]; total: number }>;
   softDelete(id: string, artistId: number): Promise<boolean>;
   findLiveForLiveArtist(id: string): Promise<FileRecord | null>;
@@ -44,11 +52,11 @@ export interface FileStore {
 
 type FileRow = {
   id: string; artist_id: number; object_name: string; role: StoredFileRole;
-  content_type: StoredFileContentType; size_bytes: number; original_name: string; created_at: Date; title: string | null; alt_text: string | null; confirmed_at: Date | null;
+  content_type: StoredFileContentType; size_bytes: number; original_name: string; created_at: Date; title: string | null; alt_text: string | null; confirmed_at: Date | null; description?: string; revision?: number; has_previous?: boolean;
 };
 
-const fileColumns = 'id, artist_id, object_name, role, content_type, size_bytes, original_name, created_at, title, alt_text, confirmed_at';
-const joinedFileColumns = 'f.id, f.artist_id, f.object_name, f.role, f.content_type, f.size_bytes, f.original_name, f.created_at, f.title, f.alt_text, f.confirmed_at';
+const fileColumns = 'id, artist_id, object_name, role, content_type, size_bytes, original_name, created_at, title, alt_text, confirmed_at, description, revision';
+const joinedFileColumns = 'f.id, f.artist_id, f.object_name, f.role, f.content_type, f.size_bytes, f.original_name, f.created_at, f.title, f.alt_text, f.confirmed_at, f.description, f.revision';
 
 function toFileRecord(row: FileRow): FileRecord {
   return {
@@ -56,6 +64,7 @@ function toFileRecord(row: FileRow): FileRecord {
     role: row.role, contentType: row.content_type, sizeBytes: row.size_bytes,
     originalName: row.original_name, createdAt: row.created_at.toISOString(),
     title: row.title, altText: row.alt_text, confirmedAt: row.confirmed_at?.toISOString() ?? null,
+    description: row.description ?? '', revision: row.revision ?? 1, hasPrevious: row.has_previous ?? false,
   };
 }
 
@@ -81,6 +90,90 @@ export class PostgresFileStore implements FileStore {
     return result.rows[0] ? toFileRecord(result.rows[0]) : null;
   }
 
+  async updateDetails(id: string, artistId: number, title: string, description: string, altText: string | null): Promise<FileRecord | null> {
+    const result = await this.pool.query<FileRow>(
+      `UPDATE files SET title = $3, description = $4,
+         alt_text = CASE WHEN role IN ('image', 'model') THEN $5 ELSE NULL END,
+         confirmed_at = CASE WHEN role IN ('image', 'model') THEN COALESCE(confirmed_at, NOW()) ELSE confirmed_at END
+       WHERE id = $1 AND artist_id = $2 AND deleted_at IS NULL
+         AND NOT EXISTS (SELECT 1 FROM piece_versions v WHERE v.thumbnail_file_id = files.id)
+         AND EXISTS (SELECT 1 FROM artists WHERE id = $2 AND deleted_at IS NULL)
+       RETURNING ${fileColumns}`, [id, artistId, title, description, altText],
+    );
+    return result.rows[0] ? toFileRecord(result.rows[0]) : null;
+  }
+
+  async hasDuplicate(artistId: number, originalName: string, sizeBytes: number): Promise<boolean> {
+    const result = await this.pool.query('SELECT 1 FROM files WHERE artist_id = $1 AND original_name = $2 AND size_bytes = $3 AND deleted_at IS NULL LIMIT 1', [artistId, originalName, sizeBytes]);
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async isThumbnail(id: string): Promise<boolean> {
+    const result = await this.pool.query('SELECT 1 FROM piece_versions WHERE thumbnail_file_id = $1 LIMIT 1', [id]);
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async replaceContent(id: string, artistId: number, content: Pick<NewFileRecord, 'objectName' | 'contentType' | 'sizeBytes' | 'originalName'>): Promise<FileRecord | null> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const current = await client.query<FileRow>(
+        `SELECT ${joinedFileColumns} FROM files f JOIN artists a ON a.id = f.artist_id
+         WHERE f.id = $1 AND f.artist_id = $2 AND f.deleted_at IS NULL AND a.deleted_at IS NULL
+           AND NOT EXISTS (SELECT 1 FROM piece_versions v WHERE v.thumbnail_file_id = f.id)
+         FOR UPDATE OF f`, [id, artistId],
+      );
+      const file = current.rows[0];
+      const contentRole = content.contentType.startsWith('image/') ? 'image' : content.contentType.startsWith('model/') ? 'model' : 'audio';
+      if (!file || file.role !== contentRole) { await client.query('ROLLBACK'); return null; }
+      await client.query(
+        `INSERT INTO file_revisions (file_id, revision, object_name, content_type, size_bytes, original_name)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [id, file.revision ?? 1, file.object_name, file.content_type, file.size_bytes, file.original_name],
+      );
+      const updated = await client.query<FileRow>(
+        `UPDATE files SET object_name = $3, content_type = $4, size_bytes = $5, original_name = $6, revision = revision + 1
+         WHERE id = $1 AND artist_id = $2 RETURNING ${fileColumns}`,
+        [id, artistId, content.objectName, content.contentType, content.sizeBytes, content.originalName],
+      );
+      await client.query('COMMIT');
+      return toFileRecord(updated.rows[0]!);
+    } catch (error) { await client.query('ROLLBACK'); throw error; }
+    finally { client.release(); }
+  }
+
+  async restorePrevious(id: string, artistId: number): Promise<FileRecord | null> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const current = await client.query<FileRow>(
+        `SELECT ${joinedFileColumns} FROM files f JOIN artists a ON a.id = f.artist_id
+         WHERE f.id = $1 AND f.artist_id = $2 AND f.deleted_at IS NULL AND a.deleted_at IS NULL
+           AND NOT EXISTS (SELECT 1 FROM piece_versions v WHERE v.thumbnail_file_id = f.id)
+         FOR UPDATE OF f`, [id, artistId],
+      );
+      const file = current.rows[0];
+      if (!file) { await client.query('ROLLBACK'); return null; }
+      const previous = await client.query<{ object_name: string; content_type: StoredFileContentType; size_bytes: number; original_name: string }>(
+        'SELECT object_name, content_type, size_bytes, original_name FROM file_revisions WHERE file_id = $1 ORDER BY revision DESC LIMIT 1', [id],
+      );
+      if (!previous.rows[0]) { await client.query('ROLLBACK'); return null; }
+      await client.query(
+        `INSERT INTO file_revisions (file_id, revision, object_name, content_type, size_bytes, original_name)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [id, file.revision ?? 1, file.object_name, file.content_type, file.size_bytes, file.original_name],
+      );
+      const updated = await client.query<FileRow>(
+        `UPDATE files SET object_name = $3, content_type = $4, size_bytes = $5, original_name = $6, revision = revision + 1
+         WHERE id = $1 AND artist_id = $2 RETURNING ${fileColumns}`,
+        [id, artistId, previous.rows[0].object_name, previous.rows[0].content_type, previous.rows[0].size_bytes, previous.rows[0].original_name],
+      );
+      await client.query('COMMIT');
+      return toFileRecord(updated.rows[0]!);
+    } catch (error) { await client.query('ROLLBACK'); throw error; }
+    finally { client.release(); }
+  }
+
   async listLibrary(artistId: number, query: LibraryQuery): Promise<{ files: ListedFile[]; total: number }> {
     const order = {
       date: 'f.created_at DESC, f.id DESC',
@@ -97,10 +190,10 @@ export class PostgresFileStore implements FileStore {
            AND NOT EXISTS (SELECT 1 FROM piece_versions v WHERE v.thumbnail_file_id = f.id)
            AND ($2::text[] IS NULL OR f.role = ANY($2))
            AND ($3::text IS NULL OR CASE WHEN f.role = 'audio' OR f.confirmed_at IS NOT NULL THEN 'ready' ELSE 'draft' END = $3)
-           AND ($4::text IS NULL OR f.title ILIKE $4 ESCAPE '!' OR f.original_name ILIKE $4 ESCAPE '!' OR f.alt_text ILIKE $4 ESCAPE '!')
+           AND ($4::text IS NULL OR f.title ILIKE $4 ESCAPE '!' OR f.description ILIKE $4 ESCAPE '!' OR f.original_name ILIKE $4 ESCAPE '!' OR f.alt_text ILIKE $4 ESCAPE '!')
            AND ($6::text[] IS NULL OR f.id = ANY($6))
        ), page AS (
-         SELECT * FROM filtered f ORDER BY ${order} LIMIT $7 OFFSET $5
+         SELECT f.*, EXISTS (SELECT 1 FROM file_revisions r WHERE r.file_id = f.id) AS has_previous FROM filtered f ORDER BY ${order} LIMIT $7 OFFSET $5
        )
        SELECT f.*, counts.total, COALESCE((
          SELECT json_agg(json_build_object('slug', p.slug, 'title', p.title, 'status', p.status) ORDER BY p.slug)

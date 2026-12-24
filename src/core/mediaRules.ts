@@ -31,6 +31,19 @@ export function confirmationFields(value: unknown): { title: string; altText: st
   return clean;
 }
 
+export function detailsFields(value: unknown, role: UploadRole): { title: string; description: string; altText: string | null } | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const fields = value as Record<string, unknown>;
+  if (typeof fields.title !== 'string' || typeof fields.description !== 'string') return null;
+  const title = fields.title.trim();
+  const description = fields.description.trim();
+  const altText = fields.altText;
+  if (!title || Array.from(title).length > 120 || Array.from(description).length > 2000) return null;
+  if (role === 'audio') return altText === undefined || altText === null || altText === '' ? { title, description, altText: null } : null;
+  if (typeof altText !== 'string' || !altText.trim() || Array.from(altText.trim()).length > 500) return null;
+  return { title, description, altText: altText.trim() };
+}
+
 export function parseMediaRefs(value: unknown): MediaRef[] | null {
   if (!Array.isArray(value) || value.length > MAX_MEDIA_REFS) return null;
   const refs: MediaRef[] = [];

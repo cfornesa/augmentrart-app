@@ -865,7 +865,7 @@ Grade: the rule is CONFIRMED (owner ruling, Dec 13, 2026) [rulings4], including 
 | `X-Content-Type-Options` | `nosniff` | the browser must not guess a different type |
 | `Content-Security-Policy` | `default-src 'none'; sandbox` | a file opened directly can run nothing |
 | `Access-Control-Allow-Origin` | `*` | the model element fetches from the frame's opaque origin. LIKELY required |
-| `ETag` | `"<id>"` | a file's bytes never change |
+| `ETag` | `"<id>-<revision>"` | replacement changes the revision while preserving the file address |
 | `Cache-Control` | `no-cache` when published; `private, no-store` with a token | the browser revalidates published bytes, so unpublishing takes effect at once; an unchanged file may answer 304 with no body and no storage read |
 
 Transfer is the meter to watch, because every view can pull a file again. CONFIRMED [study]. In the S4-11 deployed walk, the opaque-origin frame fetched the 1,404-byte GLB with a 200 response and `Cache-Control: no-cache` at both viewport widths; no 304 was observed. CONFIRMED [S4-11].
@@ -2367,7 +2367,9 @@ Order among placed items is `sortOrder`. No placement means the code renders as 
 
 **S15-03.2 build record.** CONFIRMED: the uploads route always returns a bounded page and total. The `ids` form accepts up to 100 file IDs, with the same owner and live-file checks. The audio picker can request 100 rows per page. Editor preview and downloads resolve code and media references in ID groups. The legacy list has been removed.
 
-**Replace in place.** Planned migration `0018` (next free) adds `files.description`, `files.revision` and a `file_revisions` table keyed by file ID. Old objects are kept. The file ETag becomes ID plus revision. All library reads and writes are owner-only; thumbnail files are excluded.
+**Replace in place.** CONFIRMED (S15-04.1 build): migration `0018_file_revisions.sql` adds `files.description`, `files.revision` and a `file_revisions` table keyed by file ID and revision. Old object names and metadata are kept. The file ETag is ID plus revision. Details, replacement and restore are owner-scoped; thumbnail files are excluded. Replacement writes a new object first, then stores the old row values and updates the current file in one transaction. Restore uses the same swap and records its current content so it can be undone. Library search includes description.
+
+**S15-04.1 build record.** CONFIRMED: `POST /api/uploads/:id/details`, `PUT /api/uploads/:id/content`, and `POST /api/uploads/:id/restore` live in the existing uploads feature and store. A same-artist live file with the same original name and byte size prompts on upload; `again=1` accepts it. File serving checks the ID and revision ETag against the current row. Storage objects are retained across replacement and restore.
 
 **Titles.** Checked in core and in the write transaction, per owner, with no database constraint (owner ruling, Dec 23, 2026).
 

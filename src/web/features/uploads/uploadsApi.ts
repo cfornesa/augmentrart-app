@@ -7,9 +7,11 @@ export type UploadedFile = {
   createdAt: string;
   access: string;
   title: string | null;
+  description: string;
   altText: string | null;
   state: 'draft' | 'ready';
   usedIn: { slug: string; title: string; status: 'draft' | 'active' | 'archived' }[];
+  hasPrevious: boolean;
 };
 
 import { ApiError as UploadsApiError, requestJson } from '../../request.js';
@@ -41,8 +43,8 @@ export async function fetchUploads(token: string, deleteId?: string): Promise<Up
   return (await fetchLibrary(token, { offset: 0 })).files;
 }
 
-export async function uploadFile(token: string, file: File, role: 'image' | 'model' | 'audio'): Promise<void> {
-  const query = new URLSearchParams({ role, name: file.name });
+export async function uploadFile(token: string, file: File, role: 'image' | 'model' | 'audio', again = false): Promise<void> {
+  const query = new URLSearchParams({ role, name: file.name, ...(again ? { again: '1' } : {}) });
   const response = await fetch(`/api/uploads?${query}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream' },
@@ -56,4 +58,18 @@ export async function uploadFile(token: string, file: File, role: 'image' | 'mod
 
 export async function confirmUpload(token: string, id: string, title: string, altText: string): Promise<void> {
   await requestJson(`/api/uploads/${encodeURIComponent(id)}/confirm`, token, 'POST', { title, altText });
+}
+
+export async function updateFileDetails(token: string, id: string, title: string, description: string, altText: string | null): Promise<void> {
+  await requestJson(`/api/uploads/${encodeURIComponent(id)}/details`, token, 'POST', { title, description, altText });
+}
+
+export async function replaceUploadContent(token: string, id: string, file: File): Promise<void> {
+  const query = new URLSearchParams({ name: file.name });
+  const response = await fetch(`/api/uploads/${encodeURIComponent(id)}/content?${query}`, { method: 'PUT', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream' }, body: file });
+  if (!response.ok) { const result = await response.json().catch(() => ({})) as { error?: string }; throw new UploadsApiError(response.status, result.error ?? 'request_failed'); }
+}
+
+export async function restoreUpload(token: string, id: string): Promise<void> {
+  await requestJson(`/api/uploads/${encodeURIComponent(id)}/restore`, token, 'POST');
 }

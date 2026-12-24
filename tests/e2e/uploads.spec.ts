@@ -203,6 +203,27 @@ test('uploads, attaches, publishes, protects, and soft-deletes pictures, models,
   }
 });
 
+test('a published piece serves replaced media and the previous bytes after restore', async ({ page, request }) => {
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
+  const name = `replace-proof-${randomBytes(5).toString('hex')}.png`;
+  const id = await upload(page, 'image', name, pngBytes());
+  const slug = await makePiece(page);
+  await addFile(page, 'image', name);
+  await publish(page, slug);
+  const authorization = await bearerHeader(page);
+  const address = `/files/${id}`;
+  const before = await request.get(address);
+  expect(before.status()).toBe(200);
+  const replacement = Buffer.concat([pngBytes(), Buffer.from('replacement')]);
+  const replaced = await request.put(`/api/uploads/${id}/content?name=replacement.png`, { headers: { Authorization: authorization, 'Content-Type': 'application/octet-stream' }, data: replacement });
+  expect(replaced.status()).toBe(200);
+  expect((await request.get(address)).body()).toEqual(replacement);
+  const restored = await request.post(`/api/uploads/${id}/restore`, { headers: { Authorization: authorization } });
+  expect(restored.status()).toBe(200);
+  expect((await request.get(address)).body()).toEqual(await before.body());
+});
+
 test('media library pages, filters and restores its address with keyboard controls', async ({ page }) => {
   await page.goto('/');
   await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });

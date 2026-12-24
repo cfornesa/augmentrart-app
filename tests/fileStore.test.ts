@@ -111,6 +111,36 @@ test('usedIn covers live piece statuses and soft deletion leaves versions unchan
   }
 });
 
+test('details are searchable and replacement plus restore swap content revisions', { skip: !databaseUrl && 'DATABASE_URL is unset' }, async () => {
+  assert.ok(databaseUrl);
+  const schema = `file_revision_test_${process.pid}_${Math.random().toString(36).slice(2)}`;
+  const admin = new Pool({ connectionString: databaseUrl }); await admin.query(`CREATE SCHEMA ${schema}`);
+  const scoped = new URL(databaseUrl); scoped.searchParams.set('options', `-c search_path=${schema}`);
+  const pool = new Pool({ connectionString: scoped.toString() });
+  try {
+    await migrateDatabase(scoped.toString());
+    const { rows: [artist] } = await pool.query<{ id: number }>("INSERT INTO artists (slug, name) VALUES ('revision-owner', 'Owner') RETURNING id");
+    assert.ok(artist);
+    const store = new PostgresFileStore(pool);
+    const file = await store.insert({ id: 'c'.repeat(32), artistId: artist.id, objectName: 'old-object', role: 'image', contentType: 'image/png', sizeBytes: 3, originalName: 'old.png' });
+    assert.ok(await store.updateDetails(file.id, artist.id, 'Renamed', 'needle description', 'Alt text'));
+    assert.equal((await store.listLibrary(artist.id, { q: 'needle description' })).total, 1);
+    assert.equal(await store.hasDuplicate(artist.id, 'old.png', 3), true);
+    const thumbnailPiece = await pool.query<{ id: number }>("INSERT INTO pieces (slug, artist_id, title, status) VALUES ('revision-thumb', $1, 'Thumbnail', 'draft') RETURNING id", [artist.id]);
+    await pool.query('INSERT INTO piece_versions (piece_id, version_number, thumbnail_file_id) VALUES ($1, 1, $2)', [thumbnailPiece.rows[0]!.id, file.id]);
+    assert.equal(await store.isThumbnail(file.id), true);
+    assert.equal(await store.replaceContent(file.id, artist.id, { objectName: 'new-object', contentType: 'image/jpeg', sizeBytes: 4, originalName: 'new.jpg' }), null);
+    await pool.query('DELETE FROM piece_versions WHERE thumbnail_file_id = $1', [file.id]);
+    const replaced = await store.replaceContent(file.id, artist.id, { objectName: 'new-object', contentType: 'image/jpeg', sizeBytes: 4, originalName: 'new.jpg' });
+    assert.equal(replaced?.revision, 2); assert.equal(replaced?.objectName, 'new-object');
+    const restored = await store.restorePrevious(file.id, artist.id);
+    assert.equal(restored?.revision, 3); assert.equal(restored?.objectName, 'old-object');
+    const undone = await store.restorePrevious(file.id, artist.id);
+    assert.equal(undone?.revision, 4); assert.equal(undone?.objectName, 'new-object');
+    assert.equal((await pool.query('SELECT count(*)::int AS count FROM file_revisions WHERE file_id = $1', [file.id])).rows[0]?.count, 3);
+  } finally { await pool.end(); await admin.query(`DROP SCHEMA ${schema} CASCADE`); await admin.end(); }
+});
+
 test('library pages, counts, filters and sorts only the owner’s live non-thumbnail files', { skip: !databaseUrl && 'DATABASE_URL is unset' }, async () => {
   assert.ok(databaseUrl);
   const schema = `library_test_${process.pid}_${Math.random().toString(36).slice(2)}`;

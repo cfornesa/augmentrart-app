@@ -757,6 +757,8 @@ Scope level only; the slice 15 planning pass sets screens and words. Editor plac
 
 **S15-03.2 build record.** CONFIRMED in the implementation: editor and create pickers share search, kind filters, paging and the count of files waiting for confirm. Recurring audio shows the newest 100 and the current file, with Show more audio for later pages. The signed-in browser walk remains unverified locally.
 
+**S15-04.1 build record.** CONFIRMED in the implementation: every file kind has editable title and description; pictures and models have alt text. Replace file shows its current alt text and the pieces using it, explains that visitors see the change at once, and leaves thumbnails unchanged. Restore swaps the previous content and remains undoable. Matching live file name and size prompts `Upload anyway?`. The owner-only APIs and revision-aware ETag keep piece references by file ID. The full suite, type check, build and repeat setup passed. NOT CHECKED: signed-in uploads e2e; Playwright skipped because local Clerk test credentials were absent.
+
 **Other screens.**
 
 - Create: "You have N of 10 runs left. Each run comes back 24 hours after you use it."
