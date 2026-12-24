@@ -40,19 +40,21 @@ export default function DownloadButton({ slug, fetchFile }: { slug: string; fetc
   const { getToken } = useAuth();
   const [allowed, setAllowed] = useState(false);
   const [parts, setParts] = useState<SizedPiece | null>(null);
+  const [sizeFailed, setSizeFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [selection, setSelection] = useState<DownloadSelection>(FULL_SELECTION);
   useEffect(() => {
     let current = true;
-    setAllowed(false); setParts(null); setSelection(FULL_SELECTION);
+    setAllowed(false); setParts(null); setSizeFailed(false); setSelection(FULL_SELECTION);
     void getToken().then(token => token ? canDownload(token, slug) : null)
       .then(value => {
         if (!current) return;
         setAllowed(Boolean(value?.allowed));
         if (value?.allowed) void getToken().then(token => token ? downloadParts(token, slug) : null)
-          .then(result => { if (current) setParts(result); }).catch(() => {});
+          .then(result => { if (current) { setParts(result); setSizeFailed(!result); } }).catch(() => { if (current) setSizeFailed(true); });
       }).catch(() => {});
     return () => { current = false; };
-  }, [getToken, slug]);
+  }, [getToken, slug, attempt]);
   const overlay = useContext(OverlayDialogContext);
   const scheme = Boolean(overlay) || window.location.pathname.startsWith('/piece/') || window.location.pathname.startsWith('/view/');
   const [localMenu, setLocalMenu] = useState(false);
@@ -101,7 +103,7 @@ export default function DownloadButton({ slug, fetchFile }: { slug: string; fetc
   }
 
   if (!allowed) return null;
-  const options = <DownloadOptions parts={parts} surface={downloadView()} selection={selection}
+  const options = sizeFailed ? <p role="alert">We could not load the ZIP size. <button type="button" onClick={() => setAttempt(n => n + 1)}>Try again</button></p> : <DownloadOptions parts={parts} surface={downloadView()} selection={selection}
     change={setSelection} download={choice => void download(choice)} busy={busy} failed={failed} />;
   if (scheme) return <div ref={menuRef} className="piece-download-menu">
     <button ref={toggle} type="button" className="scheme-icon-button" aria-label="Download menu" title="Download menu"

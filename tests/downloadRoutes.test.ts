@@ -146,6 +146,13 @@ test('only the owner downloads published permitted pieces with own live media in
       assert.ok(!zip['assets/media/' + foreign + '.png']);
       assert.ok(!zip['assets/media/' + gone + '.png']);
     }
+    const replacement = Buffer.concat([pngBytes(), Buffer.from('replacement')]);
+    await storage.put('uploads/replacement', replacement);
+    await fileStore.replaceContent(picture, owner, { objectName: 'uploads/replacement',
+      contentType: 'image/png', sizeBytes: replacement.length, originalName: 'replacement.png' });
+    const replaced = await get('a-published', 'owner');
+    const replacedZip = unzipSync(new Uint8Array(await replaced.arrayBuffer()));
+    assert.deepEqual(Buffer.from(replacedZip['assets/media/' + picture + '.png']!), replacement);
     const headers = { authorization: 'Bearer owner' };
     for (const features of ['', 'instruments,camera,hand%20movements']) {
       const single = await fetch(url + '/plain?view=immersive&features=' + features, { headers });

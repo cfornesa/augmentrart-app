@@ -194,7 +194,7 @@ test('library pages, counts, filters and sorts only the owner’s live non-thumb
     assert.equal((await store.listLibrary(owner.id, { sort: 'size' })).files[0]?.sizeBytes, 501);
     assert.equal((await store.listLibrary(owner.id, { sort: 'name' })).files[0]?.title, 'Title 1');
     assert.equal((await store.listLibrary(other.id, {})).total, 1);
-    await store.confirm(first.files[0]!.id, owner.id, 'Title 501', 'Confirmed picture');
+    await store.updateDetails(first.files[0]!.id, owner.id, 'Title 501', '', 'Confirmed picture');
     const readyPickerFiles = (await store.listLibrary(owner.id, { kind: "image", state: "ready" })).files;
     assert.equal(readyPickerFiles[0]?.id, first.files[0]!.id);
     const { rows: [piece] } = await pool.query<{ id: number }>("INSERT INTO pieces (slug, artist_id, title, status) VALUES ('library-thumb', $1, 'Thumbnail', 'draft') RETURNING id", [owner.id]);

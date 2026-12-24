@@ -1,3 +1,4 @@
+import { FILE_ID_BATCH_SIZE } from '../../../core/uploadRules.js';
 import { Router, type Request } from 'express';
 import { instrumentBinding, portableInstrumentSharedAsset } from '../../../core/instrumentSignals.js';
 import { compressedZipPartSize, downloadBundle, parseDownloadFeatures, parseSelection, selectDownload, FULL_SELECTION, type SizedPiece, type DownloadFeature } from '../../../core/downloadBundle.js';
@@ -40,7 +41,9 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
         handModel: compressedZipPartSize(decoded(tracking.model)) + compressedZipPartSize(tracking.model),
       };
     })();
-    return fixedSizes;
+    const pending = fixedSizes;
+    void pending.catch(() => { if (fixedSizes === pending) fixedSizes = undefined; });
+    return pending;
   }
   function wantedFiles(view: EditorView): Set<string> {
     return new Set([...referencedFileIds(view.version), ...(view.version.mediaRefs ?? []).map(ref => ref.fileId)]);
@@ -49,8 +52,8 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
     if (!files || !ids.size) return [];
     const wanted = [...ids];
     const found: ListedFile[] = [];
-    for (let i = 0; i < wanted.length; i += 100) {
-      const page = await files.listLibrary(artistId, { ids: wanted.slice(i, i + 100) });
+    for (let i = 0; i < wanted.length; i += FILE_ID_BATCH_SIZE) {
+      const page = await files.listLibrary(artistId, { ids: wanted.slice(i, i + FILE_ID_BATCH_SIZE) });
       found.push(...page.files);
     }
     return found;

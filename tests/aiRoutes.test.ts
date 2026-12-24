@@ -1,3 +1,4 @@
+import { VersionCodeLimitError } from '../src/server/db/editorStore.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import express from 'express';
@@ -29,11 +30,13 @@ function fixture(options: { configured?: boolean; result?: AiResult<AiCreateAnsw
     version: { id: 7, versionNumber: 2, htmlCode: '<main>Hi</main>', cssCode: 'main { color: red }', generatedCode: 'document.body.dataset.ready = "yes";' },
     versions: [{ id: 7, versionNumber: 2, parentVersionId: 6, createdAt: '2026-01-01T00:00:00.000Z' }],
   };
+  const finished: Array<{ id: number; status: string; error?: string }> = [];
   const editorStore: EditorStore = {
     async read(artistId, slug) { return artistId === 1 && slug !== 'other' && slug !== 'deleted' ? view : null; },
     async rename() { return null; },
     async save(artistId, slug, baseVersionId, code, provenance) {
       editSaves.push({ artistId, slug, baseVersionId, code, provenance });
+      if (provenance?.completedRun) finished.push({ id: provenance.completedRun.id, status: 'done', error: undefined });
       return { ...view, version: { ...code, id: 8, versionNumber: 3 } };
     },
     async undo() { return 'not_found'; }, async restore() { return 'not_found'; }, async softDeleteVersion() { return false; },
@@ -42,11 +45,11 @@ function fixture(options: { configured?: boolean; result?: AiResult<AiCreateAnsw
     async listOwnPieces() { return []; },
     async createDraft(artistId, title, templateId, content) {
       saved.push({ artistId, title, templateId, content });
+      if (content?.provenance?.completedRun) finished.push({ id: content.provenance.completedRun.id, status: 'done', error: undefined });
       return { slug: 'generated-world' };
     },
     async softDeleteOwnPiece() { return false; },
   };
-  const finished: Array<{ id: number; status: string; error?: string }> = [];
   const aiStore: AiStore = {
     async reserve(_artistId, _kind, _model) { return options.reservation ?? { ok: true, id: 1 }; },
     async finish(id, status, error) { finished.push({ id, status, error }); },
@@ -145,7 +148,7 @@ test('creation saves one draft with version provenance and completes the run', a
     assert.equal(data.saved[0]!.title, 'Generated World');
     assert.deepEqual(data.saved[0]!.content, {
       code: { htmlCode: answer.htmlCode, cssCode: answer.cssCode, generatedCode: answer.generatedCode },
-      provenance: { prompt: 'A bright, moving world', vendor: 'mistral', model: 'mistral-small-latest' },
+      provenance: { prompt: 'A bright, moving world', vendor: 'mistral', model: 'mistral-small-latest', completedRun: { id: 1, inputTokens: 12, outputTokens: 34 } },
     });
     assert.deepEqual(data.finished, [{ id: 1, status: 'done', error: undefined }]);
   });
@@ -250,7 +253,7 @@ test('model refusal answers 422 and a successful edit saves one version with pro
     assert.deepEqual(data.editSaves[0], {
       artistId: 1, slug: 'my-world', baseVersionId: 7,
       code: { htmlCode: '<main>Hello</main>', cssCode: 'main { color: red }', generatedCode: 'document.body.dataset.ready = "yes";' },
-      provenance: { prompt: 'Say hello', vendor: 'mistral', model: 'mistral-small-latest' },
+      provenance: { prompt: 'Say hello', vendor: 'mistral', model: 'mistral-small-latest', completedRun: { id: 1, inputTokens: 12, outputTokens: 34 } },
     });
     assert.deepEqual(data.finished, [{ id: 1, status: 'done', error: undefined }]);
   });
@@ -396,7 +399,7 @@ test('repair preserves valid placement and supplies the default when missing or 
   }
 });
 
-test('saved AI create and edit succeed when finishing throws without a second count', async () => {
+test('saved AI create and edit finish through the write transaction', async () => {
   await withServer(async (url, data) => {
     const finishes: Array<{ id: number; status: string }> = [];
     data.aiStore.finish = async (id, status) => { finishes.push({ id, status }); throw new Error('injected finish failure'); };
@@ -404,7 +407,9 @@ test('saved AI create and edit succeed when finishing throws without a second co
     assert.equal((await postEdit(url)).status, 201);
     assert.equal(data.saved.length, 1);
     assert.equal(data.editSaves.length, 1);
-    assert.deepEqual(finishes, [{ id: 1, status: 'done' }, { id: 1, status: 'done' }]);
+    assert.deepEqual(finishes, []);
+    assert.equal(data.saved[0]?.content?.provenance?.completedRun?.id, 1);
+    assert.equal(data.editSaves[0]?.provenance?.completedRun?.id, 1);
   });
 });
 
@@ -629,4 +634,16 @@ test('keyword bypass without a click helper still saves a settings-only edit', a
     assert.equal(response.status, 201);
     assert.equal(data.editSaves[0]?.code.htmlCode, setting('bottom'));
   }, { editResult: { ok: true, value: { edits: [{ field: 'htmlCode', find: 'top', replace: 'bottom' }] }, inputTokens: 1, outputTokens: 1 } });
+});
+
+test('placement size rejection finishes the run as bad output and reports the limit', async () => {
+  await withServer(async (url, data) => {
+    data.workspaceStore.createDraft = async () => { throw new VersionCodeLimitError(); };
+    data.editorStore.save = async () => { throw new VersionCodeLimitError(); };
+    for (const response of [await post(url), await postEdit(url)]) {
+      assert.equal(response.status, 413);
+      assert.deepEqual(await response.json(), { error: 'piece_too_large' });
+    }
+    assert.deepEqual(data.finished.map(run => run.error), ['ai_bad_output', 'ai_bad_output']);
+  });
 });

@@ -1,3 +1,4 @@
+import { LIBRARY_PAGE_SIZE, FILE_ID_BATCH_SIZE, FILE_SEARCH_LIMIT } from '../../core/uploadRules.js';
 import { Link } from 'react-router';
 import type { MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
@@ -13,7 +14,7 @@ export type PickerFile = {
 };
 export type PickerQuery = {
   kind?: 'image' | 'model' | 'audio' | 'image,model'; state?: 'ready' | 'draft';
-  q?: string; offset?: number; ids?: string[]; limit?: 100;
+  q?: string; offset?: number; ids?: string[]; limit?: typeof FILE_ID_BATCH_SIZE;
 };
 export type PickerPage = { files: PickerFile[]; total: number };
 export type LoadPickerPage = (query: PickerQuery) => Promise<PickerPage>;
@@ -29,7 +30,7 @@ export async function fetchPickerPage(token: string, query: PickerQuery): Promis
 export async function resolvePickerFiles(load: LoadPickerPage, ids: string[]): Promise<PickerFile[]> {
   const unique = [...new Set(ids)];
   const found: PickerFile[] = [];
-  for (let i = 0; i < unique.length; i += 100) found.push(...(await load({ ids: unique.slice(i, i + 100) })).files);
+  for (let i = 0; i < unique.length; i += FILE_ID_BATCH_SIZE) found.push(...(await load({ ids: unique.slice(i, i + FILE_ID_BATCH_SIZE) })).files);
   return found;
 }
 export type MediaPickerProps = {
@@ -86,7 +87,7 @@ export default function MediaPicker({ files, loadPage, failed, disabled, refs, r
     <div className="editor__picker-head"><h2 id="media-picker-heading">Media</h2><button className="button--secondary" onClick={() => { document.querySelector<HTMLButtonElement>('button[aria-controls="editor-picker"]')?.focus(); onClose(); }}>Close</button></div>
     <p>{waiting === null ? 'Loading confirm count.' : <>{waiting} {waiting === 1 ? 'file waits' : 'files wait'} for confirm.</>} <Link to="/workspace/uploads" onClick={onLeave}>Confirm files in the media library</Link></p>
     <div className="media-picker__filters">
-      <label>Search files <input type="search" maxLength={120} value={search} onChange={event => { setSearch(event.target.value); setOffset(0); }} /></label>
+      <label>Search files <input type="search" maxLength={FILE_SEARCH_LIMIT} value={search} onChange={event => { setSearch(event.target.value); setOffset(0); }} /></label>
       <label>Kind <select value={kind} onChange={event => { setKind(event.target.value as typeof kind); setOffset(0); }}>
         <option value="image,model">Pictures and 3D models</option><option value="image">Pictures</option><option value="model">3D models</option>
       </select></label>
@@ -94,8 +95,7 @@ export default function MediaPicker({ files, loadPage, failed, disabled, refs, r
     {refusal && <p className="editor__edit-error" role="alert">{refusal}</p>}
     {failed && <p role="alert">We could not load this. <button className="button--secondary" onClick={onRetry}>Try again</button></p>}
     {pageFailed && <p role="alert">We could not load this. <button className="button--secondary" onClick={() => setRetry(n => n + 1)}>Try again</button></p>}
-    {!page && !pageFailed && <p role="status">Loading</p>}
-    {page && <p role="status">{page.total} matching files</p>}
+    <p aria-live="polite" aria-atomic="true">{page ? `${page.total} matching ${page.total === 1 ? 'file' : 'files'}` : pageFailed ? '' : 'Loading'}</p>
     {page && !ready.length && <p>No matching ready pictures or models.</p>}
     <ul aria-label="Available media">{ready.map(file => <li key={file.id}>
       {file.role === 'image' && <img src={`/files/${encodeURIComponent(file.id)}?access=${encodeURIComponent(file.access)}`} alt="" />}
@@ -103,8 +103,8 @@ export default function MediaPicker({ files, loadPage, failed, disabled, refs, r
       <button className="button--secondary" aria-label={`Add ${file.title ?? file.name}`} disabled={disabled || refs.length >= MAX_MEDIA_REFS || refs.some(ref => ref.fileId === file.id)} onClick={() => { setPicked(current => [...current.filter(item => item.id !== file.id), file]); onPick(file); say('File added to the list.'); }}>Add</button>
     </li>)}</ul>
     {(page || offset > 0) && <nav aria-label="Media pages" className="media-picker__actions">
-      <button className="button--secondary" disabled={disabled} aria-disabled={offset === 0} onClick={() => setOffset(n => Math.max(0, n - 24))}>Previous</button>
-      <button className="button--secondary" disabled={disabled} aria-disabled={!page || offset + 24 >= page.total} onClick={() => { if (page && offset + 24 < page.total) setOffset(n => n + 24); }}>Next</button>
+      <button className="button--secondary" disabled={disabled} aria-disabled={offset === 0} onClick={() => setOffset(n => Math.max(0, n - LIBRARY_PAGE_SIZE))}>Previous</button>
+      <button className="button--secondary" disabled={disabled} aria-disabled={!page || offset + LIBRARY_PAGE_SIZE >= page.total} onClick={() => { if (page && offset + LIBRARY_PAGE_SIZE < page.total) setOffset(n => n + LIBRARY_PAGE_SIZE); }}>Next</button>
     </nav>}
     {refs.length > 0 && <ul className="media-picker__selected" aria-label="Selected media">{refs.map((ref, index) => {
       const file = files?.find(item => item.id === ref.fileId) ?? picked.find(item => item.id === ref.fileId);

@@ -122,6 +122,8 @@ test('capture produces real pixels for each piece kind', async ({ page }, info) 
 
 test('signed in editor saves an A-Frame thumbnail at phone size', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'Phone product path');
+  test.skip(!process.env.VITE_CLERK_PUBLISHABLE_KEY || !process.env.CLERK_SECRET_KEY || !process.env.E2E_CLERK_USER_EMAIL,
+    'Clerk test credentials are required.');
   test.setTimeout(120000);
   const { clerk } = await import('@clerk/testing/playwright');
   const file = `/private/tmp/s10-07-phone-verification/product-${process.pid}.log`;

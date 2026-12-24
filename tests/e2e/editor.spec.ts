@@ -184,7 +184,7 @@ test('media refusal keeps unsaved code and a confirmed model can be added after 
   const fileId = (await upload.json()).file.id as string;
   let slug = '';
   try {
-    expect((await page.request.post(`/api/uploads/${fileId}/confirm`, { headers, data: { title, altText: 'A moon' } })).status()).toBe(200);
+    expect((await page.request.post(`/api/uploads/${fileId}/details`, { headers, data: { title, description: '', altText: 'A moon' } })).status()).toBe(200);
     await page.goto('/workspace');
     await page.getByRole('button', { name: 'New piece' }).click();
     await page.getByRole('dialog').getByRole('button', { name: /Blank/ }).click();

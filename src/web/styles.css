@@ -415,7 +415,7 @@ h1 { margin: 0; font: 600 clamp(2rem, 4vw, 3.15rem)/1 system-ui, -apple-system, 
 .uploads__model { display: grid; place-items: center; padding: 6px; color: var(--muted); font-size: .8rem; text-align: center; }
 .uploads__details { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 5px 16px; }
 .uploads__details strong { min-width: 0; overflow-wrap: anywhere; }
-.uploads__details > span, .uploads__details time { color: var(--muted); font-size: .9rem; }
+.uploads__details > span:not(.file-status), .uploads__details time { color: var(--muted); font-size: .9rem; }
 .uploads__details > span:first-of-type { grid-column: 1; }
 .uploads__details > span:last-of-type { grid-column: 2; grid-row: 2; }
 .uploads__details time { grid-column: 3; grid-row: 2; }
@@ -1373,8 +1373,9 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .uploads.page-shell { max-width: 1100px; }
 .library-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 18px 0; }
 .library-controls label { display: grid; gap: 6px; font-weight: 600; min-width: 0; }
-.library-controls input, .library-controls select { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: inherit; font: inherit; }
+.library-controls input, .library-controls select { min-height: 44px; padding: 8px 12px; border: 1px solid #897d9b; border-radius: 8px; background: var(--panel); color: inherit; font: inherit; }
 .library-view, .library-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.media-picker__filters input, .media-picker__filters select { border-color: #897d9b; }
 .library-controls button, .library-pages button { min-height: 44px; min-width: 44px; }
 .library-view button[aria-pressed="true"] { background: #ece5ff; color: #211936; }
 .library-controls :focus-visible, .library-pages :focus-visible { outline: 2px solid #cdbfff; outline-offset: 3px; }

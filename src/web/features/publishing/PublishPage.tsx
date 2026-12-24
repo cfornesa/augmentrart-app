@@ -1,3 +1,4 @@
+import { FILE_ID_BATCH_SIZE } from '../../../core/uploadRules.js';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useAuth } from '@clerk/react';
@@ -57,7 +58,7 @@ export default function PublishPage({ api, captureServices }: { api: Api; captur
       if (!token) { navigate('/sign-in'); return; }
       let thumbnailResult = '';
       if (to === 'active') {
-        setCaptureMessage('Making the thumbnail');
+        setCaptureMessage('Making the thumbnail…');
         try {
           const current = await captureServices.read(token, slug);
           if (!current.version.thumbnailFileId) {
@@ -65,8 +66,8 @@ export default function PublishPage({ api, captureServices }: { api: Api; captur
             const access: Record<string, string> = {};
             let missingFiles = false;
             try {
-              for (let i = 0; i < ids.length; i += 100) {
-                const files = await captureServices.files(token, { ids: ids.slice(i, i + 100) });
+              for (let i = 0; i < ids.length; i += FILE_ID_BATCH_SIZE) {
+                const files = await captureServices.files(token, { ids: ids.slice(i, i + FILE_ID_BATCH_SIZE) });
                 for (const file of files.files) access[file.id] = file.access;
               }
             } catch { missingFiles = true; }
@@ -128,7 +129,7 @@ export default function PublishPage({ api, captureServices }: { api: Api; captur
       <button className="button" disabled={busy} onClick={() => void move('draft', 'Back in drafts. Only you can see it.')}>Move to drafts</button>
     </div>}
     {piece.status === 'draft' && <p className="publishing__note">The description is optional. You can publish without one.</p>}
-    {(captureMessage || message) && <p className="publishing__success" role="status">{captureMessage} {message} {message && (piece.status === 'active' ? publicLink : workspaceLink)}</p>}
+    {(captureMessage || message) && <p className="publishing__success" role="status">{captureMessage && <>{captureMessage} </>}{message} {message && (piece.status === 'active' ? publicLink : workspaceLink)}</p>}
     {piece.status === 'active' && <p className="publishing__public-link">Public address: {publicLink}</p>}
   </main>;
 }

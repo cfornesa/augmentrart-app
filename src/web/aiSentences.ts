@@ -1,7 +1,7 @@
 export const AI_SENTENCES: Record<string, string> = {
   ai_not_configured: 'Making with AI is not available right now.',
-  daily_limit: 'You have used your runs for today. Try again tomorrow.',
-  app_limit: "AugmentrART has used all of today's AI runs. Try again tomorrow.",
+  daily_limit: 'You have used your runs in the last 24 hours. Try again when earlier runs expire.',
+  app_limit: "AugmentrART has used its AI runs for the last 24 hours. Try again when earlier runs expire.",
   busy: 'The AI is busy. Try again in a minute.',
   run_in_progress: 'You already have a run going. Wait for it to finish.',
   invalid: 'Keep your description under 1,000 characters.',
@@ -10,6 +10,7 @@ export const AI_SENTENCES: Record<string, string> = {
   ai_timeout: 'That took too long, so nothing was saved. Try something simpler.',
   ai_bad_output: 'The AI did not send back a piece. Nothing was saved. Try again.',
   ai_empty: 'The AI did not send back a piece. Nothing was saved. Try again.',
+  piece_too_large: 'This piece is too large for that change. Try something smaller.',
   ai_too_long: 'That came out too big to finish. Ask for something smaller.',
   connection: 'We lost the connection. Check your workspace before trying again.',
 };

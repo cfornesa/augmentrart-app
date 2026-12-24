@@ -10,7 +10,7 @@ import { invalidVersionField } from '../../../core/versionRules.js';
 import type { AiGenerator, AiResult } from '../../ai/generate.js';
 import type { AiStore, Reservation } from '../../db/aiStore.js';
 import type { WorkspaceStore } from '../../db/workspaceStore.js';
-import type { EditorStore } from '../../db/editorStore.js';
+import { VersionCodeLimitError, type EditorStore } from '../../db/editorStore.js';
 import { artistIdOrRespond, type ArtistReaders } from '../../requireArtist.js';
 
 export type AiRouteDependencies = {
@@ -98,11 +98,15 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
           generatedCode: generated.value.generatedCode,
         },
         ...(refs.length ? { mediaRefs: refs } : {}),
-        provenance: { prompt, vendor: dependencies.provider, model: dependencies.model },
+        provenance: { prompt, vendor: dependencies.provider, model: dependencies.model,
+          completedRun: { id: reservation.id, inputTokens: generated.inputTokens, outputTokens: generated.outputTokens } },
       });
-      await finishRun(reservation.id, 'done', undefined, generated.inputTokens, generated.outputTokens);
       response.status(201).json({ piece });
     } catch (error) {
+      if (error instanceof VersionCodeLimitError) {
+        if (reservation) await finishRun(reservation.id, 'failed', 'ai_bad_output', usage.inputTokens ?? null, usage.outputTokens ?? null);
+        return response.status(413).json({ error: 'piece_too_large' });
+      }
       console.error('POST /ai/pieces failed', error);
       if (reservation) {
         try { await finishRun(reservation.id, 'failed', 'ai_unavailable', usage.inputTokens ?? null, usage.outputTokens ?? null); } catch (finishError) {
@@ -192,7 +196,8 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       }
 
       const saved = await editorStore.save(id, slug, baseVersionId, applied.code,
-        { prompt: repair ? CLICK_REPAIR_PROMPT : prompt, vendor: dependencies.provider, model: dependencies.model });
+        { prompt: repair ? CLICK_REPAIR_PROMPT : prompt, vendor: dependencies.provider, model: dependencies.model,
+          completedRun: { id: reservation.id, inputTokens: generated.inputTokens, outputTokens: generated.outputTokens } });
       if (saved === 'not_found') {
         await finishRun(reservation.id, 'failed', 'not_found', generated.inputTokens, generated.outputTokens);
         return response.status(404).json({ error: 'not_found' });
@@ -201,9 +206,12 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
         await finishRun(reservation.id, 'failed', 'stale', generated.inputTokens, generated.outputTokens);
         return response.status(409).json({ error: 'stale' });
       }
-      await finishRun(reservation.id, 'done', undefined, generated.inputTokens, generated.outputTokens);
       return response.status(201).json(saved);
     } catch (error) {
+      if (error instanceof VersionCodeLimitError) {
+        if (reservation) await finishRun(reservation.id, 'failed', 'ai_bad_output', usage.inputTokens ?? null, usage.outputTokens ?? null);
+        return response.status(413).json({ error: 'piece_too_large' });
+      }
       console.error('POST /ai/pieces/:slug/edits failed', error);
       if (reservation) {
         try { await finishRun(reservation.id, 'failed', 'ai_unavailable', usage.inputTokens ?? null, usage.outputTokens ?? null); } catch (finishError) {

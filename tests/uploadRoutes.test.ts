@@ -28,12 +28,6 @@ function makeFixture() {
       records.push(record);
       return record;
     },
-    async confirm(id, artistId, title, altText) {
-      const record = records.find(file => file.id === id && file.artistId === artistId && file.role !== 'audio' && !deletedIds.has(id));
-      if (!record) return null;
-      Object.assign(record, { title, altText, confirmedAt: new Date().toISOString() });
-      return record;
-    },
     async updateDetails(id, artistId, title, description, altText) {
       const record = records.find(file => file.id === id && file.artistId === artistId && !deletedIds.has(id));
       if (!record) return null;
@@ -294,11 +288,11 @@ test('media uploads start as drafts and only the owner can confirm pictures and 
     const model = await upload(glbBytes(), 'model');
     assert.equal(gif.state, 'draft'); assert.equal(webp.contentType, 'image/webp');
     assert.equal(audio.state, 'ready'); assert.equal(model.state, 'draft');
-    const confirm = (id: string, token: string, title: string, altText: string) => fetch(`${url}/api/uploads/${id}/confirm`, {
-      method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ title, altText }),
+    const confirm = (id: string, token: string, title: string, altText: string) => fetch(`${url}/api/uploads/${id}/details`, {
+      method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ title, description: '', altText }),
     });
     assert.equal((await confirm(gif.id, 'other', 'A', 'B')).status, 404);
-    assert.equal((await confirm(audio.id, 'owner', 'A', 'B')).status, 404);
+    assert.equal((await confirm(audio.id, 'owner', 'A', 'B')).status, 400);
     assert.equal((await confirm(gif.id, 'owner', 'A', ' ')).status, 400);
     const ready = await confirm(gif.id, 'owner', 'First', 'A picture');
     assert.equal((await ready.json() as { file: { state: string } }).file.state, 'ready');
@@ -325,5 +319,24 @@ test('library route validates inputs and returns the scoped page and count', asy
     const audio = await (await get('kind=audio&limit=100')).json() as { files: unknown[]; total: number };
     assert.equal(audio.files.length, 26); assert.equal(audio.total, 26);
     for (const query of ['kind=video', 'state=unknown', 'sort=bad', 'offset=-1', 'offset=1.5', 'offset=1&offset=2', 'ids=bad', 'ids=' + Array(101).fill(id).join(','), 'kind=image&limit=100', `q=${'x'.repeat(121)}`, 'unexpected=yes']) assert.equal((await get(query)).status, 400, query);
+  });
+});
+
+test('failed replacements remove the newly stored object', async () => {
+  await withServer(async (url, fixture) => {
+    const headers = { authorization: 'Bearer owner', 'content-type': 'application/octet-stream' };
+    const upload = await fetch(url + '/api/uploads?role=image&name=picture.png', {
+      method: 'POST', headers, body: new Uint8Array(pngBytes()),
+    });
+    const id = (await upload.json() as { file: { id: string } }).file.id;
+    fixture.store.replaceContent = async () => { throw new Error('database failure'); };
+    const replace = () => fetch(url + '/api/uploads/' + id + '/content', {
+      method: 'PUT', headers, body: new Uint8Array(pngBytes()),
+    });
+    assert.equal((await replace()).status, 500);
+    assert.equal(fixture.objects.size, 1);
+    fixture.store.replaceContent = async () => null;
+    assert.equal((await replace()).status, 404);
+    assert.equal(fixture.objects.size, 1);
   });
 });

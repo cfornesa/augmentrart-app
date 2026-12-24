@@ -67,6 +67,17 @@ test('editor version graph appends, restores, undoes, soft-deletes and serialize
     const skipped = await store.undo(artist.rows[0]!.id, 'editor-piece');
     assert.ok(typeof skipped !== 'string'); assert.equal(skipped.version.id, saved.version.id);
     assert.equal(await store.softDeleteVersion(artist.rows[0]!.id, 'editor-piece', skipped.version.id), 'current_version');
+    const beforeRun = await store.read(artist.rows[0]!.id, 'editor-piece'); assert.ok(beforeRun);
+    const provenance = { prompt: 'AI change', vendor: 'test', model: 'test', completedRun: { id: -1 } };
+    const code = { htmlCode: 'AI result', cssCode: '', generatedCode: '' };
+    await assert.rejects(store.save(artist.rows[0]!.id, 'editor-piece', beforeRun.version.id, code, provenance), /ai_run_not_running/);
+    assert.equal((await store.read(artist.rows[0]!.id, 'editor-piece'))?.version.id, beforeRun.version.id);
+    const run = await pool.query<{ id: number }>("INSERT INTO ai_runs (artist_id, kind, status, model) VALUES ($1, 'edit', 'running', 'test') RETURNING id", [artist.rows[0]!.id]);
+    const completed = await store.save(artist.rows[0]!.id, 'editor-piece', beforeRun.version.id, code,
+      { ...provenance, completedRun: { id: run.rows[0]!.id, inputTokens: 12, outputTokens: 34 } });
+    assert.ok(typeof completed !== 'string');
+    assert.deepEqual((await pool.query('SELECT status, input_tokens, output_tokens FROM ai_runs WHERE id = $1', [run.rows[0]!.id])).rows[0],
+      { status: 'done', input_tokens: 12, output_tokens: 34 });
   } finally {
     await pool.end(); await admin.query(`DROP SCHEMA ${schema} CASCADE`); await admin.end();
   }

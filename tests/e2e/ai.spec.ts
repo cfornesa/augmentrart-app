@@ -217,7 +217,7 @@ test.describe('signed in, with the stub', () => {
       "INSERT INTO ai_runs (artist_id, kind, status, model, finished_at) SELECT id, 'create', 'done', 'e2e-seed', NOW() FROM artists, generate_series(1, $2::int) WHERE slug = $1",
       [artistSlug, AI_LIMITS.dailyPerArtist],
     );
-    const sentence = 'You have used your runs for today. Try again tomorrow.';
+    const sentence = 'You have used your runs in the last 24 hours. Try again when earlier runs expire.';
 
     await page.goto('/workspace/create');
     await expect(page.getByText(`You have 0 of ${AI_LIMITS.dailyPerArtist} runs left. Each run comes back 24 hours after you use it.`)).toBeVisible();
