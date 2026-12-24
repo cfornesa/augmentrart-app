@@ -974,12 +974,12 @@ piece frame                                  unchanged, sandboxed
 
 ### Amendment: artist keys after the allocation (ruled, not yet built)
 
-Ruled Dec 16, 2026. **This changes the slice 5 one-key rule.** The text above and "Run limits" below still describe what is built. Build home: slice 18 (Sharing and AI) (was slice 9 before the Dec 17, 2026 reconciliation). CONFIRMED (owner ruling, Dec 16, 2026).
+Ruled Dec 16, 2026. **This changes the slice 5 one-key rule.** The text above and "Run limits" below still describe what is built. Build home: slice 19 (Sharing and AI) (was slice 9 before the Dec 17, 2026 reconciliation). CONFIRMED (owner ruling, Dec 16, 2026).
 
 - **The app key stays the default** and pays for runs inside each artist's allocation: the standing limits of 10 runs per artist and 50 app-wide in any 24 hours, one run in flight per artist.
 - **BYOK opens only after an artist meets their allocation.** The artist may then run on their own saved AI profile and key.
 - **AI profiles follow the Creatrweb pattern:** per-user `user_ai_vendor_settings` and `user_ai_vendor_keys`; keys encrypted; a read-back returns `hasKey` only; per-task default slots for piece generation, text improve and alt text; a per-run override is honoured; stale defaults are cleared. The react-node TypeScript profile pattern is not used, because its profiles never select the provider. Source facts are from the Dec 16, 2026 reference study, not re-read here.
-- **Left to slice 18 planning:** the table shapes here, the BYOK run-counting rule, and the new server encryption secret, which is named by name only.
+- **Left to slice 19 planning:** the table shapes here, the BYOK run-counting rule, and the new server encryption secret, which is named by name only.
 - AI calls still go only through `src/server/ai/`.
 
 ## Cost
@@ -1125,7 +1125,7 @@ listed in README. Deleted artists and deleted pieces never supply files.
 `features` accepts a comma-separated list of `instruments`, `camera` and
 `hand movements`. An empty value excludes all. The same rule applies to
 `/api/download/pieces/:slug`. With no choice, ZIPs include declared features
-and the single-file route retains its opt-in. The menu is slice 17 work.
+and the single-file route retains its opt-in. The menu is slice 18 work.
 Authenticated HEAD requests return the exact file size in Content-Length.
 The single-file control compares sizes with and without opt-in before download.
 
@@ -1185,6 +1185,8 @@ and returns 403 when either condition fails.
 It was reconciled a seventh time on Dec 23, 2026 (pass 7, owner ruling): slice 14 is complete and live; a new slice 15, Placement and media library (working name), was inserted; and personal spaces and design moved from 15 to 16, sharing and AI from 16 to 17, the platform shells proof from 17 to 18 and the store and standalone release from 18 to 19. Slice map after the Dec 23, 2026 pass 7 insert: slice 12 is Quality and defects; slice 13 is Viewing surface redesign; slice 14 is Media assets and editor insertion; slice 15 is Placement and media library; slice 16 is Personal spaces and design; slice 17 is Sharing and AI; slice 18 is the platform shells proof; slice 19 is the store and standalone release. The admin and workspace parity program, on the Augment Humankind model, is its own later slice; its number is assigned at its own planning pass. Lines written before this pass that name old slices 15 to 18 as future work now mean slices 16 to 19. Slice 15 covers editor placement (bring to front, send to back, and a position the user can specify) and the media library. Augment Humankind holds no placement controls; this capability is new design in AugmentrART's design language.
 
 It was reconciled an eighth time on Dec 24, 2026 (pass 8, owner ruling, Choice A): slice 15 is complete and live; a new slice 16, Core completion and hardening, was inserted; and personal spaces and design moved from 16 to 17, sharing and AI from 17 to 18, the platform shells proof from 18 to 19 and the store and standalone release from 19 to 20. Slice map after the Dec 24, 2026 pass 8 insert: slice 12 is Quality and defects; slice 13 is Viewing surface redesign; slice 14 is Media assets and editor insertion; slice 15 is Placement and media library; slice 16 is Core completion and hardening; slice 17 is Personal spaces and design; slice 18 is Sharing and AI; slice 19 is the platform shells proof; slice 20 is the store and standalone release. The admin and workspace parity program stays an unnumbered future slice. Lines written before this pass that name old slices 16 to 19 as future work now mean slices 17 to 20. Slice 16 covers the slice 15 carry queue: thumbnail capture completion, clear and direct placement moving, a menu entry to the media library, security, the quality and maintainability sweep, and evidence completion.
+
+It was reconciled a ninth time on Dec 24, 2026 (pass 9, owner ruling, Choice A): a new slice 17, Photo pieces and AI image context, was inserted; and personal spaces and design moved from 17 to 18, sharing and AI from 18 to 19, the platform shells proof from 19 to 20 and the store and standalone release from 20 to 21. Slice 16 does not change. Slice map after the Dec 24, 2026 pass 9 insert: slice 12 is Quality and defects; slice 13 is Viewing surface redesign; slice 14 is Media assets and editor insertion; slice 15 is Placement and media library; slice 16 is Core completion and hardening; slice 17 is Photo pieces and AI image context; slice 18 is Personal spaces and design; slice 19 is Sharing and AI; slice 20 is the platform shells proof; slice 21 is the store and standalone release. The admin and workspace parity program stays an unnumbered future slice. Lines written before this pass that name old slices 17 to 20 as future work now mean slices 18 to 21. Slice 17 covers photo pieces with a public drawing surface, and one image reference for AI requests in the create flow and the editor.
 
 ---
 
@@ -1336,7 +1338,7 @@ Planned by S14-00, Dec 22, 2026; entries in `docs/ISSUES.md`, S14-00 to S14-07. 
 
 # Future work standing rules
 
-Ruled Dec 16, 2026. They bind slices 7 to 20 and all later work. Every rule here is CONFIRMED (owner rulings, Dec 16, 2026). The slice map is in `docs/ISSUES.md`, "Future slices".
+Ruled Dec 16, 2026. They bind slices 7 to 21 and all later work. Every rule here is CONFIRMED (owner rulings, Dec 16, 2026). The slice map is in `docs/ISSUES.md`, "Future slices".
 
 ## Maintainability is the goal
 
@@ -1908,7 +1910,7 @@ The publishing store locks the owned piece, checks its state and base version,
 and uses the editor's shared version write in the same transaction as activation.
 Drafts become active, active pieces remain live, and archived pieces are refused.
 The separate save and status routes remain available. The editor's combined
-button is slice 17 work and has no caller for this endpoint yet.
+button is slice 18 work and has no caller for this endpoint yet.
 
 CONFIRMED by route and store tests. AI reservations count statuses other than
 `not_sent` within 24 hours, against 10 per artist and 50 app-wide. Failures
@@ -2289,7 +2291,7 @@ CONFIRMED: shared viewing controls and a metadata renderer serve piece and colle
 
 ### S13-19 gallery atmosphere
 
-**CONFIRMED** An optional artist JSONB setting stores one audio file ID and microphone configuration. The upload routes check the authenticated artist and the store checks file ownership and role. Public artist responses provide a signed serving URL. The room uses the existing sound state and stops the atmosphere while the exhibit overlay is open. AI generation is deferred to slice 18 planning.
+**CONFIRMED** An optional artist JSONB setting stores one audio file ID and microphone configuration. The upload routes check the authenticated artist and the store checks file ownership and role. Public artist responses provide a signed serving URL. The room uses the existing sound state and stops the atmosphere while the exhibit overlay is open. AI generation is deferred to slice 19 planning.
 
 ### S13-26 site header and switches
 
@@ -2403,3 +2405,10 @@ Planned by S16-00 (Dec 24, 2026). Entries and rulings are in `docs/ISSUES.md`, s
 - **Run limits:** 50 per artist and 200 app-wide in any 24 hours (owner ruling, Dec 24, 2026). "Run limits" above describes the built 10 and 50 until S16-02 lands.
 - **Accounts:** the live site moves to a production Clerk instance, with one approved relink of `artists.clerk_user_id`. Local and test keys stay development keys.
 - **Hardening:** `nosniff` covers the instrument routes; a final error handler returns no stack.
+
+## Slice 17: photo pieces and AI image context (not yet built)
+
+Scope summary in `docs/ISSUES.md`, slice 17 (owner ruling, Dec 24, 2026). Nothing here exists yet, and no design is set here.
+
+- **Photo pieces:** a piece type declared in the piece settings registry.
+- **AI image context:** the reference goes through the one AI door in an extended request shape, and is stored as part of the run record, private to the user and deleted with the record. It never enters the media library or a piece.
