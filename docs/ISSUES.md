@@ -29150,7 +29150,7 @@ The diagnosis record branch `docs/sweep-s16-diagnosis` is merged by the same pro
 - **Changes:** `docs/ISSUES.md` (the review record) only
 - **GitHub number:** #210
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the slice 16 scope map, triage table and build records
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** none (read-only review of the merged code).
@@ -29164,6 +29164,8 @@ The diagnosis record branch `docs/sweep-s16-diagnosis` is merged by the same pro
 - **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S16-06) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
 - **Acceptance criteria and pass test:** in the prompts below, part 5.
 
+**Close-out (Dec 24, 2026).** CONFIRMED: merge `1b5575c7b0b0ca505fe616dcd01f1cec1cc9dda0` pushed to main. The owner signed off the review record on Dec 24, 2026, choosing option 1. F1 gets its own fix entry S16-08 and holds the S16-07 deploy until the fix merges. S16-06 closes the review only. The S16-06.2 gate passed on the merged tree as recorded below.
+
 #### Prompt S16-06.1: review
 
 - **Kind:** review
@@ -29171,7 +29173,7 @@ The diagnosis record branch `docs/sweep-s16-diagnosis` is merged by the same pro
 - **Model:** Claude Sonnet 5.5
 - **Mode:** read-only; the record is the only document change
 - **Branch:** `docs/slice-16-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 A review of the merged slice 16: each scope item, each ruling and each review-queue disposition against the build.
@@ -29193,7 +29195,7 @@ Reads of the merged tree. Each test run uses one fresh disposable database `augm
 **Ramifications**
 A blocking finding holds the deploy.
 
-**Review record S16-06.1 (Dec 24, 2026).** Claude Code; the session reports model `claude-sonnet-5-6` (the entry names Claude Sonnet 5.5). Read-only review of `main` at `2767a8695fcd0f839252f36045a924e10c5b9cd9` from a fresh clone. Status stays Open until owner sign-off and S16-06.2. **One blocking finding: F1. It holds the S16-07 deploy.**
+**Review record S16-06.1 (Dec 24, 2026).** Claude Code; the session reports model `claude-sonnet-5-6` (the entry names Claude Sonnet 5.5). Read-only review of `main` at `2767a8695fcd0f839252f36045a924e10c5b9cd9` from a fresh clone. Status closed after owner sign-off and S16-06.2. **One blocking finding: F1. It holds the S16-07 deploy.**
 
 **1. Deliverables: findings, ranked.** Each has its place, a failure case and whether it blocks. No fix is built here.
 
@@ -29302,7 +29304,7 @@ A blocking finding holds the deploy.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-16-review`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the verified merge of `docs/slice-16-review` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-06 to Closed with the merge hash and proof, and records each prompt's result.
@@ -29323,6 +29325,21 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 
 **Ramifications**
 S16-07 starts after this merge.
+
+**Merge result S16-06.2 (Dec 24, 2026).** Codex, GPT-6, regular implementation mode. The requested model label was GPT Luna 6.1. The session identifies itself as GPT-6.
+
+**1. Deliverables.** CONFIRMED: merged the one-commit review branch into main with merge commit `1b5575c7b0b0ca505fe616dcd01f1cec1cc9dda0` and pushed it. Closed the three S16-06 status lines in this commit and recorded the owner's choice. F1 remains blocking for S16-07 until S16-08 merges.
+
+**2. Functionalities.** CONFIRMED: main contains the review record. No runtime behaviour changed.
+
+**3. Data structures and algorithms.** None built.
+
+**4. Testing.** CONFIRMED: origin and both pinned tips matched. The branch was one commit ahead with only `docs/ISSUES.md` changed, +103/−1. Both tips had 604 status lines and `git diff --check` passed. The local Postgres probe succeeded. Fresh database `augmentrart_s16_run_172946` ran `npm test` with 474 passed, 0 failed and 0 skipped. `npm run check` passed separately. No dev server or live site was run.
+
+**5. Criteria and pass test.** CONFIRMED for the merge and local gates. The close-out commit and remote tip are verified in the merge report. All S16-06 lines are Closed. S16-07 remains Open.
+
+**Ramifications**
+S16-08 must merge its F1 fix before the S16-07 deploy. GitHub issue #210 is left for Muse to close after verification.
 
 ### S16-07: Replit deploy, deployed walk and evidence completion
 
