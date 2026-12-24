@@ -48,6 +48,7 @@ export default function AuthControls({ checkAdmin }: { checkAdmin: (token: strin
     <Show when="signed-out"><Link to="/sign-in">Sign in</Link></Show>
     <Show when="signed-in">
       <Link to="/workspace">Workspace</Link>
+      <Link to="/workspace/uploads">Media library</Link>
       <Link to="/account">Account</Link>
       {admin && <Link to="/admin">Admin</Link>}
       <button type="button" onClick={() => void signOut({ redirectUrl: '/' })}>Sign out</button>
