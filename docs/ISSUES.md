@@ -26881,7 +26881,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Changes:** `src/core/mediaRules.ts`, `src/core/pieceInsert.ts`, `src/core/aiInstructions.ts`, `src/server/db/editorStore.ts`, `src/server/db/publishingStore.ts`, `src/server/features/editor/routes.ts`, `src/web/components/MediaPicker.tsx`, `src/web/features/editor/EditorPage.tsx`, `src/web/styles.css`, the tests that name these, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
 - **GitHub number:** not yet created
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
-- **Status:** Open
+- **Status:** Closed (merge `0e8c26a3f08bd955b220eee6799865a7033b3aaa`)
 - **Source anchor:** slice 15 ruling "Placement: media references gain placement in the editor, front/back order and position"; walk findings "the gem hides the centre" and "the 2D background crop"
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** editor screen at phone and desktop width; web only; no pointer-only or desktop-only control, so a later shell can use it unchanged.
@@ -26902,7 +26902,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/media-placement`
-- **Status:** Open
+- **Status:** Closed (merge `0e8c26a3f08bd955b220eee6799865a7033b3aaa`)
 
 **1. Deliverables**
 The placement field, `applyPlacement`, the controls in the media list, the one AI instruction line for background pictures, and tests.
@@ -26938,7 +26938,7 @@ For users: the gem case and the crop can be fixed without code. Can break: piece
 
 **5. Criteria and pass test.** CONFIRMED: unit and database tests cover validation, unchanged code without placement, idempotence, order, size, undo, restore, AI save, publish, thumbnail retention and portable media tags. The local fixture covers placement controls and preview. NOT CHECKED: signed-in editor and viewer walk. S15-02 scene application remains pending.
 
-**Ramifications.** Managed block edits are overwritten on save. A solid canvas can hide a picture behind it. The local browser fixture uses an API stub. The signed-in pass test remains unproven until the configured editor spec runs. The issue and prompt stay Open for merge.
+**Ramifications.** Managed block edits are overwritten on save. A solid canvas can hide a picture behind it. The local browser fixture uses an API stub. The signed-in pass test remains unproven until the configured editor spec runs. The issue and prompt were closed by the merge close-out.
 
 #### Prompt S15-01.2: merge of `feat/media-placement`
 
@@ -26947,24 +26947,19 @@ For users: the gem case and the crop can be fixed without code. Can break: piece
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/media-placement`
-- **Status:** Open
+- **Status:** Closed (merge `0e8c26a3f08bd955b220eee6799865a7033b3aaa`)
 
-**1. Deliverables**
-First commit: the verified merge of `feat/media-placement` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S15-01 to Closed with the merge hash and proof, and records each prompt's result.
+**1. Deliverables.** CONFIRMED: merged `feat/media-placement` into `main` as `0e8c26a3f08bd955b220eee6799865a7033b3aaa` with a no-FF merge. This close-out records the proof and closes all three S15-01 status lines.
 
-**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-01.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+**Documentation (ISSUES.md constant-update rule).** This close-out records S15-01.2 and closes the S15-01 issue and both prompt status lines.
 
-**2. Functionalities**
-`main` holds this issue. No behaviour of its own.
+**2. Functionalities.** CONFIRMED: the merged tree equals the build branch tree `5d84e34607e046e1700358010b93a99b5a4a344f`. No additional behavior was introduced.
 
-**3. Data structures and algorithms**
-None of its own.
+**3. Data structures and algorithms.** None added by the merge.
 
-**4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean; `npm test` (fresh disposable database `augmentrart_s15_01_merge_test`, set inline on that one command; if the name exists use the `_2` name, never drop or reuse one) and `npm run check` pass as separate commands.
+**4. Testing.** CONFIRMED: both remote pins matched, the single build commit changed 17 files (+300/−22), and `git diff --check` passed. On the merged tree, `npm test` passed 441, failed 0, skipped 0 using the fresh disposable database `augmentrart_s15_01_merge_180153`. `npm run check` passed. NOT CHECKED: signed-in editor and viewer tests require Clerk credentials; the S15-07 deployed walk covers the signed-in editor.
 
-**5. Criteria and pass test**
-**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S15-01 reads Closed.
+**5. Criteria and pass test.** CONFIRMED: all three S15-01 status lines are Closed. Total status lines remain 572, and slice 15 changes from 22 Open / 3 Closed to 19 Open / 6 Closed. The remote main tip is verified after pushing the close-out commit.
 
 **Ramifications**
 A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
