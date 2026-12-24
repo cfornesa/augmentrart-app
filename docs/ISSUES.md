@@ -27437,7 +27437,7 @@ The next slice 15 prompt starts from `main` with the built result and its record
 - **Depends on:** S15-01 to S15-05 merged (or closed by recorded decision)
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the review record) only
-- **GitHub number:** not yet created
+- **GitHub number:** 200
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
 - **Status:** Open
 - **Source anchor:** the slice 15 scope map, parity matrix and the S15-01 to S15-05 build records
@@ -27483,6 +27483,138 @@ Reads of the merged tree; `npm test` and `npm run check` run on a fresh disposab
 
 **Ramifications**
 A blocking finding holds the deploy. Nothing changes for users.
+
+**Review record S15-06.1 (Dec 23, 2026).** Tool Claude Code, running model `claude-sonnet-5-6` (the starter names Claude Sonnet 5.5); this supersedes the entry's "OpenCode Go, Claude Haiku 5.5" under the owner ruling of Dec 23, 2026 that OpenCode Go is unavailable. A fresh clone matched `main` at `c26fc32f0c09d8bd6c304b958161b6fe930c8fc6`; branch `docs/slice-15-review`; slice diff base `d99c4a03e269d51d0362baf73bf0deb385b384b1`. No code was edited. Status stays Open until owner sign-off and merge.
+
+**1. Deliverables.** CONFIRMED: this record: every slice 15 scope item, every parity matrix cell, the five capture failures and the six quality areas, with graded and ranked findings. Six read-only subagents read one area each; the findings graded CONFIRMED were rechecked against the code by the recording session, and those it did not recheck are graded LIKELY or ASSUMPTION.
+
+**2. Functionalities: findings.** One finding is blocking (R1). CONFIRMED means reproduced, or read in the named code; where a consequence was not run, the finding says so.
+
+*Blocking: holds the S15-07 deploy.*
+
+- **R1. CONFIRMED (reproduced). Blocking.** The ZIP estimate is about 60% low for a piece that loads `model-viewer`: estimate 308,329 bytes, built ZIP 783,306. `src/server/features/download/routes.ts:74-75,93` counts `model-viewer` and the media helper once, but the ZIP also carries each as base64 in `assets/portable-data.js` (same file, the portable-files loop). The test in `tests/downloadBundles.test.ts` covers a picture piece and an instrument piece only. **Why it blocks:** scope item 7 is not met for model pieces, and S15-07 pass line P9 (within 10 percent) would fail on one. Fix: count the base64 copy of both scripts and add a model case.
+
+*Not blocking, fix soon (data or a slice goal at stake).*
+
+- **R2. CONFIRMED (reproduced). Not blocking.** A still 2D-canvas piece never gets a thumbnail. `src/core/thumbnailCapture.ts` `draw()` returns early when a `canvas` exists and `!inRender`, and the message and retry paths skip canvas pages, so a canvas drawn outside a repeating animation loop sends no image. Probe: still canvas, one-frame canvas and ready-signal canvas give no image; an animation loop does; all four give an image with the script from before commit `24466c6` (Dec 21, 2026). The commit predates slice 15 and is already in the slice 14 `main`, so deploying does not worsen it. It does mean "Publishing makes a thumbnail" fails for such pieces, "Open the editor to try again" cannot work, and the admin backfill in P8 cannot fill them. The S15-05 record does not show that the build confirmed the cause of the missing tiles, as its entry required. Owner may rule it into a fix before the walk.
+- **R3. CONFIRMED (reproduced). Not blocking.** Placement rewrites `<img>` text inside inline scripts in `htmlCode` and breaks them. `src/core/mediaPlacement.ts:8` matches the whole HTML; a script holding `"<img src='/files/<id>'>"` gains a double-quoted attribute and throws `Unexpected identifier`. The broken code is saved in the version; Undo recovers.
+- **R4. CONFIRMED (reproduced). Not blocking.** If the placement end marker is removed and text follows it, the first save appends a second block and the second save silently deletes everything between (`mediaPlacement.ts:6` and `stripManagedPlacement`).
+- **R5. CONFIRMED (code; double press not run). Not blocking.** Replace and Restore have no in-flight guard (`src/web/features/uploads/UploadsPage.tsx:224-245,338,345`). A double press on Restore swaps twice and still says "Previous file restored". A double press on Replace leaves the original two revisions back, and `restorePrevious` reaches only the latest, so no screen or route can bring it back. The row and object remain stored.
+
+*Not blocking: placement.*
+
+- **R6. CONFIRMED. Not blocking.** Live placement controls do nothing for media the two supported routes do not reach (quoted-`src` `img` or `model-viewer` in the HTML, or `AugmentrMedia.loadModel`): a CSS `url()` picture, an image built in the JS, a direct Three.js or A-Frame loader. "Placed by the piece code." shows only when the code contains `loadTexture` (`MediaPicker.tsx:109-112`).
+- **R7. CONFIRMED (code). Not blocking.** Thumbnails ignore placement: the capture draws one canvas, the first media element, or `model.toDataURL`, so grid and artist-page tiles can show a placed file unplaced or missing.
+- **R8. CONFIRMED (code). Not blocking.** The 3×3 grid centres the item on the point (`mediaPlacement.ts:42`), so a large item at a corner is about three quarters off screen. The entry names no anchor; an owner call.
+- **R9. ASSUMPTION. Not blocking.** An opaque full-size element, not only a solid canvas, would hide a Behind or Background item; the editor note names only the canvas.
+
+*Not blocking: editor, publish, download, titles, uploads.*
+
+- **R10. LIKELY. Not blocking.** A failed file lookup in the editor shows no error when an empty list is already held (`EditorPage.tsx:146-155`, `failed={filesFailed && !files}`), so private pictures preview broken with no retry message.
+- **R11. CONFIRMED (code). Not blocking.** The audio-by-name match runs one paged request chain per unique prompt word (`EditorPage.tsx:229-241`); with a large library a long prompt means many requests on one token. LIKELY impact only.
+- **R12. CONFIRMED (code). Not blocking.** Publish capture sends every file ID in one request (`PublishPage.tsx:63-64`); over 100 IDs is refused and the thumbnail fails.
+- **R13. CONFIRMED (code; timing not measured). Not blocking.** `DownloadButton` asks for the estimate on mount; each request reads every referenced file and compresses it twice on the main thread, and recompresses both scripts. A rejected `fixedSizes` promise is cached until restart (`download/routes.ts:33-47`), as is a rejected bundle in `instrumentAssets.ts`.
+- **R14. CONFIRMED (code). Not blocking.** Code pushed over the size limit by the placement block makes AI create or edit answer 500 and records `ai_unavailable` after the run was spent (`editorStore.ts:70`; the AI route checks the limit before the block is added). Writes roll back cleanly.
+- **R15. CONFIRMED (code). Not blocking.** A numbered app title can exceed 80 characters (`src/core/pieceRules.ts` `resolvePieceTitle`; AI titles are cut to 80 first).
+- **R16. CONFIRMED (code). Not blocking.** A replace that fails after `storage.put` leaves the new object stored (`uploads/routes.ts:105-109`); `POST /uploads` removes it.
+- **R17. CONFIRMED (code). Not blocking.** The duplicate warning is not cleared when the file or kind changes (`UploadsPage.tsx:181,291-294`), so "Upload anyway?" can send a different file with its check skipped.
+- **R18. LIKELY. Not blocking.** After "Keep current file", choosing the same replacement again does nothing, because the hidden input is never reset (`UploadsPage.tsx:333`).
+
+*Not blocking: accessibility (WCAG 2.2 AA used as a review standard; no conformance claim).*
+
+- **R19. CONFIRMED (CSS specificity). Not blocking.** The selected 3×3 cell shows no focus change: `styles.css` `.media-picker__grid button[aria-pressed="true"]` overrides `button:focus-visible`.
+- **R20. CONFIRMED (code). Not blocking.** Focus drops when the focused control unmounts: Edit details, Save, Cancel, Keep current file, a successful replace or restore, paging in the library and picker, and Clear placement.
+- **R21. CONFIRMED (code). Not blocking.** A second placement or order change is not announced, because the live text does not change (`MediaPicker.tsx:72,79`).
+- **R22. CONFIRMED (code). Not blocking.** The duplicate warning is not announced (`role="group"`, no live region; `UploadsPage.tsx:294`).
+- **R23. CONFIRMED (code). Not blocking.** "What is it for?", "Edit details", "Replace file" and "Restore previous file" carry no file name.
+- **R24. LIKELY. Not blocking.** Status text mounted together with its region (publish, picker count) may not be read, and the library input borders (`--line`) are about 1.3:1.
+
+*Not blocking: terms and words.*
+
+- **R25. CONFIRMED. Not blocking.** The workspace link still reads "Your files" (`WorkspacePage.tsx:99`).
+- **R26. CONFIRMED. Not blocking.** The limit refusal still says "Try again tomorrow" (`src/web/aiSentences.ts:3`), against the rolling runs line.
+- **R27. CONFIRMED. Not blocking.** The create picker keeps "Move up" and "Move down"; the picker says "File kind" where the library says "Kind", and "1 matching files"; "Needs confirm" has no control named confirm.
+- **R28. CONFIRMED (code). Not blocking.** Wrong messages: audio replace with a bad file lists only picture and model types; a kind mismatch on replace says to pick the other kind; a failed audio details save says to check alt text; the replace warning always says visitors see the change at once.
+- **R29. CONFIRMED (code). Not blocking.** Publish status joins two sentences with no full stop, and the thumbnail text is never cleared, so it stays after Unpublish.
+- **R30. CONFIRMED (CSS specificity). Not blocking.** `.uploads__details > span` overrides the status badge colour, muting the "status words too quiet" fix (contrast still passes).
+
+*Not blocking: quality, security, platform, documents, tests.*
+
+- **R31. CONFIRMED. Not blocking.** Limits have several sources: page size 24 (two constants and bare literals), 100 with no constant, search 120 and description 2000 bare and in neither ARCHITECTURE nor DESIGN.
+- **R32. CONFIRMED. Not blocking.** Leftovers and duplicates: `confirmUpload` has no caller while `POST /uploads/:id/confirm` remains a second readiness write path with different rules; the list branch of `fetchUploads` is unused; `portableSizes` is unused; `DuplicatePieceTitleError` is declared in two stores.
+- **R33. CONFIRMED (code). Not blocking.** The picker loads a full draft page, on every search, kind or page change, only to read the total; its images are not lazy. LIKELY also: "Used in" is computed for ID lookups that ignore it.
+- **R34. CONFIRMED (code). Not blocking; older than slice 15.** The instrument routes are mounted before the `nosniff` middleware (`src/server/app.ts:68-73`), against ARCHITECTURE "on all responses".
+- **R35. LIKELY. Not blocking; older than slice 15.** `.replit` pins Nix `stable-25_05`, past its end of life (Dec 31, 2025); no `engines` floor, and Node 22 ends Apr 2027; `npm audit` shows 6 moderate, all under `@replit/object-storage`; `esbuild` and `rolldown` are used but not declared, and `npm start` needs the dev dependency `tsx`.
+- **R36. ASSUMPTION. Not blocking.** Database transport encryption depends only on `sslmode` in `DATABASE_URL`, and the default Express error handler would print stacks if `NODE_ENV` is not `production`. Neither value was read.
+- **R37. LIKELY. Not blocking.** `finishRun` is a separate write whose failure is swallowed, so a saved AI result can leave its run `running` until the stale timeout.
+- **R38. CONFIRMED. Not blocking.** Documents lag the build: ARCHITECTURE still heads the slice 15 section "not built ... Nothing here exists yet"; DESIGN still reads "(not yet built)"; the S15-01, S15-02 and S15-07 "GitHub number" lines read "not yet created" (only S15-06 was corrected, to 200).
+- **R39. LIKELY. Not blocking.** No committed test drives the library page, replace, restore or the duplicate warning, or downloads after a replace; several older tests match source text.
+- **R40. CONFIRMED (run). Not blocking.** The signed-in A-Frame thumbnail e2e case has no missing-credential skip, so it fails where it should skip.
+
+**Scope items against their builds.**
+
+| Item | Entry | Result |
+|---|---|---|
+| Placement in 2D (order, position, background) | S15-01 | Built as stated; R3, R4, R6, R8 |
+| Placement in 3D (helper contract) | S15-02 | Built for `loadModel`; other loaders ignore it (R6) |
+| Media library and picker | S15-03 | Built; R10, R11, R25, R33 |
+| Details, replace, restore | S15-04 | Built; R5, R16, R18, R28 |
+| Duplicate upload warning | S15-04 | Built; R17, R22 |
+| Runs line | S15-05 | Built; R26 |
+| Thumbnail capture and feedback | S15-05 | Partly met: feedback built, capture fails for still canvas (R2); R12, R29 |
+| ZIP estimate | S15-05 | **Not met for model pieces (R1)**; R13 |
+| Duplicate title | S15-05 | Built; R15. Admin restore can still recreate a duplicate, as the entry records |
+
+**Placement completeness.** CONFIRMED (code read): every write path goes through `writePieceVersion` (editor save, restore, publish with code, AI create, AI edit, click repair, template and blank create); undo moves a pointer; no import or admin code write path was found. Surfaces that render stored code apply placement: piece page, standalone, embed, rooms and universe frames, editor preview, ZIP downloads. Surfaces that show thumbnails (grid, artist page, tiles) can show it unplaced (R7). Placement is silently dropped only for unsupported loaders (R6).
+
+**One count.** CONFIRMED (code read): the library total, the picker match count and the waiting count all come from the one total in `FileStore.listLibrary`. No second counting query was found.
+
+**Owner checks, routes.** LIKELY (subagent read of each, spot-checked): no owner bypass. Owner-scoped with bounded input: `GET`/`POST /api/uploads`, `POST /api/uploads/:id/details`, `PUT /api/uploads/:id/content`, `POST /api/uploads/:id/restore`, `PATCH /api/editor/pieces/:slug`, `POST /api/editor/pieces/:slug/versions`, `POST /api/publishing/pieces/:slug/save-and-publish`, `POST /api/workspace/pieces`, `GET /api/download/pieces/:slug` and `/estimate`, `GET /api/download/:kind.zip`. `GET /files/:id` keeps the publicity rule (published current version, or signed one-hour token) and its ETag now carries the revision.
+
+**Limits and portable data.** No file is lost to a list limit in library, picker, preview or download; the only limit failure is R12; homes are weak (R31). Portable data holds: files named by ID, `listLibrary` takes one owner argument, revisions keyed by file ID, the title rule checked in code per owner.
+
+**Audience parity matrix, each cell.** "Holds" means the build matches the planned cell, including nothing built where deferred or not applicable.
+
+| Feature | Admin | Creator | Group | Visitor |
+|---|---|---|---|---|
+| Placement in editor | Holds (deferred) | Partly: R3, R4, R6 | Holds (deferred) | Holds: sees result, no controls |
+| Placement in 3D scenes | Holds (deferred) | Partly: `loadModel` only, R6 | Holds (deferred) | Holds in live frames; not in thumbnails, R7 |
+| Library browse and picker search | Holds (deferred) | Met: R10, R20 | Holds (deferred) | Holds: signed out gets 401 |
+| Library details and replace | Holds (deferred) | Met: R5, R16, R18 | Holds (deferred) | Holds: sees replaced media |
+| Upload warning | Holds (N/A) | Met with R17, R22 | Holds (deferred) | Holds: cannot upload |
+| Runs line | Holds (N/A) | Met: R26 | Holds (deferred) | Holds (N/A) |
+| Thumbnail capture and feedback | Partly: backfill shares R2 | Partly: R2, R29 | Holds (deferred) | Partly: R2 pieces show no picture |
+| ZIP estimate | Holds (deferred) | **Not met for model pieces, R1** | Holds (deferred) | Holds: owner-only route |
+| Duplicate title rule | Holds (deferred; restore can duplicate) | Met: R15 | Holds (deferred) | Holds (N/A) |
+
+**The five capture failures** (all in `tests/e2e/coverage.public.spec.ts`; run by this review: 5 failed, 1 skipped, the same five).
+
+| Case | Cause | Class | A fix would touch |
+|---|---|---|---|
+| Phone and desktop "capture produces real pixels for each piece kind" (2 cases) | Stops at the "canvas 2D" fixture: `thumbnailCapture.ts` `draw()` guard (R2) | Product defect | `src/core/thumbnailCapture.ts`: read a 2D canvas outside the render callback, keeping the after-render rule for WebGL; a still-canvas test |
+| Phone and desktop "captured pictures appear on the universe, grid and artist page" (2 cases) | Same guard: the second code is a still canvas; got `[true,false,true,false]` | Product defect | Same |
+| Phone "signed in editor saves an A-Frame thumbnail" | No credential guard (line 123 skips only non-phone); `clerk.signIn` at line 173 fails with "The Clerk Frontend API URL is required" | Test defect over an environment limit | A `test.skip` for missing Clerk settings in that test |
+
+Each of the first four stops at its first failure, so later fixtures and assertions did not run; the probe shows the ready-signal canvas fixture would also fail.
+
+**Quality sweep.**
+
+| Area | Result |
+|---|---|
+| Code quality | R32 |
+| Maintainability | R31, R39; dense long-line files (`UploadsPage.tsx`, `EditorPage.tsx`, `styles.css`) |
+| Atomicity | Replace and restore are one transaction each. Publish: the status change is one guarded update and save-and-publish one transaction. AI run: reservation, AI create and AI edit are each one transaction; finishing the run is separate (R37). Migration runner: no finding. R16 is the orphan object; R4 is a data-loss path, not a transaction one |
+| Efficiency | R11, R13, R33 |
+| Security | R34, R35, R36. Owner scope and input bounds: no finding. `/files`, render and download headers and the `allow-scripts` sandbox match ARCHITECTURE |
+| Deploy and transport | The Replit start runs `npm run db:setup && npm start`, so migrations and seeding run on every start; `0018` is safe to repeat. Git sync, Publish and the schema-diff review are manual. No unencrypted or file-copy transfer step found (R36) |
+
+**3. Data structures and algorithms.** None built.
+
+**4. Testing.** CONFIRMED: after `npm ci`, `npm test` passed 454, failed 0 on the new database `augmentrart_s15_06_review_203800`; `npm run check` passed, run separately. The capture spec ran on the new database `augmentrart_s15_06_e2e_203823` with the AI stub. Probes for R1 to R4 ran from outside the clone against the pinned source. NOT CHECKED: signed-in e2e suites (no Clerk credentials) and any signed-in walk; the live site and production data; Replit settings and secrets; a browser, keyboard or screen-reader walk of the slice 15 screens; live response headers; the other e2e specs; `npm run build` on its own and a second `db:setup` run; GitHub issue #200.
+
+**5. Criteria and pass test.** CONFIRMED: every scope item and matrix cell has a result and each finding is graded. 40 findings: 32 CONFIRMED, 6 LIKELY, 2 ASSUMPTION. One blocking: R1. It holds S15-07 until fixed by its own entry, or the owner rules otherwise.
+
+**Ramifications.** A blocking finding holds the deploy; nothing changes for users. R2 to R5 are not held but touch saved data or a slice goal, and the deployed walk may meet them.
 
 #### Prompt S15-06.2: merge of `docs/slice-15-review`
 
