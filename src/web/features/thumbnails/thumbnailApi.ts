@@ -1,7 +1,7 @@
 import { buildPieceDocument } from '../../../core/pieceDocument.js';
 import { addFileAccess } from '../../../core/fileAccess.js';
 import type { VersionCode } from '../../../core/versionRules.js';
-import { requestJson } from '../../request.js';
+import { ApiError, requestJson } from '../../request.js';
 
 type CaptureResult = { blob: Blob | null; cause?: string };
 export async function captureThumbnail(code: VersionCode, title: string, access: Record<string, string> = {}): Promise<Blob | null> {
@@ -45,21 +45,36 @@ function captureThumbnailResult(code: VersionCode, title: string, access: Record
   });
 }
 
-async function storeThumbnail(token: string, versionId: number, blob: Blob, backfill = false): Promise<string> {
+export async function storeThumbnail(token: string, versionId: number, blob: Blob, backfill = false): Promise<string> {
   const response = await fetch(`/api/thumbnails/${versionId}${backfill ? '?backfill=1' : ''}`, {
     method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'image/png' }, body: blob,
   });
-  if (!response.ok) throw new Error('thumbnail_failed');
+  if (!response.ok) throw new ApiError(response.status, 'thumbnail_failed');
   return (await response.json() as { id: string }).id;
 }
 
 type Candidate = VersionCode & { versionId: number; title: string };
+export type ThumbnailTokenSource = (options?: { skipCache: boolean }) => Promise<string | null>;
+export async function withThumbnailToken<T>(source: ThumbnailTokenSource, request: (token: string) => Promise<T>): Promise<T> {
+  const token = await source();
+  if (!token) throw new ApiError(401, 'unauthorized');
+  try { return await request(token); }
+  catch (error) {
+    if (!(error instanceof ApiError) || ![401, 403].includes(error.status)) throw error;
+    const fresh = await source({ skipCache: true });
+    if (!fresh) throw new ApiError(401, 'unauthorized');
+    return request(fresh);
+  }
+}
+export type BackfillResult = { saved: number; skipped: number; failures: { title: string; cause: string }[]; stoppedEarly?: true };
 export async function runThumbnailBackfill(next: (after: number) => Promise<Candidate | null>,
-  capture: (candidate: Candidate) => Promise<CaptureResult>, store: (id: number, blob: Blob) => Promise<unknown>) {
+  capture: (candidate: Candidate) => Promise<CaptureResult>, store: (id: number, blob: Blob) => Promise<unknown>): Promise<BackfillResult> {
   let after = 0, saved = 0;
   const failures: { title: string; cause: string }[] = [];
   for (;;) {
-    const candidate = await next(after);
+    let candidate: Candidate | null;
+    try { candidate = await next(after); }
+    catch { return { saved, skipped: failures.length, failures, stoppedEarly: true }; }
     if (!candidate) return { saved, skipped: failures.length, failures };
     after = candidate.versionId;
     let result: CaptureResult;
@@ -79,11 +94,12 @@ export const thumbnailApi = {
   async url(token: string, id: number) {
     return (await requestJson<{ url: string | null }>(`/api/thumbnails/${id}`, token)).url;
   },
-  async backfill(token: string) {
+  async backfill(source: ThumbnailTokenSource) {
     return runThumbnailBackfill(
-      async after => (await requestJson<{ candidate: Candidate | null }>(`/api/thumbnails?after=${after}`, token)).candidate,
+      after => withThumbnailToken(source, async token =>
+        (await requestJson<{ candidate: Candidate | null }>(`/api/thumbnails?after=${after}`, token)).candidate),
       candidate => captureThumbnailResult(candidate, candidate.title),
-      (id, blob) => storeThumbnail(token, id, blob, true),
+      (id, blob) => withThumbnailToken(source, token => storeThumbnail(token, id, blob, true)),
     );
   },
 };

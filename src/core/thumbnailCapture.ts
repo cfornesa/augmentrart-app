@@ -113,7 +113,24 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
         if (model.loaded && typeof model.toDataURL === 'function') {
           if (roomCapture || viewCapture) { drawDocument(); return; }
           const image = model.toDataURL('image/png');
-          if (image.startsWith('data:image/png;base64,')) send(image);
+          if (!image.startsWith('data:image/png;base64,') || loadingImage) return;
+          loadingImage = true;
+          const decoded = new Image();
+          decoded.onload = function () {
+            loadingImage = false;
+            if (!pending) return;
+            const scale = Math.min(1, 640 / Math.max(decoded.width, decoded.height));
+            if (scale === 1) { send(image); return; }
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1, Math.round(decoded.width * scale));
+              canvas.height = Math.max(1, Math.round(decoded.height * scale));
+              const ctx = canvas.getContext('2d');
+              if (ctx) { ctx.drawImage(decoded, 0, 0, canvas.width, canvas.height); send(canvas.toDataURL('image/png')); }
+            } catch { captureCause = 'Image or canvas could not be read'; }
+          };
+          decoded.onerror = function () { loadingImage = false; captureCause = 'Image could not be loaded'; };
+          decoded.src = image;
         }
         return;
       }
