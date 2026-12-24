@@ -1,5 +1,5 @@
 import type { MediaIncompatibility, MediaRef } from '../../../core/mediaRules.js';
-import type { PickerFile } from '../../components/MediaPicker.js';
+import { fetchPickerPage, type PickerFile, type PickerQuery } from '../../components/MediaPicker.js';
 export type EditorState = { htmlCode: string; cssCode: string; generatedCode: string };
 export type EditorVersion = EditorState & { id: number; versionNumber: number; parentVersionId: number | null; createdAt: string };
 export type EditorView = {
@@ -18,10 +18,8 @@ async function request<T>(token: string, slug: string, action = '', method = 'GE
 }
 
 // The editor's own read of the artist's files; features do not import each other.
-async function files(token: string): Promise<EditorFile[]> {
-  const result = await requestJson<{ files: EditorFile[] }>('/api/uploads', token);
-  if (!Array.isArray(result.files)) throw new EditorApiError(200, 'invalid_response');
-  return result.files;
+async function files(token: string, query: PickerQuery) {
+  return fetchPickerPage(token, query);
 }
 
 // The AI routes live outside the editor's own path.

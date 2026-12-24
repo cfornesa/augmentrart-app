@@ -28,13 +28,14 @@ export type LibraryQuery = {
   q?: string;
   sort?: 'date' | 'name' | 'size';
   offset?: number;
+  ids?: string[];
+  limit?: 100;
 };
 export const LIBRARY_PAGE_SIZE = 24;
 
 export interface FileStore {
   insert(file: NewFileRecord): Promise<FileRecord>;
   confirm(id: string, artistId: number, title: string, altText: string): Promise<FileRecord | null>;
-  listLiveForArtist(artistId: number): Promise<ListedFile[]>;
   listLibrary(artistId: number, query: LibraryQuery): Promise<{ files: ListedFile[]; total: number }>;
   softDelete(id: string, artistId: number): Promise<boolean>;
   findLiveForLiveArtist(id: string): Promise<FileRecord | null>;
@@ -80,19 +81,6 @@ export class PostgresFileStore implements FileStore {
     return result.rows[0] ? toFileRecord(result.rows[0]) : null;
   }
 
-  async listLiveForArtist(artistId: number): Promise<ListedFile[]> {
-    // Existing callers remain on the legacy response until the picker migration.
-    const files: ListedFile[] = [];
-    let total = 0;
-    do {
-      const page = await this.listLibrary(artistId, { offset: files.length });
-      total = page.total;
-      files.push(...page.files);
-      if (!page.files.length) break;
-    } while (files.length < total);
-    return files.reverse();
-  }
-
   async listLibrary(artistId: number, query: LibraryQuery): Promise<{ files: ListedFile[]; total: number }> {
     const order = {
       date: 'f.created_at DESC, f.id DESC',
@@ -110,8 +98,9 @@ export class PostgresFileStore implements FileStore {
            AND ($2::text[] IS NULL OR f.role = ANY($2))
            AND ($3::text IS NULL OR CASE WHEN f.role = 'audio' OR f.confirmed_at IS NOT NULL THEN 'ready' ELSE 'draft' END = $3)
            AND ($4::text IS NULL OR f.title ILIKE $4 ESCAPE '!' OR f.original_name ILIKE $4 ESCAPE '!' OR f.alt_text ILIKE $4 ESCAPE '!')
+           AND ($6::text[] IS NULL OR f.id = ANY($6))
        ), page AS (
-         SELECT * FROM filtered f ORDER BY ${order} LIMIT ${LIBRARY_PAGE_SIZE} OFFSET $5
+         SELECT * FROM filtered f ORDER BY ${order} LIMIT $7 OFFSET $5
        )
        SELECT f.*, counts.total, COALESCE((
          SELECT json_agg(json_build_object('slug', p.slug, 'title', p.title, 'status', p.status) ORDER BY p.slug)
@@ -124,7 +113,7 @@ export class PostgresFileStore implements FileStore {
        ), '[]'::json) AS used_in
        FROM (SELECT count(*) AS total FROM filtered) counts
        LEFT JOIN page f ON true ORDER BY ${order}`,
-      [artistId, kinds, query.state ?? null, search, query.offset ?? 0],
+      [artistId, kinds, query.state ?? null, search, query.offset ?? 0, query.ids ?? null, query.ids ? 100 : query.limit ?? LIBRARY_PAGE_SIZE],
     );
     return { total: Number(result.rows[0]!.total), files: result.rows.filter(row => row.id !== null)
       .map(row => ({ ...toFileRecord(row), usedIn: row.used_in ?? [] })) };

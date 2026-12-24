@@ -38,9 +38,7 @@ export async function fetchUploads(token: string, deleteId?: string): Promise<Up
     await requestJson(`/api/uploads/${encodeURIComponent(deleteId)}`, token, 'DELETE');
     return;
   }
-  const result = await requestJson<{ files?: UploadedFile[] }>('/api/uploads', token);
-  if (!Array.isArray(result.files)) throw new UploadsApiError(200, 'invalid_response');
-  return result.files;
+  return (await fetchLibrary(token, { offset: 0 })).files;
 }
 
 export async function uploadFile(token: string, file: File, role: 'image' | 'model' | 'audio'): Promise<void> {

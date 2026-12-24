@@ -1,6 +1,7 @@
 import { applyPlacement } from '../../../core/mediaPlacement.js';
 import { incompatibleMedia, mediaIncompatibilityMessage, type MediaRef } from '../../../core/mediaRules.js';
-import type { MediaPickerProps, PickerFile } from '../../components/MediaPicker.js';
+import { resolvePickerFiles, type MediaPickerProps, type PickerFile, type PickerQuery, type PickerPage } from '../../components/MediaPicker.js';
+import { referencedFileIds } from '../../../core/pieceDownload.js';
 import { MediaSaveError } from './editorApi.js';
 import { instrumentLabel } from '../../../core/sonicPresets.js';
 import { AI_SENTENCES } from '../../aiSentences.js';
@@ -17,7 +18,7 @@ type EditorVersion = EditorState & { id: number; versionNumber: number; parentVe
 type EditorView = { piece: { slug: string; title: string; status: 'draft' | 'active' | 'archived' }; version: EditorState & { id: number; versionNumber: number; thumbnailFileId?: string | null; mediaRefs?: MediaRef[] }; versions: EditorVersion[] };
 type EditorFile = PickerFile;
 type Api = {
-  files(token: string): Promise<EditorFile[]>;
+  files(token: string, query: PickerQuery): Promise<PickerPage>;
   read(token: string, slug: string): Promise<EditorView>;
   rename(token: string, slug: string, title: string): Promise<{ piece: EditorView['piece'] }>;
   save(token: string, slug: string, baseVersionId: number, state: EditorState, refs?: MediaRef[]): Promise<EditorView>;
@@ -88,6 +89,10 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
   const [files, setFiles] = useState<EditorFile[] | null>(null);
   const [filesFailed, setFilesFailed] = useState(false);
   const [filesChecked, setFilesChecked] = useState(0);
+  const [audioFiles, setAudioFiles] = useState<EditorFile[]>([]);
+  const [audioTotal, setAudioTotal] = useState(0);
+  const [audioLoaded, setAudioLoaded] = useState(false);
+  const [audioFailed, setAudioFailed] = useState(false);
   const [picking, setPicking] = useState(false);
   const [refs, setRefs] = useState<MediaRef[]>([]);
   const [savedRefs, setSavedRefs] = useState<MediaRef[]>([]);
@@ -99,6 +104,12 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
   const captureAttempts = useRef(new Set<number>());
   const dirty = !same(state, saved) || JSON.stringify(refs) !== JSON.stringify(savedRefs);
   const access = useMemo(() => Object.fromEntries((files ?? []).map((file) => [file.id, file.access])), [files]);
+  const fileIds = useMemo(() => JSON.stringify([...new Set([...referencedFileIds(state), ...refs.map(ref => ref.fileId)])]), [state, refs]);
+  const loadPage = useCallback(async (query: PickerQuery) => {
+    const token = await getToken();
+    if (!token) throw new Error('sign_in');
+    return api.files(token, query);
+  }, [api, getToken]);
 
   useEffect(() => {
     let live = true;
@@ -134,18 +145,29 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
     try {
       const token = await getToken();
       if (!token) return;
-      const next = await api.files(token);
+      const next = await resolvePickerFiles(query => api.files(token, query), JSON.parse(fileIds) as string[]);
       setFiles((current) => mergeFiles(current, next));
     } catch { setFilesFailed(true); }
     finally { setFilesChecked((value) => value + 1); }
-  }, [api, getToken]);
+  }, [api, getToken, fileIds]);
+
+  useEffect(() => { void loadFiles(); }, [loadFiles]);
+
+  async function loadAudio(more = false) {
+    setAudioFailed(false);
+    try {
+      const page = await loadPage({ kind: 'audio', state: 'ready', limit: 100, offset: more ? audioFiles.length : 0 });
+      setAudioFiles(current => more ? [...current, ...page.files.filter(file => !current.some(held => held.id === file.id))] : page.files);
+      setAudioTotal(page.total); setAudioLoaded(true);
+    } catch { setAudioFailed(true); }
+  }
 
   const load = useCallback(async () => {
     setLoading(true); setError(''); setEditError(''); setClickError('');
     try {
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
-      const [result] = await Promise.all([api.read(token, slug), loadFiles()]);
+      const result = await api.read(token, slug);
       // A failed status read leaves the button on; the repair call itself still answers.
       void api.aiStatus(token).then((status) => setAiOff(!status.configured)).catch(() => {});
       setView(result); setState(result.version); setSaved(result.version); setRefs(result.version.mediaRefs ?? []); setSavedRefs(result.version.mediaRefs ?? []); setTitle(result.piece.title);
@@ -153,7 +175,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
       if (isApiError(cause) && cause.status === 401) navigate('/sign-in');
       else setError(isApiError(cause) && cause.code === 'no_artist' ? 'no_artist' : isApiError(cause) && cause.status === 404 ? 'not_found' : 'failure');
     } finally { setLoading(false); }
-  }, [api, getToken, loadFiles, navigate, slug]);
+  }, [api, getToken, navigate, slug]);
 
   useEffect(() => { if (isLoaded && !isSignedIn) navigate('/sign-in'); else if (isLoaded && isSignedIn) void load(); }, [isLoaded, isSignedIn, load, navigate]);
   useEffect(() => {
@@ -170,7 +192,8 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
     if (!files?.length) return;
     const soonest = Math.min(...files.map((file) => expiresAt(file.access)));
     // At least a minute between reads, also after a failure or with a wrong device clock.
-    const timer = window.setTimeout(() => void loadFiles(), Math.max(60_000, soonest - Date.now() - TOKEN_MARGIN));
+    const delay = Number.isFinite(soonest) ? Math.min(2_147_483_647, Math.max(60_000, soonest - Date.now() - TOKEN_MARGIN)) : 60_000;
+    const timer = window.setTimeout(() => void loadFiles(), delay);
     return () => window.clearTimeout(timer);
   }, [files, filesChecked, loadFiles]);
 
@@ -202,8 +225,18 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
       if (!token) { navigate('/sign-in'); return; }
       let request = prompt;
       if (target === 'settings' && /audio|sound|loop|music/i.test(prompt)) {
-        const uploads = await api.files(token);
-        const matches = uploads.filter(file => file.role === 'audio' && prompt.toLowerCase().includes(file.name.toLowerCase()));
+        const matchesById = new Map<string, EditorFile>();
+        const words = [...new Set(prompt.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])];
+        for (const word of words) {
+          if (word.length > 120) continue;
+          let offset = 0, total = 1;
+          while (offset < total) {
+            const page = await api.files(token, { kind: 'audio', q: word, offset });
+            total = page.total; offset += 24;
+            for (const file of page.files) if (prompt.toLowerCase().includes(file.name.toLowerCase())) matchesById.set(file.id, file);
+          }
+        }
+        const matches = [...matchesById.values()];
         if (matches.length === 1) request += ` (Uploaded audio reference /files/${matches[0]!.id})`;
       }
       const next = await api.edit(token, slug, view.version.id, target, request);
@@ -233,6 +266,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
     const problem = incompatibleMedia(state, next, [{ fileId: file.id, title: file.title ?? file.name, role: file.role }]);
     if (problem) { setRefusal(mediaIncompatibilityMessage(problem)); return; }
     setRefusal(''); setMessage('');
+    setFiles(current => [...(current ?? []).filter(item => item.id !== file.id), file]);
     setState(next); setRefs(current => [...current, { fileId: file.id, intent: '', sortOrder: current.length }]);
     setMessage('Added to the piece. Save to keep it.');
   }
@@ -306,11 +340,11 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
             <div key={item.key}>
               <label htmlFor={`control-${item.key}`}>{'immersive' in item ? `Immersive · ${item.name}` : item.name}</label>
               {item.key === 'recurring-audio' ? <select id="control-recurring-audio" disabled={busy}
-                value={readSetting(state.htmlCode, item.key)} onFocus={() => void loadFiles()}
+                value={readSetting(state.htmlCode, item.key)} onFocus={() => { if (!audioLoaded) void loadAudio(); }}
                 onChange={event => { const value = event.target.value; setState(current => ({ ...current, htmlCode: writeSetting(current.htmlCode, value, 'recurring-audio') })); setMessage(''); }}>
                 <option value="">None</option>
-                {(files ?? []).filter(file => file.role === 'audio').map(file => <option key={file.id} value={`/files/${file.id}`}>{file.name}</option>)}
-                {readSetting(state.htmlCode, item.key) && !(files ?? []).some(file => `/files/${file.id}` === readSetting(state.htmlCode, item.key)) && <option value={readSetting(state.htmlCode, item.key)}>Current audio</option>}
+                {audioFiles.map(file => <option key={file.id} value={`/files/${file.id}`}>{file.name}</option>)}
+                {readSetting(state.htmlCode, item.key) && !audioFiles.some(file => `/files/${file.id}` === readSetting(state.htmlCode, item.key)) && <option value={readSetting(state.htmlCode, item.key)}>{files?.find(file => `/files/${file.id}` === readSetting(state.htmlCode, item.key))?.name ?? 'Current audio'}</option>}
               </select> : <select id={`control-${item.key}`} disabled={busy} value={readSetting(state.htmlCode, item.key)}
                 onChange={event => {
                   const value = event.target.value;
@@ -319,6 +353,9 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
                 }}>
                 {item.values.map(value => <option key={value} value={value}>{item.key === 'sound-instrument' ? instrumentLabel(value) : value === '' ? 'None' : value === 'same' ? 'Same as regular' : value.includes(',') ? value.split(',').join(' → ') : value === '2d' ? '2D' : value === '3d' ? '3D' : value[0].toUpperCase() + value.slice(1)}</option>)}
               </select>}
+              {item.key === 'recurring-audio' && audioLoaded && audioFiles.length < audioTotal &&
+                <button className="button--secondary" disabled={busy} onClick={() => void loadAudio(true)}>Show more audio</button>}
+              {item.key === 'recurring-audio' && audioFailed && <button className="button--secondary" onClick={() => void loadAudio()}>Try again</button>}
             </div>
           ))}
         </section>
@@ -354,7 +391,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
         </section>
         <div className="editor__actions"><button className="button" disabled={!dirty || busy} onClick={() => void save()}>Save</button><button className="button--secondary" disabled={busy || !hasEarlier} onClick={() => void undo()}>Undo</button><Link className="button--secondary" to={`/workspace/piece/${encodeURIComponent(slug)}/publish`} onClick={leave}>Publish…</Link><button className="button--secondary editor__add" disabled={busy} aria-expanded={picking} aria-controls="editor-picker" onClick={togglePicker}>Add media</button></div>
         {dirty && <p className="editor__hint">Save to keep your changes.</p>}
-        {picking && <Picker placementCode={state} files={files} failed={filesFailed && !files} disabled={busy} refs={refs} refusal={refusal}
+        {picking && <Picker placementCode={state} loadPage={loadPage} files={files} failed={filesFailed && !files} disabled={busy} refs={refs} refusal={refusal}
           onPick={add} onRefsChange={next => { setRefs(next); setMessage(''); }} onRetry={() => void loadFiles()}
           onClose={() => { setPicking(false); setRefusal(''); }} onLeave={leave} />}
         <section className="editor__versions"><h2>Earlier versions</h2><ul>{view.versions.filter((item) => item.id !== view.version.id).map((version) => <li key={version.id}><span>Version {version.versionNumber} · {new Date(version.createdAt).toLocaleString()}</span><button className="button--secondary" disabled={busy} onClick={() => void restore(version.id)}>Restore</button><button className="button--secondary" disabled={busy} onClick={() => void remove(version.id)}>Remove</button></li>)}</ul></section>

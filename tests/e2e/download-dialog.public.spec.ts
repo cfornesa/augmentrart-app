@@ -22,7 +22,7 @@ test('single piece ZIP dialog on regular and immersive surfaces', async ({ page 
     version: { ...code, id: 1, versionNumber: 1 }, versions: [] }; } } as unknown as EditorStore;
   app.get('/api/editor/pieces/test-piece', (_req, res) => res.json({ piece: { status: 'active' }, version: code }));
   app.use('/api', createDownloadRoutes({ pieces, modelScriptPath: '',
-    files: { async listLiveForArtist() { return [{ id: imageId, contentType: 'image/png', sizeBytes: image.length, objectName: 'image' }]; } } as unknown as FileStore,
+    files: { async listLibrary() { return { files: [{ id: imageId, contentType: 'image/png', sizeBytes: image.length, objectName: 'image' }], total: 1 }; } } as unknown as FileStore,
     storage: { async read() { return Readable.from([image]); } } as unknown as FileStorage }, {
     configured: true, readUserId: () => 'owner', lookup: { async findArtistByClerkUserId() { return { id: 1, deleted: false }; } }
   }));

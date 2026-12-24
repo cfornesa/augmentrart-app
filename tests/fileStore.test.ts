@@ -30,9 +30,9 @@ test('file store isolates artists and hides deleted files and artists; database 
       id: 'b'.repeat(32), artistId: secondArtist.id, objectName: `uploads/${secondArtist.id}/${'b'.repeat(32)}.jpg`,
       role: 'image', contentType: 'image/jpeg', sizeBytes: 6, originalName: 'second.jpg',
     });
-    assert.deepEqual((await store.listLiveForArtist(firstArtist.id)).map((file) => file.id), [own.id]);
-    assert.deepEqual((await store.listLiveForArtist(firstArtist.id))[0]!.usedIn, []);
-    assert.deepEqual((await store.listLiveForArtist(secondArtist.id)).map((file) => file.id), [other.id]);
+    assert.deepEqual(((await store.listLibrary(firstArtist.id, {})).files).map((file) => file.id), [own.id]);
+    assert.deepEqual(((await store.listLibrary(firstArtist.id, {})).files)[0]!.usedIn, []);
+    assert.deepEqual(((await store.listLibrary(secondArtist.id, {})).files).map((file) => file.id), [other.id]);
     assert.deepEqual(await store.findLiveForLiveArtist(own.id), own);
     const piece = await pool.query<{ id: number }>(`INSERT INTO pieces (slug, artist_id, title, status) VALUES ('file-public', $1, 'Public', 'active') RETURNING id`, [firstArtist.id]);
     const version = await pool.query<{ id: number }>(`INSERT INTO piece_versions (piece_id, version_number, html_code) VALUES ($1, 1, $2) RETURNING id`, [piece.rows[0]!.id, `<img src="/files/${own.id}">`]);
@@ -42,7 +42,7 @@ test('file store isolates artists and hides deleted files and artists; database 
     assert.equal((await store.findForServing(own.id))?.isPublic, false);
     await pool.query("UPDATE pieces SET status = 'active' WHERE id = $1", [piece.rows[0]!.id]);
     await pool.query('UPDATE files SET deleted_at = NOW() WHERE id = $1', [own.id]);
-    assert.deepEqual(await store.listLiveForArtist(firstArtist.id), []);
+    assert.deepEqual((await store.listLibrary(firstArtist.id, {})).files, []);
     assert.equal(await store.findLiveForLiveArtist(own.id), null);
     await pool.query('UPDATE artists SET deleted_at = NOW() WHERE id = $1', [secondArtist.id]);
     assert.equal(await store.findLiveForLiveArtist(other.id), null);
@@ -97,7 +97,7 @@ test('usedIn covers live piece statuses and soft deletion leaves versions unchan
       await pool.query('UPDATE pieces SET current_version_id = $1, deleted_at = CASE WHEN $2 THEN NOW() ELSE NULL END WHERE id = $3', [version.id, deleted, piece.id]);
       before.push((await pool.query('SELECT * FROM piece_versions WHERE id = $1', [version.id])).rows[0]);
     }
-    assert.deepEqual((await store.listLiveForArtist(artist.id))[0]!.usedIn, expected.slice(0, 3).map(([slug, title, status]) => ({ slug, title, status })).sort((left, right) => left.slug.localeCompare(right.slug)));
+    assert.deepEqual(((await store.listLibrary(artist.id, {})).files)[0]!.usedIn, expected.slice(0, 3).map(([slug, title, status]) => ({ slug, title, status })).sort((left, right) => left.slug.localeCompare(right.slug)));
     assert.equal(await store.softDelete(file.id, artist.id), true);
     assert.equal(await store.findForServing(file.id), null);
     assert.equal(await store.softDelete(file.id, artist.id), false);
@@ -105,7 +105,7 @@ test('usedIn covers live piece statuses and soft deletion leaves versions unchan
     assert.deepEqual((await pool.query('SELECT * FROM piece_versions ORDER BY id')).rows, before);
     assert.equal((await pool.query('SELECT deleted_at FROM files WHERE id = $1', [file.id])).rowCount, 1);
     const unused = await store.insert({ id: 'f'.repeat(32), artistId: artist.id, objectName: `uploads/${artist.id}/${'f'.repeat(32)}.png`, role: 'image', contentType: 'image/png', sizeBytes: 1, originalName: 'unused.png' });
-    assert.deepEqual((await store.listLiveForArtist(artist.id)).find((entry) => entry.id === unused.id)?.usedIn, []);
+    assert.deepEqual(((await store.listLibrary(artist.id, {})).files).find((entry) => entry.id === unused.id)?.usedIn, []);
   } finally {
     await pool.end(); await admin.query(`DROP SCHEMA ${schema} CASCADE`); await admin.end();
   }
@@ -150,9 +150,9 @@ test('library pages, counts, filters and sorts only the owner’s live non-thumb
       assert.equal(page.total, 501); all.push(...page.files.map(file => file.id));
     }
     assert.equal(new Set(all).size, 501);
-    const legacyPickerFiles = await store.listLiveForArtist(owner.id);
-    assert.equal(legacyPickerFiles.length, 501);
-    assert.ok(legacyPickerFiles.some(file => file.id === first.files[0]!.id));
+    const last = (await store.listLibrary(owner.id, { offset: 500 })).files[0]!;
+    const byId = await store.listLibrary(owner.id, { ids: [last.id, 'b'.repeat(32)] });
+    assert.deepEqual(byId.files.map(file => file.id), [last.id]);
     assert.deepEqual(await store.listLibrary(owner.id, { offset: 600 }), { files: [], total: 501 });
     assert.equal((await store.listLibrary(owner.id, { kind: 'image', state: 'ready' })).total, 250);
     assert.equal((await store.listLibrary(owner.id, { kind: 'audio' })).total, 0);
@@ -165,8 +165,8 @@ test('library pages, counts, filters and sorts only the owner’s live non-thumb
     assert.equal((await store.listLibrary(owner.id, { sort: 'name' })).files[0]?.title, 'Title 1');
     assert.equal((await store.listLibrary(other.id, {})).total, 1);
     await store.confirm(first.files[0]!.id, owner.id, 'Title 501', 'Confirmed picture');
-    const readyPickerFiles = (await store.listLiveForArtist(owner.id)).filter(file => file.confirmedAt);
-    assert.equal(readyPickerFiles.at(-1)?.id, first.files[0]!.id);
+    const readyPickerFiles = (await store.listLibrary(owner.id, { kind: "image", state: "ready" })).files;
+    assert.equal(readyPickerFiles[0]?.id, first.files[0]!.id);
     const { rows: [piece] } = await pool.query<{ id: number }>("INSERT INTO pieces (slug, artist_id, title, status) VALUES ('library-thumb', $1, 'Thumbnail', 'draft') RETURNING id", [owner.id]);
     assert.ok(piece);
     await pool.query('INSERT INTO piece_versions (piece_id, version_number, thumbnail_file_id) VALUES ($1, 1, $2)', [piece.id, first.files[0]!.id]);

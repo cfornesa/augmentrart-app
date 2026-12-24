@@ -71,7 +71,7 @@ test('migration preserves old versions and media references survive all version 
     assert.equal(await publishing.saveAndPublish(owner!, 'media-piece', restored.version.id, code) instanceof Object, true);
     const published = await editor.read(owner!, 'media-piece'); assert.ok(published);
     assert.deepEqual(published.version.mediaRefs, [ref]);
-    assert.deepEqual((await files.listLiveForArtist(owner!)).find(file => file.id === ready.id)?.usedIn.map(p => p.title), ['Media piece']);
+    assert.deepEqual((await files.listLibrary(owner!, { ids: [ready.id] })).files[0]?.usedIn.map(p => p.title), ['Media piece']);
     assert.equal((await files.findForServing(ready.id))?.isPublic, false);
     const app = express(); app.use(express.json());
     app.use('/api', createRoutes(new PostgresStore(pool)));

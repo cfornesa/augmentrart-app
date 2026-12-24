@@ -2365,6 +2365,8 @@ Order among placed items is `sortOrder`. No placement means the code renders as 
 
 **S15-03.1 build record.** CONFIRMED: the library page requests a 24-row page and total from one owner-scoped statement. The statement excludes thumbnails and computes Used in for the returned rows. Search covers title, original name and alt text. Existing callers still receive the legacy list, assembled from the same query without the 500-file cap. S15-03.2 migrates those callers and removes the legacy response. No description column is present.
 
+**S15-03.2 build record.** CONFIRMED: the uploads route always returns a bounded page and total. The `ids` form accepts up to 100 file IDs, with the same owner and live-file checks. The audio picker can request 100 rows per page. Editor preview and downloads resolve code and media references in ID groups. The legacy list has been removed.
+
 **Replace in place.** Planned migration `0018` (next free) adds `files.description`, `files.revision` and a `file_revisions` table keyed by file ID. Old objects are kept. The file ETag becomes ID plus revision. All library reads and writes are owner-only; thumbnail files are excluded.
 
 **Titles.** Checked in core and in the write transaction, per owner, with no database constraint (owner ruling, Dec 23, 2026).

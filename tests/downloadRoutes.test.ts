@@ -76,6 +76,10 @@ test('only the owner downloads published permitted pieces with own live media in
     await upload(webp, owner, 'image', Buffer.from('RIFF0000WEBPVP8X'), 'image/webp');
     await upload(gone, owner, 'image', gonePixels);
     await fileStore.softDelete(gone, owner);
+    await pool.query(`INSERT INTO files (id, artist_id, object_name, role, content_type, size_bytes, original_name, created_at)
+      SELECT md5('newer-download-' || n), $1, 'uploads/newer/' || n, 'image', 'image/png', 1, 'newer-' || n,
+        NOW() + n * interval '1 second' FROM generate_series(1, 501) n`, [owner]);
+    assert.ok(!(await fileStore.listLibrary(owner, {})).files.some(file => file.id === picture));
 
     let code = { htmlCode: '<h1>Mine</h1>', cssCode: 'h1{color:red}', generatedCode: 'window.ready = 1;' };
     code = insertModel(insertPicture(code, { id: picture, name: 'p' }), { id: model, name: 'm' });

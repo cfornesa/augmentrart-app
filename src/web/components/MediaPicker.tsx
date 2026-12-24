@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import type { MouseEvent } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { requestJson } from '../request.js';
 import { hasPageMediaElement } from '../../core/mediaPlacement.js';
 import type { VersionCode } from '../../core/versionRules.js';
 import type { Placement } from '../../core/mediaRules.js';
@@ -10,17 +11,57 @@ export type PickerFile = {
   id: string; name: string; role: 'image' | 'model' | 'audio'; access: string;
   title: string | null; altText: string | null; state: 'draft' | 'ready';
 };
+export type PickerQuery = {
+  kind?: 'image' | 'model' | 'audio' | 'image,model'; state?: 'ready' | 'draft';
+  q?: string; offset?: number; ids?: string[]; limit?: 100;
+};
+export type PickerPage = { files: PickerFile[]; total: number };
+export type LoadPickerPage = (query: PickerQuery) => Promise<PickerPage>;
+export async function fetchPickerPage(token: string, query: PickerQuery): Promise<PickerPage> {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== '') params.set(key, Array.isArray(value) ? value.join(',') : String(value));
+  }
+  const result = await requestJson<PickerPage>(`/api/uploads?${params}`, token);
+  if (!Array.isArray(result.files) || !Number.isSafeInteger(result.total) || result.total < 0) throw new Error('invalid_response');
+  return result;
+}
+export async function resolvePickerFiles(load: LoadPickerPage, ids: string[]): Promise<PickerFile[]> {
+  const unique = [...new Set(ids)];
+  const found: PickerFile[] = [];
+  for (let i = 0; i < unique.length; i += 100) found.push(...(await load({ ids: unique.slice(i, i + 100) })).files);
+  return found;
+}
 export type MediaPickerProps = {
   files: PickerFile[] | null; failed: boolean; disabled: boolean; refs: MediaRef[]; refusal: string;
+  loadPage: LoadPickerPage;
   placementCode?: VersionCode;
   onPick: (file: PickerFile) => void; onRefsChange: (refs: MediaRef[]) => void;
   onRetry: () => void; onClose: () => void; onLeave: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
 
-export default function MediaPicker({ files, failed, disabled, refs, refusal, onPick, onRefsChange, onRetry, onClose, onLeave, placementCode }: MediaPickerProps) {
+export default function MediaPicker({ files, loadPage, failed, disabled, refs, refusal, onPick, onRefsChange, onRetry, onClose, onLeave, placementCode }: MediaPickerProps) {
   const [announcement, announce] = useState('');
-  const ready = (files ?? []).filter(file => file.role !== 'audio' && file.state === 'ready');
-  const waiting = (files ?? []).filter(file => file.role !== 'audio' && file.state === 'draft').length;
+  const [search, setSearch] = useState('');
+  const [kind, setKind] = useState<'image,model' | 'image' | 'model'>('image,model');
+  const [offset, setOffset] = useState(0);
+  const [page, setPage] = useState<PickerPage | null>(null);
+  const [waiting, setWaiting] = useState<number | null>(null);
+  const [pageFailed, setPageFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [picked, setPicked] = useState<PickerFile[]>([]);
+  useEffect(() => {
+    let live = true;
+    setPage(null); setPageFailed(false);
+    const timer = window.setTimeout(() => {
+      void Promise.all([loadPage({ kind, state: 'ready', q: search, offset }),
+        loadPage({ kind: 'image,model', state: 'draft' })]).then(([next, drafts]) => {
+        if (live) { setPage(next); setWaiting(drafts.total); }
+      }).catch(() => { if (live) setPageFailed(true); });
+    }, 150);
+    return () => { live = false; window.clearTimeout(timer); };
+  }, [loadPage, kind, search, offset, retry]);
+  const ready = page?.files ?? [];
   function change(next: MediaRef[]) { onRefsChange(next.map((ref, sortOrder) => ({ ...ref, sortOrder }))); }
   function place(id: string, placement?: Placement) {
     change(refs.map(ref => {
@@ -39,18 +80,30 @@ export default function MediaPicker({ files, failed, disabled, refs, refusal, on
   }
   return <section id="editor-picker" className="editor__picker" aria-labelledby="media-picker-heading">
     <div className="editor__picker-head"><h2 id="media-picker-heading">Media</h2><button className="button--secondary" onClick={onClose}>Close</button></div>
-    <p>{waiting} {waiting === 1 ? 'file waits' : 'files wait'} for confirm. <Link to="/workspace/uploads" onClick={onLeave}>Uploads</Link></p>
+    <p>{waiting === null ? 'Loading confirm count.' : <>{waiting} {waiting === 1 ? 'file waits' : 'files wait'} for confirm.</>} <Link to="/workspace/uploads" onClick={onLeave}>Media library</Link></p>
+    <div className="media-picker__filters">
+      <label>Search files <input type="search" maxLength={120} value={search} onChange={event => { setSearch(event.target.value); setOffset(0); }} /></label>
+      <label>File kind <select value={kind} onChange={event => { setKind(event.target.value as typeof kind); setOffset(0); }}>
+        <option value="image,model">Pictures and 3D models</option><option value="image">Pictures</option><option value="model">3D models</option>
+      </select></label>
+    </div>
     {refusal && <p className="editor__edit-error" role="alert">{refusal}</p>}
     {failed && <p role="alert">We could not load this. <button className="button--secondary" onClick={onRetry}>Try again</button></p>}
-    {!files && !failed && <p role="status">Loading</p>}
-    {files && !ready.length && <p>No confirmed pictures or models yet.</p>}
+    {pageFailed && <p role="alert">We could not load this. <button className="button--secondary" onClick={() => setRetry(n => n + 1)}>Try again</button></p>}
+    {!page && !pageFailed && <p role="status">Loading</p>}
+    {page && <p role="status">{page.total} matching files</p>}
+    {page && !ready.length && <p>No matching ready pictures or models.</p>}
     <ul aria-label="Available media">{ready.map(file => <li key={file.id}>
       {file.role === 'image' && <img src={`/files/${encodeURIComponent(file.id)}?access=${encodeURIComponent(file.access)}`} alt="" />}
       <span>{file.title ?? file.name} · {file.role === 'image' ? 'Picture' : '3D model'}</span>
-      <button className="button--secondary" aria-label={`Add ${file.title ?? file.name}`} disabled={disabled || refs.length >= MAX_MEDIA_REFS || refs.some(ref => ref.fileId === file.id)} onClick={() => onPick(file)}>Add</button>
+      <button className="button--secondary" aria-label={`Add ${file.title ?? file.name}`} disabled={disabled || refs.length >= MAX_MEDIA_REFS || refs.some(ref => ref.fileId === file.id)} onClick={() => { setPicked(current => [...current.filter(item => item.id !== file.id), file]); onPick(file); }}>Add</button>
     </li>)}</ul>
+    {page && <nav aria-label="Media pages" className="media-picker__actions">
+      <button className="button--secondary" disabled={offset === 0} onClick={() => setOffset(n => Math.max(0, n - 24))}>Previous</button>
+      <button className="button--secondary" disabled={offset + 24 >= page.total} onClick={() => setOffset(n => n + 24)}>Next</button>
+    </nav>}
     {refs.length > 0 && <ul className="media-picker__selected" aria-label="Selected media">{refs.map((ref, index) => {
-      const file = files?.find(item => item.id === ref.fileId);
+      const file = files?.find(item => item.id === ref.fileId) ?? picked.find(item => item.id === ref.fileId);
       const name = file?.title ?? file?.name ?? 'Unavailable file';
       const placement = ref.placement;
       const texture = Boolean(placementCode && file?.role === 'image' &&
