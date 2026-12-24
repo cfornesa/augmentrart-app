@@ -92,7 +92,8 @@ export default function MediaPicker({ files, failed, disabled, refs, refusal, on
                 {fit === 'contain' ? 'Show whole picture' : 'Fill the frame'}
               </label>)}
             </fieldset>}
-            <p>Nothing shows from behind a solid canvas. Scene positions follow the scene’s directions.</p>
+            <p>Nothing shows from behind a solid canvas.</p>
+            {file?.role === 'model' && <p>Scene positions follow the scene’s directions. A turned camera changes how they look.</p>}
           </>}
           {placement && <button className="button--secondary" disabled={disabled} aria-label={`Clear placement for ${name}`} onClick={() => place(ref.fileId)}>Clear placement</button>}
         </div>}

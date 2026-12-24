@@ -26992,7 +26992,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/scene-placement`
-- **Status:** Open
+- **Status:** Open (build complete, awaiting owner sign-off)
 
 **1. Deliverables**
 The helper change, the mapping function, the editor words for scene items, and tests including a browser check of a model moved and put behind.
@@ -27015,6 +27015,20 @@ When a piece loads a model by address, the saved placement for that file applies
 
 **Ramifications**
 For users: the walk's scene fault has an editor fix. Can break: AI code that moves or replaces the inner objects directly would not be affected by placement; the control then does nothing visible. UNPROVEN until the deployed walk on real AI pieces. Keep cost: one mapping.
+
+**Build record S15-02.1.** Codex, requested GPT Luna 6.1, Medium. CONFIRMED: the fresh clone matched the pinned main and the branch is `feat/scene-placement`. The issue remains open for owner sign-off and merge.
+
+**1. Deliverables.** Extended the media helper and the shared placement module, updated editor wording and portable model addresses, and added unit and browser proofs. Updated the helper contract and design notes.
+
+**2. Functionalities.** A placed model follows the editor's Over or Behind choice and position. The returned outer group still accepts piece transforms. No placement and invalid or Background placement retain the original fitted model. Textures remain unchanged.
+
+**3. Data structures and algorithms.** CONFIRMED: one function maps whole percentages to −3 through 3 scene units, with Y up and Behind at Z = −3. A placement group wraps the fitted model inside the returned group. Live and ZIP addresses retain the ID; inline model data URLs carry an `augmentrart-file` fragment. The helper accepts only valid placement values. No new stored fields or routes.
+
+**4. Testing.** CONFIRMED: `npm test` passed with fresh disposable database `augmentrart_s15_02_run_181043`. `npm run check`, `npm run build` and `git diff --check` passed. Local Chromium verified the textured-plane sunrise example, returned-group movement, auto-fit, invalid and Background placement, an existing THREE global, HTTP and file ZIP paths, and inlined collection downloads.
+
+**5. Criteria and pass test.** CONFIRMED: the browser fixture showed the sunrise word after moving the model or placing it behind the plane. The mapping and default behavior match the scene axes and existing editor choices. NOT CHECKED: the deployed signed-in editor and the original published walk piece. The local fixture uses a generated model and textured plane.
+
+**Ramifications.** ASSUMPTION: three scene units give useful spacing for the walk's camera. Code that directly changes the inner objects can bypass the intended placement. The deployed walk remains S15-07 work.
 
 #### Prompt S15-02.2: merge of `feat/scene-placement`
 

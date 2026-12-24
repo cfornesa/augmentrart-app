@@ -2359,7 +2359,7 @@ Order among placed items is `sortOrder`. No placement means the code renders as 
 
 **S15-01 build record.** CONFIRMED on the build branch: `applyPlacement` rebuilds the marked style and hidden `augmentrart-placement` data element on each version write. The element's `data-items` holds ordered file IDs, placements and sort order. Matching page elements receive `data-media-id`. The block counts toward the code limit. The editor applies the same function for preview. S15-02 will apply the data to 3D scenes.
 
-**3D scenes.** `AugmentrMedia.loadModel(address)` also reads the file ID from the address and applies that file's placement to an inner group, so code that moves the returned group keeps working. Textures are placed by piece code. Downloads that replace an address with data must keep the ID (S15-02 tests it).
+**3D scenes (S15-02).** CONFIRMED: `AugmentrMedia.loadModel(address)` reads the file ID and the document's placement data. A valid Over or Behind placement moves an inner group in scene coordinates. X and Y map 0–100 to −3–3 and 3–−3 respectively. Behind adds −3 on Z. The returned outer group remains available for piece transforms. Without valid placement, the original fitted group is returned unchanged. Background is ignored for models. Textures remain positioned by piece code. ZIP paths retain the ID and data URLs carry it in an `augmentrart-file` fragment, including the local-file fallback.
 
 **Library listing.** `GET /api/uploads` takes `kind`, `state`, `q`, `sort`, `offset` or `ids`, is scoped to one owner argument, and returns 24 rows with the total from the same statement. "Used in" is computed for the returned rows. No unbounded list and no new index at the planned scale (332 files and above). There is one `files` store.
 

@@ -25,7 +25,9 @@ export function usesModelScript(code: PieceCode): boolean {
 export function inlinePieceMedia<T extends PieceCode>(code: T, files: ReadonlyMap<string, InlineFile>, modelScript?: string, sharedModel = false, mediaScript?: string): T {
   const fill = (text: string) => text.replace(FILE_ADDRESS, (address, id: string) => {
     const file = files.get(id);
-    return file ? `data:${file.contentType};base64,${file.base64}` : address;
+    if (!file) return address;
+    const identity = file.contentType === 'model/gltf-binary' || file.contentType === 'model/gltf+json' ? '#augmentrart-file=' + id : '';
+    return `data:${file.contentType};base64,${file.base64}${identity}`;
   });
   let htmlCode = fill(code.htmlCode);
   if (modelScript !== undefined) {
@@ -103,14 +105,15 @@ function dataUrl(blob){return new Promise(function(resolve,reject){
  var reader=new FileReader();reader.onload=function(){resolve(reader.result)};reader.onerror=reject;reader.readAsDataURL(blob);
 })}
 for(var path of paths){
- var type=path.endsWith('.js')?'text/javascript':path.endsWith('.png')?'image/png':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.gif')?'image/gif':path.endsWith('.webp')?'image/webp':path.endsWith('.glb')?'model/gltf-binary':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.wav')?'audio/wav':path.endsWith('.ogg')?'audio/ogg':'application/octet-stream';
+ var type=path.endsWith('.js')?'text/javascript':path.endsWith('.png')?'image/png':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.gif')?'image/gif':path.endsWith('.webp')?'image/webp':path.endsWith('.glb')?'model/gltf-binary':path.endsWith('.gltf')?'model/gltf+json':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.wav')?'audio/wav':path.endsWith('.ogg')?'audio/ogg':'application/octet-stream';
  var url;
  try {
   if(location.protocol==='file:')throw Error('Local file');
   var response=await fetch(path);if(!response.ok)throw Error('Unavailable');
   url=await dataUrl(new Blob([await response.arrayBuffer()],{type:type}));
  } catch(e){url='data:'+type+';base64,'+AugmentrFileData[path]}
- source=source.split(path).join(url);
+ var modelId=path.startsWith('assets/media/')?path.match(/([a-f0-9]{32})[.](?:glb|gltf)$/):null;
+ source=source.split(path).join(url+(modelId?'#augmentrart-file='+modelId[1]:''));
 }
 frame.srcdoc=source;
 })();` : ''}

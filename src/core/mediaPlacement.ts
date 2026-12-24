@@ -45,3 +45,17 @@ export function applyPlacement<T extends VersionCode>(code: T, refs: readonly Me
   const managed = `${start}\n<style id="augmentrart-placement-style">/* Hand edits inside this block are overwritten on save. */\nbody{isolation:isolate}\n${rules.join('\n')}\n</style>\n<div hidden id="augmentrart-placement" data-items='${data}'></div>\n${end}`;
   return { ...code, htmlCode: tagged + '\n' + managed };
 }
+
+// Scene X points right, Y points up and Z points toward the default camera.
+export function modelPlacement(value: unknown): [number, number, number] | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const { layer, x, y } = value as Record<string, unknown>;
+  const percent = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 100;
+  if (Object.keys(value).length !== 3 || (layer !== 'over' && layer !== 'behind') || !percent(x) || !percent(y)) return null;
+  return [(x - 50) * 0.06, (50 - y) * 0.06, layer === 'behind' ? -3 : 0];
+}
+
+export function modelFileId(address: string): string | null {
+  if (address.startsWith('data:')) return address.match(/#augmentrart-file=([a-f0-9]{32})$/)?.[1] ?? null;
+  return address.match(/(?:^|\/files\/|\/assets\/media\/|^assets\/media\/)([a-f0-9]{32})(?:\.(?:glb|gltf))?(?=$|[?#])/i)?.[1] ?? null;
+}
