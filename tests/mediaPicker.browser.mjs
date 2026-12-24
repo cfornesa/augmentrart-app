@@ -30,6 +30,8 @@ try {
     const picker = page.getByRole('region', { name: 'Media' });
     await expect(picker).toBeVisible();
     await expect(picker.getByText('1 file waits for confirm.')).toBeVisible();
+    await expect(picker.getByRole('combobox', { name: 'Kind' })).toBeVisible();
+    await expect(picker.getByRole('link', { name: 'Confirm files in the media library' })).toBeVisible();
     await expect(picker.getByText('draft.png')).toHaveCount(0);
     await expect(picker.getByText('sound.wav')).toHaveCount(0);
     await picker.getByRole('button', { name: 'Add Moon' }).focus();
@@ -46,16 +48,43 @@ try {
     await picker.getByLabel('What is it for?').fill('Sky');
     const behind = picker.getByRole('radio', { name: 'Behind the piece for Cloud' });
     await behind.focus(); await page.keyboard.press('Space');
+    await expect(page.getByText('You have 37 of 50 runs left.', { exact: false })).toBeVisible();
+    const moveButton = picker.getByRole('button', { name: 'Move on the piece for Cloud' });
+    await moveButton.focus(); await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowRight');
+    await expect(moveButton).toBeFocused();
+    await expect(picker.getByText('Position 51% across, 50% down.', { exact: false })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(moveButton).toHaveAttribute('aria-pressed', 'false');
+    await moveButton.click();
+    const surface = page.getByRole('button', { name: 'Place Cloud on the piece' });
+    await expect(surface).toBeVisible();
+    const bounds = await surface.boundingBox();
+    await surface.click({ position: { x: bounds.width * .25, y: bounds.height * .75 } });
+    await expect(surface).toHaveCount(0);
+    await expect(picker.getByRole('button', { name: 'Move on the piece for Cloud' })).toBeFocused();
+    await expect(page.getByText('Position 25% across, 75% down.', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText(/Saved as version/)).toBeVisible();
+    await expect.poll(() => page.locator('iframe[title="Test preview"]').evaluate(frame => frame.srcdoc)).toContain('"x":25,"y":75');
     await picker.getByRole('button', { name: 'Top left for Cloud' }).focus();
     await page.keyboard.press('Enter');
+    await expect(picker.getByRole('button', { name: 'Top left for Cloud' })).toBeFocused();
+    await expect(picker.getByText('Position 25% across, 25% down.', { exact: false })).toBeVisible();
     await picker.getByRole('button', { name: 'Right 5% for Cloud', exact: true }).focus();
     await page.keyboard.press('Enter');
+    await expect(picker.getByText('Position 30% across, 25% down.', { exact: false })).toBeVisible();
+    await picker.getByRole('button', { name: 'Clear placement for Cloud' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(picker.getByRole('radio', { name: 'Over the piece for Cloud' })).toBeFocused();
+    await behind.focus(); await page.keyboard.press('Space');
     await picker.getByRole('radio', { name: 'Background for Cloud', exact: true }).focus();
     await page.keyboard.press('Space');
     await expect(picker.getByRole('radio', { name: 'Show whole picture for Cloud' })).toBeChecked();
+    await expect(picker.getByText('Files behind the piece or in the background can be hidden by a solid canvas or a full-size element.')).toBeVisible();
     await picker.getByRole('radio', { name: 'Fill the frame for Cloud' }).focus();
     await page.keyboard.press('Space');
-    const picture = page.frameLocator('iframe[title="Piece preview"]').locator('img[data-media-id]');
+    const picture = page.frameLocator('iframe[title="Test preview"]').locator('img[data-media-id]');
     await expect(picture).toHaveCSS('object-fit', 'cover');
     const targets = await picker.locator('button, a, .media-picker__radio').evaluateAll(nodes => nodes.map(node => {
       const r = node.getBoundingClientRect(); return [r.width, r.height];
@@ -81,7 +110,7 @@ try {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Saved as version' })).toBeVisible();
     await picker.getByRole('button', { name: 'Add Cloud' }).click();
-    await picker.getByRole('button', { name: 'Send back Cloud' }).click();
+    await picker.getByRole('button', { name: 'Move up Cloud' }).click();
     await expect(picker.getByRole('list', { name: 'Selected media' }).getByRole('listitem').first()).toContainText('Cloud');
     const withCloud = await page.getByLabel('HTML code').inputValue();
     await picker.getByRole('button', { name: 'Remove Cloud from list' }).click();
@@ -98,7 +127,7 @@ try {
     await expect(longPicker.getByRole('button', { name: 'Add Picture 501' })).toBeVisible();
     await expect(longPicker.getByRole('list', { name: 'Selected media' })).toContainText('Picture 501');
     await expect(page.getByLabel('HTML code')).toHaveValue(/files\//);
-    await expect.poll(() => page.locator('iframe[title="Piece preview"]').evaluate(frame => frame.srcdoc)).toContain('9999999999999.test');
+    await expect.poll(() => page.locator('iframe[title="Test preview"]').evaluate(frame => frame.srcdoc)).toContain('9999999999999.test');
     await longPicker.getByRole('button', { name: 'Remove Picture 501 from list' }).click();
     await longPicker.getByRole('button', { name: 'Add Picture 501' }).click();
     await expect(longPicker.getByRole('list', { name: 'Selected media' })).toContainText('Picture 501');
@@ -109,6 +138,10 @@ try {
     await page.getByRole('button', { name: 'Show more audio' }).click();
     await expect(audio.locator('option')).toHaveCount(103);
     console.log(width + 'px: paging, search, referenced file 501 and recurring audio passed');
+    await page.goto(base + '/workspace/piece/test?unsupported');
+    await page.getByRole('button', { name: 'Add media' }).click();
+    await expect(page.getByText('This file cannot be moved here. Its position is controlled by the piece code.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Move on the piece for Cloud' })).toHaveCount(0);
     await page.close();
   }
 } finally { await browser.close(); await server.close(); }

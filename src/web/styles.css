@@ -1395,3 +1395,8 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
   .library-controls input, .library-controls select { width: 100%; }
   .library-files--list .uploads__details { flex-basis: calc(100% - 90px); }
 }
+
+.editor-preview__place { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; padding: 0; box-shadow: inset 0 0 0 2px var(--line); cursor: crosshair; }
+.editor-preview__cancel { position: absolute; top: 8px; right: 8px; min-height: 44px; }
+.media-picker__grid button:focus-visible { outline: 3px solid var(--accent, #68aaff); outline-offset: 2px; }
+.media-picker__actions button[aria-disabled="true"] { opacity: .6; }

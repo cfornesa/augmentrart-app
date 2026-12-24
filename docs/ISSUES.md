@@ -28637,7 +28637,7 @@ Live tiles change only after the S16-07 deploy and backfill.
 - **Depends on:** S16-00 merged
 - **Creates:** tests
 - **Changes:** `src/web/components/MediaPicker.tsx`, `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/EditorPreview.tsx`, `src/core/mediaPlacement.ts` only as R8 and R9 need, `src/core/aiRules.ts`, `src/web/styles.css`, the tests that name these, and the three documents
-- **GitHub number:** not yet created
+- **GitHub number:** #206
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
 - **Status:** Open
 - **Source anchor:** slice 15 walk finding 3; rulings R-A and R-B; R6, R8, R9, R19, R20, R21, R27
@@ -28660,7 +28660,7 @@ Live tiles change only after the S16-07 deploy and backfill.
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `feat/placement-direct`
-- **Status:** Open
+- **Status:** Built on `feat/placement-direct`, awaiting owner sign-off and merge
 
 **1. Deliverables**
 "Move on the piece" in the editor; the plain lines for what cannot be placed (R6, R9); R8, R19, R20 (picker), R21, R27; `AI_LIMITS.dailyPerArtist` 10 to 50 and `dailyApp` 50 to 200; the runs-left line in the editor; tests.
@@ -28678,6 +28678,14 @@ Failing-first tests: tap position maps to stored values; keyboard-only placement
 
 **5. Criteria and pass test**
 **Pass test:** a file is placed by one tap at 375 and 1280 and by keyboard alone; the cap tests pass; the suite and check pass; the tip is verified with `git ls-remote`.
+
+**Build result (CONFIRMED by local tests).** The branch implements direct placement, keyboard movement in 1% steps, picker focus and announcements, plain placement limitations, shared action names, and the editor run count.
+
+1. **Deliverables** Built the editor and picker changes and raised the server limits to 50 and 200.
+2. **Functionalities** Taps and clicks set the file centre. Grid, step and keyboard controls remain available. Save keeps the existing placement fields.
+3. **Data structures and algorithms** The preview overlay maps its bounds to integer percentages. The grid uses inset centres at 25%, 50% and 75%. R8 stayed inside the stop line because saved positions render unchanged. No migration or dependency was added.
+4. **Testing** The old limits failed the 50th artist and 200th app acceptance tests. The new limits passed those tests and the 51st and 201st refusal tests. The local Chromium picker proof passed at 375 and 1280 pixels with direct placement, keyboard movement, focus, announcements and unsupported-file checks. `npm test` passed 463 tests with no skips on `augmentrart_s16_run_152235`. `npm run check` passed. The final browser run used `augmentrart_s16_run_152250`.
+5. **Criteria and pass test** Passed locally. The branch push and remote tip are verified in the build handoff. Owner sign-off and the separate merge remain open.
 
 **Ramifications**
 Worst-case spend rises to about $2 a day (LIKELY). The owner checks that the Mistral console spend limit still covers it. 3D positions stay approximate to the tap, since scene directions govern.

@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Routes, Route } from 'react-router';
+import EditorPreview from '../src/web/features/editor/EditorPreview.js';
 import EditorPage from '../src/web/features/editor/EditorPage.js';
 import MediaPicker from '../src/web/components/MediaPicker.js';
 import { applyPlacement } from '../src/core/mediaPlacement.js';
@@ -18,9 +19,12 @@ const files = [
 ];
 const code = { htmlCode: '<h1>Flat</h1>', cssCode: '', generatedCode: '' };
 const lastId = (501).toString(16).padStart(32, '0');
-if (location.search) code.htmlCode = `<div id="augmentrart-settings" data-recurring-audio="/files/e${(101).toString(16).padStart(31, '0')}" hidden></div><img src="/files/${lastId}">`;
+const long = location.search === '?long';
+const unsupported = location.search === '?unsupported';
+if (unsupported) code.cssCode = 'body{background-image:url(/files/' + files[0]!.id + ')}';
+if (long) code.htmlCode = `<div id="augmentrart-settings" data-recurring-audio="/files/e${(101).toString(16).padStart(31, '0')}" hidden></div><img src="/files/${lastId}">`;
 let view = { piece: { slug: 'test', title: 'Test', status: 'draft' as const },
-  version: { ...code, id: 1, versionNumber: 1, mediaRefs: (location.search ? [{ fileId: lastId, intent: 'Last picture', sortOrder: 0 }] : []) as MediaRef[] },
+  version: { ...code, id: 1, versionNumber: 1, mediaRefs: (long ? [{ fileId: lastId, intent: 'Last picture', sortOrder: 0 }] : unsupported ? [{ fileId: files[0]!.id, intent: 'Cloud', sortOrder: 0 }] : []) as MediaRef[] },
   versions: [{ ...code, id: 1, versionNumber: 1, parentVersionId: null as number | null, createdAt: new Date(0).toISOString() }] };
 const api = {
   files: async (_token: string, query: import('../src/web/components/MediaPicker.js').PickerQuery) => {
@@ -29,7 +33,7 @@ const api = {
       (!query.state || file.state === query.state) && (!query.q || (file.title ?? file.name).toLowerCase().includes(query.q.toLowerCase())));
     return { files: filtered.slice(query.offset ?? 0, (query.offset ?? 0) + (query.ids ? 100 : query.limit ?? 24)), total: filtered.length };
   }, read: async () => view, rename: async () => ({ piece: view.piece }),
-  aiStatus: async () => ({ configured: false }),
+  aiStatus: async () => ({ configured: true, remainingToday: 37 }),
   save: async (_token: string, _slug: string, _base: number, next: typeof code, refs: MediaRef[]) => {
     const added = addedMediaIds(refs, view.version.mediaRefs);
     const problem = incompatibleMedia(view.version, next, files.filter(file => added.includes(file.id) && file.role !== 'audio')
@@ -43,7 +47,7 @@ const api = {
 const empty = () => null;
 const preview = ({ srcDoc }: { srcDoc: string }) => <iframe title="Piece preview" sandbox="allow-scripts" srcDoc={srcDoc} />;
 const thumbnails = { capture: async () => null, url: async () => null };
-const props = { api, Picker: MediaPicker, Preview: preview, Tile: empty, thumbnails, makePreviewDocument: previewDocument };
+const props = { api, Picker: MediaPicker, Preview: EditorPreview, Tile: empty, thumbnails, makePreviewDocument: previewDocument };
 createRoot(document.getElementById('root')!).render(<MemoryRouter initialEntries={[location.pathname]}><Routes>
   <Route path="/workspace/piece/:slug" element={<EditorPage {...props} />} />
 </Routes></MemoryRouter>);

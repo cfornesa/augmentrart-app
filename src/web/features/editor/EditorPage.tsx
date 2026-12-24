@@ -1,3 +1,4 @@
+import { AI_LIMITS } from '../../../core/aiRules.js';
 import { applyPlacement } from '../../../core/mediaPlacement.js';
 import { incompatibleMedia, mediaIncompatibilityMessage, type MediaRef } from '../../../core/mediaRules.js';
 import { resolvePickerFiles, type MediaPickerProps, type PickerFile, type PickerQuery, type PickerPage } from '../../components/MediaPicker.js';
@@ -26,10 +27,10 @@ type Api = {
   undo(token: string, slug: string): Promise<EditorView>;
   restore(token: string, slug: string, versionId: number): Promise<EditorView>;
   remove(token: string, slug: string, versionId: number): Promise<void>;
-  aiStatus(token: string): Promise<{ configured: boolean }>;
+  aiStatus(token: string): Promise<{ configured: boolean; remainingToday?: number }>;
   repairClicks(token: string, slug: string, baseVersionId: number): Promise<EditorView>;
 };
-type PreviewProps = { title: string; srcDoc: string; hasEarlier: boolean; onUndo: () => void; onLeave: (event: MouseEvent<HTMLAnchorElement>) => void };
+type PreviewProps = { moving?: string | null; onPlace?: (x: number, y: number) => void; onCancelMove?: () => void; title: string; srcDoc: string; hasEarlier: boolean; onUndo: () => void; onLeave: (event: MouseEvent<HTMLAnchorElement>) => void };
 
 function isApiError(error: unknown): error is Error & { status: number; code: string } { return error instanceof Error && 'status' in error && 'code' in error; }
 const blank: EditorState = { htmlCode: '', cssCode: '', generatedCode: '' };
@@ -99,6 +100,8 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
   const [savedRefs, setSavedRefs] = useState<MediaRef[]>([]);
   const [refusal, setRefusal] = useState('');
   const [aiOff, setAiOff] = useState(false);
+  const [runsLeft, setRunsLeft] = useState<number | null>(null);
+  const [moving, setMoving] = useState<string | null>(null);
   const [fixing, setFixing] = useState(false);
   const [clickError, setClickError] = useState('');
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
@@ -170,7 +173,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
       if (!token) { navigate('/sign-in'); return; }
       const result = await api.read(token, slug);
       // A failed status read leaves the button on; the repair call itself still answers.
-      void api.aiStatus(token).then((status) => setAiOff(!status.configured)).catch(() => {});
+      void api.aiStatus(token).then((status) => { setAiOff(!status.configured); setRunsLeft(status.remainingToday ?? null); }).catch(() => {});
       setView(result); setState(result.version); setSaved(result.version); setRefs(result.version.mediaRefs ?? []); setSavedRefs(result.version.mediaRefs ?? []); setTitle(result.piece.title);
     } catch (cause) {
       if (isApiError(cause) && cause.status === 401) navigate('/sign-in');
@@ -219,6 +222,14 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
       setRefusal(''); setView(next); setState(next.version); setSaved(next.version); setRefs(next.version.mediaRefs ?? []); setSavedRefs(next.version.mediaRefs ?? []); captureSaved(next, token); setMessage(`Saved as version ${next.version.versionNumber}.`);
     });
   }
+  async function refreshRuns() {
+    try {
+      const token = await getToken();
+      if (!token) return;
+      const status = await api.aiStatus(token);
+      setAiOff(!status.configured); setRunsLeft(status.remainingToday ?? null);
+    } catch { /* Keep the last known count. */ }
+  }
   async function changeIt() {
     if (!view || dirty || busy || !prompt.trim()) return;
     setBusy(true); setEditError(''); setClickError(''); setMessage('');
@@ -247,7 +258,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
     } catch (cause) {
       const code = isApiError(cause) ? cause.code : 'connection';
       setEditError(code);
-    } finally { setBusy(false); }
+    } finally { setBusy(false); void refreshRuns(); }
   }
   async function fixClicks() {
     if (!view || dirty || busy || aiOff) return;
@@ -260,7 +271,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
       setMessage(`Fixed. Saved as version ${next.version.versionNumber}. Undo takes it back.`);
     } catch (cause) {
       setClickError(isApiError(cause) ? cause.code : 'connection');
-    } finally { setBusy(false); setFixing(false); }
+    } finally { setBusy(false); setFixing(false); void refreshRuns(); }
   }
   function add(file: PickerFile) {
     if (busy || file.role === 'audio' || file.state !== 'ready' || refs.some(ref => ref.fileId === file.id)) return;
@@ -271,6 +282,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
     setFiles(current => [...(current ?? []).filter(item => item.id !== file.id), file]);
     setState(next); setRefs(current => [...current, { fileId: file.id, intent: '', sortOrder: current.length }]);
     setMessage('Added to the piece. Save to keep it.');
+    window.requestAnimationFrame(() => document.getElementById('intent-media-' + file.id)?.focus());
   }
   function togglePicker() {
     if (!picking) void loadFiles();
@@ -319,8 +331,18 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
     <div className="editor__columns">
       <div className="editor__left">
         <Tile url={thumbnailUrl} />
-        <Preview title={title} srcDoc={previewSrcDoc} hasEarlier={hasEarlier} onUndo={() => void undo()} onLeave={leave} />
+        <Preview moving={moving ? (files?.find(file => file.id === moving)?.title ?? files?.find(file => file.id === moving)?.name ?? 'file') : null}
+          onCancelMove={() => { if (moving) document.getElementById('move-media-' + moving)?.focus(); setMoving(null); }}
+          onPlace={(x, y) => {
+            if (!moving) return;
+            setRefs(current => current.map(ref => ref.fileId === moving && ref.placement && ref.placement.layer !== 'background'
+              ? { ...ref, placement: { ...ref.placement, x, y } } : ref));
+            document.getElementById('move-media-' + moving)?.focus();
+            setMoving(null); setMessage(`Position ${x}% across, ${y}% down. Save to keep it.`);
+          }}
+          title={title} srcDoc={previewSrcDoc} hasEarlier={hasEarlier} onUndo={() => void undo()} onLeave={leave} />
         <section className="editor__prompt" aria-label="Change one part">
+          {!aiOff && runsLeft !== null && <p>You have {runsLeft} of {AI_LIMITS.dailyPerArtist} runs left. Each run comes back 24 hours after you use it.</p>}
           <label htmlFor="editor-prompt">Describe the change</label>
           <textarea id="editor-prompt" placeholder="Name the part, for example: make the big circle slower." value={prompt} disabled={busy || dirty} onChange={(event) => { setPrompt(event.target.value); setMessage(''); setEditError(''); }} />
           <div className="editor__target-row"><div className="editor__target-control"><label htmlFor="editor-target">What should change</label>
@@ -394,9 +416,9 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
         </section>
         <div className="editor__actions"><button className="button" disabled={!dirty || busy} onClick={() => void save()}>Save</button><button className="button--secondary" disabled={busy || !hasEarlier} onClick={() => void undo()}>Undo</button><Link className="button--secondary" to={`/workspace/piece/${encodeURIComponent(slug)}/publish`} onClick={leave}>Publish…</Link><button className="button--secondary editor__add" disabled={busy} aria-expanded={picking} aria-controls="editor-picker" onClick={togglePicker}>Add media</button></div>
         {dirty && <p className="editor__hint">Save to keep your changes.</p>}
-        {picking && <Picker placementCode={state} loadPage={loadPage} files={files} failed={filesFailed && !files} disabled={busy} refs={refs} refusal={refusal}
+        {picking && <Picker moving={moving} onMove={setMoving} placementCode={state} loadPage={loadPage} files={files} failed={filesFailed && !files} disabled={busy} refs={refs} refusal={refusal}
           onPick={add} onRefsChange={next => { setRefs(next); setMessage(''); }} onRetry={() => void loadFiles()}
-          onClose={() => { setPicking(false); setRefusal(''); }} onLeave={leave} />}
+          onClose={() => { setMoving(null); setPicking(false); setRefusal(''); }} onLeave={leave} />}
         <section className="editor__versions"><h2>Earlier versions</h2><ul>{view.versions.filter((item) => item.id !== view.version.id).map((version) => <li key={version.id}><span>Version {version.versionNumber} · {new Date(version.createdAt).toLocaleString()}</span><button className="button--secondary" disabled={busy} onClick={() => void restore(version.id)}>Restore</button><button className="button--secondary" disabled={busy} onClick={() => void remove(version.id)}>Remove</button></li>)}</ul></section>
       </div>
     </div>

@@ -12,7 +12,7 @@ test('AI targets and prompt limits are exact', () => {
   assert.equal(validatePrompt(null), 'prompt');
   assert.ok(isAiTarget('visual-object'));
   assert.ok(!isAiTarget('whole-piece'));
-  assert.deepEqual(AI_LIMITS, { promptCharacters: { min: 1, max: 1000 }, inFlightPerArtist: 1, inFlightApp: 3, dailyPerArtist: 10, dailyApp: 50, editCodeCharacters: 40000, staleRunMs: 300000, outputTokens: 16000, timeoutMs: 180000 });
+  assert.deepEqual(AI_LIMITS, { promptCharacters: { min: 1, max: 1000 }, inFlightPerArtist: 1, inFlightApp: 3, dailyPerArtist: 50, dailyApp: 200, editCodeCharacters: 40000, staleRunMs: 300000, outputTokens: 16000, timeoutMs: 180000 });
 });
 
 test('create answer checks shape, title and nonempty code', () => {

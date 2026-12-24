@@ -998,8 +998,8 @@ The limits protect spend and the memory of one small server. The model call is a
 | Artist prompt length | 1 to 1,000 characters | ASSUMPTION, approved |
 | Runs in flight per artist | 1 | ASSUMPTION, approved |
 | Runs in flight, whole app | 3 | ASSUMPTION, approved |
-| Runs per artist in any 24 hours | 10 | CONFIRMED (owner ruling, Dec 14, 2026) |
-| Runs for the whole app in any 24 hours | 50 | CONFIRMED (owner ruling, Dec 14, 2026) |
+| Runs per artist in any 24 hours | 50 | CONFIRMED (R-A, S16-02) |
+| Runs for the whole app in any 24 hours | 200 | CONFIRMED (R-A, S16-02) |
 | Time per run | 180 seconds | CONFIRMED [S5-06] as enough: ten runs took 1.0 to 11.6 seconds |
 | Output per run | 16,000 tokens | CONFIRMED [S5-06] as enough: ten runs used 70 to 2,270 |
 | Code an edit will accept | 40,000 characters across the three fields | ASSUMPTION, approved |
@@ -2402,7 +2402,7 @@ Planned by S16-00 (Dec 24, 2026). Entries and rulings are in `docs/ISSUES.md`, s
 
 - **CONFIRMED (S16-01.1 build). Thumbnails:** CSS background and document images are read into data addresses before the snapshot. Pieces with placed media are composed from the whole page. A failed capture stores a browser-drawn title tile through the existing route. Publishing resolves file access in batches of 100.
 - **Placement:** a layer over the editor preview turns a tap into the existing `x` and `y` percentages. No new stored data.
-- **Run limits:** 50 per artist and 200 app-wide in any 24 hours (owner ruling, Dec 24, 2026). "Run limits" above describes the built 10 and 50 until S16-02 lands.
+- **Run limits:** 50 per artist and 200 app-wide in any 24 hours (owner ruling, Dec 24, 2026). "Run limits" above describes the S16-02 build.
 - **Accounts:** the live site moves to a production Clerk instance, with one approved relink of `artists.clerk_user_id`. Local and test keys stay development keys.
 - **Hardening:** `nosniff` covers the instrument routes; a final error handler returns no stack.
 
