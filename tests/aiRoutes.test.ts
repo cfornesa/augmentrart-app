@@ -127,11 +127,11 @@ test('status reports AI availability and remaining artist runs', async () => {
   await withServer(async (url) => {
     const response = await fetch(`${url}/api/ai/status`, { headers: { authorization: 'Bearer user-1' } });
     assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), { configured: true, stub: false, remainingToday: 10 });
+    assert.deepEqual(await response.json(), { configured: true, stub: false, remainingToday: AI_LIMITS.dailyPerArtist });
   });
   await withServer(async (url) => {
     const response = await fetch(`${url}/api/ai/status`, { headers: { authorization: 'Bearer user-1' } });
-    assert.deepEqual(await response.json(), { configured: false, stub: false, remainingToday: 10 });
+    assert.deepEqual(await response.json(), { configured: false, stub: false, remainingToday: AI_LIMITS.dailyPerArtist });
   }, { configured: false });
 });
 
