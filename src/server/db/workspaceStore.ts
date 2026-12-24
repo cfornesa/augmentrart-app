@@ -1,5 +1,5 @@
 import type { MediaRef, PromptMedia } from '../../core/mediaRules.js';
-import { writePieceVersion } from './editorStore.js';
+import { writePieceVersion, DuplicatePieceTitleError, type EditorSaveProvenance } from './editorStore.js';
 import { storePool } from './pool.js';
 import { Pool } from 'pg';
 import { makePieceSlug, resolvePieceTitle } from '../../core/pieceRules.js';
@@ -13,7 +13,7 @@ export type WorkspaceStore = {
   createDraft(artistId: number, title: string, templateId?: string, content?: {
     mediaRefs?: MediaRef[];
     code?: AiPieceCode;
-    provenance?: { prompt: string; vendor: string; model: string };
+    provenance?: EditorSaveProvenance;
   }, typedTitle?: boolean): Promise<{ slug: string }>;
   softDeleteOwnPiece(artistId: number, slug: string): Promise<boolean>;
 };
@@ -50,7 +50,7 @@ export class PostgresWorkspaceStore implements WorkspaceStore {
   async createDraft(artistId: number, title: string, templateId?: string, content?: {
     mediaRefs?: MediaRef[];
     code?: AiPieceCode;
-    provenance?: { prompt: string; vendor: string; model: string };
+    provenance?: EditorSaveProvenance;
   }, typedTitle = false): Promise<{ slug: string }> {
     const template = findTemplate(templateId ?? 'blank')!;
     const code = content?.code ?? template;
@@ -92,9 +92,7 @@ export class PostgresWorkspaceStore implements WorkspaceStore {
   }
 }
 
-export class DuplicatePieceTitleError extends Error {
-  constructor(readonly title: string) { super('duplicate_title'); }
-}
+export { DuplicatePieceTitleError } from './editorStore.js';
 
 function isPieceSlugConflict(error: unknown): boolean {
   return !!error && typeof error === 'object' && 'code' in error && error.code === '23505' &&

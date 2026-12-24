@@ -52,8 +52,8 @@ async function upload(page: Page, role: 'image' | 'model', name: string, buffer:
   const body = await response.json() as { files: Array<{ id: string; name: string }> };
   const id = body.files.find((file) => file.name === name)!.id;
   const authorization = await bearerHeader(page);
-  const confirmed = await page.request.post(`/api/uploads/${id}/confirm`, {
-    headers: { Authorization: authorization }, data: { title: name, altText: name },
+  const confirmed = await page.request.post(`/api/uploads/${id}/details`, {
+    headers: { Authorization: authorization }, data: { title: name, description: '', altText: name },
   });
   expect(confirmed.status()).toBe(200);
   return id;
@@ -98,7 +98,7 @@ test('uploads, attaches, publishes, protects, and soft-deletes pictures, models,
     await page.getByLabel('Picture (PNG, JPEG, GIF or WebP)').check();
     await page.locator('#uploads-file').setInputFiles({ name: 'wrong.svg', mimeType: 'image/svg+xml', buffer: textBytes() });
     await page.getByRole('button', { name: 'Upload' }).click();
-    await expect(page.getByRole('alert')).toContainText('That file is not a PNG, JPEG, GIF, WebP, GLB or glTF');
+    await expect(page.getByRole('alert')).toContainText('Choose a PNG, JPEG, GIF or WebP picture.');
     await expect(page.getByText('wrong.svg', { exact: true })).toHaveCount(0);
 
     await page.locator('#uploads-file').setInputFiles({ name: 'model.png', mimeType: 'image/png', buffer: cubeGlbBytes() });
@@ -246,6 +246,7 @@ test('media library pages, filters and restores its address with keyboard contro
     await page.getByRole('button', { name: 'Next' }).focus();
     await page.keyboard.press('Enter');
     await expect(page.getByText('Page 2 of 21')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Next' })).toBeFocused();
     await expect(page).toHaveURL(/offset=24/);
     await page.getByRole('button', { name: 'List', exact: true }).click();
     await expect(page).toHaveURL(/view=list/);
@@ -296,4 +297,29 @@ test('double presses send one replace and one restore request', async ({ page })
   await row.getByRole('button', { name: 'Restore previous file', exact: true }).last().dblclick();
   await expect(page.getByRole('status')).toContainText('Previous file restored');
   expect(restoreCalls).toBe(1);
+});
+
+test('duplicate warning clears when the selected file or kind changes', async ({ page }) => {
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
+  await page.goto('/workspace/uploads');
+  const posts: string[] = [];
+  await page.route('**/api/uploads?**', async route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    posts.push(route.request().url());
+    await route.fulfill({ status: 409, json: { error: 'possible_duplicate' } });
+  });
+  await page.getByLabel('Picture (PNG, JPEG, GIF or WebP)').check();
+  const input = page.locator('#uploads-file');
+  await input.setInputFiles({ name: 'first.png', mimeType: 'image/png', buffer: pngBytes() });
+  await page.getByRole('button', { name: 'Upload', exact: true }).click();
+  await expect(page.getByText('A possible duplicate upload was found.')).toBeVisible();
+  await input.setInputFiles({ name: 'second.png', mimeType: 'image/png', buffer: pngBytes() });
+  await expect(page.getByRole('button', { name: 'Upload anyway?' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Upload', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Upload anyway?' })).toBeVisible();
+  await page.getByLabel('Audio (MP3, WAV or Ogg)').check();
+  await expect(page.getByRole('button', { name: 'Upload anyway?' })).toHaveCount(0);
+  expect(posts).toHaveLength(2);
+  expect(posts.every(url => !url.includes('again=1'))).toBe(true);
 });

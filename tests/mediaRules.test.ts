@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addedMediaIds, confirmationFields, mediaState, parseMediaRefs } from '../src/core/mediaRules.js';
+import { addedMediaIds, detailsFields, mediaState, parseMediaRefs } from '../src/core/mediaRules.js';
 import { inspectUploadBytes } from '../src/core/uploadRules.js';
 
 test('GIF and WebP signatures are images and RIFF WAVE remains audio', () => {
@@ -19,10 +19,10 @@ test('confirmation and reference rules enforce limits, order and identity', () =
   assert.equal(mediaState('image', null), 'draft');
   assert.equal(mediaState('model', new Date()), 'ready');
   assert.equal(mediaState('audio', null), 'ready');
-  assert.equal(confirmationFields({ title: 'A', altText: ' ' }), null);
-  assert.equal(confirmationFields({ title: 'x'.repeat(121), altText: 'A' }), null);
-  assert.equal(confirmationFields({ title: 'A', altText: 'x'.repeat(501) }), null);
-  assert.deepEqual(confirmationFields({ title: ' A ', altText: ' B ' }), { title: 'A', altText: 'B' });
+  assert.equal(detailsFields({ title: 'A', description: '', altText: ' ' }, 'image'), null);
+  assert.equal(detailsFields({ title: 'x'.repeat(121), description: '', altText: 'A' }, 'image'), null);
+  assert.equal(detailsFields({ title: 'A', description: '', altText: 'x'.repeat(501) }, 'image'), null);
+  assert.deepEqual(detailsFields({ title: ' A ', description: '', altText: ' B ' }, 'image'), { title: 'A', description: '', altText: 'B' });
   const a = 'a'.repeat(32), b = 'b'.repeat(32);
   const refs = parseMediaRefs([{ fileId: b, intent: ' sky ', sortOrder: 99 }, { fileId: a, intent: 'floor' }])!;
   assert.deepEqual(refs, [{ fileId: b, intent: 'sky', sortOrder: 0 }, { fileId: a, intent: 'floor', sortOrder: 1 }]);

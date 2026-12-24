@@ -26883,7 +26883,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Depends on:** S15-00 merged
 - **Creates:** `src/core/mediaPlacement.ts` and its tests
 - **Changes:** `src/core/mediaRules.ts`, `src/core/pieceInsert.ts`, `src/core/aiInstructions.ts`, `src/server/db/editorStore.ts`, `src/server/db/publishingStore.ts`, `src/server/features/editor/routes.ts`, `src/web/components/MediaPicker.tsx`, `src/web/features/editor/EditorPage.tsx`, `src/web/styles.css`, the tests that name these, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** not yet created
+- **GitHub number:** #195
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
 - **Status:** Closed (merge `0e8c26a3f08bd955b220eee6799865a7033b3aaa`)
 - **Source anchor:** slice 15 ruling "Placement: media references gain placement in the editor, front/back order and position"; walk findings "the gem hides the centre" and "the 2D background crop"
@@ -26973,7 +26973,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Depends on:** S15-01 merged
 - **Creates:** tests
 - **Changes:** `src/core/mediaHelper.js`, `src/core/mediaPlacement.ts`, `src/core/pieceDownload.ts` and `src/server/features/download/routes.ts` only if the download test fails, `src/web/components/MediaPicker.tsx`, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** not yet created
+- **GitHub number:** #196
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
 - **Status:** Closed
 - **Source anchor:** walk finding "the gem covers the middle of the sunrise picture" (a 3D piece whose models load through `AugmentrMedia.loadModel`)
@@ -28939,7 +28939,7 @@ The key switch is not part of this merge; it happens in S16-07.
 - **Depends on:** S16-02 merged
 - **Creates:** tests
 - **Changes:** the files each listed finding names, the tests, and the three documents
-- **GitHub number:** not yet created
+- **GitHub number:** #209
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
 - **Status:** Open
 - **Source anchor:** the S15-06.1 review queue (R10, R13 to R18, R20, R22 to R24, R26, R28, R30 to R32, R37 to R40); slice 8 finding N2 (`writeSetting`); the S15-09 intermittent AI failures; the S15-07.1 blank wait
@@ -28962,7 +28962,7 @@ The key switch is not part of this merge; it happens in S16-07.
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `fix/sweep-s16`
-- **Status:** Open
+- **Status:** Built, awaiting owner sign-off
 
 **1. Deliverables**
 Fixes for R10, R13 (a rejected size or bundle promise is not kept), R14 to R18, R20 (library), R22 to R24, R26, R28, R30 to R32, R37, R39, R40; the `writeSetting` fix so a second settings element keeps its keys; the R38 document lags.
@@ -28980,6 +28980,41 @@ One test per fix that fails before it; document-only fixes are checked by readin
 
 **5. Criteria and pass test**
 **Pass test:** every listed item is fixed with its test or recorded with the reason it was not; suite and check pass; tip verified with `git ls-remote`.
+
+
+**Build record S16-05.1 (Dec 24, 2026).** Codex, regular implementation mode. Requested model GPT Luna 6.1, Medium reasoning. CONFIRMED: branch `fix/sweep-s16` started at `c63cbeb83280bfe9348b7607e92c10f2f53cc576`. The issue remains Open until the separate merge and owner sign-off.
+
+**1. Deliverables and findings.**
+
+- R10. Show the editor file lookup failure even with cached files. `MediaPicker` retry remains available.
+- R13. Release rejected size and instrument bundle promises. `DownloadButton` offers a size retry.
+- R14. Return 413 after placement exceeds the code limit and finish the run as bad output. `aiRoutes.test.ts` exercises create and edit.
+- R15. Bound the numbered title. `sweepS16.test.ts` covers the 80-character case.
+- R16. Remove the newly stored object after replacement fails. `uploadRoutes.test.ts` covers failure and missing row.
+- R17. Clear duplicate consent on file or kind change. `e2e/uploads.spec.ts` covers both changes.
+- R18. Reset the replacement input after selection. `e2e/uploads.spec.ts` drives replacement and restore. Re-selecting the same file remains unverified in a browser.
+- R20. Return focus to library controls and retain paging controls during loading. `e2e/uploads.spec.ts` checks paging focus.
+- R22. Announce the duplicate warning. `e2e/uploads.spec.ts` checks the warning and its removal.
+- R23. Name file actions with the file name. CONFIRMED by reading the library controls.
+- R24. Keep count announcements mounted and strengthen field borders. CONFIRMED by reading the picker and styles.
+- R26. Describe the rolling window. `sweepS16.test.ts` checks both limit messages.
+- R28. Tailor upload, replacement and details messages to the file and its use. `uploadRules.test.ts` checks published and draft replacement warnings.
+- R30. Exclude status badges from muted detail styling. CONFIRMED by reading the selector.
+- R31. Share file page, batch and text bounds. Existing upload and media rule tests exercise the bounds.
+- R32. Search found the confirmation endpoint in tests only. Move those tests to details, remove the unused endpoint, client and store methods, unused size helper and duplicate error class. The suite passed before removal.
+- R37. Finish successful runs in the version transaction. `editorStore.test.ts` checks rollback and completion.
+- R38. Correct slice 15 built labels and issue numbers. CONFIRMED by reading and checking GitHub issue titles.
+- R39. `downloadRoutes.test.ts` checks bytes after replacement. `e2e/uploads.spec.ts` drives the library, replacement, restore and warning.
+- R40. Skip the signed-in thumbnail test without Clerk test credentials. CONFIRMED by reading its guard.
+- Slice 8 N2. Preserve the second settings element. `sweepS16.test.ts` checks its keys.
+
+**2. Functionalities.** CONFIRMED by code review and unit tests: limits remain 50 per artist and 200 app-wide. Owner checks remain in place. Library actions have file names and focus handling. Browser and screen-reader behavior remains unverified in this build.
+
+**3. Data structures and algorithms.** CONFIRMED: no migration or dependency added. Successful run completion and the version write share a transaction. The existing run row holds the token counts.
+
+**4. Testing.** CONFIRMED: `npm test` passed 474/474 on fresh database `augmentrart_s16_run_161957`; `npm run check` and `git diff --check` passed. Earlier focused tests for title length and settings preservation failed before the fixes. Other new tests were not run against the original tree. Signed-in browser tests were not run. No live site or production data was accessed.
+
+**5. Criteria and pass test.** CONFIRMED: the suite and type check passed. Commit, push and remote verification are reported after the branch is published. Owner sign-off and merge remain separate.
 
 **Ramifications**
 Many small edits; removing leftovers (R32) could remove a path something still calls, so each removal is searched first.

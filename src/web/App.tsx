@@ -31,7 +31,7 @@ import { adminApi } from './features/admin/adminApi';
 import DirectoryPage from './features/directory/DirectoryPage';
 import { fetchDirectory } from './features/directory/directoryApi.js';
 import UploadsPage from './features/uploads/UploadsPage';
-import { fetchUploads, uploadFile } from './features/uploads/uploadsApi';
+import { deleteUpload, uploadFile } from './features/uploads/uploadsApi';
 import CreatePage from './features/create/CreatePage';
 import { createAiPiece, fetchAiStatus } from './features/create/createApi';
 import PieceViewer from './features/viewer/PieceViewer';
@@ -107,7 +107,7 @@ export default function App() {
           <Route path="/account/security/*" element={<SecurityPage />} />
           <Route path="/workspace" element={<WorkspacePage api={{ createWorkspacePiece, deleteWorkspacePiece, fetchWorkspacePieces }} Download={Download} />} />
           <Route path="/workspace/create" element={<CreatePage api={{ createAiPiece, fetchAiStatus }} />} />
-          <Route path="/workspace/uploads" element={<UploadsPage api={{ fetchUploads, uploadFile }} />} />
+          <Route path="/workspace/uploads" element={<UploadsPage api={{ deleteUpload, uploadFile }} />} />
           <Route path="/workspace/piece/:slug" element={<EditorPage api={editorApi} Preview={EditorPreview} Picker={FilePicker} makePreviewDocument={previewDocument} thumbnails={thumbnailApi} Tile={ThumbnailTile} />} />
           <Route path="/workspace/piece/:slug/publish" element={<PublishPage api={publishingApi} captureServices={{ read: editorApi.read, files: editorApi.files, capture: thumbnailApi.capture }} />} />
           <Route path="/workspace/posts" element={<PostsPage api={postsApi} />} />

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { performance } from 'node:perf_hooks';
-import { inspectUploadBytes, MAX_UPLOAD_BYTES, trimUploadName, uploadDeleteWarning } from '../src/core/uploadRules.js';
+import { inspectUploadBytes, MAX_UPLOAD_BYTES, trimUploadName, uploadDeleteWarning, uploadReplaceWarning } from '../src/core/uploadRules.js';
 import { glbBytes, gltfBytes, jpegBytes, pngBytes, textBytes } from './fixtures/uploadBytes.js';
 
 function inspectedFile(bytes: Buffer) {
@@ -50,4 +50,10 @@ test('delete warnings name affected pieces and public impact', () => {
   assert.match(uploadDeleteWarning([]), /cannot undo/i);
   assert.match(uploadDeleteWarning([{ title: 'Orbit', status: 'draft' }]), /Used now in: Orbit/);
   assert.match(uploadDeleteWarning([{ title: 'Orbit', status: 'active' }]), /Visitors will see the gap at once/);
+});
+
+test('replacement warnings name visitor effects only for published pieces', () => {
+  assert.doesNotMatch(uploadReplaceWarning([]), /Visitors/);
+  assert.doesNotMatch(uploadReplaceWarning([{ title: 'Draft', status: 'draft' }]), /Visitors/);
+  assert.match(uploadReplaceWarning([{ title: 'Live', status: 'active' }]), /Visitors will see the change at once/);
 });

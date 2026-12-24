@@ -1,3 +1,4 @@
+import { FILE_TITLE_LIMIT, FILE_DESCRIPTION_LIMIT, FILE_ALT_LIMIT } from './uploadRules.js';
 import type { UploadRole } from './uploadRules.js';
 
 export type Placement = { layer: 'over' | 'behind'; x: number; y: number } | { layer: 'background'; fit: 'contain' | 'cover' };
@@ -22,15 +23,6 @@ export function mediaState(role: UploadRole, confirmedAt: string | Date | null |
   return role === 'audio' || confirmedAt ? 'ready' : 'draft';
 }
 
-export function confirmationFields(value: unknown): { title: string; altText: string } | null {
-  if (!value || typeof value !== 'object') return null;
-  const { title, altText } = value as Record<string, unknown>;
-  if (typeof title !== 'string' || typeof altText !== 'string') return null;
-  const clean = { title: title.trim(), altText: altText.trim() };
-  if (!clean.title || Array.from(clean.title).length > 120 || !clean.altText || Array.from(clean.altText).length > 500) return null;
-  return clean;
-}
-
 export function detailsFields(value: unknown, role: UploadRole): { title: string; description: string; altText: string | null } | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const fields = value as Record<string, unknown>;
@@ -38,9 +30,9 @@ export function detailsFields(value: unknown, role: UploadRole): { title: string
   const title = fields.title.trim();
   const description = fields.description.trim();
   const altText = fields.altText;
-  if (!title || Array.from(title).length > 120 || Array.from(description).length > 2000) return null;
+  if (!title || Array.from(title).length > FILE_TITLE_LIMIT || Array.from(description).length > FILE_DESCRIPTION_LIMIT) return null;
   if (role === 'audio') return altText === undefined || altText === null || altText === '' ? { title, description, altText: null } : null;
-  if (typeof altText !== 'string' || !altText.trim() || Array.from(altText.trim()).length > 500) return null;
+  if (typeof altText !== 'string' || !altText.trim() || Array.from(altText.trim()).length > FILE_ALT_LIMIT) return null;
   return { title, description, altText: altText.trim() };
 }
 

@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import UploadsPage from '../src/web/features/uploads/UploadsPage.js';
 
 const api = {
-  fetchUploads: async () => [],
+  deleteUpload: async () => {},
   uploadFile: async () => {},
 };
 

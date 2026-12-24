@@ -1,3 +1,9 @@
+export const LIBRARY_PAGE_SIZE = 24;
+export const FILE_ID_BATCH_SIZE = 100;
+export const FILE_SEARCH_LIMIT = 120;
+export const FILE_TITLE_LIMIT = 120;
+export const FILE_DESCRIPTION_LIMIT = 2000;
+export const FILE_ALT_LIMIT = 500;
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 export const UPLOAD_SIZE_LABEL = `${MAX_UPLOAD_BYTES / (1024 * 1024)} MB`;
 
@@ -84,5 +90,6 @@ export function uploadDeleteWarning(usedIn: readonly { title: string; status: st
 
 export function uploadReplaceWarning(usedIn: readonly { title: string; status: string }[]): string {
   const pieces = usedIn.length ? ` Pieces using this file: ${usedIn.map(piece => piece.title).join(', ')}.` : '';
-  return `Replace this file? Visitors will see the change at once.${pieces} Thumbnails do not change.`;
+  const visitors = usedIn.some(piece => piece.status === 'active') ? ' Visitors will see the change at once.' : '';
+  return `Replace this file?${visitors}${pieces} Thumbnails do not change.`;
 }

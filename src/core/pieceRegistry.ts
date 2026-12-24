@@ -67,8 +67,7 @@ export function writeSetting(html: string, value: string, key: SettingKey = 'cli
   if (pattern.test(updated)) updated = updated.replace(pattern, (_, prefix: string, quote: string) => prefix + quote + safe + quote);
   else updated = updated.replace(/>/, ` ${item.attribute}="${safe}">`);
   if (!element) return html + updated.replace('>', ' hidden>');
-  let first = true;
-  return html.replace(elements(), () => { if (first) { first = false; return updated; } return ''; });
+  return html.replace(element, () => updated);
 }
 export function hasClickHelper(js: string): boolean {
   return /(?:window\.)?augmentrartPoint\s*\(/.test(js);

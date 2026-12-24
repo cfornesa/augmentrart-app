@@ -723,13 +723,13 @@ Scope level only; the slice 14 planning pass sets screens and words. The scope l
 - **Picker (S14-02.1, local build):** **CONFIRMED** One "Add media" control in the editor, in place of "Add a picture" and "Add a 3D model", and the same component on the create screen. It lists ready media by title, takes a plain "What is it for?" line per asset, and orders the set with Move up and Move down. A line says how many files wait for confirm, with a link. No layers panel, no numeric fields.
 - **Gate message (S14-02.1, local build):** **CONFIRMED** One sentence beside the picker, announced to assistive technology, naming the asset and the reason: "<title> is a 3D model, and this piece is 2D. Set Piece kind to 3D, save, then add it." The editor's unsaved work is kept. Picking stages code and references until Save. Removing a reference leaves code unchanged. The server checks new references on save and returns 422 with the title and reason for an incompatible model. **CONFIRMED**
 
-## Slice 15: placement and media library (not yet built)
+## Slice 15: placement and media library
 
 Scope level only; the slice 15 planning pass sets screens and words. Editor placement (bring to front, send to back, and a position the user can specify) and the media library. Augment Humankind holds no placement controls; this capability is new design in AugmentrART's design language.
 
 **Planning inputs:** the Augment Humankind feature inventory, `augment-humankind-feature-inventory-2026-12-23.md` (in the owner's files, not in this repository), and these findings from the slice 14 walk: status words (Ready, Draft) too quiet; the audio state gap; the runs-line wording; the thumbnail gap; the ZIP size estimate; the 2D crop; the duplicate piece title.
 
-**Planned by S15-00 (Dec 23, 2026; not built).** Full entries are in `docs/ISSUES.md`, S15-00 to S15-07. These stay inside the built tokens, site chrome and accessibility floor (WCAG 2.2 AA as the bar; no conformance claim). The owner ruled the four planning questions on Dec 23, 2026; they are recorded in `docs/ISSUES.md`, slice 15.
+**Planned by S15-00 (Dec 23, 2026). CONFIRMED: built and deployed in slice 15.** Full entries are in `docs/ISSUES.md`, S15-00 to S15-07. These stay inside the built tokens, site chrome and accessibility floor (WCAG 2.2 AA as the bar; no conformance claim). The owner ruled the four planning questions on Dec 23, 2026; they are recorded in `docs/ISSUES.md`, slice 15.
 
 **Terms.** One word for one thing, on every screen: **Media library** (the surface), **file** (an item in it), **Ready**, **Draft**, **Over the piece**, **Behind the piece**, **Background**, **Bring forward**, **Send back**, **runs**, **thumbnail**.
 
@@ -777,6 +777,8 @@ Scope level only; the slice 15 planning pass sets screens and words. Editor plac
 - **Terms:** **Media library** is the one name, in the menu and the workspace. "Your files" goes.
 - **Runs:** the editor shows how many runs are left; the limit becomes 50 per artist and 200 app-wide in 24 hours.
 - **Thumbnails:** every published piece has one. When capture fails, a plain tile with the title is saved and the screen says so.
+
+**S16-05.1 build.** CONFIRMED in the screens: the library returns focus after actions, announces duplicate warnings and names file actions. Search and detail fields have clearer borders. Run refusals describe the rolling 24-hour window. A failed ZIP size lookup offers a retry.
 
 ## Slice 17: photo pieces and AI image context (not yet built)
 

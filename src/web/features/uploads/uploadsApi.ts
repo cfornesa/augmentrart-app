@@ -24,7 +24,7 @@ export type LibraryOptions = {
   sort?: 'date' | 'name' | 'size';
   offset: number;
 };
-export const LIBRARY_PAGE_SIZE = 24;
+export { LIBRARY_PAGE_SIZE } from '../../../core/uploadRules.js';
 
 export async function fetchLibrary(token: string, options: LibraryOptions): Promise<{ files: UploadedFile[]; total: number; maxBytes: number }> {
   const params = new URLSearchParams();
@@ -34,13 +34,8 @@ export async function fetchLibrary(token: string, options: LibraryOptions): Prom
   return result;
 }
 
-// With `deleteId`, deletes that file instead of listing, as the profile call does for the account.
-export async function fetchUploads(token: string, deleteId?: string): Promise<UploadedFile[] | void> {
-  if (deleteId) {
-    await requestJson(`/api/uploads/${encodeURIComponent(deleteId)}`, token, 'DELETE');
-    return;
-  }
-  return (await fetchLibrary(token, { offset: 0 })).files;
+export async function deleteUpload(token: string, id: string): Promise<void> {
+  await requestJson(`/api/uploads/${encodeURIComponent(id)}`, token, 'DELETE');
 }
 
 export async function uploadFile(token: string, file: File, role: 'image' | 'model' | 'audio', again = false): Promise<void> {
@@ -54,10 +49,6 @@ export async function uploadFile(token: string, file: File, role: 'image' | 'mod
     const result = await response.json().catch(() => ({})) as { error?: string };
     throw new UploadsApiError(response.status, result.error ?? 'request_failed');
   }
-}
-
-export async function confirmUpload(token: string, id: string, title: string, altText: string): Promise<void> {
-  await requestJson(`/api/uploads/${encodeURIComponent(id)}/confirm`, token, 'POST', { title, altText });
 }
 
 export async function updateFileDetails(token: string, id: string, title: string, description: string, altText: string | null): Promise<void> {

@@ -2346,9 +2346,9 @@ helper only when the piece loads it.
 
 **ASSUMPTION:** Live model adherence remains unproven until S14-07.
 
-### Planned by S15-00 (not built): placement and media library
+### Slice 15: placement and media library
 
-Planned Dec 23, 2026; full entries in `docs/ISSUES.md`, S15-00 to S15-07. Nothing here exists yet.
+CONFIRMED: built and deployed in slice 15. Full entries are in `docs/ISSUES.md`, S15-00 to S15-07.
 
 **Placement data.** An optional field on the existing media reference, so it is versioned with no migration:
 
@@ -2361,7 +2361,7 @@ Order among placed items is `sortOrder`. No placement means the code renders as 
 
 **One source.** A core function writes one managed block into `htmlCode` on every write that takes new code, and tags the matching `img` or `model-viewer` with `data-media-id`. Every surface builds from the code, so preview, viewer, room, wall, embed and download need no new path. The block holds no `/files/` address, so file publicity rules do not change. It is rebuilt on each save and counts toward the code limit.
 
-**S15-01 build record.** CONFIRMED on the build branch: `applyPlacement` rebuilds the marked style and hidden `augmentrart-placement` data element on each version write. The element's `data-items` holds ordered file IDs, placements and sort order. Matching page elements receive `data-media-id`. The block counts toward the code limit. The editor applies the same function for preview. S15-02 will apply the data to 3D scenes.
+**S15-01 build record.** CONFIRMED on the build branch: `applyPlacement` rebuilds the marked style and hidden `augmentrart-placement` data element on each version write. The element's `data-items` holds ordered file IDs, placements and sort order. Matching page elements receive `data-media-id`. The block counts toward the code limit. The editor applies the same function for preview. S15-02 applies the data to 3D scenes.
 
 **3D scenes (S15-02).** CONFIRMED: `AugmentrMedia.loadModel(address)` reads the file ID and the document's placement data. A valid Over or Behind placement moves an inner group in scene coordinates. X and Y map 0–100 to −3–3 and 3–−3 respectively. Behind adds −3 on Z. The returned outer group remains available for piece transforms. Without valid placement, the original fitted group is returned unchanged. Background is ignored for models. Textures remain positioned by piece code. ZIP paths retain the ID and data URLs carry it in an `augmentrart-file` fragment, including the local-file fallback.
 
@@ -2405,6 +2405,8 @@ Planned by S16-00 (Dec 24, 2026). Entries and rulings are in `docs/ISSUES.md`, s
 - **Run limits:** 50 per artist and 200 app-wide in any 24 hours (owner ruling, Dec 24, 2026). "Run limits" above describes the S16-02 build.
 - **Accounts:** the live site moves to a production Clerk instance, with one approved relink of `artists.clerk_user_id`. Local and test keys stay development keys.
 - **Hardening:** `nosniff` covers the instrument routes; a final error handler returns no stack.
+
+**S16-05.1 build.** CONFIRMED: successful AI runs finish in the same transaction as the version write. A failed run update rolls back the version. The file listing and ID batch bounds come from `src/core/uploadRules.ts`. Replacement removes the new storage object when the database write fails. Download sizing and instrument bundle caches release rejected promises for retry.
 
 ## Slice 17: photo pieces and AI image context (not yet built)
 

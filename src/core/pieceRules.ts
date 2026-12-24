@@ -5,7 +5,8 @@ export function resolvePieceTitle(title: string, existing: readonly string[], ty
   if (!used.has(title.trim().toLocaleLowerCase())) return { title };
   if (typed) return { duplicate: title };
   for (let number = 2; ; number++) {
-    const candidate = `${title} ${number}`;
+    const suffix = ` ${number}`;
+    const candidate = title.slice(0, 80 - suffix.length).trimEnd() + suffix;
     if (!used.has(candidate.trim().toLocaleLowerCase())) return { title: candidate };
   }
 }

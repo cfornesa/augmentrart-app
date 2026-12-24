@@ -18,7 +18,8 @@ export class VersionCodeLimitError extends Error {
 export class MediaIncompatibleError extends Error {
   constructor(readonly problem: MediaIncompatibility) { super('media_incompatible'); }
 }
-export type EditorSaveProvenance = { prompt: string; vendor: string; model: string };
+export type EditorSaveProvenance = { prompt: string; vendor: string; model: string;
+  completedRun?: { id: number; inputTokens?: number | null; outputTokens?: number | null } };
 export type EditorStore = {
   read(artistId: number, slug: string): Promise<EditorView | null>;
   rename(artistId: number, slug: string, title: string): Promise<EditorPiece | null>;
@@ -77,6 +78,14 @@ export async function writePieceVersion(client: PoolClient, pieceId: number, par
       provenance?.prompt ?? null, provenance?.vendor ?? null, provenance?.model ?? null, thumbnailFileId, JSON.stringify(refs)],
   );
   await client.query('UPDATE pieces SET current_version_id = $1, updated_at = NOW() WHERE id = $2', [inserted.rows[0]!.id, pieceId]);
+  if (provenance?.completedRun) {
+    const run = provenance.completedRun;
+    const result = await client.query(
+      "UPDATE ai_runs SET status = 'done', error = NULL, input_tokens = $2, output_tokens = $3, finished_at = NOW() WHERE id = $1 AND status = 'running'",
+      [run.id, run.inputTokens ?? null, run.outputTokens ?? null],
+    );
+    if (result.rowCount !== 1) throw new Error('ai_run_not_running');
+  }
 }
 
 export class PostgresEditorStore implements EditorStore {

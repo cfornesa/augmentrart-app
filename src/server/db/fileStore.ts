@@ -1,3 +1,4 @@
+import { LIBRARY_PAGE_SIZE, FILE_ID_BATCH_SIZE } from '../../core/uploadRules.js';
 import { publicPieceSql } from './publicPiece.js';
 import { storePool } from './pool.js';
 import { Pool } from 'pg';
@@ -34,11 +35,10 @@ export type LibraryQuery = {
   ids?: string[];
   limit?: 100;
 };
-export const LIBRARY_PAGE_SIZE = 24;
+
 
 export interface FileStore {
   insert(file: NewFileRecord): Promise<FileRecord>;
-  confirm(id: string, artistId: number, title: string, altText: string): Promise<FileRecord | null>;
   updateDetails(id: string, artistId: number, title: string, description: string, altText: string | null): Promise<FileRecord | null>;
   hasDuplicate(artistId: number, originalName: string, sizeBytes: number): Promise<boolean>;
   isThumbnail(id: string): Promise<boolean>;
@@ -78,16 +78,6 @@ export class PostgresFileStore implements FileStore {
       [file.id, file.artistId, file.objectName, file.role, file.contentType, file.sizeBytes, file.originalName],
     );
     return toFileRecord(result.rows[0]!);
-  }
-
-  async confirm(id: string, artistId: number, title: string, altText: string): Promise<FileRecord | null> {
-    const result = await this.pool.query<FileRow>(
-      `UPDATE files SET title = $3, alt_text = $4, confirmed_at = COALESCE(confirmed_at, NOW())
-       WHERE id = $1 AND artist_id = $2 AND deleted_at IS NULL AND role IN ('image', 'model')
-       AND EXISTS (SELECT 1 FROM artists WHERE id = $2 AND deleted_at IS NULL)
-       RETURNING ${fileColumns}`, [id, artistId, title, altText],
-    );
-    return result.rows[0] ? toFileRecord(result.rows[0]) : null;
   }
 
   async updateDetails(id: string, artistId: number, title: string, description: string, altText: string | null): Promise<FileRecord | null> {
@@ -206,7 +196,7 @@ export class PostgresFileStore implements FileStore {
        ), '[]'::json) AS used_in
        FROM (SELECT count(*) AS total FROM filtered) counts
        LEFT JOIN page f ON true ORDER BY ${order}`,
-      [artistId, kinds, query.state ?? null, search, query.offset ?? 0, query.ids ?? null, query.ids ? 100 : query.limit ?? LIBRARY_PAGE_SIZE],
+      [artistId, kinds, query.state ?? null, search, query.offset ?? 0, query.ids ?? null, query.ids ? FILE_ID_BATCH_SIZE : query.limit ?? LIBRARY_PAGE_SIZE],
     );
     return { total: Number(result.rows[0]!.total), files: result.rows.filter(row => row.id !== null)
       .map(row => ({ ...toFileRecord(row), usedIn: row.used_in ?? [] })) };

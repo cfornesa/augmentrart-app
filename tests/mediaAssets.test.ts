@@ -1,3 +1,4 @@
+import { detailsFields } from '../src/core/mediaRules.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { readFile, readdir } from 'node:fs/promises';
@@ -48,11 +49,11 @@ test('migration preserves old versions and media references survive all version 
     const draft = await makeFile('b', owner!);
     const foreign = await makeFile('c', other!);
     const audio = await makeFile('d', owner!, 'audio');
-    assert.equal(await files.confirm(ready.id, other!, 'No', 'No'), null);
-    assert.equal(await files.confirm(audio.id, owner!, 'No', 'No'), null);
-    await files.confirm(foreign.id, other!, 'Other', 'Other image');
-    await files.confirm(ready.id, owner!, 'First', 'First alt');
-    const confirmed = await files.confirm(ready.id, owner!, 'Second', 'Second alt');
+    assert.equal(await files.updateDetails(ready.id, other!, 'No', '', 'No'), null);
+    assert.equal(detailsFields({ title: 'No', description: '', altText: 'No' }, 'audio'), null);
+    await files.updateDetails(foreign.id, other!, 'Other', '', 'Other image');
+    await files.updateDetails(ready.id, owner!, 'First', '', 'First alt');
+    const confirmed = await files.updateDetails(ready.id, owner!, 'Second', '', 'Second alt');
     assert.equal(confirmed?.title, 'Second'); assert.equal(confirmed?.altText, 'Second alt');
     assert.ok(confirmed?.confirmedAt);
     const code = { htmlCode: '<main>New</main>', cssCode: '', generatedCode: '' };
@@ -92,7 +93,7 @@ test('migration preserves old versions and media references survive all version 
     const carried = await editor.save(owner!, 'media-piece', published.version.id, code, undefined, [ref]);
     assert.ok(typeof carried !== 'string'); assert.deepEqual(carried.version.mediaRefs, [ref]);
     const picture = await makeFile('f', owner!);
-    await files.confirm(picture.id, owner!, 'Picture', 'A picture');
+    await files.updateDetails(picture.id, owner!, 'Picture', '', 'A picture');
     const placedRef = { fileId: picture.id, intent: 'background', sortOrder: 0, placement: { layer: 'background' as const, fit: 'contain' as const } };
     const pictureCode = { ...code, htmlCode: `<div id="augmentrart-settings" data-click-placement="exact" hidden></div><img src="/files/${picture.id}">` };
     const tooLarge = await fetch(`${base}/api/editor/pieces/media-piece/versions`, {
@@ -126,7 +127,7 @@ test('migration preserves old versions and media references survive all version 
     assert.equal(await editor.save(owner!, 'media-piece', oldRestored.version.id, code, undefined, [ref]), 'invalid_media_refs');
     const model = await files.insert({ id: 'e'.repeat(32), artistId: owner!, objectName: 'media/model',
       role: 'model', contentType: 'model/gltf-binary', sizeBytes: 10, originalName: 'moon.glb' });
-    await files.confirm(model.id, owner!, 'Moon', 'A moon');
+    await files.updateDetails(model.id, owner!, 'Moon', '', 'A moon');
     const modelRef = { fileId: model.id, intent: 'moon', sortOrder: 0 };
     const modelCode = { ...code, htmlCode: '<model-viewer></model-viewer>' };
     const refusal = await fetch(`${base}/api/editor/pieces/media-piece/versions`, {

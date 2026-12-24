@@ -1,3 +1,4 @@
+import { FILE_ID_BATCH_SIZE } from '../../../core/uploadRules.js';
 import { AI_LIMITS } from '../../../core/aiRules.js';
 import { applyPlacement } from '../../../core/mediaPlacement.js';
 import { incompatibleMedia, mediaIncompatibilityMessage, type MediaRef } from '../../../core/mediaRules.js';
@@ -160,7 +161,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
   async function loadAudio(more = false) {
     setAudioFailed(false);
     try {
-      const page = await loadPage({ kind: 'audio', state: 'ready', limit: 100, offset: more ? audioFiles.length : 0 });
+      const page = await loadPage({ kind: 'audio', state: 'ready', limit: FILE_ID_BATCH_SIZE, offset: more ? audioFiles.length : 0 });
       setAudioFiles(current => more ? [...current, ...page.files.filter(file => !current.some(held => held.id === file.id))] : page.files);
       setAudioTotal(page.total); setAudioLoaded(true);
     } catch { setAudioFailed(true); }
@@ -416,7 +417,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
         </section>
         <div className="editor__actions"><button className="button" disabled={!dirty || busy} onClick={() => void save()}>Save</button><button className="button--secondary" disabled={busy || !hasEarlier} onClick={() => void undo()}>Undo</button><Link className="button--secondary" to={`/workspace/piece/${encodeURIComponent(slug)}/publish`} onClick={leave}>Publish…</Link><button className="button--secondary editor__add" disabled={busy} aria-expanded={picking} aria-controls="editor-picker" onClick={togglePicker}>Add media</button></div>
         {dirty && <p className="editor__hint">Save to keep your changes.</p>}
-        {picking && <Picker moving={moving} onMove={setMoving} placementCode={state} loadPage={loadPage} files={files} failed={filesFailed && !files} disabled={busy} refs={refs} refusal={refusal}
+        {picking && <Picker moving={moving} onMove={setMoving} placementCode={state} loadPage={loadPage} files={files} failed={filesFailed} disabled={busy} refs={refs} refusal={refusal}
           onPick={add} onRefsChange={next => { setRefs(next); setMessage(''); }} onRetry={() => void loadFiles()}
           onClose={() => { setMoving(null); setPicking(false); setRefusal(''); }} onLeave={leave} />}
         <section className="editor__versions"><h2>Earlier versions</h2><ul>{view.versions.filter((item) => item.id !== view.version.id).map((version) => <li key={version.id}><span>Version {version.versionNumber} · {new Date(version.createdAt).toLocaleString()}</span><button className="button--secondary" disabled={busy} onClick={() => void restore(version.id)}>Restore</button><button className="button--secondary" disabled={busy} onClick={() => void remove(version.id)}>Remove</button></li>)}</ul></section>
