@@ -2383,3 +2383,11 @@ Recorded Dec 23, 2026 (owner ruling). It governs any future flag. **No flag and 
 - No toggle may promise more than its setting delivers.
 - The visitor-facing toggle surface belongs to the admin and workspace parity program.
 - The future registry is not `src/core/pieceRegistry.ts` (per-piece settings, which are surface toggles) and not `src/core/pieceCapabilities.ts` (what a piece declares).
+
+### S15-05 walk fixes
+
+**CONFIRMED (S15-05.1 build):** the create screen takes the rolling run count from the AI status response and the maximum from `AI_LIMITS.dailyPerArtist`. Publishing asks the existing thumbnail API to capture an unthumbnailed current version before changing status; capture failure or timeout does not refuse publication. `App.tsx` passes capture services into the publishing screen so feature modules remain independent.
+
+**CONFIRMED:** download estimates measure each payload with the ZIP writer's level 6 compression. Fixed engine measurements are cached in memory for the route instance. ZIP entries and selection rules remain unchanged.
+
+**CONFIRMED:** `resolvePieceTitle` in core compares trimmed, case-insensitive names. Workspace create and editor rename check inside a transaction after locking the artist row. They only consider the artist's non-deleted pieces. Typed collisions return a refusal; app-supplied collisions receive a numbered title. There is no database constraint.

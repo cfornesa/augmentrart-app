@@ -5,6 +5,7 @@ import { isSettingOnlyChange, readSetting, writeSetting } from '../../core/piece
 import { storePool } from './pool.js';
 import { Pool, type PoolClient } from 'pg';
 import { undoTarget, type VersionCode, type VersionNode } from '../../core/versionRules.js';
+import { resolvePieceTitle } from '../../core/pieceRules.js';
 
 export type EditorVersion = { id: number; versionNumber: number; parentVersionId: number | null; createdAt: string };
 export type EditorCurrentVersion = VersionCode & { id: number; versionNumber: number; thumbnailFileId?: string | null; prompt?: string | null; mediaRefs?: MediaRef[] };
@@ -84,12 +85,23 @@ export class PostgresEditorStore implements EditorStore {
   read(artistId: number, slug: string) { return readWith(this.pool, artistId, slug); }
 
   async rename(artistId: number, slug: string, title: string): Promise<EditorPiece | null> {
-    const result = await this.pool.query<EditorPiece>(
-      `UPDATE pieces SET title = $3, updated_at = NOW()
-       WHERE artist_id = $1 AND slug = $2 AND deleted_at IS NULL
-       RETURNING slug, title, status`, [artistId, slug, title],
-    );
-    return result.rows[0] ?? null;
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query('SELECT id FROM artists WHERE id = $1 FOR UPDATE', [artistId]);
+      const current = await client.query<{ id: number }>('SELECT id FROM pieces WHERE artist_id = $1 AND slug = $2 AND deleted_at IS NULL FOR UPDATE', [artistId, slug]);
+      if (!current.rows[0]) { await client.query('ROLLBACK'); return null; }
+      const existing = await client.query<{ title: string }>('SELECT title FROM pieces WHERE artist_id = $1 AND deleted_at IS NULL AND slug <> $2', [artistId, slug]);
+      const resolved = resolvePieceTitle(title, existing.rows.map(row => row.title), true);
+      if ('duplicate' in resolved) throw new DuplicatePieceTitleError(resolved.duplicate);
+      const result = await client.query<EditorPiece>(
+        `UPDATE pieces SET title = $3, updated_at = NOW() WHERE artist_id = $1 AND slug = $2 AND deleted_at IS NULL
+         RETURNING slug, title, status`, [artistId, slug, resolved.title],
+      );
+      await client.query('COMMIT');
+      return result.rows[0] ?? null;
+    } catch (error) { await client.query('ROLLBACK'); throw error; }
+    finally { client.release(); }
   }
 
   async save(artistId: number, slug: string, baseVersionId: number, code: VersionCode, provenance?: EditorSaveProvenance, mediaRefs?: MediaRef[]): Promise<EditorWriteResult> {
@@ -196,6 +208,10 @@ export class PostgresEditorStore implements EditorStore {
       throw error;
     } finally { client.release(); }
   }
+}
+
+export class DuplicatePieceTitleError extends Error {
+  constructor(readonly title: string) { super('duplicate_title'); }
 }
 
 export function createPostgresEditorStore(databaseUrl: string | Pool | undefined = process.env.DATABASE_URL): PostgresEditorStore {

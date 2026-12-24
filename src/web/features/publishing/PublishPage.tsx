@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useAuth } from '@clerk/react';
+import { referencedFileIds } from '../../../core/pieceDownload.js';
 
 type PublishingPiece = { slug: string; title: string; description: string; status: 'draft' | 'active' | 'archived' };
 type Api = {
@@ -13,7 +14,13 @@ function stateWord(status: PublishingPiece['status']) {
   return status === 'active' ? 'Published' : status === 'archived' ? 'Archived' : 'Draft';
 }
 
-export default function PublishPage({ api }: { api: Api }) {
+type CaptureServices = {
+  read(token: string, slug: string): Promise<{ piece: { title: string }; version: { id: number; thumbnailFileId?: string | null; htmlCode: string; cssCode: string; generatedCode: string; mediaRefs?: Array<{ fileId: string }> } }>;
+  files(token: string, query: { ids?: string[] }): Promise<{ files: Array<{ id: string; access: string }> }>;
+  capture(token: string, id: number, code: { htmlCode: string; cssCode: string; generatedCode: string }, title: string, access: Record<string, string>): Promise<string | null>;
+};
+
+export default function PublishPage({ api, captureServices }: { api: Api; captureServices: CaptureServices }) {
   const { slug = '' } = useParams();
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const navigate = useNavigate();
@@ -23,6 +30,7 @@ export default function PublishPage({ api }: { api: Api }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [captureMessage, setCaptureMessage] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -47,6 +55,21 @@ export default function PublishPage({ api }: { api: Api }) {
     try {
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
+      let thumbnailResult = '';
+      if (to === 'active') {
+        setCaptureMessage('Making the thumbnail');
+        try {
+          const current = await captureServices.read(token, slug);
+          if (!current.version.thumbnailFileId) {
+            const ids = [...new Set([...referencedFileIds(current.version), ...(current.version.mediaRefs ?? []).map(ref => ref.fileId)])];
+            const files = ids.length ? await captureServices.files(token, { ids }) : { files: [] };
+            const access = Object.fromEntries(files.files.map(file => [file.id, file.access]));
+            const saved = await captureServices.capture(token, current.version.id, current.version, current.piece.title, access);
+            thumbnailResult = saved ? 'Thumbnail saved' : 'Thumbnail could not be made. Open the editor to try again.';
+          } else thumbnailResult = 'Thumbnail saved';
+        } catch { thumbnailResult = 'Thumbnail could not be made. Open the editor to try again.'; }
+        setCaptureMessage(thumbnailResult);
+      }
       const updated = await api.changeStatus(token, slug, to, nextDescription);
       setPiece(updated); setDescription(updated.description); setMessage(text);
     } catch (cause) {
@@ -99,7 +122,7 @@ export default function PublishPage({ api }: { api: Api }) {
       <button className="button" disabled={busy} onClick={() => void move('draft', 'Back in drafts. Only you can see it.')}>Move to drafts</button>
     </div>}
     {piece.status === 'draft' && <p className="publishing__note">The description is optional. You can publish without one.</p>}
-    {message && <p className="publishing__success" role="status">{message} {piece.status === 'active' ? publicLink : workspaceLink}</p>}
+    {(captureMessage || message) && <p className="publishing__success" role="status">{captureMessage} {message}{message && (piece.status === 'active' ? publicLink : workspaceLink)}</p>}
     {piece.status === 'active' && <p className="publishing__public-link">Public address: {publicLink}</p>}
   </main>;
 }

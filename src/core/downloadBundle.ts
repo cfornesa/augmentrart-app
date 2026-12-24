@@ -1,4 +1,11 @@
 import type { InstrumentBinding } from './instrumentSignals.js';
+import { zipSync, strToU8 } from 'fflate';
+
+export function compressedZipPartSize(value: string | Uint8Array): number {
+  const bytes = typeof value === 'string' ? strToU8(value) : value;
+  const archive = zipSync({ part: bytes }, { level: 6 });
+  return new DataView(archive.buffer, archive.byteOffset, archive.byteLength).getUint32(18, true);
+}
 
 export const DOWNLOAD_FEATURES = ['instruments', 'camera', 'hand movements'] as const;
 export type DownloadFeature = typeof DOWNLOAD_FEATURES[number];
@@ -59,11 +66,10 @@ export function estimateSize(piece: SizedPiece, surface: DownloadSurface, select
   const parts = immersive ? piece.immersive : piece.regular;
   const selected = selectDownload(selection, immersive ? piece.immersiveBinding : piece.regularBinding);
   const bindingBytes = selected.binding ? new TextEncoder().encode(JSON.stringify(selected.binding)).length : 0;
-  return Math.ceil(parts.code + parts.media + Math.ceil(parts.media * 4 / 3) + parts.chrome +
-    parts.model + Math.ceil(parts.model * 4 / 3) + bindingBytes +
+  return Math.ceil(parts.code + parts.media + parts.chrome +
+    parts.model + bindingBytes +
     (selected.engine ? (selected.tracking ? parts.trackingEngine : parts.engine) : 0) +
-    (selected.tracking ? parts.loader + parts.wasm + parts.handModel +
-      4 * (Math.ceil(parts.loader / 3) + Math.ceil(parts.wasm / 3) + Math.ceil(parts.handModel / 3)) : 0));
+    (selected.tracking ? parts.loader + parts.wasm + parts.handModel : 0));
 }
 export function parseSelection(value: unknown): DownloadSelection | null {
   if (typeof value !== 'string' || !/^[01]{4}$/.test(value)) return null;

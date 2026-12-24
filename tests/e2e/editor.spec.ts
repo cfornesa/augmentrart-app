@@ -31,8 +31,18 @@ test('edit, save, undo, restore, and reject a stale save', async ({ page, contex
   await expect(page).toHaveURL(/\/workspace\/piece\/[^/]+$/);
   const editorUrl = page.url();
   const slug = new URL(editorUrl).pathname.split('/').filter(Boolean).at(-1)!;
+  const duplicateTitle = `Duplicate title ${Date.now()}`;
+  const duplicateDraft = await page.request.post('/api/workspace/pieces', { headers: { Authorization: authHeader }, data: { title: duplicateTitle } });
+  expect(duplicateDraft.ok()).toBeTruthy();
+  const duplicateSlug = ((await duplicateDraft.json()) as { piece: { slug: string } }).piece.slug;
+  const originalTitle = await page.getByLabel('Piece title').inputValue();
   const html = page.getByLabel('HTML code');
   try {
+    await page.getByLabel('Piece title').fill(duplicateTitle);
+    await page.getByLabel('Piece title').press('Tab');
+    await expect(page.getByRole('alert')).toHaveText(`You already have a piece called ${duplicateTitle}. Choose another title.`);
+    await page.getByLabel('Piece title').fill(originalTitle);
+    await page.getByLabel('Piece title').press('Tab');
     await html.fill('<h1>First browser version</h1>');
     await expect(page.frameLocator('iframe').getByRole('heading', { name: 'First browser version' })).toBeVisible();
     await page.getByRole('button', { name: 'Save' }).click();
@@ -68,6 +78,7 @@ test('edit, save, undo, restore, and reject a stale save', async ({ page, contex
     await page.getByRole('alert').getByRole('button', { name: 'Undo' }).click();
     await expect(page.frameLocator('iframe').getByRole('heading', { name: 'Newer version from another page' })).toBeVisible();
   } finally {
+    await page.request.delete(`/api/workspace/pieces/${encodeURIComponent(duplicateSlug)}`, { headers: { Authorization: authHeader } }).catch(() => {});
     await page.request.delete(`/api/workspace/pieces/${encodeURIComponent(slug)}`, { headers: { Authorization: authHeader } }).catch(() => {});
   }
 });

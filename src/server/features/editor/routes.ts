@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { mediaIncompatibilityMessage, parseMediaRefs } from '../../../core/mediaRules.js';
 import { normalizePieceTitle } from '../../../core/pieceRules.js';
 import { invalidVersionField } from '../../../core/versionRules.js';
-import { MediaIncompatibleError, VersionCodeLimitError, type EditorStore } from '../../db/editorStore.js';
+import { DuplicatePieceTitleError, MediaIncompatibleError, VersionCodeLimitError, type EditorStore } from '../../db/editorStore.js';
 import type { OwnerLookup } from '../../db/ownerLookup.js';
 import { artistIdOrRespond } from '../../requireArtist.js';
 
@@ -28,7 +28,10 @@ export function createEditorRoutes(store: EditorStore, readers: EditorReaders): 
       if (title === null) return response.status(400).json({ error: 'invalid', field: 'title' });
       const piece = await store.rename(id, request.params.slug!, title);
       return piece ? response.json({ piece }) : notFound(response);
-    } catch { return serverError(response); }
+    } catch (error) {
+      if (error instanceof DuplicatePieceTitleError) return response.status(409).json({ error: 'duplicate_title', title: error.title });
+      return serverError(response);
+    }
   });
   router.post('/editor/pieces/:slug/versions', async (request, response) => {
     try {
