@@ -28991,7 +28991,7 @@ Many small edits; removing leftovers (R32) could remove a path something still c
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `docs/sweep-s16-diagnosis`
-- **Status:** Open
+- **Status:** Open (diagnosis recorded, owner ruling pending)
 
 **1. Deliverables**
 A record with the flaky class's cause or the run counts, and per-stage timings for the blank wait with a named, graded cause. No product change.
@@ -29012,6 +29012,54 @@ At least 20 runs of the AI route file and 5 full runs, each on a fresh database.
 
 **Ramifications**
 A flake that does not reproduce stays open with its counts. A fix found here gets its own ruling.
+
+
+**Diagnosis record, Dec 24, 2026**
+
+**1. Deliverables.** **Flaky AI tests — LIKELY IPv4 listener collision or misrouting.** AI-only runs failed 2/20 and full suites failed 0/5. Both failures received plain "not found" where the fixture expected a successful JSON response. Run 2 port 53031 returned 404 for the edit of my-world (expected 201); run 12 port 55386 returned 404 for my-world (expected 422). The fixture reported its listener on :: at the same port. The plain responder's process identity was not captured, so the collision lead remains LIKELY. Expected fixture 404s returned JSON no_artist or not_found and were excluded from failures.
+
+**Blank wait — LIKELY media loading or decoding, unconfirmed for the walk.** P11 reported up to about 20 s for large pictures or models and did not name the affected pieces. The P8 table names pieces but supplies no viewing timings. The walk's actual piece code and media were unavailable in the clone, and the requested local-only scope excludes the live site. A local Chromium proxy measurement used the app's piece API and document builder with the repository's PNG and GLB fixtures, intercepted file responses, and a 1280×800 viewport. It cannot establish the walk's cause or reproduce its delay.
+
+| Local proxy | Piece answer | File download | Frame parse | First paint |
+|---|---:|---:|---:|---:|
+| Picture | 4.6 ms | 3.8 ms | 2.0 ms | 32 ms |
+| Model | 3.7 ms | 3.0 ms | 93.6 ms | 8 ms |
+
+The model's vendor script took 10.4 ms. Paint times are frame performance timestamps, not proof that the model had rendered. The picture's first contentful paint was 32 ms; the model reported no first contentful paint in the 300 ms observation window. Resource transfer sizes were unavailable in the sandboxed frame. The earlier proxy run on augmentrart_s16_run_170712 measured picture answer 10.5 ms, file 2.4 ms, parse 3.3 ms, first paint 28 ms. Its model lacked the viewer script, so its 3.9 ms answer, 2.0 ms parse and 8 ms first paint do not measure model loading. The scripted model and picture above used augmentrart_s16_run_170810. No actual walk-piece timings were obtained.
+
+**2. Functionalities.** No product behaviour changed. The owner can rule on isolating test listeners and on collecting real piece timings before choosing a loading fix.
+
+**3. Data structures and algorithms.** The probe logged each listening port and each 404 response body. The two unexpected bodies were plain "not found"; fixture JSON responses were recorded separately. No product or test code changed.
+
+**4. Testing.** Each numbered test used a fresh local disposable database with DATABASE_URL inline. None was dropped or reused. Full runs 21–25 each passed 468 tests with zero skipped. The local Postgres probe succeeded. npm run check passed. Run numbers, databases and results follow.
+
+    1 augmentrart_s16_run_170538 pass
+    2 augmentrart_s16_run_170539 fail
+    3 augmentrart_s16_run_170540 pass
+    4 augmentrart_s16_run_170542 pass
+    5 augmentrart_s16_run_170543 pass
+    6 augmentrart_s16_run_170544 pass
+    7 augmentrart_s16_run_170545 pass
+    8 augmentrart_s16_run_170546 pass
+    9 augmentrart_s16_run_170548 pass
+    10 augmentrart_s16_run_170549 pass
+    11 augmentrart_s16_run_170551 pass
+    12 augmentrart_s16_run_170552 fail
+    13 augmentrart_s16_run_170557 pass
+    14 augmentrart_s16_run_170559 pass
+    15 augmentrart_s16_run_170600 pass
+    16 augmentrart_s16_run_170601 pass
+    17 augmentrart_s16_run_170602 pass
+    18 augmentrart_s16_run_170603 pass
+    19 augmentrart_s16_run_170605 pass
+    20 augmentrart_s16_run_170606 pass
+    21 augmentrart_s16_run_170607 pass
+    22 augmentrart_s16_run_170616 pass
+    23 augmentrart_s16_run_170624 pass
+    24 augmentrart_s16_run_170631 pass
+    25 augmentrart_s16_run_170639 pass
+
+**5. Criteria and pass test.** The requested 20 AI runs and 5 full runs completed. The flake reproduced twice and remains open for a ruling. The blank-wait cause is LIKELY only, with actual walk timings still unavailable. No fix was built. This record awaits owner sign-off and the separate S16-05.3 merge.
 
 #### Prompt S16-05.3: merge of `fix/sweep-s16`
 
