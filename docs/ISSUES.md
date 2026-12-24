@@ -28994,24 +28994,35 @@ Many small edits; removing leftovers (R32) could remove a path something still c
 - **Status:** Open
 
 **1. Deliverables**
-A record with the flaky class's cause or the run counts, and per-stage timings for the blank wait with a named, graded cause. No product change.
+Diagnosis record, Codex, GPT Luna 6.1, Regular implementation mode, Medium reasoning. CONFIRMED: the unexpected 404 class reproduced in run 20 (isolated) and run 24 (full suite). LIKELY: the tests' wildcard IPv6 listener and explicit IPv4 client can reach a different responder on the same port. The observed bodies differ from the AI routes' JSON 404 responses. The responder process was not identified, so the collision remains unproven.
 
-**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-05.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+The S15-07.1 slow pieces could not be timed locally. Their code and original media are absent from this checkout. No live site or production data was accessed.
 
 **2. Functionalities**
-The owner can rule on a fix from measured facts.
+No product or test changes. The local fixture establishes a timing baseline only. LIKELY cause of the reported blank interval is waiting for large picture or model resources before visible content appears. The deployed walk observed waits up to about 20 seconds. This cause remains unverified for those pieces. The viewer shows a loading message until the piece answer arrives, then mounts a sandboxed frame without a loading indicator.
 
 **3. Data structures and algorithms**
-Flaky class: repeated runs of `tests/aiRoutes.test.ts` and of the full suite, logging the port and responder on any 404; the port collision lead is tested first. Wait: time the piece answer, file downloads, frame parse and first paint for the slow pieces seen in the walk.
+CONFIRMED by trace, run 20 listened on `::` port 49234 and fetched `127.0.0.1:49234` for the edit route. It received 404 with an empty body instead of 422. A separate test in that run failed with `UND_ERR_SOCKET`, remote port 49210, zero bytes read. Run 24 listened on `::` port 51205 and fetched `127.0.0.1:51205` for the edit route. It received 404 with body `not found` instead of 201. No responder identity was captured on those failures. Five subsequent isolated runs with listener-ID response tracing found zero responder mismatches. Expected application 404s were logged separately from assertion failures.
+
+Local Chromium baseline used the existing Blue Hour Garden fixture with the repository's proof PNG added. CONFIRMED for this fixture only, at 1280 by 800, one warm local run measured piece answer 13.9 ms, PNG request 1.4 ms, frame navigation to DOMContentLoaded 30.8 ms, and frame first paint 52.0 ms from frame navigation. Frame load occurred 67.8 ms after the parent began. The harness fetched the generated document separately in 0.7 ms, unlike the production inline frame construction. DOMContentLoaded includes script execution and is a parse completion proxy.
+
+For Sunrise Drift, Spring Meadow Petals, Quiet Night Sky, and Spring Jewel Spinner, piece answer, file downloads, frame parse and first paint are all NOT MEASURED. The same limitation applies to the gem and jewel pieces in the walk. No fixture timing is attributed to those pieces.
 
 **4. Testing**
-At least 20 runs of the AI route file and 5 full runs, each on a fresh database. Each test run uses one fresh disposable database `augmentrart_s16_run_HHMMSS`, never reused or dropped, created through the local Postgres default connection (probe with `psql -d postgres` first; no `DATABASE_URL` line in any `.env` is assumed), with `DATABASE_URL` set inline on that command. `npm test` and `npm run check` pass.
+CONFIRMED: 24 completed isolated runs, 23 passed and 1 failed (run 20, two failed tests of 52). Run 19 was interrupted after a stall following two passing tests and is excluded from completed counts. Six full runs, 5 passed and 1 failed (run 24, 467 of 468 passed). All runs used distinct disposable databases, never dropped or reused. The names below use the common prefix `augmentrart_s16_run_` followed by the listed six digits, in run order.
+
+- Runs 1–10: 170216, 170218, 170219, 170220, 170221, 170222, 170224, 170225, 170226, 170227.
+- Runs 11–20: 170228, 170229, 170230, 170231, 170232, 170234, 170235, 170236, 170238, 170423.
+- Runs 21–26, full suite: 170425, 170436, 170444, 170454, 170503, 170511.
+- Runs 27–31, isolated with listener IDs: 170550, 170553, 170554, 170555, 170556.
+
+Runs 1–20 were isolated. Each test command received its own inline database URL. The default Postgres probe succeeded. Node v24.15.0, npm ci and npm run check passed. Temporary tracing ran outside the checkout. No database was dropped.
 
 **5. Criteria and pass test**
-**Pass test:** each question has a graded answer with its numbers, or a stated reason it could not be measured.
+CONFIRMED: the required completed run counts and check pass. LIKELY: a listener address mismatch explains the 404s. The exact foreign responder and the cause of the deployed blank wait remain unproven. The local baseline cannot establish the deployed timings. The owner can rule on a separate fix or request access to local copies of the walked pieces for measurement. This entry remains Open until the separate merge and close-out.
 
 **Ramifications**
-A flake that does not reproduce stays open with its counts. A fix found here gets its own ruling.
+A fix found here gets its own ruling. No product code was changed.
 
 #### Prompt S16-05.3: merge of `fix/sweep-s16`
 
