@@ -28144,6 +28144,26 @@ The remote tips of `main` and `docs/slice-15-deploy` matched their pins. The cod
 **Ramifications**
 Nothing is built, merged or deployed. S15-07 stays Open.
 
+#### S15-09 draft-merge close-out
+
+**1. Deliverables**
+Merge commit `4876ab61ab5c05a35be4ad6716fc3c26420010df` brings `docs/s15-09-entry` into `main`. This close-out records the proof. S15-09, S15-09.1 and S15-09.2 remain Open.
+
+**2. Functionalities**
+The merged tree contains the S15-09 draft entry. No application behaviour changes in this documentation merge.
+
+**3. Data structures and algorithms**
+None.
+
+**4. Testing**
+Both remote pins matched. After `npm ci`, `npm test` passed 456 of 456 tests on fresh local database `augmentrart_s15_09_draft_merge_232800`. `npm run check` passed separately. Tool: Codex; model reported by the runtime: GPT-6; mode: Medium.
+
+**5. Criteria and pass test**
+**Pass test:** the merge and this close-out are pushed to `main` and the remote tip is verified with `git ls-remote`. Status counts remain 579 total; slice 15 at 6 Open / 26 Closed; slice 14 at 0 Open / 32 Closed.
+
+**Ramifications**
+No deployment or GitHub issue writes were performed. The draft branch and test database remain in place.
+
 ## Slice 16: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.
