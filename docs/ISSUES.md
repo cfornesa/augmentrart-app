@@ -29432,6 +29432,116 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 **Ramifications**
 Closes slice 16.
 
+### S16-08: F1 capture fix for CSS background pieces
+
+- **Depends on:** S16-06 merged (stands at `55b8121da474081bdf9c08c724466c8e731418bb`)
+- **Creates:** tests; at most one small shared web file for the image answer, if the build moves it out of `thumbnailApi.ts`
+- **Changes:** `src/core/thumbnailCapture.ts` (the retry limit), `src/web/components/WallOverlay.tsx` (viewer screenshot and room capture answer the image requests), `src/core/pieceDownload.ts` (the downloaded page does the same), `src/web/features/thumbnails/thumbnailApi.ts` only to share the existing answer, `tests/e2e/thumbnailCapture.public.spec.ts` or a new capture spec beside it, `docs/ISSUES.md`, and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` only where the result changes what they state
+- **GitHub number:** #212
+- **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
+- **Status:** Open
+- **Source anchor:** finding F1 in the S16-06.1 review record; the owner's Dec 24, 2026 choice 1 ruling (the review record stands as signed off; the fix is this entry)
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** the web app's screenshot in the viewer and the exhibit view, the room picture, and the downloaded page; thumbnails through the shared retry limit.
+- **What changes for existing users and pieces:** A piece with a CSS `url()` background and no canvas gives a picture again, with its background where the address can be read. No stored piece, thumbnail or file changes. A page downloaded before the fix does not change.
+- **What must not break:** canvas pieces and picture pieces capture as they do today; the title tile fallback still stands when capture truly fails (R-C); publish is never blocked by capture; the sandbox stays `allow-scripts` only.
+- **Authorization and input checks:** no route or owner check changes. A new answering page applies the rules the thumbnail parent applies today (`http` or `https` only, no credentials, an `image/` type, at most 10,000,000 bytes), takes requests only from the frame it is capturing, and answers only while that capture is outstanding.
+- **Accessibility:** no control, name or status word changes.
+- **Audience parity:** visitor and creator get the same screenshot and room picture; admin is unchanged apart from the shared retry limit in the backfill; group deferred.
+- **Maintainability criteria:** one set of answer rules in the app; the downloaded page's inline copy follows them.
+- **Smallest space:** no migration, field, route or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S16-08) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+**Ninth entry.** Slice 16 gains a ninth entry, one past the planning cap of eight, by the owner's Dec 24, 2026 ruling, because F1 is a blocking regression.
+
+**The failure (from the S16-06.1 review record).** The viewer screenshot and the room capture fail on a piece with a CSS `url()` background and no canvas. `thumbnailCapture.ts:206` sends such a piece to the whole-document path, which asks its parent page for each image (`:54`). Only the thumbnail parent answers. The viewer screenshot (`WallOverlay.tsx:103`), the room capture (`:126`) and the downloaded page (`pieceDownload.ts:133`) do not, and the retry limit (`:283`, 90 frames) ends before the 5 s image wait. At `ffb3ac2`, before slice 16, the same probe returned a picture. The downloaded page case is LIKELY, only where the background stays a non-data address.
+
+**What this planning pass read at `55b8121d`.**
+
+- CONFIRMED (code): the viewer screenshot sends `view: true` and the room capture sends `room: true`. With no live canvas, both reach the whole-document path at `thumbnailCapture.ts:197`, before the background test at `:205-207`. Line 206 is the route for the thumbnail and the downloaded page, which send neither flag. The fix must not rest on line 206 alone.
+- CONFIRMED (code): the only answer to `augmentrart:thumbnail-image` is in `thumbnailApi.ts:27-45`. The attempt count at `:283` keeps running while `drawDocument` waits at `:103`.
+- LIKELY (code read, not run): the same path asks for every `<img>` with a non-data address (`thumbnailCapture.ts:95-101`), so a piece with such an image and no canvas fails in the same way. The same answer fixes it.
+- LIKELY (code read, not run): each half of the fix is needed. Without an answer the background does not reach the picture; without a change at `:283` a slow answer still ends in no picture (F2).
+
+#### Prompt S16-08.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `fix/capture-css-background`, from `main` after this plan merges
+- **Status:** Open
+
+**1. Deliverables**
+The viewer screenshot, the room capture and the downloaded page answer the existing image requests; the retry limit no longer ends while an image wait is open; the tests; this entry's build record.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-08.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-08; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+Take screenshot and the room picture work on a piece with a CSS background and no canvas. A thumbnail of a slow background picture is taken rather than replaced by a title tile.
+
+**Scope stop.** If the fix requires a surface beyond the capture path the F1 record names (for example a new capture-answer mechanism in pages that do not hold one today, beyond answering the existing image requests), the build stops and reports. The widening is the owner's to rule.
+
+**3. Data structures and algorithms**
+No stored data and no new message type. The existing request (`augmentrart:thumbnail-image`, with `id` and `url`) and reply (`augmentrart:thumbnail-image-result`, with `id` and `data`) are used as they are. Waiting frames do not count toward the 90 while an image wait is open; the 5 s image wait and the callers' 12 s limit still end every capture. The downloaded page answers inside its own inline script.
+
+**4. Testing**
+Write the test first and record that it fails before the fix and passes after it, where a test can hold the case. Browser probes, each recorded with its result:
+
+1. The probe that failed in the review: a piece with a CSS `url()` background and no canvas returns a picture from the viewer screenshot and from the room capture, and the picture holds the background's pixel.
+2. The same two captures for a piece with a non-data `<img>` and no canvas.
+3. The downloaded page case, graded: fixed, or LIKELY with its reason (a page opened from a file may be refused the address by the image's host).
+4. The F2 checked case: image answers delayed 2 s and 4 s, result recorded either way.
+5. The thumbnail path that works today: the review's thumbnail proof (`thumbnailCapture.public.spec.ts`) and picker proof (`mediaPicker.browser.mjs`) re-run.
+6. A canvas piece and a picture piece still give a picture from the screenshot and the room capture.
+7. A capture that truly fails still ends, and publish still stores the title tile and is not blocked.
+
+`npm test` and `npm run check` pass. Each test run uses one fresh disposable database `augmentrart_s16_run_HHMMSS`, never reused or dropped, created through the local Postgres default connection (probe with `psql -d postgres` first; no `DATABASE_URL` line in any `.env` is assumed), with `DATABASE_URL` set inline on that command only.
+
+**5. Criteria and pass test**
+**Pass test:** probe 1 gives a picture from both captures; probe 3 carries a grade; probe 4 carries a result; probes 2, 5, 6 and 7 hold; the failing-first test passes after the fix; the suite and check pass; the build commit is pushed and the branch tip is verified with `git ls-remote`.
+
+**Ramifications**
+Finding F12 of the same review reaches further: piece code can already make the app page fetch an image during a thumbnail capture, and after this fix it can also do so in a visitor's browser while a screenshot or room picture is being taken, and in a downloaded page. The requests carry no cookies and are answered only during a capture. F12 itself is not fixed here. A slow background can now hold a capture for up to 5 s.
+
+#### Prompt S16-08.2: merge of `fix/capture-css-background`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/capture-css-background`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `fix/capture-css-background` into `main`. Second commit: the close-out that flips all three S16-08 status lines to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-08.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-08; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. `npm test` on one fresh disposable database `augmentrart_s16_run_HHMMSS`, set inline on that command, never reused; `npm run check` separately.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and all three S16-08 status lines read Closed.
+
+**Ramifications**
+S16-07 starts only after this merge; F1's hold on the deploy lifts here.
+
+**Planning record (S16-08, Dec 24, 2026).**
+
+1. **Deliverables.** This entry and its two prompts, in one commit on `docs/s16-08-f1-fix-planning`, from `main` at `55b8121da474081bdf9c08c724466c8e731418bb`. Tool Claude Code, running model `claude-sonnet-5-6` (the starter names Claude Sonnet 5.5). Fresh clone; origin `https://github.com/cfornesa/augmentrart-app.git`. No code, merge or GitHub issue work; #212 and milestone 20 are taken from the starter, not checked.
+2. **Functionalities.** A reader can tell what failed, what the build changes, where it stops and what lifts the deploy hold.
+3. **Data structures and algorithms.** None built.
+4. **Testing.** Read only: the F1 record, the capture script, its callers and the existing capture specs. `npm test`, `npm run check` and browser probes are NOT RUN.
+5. **Criteria and pass test.** Status-line pattern `^- \*\*Status:\*\* `: 604 before, 607 after (604 + the entry, S16-08.1 and S16-08.2, all Open). Slice 16: 3 Open and 22 Closed before, 6 Open and 22 Closed after. Two prompts, each with five parts and Ramifications. The diff is `docs/ISSUES.md` only.
+
 **Planning record (S16-00, Dec 24, 2026).** Fresh clone made for this run; origin `https://github.com/cfornesa/augmentrart-app.git`; planned against `main` at `afbbf3256da5d422b95f1f795796e544f69a2886`; branch `docs/slice-16-planning`. Tool Claude Code, running model `claude-sonnet-5-6` (the starter names Claude Sonnet 5.5). Status-line pattern `^- \*\*Status:\*\* ` (grep -E, line start): 579 before, 604 after; the 25 new lines are all in slice 16 and all Open (per entry: S16-00 3, S16-01 3, S16-02 3, S16-03 3, S16-04 3, S16-05 4, S16-06 3, S16-07 3). 17 prompts, each with five parts. NOT RUN: `npm test`, `npm run check`. NOT CHECKED: the live site, production data, the Clerk dashboard settings.
 
 ## Slice 17: Photo pieces and AI image context
