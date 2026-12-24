@@ -28372,6 +28372,773 @@ Deployment and the live backfill are NOT CHECKED. They follow under S15-07. No G
 
 **Planning inputs:** the slice 15 record (entries S15-00 to S15-09) and the quality sweep note in the S15-06.1 review record.
 
+**Planned by S16-00 (Dec 24, 2026; not built).** Entries S16-00 to S16-07 follow, in dependency order. Constant-update rule for this slice: the planning commit is this prompt's `docs/ISSUES.md` update; every later slice 16 prompt carries its own same-commit update, and each merge carries the close-out commit that flips its issue to Closed. Every entry repeats the rule.
+
+**Rulings, Dec 24, 2026** (rulings to record, not a go to build).
+
+#### R-A. AI runs cap (item 2)
+
+**Context.** CONFIRMED in code at `afbbf3256da5d422b95f1f795796e544f69a2886` unless graded.
+- A run is one `ai_runs` row, not `not_sent`, started in the last 24 hours (rolling).
+- Cap: 10 per artist, 50 app-wide (`src/core/aiRules.ts:7-8`), enforced on the server (`src/server/db/aiStore.ts:31-60`); also 1 run in flight per artist, 3 app-wide.
+- Consume a run: AI create, AI edit of any target including settings, "Make clicks land where I click".
+- A failed answer that reached the provider still counts (refusal, no change, bad output; `src/server/features/ai/routes.ts`).
+- Free: placement, order, settings controls, save, publish, undo, restore.
+- Only the create screen shows the count; the editor does not.
+- Cost: $0.0002 to $0.0014 a measured run (S5-06), about $0.01 at the output ceiling (LIKELY, list price of Dec 14, 2026).
+
+**Choices, with ramifications.**
+1. Keep 10 and 50. No change to spend; the wall the owner hit stays.
+2. Raise to 50 per artist and 200 app-wide. Two constants; worst case about $2 a day (LIKELY); failed runs still count.
+3. Keep 10 and 50, and stop counting failed runs for the artist. Fairer; one query change; a user with many refusals can use up the app total.
+4. Separate pools: 10 creates and 40 edits per artist, 200 app-wide. Two counts to explain on screen.
+
+**Recommendation:** 2. It removes the wall with the smallest change.
+**Why not:** 1 leaves the complaint; 3 does not help a session of successful edits; 4 adds a second number for little saving at these prices.
+**Changes if:** the model or price changes, many artists join, or one account abuses it.
+**Ruling (owner):** choice 2, 50 per artist and 200 app-wide in any 24 hours. In-flight limits are unchanged. Built in S16-02. CONFIRMED.
+
+#### R-B. How placement moving becomes direct (owner, by releasing the plan)
+
+**Context:** placement is radio buttons, a 3×3 grid and four 5% buttons in the media list, away from the piece (`src/web/components/MediaPicker.tsx`); slice 15 ruled no drag.
+**Choices:** (1) "Move on the piece": press it, then tap or click the preview where the file should go; grid and steps stay for keyboard. (2) Drag on the preview. (3) Keep the buttons and move them beside the preview.
+**Recommendation and ruling:** 1.
+**Why not:** 2 needs touch and scroll handling and reverses the no-drag ruling; 3 may not answer the finding.
+**Changes if:** tap-to-place still reads unclear at the walk.
+**Ramifications:** 1 is one tap, works on a phone and needs no new data. 2 would be the most direct and the costliest. 3 is smallest and still indirect.
+
+#### R-C. "Every published piece must have a thumbnail" (owner, by releasing the plan)
+
+**Context:** publishing succeeds when capture fails (`src/web/features/publishing/PublishPage.tsx:60-75`), so fixing CSS backgrounds alone cannot keep the rule.
+**Choices:** (1) On a failed capture, store a plain title tile. (2) Hold publish until capture works. (3) No fallback; report only.
+**Recommendation and ruling:** 1.
+**Why not:** 2 is a gate with no matching harm; 3 breaks the standing rule.
+**Changes if:** title tiles become common.
+**Ramifications:** 1 keeps the rule, but the backfill no longer counts that piece as missing; a better picture needs a new saved version. 2 would block a user for a capture fault. 3 would leave blank tiles.
+
+#### R-D. Accounts when Clerk moves to production (owner, by releasing the plan)
+
+**Context:** artists are tied to `artists.clerk_user_id`. A production Clerk instance starts with its own users (Clerk documentation), so IDs will differ (LIKELY). Without a relink the pieces stay public and the owner's sign-in gets a new, empty artist. Production row count: NOT CHECKED.
+**Choices:** (1) One approved, one-time update of the existing rows with the new IDs, before first sign-in. (2) Build relink-by-email code. (3) Start fresh.
+**Recommendation and ruling:** 1. The ruling covers the plan; the write itself still needs the owner's approval in S16-07.
+**Why not:** 2 is code for a one-time event and needs a stored email; 3 loses ownership of the work.
+**Changes if:** the read shows other real users.
+**Ramifications:** 1 is one production database write. 2 needs a new column. 3 orphans pieces.
+
+**Entry count.** Eight, at the slice cap, counting planning, review and deploy. Six scope items need five build slots, so one merge: evidence completion (item 6) sits in the walk entry, where the evidence is made. S16-05 is the heavy entry and has two build prompts. A split by kind (fixes, diagnosis) would make nine; not proposed.
+
+**Order.** S16-01 to S16-04 are independent where their files differ; S16-05 follows S16-02 (shared files); then S16-06 and S16-07. One writer per file at a time.
+
+**Scope map.**
+
+| Item | Entry |
+|---|---|
+| 1. Thumbnail capture | S16-01 |
+| 2. Placement moving and the runs cap | S16-02 |
+| 3. Menu entry to the media library | S16-03 |
+| 4. Security | S16-04 (switch performed in S16-07) |
+| 5. Quality and maintainability sweep | S16-05 |
+| 6. Evidence completion | S16-07 |
+
+**Review queue triage (R6 to R40).**
+
+| Home | Items |
+|---|---|
+| S16-01 | R7, R12, R29 |
+| S16-02 | R6 (say what cannot be placed; no new loaders), R8, R9, R19, R20 (picker), R21, R27 |
+| S16-03 | R25 |
+| S16-04 | R34, R35 (declarations only), R36 |
+| S16-05 | R10, R13 (the cached failure), R14, R15, R16, R17, R18, R20 (library), R22, R23, R24, R26, R28, R30, R31, R32, R37, R38, R39, R40 |
+| Deferred to "Parked, no home slice yet" | R11 (impact only LIKELY), R33 (no measured user harm), R35's Nix channel bump (platform change that needs its own proof) |
+
+**Code inventory** (read-only at the pin). CONFIRMED in code unless graded.
+
+| Item | Where it lives today | Tests today |
+|---|---|---|
+| 1 | `src/core/thumbnailCapture.ts`: the document snapshot keeps `url()` backgrounds, which do not load inside the SVG; the first-element path ignores placement. `src/web/features/thumbnails/thumbnailApi.ts`, `src/server/features/thumbnails/routes.ts`, `PublishPage.tsx:55-75`, `EditorPage.tsx:126-141` | `tests/thumbnails.test.ts`, `tests/thumbnailsBackfill.test.ts`, `tests/e2e/coverage.public.spec.ts` |
+| 2 | `src/web/components/MediaPicker.tsx`, `src/core/mediaPlacement.ts`, `src/web/features/editor/EditorPreview.tsx`; cap: `src/core/aiRules.ts:7-8`, `src/server/db/aiStore.ts` | `tests/mediaPlacement.test.ts`, `tests/mediaPicker.browser.tsx`, `tests/aiStore.test.ts`, `tests/aiRoutes.test.ts` |
+| 3 | `src/web/features/identity/AuthControls.tsx:50-52` (Workspace, Account, Admin; no library link); `WorkspacePage.tsx:99` says "Your files"; route `src/web/App.tsx:110` | none found for the menu link |
+| 4 | `src/web/main.tsx:9-11`, `src/server/index.ts:47-48`, `.env.example:5-8`, `src/server/db/identityStore.ts:30-46`; keyword gate in `src/server/features/ai/routes.ts` (the settings-only check after it still applies, so the bypass is LIKELY harmless, unproven); `src/server/app.ts` mounts the instrument routes before `nosniff` and has no final error handler; `.replit` | `tests/securityHardening.test.ts`, `tests/aiRoutes.test.ts` |
+| 5 | AI route failures seen as 404 where 502 or 504 was expected; `tests/aiRoutes.test.ts` listens on all addresses and calls 127.0.0.1 (a port collision is an ASSUMPTION lead). `writeSetting`: `src/core/pieceRegistry.ts:61-72`. Loading wait: `src/web/components/PieceFrame.tsx` has no loading state; `/files/:id` in `src/server/features/uploads/routes.ts` | `tests/aiRoutes.test.ts`, `tests/pieceRegistry.test.ts` |
+| 6 | `tests/e2e/uploads.spec.ts:228-260` pages 501 files locally but needs a Clerk test sign-in; no keyboard or phone-width record from slice 15 | that spec |
+
+### S16-00: Slice 16 planning pass
+
+- **Depends on:** slice 15 closed; the Dec 24, 2026 pass 8 insert and reconciliation merged at the pinned `main`
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md`
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
+- **Status:** Open
+- **Source anchor:** the slice 16 scope summary above
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** none (documents only).
+- **What changes for existing users and pieces:** Nothing.
+- **What must not break:** only the three documents are edited; no earlier status or history line changes, apart from the one approved slice pointer in `docs/ARCHITECTURE.md`
+- **Authorization and input checks:** none built.
+- **Accessibility:** none built; WCAG 2.2 AA is the standing bar for later entries.
+- **Audience parity:** not applicable: documents only.
+- **Maintainability criteria:** each scope item and review item has one home
+- **Smallest space:** no code, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S16-00) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S16-00: planning
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5 (ran as Claude Sonnet 5.6)
+- **Mode:** Plan Mode; documents only after "Write It"
+- **Branch:** `docs/slice-16-planning`
+- **Status:** Open
+
+**1. Deliverables**
+Entries S16-00 to S16-07, the four rulings, the triage table and the code inventory in this section; the slice 16 design text in `docs/DESIGN.md`; the planned section and the slice 18 pointer correction in `docs/ARCHITECTURE.md`. One commit. No GitHub issue is created; Muse creates them after the merge.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-00 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-00; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+A reader can tell what slice 16 builds, in what order, what was ruled and what the code holds today. No code.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+Documents only; `npm test` and `npm run check` are NOT RUN. `git diff --check` is clean; the diff against the pin names only the three documents; status and part counts are in the planning record.
+
+**5. Criteria and pass test**
+**Pass test:** 25 new Open status lines, 604 in the file, the 579 earlier lines unchanged; 17 prompts with five parts each; pushed on `docs/slice-16-planning`, remote tip verified with `git ls-remote`.
+
+**Ramifications**
+For users: nothing changes. A wrong inventory fact would size an entry wrong; each build prompt re-reads the facts it rests on.
+
+#### Prompt S16-00.1: merge of `docs/slice-16-planning`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-16-planning`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-16-planning` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-00 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-00.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-00; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. `npm test` on one fresh disposable database `augmentrart_s16_run_HHMMSS`, set inline on that command, never reused; `npm run check` separately.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S16-00 reads Closed.
+
+**Ramifications**
+Later prompts start from a `main` whose documents match the plan. Nothing is deleted.
+
+### S16-01: Thumbnail capture completion
+
+- **Depends on:** S16-00 merged
+- **Creates:** tests
+- **Changes:** `src/core/thumbnailCapture.ts`, `src/web/features/thumbnails/thumbnailApi.ts`, `src/web/features/publishing/PublishPage.tsx`, `src/web/features/editor/EditorPage.tsx` only if the capture call must change, the tests that name these, and the three documents as needed
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
+- **Status:** Open
+- **Source anchor:** S15-07.1 P8 re-grade (CSS background gap); R7, R12, R29; ruling R-C
+- **Target user profiles:** Curious Visitor, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** the web app: publish, editor capture, admin backfill, and every screen that shows a tile.
+- **What changes for existing users and pieces:** CSS background and placed pictures appear on tiles; a piece that cannot be captured gets a title tile.
+- **What must not break:** publishing is never blocked by capture; the sandbox stays `allow-scripts` only; canvas, SVG, image and model captures that work today; existing thumbnails are not replaced
+- **Authorization and input checks:** the thumbnail store route and its owner and admin checks and PNG limits are unchanged.
+- **Accessibility:** the publish thumbnail message is one announced sentence pair with punctuation and clears on unpublish (R29).
+- **Audience parity:** creator full; admin only through the existing backfill; visitor sees tiles; group deferred.
+- **Maintainability criteria:** each fix has a test that fails without it
+- **Smallest space:** no migration, field or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S16-01) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S16-01.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `feat/thumbnail-completion`
+- **Status:** Open
+
+**1. Deliverables**
+CSS background capture, placed-media capture (R7), capture for more than 100 file IDs (R12), the publish status text (R29), the title tile fallback (R-C), and their tests.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-01.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+Every published piece has a thumbnail: the captured picture, or a plain tile with the title when capture fails. The publish screen says which one was saved.
+
+**3. Data structures and algorithms**
+Before the snapshot, pictures reached by CSS backgrounds (and images in the document) are read into data addresses, since outside addresses do not load inside the SVG (LIKELY; the build confirms the cause first). A piece with placed media is composed from the whole page, not one element. File lookups go in groups of 100. The fallback tile is drawn in the browser and stored by the same route; no new stored data.
+
+**4. Testing**
+Failing-first probes: a CSS background piece, a placed-media piece, a piece with over 100 file IDs, and a piece whose capture fails (tile stored, publish succeeds). Existing capture tests still pass. Each test run uses one fresh disposable database `augmentrart_s16_run_HHMMSS`, never reused or dropped, created through the local Postgres default connection (probe with `psql -d postgres` first; no `DATABASE_URL` line in any `.env` is assumed), with `DATABASE_URL` set inline on that command. `npm test` and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** all probes give a picture or tile as stated, the suite and check pass, and the branch tip is verified with `git ls-remote`.
+
+**Ramifications**
+Capture work grows for background and placed pieces. A title tile hides a capture fault from the backfill, so the publish message must say a tile was used.
+
+#### Prompt S16-01.2: merge of `feat/thumbnail-completion`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/thumbnail-completion`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `feat/thumbnail-completion` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-01 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-01.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. `npm test` on one fresh disposable database `augmentrart_s16_run_HHMMSS`, set inline on that command, never reused; `npm run check` separately.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S16-01 reads Closed.
+
+**Ramifications**
+Live tiles change only after the S16-07 deploy and backfill.
+
+### S16-02: Placement moving made direct, and the runs cap
+
+- **Depends on:** S16-00 merged
+- **Creates:** tests
+- **Changes:** `src/web/components/MediaPicker.tsx`, `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/EditorPreview.tsx`, `src/core/mediaPlacement.ts` only as R8 and R9 need, `src/core/aiRules.ts`, `src/web/styles.css`, the tests that name these, and the three documents
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
+- **Status:** Open
+- **Source anchor:** slice 15 walk finding 3; rulings R-A and R-B; R6, R8, R9, R19, R20, R21, R27
+- **Target user profiles:** Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** the web editor at phone and desktop width; the run limits on create and edit.
+- **What changes for existing users and pieces:** A file can be placed by tapping the preview. An artist has 50 runs in 24 hours and the app 200. The editor shows how many are left.
+- **What must not break:** saved placement data renders as before; old pieces are unchanged; placement and settings controls cost no run; no layers panel, numeric field or drag
+- **Authorization and input checks:** saved placement is validated as today; run limits are enforced on the server only.
+- **Accessibility:** every move is possible by keyboard; focus stays on a control after it changes or goes (R19, R20); each change is announced (R21); controls are at least 44 px.
+- **Audience parity:** creator full; visitor sees the result; admin and group deferred.
+- **Maintainability criteria:** one term per action across editor and create pickers (R27); limits read from `AI_LIMITS`
+- **Smallest space:** no migration, field or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S16-02) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S16-02.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `feat/placement-direct`
+- **Status:** Open
+
+**1. Deliverables**
+"Move on the piece" in the editor; the plain lines for what cannot be placed (R6, R9); R8, R19, R20 (picker), R21, R27; `AI_LIMITS.dailyPerArtist` 10 to 50 and `dailyApp` 50 to 200; the runs-left line in the editor; tests.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-02.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+Press "Move on the piece", then tap or click the preview; the file goes there and Save keeps it. Grid and step buttons remain.
+
+**3. Data structures and algorithms**
+A transparent layer over the preview during move mode turns the tap point into the existing `x` and `y` percentages (0 to 100). The sandbox is not reached into. R8 (corner choices push a large item off screen): if a fix would change how a saved position renders, the build stops and asks. The editor reads the count from the existing AI status answer. Tests that assume 10 or 50 are updated; `docs/ARCHITECTURE.md` "Run limits" is amended.
+
+**4. Testing**
+Failing-first tests: tap position maps to stored values; keyboard-only placement; the 50th artist run accepted and the 51st refused; the same at 200 app-wide; picker browser test at 375 and 1280. Each test run uses one fresh disposable database `augmentrart_s16_run_HHMMSS`, never reused or dropped, created through the local Postgres default connection (probe with `psql -d postgres` first; no `DATABASE_URL` line in any `.env` is assumed), with `DATABASE_URL` set inline on that command. `npm test` and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** a file is placed by one tap at 375 and 1280 and by keyboard alone; the cap tests pass; the suite and check pass; the tip is verified with `git ls-remote`.
+
+**Ramifications**
+Worst-case spend rises to about $2 a day (LIKELY). The owner checks that the Mistral console spend limit still covers it. 3D positions stay approximate to the tap, since scene directions govern.
+
+#### Prompt S16-02.2: merge of `feat/placement-direct`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/placement-direct`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `feat/placement-direct` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-02 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-02.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. `npm test` on one fresh disposable database `augmentrart_s16_run_HHMMSS`, set inline on that command, never reused; `npm run check` separately.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S16-02 reads Closed.
+
+**Ramifications**
+S16-05 starts after this merge, because they share files.
+
+### S16-03: Menu entry to the media library
+
+- **Depends on:** S16-00 merged
+- **Creates:** tests
+- **Changes:** `src/web/features/identity/AuthControls.tsx`, `src/web/features/workspace/WorkspacePage.tsx`, the tests that name these, and the documents as needed
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
+- **Status:** Open
+- **Source anchor:** slice 15 walk finding 4; R25
+- **Target user profiles:** Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** the site menu and workspace at phone and desktop width.
+- **What changes for existing users and pieces:** Signed-in artists see "Media library" in the menu; "Your files" reads "Media library".
+- **What must not break:** other menu items and the header layout; the library stays private
+- **Authorization and input checks:** the link is shown to signed-in users only; the route checks are unchanged.
+- **Accessibility:** the link is reachable by keyboard in the hamburger and inline menus.
+- **Audience parity:** creator full; visitor none; admin and group not applicable.
+- **Maintainability criteria:** one name for the surface everywhere
+- **Smallest space:** two lines of interface code
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S16-03) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S16-03.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `feat/library-menu`
+- **Status:** Open
+
+**1. Deliverables**
+The menu link, the workspace wording and their test.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-03.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-03; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+The media library opens from the menu on every page.
+
+**3. Data structures and algorithms**
+One router link; no data.
+
+**4. Testing**
+A failing-first test for the signed-in and signed-out menu; a look at 375 and 1280. Each test run uses one fresh disposable database `augmentrart_s16_run_HHMMSS`, never reused or dropped, created through the local Postgres default connection (probe with `psql -d postgres` first; no `DATABASE_URL` line in any `.env` is assumed), with `DATABASE_URL` set inline on that command. `npm test` and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** the link shows signed in only, at both widths, by keyboard; suite and check pass; tip verified with `git ls-remote`.
+
+**Ramifications**
+The inline menu gains one item and may move to the hamburger at a wider width than today; the build checks this.
+
+#### Prompt S16-03.2: merge of `feat/library-menu`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/library-menu`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `feat/library-menu` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-03 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-03.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-03; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. `npm test` on one fresh disposable database `augmentrart_s16_run_HHMMSS`, set inline on that command, never reused; `npm run check` separately.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S16-03 reads Closed.
+
+**Ramifications**
+Small; no data change.
+
+### S16-04: Security
+
+- **Depends on:** S16-00 merged
+- **Creates:** tests
+- **Changes:** `src/server/app.ts`, `src/server/features/ai/routes.ts` only if the gate is narrowed, `package.json` and `package-lock.json`, `docs/ARCHITECTURE.md`, the tests that name these, and `docs/ISSUES.md`
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
+- **Status:** Open
+- **Source anchor:** the Clerk development keys finding (S15-07.1); slice 8 finding N3; R34, R35, R36; ruling R-D
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** server responses, and sign-in on the live site after S16-07.
+- **What changes for existing users and pieces:** No visible change until the S16-07 switch, when every account signs in again against production Clerk.
+- **What must not break:** local and test keys stay development keys; settings edits that work today; every existing route answer
+- **Authorization and input checks:** no key value appears in chat, a report, a log or a commit; owner checks are unchanged.
+- **Accessibility:** none.
+- **Audience parity:** all users; admin identity moves with the new admin user ID.
+- **Maintainability criteria:** one runbook; each fix has a test
+- **Smallest space:** no migration or new dependency (only declarations)
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S16-04) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S16-04.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `fix/security-hardening`
+- **Status:** Open
+
+**1. Deliverables**
+A runbook for the Clerk switch in `docs/ARCHITECTURE.md`; proof or narrowing of the slice 8 gate bypass; `nosniff` on the instrument routes (R34); declared packages and `engines` (R35); a final error handler that shows no stack, and a written record of the database transport setting to read at deploy (R36).
+
+**Owner steps** (the owner's hands only; run in S16-07; values never travel in chat, a report or a commit): 1. create the production Clerk instance for augmentrart.com; 2. add its DNS records at the domain host; 3. set up own sign-in provider credentials for each social sign-in kept (which are on: NOT CHECKED); 4. create the owner's user and note its new ID; 5. put the publishable and secret keys and the new admin user ID into Replit secrets; 6. approve the one-time relink; 7. republish, since the publishable key is built into the web app.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-04.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-04; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+Error answers carry no stack; instrument files carry `nosniff`; the runbook lets the owner switch keys without losing pieces.
+
+**3. Data structures and algorithms**
+Header middleware moves ahead of the instrument routes. The gate test sends a keyword prompt for a piece with no click helper and checks what can change. The relink is one update of `artists.clerk_user_id`, old values recorded first.
+
+**4. Testing**
+Failing-first tests for the header, the error answer and the gate. Local sign-in proves the test path only; the deployed walk proves hosted sign-in. Each test run uses one fresh disposable database `augmentrart_s16_run_HHMMSS`, never reused or dropped, created through the local Postgres default connection (probe with `psql -d postgres` first; no `DATABASE_URL` line in any `.env` is assumed), with `DATABASE_URL` set inline on that command. `npm test` and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** the gate test shows nothing but settings can change, or the gate is narrowed with its test; headers and errors as stated; suite and check pass; tip verified with `git ls-remote`.
+
+**Ramifications**
+Narrowing the gate could refuse a settings prompt that works today. Declaring packages changes the lock file.
+
+#### Prompt S16-04.2: merge of `fix/security-hardening`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/security-hardening`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `fix/security-hardening` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-04 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-04.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-04; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. `npm test` on one fresh disposable database `augmentrart_s16_run_HHMMSS`, set inline on that command, never reused; `npm run check` separately.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S16-04 reads Closed.
+
+**Ramifications**
+The key switch is not part of this merge; it happens in S16-07.
+
+### S16-05: Quality and maintainability sweep
+
+- **Depends on:** S16-02 merged
+- **Creates:** tests
+- **Changes:** the files each listed finding names, the tests, and the three documents
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
+- **Status:** Open
+- **Source anchor:** the S15-06.1 review queue (R10, R13 to R18, R20, R22 to R24, R26, R28, R30 to R32, R37 to R40); slice 8 finding N2 (`writeSetting`); the S15-09 intermittent AI failures; the S15-07.1 blank wait
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** web screens, server routes and tests.
+- **What changes for existing users and pieces:** Clearer messages and library behaviour. The loading wait is measured, not yet changed.
+- **What must not break:** run limits as ruled in R-A; route answers; saved data; publish and download behaviour
+- **Authorization and input checks:** owner checks and input limits unchanged or tighter.
+- **Accessibility:** focus, names, announcements and status contrast per R20, R22 to R24, R30.
+- **Audience parity:** creator full; visitor for the wait; admin and group deferred.
+- **Maintainability criteria:** limits have one source (R31); leftovers removed only with tests green (R32)
+- **Smallest space:** no migration or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S16-05) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S16-05.1: build: review queue fixes
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `fix/sweep-s16`
+- **Status:** Open
+
+**1. Deliverables**
+Fixes for R10, R13 (a rejected size or bundle promise is not kept), R14 to R18, R20 (library), R22 to R24, R26, R28, R30 to R32, R37, R39, R40; the `writeSetting` fix so a second settings element keeps its keys; the R38 document lags.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-05.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+The listed messages are right, the library keeps focus and announces, and failures recover.
+
+**3. Data structures and algorithms**
+Changes stay inside each finding's file. A finding that needs a schema change stops and is reported.
+
+**4. Testing**
+One test per fix that fails before it; document-only fixes are checked by reading. Each test run uses one fresh disposable database `augmentrart_s16_run_HHMMSS`, never reused or dropped, created through the local Postgres default connection (probe with `psql -d postgres` first; no `DATABASE_URL` line in any `.env` is assumed), with `DATABASE_URL` set inline on that command. `npm test` and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** every listed item is fixed with its test or recorded with the reason it was not; suite and check pass; tip verified with `git ls-remote`.
+
+**Ramifications**
+Many small edits; removing leftovers (R32) could remove a path something still calls, so each removal is searched first.
+
+#### Prompt S16-05.2: diagnosis: flaky AI tests and the blank wait
+
+- **Kind:** diagnosis
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `docs/sweep-s16-diagnosis`
+- **Status:** Open
+
+**1. Deliverables**
+A record with the flaky class's cause or the run counts, and per-stage timings for the blank wait with a named, graded cause. No product change.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-05.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+The owner can rule on a fix from measured facts.
+
+**3. Data structures and algorithms**
+Flaky class: repeated runs of `tests/aiRoutes.test.ts` and of the full suite, logging the port and responder on any 404; the port collision lead is tested first. Wait: time the piece answer, file downloads, frame parse and first paint for the slow pieces seen in the walk.
+
+**4. Testing**
+At least 20 runs of the AI route file and 5 full runs, each on a fresh database. Each test run uses one fresh disposable database `augmentrart_s16_run_HHMMSS`, never reused or dropped, created through the local Postgres default connection (probe with `psql -d postgres` first; no `DATABASE_URL` line in any `.env` is assumed), with `DATABASE_URL` set inline on that command. `npm test` and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** each question has a graded answer with its numbers, or a stated reason it could not be measured.
+
+**Ramifications**
+A flake that does not reproduce stays open with its counts. A fix found here gets its own ruling.
+
+#### Prompt S16-05.3: merge of `fix/sweep-s16`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `fix/sweep-s16`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `fix/sweep-s16` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-05 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-05.3 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-05; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. `npm test` on one fresh disposable database `augmentrart_s16_run_HHMMSS`, set inline on that command, never reused; `npm run check` separately.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S16-05 reads Closed.
+
+**Ramifications**
+The diagnosis record branch `docs/sweep-s16-diagnosis` is merged by the same prompt.
+
+### S16-06: Slice 16 review
+
+- **Depends on:** S16-01 to S16-05 merged (or closed by recorded decision)
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the review record) only
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
+- **Status:** Open
+- **Source anchor:** the slice 16 scope map, triage table and build records
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** none (read-only review of the merged code).
+- **What changes for existing users and pieces:** Nothing. A fix the review finds needs its own entry or an owner ruling.
+- **What must not break:** nothing is edited but the review record
+- **Authorization and input checks:** the review checks each owner check and input limit the slice touched.
+- **Accessibility:** the review checks keyboard use, names and status words against WCAG 2.2 AA, with no conformance claim.
+- **Audience parity:** the review checks each entry's parity line.
+- **Maintainability criteria:** one record, findings graded and ranked
+- **Smallest space:** no code
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S16-06) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S16-06.1: review
+
+- **Kind:** review
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** read-only; the record is the only document change
+- **Branch:** `docs/slice-16-review`
+- **Status:** Open
+
+**1. Deliverables**
+A review of the merged slice 16: each scope item, each ruling and each review-queue disposition against the build.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-06.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-06; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+Findings, each with file and line, a plain failure case, and blocking or not.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+Reads of the merged tree. Each test run uses one fresh disposable database `augmentrart_s16_run_HHMMSS`, never reused or dropped, created through the local Postgres default connection (probe with `psql -d postgres` first; no `DATABASE_URL` line in any `.env` is assumed), with `DATABASE_URL` set inline on that command. `npm test` and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** every scope item and disposition has a graded result; blocking findings are named.
+
+**Ramifications**
+A blocking finding holds the deploy.
+
+#### Prompt S16-06.2: merge of `docs/slice-16-review`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-16-review`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-16-review` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-06 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-06.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-06; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. `npm test` on one fresh disposable database `augmentrart_s16_run_HHMMSS`, set inline on that command, never reused; `npm run check` separately.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S16-06 reads Closed.
+
+**Ramifications**
+S16-07 starts after this merge.
+
+### S16-07: Replit deploy, deployed walk and evidence completion
+
+- **Depends on:** S16-06 merged and no blocking finding open
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the deploy and walk record)
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
+- **Status:** Open
+- **Source anchor:** the slice 16 pass tests; slice 16 scope item 6
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** the deployed web app at phone and desktop width.
+- **What changes for existing users and pieces:** Slice 16 becomes live, sign-in moves to production Clerk, and older pieces gain tiles by the existing backfill.
+- **What must not break:** no production row or stored object is deleted; schema changes only by `npm run db:setup`; the one approved relink is the only hand-made data write
+- **Authorization and input checks:** sign-in is proven by the walk on the live site; a signed-out pass checks that no private file or library is reachable.
+- **Accessibility:** keyboard walk of placement and the library; no WCAG conformance claim.
+- **Audience parity:** visitor and creator cells; admin covers the backfill.
+- **Maintainability criteria:** one walk record with a line per pass line
+- **Smallest space:** no code
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S16-07) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S16-07.1: deploy and deployed walk
+
+- **Kind:** deploy and deployed walk
+- **Tool:** Claude Code (deploy), then Muse (automated pass), then the owner
+- **Model:** Claude Sonnet 5.5 (deploy); Muse as its own prompt states
+- **Mode:** regular mode, Medium
+- **Branch:** `docs/slice-16-deploy`
+- **Status:** Open
+
+**1. Deliverables**
+The deploy, the Clerk owner steps of S16-04 with the relink, one backfill run, and the walk record.
+
+**First, Muse's automated pass:** signed-out pages at 375 and 1280, one embed, no development-key warning, response headers, tiles present.
+
+**Then the owner's judgment tasks, all at once:**
+1. Sign in on the live site; your pieces are still yours.
+2. Place a picture by tapping the preview, on your phone.
+3. Find the media library from the menu.
+4. Check the thumbnails of the two CSS-background pieces after the backfill.
+5. Page the media library (the local proof stands if live files are 24 or fewer; no filler files are uploaded).
+6. Walk placement and the library by keyboard only.
+7. Do a phone-width pass on a real phone.
+8. Say whether the blank wait is acceptable.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-07.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-07; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+The slice works on the live site, or each failure is named.
+
+**3. Data structures and algorithms**
+None built. The relink records old values first, so it can be reversed together with the keys.
+
+**4. Testing**
+Each pass line walked and graded. The paging check, keyboard walk and phone-width pass each close with a grade: CONFIRMED, LIKELY, or NOT RUN with its reason. Live AI runs are counted.
+
+**5. Criteria and pass test**
+**Pass test:** the automated pass is clean, the owner states a result on tasks 1 to 8, the three evidence items carry grades, and anything not run is named. No claim of WCAG conformance, public demand or willingness to pay rests on this walk.
+
+**Ramifications**
+The Clerk switch signs everyone out and can lock the owner out of their pieces if the relink is wrong; rolling back means restoring the old keys and the recorded IDs.
+
+#### Prompt S16-07.2: merge of `docs/slice-16-deploy`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-16-deploy`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the verified merge of `docs/slice-16-deploy` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-07 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-07.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-07; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds this issue. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. `npm test` on one fresh disposable database `augmentrart_s16_run_HHMMSS`, set inline on that command, never reused; `npm run check` separately.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S16-07 reads Closed.
+
+**Ramifications**
+Closes slice 16.
+
+**Planning record (S16-00, Dec 24, 2026).** Fresh clone made for this run; origin `https://github.com/cfornesa/augmentrart-app.git`; planned against `main` at `afbbf3256da5d422b95f1f795796e544f69a2886`; branch `docs/slice-16-planning`. Tool Claude Code, running model `claude-sonnet-5-6` (the starter names Claude Sonnet 5.5). Status-line pattern `^- \*\*Status:\*\* ` (grep -E, line start): 579 before, 604 after; the 25 new lines are all in slice 16 and all Open (per entry: S16-00 3, S16-01 3, S16-02 3, S16-03 3, S16-04 3, S16-05 4, S16-06 3, S16-07 3). 17 prompts, each with five parts. NOT RUN: `npm test`, `npm run check`. NOT CHECKED: the live site, production data, the Clerk dashboard settings.
+
 ## Slice 17: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.

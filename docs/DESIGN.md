@@ -769,7 +769,12 @@ Scope level only; the slice 15 planning pass sets screens and words. Editor plac
 
 ## Slice 16: core completion and hardening (not yet built)
 
-Scope level only. The scope summary is in `docs/ISSUES.md`, slice 16. No design is set here.
+**Planned by S16-00 (Dec 24, 2026; not built).** Full entries and rulings are in `docs/ISSUES.md`, slice 16. These stay inside the built tokens, site chrome and accessibility floor (WCAG 2.2 AA as the bar; no conformance claim).
+
+- **Placement:** "Move on the piece", then tap or click the preview where the file should go. The 3×3 grid and step buttons stay for keyboard use. No layers panel, numeric field or drag.
+- **Terms:** **Media library** is the one name, in the menu and the workspace. "Your files" goes.
+- **Runs:** the editor shows how many runs are left; the limit becomes 50 per artist and 200 app-wide in 24 hours.
+- **Thumbnails:** every published piece has one. When capture fails, a plain tile with the title is saved and the screen says so.
 
 ## Slice 17: personal spaces and design (not yet built)
 

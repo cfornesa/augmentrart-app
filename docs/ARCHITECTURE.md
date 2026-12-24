@@ -974,7 +974,7 @@ piece frame                                  unchanged, sandboxed
 
 ### Amendment: artist keys after the allocation (ruled, not yet built)
 
-Ruled Dec 16, 2026. **This changes the slice 5 one-key rule.** The text above and "Run limits" below still describe what is built. Build home: slice 16 (was slice 9 before the Dec 17, 2026 reconciliation). CONFIRMED (owner ruling, Dec 16, 2026).
+Ruled Dec 16, 2026. **This changes the slice 5 one-key rule.** The text above and "Run limits" below still describe what is built. Build home: slice 18 (Sharing and AI) (was slice 9 before the Dec 17, 2026 reconciliation). CONFIRMED (owner ruling, Dec 16, 2026).
 
 - **The app key stays the default** and pays for runs inside each artist's allocation: the standing limits of 10 runs per artist and 50 app-wide in any 24 hours, one run in flight per artist.
 - **BYOK opens only after an artist meets their allocation.** The artist may then run on their own saved AI profile and key.
@@ -2393,3 +2393,13 @@ Recorded Dec 23, 2026 (owner ruling). It governs any future flag. **No flag and 
 **CONFIRMED:** download estimates measure each payload with the ZIP writer's level 6 compression. Fixed engine measurements are cached in memory for the route instance. ZIP entries and selection rules remain unchanged.
 
 **CONFIRMED:** `resolvePieceTitle` in core compares trimmed, case-insensitive names. Workspace create and editor rename check inside a transaction after locking the artist row. They only consider the artist's non-deleted pieces. Typed collisions return a refusal; app-supplied collisions receive a numbered title. There is no database constraint.
+
+## Slice 16: core completion and hardening (planned, not built)
+
+Planned by S16-00 (Dec 24, 2026). Entries and rulings are in `docs/ISSUES.md`, slice 16. Nothing here exists yet.
+
+- **Thumbnails:** CSS background and document images are read into data addresses before the snapshot; pieces with placed media are composed from the whole page; a failed capture stores a browser-drawn title tile through the existing route.
+- **Placement:** a layer over the editor preview turns a tap into the existing `x` and `y` percentages. No new stored data.
+- **Run limits:** 50 per artist and 200 app-wide in any 24 hours (owner ruling, Dec 24, 2026). "Run limits" above describes the built 10 and 50 until S16-02 lands.
+- **Accounts:** the live site moves to a production Clerk instance, with one approved relink of `artists.clerk_user_id`. Local and test keys stay development keys.
+- **Hardening:** `nosniff` covers the instrument routes; a final error handler returns no stack.
