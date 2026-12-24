@@ -28548,7 +28548,7 @@ Muse creates the planned GitHub issues after close-out and assigns them to miles
 - **Changes:** `src/core/thumbnailCapture.ts`, `src/web/features/thumbnails/thumbnailApi.ts`, `src/web/features/publishing/PublishPage.tsx`, `src/web/features/editor/EditorPage.tsx` only if the capture call must change, the tests that name these, and the three documents as needed
 - **GitHub number:** #205
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
-- **Status:** Built on branch, awaiting merge (build complete, awaiting owner sign-off)
+- **Status:** Closed
 - **Source anchor:** S15-07.1 P8 re-grade (CSS background gap); R7, R12, R29; ruling R-C
 - **Target user profiles:** Curious Visitor, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** the web app: publish, editor capture, admin backfill, and every screen that shows a tile.
@@ -28569,7 +28569,7 @@ Muse creates the planned GitHub issues after close-out and assigns them to miles
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `feat/thumbnail-completion`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 CSS background capture, placed-media capture (R7), capture for more than 100 file IDs (R12), the publish status text (R29), the title tile fallback (R-C), and their tests.
@@ -28596,7 +28596,9 @@ Failing-first probes: a CSS background piece, a placed-media piece, a piece with
 **5. Criteria and pass test**
 **Pass test:** all probes give a picture or tile as stated, the suite and check pass, and the branch tip is verified with `git ls-remote`.
 
-**CONFIRMED.** The build pass test passed. Commit and remote tip are recorded in the build report. Owner sign-off and merge remain pending.
+**CONFIRMED.** The build pass test passed. Commit and remote tip are recorded in the build report. The merge is recorded below.
+
+**Result:** merged in `84825c98e8ed04ebdd398f05599131e3670db567`; 462 tests passed and the type check passed.
 
 **Ramifications**
 Capture work grows for background and placed pieces. A title tile hides a capture fault from the backfill, so the publish message must say a tile was used.
@@ -28608,24 +28610,24 @@ Capture work grows for background and placed pieces. A title tile hides a captur
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/thumbnail-completion`
-- **Status:** Open
+- **Status:** Closed
+
+**Documentation (ISSUES.md constant-update rule).** This prompt’s status and result are recorded in this entry alongside the S16-01 close-out.
 
 **1. Deliverables**
-First commit: the verified merge of `feat/thumbnail-completion` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-01 to Closed with the merge hash and proof, and records each prompt's result.
-
-**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-01.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+Merged `feat/thumbnail-completion` into `main` as `84825c98e8ed04ebdd398f05599131e3670db567` and closed the S16-01 records.
 
 **2. Functionalities**
-`main` holds this issue. No behaviour of its own.
+The merged build supplies capture and title tile fallback behavior described in S16-01.1.
 
 **3. Data structures and algorithms**
-None of its own.
+The merge introduces no additional changes to the build's data structures or algorithms.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. `npm test` on one fresh disposable database `augmentrart_s16_run_HHMMSS`, set inline on that command, never reused; `npm run check` separately.
+Gate 0 passed for the pinned tips, one-commit ancestry, allowed file list, clean diff and 604 status lines at both tips. On a fresh disposable database, `npm test` passed 462 tests and `npm run check` passed separately.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S16-01 reads Closed.
+The merge and close-out are recorded on `main`. All three S16-01 status lines are Closed. The total remains 604, with slice 16 at 19 Open and 6 Closed.
 
 **Ramifications**
 Live tiles change only after the S16-07 deploy and backfill.
