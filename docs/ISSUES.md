@@ -27705,7 +27705,7 @@ merged tree. The review branch stays in place; nothing was deleted.
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `config/replit-migrations-off`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Add the tracked Replit setting below to `.replit`, immediately after `[deployment]` and before `[agent]`, and record this prompt's work here in the same commit. The first publish was canceled because Replit's publish flow offered no way to decline, skip or continue past its database step, and its generated SQL did not match the app's `0018_file_revisions.sql`. The read-only S15-07 deploy-lane proof found production untouched: migration ledger 17 rows ending at `0017_media_assets.sql`; files 31; pieces 29; versions 59; 9 published pieces without a thumbnail; no `files.description` or `files.revision` columns; and no `file_revisions` table. The owner ruled on Dec 23, 2026 that this setting must enter `main` first through a branch and merge before another publish.
@@ -27747,6 +27747,26 @@ For every later publish, Replit will skip its database step, so schema changes d
 **5. Criteria and pass test.** CONFIRMED: the requested two-line TOML setting parses and is false; all requested local checks pass; exactly two files differ and exactly one status line was added. NOT YET CHECKED: commit, push and remote branch tip.
 
 **Ramifications.** Each later publish skips Replit's database step. Startup migrations remain necessary for schema changes.
+
+**S15-07.0 merge result (Closed)**
+
+**1. Deliverables**
+Merge commit `970e71c1cb803c1ca9f2ee96da484fadac2888c4` brings `config/replit-migrations-off` into `main`. This close-out is the following documentation-only commit and changes `docs/ISSUES.md` only. The merged tree equals the branch tree before this close-out; the close-out adds this record and flips only the S15-07.0 status line.
+
+**2. Functionalities**
+`main` now holds the Replit deployment setting that skips Replit-managed database migrations. Every later publish skips Replit's database step; `npm run db:setup` remains the only schema route.
+
+**3. Data structures and algorithms**
+No application or database structures changed. The merged configuration contains the one TOML boolean documented in the build record.
+
+**4. Testing**
+The merge tree differs from pinned main `eb3e15d902fafed403a84da4327ac6d488e0413a` by exactly the branch's two files, `.replit` and `docs/ISSUES.md`. `npm ci` passed. `npm test` passed 456/456, 0 failed and 0 skipped, on fresh disposable database `augmentrart_s15_07_0_merge_215156`, with `DATABASE_URL` set inline for that command. `npm run check` passed separately. `git diff --check` passed. The build record's “NOT YET CHECKED: commit, push and remote branch tip” was closed by Muse's post-push verification recorded on issue #201, comment 8019613092. The branch and merged tree match before this close-out; this close-out's only changes are inside the S15-07.0 span.
+
+**5. Criteria and pass test**
+The pinned merge commit has parents `eb3e15d902fafed403a84da4327ac6d488e0413a` and `9a35c7630d9f7d2154f4ea9b9c2318780ab18631` in that order. This close-out flips the single S15-07.0 status line and adds no status line; the S15-07, S15-07.1 and S15-07.2 lines remain Open. Status counts on the requested flips arithmetic: 576 total, slice 15 from 4 Open / 25 Closed to 3 Open / 26 Closed, and slice 14 at 0 Open / 32 Closed. Pass test: both commits are pushed and the final `main` tip is verified with `git ls-remote`.
+
+**Ramifications**
+All later publishes skip Replit's database step. Schema changes use `npm run db:setup` only. The branch and disposable test database remain in place.
 
 #### Prompt S15-07.1: deploy and deployed walk
 
