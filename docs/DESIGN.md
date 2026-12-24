@@ -740,7 +740,9 @@ Scope level only; the slice 15 planning pass sets screens and words. Editor plac
 - Every control is keyboard-usable, at least 44 px, and names its file. The create screen has no placement control.
 - No scale or rotation.
 
-**S15-01 build record.** CONFIRMED on the build branch: the editor media list provides the placement controls and notes above. A clear action returns the item to its code placement. The create screen has no placement controls. Scene application and the library remain future entries.
+**S15-01 build record.** CONFIRMED on the build branch: the editor media list provides the placement controls and notes above. A clear action returns the item to its code placement. The create screen has no placement controls. The library remains a future entry.
+
+**S15-02 build record.** CONFIRMED on the build branch: model placement uses the same Over and Behind controls and position grid. Scene directions govern position, so turning the camera changes how it looks. Behind moves the model back three scene units. Pictures used as textures remain placed by the piece code.
 
 **Media library (`/workspace/uploads`).**
 
