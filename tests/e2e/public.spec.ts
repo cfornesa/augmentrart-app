@@ -1274,3 +1274,31 @@ test('room scheme controls at phone and desktop widths', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
+
+test('still, one-frame, ready-signal, and animation-loop canvases produce thumbnails', async ({ page }) => {
+  const { buildPieceDocument } = await import('../../src/core/pieceDocument.js');
+  const cases = [
+    { name: 'still canvas', code: "const c=document.querySelector('canvas').getContext('2d');c.fillStyle='red';c.fillRect(0,0,320,240);" },
+    { name: 'one-frame canvas', code: "const c=document.querySelector('canvas').getContext('2d');c.fillStyle='red';c.fillRect(0,0,320,240);requestAnimationFrame(()=>{});" },
+    { name: 'ready-signal canvas', html: '<canvas data-thumbnail-wait width="320" height="240"></canvas>', code: "const c=document.querySelector('canvas').getContext('2d');c.fillStyle='red';c.fillRect(0,0,320,240);dispatchEvent(new Event('augmentrart:thumbnail-ready'));" },
+    { name: 'animation-loop canvas', code: "const c=document.querySelector('canvas').getContext('2d');function paint(){c.fillStyle='red';c.fillRect(0,0,320,240);requestAnimationFrame(paint)}requestAnimationFrame(paint);" },
+  ];
+  for (const item of cases) {
+    const doc = buildPieceDocument({ title: item.name, thumbnailCapture: true, version: {
+      htmlCode: item.html ?? '<canvas width="320" height="240"></canvas>', cssCode: '', generatedCode: item.code,
+    } });
+    const result = await page.evaluate(async doc => {
+      const frame = document.createElement('iframe'); frame.setAttribute('sandbox', 'allow-scripts'); frame.srcdoc = doc;
+      document.body.append(frame);
+      return await new Promise<boolean>(resolve => {
+        const timeout = setTimeout(() => resolve(false), 1500);
+        addEventListener('message', function receive(event) {
+          if (event.source !== frame.contentWindow || event.data?.type !== 'augmentrart:thumbnail') return;
+          clearTimeout(timeout); removeEventListener('message', receive); frame.remove(); resolve(Boolean(event.data.image));
+        });
+        frame.onload = () => frame.contentWindow?.postMessage({ type: 'augmentrart:capture', request: 'canvas-test' }, '*');
+      });
+    }, doc);
+    expect(result, item.name).toBe(true);
+  }
+});

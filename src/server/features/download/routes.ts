@@ -83,8 +83,12 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
     const records = await referencedFiles(artistId, ids);
     if (records.length && !storage) throw new Error('storage_unavailable');
     const sizes = await fixedZipSizes();
-    const modelBytes = usesModelScript(view.version) ? compressedZipPartSize(await readFile(modelScriptPath)) : 0;
-    const helperBytes = usesMediaScript(view.version) && mediaScriptPath ? compressedZipPartSize(await readFile(mediaScriptPath)) : 0;
+    const scriptZipBytes = async (path: string) => {
+      const script = await readFile(path);
+      return compressedZipPartSize(script) + compressedZipPartSize(script.toString('base64'));
+    };
+    const modelBytes = usesModelScript(view.version) ? await scriptZipBytes(modelScriptPath) : 0;
+    const helperBytes = usesMediaScript(view.version) && mediaScriptPath ? await scriptZipBytes(mediaScriptPath) : 0;
     const code = [view.version.htmlCode, view.version.cssCode, view.version.generatedCode]
       .reduce((sum, text) => sum + compressedZipPartSize(text), 0);
     const empty = { htmlCode: '', cssCode: '', generatedCode: '' };

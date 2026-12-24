@@ -12,6 +12,7 @@ import type { FileStore } from '../src/server/db/fileStore.js';
 import type { FileStorage } from '../src/server/storage/fileStorage.js';
 import { createDownloadRoutes } from '../src/server/features/download/routes.js';
 import { portableAssets } from '../src/server/instrumentAssets.js';
+import { resolve } from 'node:path';
 
 const settings: InstrumentBinding = { instrument: 'synth', camera: true, hand: true, mic: true,
   mode: 'step', placement: 'overlay', effects: ['flanger'] };
@@ -126,12 +127,15 @@ test('compressed estimate stays within ten percent of built media and instrument
   const versions = new Map([
     ['media-piece', { htmlCode: `<img src="/files/${mediaId}">`, cssCode: 'main{color:#135}', generatedCode: '', mediaRefs: [{ fileId: mediaId, intent: 'image', sortOrder: 0 }] }],
     ['instrument-piece', { htmlCode: '<div id="augmentrart-settings" data-instrument="synth" data-camera-overlay="off"></div><main>Keys</main>', cssCode: 'main{color:#315}', generatedCode: '', mediaRefs: [] }],
+    ['model-piece', { htmlCode: '<script src="/vendor/model-viewer.min.js"></script><script src="/vendor/media-helper.js"></script><model-viewer></model-viewer>', cssCode: '', generatedCode: '', mediaRefs: [] }],
   ]);
   const pieces = { async read(_artistId: number, slug: string) {
     const version = versions.get(slug);
     return version ? { piece: { slug, title: slug, status: 'active' as const }, version: { ...version, id: slug === 'media-piece' ? 1 : 2, versionNumber: 1 }, versions: [] } : null;
   } } as unknown as EditorStore;
-  app.use('/api', createDownloadRoutes({ pieces, modelScriptPath: '',
+  app.use('/api', createDownloadRoutes({ pieces,
+    modelScriptPath: resolve('node_modules/@google/model-viewer/dist/model-viewer-umd.min.js'),
+    mediaScriptPath: resolve('src/core/mediaHelper.js'),
     files: { async listLibrary() { return { files: [file], total: 1 }; } } as unknown as FileStore,
     storage: { async read() { return Readable.from([media]); } } as unknown as FileStorage }, {
     configured: true, readUserId: () => 'owner', lookup: { async findArtistByClerkUserId() { return { id: 1, deleted: false }; } },
@@ -140,7 +144,7 @@ test('compressed estimate stays within ten percent of built media and instrument
   await once(server, 'listening');
   const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
   try {
-    for (const [slug, selection] of [['media-piece', '0000'], ['instrument-piece', '1010']] as const) {
+    for (const [slug, selection] of [['media-piece', '0000'], ['instrument-piece', '1010'], ['model-piece', '0000']] as const) {
       const headers = { authorization: 'owner' };
       const estimatedParts = await (await fetch(`${base}/api/download/pieces/${slug}/estimate`, { headers })).json();
       const { estimateSize } = await import('../src/core/downloadBundle.js');
@@ -149,6 +153,7 @@ test('compressed estimate stays within ten percent of built media and instrument
       });
       const zip = await (await fetch(`${base}/api/download/pieces/${slug}?selection=${selection}`, { headers })).arrayBuffer();
       const actual = zip.byteLength;
+      if (slug === 'model-piece') console.log(`model-piece ZIP estimate ${bytes}, built ZIP ${actual}`);
       assert.ok(Math.abs(bytes - actual) / actual <= 0.1, `${slug}: estimate ${bytes}, ZIP ${actual}`);
     }
   } finally { server.close(); await once(server, 'close'); }

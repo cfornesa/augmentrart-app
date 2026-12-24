@@ -27833,6 +27833,26 @@ Each fix is proven by a test that fails before the change and passes after; the 
 **Ramifications**
 R1 is the blocking finding: S15-07 stays held until this is built and merged. R3 and R4 change how saved code is written from now on; versions already saved are not repaired. This is the ninth slice 15 entry; the slice's "Order" paragraph, which names eight entries at the slice cap, is not edited by the pass that drafted this entry.
 
+**S15-08.1 build result (Open; branch `fix/slice-15-review-fixes`)**
+
+**1. Deliverables**
+R1 to R5 changes and regression tests are committed with this record. The replace and restore routes were not changed; the synchronous page guards reject a second submit before it can issue another request.
+
+**2. Functionalities**
+R1 adds compressed base64 script copies to the model ZIP estimate. R2 captures still, one-frame and ready-signal canvases while preserving animation-loop capture. R3 ignores script contents when tagging or stripping managed media placement. R4 leaves malformed placement-marker text untouched across repeated saves. R5 disables Replace and Restore while each request is in flight and blocks duplicate handler entry.
+
+**3. Data structures and algorithms**
+No new data or dependencies. Script estimate uses the compressed binary and base64 payload sizes. Placement scans media tags outside script elements and refuses to strip or append around an unmatched placement marker pair. Replace and Restore each use a ref as the synchronous in-flight lock and state to disable the controls.
+
+**4. Testing**
+Fail-before: `compressed estimate stays within ten percent of built media and instrument ZIPs` failed for the model case at 307,458 estimated bytes versus a 783,061 byte ZIP. `placement leaves image-like script strings unchanged` and `a missing placement end marker preserves following user text across two saves` both failed against the pinned code. The canvas probe `still, one-frame, ready-signal, and animation-loop canvases produce thumbnails` failed before R2 at `still canvas` and passed after R2. The R1 model case passes after the fix at 782,160 estimated bytes versus 783,062 built bytes. The two placement tests pass after R3/R4. Final `npm test` passed 456 tests on fresh database `augmentrart_s15_08_run_210519`; `npm run check` passed separately on fresh database `augmentrart_s15_08_run_210538`; `git diff --check` passed. The R5 browser test `double presses send one replace and one restore request` is **NOT CHECKED** because `VITE_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `E2E_CLERK_USER_EMAIL` are unavailable in the fresh clone.
+
+**5. Criteria and pass test**
+R1 to R4 pass their focused regression probes and the final suite and type check pass. R5's page guard is implemented, but its authenticated double-press test remains NOT CHECKED because the required Clerk test credentials are absent. The branch commit and remote tip are recorded in the build report.
+
+**Ramifications**
+No route or database change. No deployment or merge was performed. R3/R4 do not rewrite historical versions. Disposable test databases were left in place.
+
 #### Prompt S15-08.2: merge of `fix/slice-15-review-fixes`
 
 - **Kind:** merge

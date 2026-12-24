@@ -9,7 +9,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
   let sceneReady = false;
   let roomCapture = false;
   let viewCapture = false;
-  let approaching = false, resumeAfterCapture = false, inRender = false;
+  let approaching = false, resumeAfterCapture = false;
   const webglCanvases = new WeakSet();
   let renderedCanvas = null;
   for (const type of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
@@ -105,7 +105,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
     } catch { loadingDocument = false; documentFailed = true; captureCause = 'Document could not be serialized'; }
   }
   function draw() {
-    if (!pending || failed || (document.querySelector('canvas') && !inRender)) return;
+    if (!pending || failed) return;
     try {
       if (document.querySelector('[data-thumbnail-wait]') && !sceneReady) return;
       const model = document.querySelector('model-viewer');
@@ -198,7 +198,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
   }
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = function (callback) {
-    return raf(function (time) { renderedCanvas = null; callback(time); if (pending) { inRender = true; try { draw(); } finally { inRender = false; } } });
+    return raf(function (time) { renderedCanvas = null; callback(time); if (pending) draw(); });
   };
   addEventListener('message', function (event) {
     if (event.source !== parent || event.data?.type !== 'augmentrart:capture' || typeof event.data.request !== 'string') return;
@@ -213,7 +213,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       dispatchEvent(new MessageEvent('message', {source:parent, data:{type:'augmentrart:approach',play:true}}));
     }
     // Canvas pixels must be read immediately after the piece's render callback.
-    if (!document.querySelector('canvas')) draw();
+    draw();
     // WebGL buffers can be cleared between frames. The RAF wrapper also draws after render.
     let attempts = 0;
     const started = Date.now();
@@ -223,7 +223,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       if ((waiting ? Date.now() - started >= 9000 : ++attempts >= 90) || failed) {
         send(null, failed ? 'Piece encountered an error' : waiting ? 'Scene did not become ready or readable' : captureCause); return;
       }
-      if (!document.querySelector('canvas')) draw(); if (pending) raf(retry);
+      draw(); if (pending) raf(retry);
     };
     if (pending) raf(retry);
   });
