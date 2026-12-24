@@ -28639,7 +28639,7 @@ Live tiles change only after the S16-07 deploy and backfill.
 - **Changes:** `src/web/components/MediaPicker.tsx`, `src/web/features/editor/EditorPage.tsx`, `src/web/features/editor/EditorPreview.tsx`, `src/core/mediaPlacement.ts` only as R8 and R9 need, `src/core/aiRules.ts`, `src/web/styles.css`, the tests that name these, and the three documents
 - **GitHub number:** #206
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** slice 15 walk finding 3; rulings R-A and R-B; R6, R8, R9, R19, R20, R21, R27
 - **Target user profiles:** Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** the web editor at phone and desktop width; the run limits on create and edit.
@@ -28660,7 +28660,7 @@ Live tiles change only after the S16-07 deploy and backfill.
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `feat/placement-direct`
-- **Status:** Built on `feat/placement-direct`, awaiting owner sign-off and merge
+- **Status:** Closed
 
 **1. Deliverables**
 "Move on the piece" in the editor; the plain lines for what cannot be placed (R6, R9); R8, R19, R20 (picker), R21, R27; `AI_LIMITS.dailyPerArtist` 10 to 50 and `dailyApp` 50 to 200; the runs-left line in the editor; tests.
@@ -28687,6 +28687,8 @@ Failing-first tests: tap position maps to stored values; keyboard-only placement
 4. **Testing** The old limits failed the 50th artist and 200th app acceptance tests. The new limits passed those tests and the 51st and 201st refusal tests. The local Chromium picker proof passed at 375 and 1280 pixels with direct placement, keyboard movement, focus, announcements and unsupported-file checks. `npm test` passed 463 tests with no skips on `augmentrart_s16_run_152235`. `npm run check` passed. The final browser run used `augmentrart_s16_run_152250`.
 5. **Criteria and pass test** Passed locally. The branch push and remote tip are verified in the build handoff. Owner sign-off and the separate merge remain open.
 
+**Result.** Merged as `7efec96bd2743008e7b14fcb8f98907296e86735`. The merged test suite passed 463 tests and the TypeScript check passed.
+
 **Ramifications**
 Worst-case spend rises to about $2 a day (LIKELY). The owner checks that the Mistral console spend limit still covers it. 3D positions stay approximate to the tap, since scene directions govern.
 
@@ -28697,24 +28699,24 @@ Worst-case spend rises to about $2 a day (LIKELY). The owner checks that the Mis
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/placement-direct`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
-First commit: the verified merge of `feat/placement-direct` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-02 to Closed with the merge hash and proof, and records each prompt's result.
+Merged `feat/placement-direct` into `main` as `7efec96bd2743008e7b14fcb8f98907296e86735`. This close-out records the result.
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-02.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-02; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
 
 **2. Functionalities**
-`main` holds this issue. No behaviour of its own.
+The merged build provides direct placement and the raised run limits. The merge adds no separate behavior.
 
 **3. Data structures and algorithms**
-None of its own.
+The merge preserves the build tree and records both parents. No data structures changed in the close-out.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. `npm test` on one fresh disposable database `augmentrart_s16_run_HHMMSS`, set inline on that command, never reused; `npm run check` separately.
+Gate 0 passed. The diff contained 13 files, +219 / −64, and passed `git diff --check`. `npm test` passed 463 tests on fresh disposable database `augmentrart_s16_run_152533`. `npm run check` passed.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S16-02 reads Closed.
+The merge parents are the pinned main and the named branch tip. All three S16-02 statuses are Closed. The close-out preserves 604 status lines and leaves slice 16 at 16 Open and 9 Closed. The remote tip is verified after push.
 
 **Ramifications**
 S16-05 starts after this merge, because they share files.
