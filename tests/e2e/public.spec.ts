@@ -3,6 +3,11 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { seedPieces } from '../../src/server/db/seedData';
+import express from 'express';
+import { createServer } from 'vite';
+import { once } from 'node:events';
+import type { AddressInfo } from 'node:net';
+import { resolve as resolvePath } from 'node:path';
 
 async function openSiteMenu(page: import('@playwright/test').Page) {
   if (await page.getByRole('button', { name: 'Menu' }).isVisible()) {
@@ -1301,4 +1306,54 @@ test('still, one-frame, ready-signal, and animation-loop canvases produce thumbn
     }, doc);
     expect(result, item.name).toBe(true);
   }
+});
+
+test('mocked uploads page ignores double Replace and Restore presses in flight', async ({ page }) => {
+  const state = { current: 'original', previous: null as string | null, next: 1, replaceCalls: 0, restoreCalls: 0 };
+  const app = express();
+  const vite = await createServer({ configFile: false, server: { middlewareMode: true },
+    plugins: [{ name: 'uploads-proof-auth', enforce: 'pre', resolveId(id) { if (id === '@clerk/react') return resolvePath('tests/walkFixesAuth.ts'); } }] });
+  app.get('/workspace/uploads', (_request, response) => response.type('html').send(
+    '<!doctype html><html><body><div id="root"></div><script type="module" src="/tests/uploadsGuard.mount.tsx"></script></body></html>'));
+  app.get('/api/uploads', (_request, response) => response.json({
+    files: [{ id: 'file-proof', name: 'original.png', role: 'image', sizeBytes: 10, createdAt: new Date(0).toISOString(),
+      access: 'proof', title: 'Original file', description: '', altText: 'Original image', state: 'ready', usedIn: [], hasPrevious: state.previous !== null }],
+    total: 1, maxBytes: 10_000,
+  }));
+  app.put('/api/uploads/:id/content', async (_request, response) => {
+    state.replaceCalls++;
+    await new Promise(resolve => setTimeout(resolve, 350));
+    state.previous = state.current;
+    state.current = `replacement-${state.next++}`;
+    response.status(204).end();
+  });
+  app.post('/api/uploads/:id/restore', async (_request, response) => {
+    state.restoreCalls++;
+    await new Promise(resolve => setTimeout(resolve, 350));
+    [state.current, state.previous] = [state.previous!, state.current];
+    response.status(204).end();
+  });
+  app.get('/__proof-state', (_request, response) => response.json(state));
+  app.use(vite.middlewares);
+  const server = app.listen(0);
+  await once(server, 'listening');
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  try {
+    await page.goto(base + '/workspace/uploads');
+    const row = page.locator('.uploads__row');
+    await expect(row.getByText('Original file', { exact: true })).toBeVisible();
+
+    await row.getByRole('button', { name: 'Replace file' }).first().click();
+    await row.locator('input[type=file]').setInputFiles({ name: 'replacement.png', mimeType: 'image/png', buffer: Buffer.from('replacement') });
+    await row.locator('.uploads__question').getByRole('button', { name: 'Replace file' }).dblclick();
+    await expect(page.getByRole('status')).toContainText('File replaced');
+    let snapshot = await (await page.request.get(base + '/__proof-state')).json();
+    expect(snapshot).toMatchObject({ current: 'replacement-1', previous: 'original', next: 2, replaceCalls: 1, restoreCalls: 0 });
+
+    await row.getByRole('button', { name: 'Restore previous file' }).click();
+    await row.locator('.uploads__question').getByRole('button', { name: 'Restore previous file' }).dblclick();
+    await expect(page.getByRole('status')).toContainText('Previous file restored');
+    snapshot = await (await page.request.get(base + '/__proof-state')).json();
+    expect(snapshot).toMatchObject({ current: 'original', previous: 'replacement-1', next: 2, replaceCalls: 1, restoreCalls: 1 });
+  } finally { server.close(); await vite.close(); }
 });

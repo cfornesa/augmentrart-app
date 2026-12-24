@@ -27845,13 +27845,33 @@ R1 adds compressed base64 script copies to the model ZIP estimate. R2 captures s
 No new data or dependencies. Script estimate uses the compressed binary and base64 payload sizes. Placement scans media tags outside script elements and refuses to strip or append around an unmatched placement marker pair. Replace and Restore each use a ref as the synchronous in-flight lock and state to disable the controls.
 
 **4. Testing**
-Fail-before: `compressed estimate stays within ten percent of built media and instrument ZIPs` failed for the model case at 307,458 estimated bytes versus a 783,061 byte ZIP. `placement leaves image-like script strings unchanged` and `a missing placement end marker preserves following user text across two saves` both failed against the pinned code. The canvas probe `still, one-frame, ready-signal, and animation-loop canvases produce thumbnails` failed before R2 at `still canvas` and passed after R2. The R1 model case passes after the fix at 782,160 estimated bytes versus 783,062 built bytes. The two placement tests pass after R3/R4. Final `npm test` passed 456 tests on fresh database `augmentrart_s15_08_run_210519`; `npm run check` passed separately on fresh database `augmentrart_s15_08_run_210538`; `git diff --check` passed. The R5 browser test `double presses send one replace and one restore request` is **NOT CHECKED** because `VITE_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `E2E_CLERK_USER_EMAIL` are unavailable in the fresh clone.
+Fail-before: `compressed estimate stays within ten percent of built media and instrument ZIPs` failed for the model case at 307,458 estimated bytes versus a 783,061 byte ZIP. `placement leaves image-like script strings unchanged` and `a missing placement end marker preserves following user text across two saves` both failed against the pinned code. The canvas probe `still, one-frame, ready-signal, and animation-loop canvases produce thumbnails` failed before R2 at `still canvas` and passed after R2. The R1 model case passes after the fix at 782,160 estimated bytes versus 783,062 built bytes. The two placement tests pass after R3/R4. Final continuation `npm test` passed 456 tests on fresh database `augmentrart_s15_08_run_211349`; `npm run check` passed separately on fresh database `augmentrart_s15_08_run_211402`; `git diff --check` passed.
 
 **5. Criteria and pass test**
-R1 to R4 pass their focused regression probes and the final suite and type check pass. R5's page guard is implemented, but its authenticated double-press test remains NOT CHECKED because the required Clerk test credentials are absent. The branch commit and remote tip are recorded in the build report.
+R1 to R5 pass their running regression probes and the final suite and type check pass. The signed-in e2e test `double presses send one replace and one restore request` remains skipped because the Clerk test credentials are absent; the mocked-auth proof below exercises the same real page actions without those credentials.
 
 **Ramifications**
 No route or database change. No deployment or merge was performed. R3/R4 do not rewrite historical versions. Disposable test databases were left in place.
+
+**S15-08.1 continuation 1 result (R5 proof)**
+
+**1. Deliverables**
+Added a mocked-auth browser proof using `tests/uploadsGuard.mount.tsx` and `tests/e2e/public.spec.ts`. No product files changed.
+
+**2. Functionalities**
+The proof mounts the real `UploadsPage`, holds Replace and Restore requests in flight, presses each action twice, and checks request counts plus the resulting current and previous revision values.
+
+**3. Data structures and algorithms**
+The in-memory proof store tracks current revision, previous revision, next replacement number, and request counts. A delayed response keeps each action in flight long enough for the second press.
+
+**4. Testing**
+`mocked uploads page ignores double Replace and Restore presses in flight` passed with both guards in place: one Replace request left `replacement-1` current and `original` previous; one Restore request returned `original` current and `replacement-1` previous. With both guards temporarily neutralised, the same test failed at Replace: two requests left `replacement-2` current and `replacement-1` previous, so the original was no longer reachable. With Replace restored and only Restore neutralised, the test failed at Restore: two requests left `replacement-1` current and `original` previous, proving the second swap. Temporary product edits were reverted before final verification. Final `npm test` passed 456 tests on fresh database `augmentrart_s15_08_run_211349`; `npm run check` passed separately on fresh database `augmentrart_s15_08_run_211402`; `git diff --check` passed. The signed-in test remains skipped for the missing Clerk variables above.
+
+**5. Criteria and pass test**
+**Pass test:** the actual Replace and Restore actions each send one request under a double press and preserve the expected revision history; neutralising each guard makes the corresponding proof fail.
+
+**Ramifications**
+Test files and this record only. No product behaviour changed in this continuation. No merge or deployment was performed.
 
 #### Prompt S15-08.2: merge of `fix/slice-15-review-fixes`
 
