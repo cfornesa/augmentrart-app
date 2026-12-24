@@ -267,3 +267,33 @@ test('media library pages, filters and restores its address with keyboard contro
     await expect(page.getByLabel('Sort by')).toBeFocused();
   } finally { await pool.end(); }
 });
+
+test('double presses send one replace and one restore request', async ({ page }) => {
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
+  const name = `double-action-${randomBytes(5).toString('hex')}.png`;
+  await upload(page, 'image', name, pngBytes());
+  const row = page.locator('.uploads__row').filter({ has: page.getByText(name, { exact: true }) });
+  let replaceCalls = 0;
+  await page.route('**/api/uploads/*/content*', async route => {
+    replaceCalls++;
+    await new Promise(resolve => setTimeout(resolve, 300));
+    await route.continue();
+  });
+  await row.getByRole('button', { name: 'Replace file' }).first().click();
+  await row.locator('input[type=file]').setInputFiles({ name: 'replacement.png', mimeType: 'image/png', buffer: pngBytes() });
+  await row.getByRole('button', { name: 'Replace file' }).last().dblclick();
+  await expect(page.getByRole('status')).toContainText('File replaced');
+  expect(replaceCalls).toBe(1);
+
+  let restoreCalls = 0;
+  await page.route('**/api/uploads/*/restore', async route => {
+    restoreCalls++;
+    await new Promise(resolve => setTimeout(resolve, 300));
+    await route.continue();
+  });
+  await row.getByRole('button', { name: 'Restore previous file' }).click();
+  await row.getByRole('button', { name: 'Restore previous file', exact: true }).last().dblclick();
+  await expect(page.getByRole('status')).toContainText('Previous file restored');
+  expect(restoreCalls).toBe(1);
+});

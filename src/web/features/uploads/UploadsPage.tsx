@@ -85,8 +85,12 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
   const [replaceId, setReplaceId] = useState('');
   const [replaceFile, setReplaceFile] = useState<File | null>(null);
   const [replaceError, setReplaceError] = useState('');
+  const [replacing, setReplacing] = useState(false);
   const [restoreId, setRestoreId] = useState('');
   const [restoreError, setRestoreError] = useState('');
+  const [restoring, setRestoring] = useState(false);
+  const replaceInFlight = useRef(false);
+  const restoreInFlight = useRef(false);
   const [askingId, setAskingId] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
@@ -223,7 +227,9 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
 
   async function replace(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!replaceFile) return;
+    if (!replaceFile || replaceInFlight.current) return;
+    replaceInFlight.current = true;
+    setReplacing(true);
     setReplaceError('');
     try {
       const token = await getToken();
@@ -232,9 +238,13 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
       setReplaceId(''); setReplaceFile(null); load();
       setUploadMessage('File replaced. Visitors see the change at once.');
     } catch (error) { setReplaceError(messageFor(error)); }
+    finally { replaceInFlight.current = false; setReplacing(false); }
   }
 
   async function restore(id: string) {
+    if (restoreInFlight.current) return;
+    restoreInFlight.current = true;
+    setRestoring(true);
     setRestoreError('');
     try {
       const token = await getToken();
@@ -242,6 +252,7 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
       await restoreUpload(token, id);
       setRestoreId(''); load(); setUploadMessage('Previous file restored.');
     } catch { setRestoreError('We could not restore this file. Try again.'); }
+    finally { restoreInFlight.current = false; setRestoring(false); }
   }
 
   function ask(id: string) {
@@ -335,15 +346,15 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
               <p>{uploadReplaceWarning(file.usedIn)}{file.role !== 'audio' ? ` Check the current alt text: ${file.altText ?? 'none set'}.` : ''}</p>
               {replaceFile && <p>Selected: {replaceFile.name}</p>}
               {replaceError && <p className="uploads__error" role="alert">{replaceError}</p>}
-              <button className="button" type="submit" disabled={!replaceFile}>Replace file</button>
-              <button className="button--secondary" ref={safeChoice} type="button" onClick={() => { setReplaceId(''); setReplaceFile(null); }}>Keep current file</button>
+              <button className="button" type="submit" disabled={!replaceFile || replacing}>Replace file</button>
+              <button className="button--secondary" ref={safeChoice} type="button" disabled={replacing} onClick={() => { setReplaceId(''); setReplaceFile(null); }}>Keep current file</button>
             </form>}
             {file.hasPrevious && restoreId !== file.id && <button className="button--secondary uploads__delete" type="button" onClick={() => setRestoreId(file.id)}>Restore previous file</button>}
             {restoreId === file.id && <div className="uploads__question" role="group" aria-labelledby={`restore-question-${file.id}`}>
               <p id={`restore-question-${file.id}`}>Restore the previous file? This swaps the current file into the previous slot, so you can undo this restore.</p>
               {restoreError && <p className="uploads__error" role="alert">{restoreError}</p>}
-              <button className="button" type="button" onClick={() => void restore(file.id)}>Restore previous file</button>
-              <button className="button--secondary" ref={safeChoice} type="button" onClick={() => setRestoreId('')}>Keep current file</button>
+              <button className="button" type="button" disabled={restoring} onClick={() => void restore(file.id)}>Restore previous file</button>
+              <button className="button--secondary" ref={safeChoice} type="button" disabled={restoring} onClick={() => setRestoreId('')}>Keep current file</button>
             </div>}
             {askingId === file.id ? (
               <div className="uploads__question" role="group" aria-labelledby={`delete-question-${file.id}`}>

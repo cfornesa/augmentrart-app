@@ -5,35 +5,43 @@ const start = '<!-- augmentrart-placement:start -->';
 const end = '<!-- augmentrart-placement:end -->';
 const block = /\n?<!-- augmentrart-placement:start -->[\s\S]*?<!-- augmentrart-placement:end -->/g;
 const mediaElement = /<(?:img|model-viewer)\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+const scriptElement = /(<script\b[^>]*>[\s\S]*?<\/script\s*>)/gi;
+
+function outsideScripts(html: string, rewrite: (part: string) => string): string {
+  return html.split(scriptElement).map((part, index) => index % 2 ? part : rewrite(part)).join('');
+}
 
 function fileIdIn(tag: string): string | undefined {
   return tag.match(/\ssrc\s*=\s*(["'])(?:https?:\/\/[^/"']+)?\/files\/([a-f0-9]{32})(?:[?#][^"']*)?\1/i)?.[2];
 }
 
 export function hasPageMediaElement(html: string, fileId: string): boolean {
-  return [...html.matchAll(mediaElement)].some(match => fileIdIn(match[0]) === fileId);
+  return [...html.replace(scriptElement, '').matchAll(mediaElement)].some(match => fileIdIn(match[0]) === fileId);
 }
 
 // Remove only the generated block and the tags that accompanied it.
 export function stripManagedPlacement(html: string): string {
-  if (!html.includes(start) || !html.includes(end)) return html;
-  return html.replace(block, '').replace(mediaElement, tag => {
+  if (!html.includes(start) || !html.includes(end) || html.indexOf(start) !== html.lastIndexOf(start) || html.indexOf(end) !== html.lastIndexOf(end)) return html;
+  return outsideScripts(html.replace(block, ''), part => part.replace(mediaElement, tag => {
     const id = fileIdIn(tag);
     return id ? tag.replace(new RegExp('\\sdata-media-id="' + id + '"', 'g'), '') : tag;
-  });
+  }));
 }
 
 export function applyPlacement<T extends VersionCode>(code: T, refs: readonly MediaRef[]): T {
+  const starts = code.htmlCode.split(start).length - 1;
+  const ends = code.htmlCode.split(end).length - 1;
+  if (starts !== ends) return code;
   const html = stripManagedPlacement(code.htmlCode);
   const placed = refs.filter(ref => ref.placement && /^[a-f0-9]{32}$/.test(ref.fileId))
     .slice().sort((a, b) => a.sortOrder - b.sortOrder);
   if (!placed.length) return html === code.htmlCode ? code : { ...code, htmlCode: html };
   const ids = new Set(placed.map(ref => ref.fileId));
-  const tagged = html.replace(mediaElement, tag => {
+  const tagged = outsideScripts(html, part => part.replace(mediaElement, tag => {
     const id = fileIdIn(tag);
     if (!id || !ids.has(id) || /\sdata-media-id\s*=/i.test(tag)) return tag;
     return tag.replace(/\s*\/?>$/, closing => ` data-media-id="${id}"` + (closing.includes('/') ? '/>' : '>'));
-  });
+  }));
   const rules = placed.map((ref, index) => {
     const p = ref.placement!;
     const selector = `[data-media-id="${ref.fileId}"]`;

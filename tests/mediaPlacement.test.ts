@@ -60,3 +60,18 @@ test('self-closing image tags remain valid when tagged', () => {
   const placed = applyPlacement({ ...code, htmlCode: `<img src="/files/${a}" />` }, parseMediaRefs([ref(a, { layer: 'over', x: 50, y: 50 })])!);
   assert.ok(placed.htmlCode.startsWith(`<img src="/files/${a}" data-media-id="${a}"/>`));
 });
+
+test('placement leaves image-like script strings unchanged', () => {
+  const source = `<script>const sample = "<img src='/files/${a}'>"; window.sample = sample;</script><img src="/files/${a}">`;
+  const placed = applyPlacement({ ...code, htmlCode: source }, parseMediaRefs([ref(a, { layer: 'over', x: 50, y: 50 })])!);
+  assert.ok(placed.htmlCode.includes(`<script>const sample = "<img src='/files/${a}'>"; window.sample = sample;</script>`));
+  assert.match(placed.htmlCode, /window\.sample = sample/);
+});
+
+test('a missing placement end marker preserves following user text across two saves', () => {
+  const source = `<img src="/files/${a}"><!-- augmentrart-placement:start -->\nuser-authored-after-marker`;
+  const refs = parseMediaRefs([ref(a, { layer: 'over', x: 50, y: 50 })])!;
+  const firstSave = applyPlacement({ ...code, htmlCode: source }, refs);
+  const secondSave = applyPlacement(firstSave, refs);
+  assert.ok(secondSave.htmlCode.includes('user-authored-after-marker'));
+});
