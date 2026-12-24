@@ -28546,9 +28546,9 @@ Muse creates the planned GitHub issues after close-out and assigns them to miles
 - **Depends on:** S16-00 merged
 - **Creates:** tests
 - **Changes:** `src/core/thumbnailCapture.ts`, `src/web/features/thumbnails/thumbnailApi.ts`, `src/web/features/publishing/PublishPage.tsx`, `src/web/features/editor/EditorPage.tsx` only if the capture call must change, the tests that name these, and the three documents as needed
-- **GitHub number:** not yet created
+- **GitHub number:** #205
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
-- **Status:** Open
+- **Status:** Built on branch, awaiting merge (build complete, awaiting owner sign-off)
 - **Source anchor:** S15-07.1 P8 re-grade (CSS background gap); R7, R12, R29; ruling R-C
 - **Target user profiles:** Curious Visitor, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** the web app: publish, editor capture, admin backfill, and every screen that shows a tile.
@@ -28576,17 +28576,27 @@ CSS background capture, placed-media capture (R7), capture for more than 100 fil
 
 **Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-01.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-01; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
 
+**CONFIRMED build result.** CSS and document images are embedded for snapshots, placed media uses the whole page, lookups use batches of 100, and capture failure stores a title tile. Publish reports the saved thumbnail and clears the message on unpublish.
+
 **2. Functionalities**
 Every published piece has a thumbnail: the captured picture, or a plain tile with the title when capture fails. The publish screen says which one was saved.
+
+**CONFIRMED.** The publish status announces the result with the publication sentence. Existing thumbnails are retained. No storage changes were made.
 
 **3. Data structures and algorithms**
 Before the snapshot, pictures reached by CSS backgrounds (and images in the document) are read into data addresses, since outside addresses do not load inside the SVG (LIKELY; the build confirms the cause first). A piece with placed media is composed from the whole page, not one element. File lookups go in groups of 100. The fallback tile is drawn in the browser and stored by the same route; no new stored data.
 
+**CONFIRMED.** The local Chromium probe found a transparent external background pixel and an opaque embedded pixel. The sandbox requests image data through the parent using credential-free fetches.
+
 **4. Testing**
 Failing-first probes: a CSS background piece, a placed-media piece, a piece with over 100 file IDs, and a piece whose capture fails (tile stored, publish succeeds). Existing capture tests still pass. Each test run uses one fresh disposable database `augmentrart_s16_run_HHMMSS`, never reused or dropped, created through the local Postgres default connection (probe with `psql -d postgres` first; no `DATABASE_URL` line in any `.env` is assumed), with `DATABASE_URL` set inline on that command. `npm test` and `npm run check` pass.
 
+**CONFIRMED.** Baseline probes failed for CSS, placed media, title fallback and 101 IDs. New browser tests passed at phone and desktop widths (12 cases). Three existing capture browser tests passed. `npm test` passed 462 tests on `augmentrart_s16_run_145852`. `npm run check` passed on `augmentrart_s16_run_145905`.
+
 **5. Criteria and pass test**
 **Pass test:** all probes give a picture or tile as stated, the suite and check pass, and the branch tip is verified with `git ls-remote`.
+
+**CONFIRMED.** The build pass test passed. Commit and remote tip are recorded in the build report. Owner sign-off and merge remain pending.
 
 **Ramifications**
 Capture work grows for background and placed pieces. A title tile hides a capture fault from the backfill, so the publish message must say a tile was used.

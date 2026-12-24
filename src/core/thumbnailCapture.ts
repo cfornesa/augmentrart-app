@@ -9,6 +9,9 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
   let sceneReady = false;
   let roomCapture = false;
   let viewCapture = false;
+  let placedCapture = false;
+  const imageRequests = new Map();
+  let nextImageRequest = 0;
   let approaching = false, resumeAfterCapture = false;
   const webglCanvases = new WeakSet();
   let renderedCanvas = null;
@@ -25,7 +28,12 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
     }
   }
   addEventListener('message', function (e) {
-    if (e.source === parent && e.data?.type === 'augmentrart:approach') approaching = e.data.play === true;
+    if (e.source !== parent) return;
+    if (e.data?.type === 'augmentrart:approach') approaching = e.data.play === true;
+    if (e.data?.type === 'augmentrart:thumbnail-image-result') {
+      const finish = imageRequests.get(e.data.id);
+      if (finish) { imageRequests.delete(e.data.id); finish(e.data.data); }
+    }
   });
   let captureCause = 'No readable image';
   addEventListener('augmentrart:thumbnail-ready', function () { sceneReady = true; if (pending) draw(); });
@@ -43,28 +51,57 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       dispatchEvent(new MessageEvent('message', {source:parent, data:{type:'augmentrart:approach',play:false}}));
     }
   }
-  function drawDocument() {
+  function embedImage(url) {
+    if (url.startsWith('data:')) return Promise.resolve(url);
+    return new Promise(function (resolve) {
+      const id = ++nextImageRequest;
+      const timer = setTimeout(function () { imageRequests.delete(id); resolve(url); }, 5000);
+      imageRequests.set(id, function (data) { clearTimeout(timer); resolve(data || url); });
+      parent.postMessage({type:'augmentrart:thumbnail-image', id:id, url:url}, '*');
+    });
+  }
+  async function drawDocument() {
     if (loadingDocument || documentFailed || !document.body) return;
     loadingDocument = true;
     try {
       const copy = document.documentElement.cloneNode(true);
       const originals = [document.documentElement, ...document.documentElement.querySelectorAll('*')];
       const copies = [copy, ...copy.querySelectorAll('*')];
+      const images = [];
       originals.forEach(function (element, index) {
         const style = getComputedStyle(element), target = copies[index];
         for (let i = 0; i < style.length; i++) {
           const key = style[i];
-          target.style.setProperty(key, style.getPropertyValue(key));
+          const value = style.getPropertyValue(key);
+          target.style.setProperty(key, value);
+          if (value.includes('url(')) {
+            const urls = [...value.matchAll(/url\\(["']?(.*?)["']?\\)/g)];
+            if (urls.length) images.push(Promise.all(urls.map(function (match) { return embedImage(match[1]); })).then(function (data) {
+              let rewritten = value;
+              urls.forEach(function (match, i) { rewritten = rewritten.replace(match[0], 'url("' + data[i] + '")'); });
+              target.style.setProperty(key, rewritten);
+            }));
+          }
         }
         target.style.setProperty('animation', 'none');
         target.style.setProperty('transition', 'none');
-        if ((roomCapture || viewCapture) && (element instanceof HTMLCanvasElement || element.localName === 'model-viewer')) {
+        if ((roomCapture || viewCapture || placedCapture) && (element instanceof HTMLCanvasElement || element.localName === 'model-viewer')) {
           const image = document.createElement('img');
           image.style.cssText = target.style.cssText;
           image.src = element.toDataURL('image/png');
           target.replaceWith(image);
         }
       });
+      for (const element of originals) {
+        if (element instanceof HTMLImageElement && element.currentSrc) {
+          const target = copies[originals.indexOf(element)];
+          images.push(embedImage(element.currentSrc).then(function (data) {
+            target.removeAttribute('srcset'); target.setAttribute('src', data);
+          }));
+        }
+      }
+      await Promise.all(images);
+      if (!pending) { loadingDocument = false; return; }
       copy.querySelectorAll('script,link,style').forEach(function (node) { node.remove(); });
       copy.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
       const rules = [];
@@ -74,8 +111,8 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       const style = document.createElement('style');
       style.textContent = rules.join('\\n');
       copy.querySelector('head')?.appendChild(style);
-      const width = roomCapture || viewCapture ? Math.max(1, window.innerWidth) : 640;
-      const height = roomCapture || viewCapture ? Math.max(1, window.innerHeight) : 480;
+      const width = roomCapture || viewCapture || placedCapture ? Math.max(1, window.innerWidth) : 640;
+      const height = roomCapture || viewCapture || placedCapture ? Math.max(1, window.innerHeight) : 480;
       const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '"><foreignObject width="' + width + '" height="' + height + '">' +
         new XMLSerializer().serializeToString(copy) + '</foreignObject></svg>';
       const image = new Image();
@@ -110,6 +147,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       if (document.querySelector('[data-thumbnail-wait]') && !sceneReady) return;
       const model = document.querySelector('model-viewer');
       if (model) {
+        if (placedCapture) { if (model.loaded && typeof model.toDataURL === 'function') drawDocument(); return; }
         if (model.loaded && typeof model.toDataURL === 'function') {
           if (roomCapture || viewCapture) { drawDocument(); return; }
           const image = model.toDataURL('image/png');
@@ -139,6 +177,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       if (scene && Array.from(scene.querySelectorAll('[gltf-model]')).some(function (item) {
         return !item.getObject3D || !item.getObject3D('mesh');
       })) return;
+      if (placedCapture) { drawDocument(); return; }
       const liveCanvas = document.querySelector('canvas');
       if ((roomCapture || viewCapture) && liveCanvas) {
         if (webglCanvases.has(liveCanvas) && renderedCanvas !== liveCanvas) return;
@@ -163,6 +202,9 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       if (roomCapture && !scene && canvasElement && (!canvasElement.width || !canvasElement.height)) {
         drawDocument(); return;
       }
+      if ([document.documentElement, ...document.querySelectorAll('body *')].some(function (element) {
+        return getComputedStyle(element).backgroundImage.includes('url(');
+      })) { drawDocument(); return; }
       const element = document.querySelector('canvas') || document.querySelector('svg') || document.querySelector('img');
       if (!element) { drawDocument(); return; }
       const rect = element.getBoundingClientRect();
@@ -222,6 +264,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
     pending = event.data.request;
     roomCapture = event.data.room === true;
     viewCapture = event.data.view === true;
+    placedCapture = event.data.placed === true;
     if (failed) { send(null, 'Piece encountered an error'); return; }
     // A distant room can have its animation callbacks paused. Allow a render
     // while capturing, then restore the room's previous pause state.

@@ -129,7 +129,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
     captureAttempts.current.add(next.version.id);
     void thumbnails.capture(token, next.version.id, next.version, next.piece.title, access).then(id => {
       if (id) setView(current => current?.version.id === next.version.id
-        ? { ...current, version: { ...current.version, thumbnailFileId: id } } : current);
+        ? { ...current, version: { ...current.version, thumbnailFileId: id.replace(/^title-tile:/, '') } } : current);
     }).catch(() => {});
   }, [access, thumbnails]);
 
