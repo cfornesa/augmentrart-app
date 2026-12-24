@@ -28941,7 +28941,7 @@ The key switch is not part of this merge; it happens in S16-07.
 - **Changes:** the files each listed finding names, the tests, and the three documents
 - **GitHub number:** #209
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
-- **Status:** Open
+- **Status:** Closed (fix merge `e2ae3a915b8570ed660de3c604481dde45ac0549`, diagnosis merge `45b4194574e447c12b20067c2ddc62f47e5b9221`; 474/474 tests, check passed)
 - **Source anchor:** the S15-06.1 review queue (R10, R13 to R18, R20, R22 to R24, R26, R28, R30 to R32, R37 to R40); slice 8 finding N2 (`writeSetting`); the S15-09 intermittent AI failures; the S15-07.1 blank wait
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** web screens, server routes and tests.
@@ -28962,7 +28962,7 @@ The key switch is not part of this merge; it happens in S16-07.
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `fix/sweep-s16`
-- **Status:** Built, awaiting owner sign-off
+- **Status:** Closed (fix merge `e2ae3a915b8570ed660de3c604481dde45ac0549`, diagnosis merge `45b4194574e447c12b20067c2ddc62f47e5b9221`; 474/474 tests, check passed)
 
 **1. Deliverables**
 Fixes for R10, R13 (a rejected size or bundle promise is not kept), R14 to R18, R20 (library), R22 to R24, R26, R28, R30 to R32, R37, R39, R40; the `writeSetting` fix so a second settings element keeps its keys; the R38 document lags.
@@ -29026,7 +29026,7 @@ Many small edits; removing leftovers (R32) could remove a path something still c
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `docs/sweep-s16-diagnosis`
-- **Status:** Open (diagnosis recorded, owner ruling pending)
+- **Status:** Closed (fix merge `e2ae3a915b8570ed660de3c604481dde45ac0549`, diagnosis merge `45b4194574e447c12b20067c2ddc62f47e5b9221`; 474/474 tests, check passed)
 
 **1. Deliverables**
 The diagnosis ran twice on Dec 24, 2026. This record consolidates both independent run sets, originally recorded in commits 6198358f and 30332bc3. Tool: Codex. Model: GPT Luna 6.1. Mode: Regular implementation mode, Medium reasoning.
@@ -29109,7 +29109,7 @@ A fix found here gets its own ruling. No product code was changed.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/sweep-s16`
-- **Status:** Open
+- **Status:** Closed (fix merge `e2ae3a915b8570ed660de3c604481dde45ac0549`, diagnosis merge `45b4194574e447c12b20067c2ddc62f47e5b9221`; 474/474 tests, check passed)
 
 **1. Deliverables**
 First commit: the verified merge of `fix/sweep-s16` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-05 to Closed with the merge hash and proof, and records each prompt's result.
@@ -29127,6 +29127,18 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 
 **5. Criteria and pass test**
 **Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S16-05 reads Closed.
+
+**Merge record S16-05.3.** Codex, GPT-6, implementation mode. CONFIRMED on the merged tree.
+
+**1. Deliverables.** Merged and pushed the fixes as `e2ae3a915b8570ed660de3c604481dde45ac0549` and the diagnosis as `45b4194574e447c12b20067c2ddc62f47e5b9221`, in that order. Closed all four S16-05 status lines.
+
+**2. Functionalities.** The fixes and consolidated diagnosis are on main. This merge adds no behaviour of its own.
+
+**3. Data structures and algorithms.** No new structures or algorithms. The diagnosis merge applied cleanly.
+
+**4. Testing.** CONFIRMED: both pinned diffs passed `git diff --check`. On the merged tree, `npm test` passed 474/474 with zero failures or skips on fresh disposable database `augmentrart_s16_run_171722`. `npm run check` passed separately.
+
+**5. Criteria and pass test.** CONFIRMED: both merges are on main. The close-out verifies 604 status lines and slice 16 at 6 Open and 19 Closed. GitHub issue #209 remains untouched.
 
 **Ramifications**
 The diagnosis record branch `docs/sweep-s16-diagnosis` is merged by the same prompt.
