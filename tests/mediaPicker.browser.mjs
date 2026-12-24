@@ -18,7 +18,7 @@ try {
   for (const width of [375, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     page.on('pageerror', error => console.error(error));
-    await page.route('**/workspace/piece/test', route => route.fulfill({ contentType: 'text/html',
+    await page.route('**/workspace/piece/test*', route => route.fulfill({ contentType: 'text/html',
       body: '<link rel="stylesheet" href="/src/web/styles.css"><div id="root"></div><script type="module">import Refresh from "/@react-refresh"; Refresh.injectIntoGlobalHook(window); window.$RefreshReg$ = () => {}; window.$RefreshSig$ = () => type => type; window.__vite_plugin_react_preamble_installed__ = true; import("/tests/mediaPicker.browser.tsx");</script>' }));
     await page.route('**/files/**', route => route.fulfill({ contentType: 'image/svg+xml',
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56"><rect width="56" height="56" fill="#47759b"/><ellipse cx="28" cy="29" rx="20" ry="11" fill="#eee"/></svg>' }));
@@ -87,6 +87,28 @@ try {
     await picker.getByRole('button', { name: 'Remove Cloud from list' }).click();
     await expect(page.getByLabel('HTML code')).toHaveValue(withCloud);
     console.log(width + 'px: keyboard open/refusal, 44px targets, intent, removal, and save refusal preserved');
+    await page.goto(base + '/workspace/piece/test?long');
+    await page.getByRole('button', { name: 'Add media' }).click();
+    const longPicker = page.getByRole('region', { name: 'Media' });
+    await expect(longPicker.getByText('1 file waits for confirm.')).toBeVisible();
+    await expect(longPicker.getByText('501 matching files')).toBeVisible();
+    await longPicker.getByRole('button', { name: 'Next' }).click();
+    await expect(longPicker.getByRole('button', { name: 'Previous' })).toBeEnabled();
+    await longPicker.getByLabel('Search files').fill('Picture 501');
+    await expect(longPicker.getByRole('button', { name: 'Add Picture 501' })).toBeVisible();
+    await expect(longPicker.getByRole('list', { name: 'Selected media' })).toContainText('Picture 501');
+    await expect(page.getByLabel('HTML code')).toHaveValue(/files\//);
+    await expect.poll(() => page.locator('iframe[title="Piece preview"]').evaluate(frame => frame.srcdoc)).toContain('9999999999999.test');
+    await longPicker.getByRole('button', { name: 'Remove Picture 501 from list' }).click();
+    await longPicker.getByRole('button', { name: 'Add Picture 501' }).click();
+    await expect(longPicker.getByRole('list', { name: 'Selected media' })).toContainText('Picture 501');
+    const audio = page.getByLabel('Recurring audio', { exact: true });
+    await audio.focus();
+    await expect(audio.locator('option')).toHaveCount(102);
+    await expect(audio.locator('option:checked')).toHaveText('audio-101.wav');
+    await page.getByRole('button', { name: 'Show more audio' }).click();
+    await expect(audio.locator('option')).toHaveCount(103);
+    console.log(width + 'px: paging, search, referenced file 501 and recurring audio passed');
     await page.close();
   }
 } finally { await browser.close(); await server.close(); }

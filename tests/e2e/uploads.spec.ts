@@ -48,7 +48,7 @@ async function upload(page: Page, role: 'image' | 'model', name: string, buffer:
   await expect(page.getByRole('status')).toContainText('Uploaded.');
   const row = page.locator('.uploads__row').filter({ has: page.getByText(name, { exact: true }) });
   await expect(row).toBeVisible();
-  const response = await page.request.get('/api/uploads', { headers: { Authorization: await bearerHeader(page) } });
+  const response = await page.request.get('/api/uploads?' + new URLSearchParams({ q: name }), { headers: { Authorization: await bearerHeader(page) } });
   const body = await response.json() as { files: Array<{ id: string; name: string }> };
   const id = body.files.find((file) => file.name === name)!.id;
   const authorization = await bearerHeader(page);

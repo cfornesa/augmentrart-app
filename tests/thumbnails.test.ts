@@ -62,7 +62,7 @@ test('thumbnail references, ownership, serving, listing and repeat migration', {
       const publicStore = new PostgresStore(pool);
       assert.equal((await publicStore.listPublicPieces(10, 0)).pieces[0]?.thumbnailUrl, `/files/${file}`);
       assert.equal((await publicStore.getArtistWithPublicPieces('one'))?.pieces[0]?.thumbnailUrl, `/files/${file}`);
-      assert.deepEqual(await files.listLiveForArtist(owner), []);
+      assert.deepEqual((await files.listLibrary(owner, {})).files, []);
       const saved = await editor.save(owner, 'test', id, { htmlCode: 'new', cssCode: '', generatedCode: '' });
       assert.ok(typeof saved !== 'string'); assert.equal(saved.version.thumbnailFileId, null);
       assert.equal((await files.findForServing(file))?.isPublic, false);

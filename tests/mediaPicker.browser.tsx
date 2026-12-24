@@ -13,13 +13,22 @@ const files = [
   { id: 'b'.repeat(32), name: 'moon.glb', title: 'Moon', altText: 'A moon', role: 'model' as const, state: 'ready' as const, access: '' },
   { id: 'c'.repeat(32), name: 'draft.png', title: null, altText: null, role: 'image' as const, state: 'draft' as const, access: '' },
   { id: 'd'.repeat(32), name: 'sound.wav', title: null, altText: null, role: 'audio' as const, state: 'ready' as const, access: '' },
+  ...Array.from({ length: 499 }, (_, i) => ({ id: (i + 3).toString(16).padStart(32, '0'), name: `picture-${i + 3}.png`, title: `Picture ${i + 3}`, altText: 'Picture', role: 'image' as const, state: 'ready' as const, access: '9999999999999.test' })),
+  ...Array.from({ length: 101 }, (_, i) => ({ id: 'e' + (i + 1).toString(16).padStart(31, '0'), name: `audio-${i + 1}.wav`, title: null, altText: null, role: 'audio' as const, state: 'ready' as const, access: '9999999999999.test' })),
 ];
 const code = { htmlCode: '<h1>Flat</h1>', cssCode: '', generatedCode: '' };
+const lastId = (501).toString(16).padStart(32, '0');
+if (location.search) code.htmlCode = `<div id="augmentrart-settings" data-recurring-audio="/files/e${(101).toString(16).padStart(31, '0')}" hidden></div><img src="/files/${lastId}">`;
 let view = { piece: { slug: 'test', title: 'Test', status: 'draft' as const },
-  version: { ...code, id: 1, versionNumber: 1, mediaRefs: [] as MediaRef[] },
+  version: { ...code, id: 1, versionNumber: 1, mediaRefs: (location.search ? [{ fileId: lastId, intent: 'Last picture', sortOrder: 0 }] : []) as MediaRef[] },
   versions: [{ ...code, id: 1, versionNumber: 1, parentVersionId: null as number | null, createdAt: new Date(0).toISOString() }] };
 const api = {
-  files: async () => files, read: async () => view, rename: async () => ({ piece: view.piece }),
+  files: async (_token: string, query: import('../src/web/components/MediaPicker.js').PickerQuery) => {
+    const filtered = files.filter(file => (!query.ids || query.ids.includes(file.id)) &&
+      (!query.kind || file.role === query.kind || (query.kind === 'image,model' && file.role !== 'audio')) &&
+      (!query.state || file.state === query.state) && (!query.q || (file.title ?? file.name).toLowerCase().includes(query.q.toLowerCase())));
+    return { files: filtered.slice(query.offset ?? 0, (query.offset ?? 0) + (query.ids ? 100 : query.limit ?? 24)), total: filtered.length };
+  }, read: async () => view, rename: async () => ({ piece: view.piece }),
   aiStatus: async () => ({ configured: false }),
   save: async (_token: string, _slug: string, _base: number, next: typeof code, refs: MediaRef[]) => {
     const added = addedMediaIds(refs, view.version.mediaRefs);

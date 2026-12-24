@@ -33,13 +33,12 @@ function makeFixture() {
       Object.assign(record, { title, altText, confirmedAt: new Date().toISOString() });
       return record;
     },
-    async listLiveForArtist(artistId) { return records.filter((record) => record.artistId === artistId && !deletedIds.has(record.id)).map((record) => ({ ...record, usedIn: [] })); },
     async listLibrary(artistId, query) {
       const files = records.filter(record => record.artistId === artistId && !deletedIds.has(record.id) &&
-        (!query.kind || record.role === query.kind || (query.kind === 'image,model' && record.role !== 'audio')) &&
+        (!query.ids || query.ids.includes(record.id)) && (!query.kind || record.role === query.kind || (query.kind === 'image,model' && record.role !== 'audio')) &&
         (!query.state || (record.role === 'audio' || record.confirmedAt ? 'ready' : 'draft') === query.state) &&
         (!query.q || [record.originalName, record.title, record.altText].some(value => value?.toLowerCase().includes(query.q!.toLowerCase()))));
-      return { total: files.length, files: files.slice(query.offset ?? 0, (query.offset ?? 0) + 24).map(record => ({ ...record, usedIn: [] })) };
+      return { total: files.length, files: files.slice(query.offset ?? 0, (query.offset ?? 0) + (query.ids ? 100 : query.limit ?? 24)).map(record => ({ ...record, usedIn: [] })) };
     },
     async softDelete(id, artistId) {
       const record = records.find((file) => file.id === id && file.artistId === artistId && !deletedIds.has(file.id));
@@ -260,6 +259,11 @@ test('library route validates inputs and returns the scoped page and count', asy
     assert.equal((await (await get('offset=100')).json() as { total: number }).total, 26);
     assert.equal((await (await get('q=other')).json() as { total: number }).total, 0);
     assert.equal((await (await get('offset=0', 'other')).json() as { total: number }).total, 1);
-    for (const query of ['kind=video', 'state=unknown', 'sort=bad', 'offset=-1', 'offset=1.5', 'offset=1&offset=2', `q=${'x'.repeat(121)}`, 'unexpected=yes']) assert.equal((await get(query)).status, 400, query);
+    const id = '0'.repeat(32), foreign = 'f'.repeat(32);
+    const lookup = await (await get('ids=' + id + ',' + foreign)).json() as { files: { id: string }[]; total: number };
+    assert.deepEqual(lookup.files.map(file => file.id), [id]); assert.equal(lookup.total, 1);
+    const audio = await (await get('kind=audio&limit=100')).json() as { files: unknown[]; total: number };
+    assert.equal(audio.files.length, 26); assert.equal(audio.total, 26);
+    for (const query of ['kind=video', 'state=unknown', 'sort=bad', 'offset=-1', 'offset=1.5', 'offset=1&offset=2', 'ids=bad', 'ids=' + Array(101).fill(id).join(','), 'kind=image&limit=100', `q=${'x'.repeat(121)}`, 'unexpected=yes']) assert.equal((await get(query)).status, 400, query);
   });
 });

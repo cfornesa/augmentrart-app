@@ -10,7 +10,7 @@ import { pieceKind } from '../../../core/pieceKind.js';
 import { buildPieceDownload, inlinePieceMedia, referencedFileIds, usesModelScript, usesMediaScript, type InlineFile, type PieceView } from '../../../core/pieceDownload.js';
 import type { EditorStore, EditorView } from '../../db/editorStore.js';
 import type { DownloadStore } from '../../db/downloadStore.js';
-import type { FileStore } from '../../db/fileStore.js';
+import type { FileStore, ListedFile } from '../../db/fileStore.js';
 import type { OwnerLookup } from '../../db/ownerLookup.js';
 import type { FileStorage } from '../../storage/fileStorage.js';
 import { requireArtist } from '../../requireArtist.js';
@@ -28,13 +28,26 @@ async function toBase64(stream: Readable): Promise<string> {
 export function createDownloadRoutes(deps: DownloadDependencies, readers: DownloadReaders): Router {
   const { pieces, downloads, files, storage, modelScriptPath, mediaScriptPath } = deps;
   const router = Router();
+  function wantedFiles(view: EditorView): Set<string> {
+    return new Set([...referencedFileIds(view.version), ...(view.version.mediaRefs ?? []).map(ref => ref.fileId)]);
+  }
+  async function referencedFiles(artistId: number, ids: Set<string>): Promise<ListedFile[]> {
+    if (!files || !ids.size) return [];
+    const wanted = [...ids];
+    const found: ListedFile[] = [];
+    for (let i = 0; i < wanted.length; i += 100) {
+      const page = await files.listLibrary(artistId, { ids: wanted.slice(i, i + 100) });
+      found.push(...page.files);
+    }
+    return found;
+  }
   async function mediaFor(view: EditorView, artistId: number, shared = false) {
-    const wanted = referencedFileIds(view.version);
+    const wanted = wantedFiles(view);
     const media = new Map<string, InlineFile>();
     if (wanted.size) {
       if (!files || !storage) throw new Error('storage_unavailable');
-      for (const file of await files.listLiveForArtist(artistId)) {
-        if (wanted.has(file.id)) media.set(file.id, { contentType: file.contentType, base64: await toBase64(await storage.read(file.objectName)) });
+      for (const file of await referencedFiles(artistId, wanted)) {
+        media.set(file.id, { contentType: file.contentType, base64: await toBase64(await storage.read(file.objectName)) });
       }
     }
     const modelScript = usesModelScript(view.version) ? (shared ? '' : await readFile(modelScriptPath, 'utf8')) : undefined;
@@ -52,8 +65,8 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
   }
 
   async function singleParts(view: EditorView, artistId: number) {
-    const ids = referencedFileIds(view.version);
-    const records = ids.size && files ? (await files.listLiveForArtist(artistId)).filter(file => ids.has(file.id)) : [];
+    const ids = wantedFiles(view);
+    const records = await referencedFiles(artistId, ids);
     const sizes = await portableSizes();
     const modelBytes = usesModelScript(view.version) ? (await stat(modelScriptPath)).size : 0;
     const helperBytes = usesMediaScript(view.version) && mediaScriptPath ? (await stat(mediaScriptPath)).size : 0;
@@ -112,13 +125,12 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
         return response.status(400).json({ error: 'invalid_selection' });
       const selected = selectDownload(selection, binding);
       const entries = new Map<string, string | Uint8Array>();
-      const ids = referencedFileIds(view.version);
+      const ids = wantedFiles(view);
       if (ids.size && (!files || !storage)) throw new Error('storage_unavailable');
       const paths = new Map<string, string>();
       const extensions: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'model/gltf-binary': 'glb',
         'model/gltf+json': 'gltf', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/ogg': 'ogg' };
-      if (ids.size) for (const file of await files!.listLiveForArtist(owner.artistId)) {
-        if (!ids.has(file.id)) continue;
+      if (ids.size) for (const file of await referencedFiles(owner.artistId, ids)) {
         const name = 'assets/media/' + file.id + '.' + (extensions[file.contentType] ?? 'bin');
         const bytes: Buffer[] = [];
         for await (const chunk of await storage!.read(file.objectName)) bytes.push(chunk as Buffer);

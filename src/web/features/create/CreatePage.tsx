@@ -1,4 +1,4 @@
-import MediaPicker, { type PickerFile } from '../../components/MediaPicker.js';
+import MediaPicker, { type PickerFile, type PickerQuery } from '../../components/MediaPicker.js';
 import { type MediaRef } from '../../../core/mediaRules.js';
 import { fetchCreateMedia } from './createApi.js';
 import { AI_SENTENCES as sentences } from '../../aiSentences.js';
@@ -22,16 +22,12 @@ export default function CreatePage({ api }: { api: CreateApi }) {
   const navigate = useNavigate();
   const [picking, setPicking] = useState(false);
   const [files, setFiles] = useState<PickerFile[] | null>(null);
-  const [filesFailed, setFilesFailed] = useState(false);
   const [refs, setRefs] = useState<MediaRef[]>([]);
-  async function loadFiles() {
-    setFilesFailed(false);
-    try {
-      const token = await getToken();
-      if (!token) { navigate('/sign-in'); return; }
-      setFiles(await fetchCreateMedia(token));
-    } catch { setFilesFailed(true); }
-  }
+  const loadPage = useCallback(async (query: PickerQuery) => {
+    const token = await getToken();
+    if (!token) throw new Error('sign_in');
+    return fetchCreateMedia(token, query);
+  }, [getToken]);
   const [words, setWords] = useState('');
   const [running, setRunning] = useState(false);
   const [errorCode, setErrorCode] = useState('');
@@ -106,10 +102,11 @@ export default function CreatePage({ api }: { api: CreateApi }) {
       <Link className="create__back" to="/workspace">Back to your workspace</Link>
       <h1>Make a piece</h1>
       <button className="button--secondary" disabled={running} aria-expanded={picking} aria-controls="editor-picker"
-        onClick={() => { setPicking(!picking); if (!picking && !files) void loadFiles(); }}>Add media</button>
-      {picking && <MediaPicker files={files} failed={filesFailed} disabled={running} refs={refs} refusal=""
-        onPick={file => setRefs(current => [...current, { fileId: file.id, intent: '', sortOrder: current.length }])}
-        onRefsChange={setRefs} onRetry={() => void loadFiles()} onClose={() => setPicking(false)} onLeave={() => {}} />}
+        onClick={() => setPicking(!picking)}>Add media</button>
+      {picking && <MediaPicker files={files} loadPage={loadPage} failed={false} disabled={running} refs={refs} refusal=""
+        onPick={file => { setFiles(current => [...(current ?? []).filter(item => item.id !== file.id), file]);
+          setRefs(current => [...current, { fileId: file.id, intent: '', sortOrder: current.length }]); }}
+        onRefsChange={setRefs} onRetry={() => {}} onClose={() => setPicking(false)} onLeave={() => {}} />}
       <form className="create__form" onSubmit={(event) => void make(event)}>
         <label htmlFor="create-words">Describe the piece you want to see</label>
         <textarea id="create-words" rows={6} placeholder="A night ocean where each tap sends out a ring of light." value={words} readOnly={running} onChange={(event) => setWords(event.target.value)} />

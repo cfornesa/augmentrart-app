@@ -45,7 +45,7 @@ async function uploadFixtures(browser: Browser, baseURL: string) {
       await row.getByLabel('Alt text').fill(item.intent);
       await row.getByRole('button', { name: 'Save details' }).click();
       await expect(page.locator('.uploads__row').filter({ has: page.getByText(title, { exact: true }) }).getByText('Ready', { exact: true })).toBeVisible();
-      const response = await page.request.get('/api/uploads', { headers });
+      const response = await page.request.get('/api/uploads?' + new URLSearchParams({ q: title }), { headers });
       expect(response.ok()).toBeTruthy();
       const body = await response.json() as { files: Array<{ id: string; title: string; state: string }> };
       const file = body.files.find(entry => entry.title === title);

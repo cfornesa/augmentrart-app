@@ -1,6 +1,6 @@
 import type { MediaRef } from '../../../core/mediaRules.js';
-import type { PickerFile } from '../../components/MediaPicker.js';
-import { ApiError as CreateApiError, requestJson, apiFetch } from '../../request.js';
+import { fetchPickerPage, type PickerQuery } from '../../components/MediaPicker.js';
+import { ApiError as CreateApiError, apiFetch } from '../../request.js';
 export { CreateApiError };
 
 type Answer = { configured?: boolean; remainingToday?: number; piece?: { slug: string }; error?: string };
@@ -28,8 +28,6 @@ export async function createAiPiece(token: string, prompt: string, mediaRefs?: M
   return result.piece;
 }
 
-export async function fetchCreateMedia(token: string): Promise<PickerFile[]> {
-  const result = await requestJson<{ files: PickerFile[] }>('/api/uploads', token);
-  if (!Array.isArray(result.files)) throw new CreateApiError(200, 'invalid_response');
-  return result.files;
+export async function fetchCreateMedia(token: string, query: PickerQuery) {
+  return fetchPickerPage(token, query);
 }

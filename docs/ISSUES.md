@@ -27132,7 +27132,7 @@ For users: a long library is usable and states are clear. Can break: an old book
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/media-picker-paging`
-- **Status:** Open
+- **Status:** Built (awaiting merge)
 
 **1. Deliverables**
 The editor and create pickers on the paged query with search and kind filter, lookups by ID, and tests. The branch starts from the tip of `feat/media-library`.
@@ -27155,6 +27155,20 @@ The same route with `state=ready`, `kind=image,model`, or `ids=` for files named
 
 **Ramifications**
 For users: the picker no longer loads every file at once. Can break: preview access for a file typed by hand into the code, if the ID lookup misses it; a test covers it. Keep cost: one route for every list.
+
+**Build record S15-03.2.** Codex, GPT Luna 6.1 routing, Medium. CONFIRMED: `feat/media-picker-paging` starts at `1124fcc0cda108f9538ca5bf99ca6eecdbd1a6c3`. The entry remains In progress and S15-03.3 remains Open.
+
+**1. Deliverables.** CONFIRMED: both pickers use the paged route, with owner-scoped ID lookups for preview and download. The legacy list is removed. Continuation 1 widened the uploads-read paths in the editor and create API modules.
+
+**2. Functionalities.** CONFIRMED: ready pictures and models can be searched, filtered and paged. The confirm count comes from the draft query total. Recurring audio shows the newest 100, the current file and Show more audio.
+
+**3. Data structures and algorithms.** CONFIRMED: the same statement handles ID groups of up to 100 and returns the page total. Code and media references supply the IDs. Downloads request only those IDs. No description column or migration was added.
+
+**4. Testing.** CONFIRMED: the full database suite, TypeScript check and build pass. Chromium checks at 375 and 1280 cover picker paging, search, file 501, audio and the create picker. NOT CHECKED: signed-in editor and uploads walks because Clerk test credentials were absent.
+
+**5. Criteria and pass test.** CONFIRMED by database, download and browser fixtures: file 501 remains available by ID and can be named, previewed and picked. Download tests include older files and exclude other artists' files. No legacy list caller remains.
+
+**Ramifications.** CONFIRMED: the picker fetches a page at a time and resolves referenced files separately. LIKELY: large libraries use less browser memory. The signed-in walk remains unverified locally.
 
 #### Prompt S15-03.3: merge of `feat/media-picker-paging`
 
