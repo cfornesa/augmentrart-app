@@ -27778,7 +27778,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Changes:** `src/server/features/download/routes.ts`, `src/core/thumbnailCapture.ts`, `src/core/mediaPlacement.ts`, `src/web/features/uploads/UploadsPage.tsx`, the replace and restore routes only if R5 needs them, the tests that name these, and `docs/ISSUES.md`
 - **GitHub number:** 202
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the S15-06.1 review record in the S15-06 entry (findings R1 to R5), and the owner ruling of Dec 23, 2026 recorded on issue #200
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist. The fixes serve the Creator profiles directly (their code, their files, their downloads) and every profile that reads piece tiles and ZIP sizes.
 - **Platform effect:** the web app: ZIP estimates, thumbnail capture, saved placement and the library's Replace and Restore actions.
@@ -27807,7 +27807,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `fix/slice-15-review-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Fixes R1 to R5 as written above, one test for each that fails before and passes after, and this entry's build record. Scope is the files the five fixes touch: `src/server/features/download/routes.ts`, `src/core/thumbnailCapture.ts`, `src/core/mediaPlacement.ts`, `src/web/features/uploads/UploadsPage.tsx`, the replace and restore routes only if R5's route half is needed, the tests that name these, and `docs/ISSUES.md` (this issue's own record).
@@ -27880,7 +27880,7 @@ Test files and this record only. No product behaviour changed in this continuati
 - **Model:** GPT Luna 6.1
 - **Mode:** merge only, Medium reasoning
 - **Branch:** `fix/slice-15-review-fixes`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 First commit: the merge of `fix/slice-15-review-fixes` into `main`, after owner sign-off. Second commit: the close-out on `docs/ISSUES.md` only that flips every status line of S15-08 to Closed with the merge hash and proof, and records each prompt's result.
@@ -27901,6 +27901,28 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 
 **Ramifications**
 The S15-07 deploy runs only after this merge. The branch stays in place; nothing is deleted.
+
+
+#### S15-08.2 merge result (Closed)
+
+**1. Deliverables**
+Merge commit `b6ea3fb7dbc5e2fd7a96969ab2d6bd8b9511f81f` brings `fix/slice-15-review-fixes` into `main`. The close-out records the merge proof; this commit changes `docs/ISSUES.md` only.
+
+**2. Functionalities**
+The merged tree contains the five review fixes and their regression tests. No additional application behaviour changed in the close-out.
+
+**3. Data structures and algorithms**
+None. No migration or database structure changed.
+
+**4. Testing**
+The merged tree equals build branch `981b7b1802d5e9cc7b548c894e50812365b339d1`. `npm test` passed 456 tests and `npm run check` passed on fresh disposable database `augmentrart_s15_08_merge_211638`; `git diff --check` passed. The signed-in Playwright uploads spec was NOT CHECKED and is carried to S15-07.
+
+**5. Criteria and pass test**
+**Pass test:** the merge and close-out commits are pushed, `git ls-remote` verifies the final `main` tip, and all three status lines under S15-08 read Closed. Before counts: 575 total; slice 15 at 6 Open / 22 Closed; slice 14 at 0 Open / 32 Closed. After counts: 575 total; slice 15 at 3 Open / 25 Closed; slice 14 at 0 Open / 32 Closed.
+
+**Ramifications**
+The S15-07 deploy runs only after this merge. The branch and disposable database stay in place; nothing was deleted.
+
 
 #### Draft-merge close-out
 
