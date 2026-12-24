@@ -27771,6 +27771,97 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 **Ramifications**
 A later prompt starts from a `main` whose documents match the build. Keep cost: none. The branch stays in place; nothing is deleted.
 
+### S15-08: Review fixes R1 to R5
+
+- **Depends on:** S15-06 review merged (main `fc1a4480`); S15-07 runs only after this entry is built and merged
+- **Creates:** none beyond the tests the fixes need
+- **Changes:** `src/server/features/download/routes.ts`, `src/core/thumbnailCapture.ts`, `src/core/mediaPlacement.ts`, `src/web/features/uploads/UploadsPage.tsx`, the replace and restore routes only if R5 needs them, the tests that name these, and `docs/ISSUES.md`
+- **GitHub number:** 202
+- **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
+- **Status:** Open
+- **Source anchor:** the S15-06.1 review record in the S15-06 entry (findings R1 to R5), and the owner ruling of Dec 23, 2026 recorded on issue #200
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist. The fixes serve the Creator profiles directly (their code, their files, their downloads) and every profile that reads piece tiles and ZIP sizes.
+- **Platform effect:** the web app: ZIP estimates, thumbnail capture, saved placement and the library's Replace and Restore actions.
+- **What changes for existing users and pieces:** estimates tell the truth for model pieces; still-canvas pieces gain thumbnails; placement stops touching script text and never deletes text after a lost marker; a double press on Replace or Restore is ignored while one is in flight. Existing pieces and files are not migrated or rewritten.
+- **What must not break:** the 454-test suite; the placement behaviour that works today for quoted-`src` images and `loadModel` models; the restore path for single presses
+- **Authorization and input checks:** no new route or input. Existing owner checks and input limits on the download, replace and restore routes stay as they are.
+- **Accessibility:** a control held while a request is in flight keeps its name and stays reachable by keyboard; no WCAG conformance claim.
+- **Audience parity:** creator cells only, plus what visitors see on tiles; no admin or group work is added.
+- **Maintainability criteria:** each fix has one test that names it and fails without the fix
+- **Smallest space:** no migration, field, setting or dependency
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S15-08) in `docs/ISSUES.md` gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; each later prompt carries its own same-commit `docs/ISSUES.md` update, and the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+**The five fixes** (from the S15-06.1 review record).
+
+- **R1 (blocking). ZIP estimate for model pieces.** The estimate for a piece that loads `model-viewer` read 308,329 bytes; the built ZIP was 783,306. Cause: `src/server/features/download/routes.ts` (lines 74-75 and 93 in the review) counts `model-viewer` and the media helper once, but the ZIP also carries each as base64 in `assets/portable-data.js`. **Fix shape:** count the base64 copy of both scripts in the estimate, and add a model case to `tests/downloadBundles.test.ts`, which today covers a picture piece and an instrument piece only. **Pass line:** the estimate for a model piece lands within 10 percent of the built ZIP.
+- **R2. No thumbnail for a still 2D-canvas piece.** In `src/core/thumbnailCapture.ts`, `draw()` returns early when a `canvas` exists and `!inRender`, and the message and retry paths skip canvas pages, so a canvas drawn outside a repeating animation loop sends no image. The review's probes: a still canvas, a one-frame canvas and a ready-signal canvas give no image; an animation loop does; all four give an image with the script from before commit `24466c6` (Dec 21, 2026, already in the slice 14 `main`: older than slice 15, not a slice 15 regression). **Fix shape:** a still canvas produces a thumbnail at publish and in the editor, or capture reports a true reason it cannot. **Pass line:** the three failing probes produce images; the animation-loop case still does. The pass line governs: a reported reason does not pass any of these probes.
+- **R3. Placement rewrites script text.** `src/core/mediaPlacement.ts:8` matches the whole HTML, so `<img>` text inside an inline script in `htmlCode` is rewritten: a script holding `"<img src='/files/<id>'>"` gains a double-quoted attribute and throws. The broken code is saved in the version; Undo recovers. **Fix shape:** placement rewrites only the media elements it owns, never text inside script elements. **Pass line:** the review's script-string case saves unchanged apart from the managed placement block, and the piece runs.
+- **R4. A lost end marker loses user text.** If the placement end marker is removed and text follows it, the first save appends a second block and the second save silently deletes everything between (`src/core/mediaPlacement.ts:6` and `stripManagedPlacement`). **Fix shape:** a missing or damaged marker never deletes user text; the save repairs the block, or leaves the text and reports it. **Pass line:** the review's missing-marker case loses no text across two saves.
+- **R5. No in-flight guard on Replace or Restore** (`src/web/features/uploads/UploadsPage.tsx:224-245`, `338`, `345`). A double press on Restore swaps twice and still reports success. A double press on Replace leaves the original two revisions back, and `restorePrevious` reaches only the latest, so no screen or route can bring it back (the row and object stay stored). **Fix shape:** an in-flight guard on both actions, in the page and, where the routes allow a second call to land, at the route. **Pass line:** a double press has the same end state as a single press, proven by a test that runs it. The review read this in code and did not run it; the build runs it.
+
+#### Prompt S15-08.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `fix/slice-15-review-fixes`
+- **Status:** Open
+
+**1. Deliverables**
+Fixes R1 to R5 as written above, one test for each that fails before and passes after, and this entry's build record. Scope is the files the five fixes touch: `src/server/features/download/routes.ts`, `src/core/thumbnailCapture.ts`, `src/core/mediaPlacement.ts`, `src/web/features/uploads/UploadsPage.tsx`, the replace and restore routes only if R5's route half is needed, the tests that name these, and `docs/ISSUES.md` (this issue's own record).
+
+**Working rules (the Karpathy four).** Think before coding: state assumptions, and stop and ask when unsure. Simplicity first: the smallest change that meets each pass line. Surgical changes: touch only the files in scope. Goal-driven execution: write the failing test first, then make it pass.
+
+**Stop line:** commit and push the branch. No merge, no deploy, nothing deleted.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-08.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-08; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+A model piece's estimate matches its ZIP; a still-canvas piece gets a thumbnail; saving placement leaves script text and user text intact; a second press on Replace or Restore does nothing while the first is in flight.
+
+**3. Data structures and algorithms**
+No new data. The estimate adds the base64 size of the two scripts. Placement matches only media elements it owns, outside script elements, and treats a missing or damaged end marker as user text to keep. An in-flight flag covers each of the two actions, with a route-side refusal only if a second call can still land.
+
+**4. Testing**
+Each fix is proven by a test that fails before the change and passes after; the record names both runs. Every test run uses one fresh disposable database with a unique time-suffixed name, created through the local Postgres default connection via the `postgres` maintenance database, with `DATABASE_URL` set inline on that command; a name is never reused and never fixed. `npm test` (the 454 existing tests and the new ones) and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** the five pass lines above hold, each with its test; the full suite and check are green; the work is committed and pushed, and the remote tip is verified with `git ls-remote`.
+
+**Ramifications**
+R1 is the blocking finding: S15-07 stays held until this is built and merged. R3 and R4 change how saved code is written from now on; versions already saved are not repaired. This is the ninth slice 15 entry; the slice's "Order" paragraph, which names eight entries at the slice cap, is not edited by the pass that drafted this entry.
+
+#### Prompt S15-08.2: merge of `fix/slice-15-review-fixes`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** merge only, Medium reasoning
+- **Branch:** `fix/slice-15-review-fixes`
+- **Status:** Open
+
+**1. Deliverables**
+First commit: the merge of `fix/slice-15-review-fixes` into `main`, after owner sign-off. Second commit: the close-out on `docs/ISSUES.md` only that flips every status line of S15-08 to Closed with the merge hash and proof, and records each prompt's result.
+
+**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S15-08.2 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S15-08; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+
+**2. Functionalities**
+`main` holds the five fixes. No behaviour of its own.
+
+**3. Data structures and algorithms**
+None of its own.
+
+**4. Testing**
+Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. The merged tree equals the branch tree. `npm test` runs on the merged tree on a fresh disposable database with a unique time-suffixed name, set inline on that one command and never reused; `npm run check` passes as a separate command.
+
+**5. Criteria and pass test**
+**Pass test:** both commits are pushed, the `main` tip is verified with `git ls-remote origin refs/heads/main`, and every status line of S15-08 reads Closed.
+
+**Ramifications**
+The S15-07 deploy runs only after this merge. The branch stays in place; nothing is deleted.
+
 ## Slice 16: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.
