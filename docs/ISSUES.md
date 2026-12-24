@@ -27876,6 +27876,66 @@ Named as not checked:
 
 **Ramifications.** Slice 15 is in use by real visitors with the new table and columns. New publishes in this walk got thumbnails, but older pieces without one stay without one until the backfill is fixed or each is opened in the editor (LIKELY to work for some; seen once). S15-07.2 should not close S15-07 while P8 reads FAIL unless the owner rules otherwise.
 
+**P8 re-grade record S15-07.1 continuation, run Dec 24, 2026. Claude Code (desktop app) driving the owner's Chrome; model run: Claude Sonnet 5.6 (the lane prompt names 5.5), Medium.** It re-grades P8 only; every other grade above stands. Grades: CONFIRMED was observed; LIKELY fits the evidence but was not proven; NOT CHECKED was not looked at.
+
+**1. Deliverables.** The S15-09 backfill fix is live and the backfill was run once. **P8: PASS with finding** (owner ruling in this lane).
+
+- Pins (CONFIRMED before the pull): `main` `bc9289883d1885f16b1bd029f5242b8042df7e1e`; `docs/slice-15-deploy` `4f656593aa62c1d6556e3ef97a9c780269689397`.
+- Pull (CONFIRMED): through the Replit Git tab only, 6 commits behind and 1 unpushed "Published your App" commit ahead; the pull was not blocked. The pulled `.replit` held `[deployment.database]` with `replitManagedMigrations = false`.
+- Publish: the owner pressed Republish and reported no SQL shown. The merge holds no schema change.
+- Deployed source (CONFIRMED): after the publish, remote `main` was `2e0bfff72bda91830fee44a83c0d9cbfd9d05f9b`, a Replit Agent "Published your App" commit whose only parent is the pin, with the same tree (`c0b19ff86e0f8f5ce9d9bc871233aad45c7db64f`). The live site's script holds the text "Run stopped early".
+
+**2. Functionalities.** The owner pressed "Fill missing thumbnails" once. The page text, word for word:
+
+> Thumbnails saved: 6. Skipped: 2.
+> - Proof 3 editor: sunrise background — No readable image
+> - Proof 4 editor: meadow background — No readable image
+
+No "Run stopped early" line and no generic failure text showed. No second press was made.
+
+| Baseline slug | Title | Result (CONFIRMED in production) |
+|---|---|---|
+| `blank-piece-7` | Proof 1 editor: gem and sunrise | saved (refused with 415 in the walk) |
+| `blank-piece-8` | Proof 2 editor: jewel and meadow | saved (refused with 415 in the walk) |
+| `blank-piece-9` | Proof 3 editor: sunrise background | skipped, named on the page |
+| `blank-piece-10` | Proof 4 editor: meadow background | skipped, named on the page |
+| `sunrise-drift` | Sunrise Drift | saved |
+| `spring-meadow-petals` | Spring Meadow Petals | saved |
+| `quiet-night-sky` | Quiet Night Sky | saved |
+| `spring-jewel-spinner-2` | Spring Jewel Spinner | saved |
+| `blank-piece-2` | (deleted) | not in the run: deleted, no thumbnail |
+| `blank-piece-3` | (deleted) | not in the run: deleted, no thumbnail |
+
+Difference from the expected baseline, and a correction to the walk record: `blank-piece-2` and `blank-piece-3` still carry status `active` but are marked deleted (CONFIRMED). That is why they are not publicly listed. They are not published pieces.
+
+**3. Data structures and algorithms.** Nothing built. Production, read-only:
+
+| Read | Ledger | Files | Pieces | Versions | Published pieces without a thumbnail |
+|---|---|---|---|---|---|
+| Before the publish | 18, ending `0018_file_revisions.sql` | 38 | 32 | 67 | 8 |
+| After the publish, before the run | 18, ending `0018_file_revisions.sql` | 38 | 32 | 67 | 8 |
+| After the run | 18 | 44 | 32 | 67 | 2 (`blank-piece-9`, `blank-piece-10`) |
+
+The walk had read 31 files, 29 pieces and 59 versions. The rise before this lane was not examined.
+
+**4. Testing.** Both skipped pieces render on the live site (CONFIRMED). The owner's words: "The run finished but it looks like 2 were skipped but I'm almost certain that the pieces render properly."
+
+**Finding: a CSS background picture does not reach the thumbnail.**
+
+- CONFIRMED: each skipped piece is a single `div` whose picture is a CSS `background-image` of a `/files/` address, with no canvas, SVG or image element.
+- CONFIRMED in code: for such a piece `src/core/thumbnailCapture.ts` takes its document-snapshot path (an SVG `foreignObject` drawn to a canvas), and reports "No readable image" when no pixel is painted.
+- CONFIRMED by an in-page probe on the live site: the `blank-piece-10` picture loads alone at 640 by 400; as a CSS background inside that kind of snapshot it painted 0 pixels of a 64 by 48 canvas, while a plain colour painted all 3,072.
+- LIKELY: any piece whose only picture is a CSS background gets no thumbnail, on the publish path too, and another backfill run would not change it. The publish path was not tried.
+- For a later fix: the capture must draw CSS background pictures. Not fixed here.
+
+**5. Criteria and pass test.** **P8: PASS with finding.** The run saved 6, showed its result, and named both pieces that still lack a thumbnail with a cause that repeats from the piece's own markup, not from the run. This meets the walk's P8 line ("each that does is named with its cause"). The cause is a gap in the capture, not a fault in the two pieces; the owner ruled PASS with that finding recorded.
+
+What still stands from the walk: P3 paging NOT RUN (the owner's ruling stands); the owner's judgment items 1 to 6 NOT CHECKED, none given in this lane; the keyboard walk NOT RUN; the Clerk development keys finding, unchanged, for a later slice. The walk's pass test therefore still lacks P3 paging and the owner step.
+
+NOT CHECKED in this lane: the run's request statuses and duration; how the six new tiles look; the publish-time thumbnail path.
+
+**Ramifications.** Six older pieces gained tiles. Two published pieces stay without one until the capture draws background pictures. No code changed, nothing merged or deleted. S15-07 and S15-07.1 stay Open.
+
 #### Prompt S15-07.2: merge of `docs/slice-15-deploy`
 
 - **Kind:** merge
