@@ -1,5 +1,5 @@
-import { UPLOAD_SIZE_LABEL, uploadDeleteWarning } from '../../../core/uploadRules.js';
-import { confirmUpload, fetchLibrary, LIBRARY_PAGE_SIZE, type LibraryOptions } from './uploadsApi';
+import { UPLOAD_SIZE_LABEL, uploadDeleteWarning, uploadReplaceWarning } from '../../../core/uploadRules.js';
+import { fetchLibrary, LIBRARY_PAGE_SIZE, replaceUploadContent, restoreUpload, updateFileDetails } from './uploadsApi';
 import { FileStatusBadge } from '../../components/FileStatusBadge';
 import { useAuth } from '@clerk/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -20,14 +20,16 @@ type UploadedFile = {
   createdAt: string;
   access: string;
   title: string | null;
+  description: string;
   altText: string | null;
   state: 'draft' | 'ready';
   usedIn: { title: string; status: 'draft' | 'active' | 'archived' }[];
+  hasPrevious: boolean;
 };
 type UploadsApiError = Error & { status: number; code: string };
 type UploadsApi = {
   fetchUploads(token: string, deleteId?: string): Promise<UploadedFile[] | void>;
-  uploadFile(token: string, file: File, role: UploadRole): Promise<void>;
+  uploadFile(token: string, file: File, role: UploadRole, again?: boolean): Promise<void>;
 };
 
 function isApiError(error: unknown): error is UploadsApiError {
@@ -37,6 +39,7 @@ function isApiError(error: unknown): error is UploadsApiError {
 function messageFor(error: unknown): string {
   if (isApiError(error) && error.status === 413) return `That file is larger than ${UPLOAD_SIZE_LABEL}.`;
   if (isApiError(error) && error.code === 'role_mismatch') return 'That file does not match your choice. Pick the other kind, or another file.';
+  if (isApiError(error) && error.code === 'possible_duplicate') return 'possible_duplicate';
   if (isApiError(error) && error.code === 'model_not_single_file') return 'This model points to other files. Export it as a single .glb file and upload that.';
   if (isApiError(error) && error.code === 'storage_unavailable') return 'Uploads are not available right now.';
   if (isApiError(error) && (error.code === 'wrong_type' || error.code === 'invalid')) return 'That file is not a PNG, JPEG, GIF, WebP, GLB or glTF, so it was not uploaded.';
@@ -74,25 +77,34 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
   const [uploadMessage, setUploadMessage] = useState('');
   const [confirmId, setConfirmId] = useState('');
   const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
   const [altText, setAltText] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [confirmError, setConfirmError] = useState('');
+  const [duplicateWarning, setDuplicateWarning] = useState(false);
+  const [replaceId, setReplaceId] = useState('');
+  const [replaceFile, setReplaceFile] = useState<File | null>(null);
+  const [replaceError, setReplaceError] = useState('');
+  const [restoreId, setRestoreId] = useState('');
+  const [restoreError, setRestoreError] = useState('');
   const [askingId, setAskingId] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
   const [deleted, setDeleted] = useState(false);
   const keepButton = useRef<HTMLButtonElement>(null);
+  const safeChoice = useRef<HTMLButtonElement>(null);
   const deletedMessage = useRef<HTMLParagraphElement>(null);
   const returnFocusTo = useRef('');
 
   // The pressed button leaves the page, so the focus is placed by hand for keyboard users.
   useEffect(() => {
     if (askingId) keepButton.current?.focus();
+    else if (replaceId || restoreId) safeChoice.current?.focus();
     else if (returnFocusTo.current) {
       document.getElementById(`delete-${returnFocusTo.current}`)?.focus();
       returnFocusTo.current = '';
     }
-  }, [askingId, deleteFailed]);
+  }, [askingId, deleteFailed, replaceId, restoreId]);
   useEffect(() => { if (deleted) deletedMessage.current?.focus(); }, [deleted]);
 
   function changeQuery(changes: Record<string, string | undefined>, replace = false) {
@@ -161,13 +173,30 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
       setUploadMessage(role === 'audio' ? 'Uploaded. Your audio is ready.' : 'Uploaded. Confirm the file with a title and alt text.');
     } catch (error) {
       if (isApiError(error) && error.status === 401) navigate('/sign-in');
+      else if (messageFor(error) === 'possible_duplicate') setDuplicateWarning(true);
       else setUploadMessage(messageFor(error));
     } finally { setUploading(false); }
+  }
+
+  async function uploadAnyway() {
+    if (!selected || !role || uploading) return;
+    setUploading(true); setDuplicateWarning(false);
+    try {
+      const token = await getToken();
+      if (!token) { navigate('/sign-in'); return; }
+      await api.uploadFile(token, selected, role, true);
+      setSelected(null); setRole('');
+      const input = document.getElementById('uploads-file') as HTMLInputElement | null;
+      if (input) input.value = '';
+      load(); setUploadMessage('Uploaded.');
+    } catch (error) { setUploadMessage(messageFor(error)); }
+    finally { setUploading(false); }
   }
 
   function openConfirm(file: UploadedFile) {
     setConfirmId(file.id);
     setTitle(file.title ?? '');
+    setDescription(file.description ?? '');
     setAltText(file.altText ?? '');
     setConfirmError('');
     setAskingId('');
@@ -175,19 +204,44 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
 
   async function confirm(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!title.trim() || !altText.trim() || confirming) return;
+    const editing = files.find(file => file.id === confirmId);
+    if (!title.trim() || (editing?.role !== 'audio' && !altText.trim()) || confirming) return;
     setConfirming(true);
     setConfirmError('');
     try {
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
-      await confirmUpload(token, confirmId, title, altText);
+      await updateFileDetails(token, confirmId, title, description, editing?.role === 'audio' ? null : altText);
       setConfirmId('');
+      setUploadMessage('Saved details.');
       load();
     } catch (error) {
       if (isApiError(error) && error.status === 401) navigate('/sign-in');
       else setConfirmError('We could not confirm this file. Check the title and alt text and try again.');
     } finally { setConfirming(false); }
+  }
+
+  async function replace(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!replaceFile) return;
+    setReplaceError('');
+    try {
+      const token = await getToken();
+      if (!token) { navigate('/sign-in'); return; }
+      await replaceUploadContent(token, replaceId, replaceFile);
+      setReplaceId(''); setReplaceFile(null); load();
+      setUploadMessage('File replaced. Visitors see the change at once.');
+    } catch (error) { setReplaceError(messageFor(error)); }
+  }
+
+  async function restore(id: string) {
+    setRestoreError('');
+    try {
+      const token = await getToken();
+      if (!token) { navigate('/sign-in'); return; }
+      await restoreUpload(token, id);
+      setRestoreId(''); load(); setUploadMessage('Previous file restored.');
+    } catch { setRestoreError('We could not restore this file. Try again.'); }
   }
 
   function ask(id: string) {
@@ -237,7 +291,8 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
       <input id="uploads-file" className="uploads__file" type="file" accept="audio/mpeg,audio/wav,audio/ogg,.mp3,.wav,.ogg,image/png,image/jpeg,image/gif,image/webp,.png,.jpg,.jpeg,.gif,.webp,.glb,.gltf,model/gltf-binary,model/gltf+json" onChange={(event) => setSelected(event.currentTarget.files?.[0] ?? null)} />
       <p className="uploads__limit">Up to {UPLOAD_SIZE_LABEL} per file.</p>
       <button className="button" type="submit" disabled={!role || !selected || uploading}>{uploading ? 'Uploading…' : 'Upload'}</button>
-      {uploadMessage && <p className={uploadMessage.startsWith('Uploaded.') ? 'uploads__success' : 'uploads__error'} role={uploadMessage.startsWith('Uploaded.') ? 'status' : 'alert'}>{uploadMessage}</p>}
+      {duplicateWarning && <div className="uploads__question" role="group" aria-label="Possible duplicate upload"><p>This file has the same name and size as one already in your library.</p><button className="button" type="button" disabled={uploading} onClick={() => void uploadAnyway()}>Upload anyway?</button><button className="button--secondary" type="button" onClick={() => setDuplicateWarning(false)}>Keep existing</button></div>}
+      {uploadMessage && <p className={uploadMessage === 'possible_duplicate' ? 'uploads__error' : uploadMessage.startsWith('Uploaded.') || uploadMessage.startsWith('Saved') || uploadMessage.startsWith('File replaced') || uploadMessage.startsWith('Previous file') ? 'uploads__success' : 'uploads__error'} role={uploadMessage === 'possible_duplicate' ? 'alert' : uploadMessage.startsWith('Uploaded.') || uploadMessage.startsWith('Saved') || uploadMessage.startsWith('File replaced') || uploadMessage.startsWith('Previous file') ? 'status' : 'alert'}>{uploadMessage}</p>}
     </form>
     <p className="uploads__privacy">A file stays private until you publish a piece that uses it.</p>
     <section className="uploads__list" aria-labelledby="uploads-list-heading">
@@ -265,14 +320,31 @@ export default function UploadsPage({ api }: { api: UploadsApi }) {
           : <ul className={`library-files library-files--${view}`}>{files.map((file) => <li className="uploads__row" key={file.id}>
             {file.role === 'image' ? <img loading="lazy" className="uploads__thumbnail" src={`/files/${encodeURIComponent(file.id)}?access=${encodeURIComponent(file.access)}`} alt="" /> : <span className="uploads__model">{file.role === 'audio' ? 'Audio' : '3D model'}</span>}
             <div className="uploads__details"><strong>{file.title || file.name}</strong>{file.title && file.title !== file.name && <span className="uploads__filename">{file.name}</span>}<span>{file.role === 'image' ? 'Picture' : file.role === 'audio' ? 'Audio' : '3D model'}</span><FileStatusBadge state={file.state} audio={file.role === 'audio'} /><span>{formatSize(file.sizeBytes)}</span><time dateTime={file.createdAt}>{new Date(file.createdAt).toLocaleDateString()}</time><p className="uploads__used">{file.usedIn.length === 0 ? 'Not used in any piece.' : `Used in: ${file.usedIn.map((piece) => piece.title).join(', ')}`}</p></div>
-            {file.role !== 'audio' && confirmId !== file.id && <button className="button--secondary uploads__delete" type="button" onClick={() => openConfirm(file)}>{file.state === 'ready' ? 'Edit details' : 'Confirm file'}</button>}
+            {confirmId !== file.id && <button className="button--secondary uploads__delete" type="button" onClick={() => openConfirm(file)}>{file.state === 'ready' ? 'Edit details' : 'Add details'}</button>}
             {confirmId === file.id && <form className="uploads__question" onSubmit={event => void confirm(event)}>
               <label style={{ width: '100%' }}>Title<input required maxLength={120} value={title} onChange={event => setTitle(event.target.value)} style={detailFieldStyle} /></label>
-              <label style={{ width: '100%' }}>Alt text<textarea required maxLength={500} value={altText} onChange={event => setAltText(event.target.value)} style={detailFieldStyle} /></label>
+              <label style={{ width: '100%' }}>Description<textarea maxLength={2000} value={description} onChange={event => setDescription(event.target.value)} style={detailFieldStyle} /></label>
+              {file.role !== 'audio' && <label style={{ width: '100%' }}>Alt text<textarea required maxLength={500} value={altText} onChange={event => setAltText(event.target.value)} style={detailFieldStyle} /></label>}
               {confirmError && <p className="uploads__error" role="alert">{confirmError}</p>}
               <button className="button" type="submit" disabled={confirming}>Save details</button>
               <button className="button--secondary" type="button" disabled={confirming} onClick={() => setConfirmId('')}>Cancel</button>
             </form>}
+            <button className="button--secondary uploads__delete" type="button" onClick={() => document.getElementById(`replace-file-${file.id}`)?.click()}>Replace file</button>
+            <input id={`replace-file-${file.id}`} className="uploads__replace-input" type="file" tabIndex={-1} aria-label={`Choose replacement for ${file.name}`} onChange={event => { setReplaceFile(event.currentTarget.files?.[0] ?? null); setReplaceId(file.id); setReplaceError(''); }} />
+            {replaceId === file.id && <form className="uploads__question" onSubmit={event => void replace(event)}>
+              <p>{uploadReplaceWarning(file.usedIn)}{file.role !== 'audio' ? ` Check the current alt text: ${file.altText ?? 'none set'}.` : ''}</p>
+              {replaceFile && <p>Selected: {replaceFile.name}</p>}
+              {replaceError && <p className="uploads__error" role="alert">{replaceError}</p>}
+              <button className="button" type="submit" disabled={!replaceFile}>Replace file</button>
+              <button className="button--secondary" ref={safeChoice} type="button" onClick={() => { setReplaceId(''); setReplaceFile(null); }}>Keep current file</button>
+            </form>}
+            {file.hasPrevious && restoreId !== file.id && <button className="button--secondary uploads__delete" type="button" onClick={() => setRestoreId(file.id)}>Restore previous file</button>}
+            {restoreId === file.id && <div className="uploads__question" role="group" aria-labelledby={`restore-question-${file.id}`}>
+              <p id={`restore-question-${file.id}`}>Restore the previous file? This swaps the current file into the previous slot, so you can undo this restore.</p>
+              {restoreError && <p className="uploads__error" role="alert">{restoreError}</p>}
+              <button className="button" type="button" onClick={() => void restore(file.id)}>Restore previous file</button>
+              <button className="button--secondary" ref={safeChoice} type="button" onClick={() => setRestoreId('')}>Keep current file</button>
+            </div>}
             {askingId === file.id ? (
               <div className="uploads__question" role="group" aria-labelledby={`delete-question-${file.id}`}>
                 <p id={`delete-question-${file.id}`}>{uploadDeleteWarning(file.usedIn)}</p>

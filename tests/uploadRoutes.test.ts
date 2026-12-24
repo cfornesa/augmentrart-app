@@ -18,6 +18,7 @@ function makeFixture() {
   const records: FileRecord[] = [];
   const deletedIds = new Set<string>();
   const objects = new Map<string, Buffer>();
+  const previous = new Map<string, Array<Pick<FileRecord, 'objectName' | 'contentType' | 'sizeBytes' | 'originalName'>>>();
   let failPut = false;
   let failInsert = false;
   const store: FileStore = {
@@ -33,11 +34,30 @@ function makeFixture() {
       Object.assign(record, { title, altText, confirmedAt: new Date().toISOString() });
       return record;
     },
+    async updateDetails(id, artistId, title, description, altText) {
+      const record = records.find(file => file.id === id && file.artistId === artistId && !deletedIds.has(id));
+      if (!record) return null;
+      Object.assign(record, { title, description, altText, confirmedAt: new Date().toISOString() }); return record;
+    },
+    async hasDuplicate(artistId, name, size) { return records.some(file => file.artistId === artistId && file.originalName === name && file.sizeBytes === size && !deletedIds.has(file.id)); },
+    async isThumbnail() { return false; },
+    async replaceContent(id, artistId, content) {
+      const record = records.find(file => file.id === id && file.artistId === artistId && !deletedIds.has(id));
+      if (!record) return null;
+      const stack = previous.get(id) ?? []; stack.push({ objectName: record.objectName, contentType: record.contentType, sizeBytes: record.sizeBytes, originalName: record.originalName }); previous.set(id, stack);
+      Object.assign(record, content, { revision: (record.revision ?? 1) + 1 }); return record;
+    },
+    async restorePrevious(id, artistId) {
+      const record = records.find(file => file.id === id && file.artistId === artistId && !deletedIds.has(id)); const stack = previous.get(id);
+      if (!record || !stack?.length) return null;
+      const content = stack.pop()!; stack.push({ objectName: record.objectName, contentType: record.contentType, sizeBytes: record.sizeBytes, originalName: record.originalName });
+      Object.assign(record, content, { revision: (record.revision ?? 1) + 1 }); return record;
+    },
     async listLibrary(artistId, query) {
       const files = records.filter(record => record.artistId === artistId && !deletedIds.has(record.id) &&
         (!query.ids || query.ids.includes(record.id)) && (!query.kind || record.role === query.kind || (query.kind === 'image,model' && record.role !== 'audio')) &&
         (!query.state || (record.role === 'audio' || record.confirmedAt ? 'ready' : 'draft') === query.state) &&
-        (!query.q || [record.originalName, record.title, record.altText].some(value => value?.toLowerCase().includes(query.q!.toLowerCase()))));
+        (!query.q || [record.originalName, record.title, record.description, record.altText].some(value => value?.toLowerCase().includes(query.q!.toLowerCase()))));
       return { total: files.length, files: files.slice(query.offset ?? 0, (query.offset ?? 0) + (query.ids ? 100 : query.limit ?? 24)).map(record => ({ ...record, usedIn: [] })) };
     },
     async softDelete(id, artistId) {
@@ -46,12 +66,12 @@ function makeFixture() {
       deletedIds.add(record.id);
       return true;
     },
-    async findLiveForLiveArtist() { return null; },
-    async findForServing() { return null; },
+    async findLiveForLiveArtist(id) { return records.find(file => file.id === id && !deletedIds.has(id)) ?? null; },
+    async findForServing(id) { const file = records.find(record => record.id === id && !deletedIds.has(id)); return file ? { file, isPublic: true } : null; },
   };
   const storage: FileStorage = {
     async put(name, bytes) { if (failPut) throw new Error('put failure'); objects.set(name, bytes); },
-    async read() { throw new Error('unused'); },
+    async read(name) { const bytes = objects.get(name); if (!bytes) throw new Error('missing object'); return Readable.from([bytes]); },
     async remove(name) { objects.delete(name); },
   };
   const app = express();
@@ -105,6 +125,46 @@ test('uploads accepted types, records byte-derived types, and lists only the art
     assert.equal(ownFiles.maxBytes, MAX_UPLOAD_BYTES);
     assert.equal('objectName' in ownFiles.files[0]!, false);
     assert.deepEqual(ownFiles.files[0]!.usedIn, []);
+  });
+});
+
+test('duplicate uploads warn, while again=1 accepts them', async () => {
+  await withServer(async (url, fixture) => {
+    const upload = () => fetch(`${url}/api/uploads?role=image&name=same.png`, { method: 'POST', headers: { authorization: 'Bearer owner', 'content-type': 'application/octet-stream' }, body: new Uint8Array(pngBytes()) });
+    assert.equal((await upload()).status, 201);
+    const duplicate = await upload(); assert.equal(duplicate.status, 409); assert.deepEqual(await duplicate.json(), { error: 'possible_duplicate' });
+    const accepted = await fetch(`${url}/api/uploads?role=image&name=same.png&again=1`, { method: 'POST', headers: { authorization: 'Bearer owner', 'content-type': 'application/octet-stream' }, body: new Uint8Array(pngBytes()) });
+    assert.equal(accepted.status, 201); assert.equal(fixture.records.length, 2);
+  });
+});
+
+test('details and replace are owner scoped, and restore swaps revisions without deleting stored objects', async () => {
+  await withServer(async (url, fixture) => {
+    const headers = { authorization: 'Bearer owner', 'content-type': 'application/octet-stream' };
+    const upload = await fetch(`${url}/api/uploads?role=image&name=old.png`, { method: 'POST', headers, body: new Uint8Array(pngBytes()) });
+    const { file } = await upload.json() as { file: { id: string } };
+    const details = (token: string, data: unknown) => fetch(`${url}/api/uploads/${file.id}/details`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(data) });
+    assert.equal((await details('other', { title: 'Title', description: '', altText: 'A picture' })).status, 404);
+    assert.equal((await details('owner', { title: 'Title', description: 'Searchable detail', altText: 'A picture' })).status, 200);
+    const mismatch = await fetch(`${url}/api/uploads/${file.id}/content`, { method: 'PUT', headers, body: new Uint8Array(glbBytes()) });
+    assert.equal(mismatch.status, 415); assert.equal(fixture.objects.size, 1);
+    fixture.app.use(createFileRoutes(fixture.store, fixture.storage));
+    const fileUrl = `${url}/files/${file.id}`;
+    const oldBytes = await (await fetch(fileUrl)).arrayBuffer();
+    fixture.failPut = true;
+    const failed = await fetch(`${url}/api/uploads/${file.id}/content`, { method: 'PUT', headers, body: new Uint8Array(jpegBytes()) });
+    assert.equal(failed.status, 503); assert.equal(fixture.records[0]?.contentType, 'image/png');
+    assert.deepEqual(Buffer.from(await (await fetch(fileUrl)).arrayBuffer()), Buffer.from(oldBytes));
+    fixture.failPut = false;
+    const replaced = await fetch(`${url}/api/uploads/${file.id}/content?name=new.jpg`, { method: 'PUT', headers, body: new Uint8Array(jpegBytes()) });
+    assert.equal(replaced.status, 200); assert.equal(fixture.records[0]?.contentType, 'image/jpeg');
+    const stranger = await fetch(`${url}/api/uploads/${file.id}/restore`, { method: 'POST', headers: { authorization: 'Bearer other' } });
+    assert.equal(stranger.status, 404);
+    const restored = await fetch(`${url}/api/uploads/${file.id}/restore`, { method: 'POST', headers: { authorization: 'Bearer owner' } });
+    assert.equal(restored.status, 200); assert.equal(fixture.records[0]?.contentType, 'image/png');
+    const undone = await fetch(`${url}/api/uploads/${file.id}/restore`, { method: 'POST', headers: { authorization: 'Bearer owner' } });
+    assert.equal(undone.status, 200); assert.equal(fixture.records[0]?.contentType, 'image/jpeg');
+    assert.ok(fixture.objects.size >= 2);
   });
 });
 
