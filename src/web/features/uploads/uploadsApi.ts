@@ -15,6 +15,23 @@ export type UploadedFile = {
 import { ApiError as UploadsApiError, requestJson } from '../../request.js';
 export { UploadsApiError };
 
+export type LibraryOptions = {
+  kind?: 'image' | 'model' | 'audio';
+  state?: 'draft' | 'ready';
+  q?: string;
+  sort?: 'date' | 'name' | 'size';
+  offset: number;
+};
+export const LIBRARY_PAGE_SIZE = 24;
+
+export async function fetchLibrary(token: string, options: LibraryOptions): Promise<{ files: UploadedFile[]; total: number; maxBytes: number }> {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(options)) if (value !== undefined && value !== '') params.set(key, String(value));
+  const result = await requestJson<{ files: UploadedFile[]; total: number; maxBytes: number }>(`/api/uploads?${params}`, token);
+  if (!Array.isArray(result.files) || !Number.isSafeInteger(result.total) || result.total < 0) throw new UploadsApiError(200, 'invalid_response');
+  return result;
+}
+
 // With `deleteId`, deletes that file instead of listing, as the profile call does for the account.
 export async function fetchUploads(token: string, deleteId?: string): Promise<UploadedFile[] | void> {
   if (deleteId) {

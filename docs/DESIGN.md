@@ -753,6 +753,8 @@ Scope level only; the slice 15 planning pass sets screens and words. Editor plac
 - A same-name, same-size upload asks "Upload anyway?".
 - The picker in the editor and on the create screen searches and pages the same list.
 
+**S15-03.1 build record.** CONFIRMED in the implementation: the library page has kind and Needs confirm filters, search, sorting, grid/list and paging in the address. Ready and Draft have distinct shapes and words. Audio explains that it needs no confirm step. Picker paging and search remain S15-03.2. The signed-in browser walk remains unverified locally.
+
 **Other screens.**
 
 - Create: "You have N of 10 runs left. Each run comes back 24 hours after you use it."

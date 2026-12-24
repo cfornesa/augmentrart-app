@@ -202,3 +202,47 @@ test('uploads, attaches, publishes, protects, and soft-deletes pictures, models,
     }
   }
 });
+
+test('media library pages, filters and restores its address with keyboard controls', async ({ page }) => {
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: process.env.E2E_CLERK_USER_EMAIL! });
+  const authorization = await bearerHeader(page);
+  const me = await page.request.get('/api/me', { headers: { Authorization: authorization } });
+  const { artist } = await me.json() as { artist: { slug: string } };
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  const prefix = `library-${randomBytes(6).toString('hex')}`;
+  try {
+    const owner = await pool.query<{ id: number }>('SELECT id FROM artists WHERE slug = $1', [artist.slug]);
+    await pool.query(`INSERT INTO files (id, artist_id, object_name, role, content_type, size_bytes, original_name, title, alt_text, confirmed_at, created_at)
+      SELECT md5($1::text || ':' || n), $2, 'uploads/library-test/' || $1::text || '/' || n, 'image', 'image/png', n,
+        $1::text || '-' || n, $1::text || '-' || n, 'alt ' || n,
+        CASE WHEN n % 2 = 0 THEN NOW() ELSE NULL END, NOW() + n * interval '1 second'
+      FROM generate_series(1, 501) n`, [prefix, owner.rows[0]!.id]);
+    await page.route('**/files/**', route => route.fulfill({ contentType: 'image/png', body: pngBytes() }));
+    await page.goto(`/workspace/uploads?q=${prefix}`);
+    await expect(page.getByText('501 files', { exact: true })).toBeVisible();
+    await expect(page.locator('.uploads__row')).toHaveCount(24);
+    await page.getByRole('button', { name: 'Next' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Page 2 of 21')).toBeVisible();
+    await expect(page).toHaveURL(/offset=24/);
+    await page.getByRole('button', { name: 'List', exact: true }).click();
+    await expect(page).toHaveURL(/view=list/);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('Page 2 of 21')).toBeVisible();
+    await page.getByLabel('State', { exact: true }).selectOption('draft');
+    await expect(page.getByText('251 files', { exact: true })).toBeVisible();
+    await page.getByLabel('Kind', { exact: true }).selectOption('audio');
+    await expect(page.getByText('No files match these choices.')).toBeVisible();
+    await page.getByLabel('Kind', { exact: true }).selectOption('');
+    await page.getByLabel('State', { exact: true }).selectOption('');
+    await page.getByLabel('Sort by').selectOption('size');
+    await expect(page.locator('.uploads__row').first()).toContainText(`${prefix}-501`);
+    await page.getByLabel('Search files').fill(`${prefix}-1`);
+    await expect(page.getByText('Draft: needs title and alt text').first()).toBeVisible();
+    await page.getByLabel('Search files').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByLabel('Sort by')).toBeFocused();
+  } finally { await pool.end(); }
+});
