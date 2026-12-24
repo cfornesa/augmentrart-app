@@ -5,7 +5,10 @@ import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { resolve } from 'node:path';
 
-test('publish feedback reports capture success, failure and timeout without blocking publish', async ({ page }) => {
+for (const [mode, result] of [
+  ['success', 'Picture thumbnail saved.'], ['tile', 'Title tile saved.'], ['many', 'Picture thumbnail saved.'],
+  ['failure', 'Thumbnail could not be saved.'], ['timeout', 'Thumbnail could not be saved.'],
+] as const) test('publish feedback: ' + mode, async ({ page }) => {
   const app = express();
   const vite = await createServer({ configFile: false, server: { middlewareMode: true },
     plugins: [{ name: 'walk-fixes-auth', enforce: 'pre', resolveId(id) { if (id === '@clerk/react') return resolve('tests/walkFixesAuth.ts'); } }] });
@@ -25,18 +28,15 @@ test('publish feedback reports capture success, failure and timeout without bloc
     await title.press('Tab');
     await expect(page.getByRole('alert')).toHaveText('You already have a piece called Taken title. Choose another title.');
 
-    for (const [mode, result] of [
-      ['success', 'Thumbnail saved'],
-      ['failure', 'Thumbnail could not be made. Open the editor to try again.'],
-      ['timeout', 'Thumbnail could not be made. Open the editor to try again.'],
-    ] as const) {
-      await page.goto(base + '/workspace/piece/test/publish?capture=' + mode);
-      const publish = page.getByRole('button', { name: 'Publish with this description' });
-      await expect(publish).toBeVisible();
-      await publish.click();
-      await expect(page.getByRole('status')).toContainText('Making the thumbnail');
-      await expect(page.getByRole('status')).toContainText(result);
-      await expect(page.getByRole('status')).toContainText('Published.');
-    }
+    await page.goto(base + '/workspace/piece/test/publish?capture=' + mode);
+    const publish = page.getByRole('button', { name: 'Publish with this description' });
+    await expect(publish).toBeVisible();
+    await publish.click();
+    await expect(page.getByRole('status')).toContainText('Making the thumbnail');
+    await expect(page.getByRole('status')).toContainText(result);
+    await expect(page.getByRole('status')).toContainText('Published.');
+    await page.getByRole('button', { name: 'Unpublish' }).click();
+    await expect(page.getByRole('status')).not.toContainText('thumbnail saved');
+    await expect(page.getByRole('status')).not.toContainText('Title tile saved.');
   } finally { server.close(); await vite.close(); }
 });

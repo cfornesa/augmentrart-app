@@ -17,7 +17,7 @@ function stateWord(status: PublishingPiece['status']) {
 type CaptureServices = {
   read(token: string, slug: string): Promise<{ piece: { title: string }; version: { id: number; thumbnailFileId?: string | null; htmlCode: string; cssCode: string; generatedCode: string; mediaRefs?: Array<{ fileId: string }> } }>;
   files(token: string, query: { ids?: string[] }): Promise<{ files: Array<{ id: string; access: string }> }>;
-  capture(token: string, id: number, code: { htmlCode: string; cssCode: string; generatedCode: string }, title: string, access: Record<string, string>): Promise<string | null>;
+  capture(token: string, id: number, code: { htmlCode: string; cssCode: string; generatedCode: string }, title: string, access: Record<string, string>, forceTile?: boolean): Promise<string | null>;
 };
 
 export default function PublishPage({ api, captureServices }: { api: Api; captureServices: CaptureServices }) {
@@ -51,7 +51,7 @@ export default function PublishPage({ api, captureServices }: { api: Api; captur
   }, [isLoaded, isSignedIn, load, navigate]);
 
   async function move(to: PublishingPiece['status'], text: string, nextDescription?: string) {
-    setBusy(true); setError(''); setMessage('');
+    setBusy(true); setError(''); setMessage(''); setCaptureMessage('');
     try {
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
@@ -62,16 +62,22 @@ export default function PublishPage({ api, captureServices }: { api: Api; captur
           const current = await captureServices.read(token, slug);
           if (!current.version.thumbnailFileId) {
             const ids = [...new Set([...referencedFileIds(current.version), ...(current.version.mediaRefs ?? []).map(ref => ref.fileId)])];
-            const files = ids.length ? await captureServices.files(token, { ids }) : { files: [] };
-            const access = Object.fromEntries(files.files.map(file => [file.id, file.access]));
-            const saved = await captureServices.capture(token, current.version.id, current.version, current.piece.title, access);
-            thumbnailResult = saved ? 'Thumbnail saved' : 'Thumbnail could not be made. Open the editor to try again.';
-          } else thumbnailResult = 'Thumbnail saved';
-        } catch { thumbnailResult = 'Thumbnail could not be made. Open the editor to try again.'; }
-        setCaptureMessage(thumbnailResult);
+            const access: Record<string, string> = {};
+            let missingFiles = false;
+            try {
+              for (let i = 0; i < ids.length; i += 100) {
+                const files = await captureServices.files(token, { ids: ids.slice(i, i + 100) });
+                for (const file of files.files) access[file.id] = file.access;
+              }
+            } catch { missingFiles = true; }
+            missingFiles ||= ids.some(id => !access[id]);
+            const saved = await captureServices.capture(token, current.version.id, current.version, current.piece.title, access, missingFiles);
+            thumbnailResult = saved?.startsWith('title-tile:') ? 'Title tile saved.' : saved ? 'Picture thumbnail saved.' : 'Thumbnail could not be saved.';
+          } else thumbnailResult = 'Thumbnail already saved.';
+        } catch { thumbnailResult = 'Thumbnail could not be saved.'; }
       }
       const updated = await api.changeStatus(token, slug, to, nextDescription);
-      setPiece(updated); setDescription(updated.description); setMessage(text);
+      setPiece(updated); setDescription(updated.description); setCaptureMessage(thumbnailResult); setMessage(text);
     } catch (cause) {
       setError(cause instanceof Error && 'status' in cause && cause.status === 409 ? 'not_allowed' : 'failure');
     } finally { setBusy(false); }
@@ -122,7 +128,7 @@ export default function PublishPage({ api, captureServices }: { api: Api; captur
       <button className="button" disabled={busy} onClick={() => void move('draft', 'Back in drafts. Only you can see it.')}>Move to drafts</button>
     </div>}
     {piece.status === 'draft' && <p className="publishing__note">The description is optional. You can publish without one.</p>}
-    {(captureMessage || message) && <p className="publishing__success" role="status">{captureMessage} {message}{message && (piece.status === 'active' ? publicLink : workspaceLink)}</p>}
+    {(captureMessage || message) && <p className="publishing__success" role="status">{captureMessage} {message} {message && (piece.status === 'active' ? publicLink : workspaceLink)}</p>}
     {piece.status === 'active' && <p className="publishing__public-link">Public address: {publicLink}</p>}
   </main>;
 }

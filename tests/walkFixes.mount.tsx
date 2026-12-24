@@ -23,11 +23,18 @@ const publishingApi = {
   saveDescription: async () => ({ slug: 'test', title: 'Current title', description: '', status: 'draft' as const }),
 };
 const mode = new URLSearchParams(window.location.search).get('capture');
+const manyIds = Array.from({ length: 101 }, (_, i) => i.toString(16).padStart(32, '0'));
 const captureServices = {
-  read: async () => ({ piece: { title: 'Current title' }, version }),
-  files: async () => ({ files: [] }),
-  capture: async () => {
+  read: async () => ({ piece: { title: 'Current title' }, version: mode === 'many'
+    ? { ...version, htmlCode: manyIds.map(id => '<img src="/files/' + id + '">').join('') } : version }),
+  files: async (_token: string, query: { ids?: string[] }) => {
+    if ((query.ids?.length ?? 0) > 100) throw new Error('Too many IDs');
+    return { files: (query.ids ?? []).map(id => ({ id, access: 'access' })) };
+  },
+  capture: async (_token: string, _id: number, _code: unknown, _title: string, access: Record<string, string>) => {
     await new Promise(resolve => window.setTimeout(resolve, 350));
+    if (mode === 'many' && Object.keys(access).length !== 101) throw new Error('Missing files');
+    if (mode === 'tile') return 'title-tile:thumbnail-id';
     if (mode === 'failure') return null;
     if (mode === 'timeout') throw new Error('Capture timed out');
     return 'thumbnail-id';

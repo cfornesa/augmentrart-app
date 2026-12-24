@@ -22,7 +22,27 @@ function captureThumbnailResult(code: VersionCode, title: string, access: Record
       if (done) return;
       done = true; clearTimeout(timer); window.removeEventListener('message', receive); host.remove(); resolve({ blob, cause });
     }
-    function receive(event: MessageEvent) {
+    async function receive(event: MessageEvent) {
+      if (event.source !== frame.contentWindow) return;
+      if (event.data?.type === 'augmentrart:thumbnail-image') {
+        const { id, url } = event.data;
+        if (!Number.isSafeInteger(id) || typeof url !== 'string') return;
+        let data: string | null = null;
+        try {
+          const address = new URL(url, location.href);
+          if (!['http:', 'https:'].includes(address.protocol)) return;
+          const response = await fetch(address.href, { credentials: 'omit' });
+          const blob = await response.blob();
+          if (response.ok && blob.type.startsWith('image/') && blob.size <= 10_000_000) {
+            data = await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(blob);
+            });
+          }
+        } catch {}
+        frame.contentWindow?.postMessage({ type: 'augmentrart:thumbnail-image-result', id, data }, '*');
+        return;
+      }
       if (event.source !== frame.contentWindow || event.data?.type !== 'augmentrart:thumbnail' || event.data.request !== request) return;
       const image = event.data.image;
       if (image === null) { finish(null, typeof event.data.cause === 'string' ? event.data.cause.slice(0, 120) : 'Capture returned no image'); return; }
@@ -35,7 +55,7 @@ function captureThumbnailResult(code: VersionCode, title: string, access: Record
     }
     const timer = window.setTimeout(() => finish(null, 'Capture timed out'), 12000);
     window.addEventListener('message', receive);
-    frame.onload = () => frame.contentWindow?.postMessage({ type: 'augmentrart:capture', request }, '*');
+    frame.onload = () => frame.contentWindow?.postMessage({ type: 'augmentrart:capture', request, placed: /data-media-id\s*=|augmentrart-placement:start/.test(code.htmlCode) }, '*');
     frame.srcdoc = buildPieceDocument({ title, thumbnailCapture: true, version: {
       htmlCode: addFileAccess(code.htmlCode, access), cssCode: addFileAccess(code.cssCode, access),
       generatedCode: addFileAccess(code.generatedCode, access),
@@ -43,6 +63,18 @@ function captureThumbnailResult(code: VersionCode, title: string, access: Record
     shadow.append(frame);
     document.body.append(host);
   });
+}
+
+function titleTile(title: string): Promise<Blob> {
+  const canvas = document.createElement('canvas');
+  canvas.width = 640; canvas.height = 480;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return Promise.reject(new Error('Canvas unavailable'));
+  ctx.fillStyle = '#242637'; ctx.fillRect(0, 0, 640, 480);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 32px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(title || 'Untitled', 320, 240, 560);
+  return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Tile unavailable')), 'image/png'));
 }
 
 export async function storeThumbnail(token: string, versionId: number, blob: Blob, backfill = false): Promise<string> {
@@ -87,9 +119,12 @@ export async function runThumbnailBackfill(next: (after: number) => Promise<Cand
 }
 
 export const thumbnailApi = {
-  async capture(token: string, id: number, code: VersionCode, title: string, access: Record<string, string>) {
-    const blob = await captureThumbnail(code, title, access);
-    return blob ? storeThumbnail(token, id, blob) : null;
+  async capture(token: string, id: number, code: VersionCode, title: string, access: Record<string, string>, forceTile = false) {
+    let blob: Blob | null = null;
+    try { if (!forceTile) blob = await captureThumbnail(code, title, access); } catch {}
+    if (blob) return storeThumbnail(token, id, blob);
+    const saved = await storeThumbnail(token, id, await titleTile(title));
+    return 'title-tile:' + saved;
   },
   async url(token: string, id: number) {
     return (await requestJson<{ url: string | null }>(`/api/thumbnails/${id}`, token)).url;
