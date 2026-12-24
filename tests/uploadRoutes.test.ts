@@ -34,6 +34,13 @@ function makeFixture() {
       return record;
     },
     async listLiveForArtist(artistId) { return records.filter((record) => record.artistId === artistId && !deletedIds.has(record.id)).map((record) => ({ ...record, usedIn: [] })); },
+    async listLibrary(artistId, query) {
+      const files = records.filter(record => record.artistId === artistId && !deletedIds.has(record.id) &&
+        (!query.kind || record.role === query.kind || (query.kind === 'image,model' && record.role !== 'audio')) &&
+        (!query.state || (record.role === 'audio' || record.confirmedAt ? 'ready' : 'draft') === query.state) &&
+        (!query.q || [record.originalName, record.title, record.altText].some(value => value?.toLowerCase().includes(query.q!.toLowerCase()))));
+      return { total: files.length, files: files.slice(query.offset ?? 0, (query.offset ?? 0) + 24).map(record => ({ ...record, usedIn: [] })) };
+    },
     async softDelete(id, artistId) {
       const record = records.find((file) => file.id === id && file.artistId === artistId && !deletedIds.has(file.id));
       if (!record) return false;
@@ -240,5 +247,19 @@ test('media uploads start as drafts and only the owner can confirm pictures and 
     assert.deepEqual((await updated.json() as { file: { title: string; altText: string } }).file.title, 'Second');
     const list = await (await fetch(`${url}/api/uploads`, { headers })).json() as { files: { id: string; title: string; altText: string }[] };
     assert.equal(list.files.find(file => file.id === gif.id)?.altText, 'A new description');
+  });
+});
+
+test('library route validates inputs and returns the scoped page and count', async () => {
+  await withServer(async (url, fixture) => {
+    for (let n = 0; n < 26; n++) fixture.records.push({ id: n.toString(16).padStart(32, '0'), artistId: 1, objectName: `uploads/${n}`, role: 'audio', contentType: 'audio/mpeg', sizeBytes: 1, originalName: `sound-${n}`, createdAt: new Date(0).toISOString() });
+    fixture.records.push({ id: 'f'.repeat(32), artistId: 2, objectName: 'other', role: 'audio', contentType: 'audio/mpeg', sizeBytes: 1, originalName: 'other', createdAt: new Date(0).toISOString() });
+    const get = (query: string, token = 'owner') => fetch(`${url}/api/uploads?${query}`, { headers: { authorization: `Bearer ${token}` } });
+    const page = await (await get('kind=audio&state=ready&sort=date&offset=24')).json() as { files: { name: string; state: string }[]; total: number };
+    assert.equal(page.total, 26); assert.equal(page.files.length, 2); assert.equal(page.files[0]?.state, 'ready');
+    assert.equal((await (await get('offset=100')).json() as { total: number }).total, 26);
+    assert.equal((await (await get('q=other')).json() as { total: number }).total, 0);
+    assert.equal((await (await get('offset=0', 'other')).json() as { total: number }).total, 1);
+    for (const query of ['kind=video', 'state=unknown', 'sort=bad', 'offset=-1', 'offset=1.5', 'offset=1&offset=2', `q=${'x'.repeat(121)}`, 'unexpected=yes']) assert.equal((await get(query)).status, 400, query);
   });
 });

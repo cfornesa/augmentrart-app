@@ -27064,9 +27064,9 @@ The branch remains in place. No deployment was run.
 - **Depends on:** S15-00 merged (independent of S15-01 and S15-02; the picker prompt merges after S15-01 when both touch `MediaPicker.tsx`)
 - **Creates:** tests; a shared status badge in `src/web/components/`
 - **Changes:** `src/server/db/fileStore.ts`, `src/server/features/uploads/routes.ts`, `src/server/features/download/routes.ts`, `src/web/features/uploads/UploadsPage.tsx`, `src/web/features/uploads/uploadsApi.ts`, `src/web/components/MediaPicker.tsx`, `src/web/features/editor/EditorPage.tsx`, `src/web/features/create/CreatePage.tsx`, `src/web/App.tsx`, `src/web/styles.css`, the tests that name these, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** not yet created
+- **GitHub number:** 197
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
-- **Status:** Open
+- **Status:** In progress
 - **Source anchor:** slice 15 ruling "a library surface for a user's own media … kind filters and search; grid/list, sort"; walk findings "status words too quiet" and "audio state gap"; exploration items 1 and 5
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** `/workspace/uploads` and both pickers at phone and desktop width; web only.
@@ -27087,7 +27087,7 @@ The branch remains in place. No deployment was run.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/media-library`
-- **Status:** Open
+- **Status:** Built (awaiting merge)
 
 **1. Deliverables**
 The paged query and route, the library page, the status badge and tests.
@@ -27110,6 +27110,20 @@ Kind filters (All, Pictures, 3D models, Audio), a "Needs confirm" filter, search
 
 **Ramifications**
 For users: a long library is usable and states are clear. Can break: an old bookmark still lands on the same address. A grid page of large pictures is slow on a phone. Keep cost: one query.
+
+**Build record S15-03.1.** Codex, GPT Luna 6.1, Medium. CONFIRMED: the build uses `feat/media-library` from pinned main `96b24c2a5b4287d0483f7cb7e2fa4784e1eafa63`. Issue #197 is the GitHub home, per continuation 1. S15-03.2 and S15-03.3 remain open.
+
+**1. Deliverables.** CONFIRMED: the library page, paged route and store query, shared file status badge and tests are on the build branch.
+
+**2. Functionalities.** CONFIRMED: the library shows 24 files at a time with kind and Needs confirm filters, title/name/alt search, date/name/size sorting, grid/list and paging held in the address. It announces the count and shows shaped status badges. Audio needs no confirm step. Picker changes remain in S15-03.2.
+
+**3. Data structures and algorithms.** CONFIRMED: one owner-scoped SQL statement returns the page and total, including an empty page. It excludes thumbnails and deleted files, escapes search wildcards and computes Used in for page rows. The legacy list remains available to existing callers until S15-03.2 and reads through the same query without the 500-file cap. No description column or new store was added.
+
+**4. Testing.** CONFIRMED: database tests cover 0, 1, 24, 25, 332 and 501 files, one statement, owner isolation, thumbnails, literal search, filters and sorts. Route tests cover input validation and counts. Chromium checked keyboard controls, paging, filters and address restoration at 375 and 1280 with mocked authentication and API responses. The signed-in uploads browser cases were skipped locally because Clerk test credentials are absent.
+
+**5. Criteria and pass test.** CONFIRMED by database and route tests: all 501 files can be enumerated and the legacy picker receives them, with matching totals and no other artist's files. The library controls passed the mocked browser check at both widths. NOT CHECKED: the signed-in browser walk. The picker migration and its browser proof remain S15-03.2.
+
+**Ramifications.** The library can browse beyond 500 files. Existing picker and download callers retain the legacy response until the next build. Large original pictures load lazily. The temporary legacy list reads pages through the canonical query.
 
 #### Prompt S15-03.2: build: picker paging and search
 

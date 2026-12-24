@@ -3,7 +3,7 @@ import type { Store } from '../../db/store.js';
 import { isGalleryAtmosphere } from '../../../core/galleryAtmosphere.js';
 import { Router, raw, json } from 'express';
 import { inspectUploadBytes, MAX_UPLOAD_BYTES, trimUploadName, type UploadRole } from '../../../core/uploadRules.js';
-import type { FileStore } from '../../db/fileStore.js';
+import type { FileStore, LibraryQuery } from '../../db/fileStore.js';
 import type { OwnerLookup } from '../../db/ownerLookup.js';
 import { makeFileId, makeObjectName, type FileStorage } from '../../storage/fileStorage.js';
 import { requireArtist } from '../../requireArtist.js';
@@ -71,9 +71,23 @@ export function createUploadRoutes(store: FileStore | undefined, storage: FileSt
     }
   });
 
-  router.get('/uploads', guard, async (_request, response) => {
+  router.get('/uploads', guard, async (request, response) => {
     if (!store || !storage) return response.status(503).json({ error: 'storage_unavailable' });
     try {
+      // Existing picker callers migrate in S15-03.2. The library always supplies paging parameters.
+      if (Object.keys(request.query).length) {
+        const { kind, state, q, sort, offset } = request.query;
+        if (Object.keys(request.query).some(key => !['kind', 'state', 'q', 'sort', 'offset'].includes(key)) ||
+            (kind !== undefined && kind !== 'image' && kind !== 'model' && kind !== 'audio' && kind !== 'image,model') ||
+            (state !== undefined && state !== 'ready' && state !== 'draft') ||
+            (sort !== undefined && sort !== 'date' && sort !== 'name' && sort !== 'size') ||
+            (q !== undefined && (typeof q !== 'string' || q.length > 120)) ||
+            (offset !== undefined && (typeof offset !== 'string' || !/^\d+$/.test(offset) || !Number.isSafeInteger(Number(offset)))))
+          return response.status(400).json({ error: 'invalid' });
+        const query: LibraryQuery = { kind, state, q, sort, offset: offset === undefined ? 0 : Number(offset) };
+        const page = await store.listLibrary(response.locals.artistId as number, query);
+        return response.json({ files: page.files.map(file => ({ ...publicFile(file), usedIn: file.usedIn, access: issueFileToken(file.id, secret ?? '') })), total: page.total, maxBytes: MAX_UPLOAD_BYTES });
+      }
       const files = await store.listLiveForArtist(response.locals.artistId as number);
       return response.json({ files: files.reverse().map((file) => ({ ...publicFile(file), usedIn: file.usedIn, access: issueFileToken(file.id, secret ?? '') })), maxBytes: MAX_UPLOAD_BYTES });
     } catch { return response.status(500).json({ error: 'server_error' }); }

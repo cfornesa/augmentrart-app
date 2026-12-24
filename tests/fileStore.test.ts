@@ -110,3 +110,68 @@ test('usedIn covers live piece statuses and soft deletion leaves versions unchan
     await pool.end(); await admin.query(`DROP SCHEMA ${schema} CASCADE`); await admin.end();
   }
 });
+
+test('library pages, counts, filters and sorts only the owner’s live non-thumbnail files', { skip: !databaseUrl && 'DATABASE_URL is unset' }, async () => {
+  assert.ok(databaseUrl);
+  const schema = `library_test_${process.pid}_${Math.random().toString(36).slice(2)}`;
+  const admin = new Pool({ connectionString: databaseUrl });
+  await admin.query(`CREATE SCHEMA ${schema}`);
+  const scoped = new URL(databaseUrl); scoped.searchParams.set('options', `-c search_path=${schema}`);
+  const pool = new Pool({ connectionString: scoped.toString() });
+  try {
+    await migrateDatabase(scoped.toString());
+    const { rows: [owner, other] } = await pool.query<{ id: number }>("INSERT INTO artists (slug, name) VALUES ('library-owner', 'Owner'), ('library-other', 'Other') RETURNING id");
+    assert.ok(owner && other);
+    const store = new PostgresFileStore(pool);
+    assert.deepEqual(await store.listLibrary(owner.id, {}), { files: [], total: 0 });
+    let inserted = 0;
+    for (const target of [1, 24, 25, 332, 501]) {
+      await pool.query(`INSERT INTO files (id, artist_id, object_name, role, content_type, size_bytes, original_name, title, alt_text, confirmed_at, created_at)
+      SELECT md5('library-' || n), $1, 'uploads/library/' || n, 'image', 'image/png', n, 'picture-' || n, 'Title ' || n,
+        CASE WHEN n = 501 THEN 'literal %_! needle' ELSE 'alt ' || n END,
+        CASE WHEN n % 2 = 0 THEN NOW() ELSE NULL END, '2020-01-01'::timestamptz + n * interval '1 second'
+      FROM generate_series($2::integer, $3::integer) n`, [owner.id, inserted + 1, target]);
+      let statements = 0;
+      const counted = new PostgresFileStore({ query: (...args: Parameters<Pool['query']>) => {
+        statements++; return pool.query(...args);
+      } } as unknown as Pool);
+      const page = await counted.listLibrary(owner.id, {});
+      assert.equal(statements, 1);
+      assert.equal(page.total, target); assert.equal(page.files.length, Math.min(24, target));
+      inserted = target;
+    }
+    await store.insert({ id: 'b'.repeat(32), artistId: other.id, objectName: 'uploads/other', role: 'audio', contentType: 'audio/mpeg', sizeBytes: 1, originalName: 'other' });
+    const first = await store.listLibrary(owner.id, {});
+    assert.equal(first.total, 501); assert.equal(first.files.length, 24);
+    assert.equal(first.files[0]?.id, (await pool.query<{ id: string }>("SELECT md5('library-501') AS id")).rows[0]?.id);
+    const all = [];
+    for (let offset = 0; offset < first.total; offset += 24) {
+      const page = await store.listLibrary(owner.id, { offset });
+      assert.equal(page.total, 501); all.push(...page.files.map(file => file.id));
+    }
+    assert.equal(new Set(all).size, 501);
+    const legacyPickerFiles = await store.listLiveForArtist(owner.id);
+    assert.equal(legacyPickerFiles.length, 501);
+    assert.ok(legacyPickerFiles.some(file => file.id === first.files[0]!.id));
+    assert.deepEqual(await store.listLibrary(owner.id, { offset: 600 }), { files: [], total: 501 });
+    assert.equal((await store.listLibrary(owner.id, { kind: 'image', state: 'ready' })).total, 250);
+    assert.equal((await store.listLibrary(owner.id, { kind: 'audio' })).total, 0);
+    assert.equal((await store.listLibrary(owner.id, { state: 'draft' })).total, 251);
+    const search = await store.listLibrary(owner.id, { q: '%_! needle' });
+    assert.equal(search.total, 1); assert.equal(search.files[0]?.sizeBytes, 501);
+    assert.equal((await store.listLibrary(owner.id, { q: 'picture-500' })).total, 1);
+    assert.equal((await store.listLibrary(owner.id, { q: 'Title 500' })).total, 1);
+    assert.equal((await store.listLibrary(owner.id, { sort: 'size' })).files[0]?.sizeBytes, 501);
+    assert.equal((await store.listLibrary(owner.id, { sort: 'name' })).files[0]?.title, 'Title 1');
+    assert.equal((await store.listLibrary(other.id, {})).total, 1);
+    await store.confirm(first.files[0]!.id, owner.id, 'Title 501', 'Confirmed picture');
+    const readyPickerFiles = (await store.listLiveForArtist(owner.id)).filter(file => file.confirmedAt);
+    assert.equal(readyPickerFiles.at(-1)?.id, first.files[0]!.id);
+    const { rows: [piece] } = await pool.query<{ id: number }>("INSERT INTO pieces (slug, artist_id, title, status) VALUES ('library-thumb', $1, 'Thumbnail', 'draft') RETURNING id", [owner.id]);
+    assert.ok(piece);
+    await pool.query('INSERT INTO piece_versions (piece_id, version_number, thumbnail_file_id) VALUES ($1, 1, $2)', [piece.id, first.files[0]!.id]);
+    assert.equal((await store.listLibrary(owner.id, {})).total, 500);
+  } finally {
+    await pool.end(); await admin.query(`DROP SCHEMA ${schema} CASCADE`); await admin.end();
+  }
+});

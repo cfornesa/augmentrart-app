@@ -1364,3 +1364,30 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .media-picker__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; max-width: 420px; }
 .media-picker__grid button { padding: 4px; }
 .media-picker__grid button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -3px; }
+
+/* Media library */
+.uploads.page-shell { max-width: 1100px; }
+.library-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 18px 0; }
+.library-controls label { display: grid; gap: 6px; font-weight: 600; min-width: 0; }
+.library-controls input, .library-controls select { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: inherit; font: inherit; }
+.library-view, .library-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.library-controls button, .library-pages button { min-height: 44px; min-width: 44px; }
+.library-view button[aria-pressed="true"] { background: #ece5ff; color: #211936; }
+.library-controls :focus-visible, .library-pages :focus-visible { outline: 2px solid #cdbfff; outline-offset: 3px; }
+.library-count { color: var(--muted); }
+.uploads__list .library-files--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.library-files--grid .uploads__row { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.library-files--grid .uploads__thumbnail, .library-files--grid .uploads__model { width: 100%; height: 145px; flex: none; }
+.library-files--grid .uploads__details, .library-files--list .uploads__details { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.library-files--grid .uploads__details { flex: 0 0 auto; }
+.library-files--grid .uploads__details strong, .library-files--grid .uploads__used { flex-basis: 100%; }
+.library-files--grid .uploads__question { flex: none; }
+.file-status { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 4px 8px; border: 1px solid currentColor; border-radius: 8px; color: #e9e1ff; background: #302747; font-size: .9rem; }
+.file-status svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.file-status span { font-size: .85rem; }
+.library-pages { justify-content: center; margin-top: 20px; }
+@media (max-width: 600px) {
+  .library-controls label { flex: 1 1 140px; }
+  .library-controls input, .library-controls select { width: 100%; }
+  .library-files--list .uploads__details { flex-basis: calc(100% - 90px); }
+}
