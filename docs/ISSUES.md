@@ -29148,7 +29148,7 @@ The diagnosis record branch `docs/sweep-s16-diagnosis` is merged by the same pro
 - **Depends on:** S16-01 to S16-05 merged (or closed by recorded decision)
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the review record) only
-- **GitHub number:** not yet created
+- **GitHub number:** #210
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
 - **Status:** Open
 - **Source anchor:** the slice 16 scope map, triage table and build records
@@ -29192,6 +29192,108 @@ Reads of the merged tree. Each test run uses one fresh disposable database `augm
 
 **Ramifications**
 A blocking finding holds the deploy.
+
+**Review record S16-06.1 (Dec 24, 2026).** Claude Code; the session reports model `claude-sonnet-5-6` (the entry names Claude Sonnet 5.5). Read-only review of `main` at `2767a8695fcd0f839252f36045a924e10c5b9cd9` from a fresh clone. Status stays Open until owner sign-off and S16-06.2. **One blocking finding: F1. It holds the S16-07 deploy.**
+
+**1. Deliverables: findings, ranked.** Each has its place, a failure case and whether it blocks. No fix is built here.
+
+*Blocking.*
+
+- **F1. CONFIRMED (browser probe, before and after). Blocking.** Screenshots and room pictures now fail for a piece with a CSS `url()` background and no canvas. `src/core/thumbnailCapture.ts:206` sends such a piece to the whole-document path, which asks its parent page for each image (`:54`). Only the thumbnail parent answers. The viewer screenshot (`WallOverlay.tsx:103`), the room capture (`WallOverlay.tsx:126`) and the downloaded page (`pieceDownload.ts:133`) do not, and the retry limit (`:283`, 90 frames) ends before the 5 s image wait. Failure: a visitor presses Take screenshot and reads "No picture could be taken", and the room shows the piece's fallback. At `ffb3ac2`, before slice 16, the same probe returned a picture in about 25 ms (LIKELY without the background image itself). This breaks S16-01 "captures that work today". The downloaded page case is LIKELY, only where the background stays a non-data address.
+
+*Not blocking.*
+
+- **F2. CONFIRMED (browser probe).** Thumbnail capture gives up when an image takes longer than about 1.5 s to arrive (`thumbnailCapture.ts:283` against the 5 s wait at `:54`). Image answers delayed 0, 0.5 and 1 s gave a picture; 2 and 4 s gave none. Failure: a large background picture on a slow connection stores a title tile, which is never replaced for that version. Likely the same fix as F1.
+- **F3. CONFIRMED (code).** In the editor, "Move up" sends a placed file further back and "Move down" brings it forward (`MediaPicker.tsx:181-182`; stacking is `100 + index`, `mediaPlacement.ts:49`). The labels replaced "Send back" and "Bring forward" for R27; `docs/DESIGN.md` slice 15 still rules those two words. Failure: an artist presses "Move up" to bring a picture to the front and it goes behind.
+- **F4. CONFIRMED (code).** The backfill stores no title tile when capture fails (`thumbnailApi.ts:115`, `:132`). Failure: after S16-07, a published piece that cannot be captured still has no thumbnail, against the R-C rule.
+- **F5. CONFIRMED (code).** A save in the editor stores a title tile without saying so (`EditorPage.tsx:134`); publish then says "Thumbnail already saved." (`PublishPage.tsx:77`). Failure: the artist is never told the piece has a tile, not a picture.
+- **F6. CONFIRMED (probe).** The final error handler turns client errors into 500 and logs nothing (`src/server/app.ts:148`). `GET /api/pieces/%E0` and an unsupported `content-encoding` both answer 500 `server_error`. Failure: a live server fault leaves no trace in the deploy log.
+- **F7. CONFIRMED (code). R23 not fully fixed.** "What is it for?" still has no file name (`MediaPicker.tsx:122`). Failure: a screen reader's form list shows identical names for every placed file.
+- **F8. CONFIRMED (code). R24 half fixed.** The publish status region still mounts together with its text (`PublishPage.tsx:132`). Failure: "Making the thumbnail…" may not be read (LIKELY; no screen reader was run).
+- **F9. CONFIRMED.** R11, R33 and the Nix channel bump are not in the "Parked, no home slice yet" table, although the slice 16 triage says they were deferred there. Failure: they drop out of later planning.
+- **F10. CONFIRMED.** Documents lag the build: `ARCHITECTURE.md:2322` still describes the removed `POST /api/uploads/:id/confirm`; `:2401` says only S16-01 is built; `:979` and `:1092` still give 10 and 50 runs; `DESIGN.md` still heads slice 16 "(not yet built)" and quotes "of 10 runs left".
+- **F11. CONFIRMED (code).** The editor runs line counts the artist only (`ai/routes.ts:44`). Failure: with the app's 200 used up it says runs are left, and the run is then refused.
+- **F12. LIKELY.** Piece code in the capture frame can make the app page fetch any http(s) image, without cookies, and read it back (`thumbnailApi.ts:27`). There is no count limit and the 10 MB limit applies after download. This includes the admin backfill running other artists' pieces.
+- **F13. LIKELY (not run).** "Move on the piece" stays active if the file is removed by undo, restore or an AI change; the next tap announces a position although nothing moved (`EditorPage.tsx:337`).
+- **F14. LIKELY.** The runbook's SQL example, pasted as one block, commits before anyone checks the returned row (`ARCHITECTURE.md:2450`).
+
+**2. Functionalities: scope items.**
+
+| Item | Grade | Evidence |
+|---|---|---|
+| S16-01 capture covers CSS backgrounds | CONFIRMED | `thumbnailCapture.public.spec.ts` passed; limit in F2 |
+| S16-01 title tile on capture failure | CONFIRMED | same spec |
+| S16-01 publish never blocked by capture | CONFIRMED | capture and tile errors are caught in `PublishPage.tsx` |
+| S16-01 backfill behaviour | CONFIRMED | read; reports failures, stores no tile (F4) |
+| S16-01 captures that worked before still work | NOT PRESENT | F1 |
+| S16-02 tap or click places a file | CONFIRMED | `mediaPicker.browser.mjs` passed at 375 and 1280 |
+| S16-02 grid and step buttons for keyboard, no drag | CONFIRMED | code and same proof |
+| S16-02 saved positions render as before | CONFIRMED | `mediaPlacement.ts` unchanged |
+| S16-02 limits 50 and 200 per 24 hours | CONFIRMED | `aiRules.ts`, `aiStore.ts`, tests |
+| S16-02 failed runs that reached the provider count | CONFIRMED | `status <> 'not_sent'` |
+| S16-02 editor shows runs left | CONFIRMED | code; no signed-in browser run (F11) |
+| S16-03 signed-in menu reaches the library | CONFIRMED | `AuthControls.tsx`, `authControls.test.ts` |
+| S16-03 workspace wording matches | CONFIRMED | `WorkspacePage.tsx` |
+| S16-04 keyword bypass changes settings only | CONFIRMED | `ai/routes.ts` check and tests |
+| S16-04 headers cover instrument routes | CONFIRMED | middleware order, tests |
+| S16-04 final handler returns no stack | CONFIRMED | probe (F6) |
+| S16-04 Node engine floor | CONFIRMED | `>=22.12.0`; the Replit patch version was not checked |
+| S16-04 runbook: seven steps, relink in one transaction | CONFIRMED | read, not run; only `artists` holds a Clerk ID (F14) |
+| S16-05 R32 removals left no caller | CONFIRMED | search, `npm run check`, tests |
+| S16-05 one diagnosis record with both run sets | CONFIRMED | S16-05.2; totals 44 and 11 add up |
+| S16-05 `writeSetting` keeps a second element's keys | CONFIRMED | `pieceRegistry.ts`, `sweepS16.test.ts` |
+| Deferred: Clerk key switch and relink (S16-07) | CONFIRMED | recorded as deferred; no key or data change |
+| Deferred: flaky test fix (needs a ruling) | CONFIRMED | recorded; test listener unchanged |
+| Deferred: blank wait walk timings (S16-07) | CONFIRMED | recorded as not measured; no loader added |
+| Parked: R11, R33, Nix bump, with reasons | NOT PRESENT | not built, but absent from the Parked table (F9) |
+
+**Rulings.** R-A CONFIRMED (limits, counting, in-flight unchanged, line in the editor). R-B CONFIRMED as built; whether tap-to-place reads clearly is the S16-07 walk. R-C LIKELY: publish keeps the rule; the backfill does not (F4) and an editor-saved tile is not announced (F5). R-D CONFIRMED as a plan and runbook; the relink is NOT PRESENT until S16-07.
+
+**3. Data structures and algorithms: review-queue dispositions.** Nothing built. Grades say whether the recorded disposition is in the code.
+
+| Item | Grade | Evidence |
+|---|---|---|
+| R6 | CONFIRMED | unsupported files get a plain line; browser proof |
+| R7 | CONFIRMED | placed pieces captured from the whole page; spec |
+| R8 | CONFIRMED | grid at 25, 50, 75; saved data unchanged |
+| R9 | CONFIRMED | note names full-size elements |
+| R10 | CONFIRMED | `failed={filesFailed}` |
+| R11 | NOT PRESENT | parked, unchanged (F9) |
+| R12 | CONFIRMED | batches of 100 in `PublishPage.tsx` |
+| R13 | CONFIRMED | rejected promises released; read, not driven |
+| R14 | CONFIRMED | 413 and `ai_bad_output`; route tests |
+| R15 | CONFIRMED | test |
+| R16 | CONFIRMED | new object removed; route test |
+| R17 | CONFIRMED | read; signed-in spec not run |
+| R18 | LIKELY | input reset; reselecting the same file not run |
+| R19 | CONFIRMED | later focus-visible rule |
+| R20 | LIKELY | picker focus proven; library focus read only |
+| R21 | CONFIRMED | numbered change announcement |
+| R22 | CONFIRMED | live region; no screen reader |
+| R23 | NOT PRESENT | file actions named; "What is it for?" is not (F7) |
+| R24 | NOT PRESENT | picker count and borders done; publish region not (F8) |
+| R25 | CONFIRMED | "Media library" |
+| R26 | CONFIRMED | test |
+| R27 | LIKELY | terms unified; "Needs confirm" has no control of that name (F3) |
+| R28 | CONFIRMED | read |
+| R29 | CONFIRMED | sentences punctuated and cleared |
+| R30 | CONFIRMED | `:not(.file-status)` |
+| R31 | CONFIRMED | constants in `uploadRules.ts` |
+| R32 | CONFIRMED | no caller left |
+| R33 | NOT PRESENT | parked, unchanged (F9) |
+| R34 | CONFIRMED | `nosniff` before instrument routes |
+| R35 | CONFIRMED | declarations; channel bump parked |
+| R36 | CONFIRMED | handler and runbook note; transport unread until deploy |
+| R37 | CONFIRMED | run finished in the version transaction; test |
+| R38 | CONFIRMED | listed lags fixed; new ones in F10 |
+| R39 | LIKELY | tests committed; signed-in ones not run |
+| R40 | CONFIRMED | skip guard |
+
+**Checks the entry names.** Owner checks: CONFIRMED unchanged on upload, thumbnail and run routes (read). Input limits: CONFIRMED kept or shared from one constant; the new image request path is F12. Keyboard, names and status words against WCAG 2.2 AA: LIKELY, from code and the picker proof, with F3, F7 and F8 open; no screen reader, and no conformance claim. Audience parity: S16-01 visitor cell fails on F1 and its admin cell is partial (F4); S16-02, S16-03 and S16-05 creator lines hold on reading; S16-04 all-user line is unproven until the S16-07 walk; admin and group deferrals are as recorded.
+
+**4. Testing.** CONFIRMED: `npm test` passed 474 of 474, 0 failed, 0 skipped, on fresh database `augmentrart_s16_run_172103`; `npm run check` passed separately. Also run, without a database: `thumbnailCapture.public.spec.ts` (1 passed) and `mediaPicker.browser.mjs` (passed). F1, F2 and F6 come from throwaway probes kept outside the repository: F1 and F2 load `buildPieceDocument` in a sandboxed Chromium frame and send `augmentrart:capture`; F6 calls `createApp` on a local port. NOT RUN: signed-in browser tests, any screen reader, the live site, production data, `npm run dev`. One departure from the clone rule: a folder listing (`ls`) ran in the folder that holds the clone, before the clone.
+
+**5. Criteria and pass test.** 25 scope items graded: 23 CONFIRMED, 2 NOT PRESENT. 4 rulings: 3 CONFIRMED, 1 LIKELY. 35 dispositions: 27 CONFIRMED, 4 LIKELY, 4 NOT PRESENT. No ASSUMPTION grades. Blocking: F1. Gate and check pass. The commit, push and remote tip are verified in the review report.
 
 #### Prompt S16-06.2: merge of `docs/slice-16-review`
 
