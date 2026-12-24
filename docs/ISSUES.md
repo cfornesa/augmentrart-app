@@ -29439,7 +29439,7 @@ Closes slice 16.
 - **Changes:** `src/core/thumbnailCapture.ts` (the retry limit), `src/web/components/WallOverlay.tsx` (viewer screenshot and room capture answer the image requests), `src/core/pieceDownload.ts` (the downloaded page does the same), `src/web/features/thumbnails/thumbnailApi.ts` only to share the existing answer, `tests/e2e/thumbnailCapture.public.spec.ts` or a new capture spec beside it, `docs/ISSUES.md`, and `docs/ARCHITECTURE.md` or `docs/DESIGN.md` only where the result changes what they state
 - **GitHub number:** #212
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
-- **Status:** Open
+- **Status:** Closed (merge `24014935998fb385eceeb77ccf73a8c2f6051181`; pins and eight-file diff verified, 474 passed, 0 failed, 0 skipped, check passed)
 - **Source anchor:** finding F1 in the S16-06.1 review record; the owner's Dec 24, 2026 choice 1 ruling (the review record stands as signed off; the fix is this entry)
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** the web app's screenshot in the viewer and the exhibit view, the room picture, and the downloaded page; thumbnails through the shared retry limit.
@@ -29471,7 +29471,7 @@ Closes slice 16.
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `fix/capture-css-background`, from `main` after this plan merges
-- **Status:** Open
+- **Status:** Closed (merge `24014935998fb385eceeb77ccf73a8c2f6051181`; pins and eight-file diff verified, 474 passed, 0 failed, 0 skipped, check passed)
 
 **1. Deliverables**
 The viewer screenshot, the room capture and the downloaded page answer the existing image requests; the retry limit no longer ends while an image wait is open; the tests; this entry's build record.
@@ -29522,7 +29522,7 @@ Finding F12 of the same review reaches further: piece code can already make the 
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `fix/capture-css-background`
-- **Status:** Open
+- **Status:** Closed (merge `24014935998fb385eceeb77ccf73a8c2f6051181`; pins and eight-file diff verified, 474 passed, 0 failed, 0 skipped, check passed)
 
 **1. Deliverables**
 First commit: the verified merge of `fix/capture-css-background` into `main`. Second commit: the close-out that flips all three S16-08 status lines to Closed with the merge hash and proof, and records each prompt's result.
@@ -29543,6 +29543,14 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 
 **Ramifications**
 S16-07 starts only after this merge; F1's hold on the deploy lifts here.
+
+**Merge record S16-08.2 (Dec 24, 2026).** CONFIRMED in the fresh clone.
+
+1. **Deliverables.** Merged `fix/capture-css-background` into `main` with a merge commit and prepared this documentation close-out. GitHub #212 was left untouched.
+2. **Functionalities.** Main contains the S16-08.1 capture fix. F1's hold on S16-07 is lifted by the merge.
+3. **Data structures and algorithms.** No additional changes.
+4. **Testing.** Origin, both pins, one-commit history, eight-file diff (+208/−19), 607 status lines at both tips and clean diff check verified. `npm test` passed 474, failed 0, skipped 0 on fresh database `augmentrart_s16_run_174826`. `npm run check` passed.
+5. **Criteria and pass test.** All three S16-08 statuses are Closed. The close-out verifies 607 total status lines and slice 16 at 3 Open and 25 Closed. The push and remote tip are verified with `git ls-remote origin refs/heads/main`.
 
 **Planning record (S16-08, Dec 24, 2026).**
 
