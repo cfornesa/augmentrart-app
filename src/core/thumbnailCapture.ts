@@ -280,7 +280,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
     const retry = function () {
       if (!pending) return;
       const waiting = document.querySelector('model-viewer,a-scene,[data-thumbnail-wait]');
-      if ((waiting ? Date.now() - started >= 9000 : ++attempts >= 90) || failed) {
+      if ((waiting ? Date.now() - started >= 9000 : !imageRequests.size && ++attempts >= 90) || failed) {
         send(null, failed ? 'Piece encountered an error' : waiting ? 'Scene did not become ready or readable' : captureCause); return;
       }
       draw(); if (pending) raf(retry);

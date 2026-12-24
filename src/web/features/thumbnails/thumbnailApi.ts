@@ -2,6 +2,7 @@ import { buildPieceDocument } from '../../../core/pieceDocument.js';
 import { addFileAccess } from '../../../core/fileAccess.js';
 import type { VersionCode } from '../../../core/versionRules.js';
 import { ApiError, requestJson } from '../../request.js';
+import { captureImageData } from '../../imageAnswer.js';
 
 type CaptureResult = { blob: Blob | null; cause?: string };
 export async function captureThumbnail(code: VersionCode, title: string, access: Record<string, string> = {}): Promise<Blob | null> {
@@ -27,20 +28,8 @@ function captureThumbnailResult(code: VersionCode, title: string, access: Record
       if (event.data?.type === 'augmentrart:thumbnail-image') {
         const { id, url } = event.data;
         if (!Number.isSafeInteger(id) || typeof url !== 'string') return;
-        let data: string | null = null;
-        try {
-          const address = new URL(url, location.href);
-          if (!['http:', 'https:'].includes(address.protocol)) return;
-          const response = await fetch(address.href, { credentials: 'omit' });
-          const blob = await response.blob();
-          if (response.ok && blob.type.startsWith('image/') && blob.size <= 10_000_000) {
-            data = await new Promise<string>((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(blob);
-            });
-          }
-        } catch {}
-        frame.contentWindow?.postMessage({ type: 'augmentrart:thumbnail-image-result', id, data }, '*');
+        const data = await captureImageData(url);
+        if (!done) frame.contentWindow?.postMessage({ type: 'augmentrart:thumbnail-image-result', id, data }, '*');
         return;
       }
       if (event.source !== frame.contentWindow || event.data?.type !== 'augmentrart:thumbnail' || event.data.request !== request) return;

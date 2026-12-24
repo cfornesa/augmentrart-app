@@ -29505,6 +29505,16 @@ Write the test first and record that it fails before the fix and passes after it
 **Ramifications**
 Finding F12 of the same review reaches further: piece code can already make the app page fetch an image during a thumbnail capture, and after this fix it can also do so in a visitor's browser while a screenshot or room picture is being taken, and in a downloaded page. The requests carry no cookies and are answered only during a capture. F12 itself is not fixed here. A slow background can now hold a capture for up to 5 s.
 
+**Build record S16-08.1 (Dec 24, 2026).** CONFIRMED on the build branch. The issue and prompt statuses remain Open for the merge and close-out.
+
+1. **Deliverables.** Added image answers to the viewer, room and portable page, shared the app answer with thumbnails, and paused retry counting during image waits. Added a browser capture and publish regression spec.
+2. **Functionalities.** CONFIRMED in Chromium: CSS backgrounds and external images produced red pixels in both viewer downloads and room captures. Canvas and embedded picture captures also produced the expected pixels. The downloaded page captured the CSS background over local HTTP. A file-opened page can still be refused by the image host.
+3. **Data structures and algorithms.** Existing messages are unchanged. Answers require the captured frame and an outstanding capture. HTTP and HTTPS addresses without credentials are accepted, fetch omits credentials, and only image blobs up to 10,000,000 bytes are returned. The 5 s image wait and 12 s caller timeout remain.
+4. **Testing.** CONFIRMED: `viewer and room capture CSS backgrounds and external pictures` failed before the fix with null captures and passed after it. The same spec checked the downloaded page and 2 s and 4 s thumbnail image delays, both successful. The thumbnail public spec passed and stored a title tile on failure. The picker proof passed at 375 and 1280 px. The focused publish proof passed for tile and failed capture. The separate publishing public spec failed at its stale 10-run assertion against the current 50-run limit. `npm test` passed 474, with 0 failed and 0 skipped on fresh database `augmentrart_s16_run_174622`. `npm run check` passed.
+5. **Criteria and pass test.** CONFIRMED: the seven probes above passed within the stated local HTTP scope. No merge or GitHub issue change was made.
+
+**Ramifications.** F12 remains open. A piece can request images during a capture in the viewer, room or downloaded page. Requests omit credentials and answers stop when capture ends. A slow image can hold capture for up to 5 s.
+
 #### Prompt S16-08.2: merge of `fix/capture-css-background`
 
 - **Kind:** merge
