@@ -1,3 +1,5 @@
+import { applyPlacement, stripManagedPlacement } from '../../core/mediaPlacement.js';
+import { invalidVersionField } from '../../core/versionRules.js';
 import { addedMediaIds, incompatibleMedia, parseMediaRefs, type MediaAsset, type MediaIncompatibility, type MediaRef } from '../../core/mediaRules.js';
 import { isSettingOnlyChange, readSetting, writeSetting } from '../../core/pieceRegistry.js';
 import { storePool } from './pool.js';
@@ -9,6 +11,9 @@ export type EditorCurrentVersion = VersionCode & { id: number; versionNumber: nu
 export type EditorPiece = { slug: string; title: string; status: 'draft' | 'active' | 'archived' };
 export type EditorView = { piece: EditorPiece; version: EditorCurrentVersion; versions: EditorVersion[] };
 export type EditorWriteResult = EditorView | 'not_found' | 'stale' | 'nothing_to_undo' | 'current_version' | 'invalid_media_refs';
+export class VersionCodeLimitError extends Error {
+  constructor() { super('code_limit'); }
+}
 export class MediaIncompatibleError extends Error {
   constructor(readonly problem: MediaIncompatibility) { super('media_incompatible'); }
 }
@@ -58,13 +63,17 @@ async function readWith(client: Pool | PoolClient, artistId: number, slug: strin
 
 // The caller holds the piece row lock and owns the transaction.
 export async function writePieceVersion(client: PoolClient, pieceId: number, parentId: number | null, code: VersionCode, provenance?: EditorSaveProvenance, thumbnailFileId: string | null = null, mediaRefs?: MediaRef[]): Promise<void> {
+  const refs = mediaRefs ?? (parentId === null ? [] :
+    (await client.query<{ media_refs: MediaRef[] }>('SELECT media_refs FROM piece_versions WHERE id = $1', [parentId])).rows[0]?.media_refs ?? []);
+  const placed = applyPlacement(code, refs);
+  if (invalidVersionField(placed)) throw new VersionCodeLimitError();
   const next = await client.query<{ version_number: number }>('SELECT COALESCE(MAX(version_number), 0) + 1 AS version_number FROM piece_versions WHERE piece_id = $1', [pieceId]);
   const inserted = await client.query<{ id: number }>(
     `INSERT INTO piece_versions (piece_id, version_number, parent_version_id, html_code, css_code, generated_code, prompt, vendor, model, thumbnail_file_id, media_refs)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
        COALESCE($11::jsonb, (SELECT media_refs FROM piece_versions WHERE id = $3), '[]'::jsonb)) RETURNING id`,
-    [pieceId, next.rows[0]!.version_number, parentId, code.htmlCode, code.cssCode, code.generatedCode,
-      provenance?.prompt ?? null, provenance?.vendor ?? null, provenance?.model ?? null, thumbnailFileId, mediaRefs === undefined ? null : JSON.stringify(mediaRefs)],
+    [pieceId, next.rows[0]!.version_number, parentId, placed.htmlCode, placed.cssCode, placed.generatedCode,
+      provenance?.prompt ?? null, provenance?.vendor ?? null, provenance?.model ?? null, thumbnailFileId, JSON.stringify(refs)],
   );
   await client.query('UPDATE pieces SET current_version_id = $1, updated_at = NOW() WHERE id = $2', [inserted.rows[0]!.id, pieceId]);
 }
@@ -86,12 +95,13 @@ export class PostgresEditorStore implements EditorStore {
   async save(artistId: number, slug: string, baseVersionId: number, code: VersionCode, provenance?: EditorSaveProvenance, mediaRefs?: MediaRef[]): Promise<EditorWriteResult> {
     return this.withLockedPiece(artistId, slug, async (client, piece) => {
       if (piece.current_version_id !== baseVersionId) return 'stale';
+      const previous = await client.query<{ media_refs: MediaRef[] }>('SELECT media_refs FROM piece_versions WHERE id = $1', [baseVersionId]);
+      const oldRefs = previous.rows[0]?.media_refs ?? [];
       let checkedRefs: MediaRef[] | undefined;
       if (mediaRefs !== undefined) {
         const parsed = parseMediaRefs(mediaRefs);
         if (!parsed) return 'invalid_media_refs';
-        const previous = await client.query<{ media_refs: MediaRef[] }>('SELECT media_refs FROM piece_versions WHERE id = $1', [baseVersionId]);
-        const added = addedMediaIds(parsed, previous.rows[0]?.media_refs ?? []);
+        const added = addedMediaIds(parsed, oldRefs);
         if (added.length) {
           const live = await client.query<{ id: string; title: string; role: MediaAsset['role'] }>(
             `SELECT id, title, role FROM files WHERE id = ANY($1::text[]) AND artist_id = $2 AND deleted_at IS NULL
@@ -110,15 +120,17 @@ export class PostgresEditorStore implements EditorStore {
         }
         checkedRefs = parsed;
       }
+      code = applyPlacement(code, checkedRefs ?? oldRefs);
+      if (invalidVersionField(code)) throw new VersionCodeLimitError();
       let source = provenance;
-      if (!source) {
+      if (!source && applyPlacement(code, oldRefs).htmlCode === code.htmlCode) {
         const previous = await client.query<{ html_code: string; css_code: string; generated_code: string; prompt: string | null; vendor: string | null; model: string | null; thumbnail_file_id: string | null }>(
           'SELECT html_code, css_code, generated_code, prompt, vendor, model, thumbnail_file_id FROM piece_versions WHERE id = $1', [baseVersionId],
         );
         const old = previous.rows[0];
         if (old && old.css_code === code.cssCode && old.generated_code === code.generatedCode &&
-            (isSettingOnlyChange(old.html_code, code.htmlCode) ||
-             writeSetting(old.html_code, readSetting(code.htmlCode, 'public-creative-prompt'), 'public-creative-prompt') === code.htmlCode)) {
+            (isSettingOnlyChange(stripManagedPlacement(old.html_code), stripManagedPlacement(code.htmlCode)) ||
+             writeSetting(stripManagedPlacement(old.html_code), readSetting(code.htmlCode, 'public-creative-prompt'), 'public-creative-prompt') === stripManagedPlacement(code.htmlCode))) {
           if (old.prompt) source = { prompt: old.prompt, vendor: old.vendor ?? '', model: old.model ?? '' };
           await writePieceVersion(client, piece.id, baseVersionId, code, source, old.thumbnail_file_id, checkedRefs);
           return (await readWith(client, artistId, slug))!;

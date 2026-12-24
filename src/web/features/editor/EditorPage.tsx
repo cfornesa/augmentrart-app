@@ -1,3 +1,4 @@
+import { applyPlacement } from '../../../core/mediaPlacement.js';
 import { incompatibleMedia, mediaIncompatibilityMessage, type MediaRef } from '../../../core/mediaRules.js';
 import type { MediaPickerProps, PickerFile } from '../../components/MediaPicker.js';
 import { MediaSaveError } from './editorApi.js';
@@ -162,9 +163,9 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
     return () => window.removeEventListener('beforeunload', beforeUnload);
   }, [dirty]);
   useEffect(() => {
-    const timer = window.setTimeout(() => setPreviewSrcDoc(makePreviewDocument(state, title, access)), 250);
+    const timer = window.setTimeout(() => setPreviewSrcDoc(makePreviewDocument(applyPlacement(state, refs), title, access)), 250);
     return () => window.clearTimeout(timer);
-  }, [access, makePreviewDocument, state, title]);
+  }, [access, makePreviewDocument, state, title, refs]);
   useEffect(() => {
     if (!files?.length) return;
     const soonest = Math.min(...files.map((file) => expiresAt(file.access)));
@@ -353,7 +354,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
         </section>
         <div className="editor__actions"><button className="button" disabled={!dirty || busy} onClick={() => void save()}>Save</button><button className="button--secondary" disabled={busy || !hasEarlier} onClick={() => void undo()}>Undo</button><Link className="button--secondary" to={`/workspace/piece/${encodeURIComponent(slug)}/publish`} onClick={leave}>Publish…</Link><button className="button--secondary editor__add" disabled={busy} aria-expanded={picking} aria-controls="editor-picker" onClick={togglePicker}>Add media</button></div>
         {dirty && <p className="editor__hint">Save to keep your changes.</p>}
-        {picking && <Picker files={files} failed={filesFailed && !files} disabled={busy} refs={refs} refusal={refusal}
+        {picking && <Picker placementCode={state} files={files} failed={filesFailed && !files} disabled={busy} refs={refs} refusal={refusal}
           onPick={add} onRefsChange={next => { setRefs(next); setMessage(''); }} onRetry={() => void loadFiles()}
           onClose={() => { setPicking(false); setRefusal(''); }} onLeave={leave} />}
         <section className="editor__versions"><h2>Earlier versions</h2><ul>{view.versions.filter((item) => item.id !== view.version.id).map((version) => <li key={version.id}><span>Version {version.versionNumber} · {new Date(version.createdAt).toLocaleString()}</span><button className="button--secondary" disabled={busy} onClick={() => void restore(version.id)}>Restore</button><button className="button--secondary" disabled={busy} onClick={() => void remove(version.id)}>Remove</button></li>)}</ul></section>

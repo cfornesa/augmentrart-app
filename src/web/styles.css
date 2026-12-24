@@ -1356,3 +1356,11 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
   .editor__picker li { flex-wrap: wrap; }
   .media-picker__actions { width: 100%; }
 }
+
+.media-picker__placement { flex: 1 1 100%; min-width: 0; }
+.media-picker__placement fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 8px 0; min-width: 0; }
+.media-picker__selected .media-picker__radio { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; }
+.media-picker__radio input { width: 20px; min-height: 20px; }
+.media-picker__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; max-width: 420px; }
+.media-picker__grid button { padding: 4px; }
+.media-picker__grid button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -3px; }
