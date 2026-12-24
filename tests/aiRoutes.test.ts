@@ -601,3 +601,32 @@ for (const target of ['absolute', 'protocol-relative'] as const) test('AI script
     assert.equal(data.saved.length, 0);
   });
 });
+
+test('keyword bypass without a click helper cannot change code outside settings', async () => {
+  for (const [field, find, replace] of [
+    ['htmlCode', 'Hi', 'Changed'],
+    ['cssCode', 'red', 'blue'],
+    ['generatedCode', 'ready', 'changed'],
+  ] as const) {
+    await withServer(async (url, data) => {
+      const response = await postEdit(url, 'my-world', {
+        baseVersionId: 7, target: 'settings', prompt: 'Change camera settings and the artwork',
+      });
+      assert.equal(response.status, 422);
+      assert.deepEqual(await response.json(), { error: 'ai_no_change' });
+      assert.equal(data.editCalls, 1);
+      assert.equal(data.editSaves.length, 0);
+    }, { editResult: { ok: true, value: { edits: [{ field, find, replace }] }, inputTokens: 1, outputTokens: 1 } });
+  }
+});
+
+test('keyword bypass without a click helper still saves a settings-only edit', async () => {
+  await withServer(async (url, data) => {
+    setHtml(data, setting('top'));
+    const response = await postEdit(url, 'my-world', {
+      baseVersionId: 7, target: 'settings', prompt: 'Change camera settings',
+    });
+    assert.equal(response.status, 201);
+    assert.equal(data.editSaves[0]?.code.htmlCode, setting('bottom'));
+  }, { editResult: { ok: true, value: { edits: [{ field: 'htmlCode', find: 'top', replace: 'bottom' }] }, inputTokens: 1, outputTokens: 1 } });
+});

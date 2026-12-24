@@ -2412,3 +2412,69 @@ Scope summary in `docs/ISSUES.md`, slice 17 (owner ruling, Dec 24, 2026). Nothin
 
 - **Photo pieces:** a piece type declared in the piece settings registry.
 - **AI image context:** the reference goes through the one AI door in an extended request shape, and is stored as part of the run record, private to the user and deleted with the record. It never enters the media library or a piece.
+
+### S16-04 Clerk production switch runbook
+
+**CONFIRMED (S16-04.1 build):** artist ownership is linked by the unique
+`artists.clerk_user_id`; pieces and versions retain their existing artist
+references. The server reads `VITE_CLERK_PUBLISHABLE_KEY`,
+`CLERK_SECRET_KEY` and `ADMIN_CLERK_USER_ID`. The web publishable key is
+compiled into the app. This build makes no key or database changes.
+
+**Owner only, S16-07.** Keep all key values in Replit secrets or the local
+secret store. Never paste them into chat, logs, SQL, reports or commits.
+Keep local and test keys on the development instance.
+
+1. Create the Clerk production instance for augmentrart.com.
+2. Add the DNS records Clerk supplies at the domain host and wait for verification.
+3. Configure your own provider credentials for each social sign-in retained.
+   Which providers are currently enabled has not been checked.
+4. Create the owner's production user and privately note its new user ID.
+   Identify any other existing artists who need verified production ID mappings
+   before cutover. Keep unmapped rows intact and defer cutover if ownership
+   cannot be verified. Do not infer ownership from a display name.
+5. Put the production publishable key, secret key and new admin user ID into
+   the three corresponding Replit secrets. Prepare the rebuild and republish.
+6. Obtain owner approval for the one-time relink. Pause writes during the
+   cutover. Privately record the old artist IDs and old Clerk IDs and verify
+   the new IDs are unused. Keep that record in a restricted location outside
+   the repository and retain it for rollback. In a transaction, lock the
+   affected rows, verify the recorded mapping and run one update of
+   `artists.clerk_user_id` using the verified mapping. For example, with
+   privately supplied psql variables for the owner, use the following SQL.
+   Extend the mapping with other verified pairs if required.
+
+   ```sql
+   BEGIN;
+   SELECT id, clerk_user_id FROM artists
+     WHERE clerk_user_id = :'old_id' FOR UPDATE;
+   SELECT id FROM artists WHERE clerk_user_id = :'new_id';
+   UPDATE artists SET clerk_user_id = :'new_id'
+     WHERE clerk_user_id = :'old_id' RETURNING id;
+   -- Commit only after verifying exactly the intended row was updated.
+   COMMIT;
+   ```
+
+   Supply variables through a private session without shell history or SQL
+   logging. Roll back on any mismatch. Record the old values before the update.
+   For multiple mappings use one UPDATE joined to the verified mapping and
+   verify the returned row count before committing. Preserve all artist rows.
+7. Republish to rebuild the web app with the production publishable key.
+   Walk the live site in S16-07, signing in again and checking the owner's
+   existing pieces, editing access and admin access. Check another mapped
+   artist's ownership if applicable. A local Clerk test sign-in proves only
+   the test path. If verification fails, pause writes, restore the recorded
+   IDs in one checked update, restore the prior secrets privately and republish.
+
+**R36, ASSUMPTION until deploy:** read the effective `sslmode` setting in
+`DATABASE_URL` at deploy without printing the URL or credentials. Record only
+the transport setting and verify the deployed connection uses TLS (for example,
+`SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()` on the app's
+connection). The pool passes the connection string to pg. Resolve missing or
+unexpected transport settings with the owner before cutover. No production
+transport setting was read in this build.
+
+**CONFIRMED (S16-04.1 tests):** the settings target can bypass the click-helper
+check on keywords, but the saved edit must change registered settings only.
+The no-helper test rejects HTML content, CSS and JavaScript changes and accepts
+a settings-only change. The gate remains unchanged.

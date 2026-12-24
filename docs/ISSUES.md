@@ -28821,9 +28821,9 @@ Small; no data change.
 - **Depends on:** S16-00 merged
 - **Creates:** tests
 - **Changes:** `src/server/app.ts`, `src/server/features/ai/routes.ts` only if the gate is narrowed, `package.json` and `package-lock.json`, `docs/ARCHITECTURE.md`, the tests that name these, and `docs/ISSUES.md`
-- **GitHub number:** not yet created
+- **GitHub number:** #208
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
-- **Status:** Open
+- **Status:** Open (build complete, merge pending)
 - **Source anchor:** the Clerk development keys finding (S15-07.1); slice 8 finding N3; R34, R35, R36; ruling R-D
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** server responses, and sign-in on the live site after S16-07.
@@ -28844,7 +28844,7 @@ Small; no data change.
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `fix/security-hardening`
-- **Status:** Open
+- **Status:** Built, awaiting owner sign-off
 
 **1. Deliverables**
 A runbook for the Clerk switch in `docs/ARCHITECTURE.md`; proof or narrowing of the slice 8 gate bypass; `nosniff` on the instrument routes (R34); declared packages and `engines` (R35); a final error handler that shows no stack, and a written record of the database transport setting to read at deploy (R36).
@@ -28867,6 +28867,26 @@ Failing-first tests for the header, the error answer and the gate. Local sign-in
 
 **Ramifications**
 Narrowing the gate could refuse a settings prompt that works today. Declaring packages changes the lock file.
+
+**Build result (CONFIRMED locally)**
+
+1. **Deliverables** Added the Clerk switch runbook and R36 deploy check, moved
+   nosniff ahead of instrument routes, added a final generic error answer, and
+   declared esbuild, rolldown, the Node floor and the production tsx runtime.
+   GitHub issue #208. No keys, migrations or production systems were touched.
+2. **Functionalities** Instrument responses carry nosniff. Unexpected errors
+   return server_error without a stack. Existing settings edits remain available.
+3. **Data structures and algorithms** The keyword bypass reaches the generator
+   for a piece without a click helper. The existing settings-only validation
+   rejects content, CSS and JavaScript changes. The gate and routes.ts remain
+   unchanged. The runbook records old IDs before one approved update.
+4. **Testing** Header and error tests failed first and passed after the change.
+   The new gate proof passed on the original code, rejecting non-settings edits
+   and accepting a settings-only edit. All 468 tests passed on fresh disposable
+   database `augmentrart_s16_run_155914`; `npm run check` passed.
+   Hosted sign-in and transport verification remain S16-07 owner steps.
+5. **Criteria and pass test** Local checks passed. Branch push and remote tip
+   are verified in the build handoff. Owner sign-off and merge remain open.
 
 #### Prompt S16-04.2: merge of `fix/security-hardening`
 

@@ -65,12 +65,12 @@ export function createApp(
     }
     return readers;
   };
-  app.use(createInstrumentRoutes());
   app.disable('x-powered-by');
   app.use((_request, response, next) => {
     response.setHeader('X-Content-Type-Options', 'nosniff');
     next();
   });
+  app.use(createInstrumentRoutes());
   // The 3D element's classic build: pieces load it from this app, never from a CDN.
   app.get('/vendor/model-viewer.min.js', (_request, response) => {
     response.set('Cache-Control', 'public, max-age=0, must-revalidate');
@@ -133,6 +133,10 @@ export function createApp(
       adminUserId: admin.adminUserId,
     }));
   }
+  app.use(express.static(webDirectory));
+  app.get(/^\/(?!api(?:\/|$)).*/, (_request, response) => {
+    response.sendFile(indexFile);
+  });
   app.use((error: unknown, request: express.Request, response: express.Response, next: express.NextFunction) => {
     if (/^\/api(?:\/|$)/.test(request.path) && error && typeof error === 'object' && 'type' in error && error.type === 'entity.parse.failed') {
       return response.status(400).json({ error: 'invalid_json' });
@@ -140,11 +144,8 @@ export function createApp(
     if (error && typeof error === 'object' && 'type' in error && error.type === 'entity.too.large') {
       return response.status(413).json({ error: 'too_large' });
     }
-    return next(error);
-  });
-  app.use(express.static(webDirectory));
-  app.get(/^\/(?!api(?:\/|$)).*/, (_request, response) => {
-    response.sendFile(indexFile);
+    if (response.headersSent) return next(error);
+    return response.status(500).json({ error: 'server_error' });
   });
   return app;
 }
