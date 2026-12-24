@@ -2401,6 +2401,7 @@ Recorded Dec 23, 2026 (owner ruling). It governs any future flag. **No flag and 
 Planned by S16-00 (Dec 24, 2026). Entries and rulings are in `docs/ISSUES.md`, slice 16. S16-01 is built on its feature branch. The remaining work is planned.
 
 - **CONFIRMED (S16-01.1 build). Thumbnails:** CSS background and document images are read into data addresses before the snapshot. Pieces with placed media are composed from the whole page. A failed capture stores a browser-drawn title tile through the existing route. Publishing resolves file access in batches of 100.
+- **CONFIRMED (S16-08.1 build). Captures:** The viewer, room and downloaded page answer the existing image requests during capture. The app shares its image validation with thumbnail capture. Image waits pause the frame retry count, with the existing image and capture time limits retained.
 - **Placement:** a layer over the editor preview turns a tap into the existing `x` and `y` percentages. No new stored data.
 - **Run limits:** 50 per artist and 200 app-wide in any 24 hours (owner ruling, Dec 24, 2026). "Run limits" above describes the S16-02 build.
 - **Accounts:** the live site moves to a production Clerk instance, with one approved relink of `artists.clerk_user_id`. Local and test keys stay development keys.

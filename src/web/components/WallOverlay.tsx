@@ -1,3 +1,4 @@
+import { captureImageData } from '../imageAnswer.js';
 import { SettingsLinks, SoundSettings } from './scheme/SettingsPanel.js';
 import { IconButton } from './scheme/IconButton.js';
 import { createContext, Children, Fragment, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
@@ -68,6 +69,15 @@ export function useFrameCapture(frame: RefObject<HTMLIFrameElement | null>, slug
     setCapturing(false); setCaptureFailed(false);
     async function receive(event: MessageEvent) {
       const current = pending.current;
+      if (current && event.source === current.source && event.source === frame.current?.contentWindow &&
+        event.data?.type === 'augmentrart:thumbnail-image') {
+        const { id, url } = event.data;
+        if (!Number.isSafeInteger(id) || typeof url !== 'string') return;
+        const data = await captureImageData(url);
+        if (pending.current === current && frame.current?.contentWindow === current.source)
+          current.source.postMessage({ type: 'augmentrart:thumbnail-image-result', id, data }, '*');
+        return;
+      }
       if (!current || event.source !== current.source || event.source !== frame.current?.contentWindow ||
         event.data?.type !== 'augmentrart:thumbnail' || event.data.request !== current.request) return;
       const image = event.data.image;
@@ -113,10 +123,21 @@ export function captureSceneFrame(frame: HTMLIFrameElement): Promise<string | nu
     if (!source) { resolve(null); return; }
     const request = crypto.randomUUID();
     function finish(image: string | null) {
+      outstanding = false;
       clearTimeout(timer); window.removeEventListener('message', receive); resolve(image);
     }
-    function receive(event: MessageEvent) {
-      if (event.source !== source || event.data?.type !== 'augmentrart:thumbnail' || event.data.request !== request) return;
+    let outstanding = true;
+    async function receive(event: MessageEvent) {
+      if (event.source !== source) return;
+      if (event.data?.type === 'augmentrart:thumbnail-image') {
+        const { id, url } = event.data;
+        if (!Number.isSafeInteger(id) || typeof url !== 'string') return;
+        const data = await captureImageData(url);
+        if (outstanding && frame.contentWindow === source)
+          frame.contentWindow?.postMessage({ type: 'augmentrart:thumbnail-image-result', id, data }, '*');
+        return;
+      }
+      if (event.data?.type !== 'augmentrart:thumbnail' || event.data.request !== request) return;
       const image = event.data.image;
       if (image === null) { finish(null); return; }
       if (typeof image === 'string' && image.startsWith('data:image/png;base64,') && image.length <= 2_800_000) finish(image);
