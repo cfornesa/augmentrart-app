@@ -28469,7 +28469,7 @@ Deployment and the live backfill are NOT CHECKED. They follow under S15-07. No G
 - **Changes:** `docs/ISSUES.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md`
 - **GitHub number:** not yet created
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the slice 16 scope summary above
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** none (documents only).
@@ -28490,7 +28490,7 @@ Deployment and the live backfill are NOT CHECKED. They follow under S15-07. No G
 - **Model:** Claude Sonnet 5.5 (ran as Claude Sonnet 5.6)
 - **Mode:** Plan Mode; documents only after "Write It"
 - **Branch:** `docs/slice-16-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Entries S16-00 to S16-07, the four rulings, the triage table and the code inventory in this section; the slice 16 design text in `docs/DESIGN.md`; the planned section and the slice 18 pointer correction in `docs/ARCHITECTURE.md`. One commit. No GitHub issue is created; Muse creates them after the merge.
@@ -28519,27 +28519,25 @@ For users: nothing changes. A wrong inventory fact would size an entry wrong; ea
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-16-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
-First commit: the verified merge of `docs/slice-16-planning` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-00 to Closed with the merge hash and proof, and records each prompt's result.
-
-**Documentation (ISSUES.md constant-update rule).** This prompt's own entry is S16-00.1 in `docs/ISSUES.md`. Update step: in the same commit as this prompt's work, this entry gains its status and its record in five parts, grouped under S16-00; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof.
+The planning branch `docs/slice-16-planning` at `6950344a42c1f73742451fa585be50dc211be022` merged into `main` at `ffb3ac249c49dfa272718ee0e724d531c02b95bf`. This close-out records the merge and closes S16-00. No GitHub issues were created.
 
 **2. Functionalities**
-`main` holds this issue. No behaviour of its own.
+The planning documents are on `main`. No application behaviour changed.
 
 **3. Data structures and algorithms**
-None of its own.
+None built. The tree diff between the planning branch tip and the merge is empty.
 
 **4. Testing**
-Step 0: origin and both tips as reported; the diff holds only the files this issue names; `git diff --check` is clean. `npm test` on one fresh disposable database `augmentrart_s16_run_HHMMSS`, set inline on that command, never reused; `npm run check` separately.
+The merge tree diff against its first parent contains three documents, 784 insertions and 2 deletions. `git diff --check` passed. Application tests and checks were not run for this documents-only close-out. At the merge, status counts were 604 total and 25 Open in slice 16.
 
 **5. Criteria and pass test**
-**Pass test:** both commits are on the `main` tip verified with `git ls-remote origin refs/heads/main`, and every status line of S16-00 reads Closed.
+The close-out changes only the S16-00 entry in `docs/ISSUES.md`. All three S16-00 status lines read Closed. The file retains 604 status lines, with slice 16 at 22 Open and 3 Closed. Slices 14 and 15 each remain at 0 Open and 32 Closed.
 
 **Ramifications**
-Later prompts start from a `main` whose documents match the plan. Nothing is deleted.
+Muse creates the planned GitHub issues after close-out and assigns them to milestone 20, “Slice 16: Core completion and hardening”.
 
 ### S16-01: Thumbnail capture completion
 
