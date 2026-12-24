@@ -27327,7 +27327,7 @@ A later prompt starts from a `main` whose documents match the build. Keep cost: 
 - **Depends on:** S15-00 merged (independent of the other entries)
 - **Creates:** tests
 - **Changes:** `src/web/features/create/CreatePage.tsx`, `src/web/features/publishing/PublishPage.tsx`, `src/web/App.tsx`, `src/core/downloadBundle.ts`, `src/server/features/download/routes.ts`, `src/core/pieceRules.ts`, `src/server/db/editorStore.ts`, `src/server/db/workspaceStore.ts`, `src/server/features/editor/routes.ts`, `src/server/features/workspace/routes.ts`, `src/server/features/ai/routes.ts`, the tests that name these, `docs/ISSUES.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`
-- **GitHub number:** not yet created
+- **GitHub number:** 199
 - **Milestone:** GitHub milestone 19 (its ID), "Slice 15: Placement and media library"
 - **Status:** Open
 - **Source anchor:** S14-07 judgment items 3 (runs line), 6 (thumbnails), 7 (ZIP sizes) and 12 (two pieces, one title); exploration items 2 and 3
@@ -27373,6 +27373,20 @@ Capture on publish reuses `thumbnailApi.capture` when the current version has no
 
 **Ramifications**
 For users: clearer words and fewer blank tiles. Can break: a 3D piece that loads models late may still capture blank; the message and the editor retry remain. Estimate cost rises because parts are compressed per request. An admin restoring a deleted piece can still recreate a duplicate title.
+
+**Build record S15-05.1, Codex, requested GPT Luna 6.1, Medium.** Status remains Open until owner sign-off and merge. CONFIRMED: fresh clone matched pinned main `5e198a80c5cf85d330f9c2b8c97e6b021b5388aa`; branch is `fix/slice-15-walk`. Scope was widened by Continuation 1 to include `src/web/features/editor/EditorPage.tsx` for the duplicate-title alert only.
+
+**1. Deliverables.** CONFIRMED: runs wording, publish-time thumbnail attempt and feedback, compressed ZIP estimates, and the core duplicate-title rule are implemented with tests. The editor shows the server-named duplicate title in a polite alert. No migration, table, dependency, run-limit, capture-method, ZIP-content or existing-row change was made.
+
+**2. Functionalities.** CONFIRMED: the runs line uses `AI_LIMITS.dailyPerArtist`; publish calls the existing capture API when the current version has no thumbnail and continues if capture returns no image or throws; download menu estimates measure compressed ZIP payloads; typed duplicates are refused while app-supplied names are numbered. CONFIRMED in a stubbed browser harness at phone and desktop widths: Making the thumbnail, saved, failure and timeout outcomes, publication after each result, and the exact editor refusal text. The editor file widening is limited to duplicate-title error handling and clearing that alert when the title changes.
+
+**3. Data structures and algorithms.** CONFIRMED: one core title resolver compares trimmed lowercase titles. Workspace creation and editor rename lock the artist row inside their write transactions and query only that artist's live pieces. No database title constraint was added. ZIP parts are compressed at level 6; fixed engine asset measurements are held in a route-local promise cache. Capture services are passed from `App.tsx`; publishing does not import the editor or thumbnail feature.
+
+**4. Testing.** CONFIRMED: `npm test` passed 454/454 on fresh disposable database `augmentrart_s15_05_run_194924`; `npm run check`, `npm run build`, and `git diff --check` passed. The media and instrument ZIP estimate test measured each built ZIP within 10 percent. The isolated browser proof passed 2/2 at 375 and 1280 pixels, including the create runs line, capture success/failure/timeout feedback, continued publication, and duplicate-title refusal. The capture comparison used the same e2e command on this branch and on fresh pinned main `5e198a80c5cf85d330f9c2b8c97e6b021b5388aa`. Both runs were 5 failed / 29 skipped, with the same failures: phone `capture produces real pixels for each piece kind`; phone `signed in editor saves an A-Frame thumbnail at phone size`; phone `captured pictures appear on the universe, grid and artist page`; desktop `capture produces real pixels for each piece kind`; desktop `captured pictures appear on the universe, grid and artist page`. The comparison therefore found no failure unique to this build. The 29 skips were due to unset `VITE_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `E2E_CLERK_USER_EMAIL`. The signed-in editor, publishing and AI suites are NOT CHECKED and carried to S15-07. The known `tests/e2e/editor.spec.ts` thumbnail test was skipped for missing Clerk credentials; its documented pre-slice-14 state was a 20-second timeout, named as history only.
+
+**5. Criteria and pass test.** CONFIRMED: unit suite, type check, production build, ZIP estimate comparison, isolated browser checks and the pinned-main comparison passed. The same five capture e2e cases fail on pinned main and this branch; no new failing case was introduced. NOT CHECKED: the signed-in product walk and known editor-thumbnail e2e pass because Clerk credentials are unavailable; they carry to S15-07. No merge or deployment is part of this build.
+
+**Ramifications.** CONFIRMED: no existing piece row, run limit or ZIP content changes. NOT CHECKED: live Clerk-backed publish capture and the historically failing editor thumbnail test.
 
 #### Prompt S15-05.2: merge of `fix/slice-15-walk`
 

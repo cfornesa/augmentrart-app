@@ -3,6 +3,7 @@ import { type MediaRef } from '../../../core/mediaRules.js';
 import { fetchCreateMedia } from './createApi.js';
 import { AI_SENTENCES as sentences } from '../../aiSentences.js';
 import { useAuth } from '@clerk/react';
+import { AI_LIMITS } from '../../../core/aiRules.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -114,7 +115,7 @@ export default function CreatePage({ api }: { api: CreateApi }) {
       </form>
       {running && <div className="create__waiting" role="status"><p>Making your piece. This can take a few minutes.</p><p>If you leave, it will appear in your workspace.</p></div>}
       {message && <p className="create__error" role="alert">{message}</p>}
-      {!off && <p className="create__note">You have {status.remainingToday} {status.remainingToday === 1 ? 'run' : 'runs'} left today.</p>}
+      {!off && <p className="create__note">You have {status.remainingToday} of {AI_LIMITS.dailyPerArtist} runs left. Each run comes back 24 hours after you use it.</p>}
       <p className="create__note">The prompt and the piece code are sent to the AI service to make or change the piece.</p>
     </main>
   );

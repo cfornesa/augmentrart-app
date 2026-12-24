@@ -1,5 +1,15 @@
 const DEFAULT_PIECE_TITLE = 'Untitled piece';
 
+export function resolvePieceTitle(title: string, existing: readonly string[], typed: boolean): { title: string } | { duplicate: string } {
+  const used = new Set(existing.map(value => value.trim().toLocaleLowerCase()));
+  if (!used.has(title.trim().toLocaleLowerCase())) return { title };
+  if (typed) return { duplicate: title };
+  for (let number = 2; ; number++) {
+    const candidate = `${title} ${number}`;
+    if (!used.has(candidate.trim().toLocaleLowerCase())) return { title: candidate };
+  }
+}
+
 export function normalizePieceTitle(title?: unknown): string | null {
   if (title === undefined || title === null || (typeof title === 'string' && title.trim() === '')) {
     return DEFAULT_PIECE_TITLE;

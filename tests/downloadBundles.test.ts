@@ -3,15 +3,24 @@ import test from 'node:test';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import express from 'express';
+import { Readable } from 'node:stream';
 import { unzipSync, strFromU8 } from 'fflate';
-import { DOWNLOAD_FEATURES, downloadBundle, parseDownloadFeatures } from '../src/core/downloadBundle.js';
+import { compressedZipPartSize, DOWNLOAD_FEATURES, downloadBundle, parseDownloadFeatures } from '../src/core/downloadBundle.js';
 import type { InstrumentBinding } from '../src/core/instrumentSignals.js';
 import type { EditorStore, EditorView } from '../src/server/db/editorStore.js';
+import type { FileStore } from '../src/server/db/fileStore.js';
+import type { FileStorage } from '../src/server/storage/fileStorage.js';
 import { createDownloadRoutes } from '../src/server/features/download/routes.js';
 import { portableAssets } from '../src/server/instrumentAssets.js';
 
 const settings: InstrumentBinding = { instrument: 'synth', camera: true, hand: true, mic: true,
   mode: 'step', placement: 'overlay', effects: ['flanger'] };
+
+test('ZIP part estimates use level 6 compressed payload size', () => {
+  const repetitive = 'piece-code-'.repeat(2000);
+  assert.ok(compressedZipPartSize(repetitive) < Buffer.byteLength(repetitive) / 10);
+  assert.ok(compressedZipPartSize(repetitive) > 0);
+});
 
 test('all feature combinations obey camera, effects and microphone rules', () => {
   for (let mask = 0; mask < 8; mask++) {
@@ -106,6 +115,43 @@ test('size and selection follow surface bindings and tracking files', async () =
   assert.equal(parseSelection('bad'), null);
   const same = { ...piece, immersiveBinding: piece.regularBinding };
   assert.equal(estimateSize(same, 'regular', FULL_SELECTION), estimateSize(same, 'immersive', FULL_SELECTION));
+});
+
+test('compressed estimate stays within ten percent of built media and instrument ZIPs', async () => {
+  const app = express();
+  const mediaId = 'a'.repeat(32);
+  const media = Buffer.alloc(160_000);
+  for (let i = 0; i < media.length; i++) media[i] = (i * 73 + (i >> 3)) & 255;
+  const file = { id: mediaId, contentType: 'image/png', sizeBytes: media.length, objectName: 'media' };
+  const versions = new Map([
+    ['media-piece', { htmlCode: `<img src="/files/${mediaId}">`, cssCode: 'main{color:#135}', generatedCode: '', mediaRefs: [{ fileId: mediaId, intent: 'image', sortOrder: 0 }] }],
+    ['instrument-piece', { htmlCode: '<div id="augmentrart-settings" data-instrument="synth" data-camera-overlay="off"></div><main>Keys</main>', cssCode: 'main{color:#315}', generatedCode: '', mediaRefs: [] }],
+  ]);
+  const pieces = { async read(_artistId: number, slug: string) {
+    const version = versions.get(slug);
+    return version ? { piece: { slug, title: slug, status: 'active' as const }, version: { ...version, id: slug === 'media-piece' ? 1 : 2, versionNumber: 1 }, versions: [] } : null;
+  } } as unknown as EditorStore;
+  app.use('/api', createDownloadRoutes({ pieces, modelScriptPath: '',
+    files: { async listLibrary() { return { files: [file], total: 1 }; } } as unknown as FileStore,
+    storage: { async read() { return Readable.from([media]); } } as unknown as FileStorage }, {
+    configured: true, readUserId: () => 'owner', lookup: { async findArtistByClerkUserId() { return { id: 1, deleted: false }; } },
+  }));
+  const server = app.listen(0);
+  await once(server, 'listening');
+  const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
+  try {
+    for (const [slug, selection] of [['media-piece', '0000'], ['instrument-piece', '1010']] as const) {
+      const headers = { authorization: 'owner' };
+      const estimatedParts = await (await fetch(`${base}/api/download/pieces/${slug}/estimate`, { headers })).json();
+      const { estimateSize } = await import('../src/core/downloadBundle.js');
+      const bytes = estimateSize(estimatedParts as Parameters<typeof estimateSize>[0], 'regular', {
+        keyboard: selection[0] === '1', theremin: selection[1] === '1', voices: selection[2] === '1', camera: selection[3] === '1',
+      });
+      const zip = await (await fetch(`${base}/api/download/pieces/${slug}?selection=${selection}`, { headers })).arrayBuffer();
+      const actual = zip.byteLength;
+      assert.ok(Math.abs(bytes - actual) / actual <= 0.1, `${slug}: estimate ${bytes}, ZIP ${actual}`);
+    }
+  } finally { server.close(); await once(server, 'close'); }
 });
 
 test('dialog renders selections, sized actions and 44 pixel controls', async () => {

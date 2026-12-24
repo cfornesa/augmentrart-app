@@ -91,7 +91,7 @@ test.describe('signed in, with the stub', () => {
     await page.goto('/workspace');
     await page.getByRole('link', { name: 'Make with a prompt' }).click();
     await page.getByLabel('Describe the piece you want to see').fill('A small imagined world.');
-    await expect(page.getByText(`You have ${AI_LIMITS.dailyPerArtist} runs left today.`)).toBeVisible();
+    await expect(page.getByText(`You have ${AI_LIMITS.dailyPerArtist} of ${AI_LIMITS.dailyPerArtist} runs left. Each run comes back 24 hours after you use it.`)).toBeVisible();
     await expectNoSidewaysScroll(page);
     await page.getByRole('button', { name: 'Make it' }).click();
     await expect(page).toHaveURL(/\/workspace\/piece\/[^/]+$/);
@@ -166,7 +166,7 @@ test.describe('signed in, with the stub', () => {
       await expect(page.getByRole('alert').getByRole('button', { name: 'Try again' })).toHaveCount(0);
       await expect(words).toHaveValue(`A piece ${marker}`);
     }
-    await expect(page.getByText(`You have ${AI_LIMITS.dailyPerArtist - 3} runs left today.`)).toBeVisible();
+    await expect(page.getByText(`You have ${AI_LIMITS.dailyPerArtist - 3} of ${AI_LIMITS.dailyPerArtist} runs left. Each run comes back 24 hours after you use it.`)).toBeVisible();
 
     // The stub has no timeout marker, so the browser gives the server's 504 answer.
     await page.route('**/api/ai/pieces', (route) => route.fulfill({ status: 504, contentType: 'application/json', body: JSON.stringify({ error: 'ai_timeout' }) }));
@@ -220,7 +220,7 @@ test.describe('signed in, with the stub', () => {
     const sentence = 'You have used your runs for today. Try again tomorrow.';
 
     await page.goto('/workspace/create');
-    await expect(page.getByText(`You have ${0} runs left today.`)).toBeVisible();
+    await expect(page.getByText(`You have 0 of ${AI_LIMITS.dailyPerArtist} runs left. Each run comes back 24 hours after you use it.`)).toBeVisible();
     await page.getByLabel('Describe the piece you want to see').fill('One more.');
     await page.getByRole('button', { name: 'Make it' }).click();
     await expect(page.getByRole('alert')).toHaveText(sentence);

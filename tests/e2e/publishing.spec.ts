@@ -38,7 +38,9 @@ test('publish with and without a description, unpublish, archive, and return to 
     await expect(page.getByRole('button', { name: 'Publish without a description' })).toBeVisible();
     await page.getByLabel('Description').fill('A description from the browser test.');
     await page.getByRole('button', { name: 'Publish with this description' }).click();
+    await expect(page.getByRole('status')).toContainText('Making the thumbnail');
     await expect(page.getByRole('status')).toContainText('Published.');
+    await expect(page.getByRole('status')).toContainText(/Thumbnail saved|Thumbnail could not be made\. Open the editor to try again\./);
     await expect(page.getByRole('status').getByRole('link', { name: 'See it in the universe' })).toBeVisible();
     await page.goto('/');
     await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible();

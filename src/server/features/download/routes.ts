@@ -1,8 +1,8 @@
 import { Router, type Request } from 'express';
 import { instrumentBinding, portableInstrumentSharedAsset } from '../../../core/instrumentSignals.js';
-import { downloadBundle, parseDownloadFeatures, parseSelection, selectDownload, FULL_SELECTION, type SizedPiece, type DownloadFeature } from '../../../core/downloadBundle.js';
-import { portableAssets, portableSizes, vision, model } from '../../instrumentAssets.js';
-import { readFile, stat } from 'node:fs/promises';
+import { compressedZipPartSize, downloadBundle, parseDownloadFeatures, parseSelection, selectDownload, FULL_SELECTION, type SizedPiece, type DownloadFeature } from '../../../core/downloadBundle.js';
+import { portableAssets, vision, model } from '../../instrumentAssets.js';
+import { readFile } from 'node:fs/promises';
 import type { Readable } from 'node:stream';
 import { FILE_ADDRESS } from '../../../core/fileAccess.js';
 import { readSetting } from '../../../core/pieceRegistry.js';
@@ -28,6 +28,20 @@ async function toBase64(stream: Readable): Promise<string> {
 export function createDownloadRoutes(deps: DownloadDependencies, readers: DownloadReaders): Router {
   const { pieces, downloads, files, storage, modelScriptPath, mediaScriptPath } = deps;
   const router = Router();
+  let fixedSizes: Promise<Pick<SizedPiece['regular'], 'engine' | 'trackingEngine' | 'loader' | 'wasm' | 'handModel'>> | undefined;
+  function fixedZipSizes() {
+    fixedSizes ??= (async () => {
+      const [plain, tracking] = await Promise.all([portableAssets(false), portableAssets(true)]);
+      const decoded = (value: string) => Buffer.from(value, 'base64');
+      return {
+        engine: compressedZipPartSize(plain.script), trackingEngine: compressedZipPartSize(tracking.script),
+        loader: compressedZipPartSize(decoded(tracking.loader)) + compressedZipPartSize(tracking.loader),
+        wasm: compressedZipPartSize(decoded(tracking.binary)) + compressedZipPartSize(tracking.binary),
+        handModel: compressedZipPartSize(decoded(tracking.model)) + compressedZipPartSize(tracking.model),
+      };
+    })();
+    return fixedSizes;
+  }
   function wantedFiles(view: EditorView): Set<string> {
     return new Set([...referencedFileIds(view.version), ...(view.version.mediaRefs ?? []).map(ref => ref.fileId)]);
   }
@@ -67,16 +81,25 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
   async function singleParts(view: EditorView, artistId: number) {
     const ids = wantedFiles(view);
     const records = await referencedFiles(artistId, ids);
-    const sizes = await portableSizes();
-    const modelBytes = usesModelScript(view.version) ? (await stat(modelScriptPath)).size : 0;
-    const helperBytes = usesMediaScript(view.version) && mediaScriptPath ? (await stat(mediaScriptPath)).size : 0;
+    if (records.length && !storage) throw new Error('storage_unavailable');
+    const sizes = await fixedZipSizes();
+    const modelBytes = usesModelScript(view.version) ? compressedZipPartSize(await readFile(modelScriptPath)) : 0;
+    const helperBytes = usesMediaScript(view.version) && mediaScriptPath ? compressedZipPartSize(await readFile(mediaScriptPath)) : 0;
     const code = [view.version.htmlCode, view.version.cssCode, view.version.generatedCode]
-      .reduce((sum, text) => sum + Buffer.byteLength(text), 0);
+      .reduce((sum, text) => sum + compressedZipPartSize(text), 0);
     const empty = { htmlCode: '', cssCode: '', generatedCode: '' };
-    const chrome = (form: PieceView) => Buffer.byteLength(buildPieceDownload({
+    const chrome = (form: PieceView) => compressedZipPartSize(buildPieceDownload({
       title: view.piece.title, version: empty, view: form, pieceUrl: '', singleZip: true
     }));
-    const parts = { ...sizes, code, media: records.reduce((sum, file) => sum + file.sizeBytes, 0),
+    let media = 0;
+    for (const file of records) {
+      const chunks: Buffer[] = [];
+      for await (const chunk of await storage!.read(file.objectName)) chunks.push(chunk as Buffer);
+      const bytes = Buffer.concat(chunks);
+      const base64 = bytes.toString('base64');
+      media += compressedZipPartSize(bytes) + compressedZipPartSize(base64);
+    }
+    const parts = { ...sizes, code, media,
       model: modelBytes + helperBytes, chrome: chrome('regular') };
     const immersiveParts = { ...parts, chrome: chrome(pieceKind(view.version) === '3d' ? 'world' : 'gallery') };
     const sized: SizedPiece = { regular: parts, immersive: immersiveParts,

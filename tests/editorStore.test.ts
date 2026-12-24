@@ -27,6 +27,9 @@ test('editor version graph appends, restores, undoes, soft-deletes and serialize
     await pool.query('UPDATE pieces SET current_version_id = $1 WHERE id = $2', [piece.rows[0]!.version_id, piece.rows[0]!.id]);
     const store = new PostgresEditorStore(pool);
     const initial = await store.read(artist.rows[0]!.id, 'editor-piece'); assert.ok(initial);
+    await pool.query("INSERT INTO pieces (slug, artist_id, title, status) VALUES ('other-piece', $1, 'Taken name', 'draft')", [artist.rows[0]!.id]);
+    await assert.rejects(store.rename(artist.rows[0]!.id, 'editor-piece', ' taken NAME '), /duplicate_title/);
+    assert.equal((await store.read(artist.rows[0]!.id, 'editor-piece'))?.piece.title, 'Editor piece');
     const saved = await store.save(artist.rows[0]!.id, 'editor-piece', initial.version.id, { htmlCode: 'new html', cssCode: 'new css', generatedCode: 'new js' }, { prompt: 'change the greeting', vendor: 'mistral', model: 'mistral-small-latest' });
     assert.notEqual(saved, 'not_found'); assert.notEqual(saved, 'stale');
     if (typeof saved === 'string') throw new Error(saved);

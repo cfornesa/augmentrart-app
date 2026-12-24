@@ -1,10 +1,10 @@
 import type { MediaIncompatibility, MediaRef } from '../../../core/mediaRules.js';
 import { fetchPickerPage, type PickerFile, type PickerQuery } from '../../components/MediaPicker.js';
 export type EditorState = { htmlCode: string; cssCode: string; generatedCode: string };
-export type EditorVersion = EditorState & { id: number; versionNumber: number; parentVersionId: number | null; createdAt: string };
+export type EditorVersion = EditorState & { id: number; versionNumber: number; parentVersionId: number | null; createdAt: string; thumbnailFileId?: string | null; mediaRefs?: MediaRef[] };
 export type EditorView = {
   piece: { slug: string; title: string; status: 'draft' | 'active' | 'archived' };
-  version: EditorState & { id: number; versionNumber: number; mediaRefs?: MediaRef[] };
+  version: EditorVersion;
   versions: EditorVersion[];
 };
 
@@ -31,6 +31,20 @@ export class MediaSaveError extends EditorApiError {
   constructor(readonly problem: MediaIncompatibility) { super(422, 'media_incompatible'); }
 }
 
+export class DuplicatePieceTitleError extends EditorApiError {
+  constructor(readonly title: string) { super(409, 'duplicate_title'); }
+}
+
+async function rename(token: string, slug: string, title: string): Promise<{ piece: EditorView['piece'] }> {
+  const response = await apiFetch(`/api/editor/pieces/${encodeURIComponent(slug)}`, token, 'PATCH', { title });
+  const result = await response.json().catch(() => ({})) as { piece?: EditorView['piece']; error?: string; title?: string };
+  if (response.status === 409 && result.error === 'duplicate_title' && typeof result.title === 'string')
+    throw new DuplicatePieceTitleError(result.title);
+  if (!response.ok) throw new EditorApiError(response.status, result.error ?? 'request_failed');
+  if (!result.piece) throw new EditorApiError(response.status, 'invalid_response');
+  return { piece: result.piece };
+}
+
 async function save(token: string, slug: string, baseVersionId: number, state: EditorState, mediaRefs?: MediaRef[]): Promise<EditorView> {
   const response = await apiFetch(`/api/editor/pieces/${encodeURIComponent(slug)}/versions`, token, 'POST', { baseVersionId, ...state, mediaRefs });
   const result = await response.json().catch(() => ({})) as EditorView & { error?: string; title?: string; reason?: string };
@@ -45,7 +59,7 @@ export const editorApi = {
   aiStatus: (token: string) => ai<{ configured: boolean }>(token, '/status'),
   repairClicks: (token: string, slug: string, baseVersionId: number) => ai<EditorView>(token, `/pieces/${encodeURIComponent(slug)}/repairs/click-placement`, { baseVersionId }),
   read: (token: string, slug: string) => request<EditorView>(token, slug),
-  rename: (token: string, slug: string, title: string) => request<{ piece: EditorView['piece'] }>(token, slug, '', 'PATCH', { title }),
+  rename,
   save,
   edit: (token: string, slug: string, baseVersionId: number, target: string, prompt: string) =>
     ai<EditorView>(token, `/pieces/${encodeURIComponent(slug)}/edits`, { baseVersionId, target, prompt }),

@@ -2,7 +2,7 @@ import { applyPlacement } from '../../../core/mediaPlacement.js';
 import { incompatibleMedia, mediaIncompatibilityMessage, type MediaRef } from '../../../core/mediaRules.js';
 import { resolvePickerFiles, type MediaPickerProps, type PickerFile, type PickerQuery, type PickerPage } from '../../components/MediaPicker.js';
 import { referencedFileIds } from '../../../core/pieceDownload.js';
-import { MediaSaveError } from './editorApi.js';
+import { DuplicatePieceTitleError, MediaSaveError } from './editorApi.js';
 import { instrumentLabel } from '../../../core/sonicPresets.js';
 import { AI_SENTENCES } from '../../aiSentences.js';
 import { VERSION_CODE_LIMIT } from '../../../core/versionRules.js';
@@ -84,6 +84,7 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [duplicateTitle, setDuplicateTitle] = useState('');
   const [editError, setEditError] = useState('');
   const [previewSrcDoc, setPreviewSrcDoc] = useState('');
   const [files, setFiles] = useState<EditorFile[] | null>(null);
@@ -198,12 +199,13 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
   }, [files, filesChecked, loadFiles]);
 
   async function withToken(action: (token: string) => Promise<void>) {
-    setBusy(true); setError(''); setEditError(''); setClickError(''); setMessage('');
+    setBusy(true); setError(''); setDuplicateTitle(''); setEditError(''); setClickError(''); setMessage('');
     try { const token = await getToken(); if (!token) { navigate('/sign-in'); return; } await action(token); }
     catch (cause) {
       if (cause instanceof MediaSaveError) {
         setRefusal(mediaIncompatibilityMessage(cause.problem)); setPicking(true);
       }
+      else if (cause instanceof DuplicatePieceTitleError) { setDuplicateTitle(cause.title); }
       else if (isApiError(cause) && cause.status === 409 && cause.code === 'stale') setError('stale');
       else if (isApiError(cause) && cause.status === 413) setError('too_large');
       else setError('failure');
@@ -307,10 +309,11 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
   const settings = settingsLine(state.htmlCode);
 
   return <main className="editor page-shell">
-    <header className="editor__header"><Link to="/workspace" onClick={leave}>Back to your workspace</Link><div><input aria-label="Piece title" value={title} onChange={(event) => setTitle(event.target.value)} onBlur={() => void rename()} /><span>{view.piece.status === 'active' ? 'Published' : view.piece.status === 'archived' ? 'Archived' : 'Draft'}</span></div></header>
+    <header className="editor__header"><Link to="/workspace" onClick={leave}>Back to your workspace</Link><div><input aria-label="Piece title" value={title} onChange={(event) => { setTitle(event.target.value); setDuplicateTitle(''); }} onBlur={() => void rename()} /><span>{view.piece.status === 'active' ? 'Published' : view.piece.status === 'archived' ? 'Archived' : 'Draft'}</span></div></header>
     {error === 'stale' && <aside className="editor__notice" role="alert"><span>This piece changed in another window.</span><button className="button--secondary" onClick={() => void load()}>Load the latest</button></aside>}
     {error === 'code_limit' && <p role="alert">{`Each code field can hold at most ${VERSION_CODE_LIMIT.toLocaleString('en-US')} characters.`}</p>}
     {error === 'too_large' && <p role="alert">This piece is too large to save.</p>}
+    {duplicateTitle && <p role="alert">You already have a piece called {duplicateTitle}. Choose another title.</p>}
     {error === 'failure' && <p role="alert">We could not save this. Try again.</p>}
     {message && !fixed && <p className="editor__success" role="status">{message}</p>}
     <div className="editor__columns">

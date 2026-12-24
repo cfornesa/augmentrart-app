@@ -954,3 +954,11 @@ camera behavior awaits the owner’s deployed retest.
 ### S14-04 create with media
 
 **CONFIRMED in simulated browser checks:** Make a piece opens the shared Media picker. Artists select ready pictures and models, write each intent, reorder the list and describe the piece in one prompt. Selecting a model requests a 3D piece without another control. The create screen was checked at 375 and 1280 pixels.
+
+### S15-05 walk fixes
+
+**CONFIRMED (S15-05.1 build):** the create screen says “You have N of 10 runs left. Each run comes back 24 hours after you use it.” The count comes from the AI status response; 10 comes from `AI_LIMITS`.
+
+**CONFIRMED:** publishing shows “Making the thumbnail”, followed by “Thumbnail saved” or “Thumbnail could not be made. Open the editor to try again.” These are announced as status text without moving focus. Publication continues after capture failure or timeout.
+
+**CONFIRMED:** download choices show sizes estimated from compressed ZIP payloads. When an artist types a title already in use, the editor says “You already have a piece called <title>. Choose another title.” Names supplied by the app are numbered instead. Comparisons trim surrounding spaces and ignore case.

@@ -109,7 +109,7 @@ export default function App() {
           <Route path="/workspace/create" element={<CreatePage api={{ createAiPiece, fetchAiStatus }} />} />
           <Route path="/workspace/uploads" element={<UploadsPage api={{ fetchUploads, uploadFile }} />} />
           <Route path="/workspace/piece/:slug" element={<EditorPage api={editorApi} Preview={EditorPreview} Picker={FilePicker} makePreviewDocument={previewDocument} thumbnails={thumbnailApi} Tile={ThumbnailTile} />} />
-          <Route path="/workspace/piece/:slug/publish" element={<PublishPage api={publishingApi} />} />
+          <Route path="/workspace/piece/:slug/publish" element={<PublishPage api={publishingApi} captureServices={{ read: editorApi.read, files: editorApi.files, capture: thumbnailApi.capture }} />} />
           <Route path="/workspace/posts" element={<PostsPage api={postsApi} />} />
           <Route path="/workspace/posts/new" element={<PostWritePage api={postsApi} fetchPieces={fetchWorkspacePieces} />} />
           <Route path="/workspace/posts/:slug" element={<PostWritePage api={postsApi} fetchPieces={fetchWorkspacePieces} />} />
