@@ -30024,7 +30024,7 @@ passed with approved Mach port access. No hosted deployment was performed.
 - **Changes:** `src/web/features/viewer/PieceViewer.tsx` (through `src/web/App.tsx` composition, since features do not import each other), `src/web/components/WallOverlay.tsx`, `src/web/styles.css`, the three documents
 - **GitHub number:** #216
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** slice 17 scope (a); the pass line "drawings show in screenshots whether they are saved or not"
 - **Target user profiles:** Curious Visitor, Tinkerer, Independent Interactive Artist
 - **Platform effect:** the piece page and `/view` at phone and desktop width.
@@ -30042,7 +30042,7 @@ passed with approved Mach port access. No hosted deployment was performed.
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `feat/photo-drawing`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The canvas over the photo, three tools, the palette, the access rule for showing tools, and tests.
@@ -30081,7 +30081,7 @@ No simulated API responses were used. Screenshots remain S17-02.2.
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `feat/photo-drawing`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Screenshot composition of photo and drawing, the large-photo fix, and tests.
@@ -30132,12 +30132,12 @@ sample; the probe now samples a filled region with a small colour tolerance.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/photo-drawing`
-- **Status:** Open
+- **Status:** Closed
 
-**1. Deliverables** Both builds merged and S17-02 closed out.
+**1. Deliverables** Both builds merged in `becd7ab6edc91d8f26dbf1f3c3e542a9acdb979b` and S17-02 closed out.
 **2. Functionalities** As S17-02.1 and S17-02.2.
 **3. Data structures and algorithms** No change beyond the builds.
-**4. Testing** Tips and file list as reported; `git diff --check` clean; `npm test` on a fresh database (the S17-02.1 rule) and `npm run check`.
+**4. Testing (result, CONFIRMED).** The 12-file tree diff was +528/−11, equal to the two commits’ combined totals. The merge tree equals the build tip. S17-02.1: unit suite on `augmentrart_s17_run_155612`; browser harness failure on `augmentrart_s17_run_155722`; browser checks passed on `augmentrart_s17_run_155852` against real APIs with seeded photo fixtures, no simulated responses, 491 passed, 0 failed, 0 skipped. S17-02.2: a large capture measured 2,876,666 characters, over the 2,800,000 limit. Oversized screenshots now scale down to fit the limit, the recorded choice. Eight browser attempts (`augmentrart_s17_run_160509` to `augmentrart_s17_run_161030`) hit fixture and sampling issues before the final probes passed. The full suite on `augmentrart_s17_run_161010` returned 491 passed, 0 failed, 0 skipped. This merge: `npm test` on `augmentrart_s17_run_163330` returned 491 passed, 0 failed, 0 skipped. `npm run check` and `git diff --check` passed.
 **5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all S17-02 status lines read Closed.
 **Ramifications** Not live until S17-07.
 
