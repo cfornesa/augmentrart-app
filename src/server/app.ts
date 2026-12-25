@@ -1,3 +1,4 @@
+import { createPhotoRoutes } from './features/photo/routes.js';
 import { createInstrumentRoutes } from './features/instruments/routes.js';
 import { createThumbnailRoutes } from './features/thumbnails/routes.js';
 import type { PostgresThumbnailStore } from './db/thumbnailStore.js';
@@ -86,7 +87,7 @@ export function createApp(
   if (identity?.configured && identity.publishableKey) {
     const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
     app.use((request, response, next) => {
-      if (/^\/api\/(?:me|workspace|editor|publishing|writing|admin|uploads|ai|download|thumbnails)(?:\/|$)/.test(request.path)
+      if (/^\/api\/(?:me|workspace|editor|publishing|writing|admin|uploads|ai|download|thumbnails|photo)(?:\/|$)/.test(request.path)
           || /^\/api\/(?:pieces|posts)\/[^/]+\/love\/?$/.test(request.path)) {
         return authenticate(request, response, next);
       }
@@ -112,6 +113,7 @@ export function createApp(
     app.get('/api/me', (_request, response) => response.status(503).json({ error: 'auth_not_configured' }));
     app.patch('/api/me', (_request, response) => response.status(503).json({ error: 'auth_not_configured' }));
   }
+  if (workspace && uploads?.store) app.use('/api', createPhotoRoutes({ files: uploads.store, workspace: workspace.store, editor: editor?.store }, readersFor(workspace.lookup)));
   if (workspace) {
     app.use('/api', createWorkspaceRoutes(workspace.store, readersFor(workspace.lookup)));
   }

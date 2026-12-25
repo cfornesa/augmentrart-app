@@ -48,11 +48,12 @@ test('crossed reads are rejected in both directions', async () => {
   assert.throws(() => assert.equal(readSetting(ai), 'bottom'));
 });
 
-test('manual and AI controls produce identical HTML for every registered value', async () => {
+test('manual and AI controls produce identical HTML for every AI-writable value', async () => {
   const { PIECE_SETTINGS } = await import('../src/core/pieceRegistry.js');
   const generator = createAiGenerator({ stub: '1', apiKey: '', provider: 'mistral' });
   const base = writeSetting('<main></main>', 'exact');
   for (const item of PIECE_SETTINGS) {
+    if (item.key === 'piece-type' || item.key === 'drawing') continue;
     for (const value of item.values) {
       const manual = writeSetting(base, value, item.key);
       if (manual === base) continue;

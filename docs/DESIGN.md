@@ -1014,3 +1014,12 @@ camera behavior awaits the owner’s deployed retest.
 - **Guards:** reduced motion stills everything and makes no shooting-star canvas; low power (including data saving, or 4 or fewer cores or gigabytes) stills washes, grid and disc, makes no canvas and keeps half the stars twinkling; high contrast dims stars and shooting stars; a hidden tab pauses; "Pause sky", last in the site menu and kept in the browser, stills the sky for that visitor.
 - **Kept separate:** the platform room look and each artist's own settings (accent, room atmosphere) are not part of the theme. A sky save or reset does not touch them, and room, wall and piece surfaces keep their own colours.
 - **With the sky off,** or if the theme cannot be read, the pages look as they did before the theme.
+
+### S17-01 photo pieces
+
+**CONFIRMED (build):** Your workspace offers “New photo piece” with a
+keyboard-accessible picker for ready images. The editor offers “Change photo”
+after outstanding edits are saved. A photo fills the available area with
+contain sizing and its library alt text. “Who can draw” offers “No one”,
+“Only me”, “Signed-in people” and “Anyone”. The control saves the setting.
+Drawing tools remain S17-02.

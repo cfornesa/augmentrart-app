@@ -1,3 +1,4 @@
+import { PhotoPicker, NewPhotoPiece } from './features/photo/PhotoPicker';
 import SiteHeader from './components/SiteHeader';
 import ArtistWall from './features/wall/ArtistWall';
 import CollectionRoom from './features/rooms/CollectionRoom';
@@ -110,10 +111,10 @@ export default function App() {
           <Route path="/sign-up/*" element={<SignUpPage />} />
           <Route path="/account" element={<AccountPage fetchProfile={fetchMyProfile} saveProfile={saveMyProfile} />} />
           <Route path="/account/security/*" element={<SecurityPage />} />
-          <Route path="/workspace" element={<WorkspacePage api={{ createWorkspacePiece, deleteWorkspacePiece, fetchWorkspacePieces }} Download={Download} />} />
+          <Route path="/workspace" element={<WorkspacePage NewPhoto={NewPhotoPiece} api={{ createWorkspacePiece, deleteWorkspacePiece, fetchWorkspacePieces }} Download={Download} />} />
           <Route path="/workspace/create" element={<CreatePage api={{ createAiPiece, fetchAiStatus }} />} />
           <Route path="/workspace/uploads" element={<UploadsPage api={{ deleteUpload, uploadFile }} />} />
-          <Route path="/workspace/piece/:slug" element={<EditorPage api={editorApi} Preview={EditorPreview} Picker={FilePicker} makePreviewDocument={previewDocument} thumbnails={thumbnailApi} Tile={ThumbnailTile} />} />
+          <Route path="/workspace/piece/:slug" element={<EditorPage PhotoPicker={PhotoPicker} api={editorApi} Preview={EditorPreview} Picker={FilePicker} makePreviewDocument={previewDocument} thumbnails={thumbnailApi} Tile={ThumbnailTile} />} />
           <Route path="/workspace/piece/:slug/publish" element={<PublishPage api={publishingApi} captureServices={{ read: editorApi.read, files: editorApi.files, capture: thumbnailApi.capture }} />} />
           <Route path="/workspace/posts" element={<PostsPage api={postsApi} />} />
           <Route path="/workspace/posts/new" element={<PostWritePage api={postsApi} fetchPieces={fetchWorkspacePieces} />} />

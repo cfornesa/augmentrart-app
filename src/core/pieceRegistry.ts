@@ -2,6 +2,8 @@ import { START_OCTAVES, OCTAVE_COUNTS } from './instrumentRange.js';
 import { SCALES, GENRES, PIECE_INSTRUMENT_VALUES } from './sonicPresets.js';
 export const PIECE_SETTINGS = [
   { key: 'click-placement', name: 'Where new things appear when you click', part: 'settings', attribute: 'data-click-placement', values: ['exact', 'top', 'middle', 'bottom'], default: 'exact' },
+  { key: 'piece-type', name: 'Piece type', part: 'settings', attribute: 'data-piece-type', values: ['code', 'photo'], default: 'code' },
+  { key: 'drawing', name: 'Who can draw', part: 'settings', attribute: 'data-drawing', values: ['off', 'owner', 'signed-in', 'anyone'], default: 'off' },
   { key: 'camera-overlay', name: 'Camera', part: 'settings', attribute: 'data-camera-overlay', values: ['off', 'on'], default: 'off' },
   { key: 'camera-placement', name: 'Where the camera shows', part: 'settings', attribute: 'data-camera-placement', values: ['overlay', 'background'], default: 'overlay' },
   { key: 'instrument', name: 'Instrument', part: 'settings', attribute: 'data-instrument', values: ['none', 'synth', 'amsynth', 'fmsynth', 'membranesynth', 'metalsynth', 'plucksynth', 'duosynth'], default: 'none' },
@@ -91,4 +93,12 @@ export function isSettingOnlyChange(before: string, after: string): boolean {
 export function explicitSetting(html: string, key: SettingKey): string | undefined {
   const value = rawValue(html.match(settingElement)?.[0] ?? '', definition(key).attribute);
   return valid(key, value) ? value : undefined;
+}
+
+export function isAiSettingChangeAllowed(before: string, after: string): boolean {
+  const values = (html: string) => {
+    const matches = Array.from(html.matchAll(elements()));
+    return matches.flatMap(match => ['piece-type', 'drawing'].map(key => rawValue(match[0], 'data-' + key) ?? null));
+  };
+  return JSON.stringify(values(before)) === JSON.stringify(values(after));
 }

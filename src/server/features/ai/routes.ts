@@ -4,7 +4,7 @@ import { Script } from 'node:vm';
 import { normalizePieceTitle } from '../../../core/pieceRules.js';
 import { codeIsWithinEditLimit, isAiTarget, validatePrompt } from '../../../core/aiRules.js';
 import { CLICK_REPAIR_PROMPT, CLICK_REPAIR_REQUEST } from '../../../core/aiInstructions.js';
-import { hasClickHelper, hasValidSetting, isSettingOnlyChange, readSetting, sameSettingValues, writeSetting } from '../../../core/pieceRegistry.js';
+import { isAiSettingChangeAllowed, hasClickHelper, hasValidSetting, isSettingOnlyChange, readSetting, sameSettingValues, writeSetting } from '../../../core/pieceRegistry.js';
 import { applyAiEdit } from '../../../core/aiEdit.js';
 import { invalidVersionField } from '../../../core/versionRules.js';
 import type { AiGenerator, AiResult } from '../../ai/generate.js';
@@ -179,7 +179,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
         await finishRun(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
         return response.status(422).json({ error: 'ai_no_change' });
       }
-      if (target === 'settings' && (applied.code.cssCode !== baseCode.cssCode ||
+      if (target === 'settings' && (!isAiSettingChangeAllowed(baseCode.htmlCode, applied.code.htmlCode) || applied.code.cssCode !== baseCode.cssCode ||
           applied.code.generatedCode !== baseCode.generatedCode || !isSettingOnlyChange(baseCode.htmlCode, applied.code.htmlCode))) {
         await finishRun(reservation.id, 'failed', 'ai_no_change', generated.inputTokens, generated.outputTokens);
         return response.status(422).json({ error: 'ai_no_change' });

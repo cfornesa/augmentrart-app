@@ -647,3 +647,14 @@ test('placement size rejection finishes the run as bad output and reports the li
     assert.deepEqual(data.finished.map(run => run.error), ['ai_bad_output', 'ai_bad_output']);
   });
 });
+
+test('AI settings edits cannot change photo type or drawing permission', async () => {
+  for (const [attribute, value, replacement] of [
+    ['data-piece-type', 'code', 'photo'], ['data-drawing', 'off', 'anyone'],
+  ]) await withServer(async (url, data) => {
+    setHtml(data, '<div id="augmentrart-settings" data-click-placement="exact" ' + attribute + '="' + value + '" hidden></div>');
+    const response = await postEdit(url, 'my-world', { baseVersionId: 7, target: 'settings', prompt: 'Change camera settings' });
+    assert.equal(response.status, 422);
+    assert.equal(data.editSaves.length, 0);
+  }, { editResult: { ok: true, value: { edits: [{ field: 'htmlCode', find: attribute + '="' + value + '"', replace: attribute + '="' + replacement + '"' }] }, inputTokens: 1, outputTokens: 1 } });
+});

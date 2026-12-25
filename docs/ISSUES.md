@@ -29935,7 +29935,7 @@ S17-01, S17-03 and S17-05 wait on rulings before their build prompts are sent. T
 - **Depends on:** S17-00 merged. Ruling 2 is settled (choice 1, Dec 25, 2026).
 - **Creates:** feature module `src/server/features/photo/` and `src/web/features/photo/`, `src/core/photoPiece.ts`, tests
 - **Changes:** `src/core/pieceRegistry.ts`, `src/server/features/ai/routes.ts` (the two settings are not AI-writable), `src/server/app.ts`, `src/web/App.tsx`, the workspace and editor screens' entry points, `src/web/styles.css`, the three documents
-- **GitHub number:** not yet created
+- **GitHub number:** 215
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
 - **Status:** Open
 - **Source anchor:** slice 17 scope (a)
@@ -29958,22 +29958,48 @@ S17-01, S17-03 and S17-05 wait on rulings before their build prompts are sent. T
 - **Status:** Open
 
 **1. Deliverables**
-Two registry settings, the photo piece creation path, change photo, the owner's "Who can draw" control, and their tests.
+Built the photo feature routes and picker, core photo code, registry settings,
+AI guard, editor controls and tests on `feat/photo-piece-type`. This is a
+build record. The issue remains Open until the signed-off merge.
 
 **2. Functionalities**
-From the workspace, "New photo piece" picks one ready photo from the media library and makes a draft that shows the whole photo. The owner can change the photo and set who can draw: "No one" (default), "Only me", "Signed-in people", "Anyone". Publishing works as for any piece.
+The workspace creates a draft from an owned ready image. The editor changes
+the photo in a new version and saves the four drawing permission choices.
+Publishing uses the existing thumbnail and publication flow. Drawing tools
+remain S17-02.
 
 **3. Data structures and algorithms**
-Registry settings `piece-type` (`code` default, `photo`) and `drawing` (`off` default, `owner`, `signed-in`, `anyone`). A core function writes the piece code from a file ID: the settings element and one full-size element that shows `/files/<id>` contained, never cropped. The file ID is also a media reference. Changes are ordinary new versions. The AI settings target refuses a change to either key; other targets already refuse setting changes. Ruling 2 is settled at choice 1.
+`piece-type` defaults to `code` and `drawing` to `off`. The photo code
+uses a contained image with escaped alt text and records the file as a media
+reference. The server checks ownership, image role and readiness on creation
+and change. The AI guard protects both settings. No migration was needed.
 
 **4. Testing**
-Failing-first tests: creation rejects another artist's file and a non-image; the photo file is public only while the piece is published; an AI edit cannot change either setting; existing pieces read `code` and `off`. Browser check at 375 and 1280 of the piece page and the thumbnail. Each test run uses one fresh disposable database `augmentrart_s17_run_HHMMSS`, checked not to exist first, never reused and never dropped, on the local Postgres default connection (probe with `psql -d postgres -Atc "SELECT datname FROM pg_database"`, `template1` as fallback; no `DATABASE_URL` line in any `.env` is presumed; a password prompt or refusal stops the entry; no database value leaves the machine or enters a report). `npm test` and `npm run check` pass.
+**CONFIRMED:** Initial focused tests failed for missing settings, guard and
+photo routes. The existing file-serving rule already covered publication.
+The first full run, `augmentrart_s17_run_154215`, had 487 pass, 2 fail,
+0 skip. The parity test assumed all settings were AI-writable and a security
+test hit a socket error. The parity test now excludes the protected settings,
+which have their own route tests. The second run,
+`augmentrart_s17_run_154348`, had 489 pass, 0 fail, 0 skip.
+The final run, `augmentrart_s17_run_154502`, had 489 pass, 0 fail,
+0 skip. Each used a fresh local database. `npm run check` and
+`git diff --check` passed. The local Chromium check used a simulated public
+API and image at 375 and 1280 pixels. Both showed the full image with
+`object-fit: contain` and captured a 640 by 480 PNG thumbnail. The database
+test verified publication, thumbnail metadata, replacement and unpublishing.
 
 **5. Criteria and pass test**
-**Pass test:** a photo piece is created and published, shows the whole photo at 375 and 1280, and has a thumbnail; the tests above pass; other piece types are unchanged; the branch tip is verified with `git ls-remote`.
+**CONFIRMED:** The photo creation, protected settings, current-version file
+visibility and existing defaults passed the automated checks. The simulated
+browser walk passed at both widths. The branch is ready for the merge review.
 
 **Ramifications**
-Every later photo entry reads these two settings. A photo deleted from the library leaves a gap in the piece, with the existing warning.
+Every later photo entry reads these settings. A deleted library file leaves
+a gap with the existing warning. The public-file rule was already in place,
+so its photo-specific test was not observed failing before the build.
+The initial Chrome launch was denied by the sandbox. The local browser check
+passed with approved Mach port access. No hosted deployment was performed.
 
 #### Prompt S17-01.2: merge of `feat/photo-piece-type`
 

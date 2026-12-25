@@ -1,3 +1,4 @@
+import { requestJson } from '../../request.js';
 import { FILE_ID_BATCH_SIZE } from '../../../core/uploadRules.js';
 import { AI_LIMITS } from '../../../core/aiRules.js';
 import { applyPlacement } from '../../../core/mediaPlacement.js';
@@ -69,13 +70,14 @@ function mergeFiles(current: EditorFile[] | null, next: EditorFile[]): EditorFil
   });
 }
 
-export default function EditorPage({ api, Preview, Picker, makePreviewDocument, thumbnails, Tile }: { api: Api; Preview: ComponentType<PreviewProps>; Picker: ComponentType<MediaPickerProps>; makePreviewDocument: (state: EditorState, title: string, access?: Record<string, string>) => string;
+export default function EditorPage({ api, Preview, Picker, PhotoPicker, makePreviewDocument, thumbnails, Tile }: { PhotoPicker?: ComponentType<{ onPick: (file: PickerFile) => void; onClose: () => void; label: string }>; api: Api; Preview: ComponentType<PreviewProps>; Picker: ComponentType<MediaPickerProps>; makePreviewDocument: (state: EditorState, title: string, access?: Record<string, string>) => string;
   thumbnails: { capture(token: string, id: number, code: EditorState, title: string, access: Record<string, string>): Promise<string | null>; url(token: string, id: number): Promise<string | null> };
   Tile: ComponentType<{ url?: string | null }> }) {
   const { slug = '' } = useParams();
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const navigate = useNavigate();
   const [view, setView] = useState<EditorView | null>(null);
+  const [changingPhoto, setChangingPhoto] = useState(false);
   const [state, setState] = useState<EditorState>(blank);
   const [saved, setSaved] = useState<EditorState>(blank);
   const [title, setTitle] = useState('');
@@ -342,6 +344,23 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
             setMoving(null); setMessage(`Position ${x}% across, ${y}% down. Save to keep it.`);
           }}
           title={title} srcDoc={previewSrcDoc} hasEarlier={hasEarlier} onUndo={() => void undo()} onLeave={leave} />
+        {readSetting(state.htmlCode, 'piece-type') === 'photo' && <section aria-label="Photo">
+          <button className="button--secondary" disabled={busy || dirty} onClick={() => setChangingPhoto(true)}>Change photo</button>
+          {dirty && <p>Save your changes before changing the photo.</p>}
+          {changingPhoto && PhotoPicker && <PhotoPicker label="Change photo" onClose={() => setChangingPhoto(false)} onPick={async file => {
+            if (!view) throw new Error('missing_piece');
+            const token = await getToken();
+            if (!token) throw new Error('sign_in');
+            setBusy(true);
+            try {
+              const next = await requestJson<EditorView>(`/api/photo/pieces/${encodeURIComponent(slug)}/change`, token, 'POST',
+                { fileId: file.id, baseVersionId: view.version.id });
+              setView(next); setState(next.version); setSaved(next.version);
+              setRefs(next.version.mediaRefs ?? []); setSavedRefs(next.version.mediaRefs ?? []);
+              captureSaved(next, token); setMessage(`Saved as version ${next.version.versionNumber}.`);
+            } finally { setBusy(false); }
+          }} />}
+        </section>}
         <section className="editor__prompt" aria-label="Change one part">
           {!aiOff && runsLeft !== null && <p>You have {runsLeft} of {AI_LIMITS.dailyPerArtist} runs left. Each run comes back 24 hours after you use it.</p>}
           <label htmlFor="editor-prompt">Describe the change</label>
@@ -362,10 +381,14 @@ export default function EditorPage({ api, Preview, Picker, makePreviewDocument, 
         <section className="editor__clicks" aria-labelledby="editor-controls-heading">
           <h2 id="editor-controls-heading">Controls</h2>
           <p>Published pieces appear in the platform room. Turn off “Show in the platform room” to keep this piece out of the room. It stays on your artist page and in the gallery.</p>
-          {PIECE_SETTINGS.filter(item => item.key !== 'click-placement' && (!('publishedOnly' in item) || view?.piece.status === 'active')).map(item => (
+          {PIECE_SETTINGS.filter(item => item.key !== 'piece-type' && (item.key !== 'drawing' || readSetting(state.htmlCode, 'piece-type') === 'photo') && item.key !== 'click-placement' && (!('publishedOnly' in item) || view?.piece.status === 'active')).map(item => (
             <div key={item.key}>
               <label htmlFor={`control-${item.key}`}>{'immersive' in item ? `Immersive · ${item.name}` : item.name}</label>
-              {item.key === 'recurring-audio' ? <select id="control-recurring-audio" disabled={busy}
+              {item.key === 'drawing' ? <select id="control-drawing" disabled={busy} value={readSetting(state.htmlCode, 'drawing')}
+                onChange={event => { const value = event.target.value; setState(current => ({ ...current, htmlCode: writeSetting(current.htmlCode, value, 'drawing') })); setMessage(''); }}>
+                <option value="off">No one</option><option value="owner">Only me</option>
+                <option value="signed-in">Signed-in people</option><option value="anyone">Anyone</option>
+              </select> : item.key === 'recurring-audio' ? <select id="control-recurring-audio" disabled={busy}
                 value={readSetting(state.htmlCode, item.key)} onFocus={() => { if (!audioLoaded) void loadAudio(); }}
                 onChange={event => { const value = event.target.value; setState(current => ({ ...current, htmlCode: writeSetting(current.htmlCode, value, 'recurring-audio') })); setMessage(''); }}>
                 <option value="">None</option>

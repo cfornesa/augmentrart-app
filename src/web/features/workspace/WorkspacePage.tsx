@@ -28,7 +28,7 @@ const templateDescriptions: Record<string, string> = {
   c2: 'Draw motion on a canvas.',
 };
 
-export default function WorkspacePage({ api, Download }: { api: WorkspaceApi; Download: ComponentType<{ slug: string }> }) {
+export default function WorkspacePage({ api, Download, NewPhoto }: { NewPhoto: ComponentType<{ onCreated: (slug: string) => void; onClose: () => void }>; api: WorkspaceApi; Download: ComponentType<{ slug: string }> }) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const navigate = useNavigate();
   const [pieces, setPieces] = useState<WorkspacePiece[]>([]);
@@ -36,6 +36,7 @@ export default function WorkspacePage({ api, Download }: { api: WorkspaceApi; Do
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<WorkspacePiece | null>(null);
+  const [choosingPhoto, setChoosingPhoto] = useState(false);
   const [choosingTemplate, setChoosingTemplate] = useState(false);
 
   const load = useCallback(async () => {
@@ -95,9 +96,10 @@ export default function WorkspacePage({ api, Download }: { api: WorkspaceApi; Do
 
   return (
     <main className="workspace page-shell">
-      <header className="workspace__header"><h1>Your workspace</h1><div className="workspace__starts"><Link className="button--secondary" to="/workspace/create">Make with a prompt</Link><button className="button" onClick={() => setChoosingTemplate(true)} disabled={busy}>New piece</button></div></header>
+      <header className="workspace__header"><h1>Your workspace</h1><div className="workspace__starts"><Link className="button--secondary" to="/workspace/create">Make with a prompt</Link><button className="button--secondary" onClick={() => setChoosingPhoto(true)} disabled={busy}>New photo piece</button><button className="button" onClick={() => setChoosingTemplate(true)} disabled={busy}>New piece</button></div></header>
       <p className="workspace__files-link"><Link to="/workspace/uploads">Media library</Link><Link to="/workspace/posts">Your posts</Link></p>
       {error === 'failure' && <div className="workspace__error" role="alert"><p>We could not load this. Try again.</p></div>}
+      {choosingPhoto && <NewPhoto onClose={() => setChoosingPhoto(false)} onCreated={slug => navigate(`/workspace/piece/${encodeURIComponent(slug)}`)} />}
       {choosingTemplate && <div className="workspace__dialog-backdrop"><section className="workspace__dialog workspace__templates" role="dialog" aria-modal="true" aria-labelledby="template-question"><h2 id="template-question">Choose a starting point</h2><ul>{templates.map((template) => <li key={template.id}><button className="button--secondary" onClick={() => { setChoosingTemplate(false); void createPiece(template.id); }} disabled={busy}><span><strong>{template.label}</strong><small>{templateDescriptions[template.id]}</small></span></button></li>)}</ul><button className="button--secondary" onClick={() => setChoosingTemplate(false)} disabled={busy}>Cancel</button></section></div>}
       {pieces.length === 0 && !error && <p className="workspace__empty">You have no pieces yet. Start one with New piece.</p>}
       {groups.map((group) => {
