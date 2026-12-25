@@ -1,0 +1,69 @@
+import type { Pool, PoolClient } from 'pg';
+import { readSetting } from '../../core/pieceRegistry.js';
+import { canSaveDrawing, photoFileId } from './photoDrawingRules.js';
+
+type Piece = { id: number; artist_id: number; status: string; html_code: string; artist_deleted: Date | null };
+export type DrawingRead = { owner: boolean; canSave: boolean; revision: number; png: Buffer | null };
+export interface PhotoDrawingStore {
+  read(slug: string, artist: number | null): Promise<DrawingRead | null>;
+  save(slug: string, artist: number, revision: number, png: Buffer): Promise<'saved' | 'stale' | 'forbidden' | 'not_found'>;
+  clear(slug: string, artist: number): Promise<'cleared' | 'forbidden' | 'not_found'>;
+}
+
+async function piece(db: Pool | PoolClient, slug: string, lock = false) {
+  const result = await db.query<Piece>(`SELECT p.id, p.artist_id, p.status, v.html_code, a.deleted_at AS artist_deleted
+    FROM pieces p JOIN artists a ON a.id = p.artist_id JOIN piece_versions v ON v.id = p.current_version_id
+    WHERE p.slug = $1 AND p.deleted_at IS NULL${lock ? ' FOR UPDATE OF p' : ''}`, [slug]);
+  const p = result.rows[0];
+  return p && !p.artist_deleted && readSetting(p.html_code, 'piece-type') === 'photo' ? p : null;
+}
+function visible(p: Piece, artist: number | null) { return p.status === 'active' || p.artist_id === artist; }
+export class PostgresPhotoDrawingStore implements PhotoDrawingStore {
+  constructor(private readonly pool: Pool) {}
+  async read(slug: string, artist: number | null): Promise<DrawingRead | null> {
+    // Use one snapshot for the current version and its layer.
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      const p = await piece(client, slug);
+      if (!p || !visible(p, artist)) return null;
+      const result = await client.query<{ photo_file_id: string; png: Buffer; revision: number }>(
+        'SELECT photo_file_id, png, revision FROM photo_drawings WHERE piece_id = $1', [p.id]);
+      const layer = result.rows[0];
+      return { owner: p.artist_id === artist, canSave: canSaveDrawing(readSetting(p.html_code, 'drawing'),
+        artist !== null, p.artist_id === artist, p.status === 'active'), revision: layer?.revision ?? 0,
+        png: layer?.photo_file_id === photoFileId(p.html_code) ? layer.png : null };
+    } finally { await client.query('ROLLBACK'); client.release(); }
+  }
+  async save(slug: string, artist: number, revision: number, png: Buffer) {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const p = await piece(client, slug, true);
+      if (!p || !visible(p, artist)) return 'not_found' as const;
+      const file = photoFileId(p.html_code);
+      if (!file || !canSaveDrawing(readSetting(p.html_code, 'drawing'), true, p.artist_id === artist, p.status === 'active')) return 'forbidden' as const;
+      const old = await client.query<{ revision: number }>('SELECT revision FROM photo_drawings WHERE piece_id = $1', [p.id]);
+      const current = old.rows[0]?.revision ?? 0;
+      if (revision !== current) return 'stale' as const;
+      await client.query(`INSERT INTO photo_drawings (piece_id, photo_file_id, png, revision, artist_id)
+        VALUES ($1,$2,$3,$4,$5) ON CONFLICT (piece_id) DO UPDATE SET photo_file_id = EXCLUDED.photo_file_id,
+        png = EXCLUDED.png, revision = EXCLUDED.revision, artist_id = EXCLUDED.artist_id, saved_at = NOW()`,
+      [p.id, file, png, current + 1, artist]);
+      await client.query('COMMIT');
+      return 'saved' as const;
+    } finally { await client.query('ROLLBACK'); client.release(); }
+  }
+  async clear(slug: string, artist: number) {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const p = await piece(client, slug, true);
+      if (!p || !visible(p, artist)) return 'not_found' as const;
+      if (p.artist_id !== artist) return 'forbidden' as const;
+      await client.query('DELETE FROM photo_drawings WHERE piece_id = $1', [p.id]);
+      await client.query('COMMIT');
+      return 'cleared' as const;
+    } finally { await client.query('ROLLBACK'); client.release(); }
+  }
+}

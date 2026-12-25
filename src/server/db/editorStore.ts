@@ -89,7 +89,7 @@ export async function writePieceVersion(client: PoolClient, pieceId: number, par
 }
 
 export class PostgresEditorStore implements EditorStore {
-  constructor(private readonly pool: Pool) {}
+  constructor(readonly pool: Pool) {}
 
   read(artistId: number, slug: string) { return readWith(this.pool, artistId, slug); }
 

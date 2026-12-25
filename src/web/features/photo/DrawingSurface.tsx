@@ -11,33 +11,45 @@ const colours = { Black: '#000000', White: '#ffffff', Red: '#ff0000', Orange: '#
 type Tool = typeof tools[number];
 type Colour = keyof typeof colours;
 
-type Props = { piece: PieceDetail; children: ReactNode };
+type Props = { piece: PieceDetail; children: ReactNode; readOnly?: boolean };
+type Session = { signedIn: boolean; userId: string | null | undefined; getToken: () => Promise<string | null> };
+type Drawing = { owner: boolean; canSave: boolean; revision: number; png: string | null };
 
-// Clerk is only mounted in configured deployments.
-function SignedInSurface({ piece, children }: Props) {
+function SignedInSurface(props: Props) {
   const { isSignedIn, getToken, userId } = useAuth();
-  const [owner, setOwner] = useState(false);
-  const setting = readSetting(piece.version.htmlCode, 'drawing');
-  useEffect(() => {
-    let active = true;
-    setOwner(false);
-    if (isSignedIn && setting === 'owner') void getToken().then(async token => {
-      if (!token) return;
-      const response = await apiFetch('/api/editor/pieces/' + encodeURIComponent(piece.slug), token);
-      if (active) setOwner(response.ok);
-    }).catch(() => {});
-    return () => { active = false; };
-  }, [isSignedIn, userId, getToken, setting, piece.slug]);
-  return <Surface {...{ piece, children }} allowed={canDraw(setting, Boolean(isSignedIn), owner)} />;
+  return <Surface {...props} session={{ signedIn: Boolean(isSignedIn), userId, getToken }} />;
 }
 
 export default function DrawingSurface(props: Props) {
   const configured = Boolean((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_CLERK_PUBLISHABLE_KEY);
-  return configured ? <SignedInSurface {...props} /> :
-    <Surface {...props} allowed={canDraw(readSetting(props.piece.version.htmlCode, 'drawing'), false, false)} />;
+  return configured && !props.readOnly ? <SignedInSurface {...props} /> : <Surface {...props} />;
 }
 
-function Surface({ piece, children, allowed }: Props & { allowed: boolean }) {
+function Surface({ piece, children, readOnly, session }: Props & { session?: Session }) {
+  const [drawing, setDrawing] = useState<Drawing | null>(null);
+  const skipPaint = useRef(false);
+  const [loaded, setLoaded] = useState(false);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const signedIn = Boolean(session?.signedIn);
+  const getToken = session?.getToken;
+  const userId = session?.userId;
+  const setting = readSetting(piece.version.htmlCode, 'drawing');
+  const allowed = !readOnly && canDraw(setting, signedIn, Boolean(drawing?.owner));
+  const endpoint = '/api/photo/pieces/' + encodeURIComponent(piece.slug) + '/drawing';
+  useEffect(() => {
+    let live = true;
+    setDrawing(null); setLoaded(false); setMessage('');
+    void (async () => {
+      const token = signedIn ? await getToken?.() : null;
+      const response = await apiFetch(endpoint, token ?? undefined);
+      if (!response.ok) throw new Error('load');
+      const value = await response.json() as Drawing;
+      if (live) setDrawing(value);
+    })().catch(() => { if (live) setMessage('Could not load the saved drawing. Reload to try again.'); });
+    return () => { live = false; };
+  }, [endpoint, piece.version.htmlCode, signedIn, userId, getToken]);
+
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stroke = useRef<{ id: number; point: DrawingPoint } | null>(null);
@@ -50,14 +62,14 @@ function Surface({ piece, children, allowed }: Props & { allowed: boolean }) {
   useEffect(() => {
     let active = true;
     setPhoto(null);
-    if (allowed && file) {
+    if (file) {
       const image = new Image();
       image.onload = () => { if (active && image.naturalWidth && image.naturalHeight)
         setPhoto({ width: image.naturalWidth, height: image.naturalHeight }); };
       image.src = file;
     }
     return () => { active = false; };
-  }, [file, allowed]);
+  }, [file]);
 
   useLayoutEffect(() => {
     if (!photo || !host.current) return;
@@ -78,6 +90,54 @@ function Surface({ piece, children, allowed }: Props & { allowed: boolean }) {
   }, [photo]);
 
   const pixels = photo && drawingSize(photo.width, photo.height);
+  useEffect(() => {
+    if (skipPaint.current) { skipPaint.current = false; return; }
+    if (!drawing || !canvas.current || !pixels || !rect) return;
+    let live = true;
+    const target = canvas.current;
+    const ctx = target.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, target.width, target.height);
+    if (!drawing.png) { setLoaded(true); return; }
+    const image = new Image();
+    image.onload = () => { if (live) { ctx.drawImage(image, 0, 0, target.width, target.height); setLoaded(true); } };
+    image.onerror = () => { if (live) setMessage('Could not load the saved drawing. Reload to try again.'); };
+    image.src = 'data:image/png;base64,' + drawing.png;
+    return () => { live = false; };
+  }, [drawing, Boolean(pixels), Boolean(rect)]);
+  async function save() {
+    if (!canvas.current || !drawing || !loaded || busy) return;
+    setBusy(true); setMessage('');
+    try {
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.current!.toBlob(
+        value => value ? resolve(value) : reject(new Error('png')), 'image/png'));
+      const token = await getToken?.();
+      const response = await fetch(endpoint, { method: 'POST', headers: {
+        'Content-Type': 'image/png', 'X-Drawing-Revision': String(drawing.revision),
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      }, body: blob });
+      if (response.status === 409) { setMessage('Someone saved a newer drawing. Reload to see it.'); return; }
+      if (!response.ok) throw new Error('save');
+      const result = await response.json() as { revision: number };
+      skipPaint.current = true;
+      setDrawing({ ...drawing, revision: result.revision });
+      // Keep the current canvas, including any strokes made before the save.
+      setMessage('Drawing saved.');
+    } catch { setMessage('Could not save the drawing. Try again.'); }
+    finally { setBusy(false); }
+  }
+  async function clear() {
+    if (!window.confirm('Clear this drawing?')) return;
+    setBusy(true); setMessage('');
+    try {
+      const token = await getToken?.();
+      const response = await apiFetch(endpoint, token ?? undefined, 'DELETE');
+      if (!response.ok) throw new Error('clear');
+      setDrawing({ owner: true, canSave: drawing?.canSave ?? false, revision: 0, png: null });
+      setMessage('Drawing cleared.');
+    } catch { setMessage('Could not clear the drawing. Try again.'); }
+    finally { setBusy(false); }
+  }
   function point(event: PointerEvent<HTMLCanvasElement>) {
     const b = event.currentTarget.getBoundingClientRect();
     return drawingPoint(event.clientX - b.left, event.clientY - b.top, b.width, b.height, event.currentTarget);
@@ -102,7 +162,7 @@ function Surface({ piece, children, allowed }: Props & { allowed: boolean }) {
     ctx.restore();
   }
   function down(event: PointerEvent<HTMLCanvasElement>) {
-    if (!tool || stroke.current || event.button !== 0) return;
+    if (!allowed || !loaded || busy || !tool || stroke.current || event.button !== 0) return;
     const p = point(event);
     event.currentTarget.setPointerCapture(event.pointerId);
     stroke.current = { id: event.pointerId, point: p }; mark(p, p);
@@ -126,9 +186,9 @@ function Surface({ piece, children, allowed }: Props & { allowed: boolean }) {
   return <>
     <div className="photo-drawing-frame" ref={host}>
       {children}
-      {allowed && pixels && rect && <canvas ref={canvas} width={pixels.width} height={pixels.height}
+      {pixels && rect && <canvas ref={canvas} width={pixels.width} height={pixels.height}
         className="photo-drawing-canvas" aria-hidden="true"
-        style={{ ...rect, pointerEvents: tool ? 'auto' : 'none', touchAction: tool ? 'none' : 'auto' }}
+        style={{ ...rect, pointerEvents: allowed && loaded && tool ? 'auto' : 'none', touchAction: allowed && tool ? 'none' : 'auto' }}
         onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} />}
     </div>
     {allowed && file && <section className="photo-drawing" aria-label="Drawing tools">
@@ -141,7 +201,12 @@ function Surface({ piece, children, allowed }: Props & { allowed: boolean }) {
           aria-pressed={colour === c} onClick={() => setColour(c)}>
           <span aria-hidden="true" style={{ backgroundColor: colours[c] }} />{c}</button>)}
       </div>
-      <p>Freehand drawing needs a pointer. Drawings are not saved</p>
+      <p>Freehand drawing needs a pointer. {signedIn && drawing?.canSave
+        ? 'Drawings are not saved unless you press Save' : 'Drawings are not saved'}</p>
+      {signedIn && drawing?.canSave && <button type="button" disabled={!loaded || busy} onClick={() => void save()}>Save drawing</button>}
     </section>}
+    {!readOnly && drawing?.owner && <button className="button--secondary" type="button" disabled={busy}
+      onClick={() => void clear()}>Clear drawing</button>}
+    {!readOnly && <p role="status" aria-live="polite">{message}</p>}
   </>;
 }
