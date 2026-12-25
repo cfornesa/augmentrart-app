@@ -30260,7 +30260,7 @@ Merge gate: `npm test` on augmentrart_s17_run_165135 passed 494, failed 0, skipp
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning; no product code changes
 - **Branch:** `docs/slice-17-vision-probe`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 One probe run and its record in this entry. The branch is merged into `main` before S17-04.2 starts.
@@ -30313,6 +30313,16 @@ The single run. It costs one metered call on the owner's key.
 
 **Ramifications**
 vision CONFIRMED for mistral-medium-latest. S17-04.2 builds with `mistral-medium-latest` as the app's AI model. The `AI_MODEL` value and code default are build mechanics for that entry. `mistral-small-latest` remains vision FAILED on the verified request.
+
+**Merge record, S17-04.1**
+
+1. **Deliverables.** The probe record merged into `main` in `a6b52da8bd554f865a72080b5f13377ff2cf1cfe`. Only `docs/ISSUES.md` changed in the probe branch.
+2. **Functionalities.** None. S17-04.2 remains open.
+3. **Data structures and algorithms.** No product changes. The merged tree equals the probe tip `594c046c41b47ccb907407b710edbb89daae403a`.
+4. **Testing.** Four record commits. The first attempt returned `URLError`. Curl reached the models endpoint with HTTP 401; the broken Python TLS path was separate from the app's path. The SDK verified RIGHT SHAPE. Vision FAILED for `mistral-small-latest`. Ruling 4 was RULED at choice 1. Vision CONFIRMED for `mistral-medium-latest`: the answer renamed the shape to circle and changed red to blue. On `augmentrart_s17_run_171445`, npm test passed 494 of 494, with 0 failures. npm run check and git diff --check passed.
+5. **Criteria and pass test.** The merge parents are the pinned main and probe tip in that order. The tree matches the probe tip and the gates passed.
+
+**Ramifications.** S17-04.2 may proceed with `mistral-medium-latest`. Issue #218 stays open until the S17-04 build merge.
 
 #### Prompt S17-04.2: build
 
