@@ -27,7 +27,7 @@ async function start(adminUserId?: string) {
       async reset() { calls.push('reset'); row = undefined; },
     },
   });
-  const server = app.listen(0);
+  const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
   return {

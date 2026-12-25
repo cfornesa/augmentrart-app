@@ -53,7 +53,7 @@ async function server(run: (url: string) => Promise<void>, configured = true) {
       (request as { headers?: Record<string, string> }).headers?.authorization === 'Bearer deleted' ? 'deleted' :
       (request as { headers?: Record<string, string> }).headers?.authorization === 'Bearer no-artist' ? 'missing-artist' : null,
   }));
-  const instance = app.listen(0); await once(instance, 'listening');
+  const instance = app.listen(0, '127.0.0.1'); await once(instance, 'listening');
   const url = `http://127.0.0.1:${(instance.address() as AddressInfo).port}`;
   try { await run(url); } finally { instance.close(); await once(instance, 'close'); }
 }
@@ -122,7 +122,7 @@ test('the app rejects JSON requests over one megabyte with 413 too_large', async
   const app = createApp({} as Store, {
     store: {} as IdentityStore, readers: { readUserId: () => null, readClerkProfile: async () => ({}) }, configured: false,
   }, undefined, { store, lookup });
-  const instance = app.listen(0); await once(instance, 'listening');
+  const instance = app.listen(0, '127.0.0.1'); await once(instance, 'listening');
   const url = `http://127.0.0.1:${(instance.address() as AddressInfo).port}`;
   try {
     const response = await fetch(`${url}/api/editor/pieces/mine/versions`, {

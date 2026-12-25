@@ -17,7 +17,7 @@ test('public look and owner-only validated saves', async () => {
   app.use('/api', createAdminRoutes(store, {
     adminUserId: 'owner', readUserId: request => (request as express.Request).headers.authorization ?? null,
   }));
-  const server = app.listen(0); await once(server, 'listening');
+  const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
   const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port + '/api';
   const save = (body: unknown, authorization: string) => fetch(base + '/admin/room-look', {
     method: 'PUT', headers: { authorization, 'content-type': 'application/json' }, body: JSON.stringify(body),

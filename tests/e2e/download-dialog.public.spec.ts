@@ -31,7 +31,7 @@ test('single piece ZIP dialog on regular and immersive surfaces', async ({ page 
   app.get(['/piece/test-piece', '/view/test-piece'], (_req, res) => res.type('html').send(
     '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div id="root"></div><script type="module" src="/tests/download.mount.tsx"></script></body></html>'));
   app.use(vite.middlewares);
-  const server = app.listen(0);
+  const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
   try {

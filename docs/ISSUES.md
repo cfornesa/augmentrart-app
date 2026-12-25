@@ -30392,7 +30392,7 @@ Image runs cost more than text runs; the price is measured at the walk, not assu
 - **Depends on:** S17-04 merged. Ruling 5 is settled (choice 1, Dec 25, 2026); the entry stands on the ruling 3 rule as written.
 - **Creates:** one numbered migration (next free number at build time), read and delete routes, the history screen, tests
 - **Changes:** `src/server/db/aiStore.ts`, `src/server/features/ai/routes.ts`, a web feature module for the history, `src/web/App.tsx`, the account or workspace link to it, `src/web/styles.css`, the three documents
-- **GitHub number:** not yet created
+- **GitHub number:** #219
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
 - **Status:** Open
 - **Source anchor:** slice 17 scope (b); rulings 3 and 5
@@ -30418,13 +30418,27 @@ Image runs cost more than text runs; the price is measured at the walk, not assu
 The migration, storage at run reservation, the routes, the screen "AI pictures you sent", and tests.
 
 **2. Functionalities**
-The list shows date, prompt, picture, result and Delete for the user's runs that carried a reference. Delete asks once, then removes the prompt and picture for good.
+The list shows date, prompt, picture, result and Delete for the user's runs that carried a reference. Delete asks once, then clears the stored prompt and picture while retaining the run row.
 
 **3. Data structures and algorithms**
 Nullable `prompt`, `reference_bytes` and `reference_type` columns on `ai_runs`, written when the run is reserved, so a failed run keeps them. Delete sets the three to empty and keeps the row, so the 24-hour counts do not change. Text-only runs write none of them.
 
 **4. Testing**
-Route tests: another user and signed out get 404; delete empties the three columns and leaves the remaining-run count unchanged; a failed run keeps its reference; text-only runs are not listed; no `files` row is made. Database rule: one fresh `augmentrart_s17_run_HHMMSS` per run, checked absent, never reused or dropped, on the local default connection (probe with `psql -d postgres -Atc "SELECT datname FROM pg_database"`, `template1` fallback; no `DATABASE_URL` line presumed; a password prompt or refusal stops the entry; no database value in any report). `npm test` and `npm run check` pass.
+The focused history test checks private access, deletion, counts, failed runs, text-only runs and absence of media rows. It applies migrations twice. Chromium checks at 375 and 1280 loaded pictures and deleted them by keyboard with focus restored and no horizontal overflow. Sign-in was simulated, with the real history API and Postgres. Hosted sign-in was not checked.
+
+The first full suite stopped on the migration test's stale expected schema. The earlier grant added the three 0021 columns to its expected shape. The next full suite failed on “AI script check: relative import” with plain-text “not found” (404). The single-file protocol passed, but the next full suite failed on “AI script check: own origin absolute” with 404 instead of 502. A read-only diagnosis found listeners bound without a host while requests used IPv4. A listener collision is LIKELY; the other listener was never identified.
+
+The fix binds matching test listeners to 127.0.0.1, retaining port 0 and the listening waits. Files and lines follow.
+`tests/adminRoutes.test.ts` (28); `tests/adminStore.test.ts` (69); `tests/aiHistory.browser.ts` (53); `tests/aiRoutes.test.ts` (91); `tests/aiRunHistory.test.ts` (36); `tests/directoryRoutes.test.ts` (22); `tests/downloadBundles.test.ts` (75, 143); `tests/downloadRoutes.test.ts` (113); `tests/e2e/captureBackground.public.spec.ts` (17, 118); `tests/e2e/download-dialog.public.spec.ts` (34); `tests/e2e/public.spec.ts` (1338, 1394); `tests/e2e/publishing.public.spec.ts` (18); `tests/e2e/thumbnailCapture.public.spec.ts` (14); `tests/editorRoutes.test.ts` (56, 125); `tests/feedStore.test.ts` (111); `tests/fileRoutes.test.ts` (18, 54); `tests/identityRoutes.test.ts` (51, 92, 112, 169); `tests/mediaAssets.test.ts` (82); `tests/photoPiece.test.ts` (38); `tests/photoSave.test.ts` (54); `tests/postRoutes.test.ts` (20); `tests/publishingRoutes.test.ts` (24); `tests/publishingStore.test.ts` (45); `tests/reactionRoutes.test.ts` (45); `tests/roomLookRoutes.test.ts` (20); `tests/routes.test.ts` (55); `tests/security.test.ts` (9); `tests/securityHardening.test.ts` (60); `tests/skyThemeRoutes.test.ts` (30); `tests/thumbnails.test.ts` (52); `tests/uploadRoutes.test.ts` (88, 207); `tests/vendorRoute.test.ts` (9); `tests/workspaceRoutes.test.ts` (52).
+
+The three AI route runs passed 56/56 each. Both full runs passed 499/499. Each had zero failures and skips. `npm run check` and `git diff --check` passed.
+
+Spent databases, all prefixed `augmentrart_s17_run_`, in order
+- 173028 (expected initial focused failure), 173109 (focused pass), 173230 (Chromium permission failure), 173241 (browser harness JSX failure), 173323 (browser pass), 173330 (migration expectation failure).
+- 173450 (relative import failure), 173616 (56/56), 173623 (own origin failure).
+- 174259, 174301, 174303 (56/56 each), 174305, 174315 (499/499 each).
+
+The runs used fresh databases on the local default connection, checked absent before creation. They were not dropped or reused.
 
 **5. Criteria and pass test**
 **Pass test:** the tests above pass, the screen works at 375 and 1280 and by keyboard, the migration runs twice safely, and the branch tip is verified.

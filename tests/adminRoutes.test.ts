@@ -25,7 +25,7 @@ async function withServer(adminUserId: string | undefined, run: (url: string) =>
     adminUserId,
     readUserId: (request) => (request as { headers?: Record<string, string> }).headers?.authorization === 'Bearer admin' ? 'admin-user' : (request as { headers?: Record<string, string> }).headers?.authorization === 'Bearer other' ? 'other-user' : null,
   }));
-  const server = app.listen(0); await once(server, 'listening');
+  const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
   try { await run(`http://127.0.0.1:${(server.address() as AddressInfo).port}`); }
   finally { server.close(); await once(server, 'close'); }
 }

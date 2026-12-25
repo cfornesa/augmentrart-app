@@ -88,7 +88,7 @@ async function withServer(run: (url: string, data: ReturnType<typeof fixture>) =
     configured: data.configured,
     stub: false,
   }));
-  const server = app.listen(0);
+  const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const { port } = server.address() as AddressInfo;
   try { await run(`http://127.0.0.1:${port}`, data); }

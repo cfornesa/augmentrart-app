@@ -1425,3 +1425,12 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .reference-picture p { flex-basis: 100%; }
 .reference-picture button { border: 1px solid currentColor; }
 .reference-picture button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+.run-history { color: #f5f2ff; }
+.run-history__list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.run-history__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 1rem; padding: 1rem; background: #202133; border: 1px solid #a6b5cf; border-radius: 8px; }
+.run-history__row > div { min-width: 0; flex: 1 1 16rem; }
+.run-history__prompt { white-space: pre-wrap; overflow-wrap: anywhere; }
+.run-history__picture { width: min(100%, 220px); height: auto; max-height: 220px; object-fit: contain; }
+.run-history button { min-height: 44px; padding: .5rem 1rem; color: #fff; background: #202133; border: 2px solid #a6b5cf; border-radius: 6px; cursor: pointer; }
+.run-history :focus-visible { outline: 3px solid #79c5ff; outline-offset: 3px; }

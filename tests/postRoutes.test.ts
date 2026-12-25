@@ -17,7 +17,7 @@ test('writing routes hide other owners and validate saves', async () => {
     readUserId: req => (req as express.Request).headers.authorization ?? null,
     lookup:{async findArtistByClerkUserId(id) { return id === 'one' ? {id:1} as never : id === 'two' ? {id:2} as never : null; }},
   }));
-  const server = app.listen(0); await once(server,'listening');
+  const server = app.listen(0, '127.0.0.1'); await once(server,'listening');
   const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port + '/api';
   const request = (path:string, method='GET', body?:unknown, user='one') => fetch(base+path,{method,
     headers:{authorization:user,'content-type':'application/json'}, ...(body === undefined || method === 'GET' ? {} : {body:JSON.stringify(body)})});

@@ -49,7 +49,7 @@ async function withServer(run: (url: string, data: ReturnType<typeof fixture>) =
       return auth === 'Bearer user-1' ? 'clerk-user-1' : auth === 'Bearer user-2' ? 'clerk-user-2' : auth === 'Bearer deleted' ? 'clerk-deleted' : auth === 'Bearer no-artist' ? 'clerk-no-artist' : null;
     },
   }));
-  const server = app.listen(0);
+  const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const { port } = server.address() as AddressInfo;
   try { await run(`http://127.0.0.1:${port}`, data); }

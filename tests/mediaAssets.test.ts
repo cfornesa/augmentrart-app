@@ -79,7 +79,7 @@ test('migration preserves old versions and media references survive all version 
     app.use('/api', createEditorRoutes(editor, {
       configured: true, lookup: { async findArtistByClerkUserId() { return { id: owner!, deleted: false }; } }, readUserId: () => 'owner',
     }));
-    server = app.listen(0); await once(server, 'listening');
+    server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
     const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     const publicResponse = await fetch(`${base}/api/pieces/media-piece`);
     assert.equal(publicResponse.status, 200);

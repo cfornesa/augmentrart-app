@@ -15,7 +15,7 @@ test('file route checks access before conditional requests and streams permitted
   const store = { async findForServing(value: string) { return value === id && live ? { file, isPublic } : null; } } as unknown as FileStore;
   const storage = { async read() { return Readable.from([Buffer.from('png')]); } } as unknown as FileStorage;
   const app = express(); app.use(createFileRoutes(store, storage, 'secret'));
-  const server = app.listen(0); await once(server, 'listening');
+  const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/files/${id}`;
   try {
     const privateResponse = await fetch(url, { headers: { 'if-none-match': `"${id}"` } });
@@ -51,7 +51,7 @@ test('a file revision changes the ETag and serves the current bytes', async () =
   const store = { async findForServing() { return { file, isPublic: true }; } } as unknown as FileStore;
   const storage = { async read(name: string) { return Readable.from([Buffer.from(name)]); } } as unknown as FileStorage;
   const app = express(); app.use(createFileRoutes(store, storage));
-  const server = app.listen(0); await once(server, 'listening');
+  const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/files/${id}`;
   try {
     const old = await fetch(url, { headers: { 'if-none-match': `"${id}-1"` } });

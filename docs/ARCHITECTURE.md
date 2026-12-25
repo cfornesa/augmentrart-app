@@ -2557,4 +2557,11 @@ Other views and exports continue to use the photo alone.
 
 **CONFIRMED (S17-04.2).** The signed-in AI create and edit routes accept one optional picture of at most 2 MB. The server checks the decoded bytes with the upload inspector before reserving a run. PNG, JPEG, WebP and GIF are accepted. The AI routes allow 3 MB JSON bodies and other routes retain the 1 MB limit. Click repair rejects a picture.
 
-**CONFIRMED (S17-04.2).** The Mistral adapter sends text followed by an image URL containing the data URL. Text-only requests retain their string content. The reference stays in the request and provider call. No file, piece or run record stores it in this build. S17-05 covers run storage.
+**CONFIRMED (S17-04.2).** The Mistral adapter sends text followed by an image URL containing the data URL. Text-only requests retain their string content. The reference stays in the request and provider call. No file or piece stores it. S17-05 adds run storage.
+
+
+## AI picture run history
+
+**CONFIRMED (S17-05.1 build).** Migration 0021 adds nullable `prompt`, `reference_bytes` and `reference_type` to `ai_runs`. Reservation writes these only for runs with a reference, before the provider call. Failed runs retain the reference. Text-only runs leave the columns null. No reference is written to the files table or piece code.
+
+**CONFIRMED.** The signed-in history endpoints list only the owner's reference runs, read their metadata and serve pictures with private, no-store caching and nosniff. Deletion clears the three columns and keeps the row, preserving the daily counts. Missing identities and foreign runs receive 404. The workspace links to the history screen.

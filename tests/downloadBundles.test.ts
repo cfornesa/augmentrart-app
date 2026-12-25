@@ -72,7 +72,7 @@ test('wall and collection ZIPs enforce ownership and publication and explain omi
     },
   } }, { configured: true, readUserId: r => (r as express.Request).headers.authorization ?? null,
     lookup: { async findArtistByClerkUserId(id) { return id === 'owner' ? { id: 1, deleted: false } : id === 'gone' ? { id: 2, deleted: true } : null; } } }));
-  const server = app.listen(0); await once(server, 'listening');
+  const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   try {
     for (const kind of ['wall', 'collection']) {
@@ -140,7 +140,7 @@ test('compressed estimate stays within ten percent of built media and instrument
     storage: { async read() { return Readable.from([media]); } } as unknown as FileStorage }, {
     configured: true, readUserId: () => 'owner', lookup: { async findArtistByClerkUserId() { return { id: 1, deleted: false }; } },
   }));
-  const server = app.listen(0);
+  const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
   try {

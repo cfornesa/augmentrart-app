@@ -12,7 +12,7 @@ import type { AiGenerator, AiResult } from '../../ai/generate.js';
 import type { AiStore, Reservation } from '../../db/aiStore.js';
 import type { WorkspaceStore } from '../../db/workspaceStore.js';
 import { VersionCodeLimitError, type EditorStore } from '../../db/editorStore.js';
-import { artistIdOrRespond, type ArtistReaders } from '../../requireArtist.js';
+import { artistIdOrRespond, requireArtist, type ArtistReaders } from '../../requireArtist.js';
 
 export type AiRouteDependencies = {
   readers: ArtistReaders;
@@ -36,6 +36,48 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
     try { await aiStore.finish(...args); }
     catch (error) { console.error('Could not finish AI run', error); }
   }
+
+  // History deliberately gives the same response for missing identities and foreign runs.
+  async function historyOwner(request: import('express').Request, response: import('express').Response): Promise<number | null> {
+    const result = await requireArtist(request, readers);
+    if ('artistId' in result) return result.artistId;
+    response.status(404).json({ error: 'not_found' });
+    return null;
+  }
+
+  router.get('/ai/runs', async (request, response) => {
+    const id = await historyOwner(request, response);
+    if (id === null) return;
+    if (!aiStore.listReferences) return response.status(500).json({ error: 'server_error' });
+    response.set('Cache-Control', 'private, no-store').json({ runs: await aiStore.listReferences(id) });
+  });
+
+  router.get('/ai/runs/:id', async (request, response) => {
+    const owner = await historyOwner(request, response);
+    if (owner === null) return;
+    const id = Number(request.params.id);
+    const run = Number.isSafeInteger(id) && id > 0 ? await aiStore.readReference?.(owner, id) : null;
+    if (!run) return response.status(404).json({ error: 'not_found' });
+    response.set('Cache-Control', 'private, no-store').json({ run });
+  });
+
+  router.get('/ai/runs/:id/picture', async (request, response) => {
+    const owner = await historyOwner(request, response);
+    if (owner === null) return;
+    const id = Number(request.params.id);
+    const picture = Number.isSafeInteger(id) && id > 0 ? await aiStore.readPicture?.(owner, id) : null;
+    if (!picture) return response.status(404).json({ error: 'not_found' });
+    response.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Type': picture.type }).send(picture.bytes);
+  });
+
+  router.delete('/ai/runs/:id', async (request, response) => {
+    const owner = await historyOwner(request, response);
+    if (owner === null) return;
+    const id = Number(request.params.id);
+    const deleted = Number.isSafeInteger(id) && id > 0 && await aiStore.deleteReference?.(owner, id);
+    if (!deleted) return response.status(404).json({ error: 'not_found' });
+    response.status(204).end();
+  });
 
   router.get('/ai/status', async (request, response) => {
     try {
@@ -70,7 +112,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       if (problem) return response.status(422).json({ error: 'media_incompatible', ...problem });
       if (!dependencies.configured) return response.status(503).json({ error: 'ai_not_configured' });
 
-      const reserved = await aiStore.reserve(id, 'create', dependencies.model);
+      const reserved = await aiStore.reserve(id, 'create', dependencies.model, reference ? { prompt: prompt as string, image: reference } : undefined);
       if (!reserved.ok) return sendReservationError(response, reserved);
       reservation = reserved;
 
@@ -154,7 +196,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       if (problem) return response.status(422).json({ error: 'media_incompatible', ...problem });
       if (!dependencies.configured) return response.status(503).json({ error: 'ai_not_configured' });
 
-      const reserved = await aiStore.reserve(id, 'edit', dependencies.model);
+      const reserved = await aiStore.reserve(id, 'edit', dependencies.model, reference ? { prompt: prompt as string, image: reference } : undefined);
       if (!reserved.ok) return sendReservationError(response, reserved);
       reservation = reserved;
 

@@ -1,12 +1,19 @@
 import { storePool } from './pool.js';
 import { Pool } from 'pg';
-import { AI_LIMITS } from '../../core/aiRules.js';
+import { AI_LIMITS, type ReferenceImage } from '../../core/aiRules.js';
 
 export type AiRunKind = 'create' | 'edit';
 export type AiRunStatus = 'done' | 'failed' | 'not_sent';
 export type Reservation = { ok: true; id: number } | { ok: false; reason: 'artist_in_flight' | 'app_busy' | 'daily_limit' | 'app_limit' };
+export type RunReference = { prompt: string; image: ReferenceImage };
+export type ReferenceRun = { id: number; startedAt: string; prompt: string; status: AiRunStatus | 'running'; error: string | null };
+export type RunPicture = { bytes: Buffer; type: string };
 export type AiStore = {
-  reserve(artistId: number, kind: AiRunKind, model: string): Promise<Reservation>;
+  reserve(artistId: number, kind: AiRunKind, model: string, reference?: RunReference): Promise<Reservation>;
+  listReferences?(artistId: number): Promise<ReferenceRun[]>;
+  readReference?(artistId: number, id: number): Promise<ReferenceRun | null>;
+  readPicture?(artistId: number, id: number): Promise<RunPicture | null>;
+  deleteReference?(artistId: number, id: number): Promise<boolean>;
   finish(id: number, status: AiRunStatus, error?: string, inputTokens?: number | null, outputTokens?: number | null): Promise<void>;
   remaining(artistId: number): Promise<{ artist: number; app: number }>;
 };
@@ -14,7 +21,7 @@ export type AiStore = {
 export class PostgresAiStore implements AiStore {
   constructor(private readonly pool: Pool) {}
 
-  async reserve(artistId: number, kind: AiRunKind, model: string): Promise<Reservation> {
+  async reserve(artistId: number, kind: AiRunKind, model: string, reference?: RunReference): Promise<Reservation> {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
@@ -42,8 +49,8 @@ export class PostgresAiStore implements AiStore {
         return denied;
       }
       const inserted = await client.query<{ id: number }>(
-        "INSERT INTO ai_runs (artist_id, kind, status, model) VALUES ($1, $2, 'running', $3) RETURNING id",
-        [artistId, kind, model],
+        "INSERT INTO ai_runs (artist_id, kind, status, model, prompt, reference_bytes, reference_type) VALUES ($1, $2, 'running', $3, $4, $5, $6) RETURNING id",
+        [artistId, kind, model, reference?.prompt ?? null, reference ? Buffer.from(reference.image.base64, 'base64') : null, reference?.image.contentType ?? null],
       );
       await client.query('COMMIT');
       return { ok: true, id: inserted.rows[0].id };
@@ -53,6 +60,30 @@ export class PostgresAiStore implements AiStore {
     } finally {
       client.release();
     }
+  }
+
+  async listReferences(artistId: number): Promise<ReferenceRun[]> {
+    const result = await this.pool.query<ReferenceRun>(`SELECT id, started_at AS "startedAt", prompt, status, error
+      FROM ai_runs WHERE artist_id = $1 AND reference_bytes IS NOT NULL ORDER BY started_at DESC, id DESC`, [artistId]);
+    return result.rows;
+  }
+
+  async readReference(artistId: number, id: number): Promise<ReferenceRun | null> {
+    const result = await this.pool.query<ReferenceRun>(`SELECT id, started_at AS "startedAt", prompt, status, error
+      FROM ai_runs WHERE artist_id = $1 AND id = $2 AND reference_bytes IS NOT NULL`, [artistId, id]);
+    return result.rows[0] ?? null;
+  }
+
+  async readPicture(artistId: number, id: number): Promise<RunPicture | null> {
+    const result = await this.pool.query<RunPicture>(`SELECT reference_bytes AS bytes, reference_type AS type
+      FROM ai_runs WHERE artist_id = $1 AND id = $2 AND reference_bytes IS NOT NULL`, [artistId, id]);
+    return result.rows[0] ?? null;
+  }
+
+  async deleteReference(artistId: number, id: number): Promise<boolean> {
+    const result = await this.pool.query(`UPDATE ai_runs SET prompt = NULL, reference_bytes = NULL, reference_type = NULL
+      WHERE artist_id = $1 AND id = $2 AND reference_bytes IS NOT NULL`, [artistId, id]);
+    return Boolean(result.rowCount);
   }
 
   async finish(id: number, status: AiRunStatus, error?: string, inputTokens: number | null = null, outputTokens: number | null = null): Promise<void> {

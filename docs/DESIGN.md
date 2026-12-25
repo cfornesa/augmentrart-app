@@ -1052,3 +1052,8 @@ and results are announced. Freehand drawing needs a pointer.
 ## AI reference controls
 
 **CONFIRMED (S17-04.2).** Both prompt screens offer “Add a picture for reference” and “Remove picture”. The screen checks the picture on selection and announces errors. The server checks it again before the run. The reference is used for one request and never becomes part of the piece. Screen checks at 375 and 1280 passed with simulated sign-in. Hosted sign-in was not checked.
+
+
+## AI pictures you sent
+
+**CONFIRMED (S17-05.1 build).** The workspace links to a signed-in history of runs that carried a reference picture. Each entry shows the date, prompt, picture, result and Delete. One confirmation precedes deletion. The entry disappears and focus moves to the next Delete or the heading. Pictures and Delete controls have distinct accessible names. The screen has visible keyboard focus and wraps at phone width. The 375 and 1280 checks used simulated sign-in with the real API.
