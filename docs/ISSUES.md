@@ -29436,21 +29436,21 @@ The Clerk switch signs everyone out and can lock the owner out of their pieces i
      - CONFIRMED PASS: media library route, signed out. It redirects to sign-in and no files show.
      - CONFIRMED PASS: response headers, for what the stack sets. The app sets `X-Content-Type-Options: nosniff` and it is present live; the hosting layer adds `Strict-Transport-Security`, present live. The pass reported that the code sets no content security policy and no referrer policy, so nothing promised is missing. Correction, CONFIRMED by a code read at the pin while writing: there is no app-wide content security policy and no referrer policy, but the media file route (`src/server/features/uploads/routes.ts`) and the instrument routes (`src/server/routes.ts`) do set `Content-Security-Policy` on their own responses. Those two headers were not reported as checked live.
      - NOT RUN: phone width at exactly 375 px. The checking browser could not set that width. The owner's real-phone task covers it.
-   - Owner tasks, one line each:
-     1. CONFIRMED PASS: sign in on the live site; the pieces are still the owner's.
-     2. NOT RUN: tap-to-place on the owner's phone.
-     3. NOT RUN: find the media library from the menu, the owner's own pass. The entry's presence is CONFIRMED by Muse's read.
-     4. NOT RUN: the owner's own glance at the Proof 3 and Proof 4 thumbnails after the backfill. Muse's read shows both pictures in place.
-     5. NOT RUN: page the media library.
-     6. NOT RUN: walk placement and the library by keyboard only.
-     7. NOT RUN: phone-width pass on a real phone.
-     8. NOT RUN: the owner's judgment on whether the blank wait is acceptable.
+   - Owner tasks, one line each. The owner gave the results on Dec 24, 2026, late evening CT, in the owner's manual-steps chat:
+     1. CONFIRMED PASS: sign in on the live site; the pieces are still the owner's. Closed before the walk and already on record: the owner signed in with `cfornesa@outlook.com` through the email field; the Workspace lists 21 of his pieces.
+     2. CONFIRMED FAIL: tap-to-place on the owner's phone. Owner's words: "Fail, my position doesn't move and full screen isn't full screen". The tap did not move the item. Full screen is not full screen: his phone screenshot of the Spring Jewel Spinner piece page shows the scene in a band with a blue area below it.
+     3. CONFIRMED PASS: find the media library from the menu. Owner's words: "Pass".
+     4. CONFIRMED PASS: thumbnails of Proof 3 and Proof 4 after the backfill. Owner's words: "Pass, all have thumbnails on the Home Screen".
+     5. CONFIRMED CLOSED ON THE FILE COUNT, per the item's own rule: page the media library. The owner directed Muse to check it in his signed-in session. The Media library page shows "8 files"; the paging line reads "Page 1 of 1"; Previous and Next are both disabled. 8 files is under the 24-file single-page bound. No second page exists to test. No filler files were uploaded. The paging controls exist and are correctly disabled for one page.
+     6. CONFIRMED FAIL: keyboard walk of placement and the library. Owner's words: "It doesn't work with the selected piece (same as I used for the mobile task). I can't move anything in the 3D editor, which is also a requirement. There is no intuitive way for me to click and drag an item, for instance, or select anything. I don't know if that is even possible." His judgment as stated: the editor move task fails for him, on the same piece as the phone task; he found no workable select or move path. This repeats the slice 15 finding (moving a placed item is not intuitive), now on the production build.
+     7. CONFIRMED PARTIAL: phone-width pass on a real phone. Owner's words: "They look right but I'm not logging in." Layout PASS on the pages he opened, signed out. The signed-in pages on the phone are NOT CHECKED; he did not sign in on the phone.
+     8. CONFIRMED ACCEPTABLE: the owner's judgment on the blank wait. Owner's words: "The wait looks acceptable to me."
    - NOT CHECKED: a count of live AI runs; none was reported to this record.
    - NOT RUN while writing: `npm test` and `npm run check`; this commit changes `docs/ISSUES.md` only.
 
-5. **Criteria and pass test.** NOT YET MET. The automated pass has no failure, with the 375 px width NOT RUN. Owner task 1 is PASS; tasks 2 to 8 are pending, and each closes with the owner's judgment, added to this record before the S16-07.2 merge. No claim of WCAG conformance, public demand or willingness to pay rests on this walk.
+5. **Criteria and pass test.** NOT YET MET. The automated pass has no failure, with the 375 px width NOT RUN. The automated pass and tasks 1, 3, 4, 5 and 8 stand passed or closed. Tasks 2 and 6 stand FAIL, both on moving a placed item in the editor (phone tap; editor select and move), with a full-screen defect inside task 2. Task 7 stands partial. The two fails are findings for the owner's ruling on where they are fixed; the S16-07.2 merge waits on that ruling. No claim of WCAG conformance, public demand or willingness to pay rests on this walk.
 
-**Ramifications.** The live site now signs in through the production Clerk instance, and the switch signs everyone out. Rolling back means restoring the old keys and the recorded ID together. The S16-07.2 merge waits on the owner's results for tasks 2 to 8.
+**Ramifications.** The live site now signs in through the production Clerk instance, and the switch signs everyone out. Rolling back means restoring the old keys and the recorded ID together.
 
 #### Prompt S16-07.2: merge of `docs/slice-16-deploy`
 
