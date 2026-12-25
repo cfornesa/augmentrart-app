@@ -104,6 +104,7 @@ export function createApp(
     app.post('/api/photo/pieces/:slug/drawing', express.raw({ type: '*/*', limit: drawingByteLimit }));
     app.use('/api', createDrawingRoutes(new PostgresPhotoDrawingStore(editor.store.pool), readersFor(editor.lookup)));
   }
+  app.use('/api/ai', express.json({ limit: '3mb' }));
   app.use(express.json({ limit: '1mb' }));
   if (ai) app.use('/api', createAiRoutes({
     ...ai,

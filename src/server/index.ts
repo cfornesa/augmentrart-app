@@ -38,7 +38,7 @@ const pool = createDatabasePool();
 const ownerLookup = createPostgresOwnerLookup(pool);
 const workspaceStore = createPostgresWorkspaceStore(pool);
 const aiProvider = process.env.AI_PROVIDER || 'mistral';
-const aiModel = process.env.AI_MODEL || 'mistral-small-latest';
+const aiModel = process.env.AI_MODEL || 'mistral-medium-latest';
 const aiStub = aiProvider === 'mistral' && Boolean(process.env.AI_STUB && !process.env.MISTRAL_API_KEY);
 const aiConfigured = aiProvider === 'mistral' && Boolean(process.env.MISTRAL_API_KEY || process.env.AI_STUB) && !Boolean(process.env.MISTRAL_API_KEY && process.env.AI_STUB);
 

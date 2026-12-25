@@ -1,13 +1,13 @@
 import { requestJson } from '../../request.js';
 import { FILE_ID_BATCH_SIZE } from '../../../core/uploadRules.js';
-import { AI_LIMITS } from '../../../core/aiRules.js';
+import { AI_LIMITS, type ReferenceImage } from '../../../core/aiRules.js';
 import { applyPlacement } from '../../../core/mediaPlacement.js';
 import { incompatibleMedia, mediaIncompatibilityMessage, type MediaRef } from '../../../core/mediaRules.js';
 import { resolvePickerFiles, type MediaPickerProps, type PickerFile, type PickerQuery, type PickerPage } from '../../components/MediaPicker.js';
 import { referencedFileIds } from '../../../core/pieceDownload.js';
 import { DuplicatePieceTitleError, MediaSaveError } from './editorApi.js';
 import { instrumentLabel } from '../../../core/sonicPresets.js';
-import { AI_SENTENCES } from '../../aiSentences.js';
+import { AI_SENTENCES, ReferencePicture } from '../../aiSentences.js';
 import { VERSION_CODE_LIMIT } from '../../../core/versionRules.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -25,7 +25,7 @@ type Api = {
   read(token: string, slug: string): Promise<EditorView>;
   rename(token: string, slug: string, title: string): Promise<{ piece: EditorView['piece'] }>;
   save(token: string, slug: string, baseVersionId: number, state: EditorState, refs?: MediaRef[]): Promise<EditorView>;
-  edit(token: string, slug: string, baseVersionId: number, target: string, prompt: string): Promise<EditorView>;
+  edit(token: string, slug: string, baseVersionId: number, target: string, prompt: string, image?: ReferenceImage): Promise<EditorView>;
   undo(token: string, slug: string): Promise<EditorView>;
   restore(token: string, slug: string, versionId: number): Promise<EditorView>;
   remove(token: string, slug: string, versionId: number): Promise<void>;
@@ -83,6 +83,7 @@ export default function EditorPage({ api, Preview, Picker, PhotoPicker, makePrev
   const [title, setTitle] = useState('');
   const [tab, setTab] = useState<(typeof tabs)[number]['key']>('htmlCode');
   const [target, setTarget] = useState('html');
+  const [image, setImage] = useState<ReferenceImage>();
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -255,9 +256,9 @@ export default function EditorPage({ api, Preview, Picker, PhotoPicker, makePrev
         const matches = [...matchesById.values()];
         if (matches.length === 1) request += ` (Uploaded audio reference /files/${matches[0]!.id})`;
       }
-      const next = await api.edit(token, slug, view.version.id, target, request);
+      const next = await api.edit(token, slug, view.version.id, target, request, image);
       setView(next); setState(next.version); setSaved(next.version); setRefs(next.version.mediaRefs ?? []); setSavedRefs(next.version.mediaRefs ?? []); captureSaved(next, token);
-      setPrompt(''); setMessage(`Changed. Saved as version ${next.version.versionNumber}. Undo takes it back.`);
+      setImage(undefined); setPrompt(''); setMessage(`Changed. Saved as version ${next.version.versionNumber}. Undo takes it back.`);
     } catch (cause) {
       const code = isApiError(cause) ? cause.code : 'connection';
       setEditError(code);
@@ -365,6 +366,7 @@ export default function EditorPage({ api, Preview, Picker, PhotoPicker, makePrev
           {!aiOff && runsLeft !== null && <p>You have {runsLeft} of {AI_LIMITS.dailyPerArtist} runs left. Each run comes back 24 hours after you use it.</p>}
           <label htmlFor="editor-prompt">Describe the change</label>
           <textarea id="editor-prompt" placeholder="Name the part, for example: make the big circle slower." value={prompt} disabled={busy || dirty} onChange={(event) => { setPrompt(event.target.value); setMessage(''); setEditError(''); }} />
+          <ReferencePicture image={image} onChange={setImage} disabled={busy || dirty} id="editor-reference" />
           <div className="editor__target-row"><div className="editor__target-control"><label htmlFor="editor-target">What should change</label>
           <select id="editor-target" value={target} disabled={busy || dirty} onChange={(event) => {
             const next = event.target.value; setTarget(next);

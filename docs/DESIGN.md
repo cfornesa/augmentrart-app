@@ -793,7 +793,7 @@ Scope level only: photo pieces with a public drawing surface, and an image refer
 - **Saving:** not saved by default. "Drawings are not saved unless you press Save" where Save shows; "Drawings are not saved" where it does not.
 - **Screenshots** hold the photo and the drawing, saved or not.
 
-**AI reference picture (planned).** "Add a picture for reference" and "Remove picture" beside the prompt on the create screen and in the editor. One picture, at most 2 MB, for a first request or one change. The editor's box accepts it too; the picture never becomes part of a piece. Errors: "That picture is over 2 MB. Choose a smaller one." and "That file is not a picture. Use PNG, JPEG, WebP or GIF."
+**AI reference picture (S17-04.2).** "Add a picture for reference" and "Remove picture" beside the prompt on the create screen and in the editor. One picture, at most 2 MB, for a first request or one change. The editor's box accepts it too; the picture never becomes part of a piece. Errors: "That picture is over 2 MB. Choose a smaller one." and "That file is not a picture. Use PNG, JPEG, WebP or GIF."
 
 **AI reference image (owner ruling, Dec 24, 2026).** The image is associated with a prompt to help the model understand the user's intent; that is its whole definition. It is stored as part of that run record, beside the prompt it served. It is private to that user and shows only in that user's run history. It is deleted when the record is deleted. It never enters the media library and never enters a piece. C2.js pieces and editor pieces use existing media, not references.
 
@@ -1048,3 +1048,7 @@ A stale save says “Someone saved a newer drawing. Reload to see it.”
 The owner can confirm “Clear drawing”. Saved strokes appear on the piece page,
  /view and embed while the same photo is in use. Controls have visible focus
 and results are announced. Freehand drawing needs a pointer.
+
+## AI reference controls
+
+**CONFIRMED (S17-04.2).** Both prompt screens offer “Add a picture for reference” and “Remove picture”. The screen checks the picture on selection and announces errors. The server checks it again before the run. The reference is used for one request and never becomes part of the piece. Screen checks at 375 and 1280 passed with simulated sign-in. Hosted sign-in was not checked.

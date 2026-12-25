@@ -19,7 +19,9 @@ export function createMistralProvider(apiKey?: string): AiProvider | undefined {
         stream: true,
         messages: [
           { role: 'system', content: request.system },
-          { role: 'user', content: request.prompt },
+          { role: 'user', content: request.image
+            ? [{ type: 'text', text: request.prompt }, { type: 'image_url', imageUrl: `data:${request.image.contentType};base64,${request.image.base64}` }]
+            : request.prompt },
         ],
         responseFormat: { type: 'json_schema', jsonSchema: { name: `${request.kind}_answer`, schemaDefinition: request.schema, strict: true } },
       }, { timeoutMs: AI_LIMITS.timeoutMs });

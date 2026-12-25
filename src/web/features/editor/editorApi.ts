@@ -1,3 +1,4 @@
+import type { ReferenceImage } from '../../../core/aiRules.js';
 import type { MediaIncompatibility, MediaRef } from '../../../core/mediaRules.js';
 import { fetchPickerPage, type PickerFile, type PickerQuery } from '../../components/MediaPicker.js';
 export type EditorState = { htmlCode: string; cssCode: string; generatedCode: string };
@@ -61,8 +62,8 @@ export const editorApi = {
   read: (token: string, slug: string) => request<EditorView>(token, slug),
   rename,
   save,
-  edit: (token: string, slug: string, baseVersionId: number, target: string, prompt: string) =>
-    ai<EditorView>(token, `/pieces/${encodeURIComponent(slug)}/edits`, { baseVersionId, target, prompt }),
+  edit: (token: string, slug: string, baseVersionId: number, target: string, prompt: string, image?: ReferenceImage) =>
+    ai<EditorView>(token, `/pieces/${encodeURIComponent(slug)}/edits`, { baseVersionId, target, prompt, image }),
   undo: (token: string, slug: string) => request<EditorView>(token, slug, '/undo', 'POST', {}),
   restore: (token: string, slug: string, versionId: number) => request<EditorView>(token, slug, '/restore', 'POST', { versionId }),
   remove: (token: string, slug: string, versionId: number) => request<void>(token, slug, `/versions/${versionId}`, 'DELETE'),

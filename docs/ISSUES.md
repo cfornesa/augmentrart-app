@@ -30351,6 +30351,16 @@ Failing-first route tests: over-limit and non-picture answers reserve no run and
 **Ramifications**
 Image runs cost more than text runs; the price is measured at the walk, not assumed.
 
+**Build result, Dec 25, 2026**
+
+1. **Deliverables.** CONFIRMED. The AI door accepts one reference picture for creation or one edit. Both screens offer attach and remove. The startup and generator defaults now use `mistral-medium-latest`, with `AI_MODEL` still overriding them.
+2. **Functionalities.** CONFIRMED. Signed-in requests check the picture before reserving a run. Click repair accepts no picture. The picture is held for the request and is never saved to a file, piece or run record.
+3. **Data structures and algorithms.** CONFIRMED. The optional image carries its content type and base64 bytes. The server checks the decoded size and upload signature. Mistral receives a text part followed by an image URL part. Text-only messages retain their string shape.
+4. **Testing.** CONFIRMED. The full suite passed 498 of 498 with no skips on `augmentrart_s17_run_172109`. The isolated route rerun passed 56 of 56 on `augmentrart_s17_run_172103`. An earlier focused run returned an intermittent 404 in “AI script check: edit valid script”; its response body was not captured. The type check and diff check passed. Chromium checked both screens at 375 and 1280 with a simulated signed-in session because local Clerk credentials were absent. Attach, remove, focus, both errors and horizontal fit passed. The route tests exercised the real Express handlers with fixture stores and no provider calls.
+5. **Criteria and pass test.** CONFIRMED for local tests and the simulated screen checks. The branch tip is verified by the build report.
+
+**Ramifications.** Reference images add provider input cost. The cost remains unmeasured here. S17-05 owns storage of the reference on the run record.
+
 #### Prompt S17-04.3: merge of `feat/ai-reference-image`
 
 - **Kind:** merge
