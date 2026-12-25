@@ -49,6 +49,8 @@ import LoveButton from './features/reactions/LoveButton';
 import { loveApi } from './features/reactions/loveApi';
 import FeedPage from './features/feed/FeedPage';
 import { fetchFeed } from './features/feed/feedApi';
+import CelestialSky from './features/sky/CelestialSky';
+import PauseSkySwitch from './features/sky/PauseSkySwitch';
 
 function Download({ slug }: { slug: string }) {
   return <DownloadButton slug={slug} fetchFile={fetchPieceFile} />;
@@ -85,6 +87,7 @@ function SiteChrome({ onNavigate }: { onNavigate?(): void }) {
   if (new URLSearchParams(search).has('embed')) return null;
   return <SiteHeader {...(onNavigate ? { onNavigate } : {})}>
     {configured && <AuthControls checkAdmin={async (token) => { await adminApi.check(token); }} />}
+    <PauseSkySwitch />
   </SiteHeader>;
 }
 
@@ -94,6 +97,7 @@ export default function App() {
     <ThumbnailContext.Provider value={ThumbnailTile}>
     <ViewingContext.Provider value={{ Embed: EmbedCode, Info: ViewingInfo, Header: SiteChrome }}>
     <BrowserRouter>
+      <CelestialSky />
       {/* The embed page carries none of the site's corners. */}
       {window.self === window.top && <Routes>
         <Route path="/embed/:slug" element={null} />

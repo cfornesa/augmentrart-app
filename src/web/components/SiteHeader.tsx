@@ -48,7 +48,8 @@ export default function SiteHeader({ children, onNavigate }: { children?: ReactN
       <span aria-hidden="true">☰</span>
     </button>
     <nav id={id} ref={menu} className="chrome-menu" aria-label="Site" hidden={!open} onClick={(event) => {
-      if ((event.target as Element).closest('a, button')) close();
+      // A switch keeps the menu open, so its new state can be seen.
+      if ((event.target as Element).closest('a, button:not([role="switch"])')) close();
       if ((event.target as Element).closest('a')) onNavigate?.();
     }}>
       <Link to="/artists">Artists</Link>

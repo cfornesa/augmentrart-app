@@ -1,0 +1,152 @@
+/* The celestial sky (THEME-01). Values: docs/celestial-theme-plan.md section 1. */
+
+/* The sky paints the ground, so the body lets it show. */
+html.sky-on { background: #000; --muted: #ccc8d8; }
+html.sky-on body { background: transparent; }
+/* Small and muted text is lifted where the sky sits behind it. */
+html.sky-on .site-footer, html.sky-on .account-delete-link { color: var(--muted); }
+html.sky-on .eyebrow { color: #d5c9fb; }
+/* The artist's accent keeps its hue, a step lighter. */
+html.sky-on .artist-page a, html.sky-on .artist-profile h1 { color: color-mix(in srgb, var(--artist-accent, #cdbfff) 75%, white); }
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  background-color: var(--sky-background);
+  /* Painted star field and measurement rings. They do not move. */
+  background-image:
+    radial-gradient(ellipse 65% 45% at 25% 35%, rgba(40, 55, 160, .07) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 65% at 75% 62%, rgba(80, 30, 130, .05) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 30% at 50% 85%, rgba(30, 60, 150, .04) 0%, transparent 60%),
+    radial-gradient(3px 3px at 22% 7%, rgba(210, 225, 255, .88) 0%, transparent 100%),
+    radial-gradient(3px 3px at 73% 14%, rgba(215, 228, 255, .82) 0%, transparent 100%),
+    radial-gradient(3px 3px at 92% 33%, rgba(208, 222, 255, .78) 0%, transparent 100%),
+    radial-gradient(3px 3px at 8% 88%, rgba(212, 226, 255, .72) 0%, transparent 100%),
+    radial-gradient(3px 3px at 48% 51%, rgba(200, 155, 60, .68) 0%, transparent 100%),
+    radial-gradient(2px 2px at 5% 8%, rgba(200, 220, 255, .65) 0%, transparent 100%),
+    radial-gradient(2px 2px at 32% 15%, rgba(200, 220, 255, .58) 0%, transparent 100%),
+    radial-gradient(2px 2px at 61% 11%, rgba(200, 220, 255, .62) 0%, transparent 100%),
+    radial-gradient(2px 2px at 25% 42%, rgba(200, 220, 255, .54) 0%, transparent 100%),
+    radial-gradient(2px 2px at 58% 28%, rgba(200, 220, 255, .50) 0%, transparent 100%),
+    radial-gradient(2px 2px at 87% 31%, rgba(200, 220, 255, .57) 0%, transparent 100%),
+    radial-gradient(2px 2px at 19% 68%, rgba(200, 220, 255, .49) 0%, transparent 100%),
+    radial-gradient(2px 2px at 66% 72%, rgba(200, 220, 255, .48) 0%, transparent 100%),
+    radial-gradient(2px 2px at 28% 91%, rgba(200, 220, 255, .52) 0%, transparent 100%),
+    radial-gradient(1px 1px at 18% 3%, rgba(200, 220, 255, .46) 0%, transparent 100%),
+    radial-gradient(1px 1px at 47% 4%, rgba(200, 220, 255, .42) 0%, transparent 100%),
+    radial-gradient(1px 1px at 79% 7%, rgba(200, 220, 255, .52) 0%, transparent 100%),
+    radial-gradient(1px 1px at 93% 18%, rgba(200, 220, 255, .44) 0%, transparent 100%),
+    radial-gradient(1px 1px at 11% 25%, rgba(200, 220, 255, .40) 0%, transparent 100%),
+    radial-gradient(1px 1px at 41% 33%, rgba(200, 220, 255, .46) 0%, transparent 100%),
+    radial-gradient(1px 1px at 72% 37%, rgba(200, 220, 255, .43) 0%, transparent 100%),
+    radial-gradient(1px 1px at 6% 52%, rgba(200, 220, 255, .45) 0%, transparent 100%),
+    radial-gradient(1px 1px at 35% 75%, rgba(200, 220, 255, .41) 0%, transparent 100%),
+    radial-gradient(1px 1px at 52% 63%, rgba(200, 220, 255, .53) 0%, transparent 100%),
+    radial-gradient(1px 1px at 81% 58%, rgba(200, 220, 255, .46) 0%, transparent 100%),
+    radial-gradient(1px 1px at 95% 67%, rgba(200, 220, 255, .40) 0%, transparent 100%),
+    radial-gradient(1px 1px at 13% 84%, rgba(200, 220, 255, .45) 0%, transparent 100%),
+    radial-gradient(1px 1px at 45% 87%, rgba(200, 220, 255, .44) 0%, transparent 100%),
+    radial-gradient(1px 1px at 63% 93%, rgba(200, 220, 255, .49) 0%, transparent 100%),
+    radial-gradient(1px 1px at 78% 86%, rgba(200, 220, 255, .43) 0%, transparent 100%),
+    radial-gradient(2px 2px at 7% 12%, rgba(200, 155, 60, .45) 0%, transparent 100%),
+    radial-gradient(2px 2px at 23% 31%, rgba(200, 155, 60, .38) 0%, transparent 100%),
+    radial-gradient(2px 2px at 84% 9%, rgba(200, 155, 60, .42) 0%, transparent 100%),
+    radial-gradient(2px 2px at 14% 73%, rgba(200, 155, 60, .36) 0%, transparent 100%),
+    radial-gradient(2px 2px at 29% 91%, rgba(200, 155, 60, .34) 0%, transparent 100%),
+    radial-gradient(2px 2px at 88% 79%, rgba(200, 155, 60, .37) 0%, transparent 100%),
+    radial-gradient(2px 2px at 49% 72%, rgba(200, 155, 60, .32) 0%, transparent 100%),
+    radial-gradient(1px 1px at 51% 6%, rgba(200, 155, 60, .48) 0%, transparent 100%),
+    radial-gradient(1px 1px at 68% 22%, rgba(200, 155, 60, .35) 0%, transparent 100%),
+    radial-gradient(1px 1px at 91% 44%, rgba(200, 155, 60, .30) 0%, transparent 100%),
+    radial-gradient(1px 1px at 37% 58%, rgba(200, 155, 60, .38) 0%, transparent 100%),
+    radial-gradient(1px 1px at 76% 67%, rgba(200, 155, 60, .40) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 82%, rgba(200, 155, 60, .34) 0%, transparent 100%),
+    radial-gradient(1px 1px at 62% 47%, rgba(200, 155, 60, .28) 0%, transparent 100%),
+    radial-gradient(1px 1px at 3% 55%, rgba(200, 155, 60, .40) 0%, transparent 100%),
+    radial-gradient(1px 1px at 44% 37%, rgba(200, 155, 60, .26) 0%, transparent 100%),
+    radial-gradient(1px 1px at 57% 19%, rgba(200, 155, 60, .36) 0%, transparent 100%),
+    radial-gradient(1px 1px at 16% 61%, rgba(200, 155, 60, .29) 0%, transparent 100%),
+    radial-gradient(1px 1px at 71% 83%, rgba(200, 155, 60, .33) 0%, transparent 100%),
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 179px, color-mix(in srgb, var(--sky-grid) 8%, transparent) 180px 181px),
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 269px, rgba(200, 220, 255, .04) 270px 271px);
+}
+
+.sky__wash { position: absolute; inset: -20%; filter: blur(80px); mix-blend-mode: screen; }
+.sky__wash--1 {
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--sky-nebula-1) 25%, transparent) 0%, transparent 60%);
+  opacity: .55;
+  animation: sky-drift-1 var(--sky-drift-1) ease-in-out infinite alternate;
+}
+.sky__wash--2 {
+  background: radial-gradient(circle at 75% 65%, color-mix(in srgb, var(--sky-nebula-2) 28%, transparent) 0%, transparent 60%);
+  opacity: .65;
+  animation: sky-drift-2 var(--sky-drift-2) ease-in-out infinite alternate;
+}
+.sky__wash--3 {
+  background: radial-gradient(circle at 45% 85%, color-mix(in srgb, var(--sky-nebula-3) 22%, transparent) 0%, transparent 55%);
+  opacity: .45;
+  animation: sky-drift-3 var(--sky-drift-3) ease-in-out infinite alternate;
+}
+@keyframes sky-drift-1 {
+  from { transform: translate3d(0, 0, 0) scale(1); opacity: .35; }
+  to { transform: translate3d(5%, 3%, 0) scale(1.15); opacity: .75; }
+}
+@keyframes sky-drift-2 {
+  from { transform: translate3d(0, 0, 0) scale(1.1); opacity: .45; }
+  to { transform: translate3d(-4%, 5%, 0) scale(.95); opacity: .85; }
+}
+@keyframes sky-drift-3 {
+  from { transform: translate3d(0, 0, 0) scale(.95); opacity: .25; }
+  to { transform: translate3d(3%, -5%, 0) scale(1.1); opacity: .65; }
+}
+
+.sky__grid {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(85vmax, 950px);
+  height: min(85vmax, 950px);
+  color: color-mix(in srgb, var(--sky-grid) 60%, transparent);
+  opacity: .16;
+  transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  animation: sky-turn var(--sky-galaxy-turn) linear infinite;
+}
+.sky__disc {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  contain: layout paint;
+  transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  animation: sky-turn var(--sky-star-turn) linear infinite;
+}
+@keyframes sky-turn {
+  from { transform: translate3d(-50%, -50%, 0) rotate(0deg); }
+  to { transform: translate3d(-50%, -50%, 0) rotate(360deg); }
+}
+.sky__star { position: absolute; border-radius: 50%; opacity: .6; animation: sky-twinkle ease-in-out infinite; }
+@keyframes sky-twinkle { 0%, 100% { opacity: .12; } 50% { opacity: .88; } }
+
+.sky__shooting { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Still poses: low power and reduced motion. */
+.sky[data-drift="false"] .sky__wash { animation: none; }
+.sky[data-turn="false"] :is(.sky__grid, .sky__disc) { animation: none; }
+.sky[data-turn="false"] .sky__grid { opacity: .12; transform: translate3d(-50%, -50%, 0) rotate(15deg); }
+.sky[data-twinkle="false"] .sky__star { animation: none; }
+/* Paused or in a hidden tab: everything stops where it is. */
+.sky[data-frozen="true"] * { animation-play-state: paused; }
+
+/* A fullscreen view covers the whole page, so the sky is not drawn behind it. */
+html:has(:fullscreen) .sky, html:has(.piece-viewer--fullscreen) .sky { display: none; }
+
+@media (prefers-contrast: more) {
+  .sky__disc, .sky__shooting { opacity: .18; }
+}
+
+.sky-switch__mark { display: inline-block; min-width: 1em; margin-left: .35em; }
