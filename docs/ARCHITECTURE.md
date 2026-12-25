@@ -2421,11 +2421,11 @@ Scope summary in `docs/ISSUES.md`, slice 17 (owner ruling, Dec 24, 2026). Planne
 **Planned shape (not built).**
 
 - **Settings:** `piece-type` (`code` default, `photo`) and `drawing` (`off` default, `owner`, `signed-in`, `anyone`) in the piece settings registry; AI edits change neither.
-- **Photo:** a media library file named by the piece code (waits on ruling 2).
+- **Photo:** a media library file named by the piece code (ruling 2, choice 1).
 - **Drawing:** a canvas owned by the page, outside the sandboxed frame and laid over the area where the frame shows the photo; screenshots compose it over the frame picture.
-- **Saved drawing:** one stored layer per piece, outside the media library (waits on rulings 1 and 2).
+- **Saved drawing:** one stored layer per piece, outside the media library (rulings 1 and 2; saving needs sign-in).
 - **AI request:** an optional image part at the one door; the server checks size (2 MB) and type from the bytes before a run is reserved; the AI routes get their own JSON size limit. A probe proves vision before the build.
-- **Run record:** prompt and reference held on `ai_runs`; deleting clears them and keeps the row so the 24-hour limits hold (waits on ruling 5).
+- **Run record:** prompt and reference held on `ai_runs`; deleting clears them and keeps the row so the 24-hour limits hold (ruling 5, choice 1).
 - **Modules:** `src/server/features/photo/` and `src/web/features/photo/`; new tables and columns in numbered migrations.
 
 ### S16-04 Clerk production switch runbook

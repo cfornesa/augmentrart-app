@@ -29899,6 +29899,21 @@ S17-01, S17-03 and S17-05 wait on rulings before their build prompts are sent. T
 **5. Criteria and pass test** **Pass test:** rulings 1, 2 and 5 read RULED with their choice numbers, ruling 4 reads open and conditional, ruling 3 is unchanged, and the counts stay 634 total, 26 Open, 605 Closed, with 26 Open in slice 17.
 **Ramifications** This supersedes the S17-00.1 note that S17-01, S17-03 and S17-05 wait on rulings. A record of a ruling is not a go to build. Under ruling 1 choice 2, a signed-out visitor's drawing is never stored.
 
+#### Prompt S17-00.1 continuation: stale lines after the rulings
+
+- **Kind:** record correction
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5 (ran as Claude Sonnet 5.6)
+- **Mode:** Regular mode, Medium reasoning
+- **Branch:** `docs/slice-17-planning`
+
+**1. Deliverables** The four lines in `docs/DESIGN.md` and `docs/ARCHITECTURE.md` that predated the rulings now state them, and the S17-03 phrases that depended on the unchosen ruling 1 choice now state the settled shape (owner's ruling A, widening on Muse's recommendation, Dec 25, 2026).
+**2. Functionalities** None built.
+**3. Data structures and algorithms** None built. S17-03 no longer plans a rate limit or signed-out saves.
+**4. Testing** `git diff --check`; the diff from `375087f16673368a97fca7c1b47a6ba8173b7f6b` holds the three documents only; the two searches in part 5; status lines counted.
+**5. Criteria and pass test** **Pass test:** no slice 17 line says that rulings 1, 2 or 5 are pending; S17-03 has no phrase that depends on ruling 1's first choice; counts stay 634 total, 26 Open, 605 Closed, with 26 Open in slice 17.
+**Ramifications** The S17-00.1 note that three entries wait on rulings stays as history. Ruling 4 stays open and conditional.
+
 #### Prompt S17-00.2: merge of `docs/slice-17-planning`
 
 - **Kind:** merge
@@ -30066,7 +30081,7 @@ A scaled-down screenshot of a very large photo is smaller than the photo.
 
 ### S17-03: Permitted save
 
-- **Depends on:** S17-02 merged. Ruling 1 is settled (choice 2) and ruling 2 is settled (choice 1), Dec 25, 2026; lines naming ruling 1 choice 1 do not apply.
+- **Depends on:** S17-02 merged. Ruling 1 is settled (choice 2: a drawing layer held apart from the piece, and saving needs sign-in) and ruling 2 is settled (choice 1), Dec 25, 2026.
 - **Creates:** one numbered migration (next free number at build time), routes and data access for saved drawings, tests
 - **Changes:** `src/server/features/photo/`, `src/server/db/`, `src/server/app.ts`, `src/web/features/photo/`, the embed composition in `src/web/App.tsx`, the three documents
 - **GitHub number:** not yet created
@@ -30077,7 +30092,7 @@ A scaled-down screenshot of a very large photo is smaller than the photo.
 - **Platform effect:** the piece page, `/view` and embeds.
 - **What changes for existing users and pieces:** a saved drawing shows over its photo; nothing saves without a press.
 - **What must not break:** existing piece types and thumbnails; published pieces still need a thumbnail; screenshots show the exact view; unpublished work stays private; saved drawings never enter the media library.
-- **Authorization and input checks:** the server reads `drawing` from the piece's current version on every save; only a public piece accepts a save from a non-owner; under choice 2 a save needs sign-in; only the owner clears; the body must be a PNG of at most 2 MB (ASSUMPTION) with bounded dimensions; under choice 1 a rate limit applies.
+- **Authorization and input checks:** the server reads `drawing` from the piece's current version on every save; only a public piece accepts a save from a non-owner; under choice 2 a save needs sign-in; only the owner clears; the body must be a PNG of at most 2 MB (ASSUMPTION) with bounded dimensions; the drawing is a layer held apart from the piece.
 - **Accessibility:** WCAG 2.2 AA bar. "Save drawing" and "Clear drawing" are keyboard reachable with visible focus and names; the result and any refusal are announced; contrast 4.5:1 text and 3:1 edges. No conformance claim.
 - **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S17-03) gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
 - **Acceptance criteria and pass test:** in the prompts below, part 5.
@@ -30098,7 +30113,7 @@ The migration, read, save and clear routes, the two controls, the saved layer on
 A person the rules allow presses "Save drawing"; the drawing then shows to everyone who can see the piece. The owner can "Clear drawing". Leaving or reloading discards unsaved strokes. A save against a newer drawing is refused with "Someone saved a newer drawing. Reload to see it."
 
 **3. Data structures and algorithms**
-One row per piece: piece ID, photo file ID, PNG bytes, revision, saving artist (empty when signed out, choice 1), time. A save sends the revision it started from. The layer shows only when its photo file ID matches the piece's photo. Clearing removes the piece's row, after the owner confirms.
+One row per piece: piece ID, photo file ID, PNG bytes, revision, saving artist (saving needs sign-in), time. A save sends the revision it started from. The layer shows only when its photo file ID matches the piece's photo. Clearing removes the piece's row, after the owner confirms.
 
 **4. Testing**
 Route tests for every `drawing` value by signed out, signed in and owner; a draft piece's drawing answers 404 to others; an oversize or non-PNG body is refused; a stale revision is refused; no request without a press. Database rule: one fresh `augmentrart_s17_run_HHMMSS` per run, checked absent, never reused or dropped, on the local default connection (probe with `psql -d postgres -Atc "SELECT datname FROM pg_database"`, `template1` fallback; no `DATABASE_URL` line presumed; a password prompt or refusal stops the entry; no database value in any report). `npm test` and `npm run check` pass.
@@ -30107,7 +30122,7 @@ Route tests for every `drawing` value by signed out, signed in and owner; a draf
 **Pass test:** each access setting allows and refuses as ruled; a saved drawing shows after reload on the piece page, `/view` and embed; the migration runs twice safely; the branch tip is verified.
 
 **Ramifications**
-Saved drawings are stored bytes that grow with use. Under choice 1, the owner has a moderation duty. Thumbnails, rooms, the wall and the ZIP show the photo without the drawing.
+Saved drawings are stored bytes that grow with use. The drawing is a layer held apart from the piece, and saving needs sign-in. Thumbnails, rooms, the wall and the ZIP show the photo without the drawing.
 
 #### Prompt S17-03.2: merge of `feat/photo-save`
 

@@ -790,7 +790,7 @@ Scope level only: photo pieces with a public drawing surface, and an image refer
 - **Who can draw,** set by the owner per piece: "No one" (default), "Only me", "Signed-in people", "Anyone".
 - **Tools:** pencil, paint, eraser and eight colours (black, white, red, orange, yellow, green, blue, purple). No size fields, layers or undo stack. The eraser never erases the photo.
 - **Where tools show:** the piece page and `/view`. Embeds, rooms, the wall, thumbnails and the ZIP show the photo without tools. A saved drawing shows on the piece page, `/view` and the embed only.
-- **Saving:** not saved by default. "Drawings are not saved" shows until ruling 1 sets the save words.
+- **Saving:** not saved by default. "Drawings are not saved unless you press Save" where Save shows; "Drawings are not saved" where it does not.
 - **Screenshots** hold the photo and the drawing, saved or not.
 
 **AI reference picture (planned).** "Add a picture for reference" and "Remove picture" beside the prompt on the create screen and in the editor. One picture, at most 2 MB, for a first request or one change. The editor's box accepts it too; the picture never becomes part of a piece. Errors: "That picture is over 2 MB. Choose a smaller one." and "That file is not a picture. Use PNG, JPEG, WebP or GIF."
