@@ -29808,7 +29808,7 @@ Where ruling 1 is choice 1 or 2, a saved drawing records its photo's file ID and
 
 #### Ruling 4: if the vision probe fails
 
-**OPEN and conditional.** It wakes only if the S17-04 vision probe fails. Choice 1 stays a recommendation, not a ruling.
+**RULED, Dec 25, 2026 — choice 1.** Change the model, same provider. The owner noted that Mistral’s lineup changes over time, so another current model may support vision. Probe the candidate `mistral-medium-latest` before adoption. The verified `mistral-small-latest` probe stands FAILED for vision.
 
 **Context.** The configured provider is Mistral, default model `mistral-small-latest`. That it accepts an image and returns the strict JSON answer is an ASSUMPTION. The probe is S17-04.1: one call with a small test picture and the edit answer shape. It costs one metered run on the owner's key and does not count against the app limits.
 
@@ -30237,10 +30237,10 @@ Merge gate: `npm test` on augmentrart_s17_run_165135 passed 494, failed 0, skipp
 
 ### S17-04: AI reference image at the one door
 
-- **Depends on:** S17-00 merged; ruling 4 only if the probe fails
+- **Depends on:** S17-00 merged; ruling 4 settled by choice 1. S17-04.2 builds on the model adopted by the probe.
 - **Creates:** tests
 - **Changes:** `src/server/ai/generate.ts`, `src/server/ai/providers/mistral.ts`, `src/server/ai/stub.ts`, `src/core/aiInstructions.ts`, `src/core/aiRules.ts`, `src/server/features/ai/routes.ts`, `src/server/app.ts`, `src/web/features/create/`, `src/web/features/editor/`, `src/web/aiSentences.ts`, `src/web/styles.css`, the three documents
-- **GitHub number:** not yet created
+- **GitHub number:** #218
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
 - **Status:** Open
 - **Source anchor:** slice 17 scope (b)
@@ -30277,8 +30277,42 @@ The single run. It costs one metered call on the owner's key.
 **5. Criteria and pass test**
 **Pass test:** the call finishes, the answer passes the edit answer check, and the change it names shows that the picture was read. Fail: stop, record what failed, and put ruling 4 to the owner.
 
+**Result, Dec 25, 2026 — FAIL (CONFIRMED).** The single request attempt returned `URLError`. No answer was received, so the edit answer check could not pass and no change was named. Whether the provider received or billed the request is unknown. No retry was made.
+
+**Probe record**
+
+1. **Deliverables.** This record and the correction to GitHub issue #218 only. The owner confirmed deployed provider `mistral` and model `mistral-small-latest` in the conversation. A key was present in the local secret store.
+2. **Functionalities.** No user-facing changes.
+3. **Data structures and algorithms.** An external script generated a 64 × 64 PNG of a red circle on white and sent it beside the app's visual-object edit instructions and strict edit schema. The prompt was “Change the shape in the picture to blue. Update the HTML shape name to match the picture and set its color to blue.” The request included a small HTML/CSS piece.
+4. **Testing.** One request attempt returned `URLError`. No response was available for `checkEditAnswer`.
+5. **Criteria and pass test.** Fail. The call did not finish with an answer, the edit check could not pass, and no answer change demonstrated picture recognition.
+
+**Continuation, Dec 25, 2026**
+
+1. **Deliverables.** This continuation record only. The owner authorized one re-probe with the same confirmed provider and model.
+2. **Functionalities.** No user-facing changes.
+3. **Data structures and algorithms.** The same red circle on white, prompt, edit instructions and strict edit schema were used. Python HTTPS failed certificate verification. The ordinary curl path returned HTTP 401 on the unauthenticated models endpoint. The re-probe used curl with the key read from the local secret store.
+4. **Testing.** One re-probe completed with finish reason `stop`. The pinned `checkEditAnswer` passed for target `visual-object`. The answer changed CSS from red to blue and renamed the HTML class from `shape` to `probe`.
+5. **Criteria and pass test.** Fail. The call finished and the edit check passed. The answer named no circle or other pictured shape, so it did not demonstrate picture recognition.
+
+**Continuation 2, Dec 25, 2026**
+
+1. **Deliverables.** This request-shape verification record only.
+2. **Functionalities.** No user-facing changes.
+3. **Data structures and algorithms.** The body used a system string, then a user content array with a text part followed by an image_url part. The image_url value was an object with a url string containing a PNG data URL with base64 bytes. The pinned SDK's ImageURLChunk types accept both this object and a string. The object differs from the string example but is a supported SDK form. Judgment: RIGHT SHAPE.
+4. **Testing.** Installed the pinned dependencies locally with npm ci. The SDK inbound and outbound schemas accepted and preserved the exact image part form in a local check. No metered call ran.
+5. **Criteria and pass test.** The request shape was verified against the SDK types and schemas. The standing verdict is vision FAILED for mistral-small-latest, as sent. The answer passed the edit check and did not name or use the circle.
+
+**Continuation 3, Dec 25, 2026**
+
+1. **Deliverables.** Record ruling 4 as RULED, choice 1, and the candidate probe. The owner noted that Mistral’s changing lineup warrants probing a current candidate before adoption.
+2. **Functionalities.** No user-facing changes.
+3. **Data structures and algorithms.** One call to `mistral` with `mistral-medium-latest` used the same SDK-verified image part, red circle on white, prompt and strict edit schema as the Small probe. Only the model changed.
+4. **Testing.** The call finished with `stop`. The pinned `checkEditAnswer` passed for `visual-object`. The answer changed the CSS background from red to blue and the HTML class from `shape` to `circle`.
+5. **Criteria and pass test.** Pass. The call finished, the edit check passed, and the change named the pictured circle.
+
 **Ramifications**
-No build entry assumes vision before this passes. A later model change needs the probe again.
+vision CONFIRMED for mistral-medium-latest. S17-04.2 builds with `mistral-medium-latest` as the app's AI model. The `AI_MODEL` value and code default are build mechanics for that entry. `mistral-small-latest` remains vision FAILED on the verified request.
 
 #### Prompt S17-04.2: build
 
