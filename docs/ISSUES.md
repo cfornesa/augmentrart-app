@@ -29808,7 +29808,7 @@ Where ruling 1 is choice 1 or 2, a saved drawing records its photo's file ID and
 
 #### Ruling 4: if the vision probe fails
 
-**OPEN and conditional.** It wakes only if the S17-04 vision probe fails. Choice 1 stays a recommendation, not a ruling.
+**RULED, Dec 25, 2026 — choice 1.** Change the model, same provider. The owner noted that Mistral’s lineup changes over time, so another current model may support vision. Probe the candidate `mistral-medium-latest` before adoption. The verified `mistral-small-latest` probe stands FAILED for vision.
 
 **Context.** The configured provider is Mistral, default model `mistral-small-latest`. That it accepts an image and returns the strict JSON answer is an ASSUMPTION. The probe is S17-04.1: one call with a small test picture and the edit answer shape. It costs one metered run on the owner's key and does not count against the app limits.
 
@@ -30237,7 +30237,7 @@ Merge gate: `npm test` on augmentrart_s17_run_165135 passed 494, failed 0, skipp
 
 ### S17-04: AI reference image at the one door
 
-- **Depends on:** S17-00 merged; ruling 4 only if the probe fails
+- **Depends on:** S17-00 merged; ruling 4 settled by choice 1. S17-04.2 builds on the model adopted by the probe.
 - **Creates:** tests
 - **Changes:** `src/server/ai/generate.ts`, `src/server/ai/providers/mistral.ts`, `src/server/ai/stub.ts`, `src/core/aiInstructions.ts`, `src/core/aiRules.ts`, `src/server/features/ai/routes.ts`, `src/server/app.ts`, `src/web/features/create/`, `src/web/features/editor/`, `src/web/aiSentences.ts`, `src/web/styles.css`, the three documents
 - **GitHub number:** #218
@@ -30303,8 +30303,16 @@ The single run. It costs one metered call on the owner's key.
 4. **Testing.** Installed the pinned dependencies locally with npm ci. The SDK inbound and outbound schemas accepted and preserved the exact image part form in a local check. No metered call ran.
 5. **Criteria and pass test.** The request shape was verified against the SDK types and schemas. The standing verdict is vision FAILED for mistral-small-latest, as sent. The answer passed the edit check and did not name or use the circle.
 
+**Continuation 3, Dec 25, 2026**
+
+1. **Deliverables.** Record ruling 4 as RULED, choice 1, and the candidate probe. The owner noted that Mistral’s changing lineup warrants probing a current candidate before adoption.
+2. **Functionalities.** No user-facing changes.
+3. **Data structures and algorithms.** One call to `mistral` with `mistral-medium-latest` used the same SDK-verified image part, red circle on white, prompt and strict edit schema as the Small probe. Only the model changed.
+4. **Testing.** The call finished with `stop`. The pinned `checkEditAnswer` passed for `visual-object`. The answer changed the CSS background from red to blue and the HTML class from `shape` to `circle`.
+5. **Criteria and pass test.** Pass. The call finished, the edit check passed, and the change named the pictured circle.
+
 **Ramifications**
-Vision FAILED. Ruling 4 is open for the owner. The recorded recommendation is choice 1, change the model on the same provider. No new model was chosen. No build entry assumes vision before a passing probe.
+vision CONFIRMED for mistral-medium-latest. S17-04.2 builds with `mistral-medium-latest` as the app's AI model. The `AI_MODEL` value and code default are build mechanics for that entry. `mistral-small-latest` remains vision FAILED on the verified request.
 
 #### Prompt S17-04.2: build
 
