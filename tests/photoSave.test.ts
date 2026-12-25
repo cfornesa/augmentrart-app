@@ -51,7 +51,7 @@ test('photo drawing routes enforce every access setting, visibility, revision an
       configured:true, readUserId: req => (req as express.Request).get('Authorization') ?? null,
       lookup: { async findArtistByClerkUserId(id) { return {id:id === 'owner' ? owner : other,deleted:false}; } },
     }));
-    server = app.listen(0); await once(server,'listening');
+    server = app.listen(0, '127.0.0.1'); await once(server,'listening');
     const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port + '/api/photo/pieces/' + slug + '/drawing';
     const save = (who: string, revision = 0, body: Buffer = png()) => fetch(base, { method:'POST',
       headers: { ...(who ? {Authorization:who} : {}), 'Content-Type':'image/png', 'X-Drawing-Revision':String(revision) }, body: new Uint8Array(body) });

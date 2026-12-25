@@ -110,7 +110,7 @@ test('only the owner downloads published permitted pieces with own live media in
       lookup, configured: true,
       readUserId: (request) => (request as express.Request).headers.authorization?.slice(7) || null,
     }));
-    instance = app.listen(0); await once(instance, 'listening');
+    instance = app.listen(0, '127.0.0.1'); await once(instance, 'listening');
     const url = `http://127.0.0.1:${(instance.address() as AddressInfo).port}/api/download/pieces`;
     const get = (slug: string, user?: string) => fetch(`${url}/${slug}`, user ? { headers: { authorization: `Bearer ${user}` } } : {});
 

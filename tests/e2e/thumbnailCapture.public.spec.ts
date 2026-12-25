@@ -11,7 +11,7 @@ test('thumbnail capture embeds CSS pictures, composes placed media and stores a 
   app.get('/picture.svg', (_req, res) => res.type('svg').send(picture));
   app.get('/', (_req, res) => res.type('html').send('<!doctype html><body></body>'));
   app.use(vite.middlewares);
-  const server = app.listen(0);
+  const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
   try {

@@ -66,7 +66,7 @@ test('admin store soft deletes and restores pieces and artists while public and 
     const app = express();
     app.use('/api', createWorkspaceRoutes(workspace, { configured: true, lookup, readUserId: () => 'private-clerk-id' }));
     app.use('/api', createPublishingRoutes(publishing, { configured: true, lookup, readUserId: () => 'private-clerk-id' }));
-    server = app.listen(0); await once(server, 'listening');
+    server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
     const response = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/api/workspace/pieces`);
     assert.equal(response.status, 410);
     const publishResponse = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/api/publishing/pieces/admin-piece/status`, {

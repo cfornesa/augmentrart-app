@@ -21,7 +21,7 @@ async function withServer(run: (url: string) => Promise<void>, configured = true
   };
   const app = express(); app.use(express.json());
   app.use('/api', createPublishingRoutes(store, { lookup, configured, readUserId: (request) => (request as { headers?: Record<string, string> }).headers?.authorization === 'Bearer owner' ? 'owner' : (request as { headers?: Record<string, string> }).headers?.authorization === 'Bearer other' ? 'other' : null }));
-  const server = app.listen(0); await once(server, 'listening'); const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const server = app.listen(0, '127.0.0.1'); await once(server, 'listening'); const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   try { await run(url); } finally { server.close(); await once(server, 'close'); }
 }
 

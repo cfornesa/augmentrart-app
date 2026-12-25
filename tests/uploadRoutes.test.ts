@@ -85,7 +85,7 @@ function makeFixture() {
 
 async function withServer(run: (url: string, fixture: ReturnType<typeof makeFixture>) => Promise<void>) {
   const fixture = makeFixture();
-  const server = fixture.app.listen(0); await once(server, 'listening');
+  const server = fixture.app.listen(0, '127.0.0.1'); await once(server, 'listening');
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   try { await run(url, fixture); } finally { server.close(); await once(server, 'close'); }
 }
@@ -204,7 +204,7 @@ test('missing auth or storage configuration returns the named unavailable error'
     const app = express();
     const lookup: OwnerLookup = { async findArtistByClerkUserId(id) { return id === 'owner' ? { id: 1, deleted: false } : null; } };
     app.use('/api', createUploadRoutes(undefined, undefined, { lookup, configured, readUserId: () => configured ? 'owner' : null }));
-    const server = app.listen(0); await once(server, 'listening');
+    const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
     const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     try {
       const headers: Record<string, string> = configured ? { authorization: 'Bearer owner' } : {};

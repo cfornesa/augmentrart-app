@@ -108,7 +108,7 @@ test('feed is public with Clerk configured and unknown query values fall back', 
   const app = createApp(publicStore, {
     store: {} as never, readers: { readUserId: () => null, readClerkProfile: async () => ({}) },
     publishableKey: 'test-key', configured: true,
-  }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, feed).listen(0);
+  }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, feed).listen(0, '127.0.0.1');
   await once(app, 'listening');
   try {
     const base = 'http://127.0.0.1:' + (app.address() as AddressInfo).port;

@@ -48,7 +48,7 @@ async function withServer(run: (url: string) => Promise<void>, configured = true
   const app = express();
   app.use(express.json());
   app.use('/api', createIdentityRoutes(store, readers, configured));
-  const server = app.listen(0);
+  const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const { port } = server.address() as AddressInfo;
   try { await run(`http://127.0.0.1:${port}`); }
@@ -89,7 +89,7 @@ test('a Clerk default image address is not stored when hasImage is false', async
     readUserId: () => 'clerk-user-1',
     readClerkProfile: async () => ({ fullName: 'Ada Lovelace', hasImage: false, imageUrl: 'https://img.test/default-avatar.png' }),
   }, true));
-  const server = app.listen(0); await once(server, 'listening');
+  const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
   const { port } = server.address() as AddressInfo;
   try {
     const response = await fetch(`http://127.0.0.1:${port}/api/me`, { headers: { authorization: 'Bearer test-session' } });
@@ -109,7 +109,7 @@ test('account deletion answers 204 once, then 410 without creating another artis
   const app = express();
   app.use(express.json());
   app.use('/api', createIdentityRoutes(store, readers, true));
-  const server = app.listen(0);
+  const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const { port } = server.address() as AddressInfo;
   const url = `http://127.0.0.1:${port}/api/me`;
@@ -166,7 +166,7 @@ test('photo consent defaults off and remains independent of refreshed photo avai
     readUserId: () => 'clerk-user-1', readClerkProfile: async () => ({ fullName: 'Ada Lovelace', hasImage, imageUrl }),
   };
   const app = express(); app.use(express.json()); app.use('/api', createIdentityRoutes(store, readers, true));
-  const server = app.listen(0); await once(server, 'listening');
+  const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
   const { port } = server.address() as AddressInfo; const url = `http://127.0.0.1:${port}/api/me`;
   const headers = { authorization: 'Bearer test-session', 'content-type': 'application/json' };
   try {

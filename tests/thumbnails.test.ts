@@ -49,7 +49,7 @@ test('thumbnail references, ownership, serving, listing and repeat migration', {
       configured: true, readUserId: request => (request as express.Request).get('x-user') ?? null,
       lookup: { async findArtistByClerkUserId(user) { return { id: user === 'one' ? owner : other, deleted: false }; } },
     }, 'admin', 'secret'));
-    const server = app.listen(0); await once(server, 'listening');
+    const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
     try {
       const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api-does-not-exist`.replace('/api-does-not-exist', '');
       const post = (user: string, body: Buffer) => fetch(`${base}/thumbnails/${id}`, { method: 'POST', headers: { 'x-user': user, 'content-type': 'image/png' }, body: new Uint8Array(body) });

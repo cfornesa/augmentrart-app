@@ -42,7 +42,7 @@ test('publishing store updates public visibility, keeps ownership and soft-delet
     const app = express(); app.use(express.json());
     app.use('/api', createRoutes(new PostgresStore(pool)));
     app.use('/api', createPublishingRoutes(store, { lookup, configured: true, readUserId: (req) => (req as { headers?: Record<string, string> }).headers?.authorization === 'Bearer owner' ? 'owner' : (req as { headers?: Record<string, string> }).headers?.authorization === 'Bearer other' ? 'other' : null }));
-    server = app.listen(0); await once(server, 'listening');
+    server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
     const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     const request = (path: string, method = 'GET', body?: unknown, auth = 'Bearer owner') => fetch(`${base}${path}`, { method, headers: { authorization: auth, 'content-type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 

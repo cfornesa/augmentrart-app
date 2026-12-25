@@ -35,7 +35,7 @@ async function withPhotoServer(run: (url: string, created: unknown[]) => Promise
     configured: true, lookup: { async findArtistByClerkUserId() { return { id: 1, deleted: false }; } },
     readUserId: () => 'owner',
   }));
-  const server = app.listen(0); await once(server, 'listening');
+  const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
   try { await run('http://127.0.0.1:' + (server.address() as AddressInfo).port, created); }
   finally { server.close(); await once(server, 'close'); }
 }

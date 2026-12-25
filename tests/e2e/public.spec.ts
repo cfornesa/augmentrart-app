@@ -1335,7 +1335,7 @@ test('mocked uploads page ignores double Replace and Restore presses in flight',
   });
   app.get('/__proof-state', (_request, response) => response.json(state));
   app.use(vite.middlewares);
-  const server = app.listen(0);
+  const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   try {
@@ -1391,7 +1391,7 @@ test('mocked admin shows backfill counts, failures and stopped early status', as
   app.get('/admin-proof', (_request, response) => response.type('html').send(
     '<!doctype html><html><body><div id="root"></div><script type="module" src="/tests/adminBackfill.mount.tsx"></script></body></html>'));
   app.use(vite.middlewares);
-  const server = app.listen(0); await once(server, 'listening');
+  const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
   try {
     await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/admin-proof`);
     await page.getByRole('button', { name: 'Fill missing thumbnails' }).click();

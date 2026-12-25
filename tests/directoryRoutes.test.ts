@@ -19,7 +19,7 @@ test('public directory route is uncached, keyless, and reflects consent changes 
     store: {} as never,
     readers: { readUserId: () => null, readClerkProfile: async () => ({}) },
     publishableKey: 'test-key', configured: true,
-  }, undefined, undefined, undefined, undefined, directoryStore).listen(0);
+  }, undefined, undefined, undefined, undefined, directoryStore).listen(0, '127.0.0.1');
   await once(app, 'listening');
   const { port } = app.address() as AddressInfo;
   const url = `http://127.0.0.1:${port}`;

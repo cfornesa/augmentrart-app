@@ -52,7 +52,7 @@ const store: Store = {
 };
 
 async function withServer(run: (baseUrl: string) => Promise<void>) {
-  const server = createApp(store).listen(0);
+  const server = createApp(store).listen(0, '127.0.0.1');
   await once(server, 'listening');
   const { port } = server.address() as AddressInfo;
   try {

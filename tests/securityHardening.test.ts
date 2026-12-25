@@ -57,7 +57,7 @@ test('legitimate file values retain preview and download handling', () => {
 });
 
 test('malformed API JSON gets a safe JSON error and response headers', async () => {
-  const server = createApp({} as Store).listen(0);
+  const server = createApp({} as Store).listen(0, '127.0.0.1');
   await once(server, 'listening');
   try {
     const response = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/api/example`, {

@@ -6,7 +6,7 @@ import { createApp } from '../src/server/app.js';
 import type { Store } from '../src/server/db/store.js';
 
 async function withApp(run: (url: string) => Promise<void>) {
-  const server = createApp({} as Store).listen(0);
+  const server = createApp({} as Store).listen(0, '127.0.0.1');
   await once(server, 'listening');
   try { await run('http://127.0.0.1:' + (server.address() as AddressInfo).port); }
   finally { server.close(); await once(server, 'close'); }

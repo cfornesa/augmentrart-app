@@ -42,7 +42,7 @@ before(async () => {
   app.use('/api',createRoutes(new PostgresStore(pool)));
   app.use('/api',createPostRoutes(new PostgresPostStore(pool),readers));
   app.use('/api',createReactionRoutes(new PostgresReactionStore(pool),readers));
-  server = app.listen(0);
+  server = app.listen(0, '127.0.0.1');
   await once(server,'listening');
   base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port + '/api';
 });

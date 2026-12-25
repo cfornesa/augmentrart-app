@@ -19,6 +19,7 @@ import AccountPage from './features/identity/AccountPage';
 import SecurityPage from './features/identity/SecurityPage';
 import { fetchMyProfile, saveMyProfile } from './features/identity/identityApi';
 import WorkspacePage from './features/workspace/WorkspacePage';
+import RunHistoryPage from './features/aiHistory/RunHistoryPage';
 import { createWorkspacePiece, deleteWorkspacePiece, fetchWorkspacePieces } from './features/workspace/workspaceApi';
 import EditorPage from './features/editor/EditorPage';
 import { editorApi } from './features/editor/editorApi';
@@ -118,6 +119,7 @@ export default function App() {
           <Route path="/account" element={<AccountPage fetchProfile={fetchMyProfile} saveProfile={saveMyProfile} />} />
           <Route path="/account/security/*" element={<SecurityPage />} />
           <Route path="/workspace" element={<WorkspacePage NewPhoto={NewPhotoPiece} api={{ createWorkspacePiece, deleteWorkspacePiece, fetchWorkspacePieces }} Download={Download} />} />
+          <Route path="/workspace/ai-pictures" element={<RunHistoryPage />} />
           <Route path="/workspace/create" element={<CreatePage api={{ createAiPiece, fetchAiStatus }} />} />
           <Route path="/workspace/uploads" element={<UploadsPage api={{ deleteUpload, uploadFile }} />} />
           <Route path="/workspace/piece/:slug" element={<EditorPage PhotoPicker={PhotoPicker} api={editorApi} Preview={EditorPreview} Picker={FilePicker} makePreviewDocument={previewDocument} thumbnails={thumbnailApi} Tile={ThumbnailTile} />} />

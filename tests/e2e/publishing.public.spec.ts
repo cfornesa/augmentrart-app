@@ -15,7 +15,7 @@ for (const [mode, result] of [
   app.get(['/workspace/piece/test', '/workspace/piece/test/publish', '/workspace/create'], (_request, response) => response.type('html').send(
     '<!doctype html><html><body><div id="root"></div><script type="module" src="/tests/walkFixes.mount.tsx"></script></body></html>'));
   app.use(vite.middlewares);
-  const server = app.listen(0);
+  const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
   try {
