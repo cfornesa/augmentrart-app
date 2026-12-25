@@ -2477,6 +2477,12 @@ connection). The pool passes the connection string to pg. Resolve missing or
 unexpected transport settings with the owner before cutover. No production
 transport setting was read in this build.
 
+**R36 at deploy (owner ruling, Dec 24, 2026): LIKELY encrypted.** The app's
+`sslmode` is one of `prefer`, `require` or `verify-ca`, which the database
+library treats as `verify-full`. The database reports `ssl = false` for the
+app's connections. Encryption likely ends at a Replit proxy; that part is not
+verified. The record is in `docs/ISSUES.md`, S16-07.1.
+
 **CONFIRMED (S16-04.1 tests):** the settings target can bypass the click-helper
 check on keywords, but the saved edit must change registered settings only.
 The no-helper test rejects HTML content, CSS and JavaScript changes and accepts

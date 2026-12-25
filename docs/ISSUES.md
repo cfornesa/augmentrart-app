@@ -29348,7 +29348,7 @@ S16-08 must merge its F1 fix before the S16-07 deploy. GitHub issue #210 is left
 - **Changes:** `docs/ISSUES.md` (the deploy and walk record)
 - **GitHub number:** #211
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
-- **Status:** Open
+- **Status:** Closed (merge `e41017ee24f6ff90fc46b072c62845410f43fc4d`; 474/474 tests, check passed; walk tasks 2 and 6 FAIL, fix ruling open)
 - **Source anchor:** the slice 16 pass tests; slice 16 scope item 6
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** the deployed web app at phone and desktop width.
@@ -29369,7 +29369,7 @@ S16-08 must merge its F1 fix before the S16-07 deploy. GitHub issue #210 is left
 - **Model:** Claude Sonnet 5.5 (deploy); Muse as its own prompt states
 - **Mode:** regular mode, Medium
 - **Branch:** `docs/slice-16-deploy`
-- **Status:** Open
+- **Status:** Closed (merge `e41017ee24f6ff90fc46b072c62845410f43fc4d`; 474/474 tests, check passed; walk tasks 2 and 6 FAIL, fix ruling open)
 
 **1. Deliverables**
 The deploy, the Clerk owner steps of S16-04 with the relink, one backfill run, and the walk record.
@@ -29403,7 +29403,7 @@ Each pass line walked and graded. The paging check, keyboard walk and phone-widt
 **Ramifications**
 The Clerk switch signs everyone out and can lock the owner out of their pieces if the relink is wrong; rolling back means restoring the old keys and the recorded IDs.
 
-**Deploy record S16-07.1 (Dec 24, 2026).** The issue and prompt statuses stay Open; the flips belong to the S16-07.2 close-out. This record was written from the facts in the step 7 starter. Unless a line says it was checked while writing, CONFIRMED means confirmed as reported by the deploy lane, Muse or the owner, and was not re-run for this record.
+**Deploy record S16-07.1 (Dec 24, 2026).** The statuses stayed Open until the S16-07.2 close-out. This record was written from the facts in the step 7 starter. Unless a line says it was checked while writing, CONFIRMED means confirmed as reported by the deploy lane, Muse or the owner, and was not re-run for this record.
 
 1. **Deliverables.**
    - CONFIRMED: the workspace synced to pin `c60951a38160d94c125d118eafebe2f3984fde4e`; `npm run check` passed; `db:setup` ran with no new migrations. One empty "Published your App" commit was moved aside onto a Replit-local branch and never reached GitHub. GitHub `main` stands at the pin (also checked while writing, with `git ls-remote`).
@@ -29448,9 +29448,19 @@ The Clerk switch signs everyone out and can lock the owner out of their pieces i
    - NOT CHECKED: a count of live AI runs; none was reported to this record.
    - NOT RUN while writing: `npm test` and `npm run check`; this commit changes `docs/ISSUES.md` only.
 
-5. **Criteria and pass test.** NOT YET MET. The automated pass has no failure, with the 375 px width NOT RUN. The automated pass and tasks 1, 3, 4, 5 and 8 stand passed or closed. Tasks 2 and 6 stand FAIL, both on moving a placed item in the editor (phone tap; editor select and move), with a full-screen defect inside task 2. Task 7 stands partial. The two fails are findings for the owner's ruling on where they are fixed; the S16-07.2 merge waits on that ruling. No claim of WCAG conformance, public demand or willingness to pay rests on this walk.
+5. **Criteria and pass test.** CLOSED on the owner's direction, with two FAILs standing. The automated pass has no failure, with the 375 px width NOT RUN. The automated pass and tasks 1, 3, 4, 5 and 8 stand passed or closed. Tasks 2 and 6 stand FAIL, both on moving a placed item in the editor (phone tap; editor select and move), with a full-screen defect inside task 2. Task 7 stands partial. The two fails are findings for the owner's ruling on where they are fixed; the S16-07.2 merge waited on that ruling until the owner directed the merge without it (see the S16-07.2 record). No claim of WCAG conformance, public demand or willingness to pay rests on this walk.
 
 **Ramifications.** The live site now signs in through the production Clerk instance, and the switch signs everyone out. Rolling back means restoring the old keys and the recorded ID together.
+
+**Check of the walk results before the merge (Dec 24, 2026).** The owner asked: "The results are likely real but verify them first." The owner's judgments stay the owner's; these are the parts that could be checked. The manual-steps chat was not found in the local session transcripts; the owner sent the same results to this lane.
+
+- Task 1 and task 3: CONFIRMED consistent. The owner's signed-in Chrome session on the live site shows Workspace, "Media library" and Admin in the menu. The piece count of 21 was not re-counted.
+- Task 4: CONFIRMED. The live home page shows no "No picture yet" and no broken image, and the Proof 3 and Proof 4 tiles carry pictures.
+- Task 5: CONFIRMED. The live library reads "8 files" and "Page 1 of 1". Previous and Next are dimmed and marked `aria-disabled`, not given the HTML `disabled` attribute.
+- Task 2, full screen: LIKELY consistent. In an emulated 375 by 812 view, signed out, "Expand view" on the Spring Jewel Spinner page left the piece at 375 by 566 with no full-screen element. An emulated browser is not the owner's phone.
+- Task 2, tap-to-place: NOT RUN again; it needs an edit on the owner's piece.
+- Task 6: CONFIRMED consistent by a code read. In the editor, the only placement is a click on an overlay shown during a media "Move" (`EditorPreview.tsx`); there is no drag or select of objects inside a 3D scene. No keyboard walk was run again.
+- Tasks 7 and 8: NOT CHECKED. They rest on the owner's own phone and judgment.
 
 #### Prompt S16-07.2: merge of `docs/slice-16-deploy`
 
@@ -29459,7 +29469,7 @@ The Clerk switch signs everyone out and can lock the owner out of their pieces i
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-16-deploy`
-- **Status:** Open
+- **Status:** Closed (merge `e41017ee24f6ff90fc46b072c62845410f43fc4d`; 474/474 tests, check passed; walk tasks 2 and 6 FAIL, fix ruling open)
 
 **1. Deliverables**
 First commit: the verified merge of `docs/slice-16-deploy` into `main`, after owner sign-off. Second commit: the close-out that flips every status line of S16-07 to Closed with the merge hash and proof, and records each prompt's result.
@@ -29480,6 +29490,16 @@ Step 0: origin and both tips as reported; the diff holds only the files this iss
 
 **Ramifications**
 Closes slice 16.
+
+**Merge record S16-07.2 (Dec 24, 2026).** Claude Code, running model `claude-sonnet-5-6`. This departs from the prompt's Codex, GPT Luna 6.1: the owner directed this lane to merge ("No, just merge or whatever.").
+
+1. **Deliverables.** CONFIRMED: merged `docs/slice-16-deploy` at `1e9370b6a2402677332e1419ca85cba580f5c1e1` into `main` from `c60951a38160d94c125d118eafebe2f3984fde4e` with merge commit `e41017ee24f6ff90fc46b072c62845410f43fc4d`. This close-out flips the three S16-07 status lines and amends the R36 note in `docs/ARCHITECTURE.md`.
+2. **Functionalities.** `main` holds this issue. No behaviour of its own; nothing was published or deployed by the merge.
+3. **Data structures and algorithms.** None. No schema or data change.
+4. **Testing.** CONFIRMED: origin and both tips matched; the branch was two commits ahead with only `docs/ISSUES.md` changed, +50/-1; `git diff --check` was clean. On the merge commit, `npm test` on fresh database `augmentrart_s16_run_223141` passed 474, failed 0, skipped 0, and `npm run check` passed.
+5. **Criteria and pass test.** All three S16-07 status lines read Closed; 607 total status lines, slice 16 at 0 Open and 28 Closed. The remote tip is verified with `git ls-remote origin refs/heads/main` in the merge report.
+
+**Ramifications.** Closes slice 16 with two walk FAILs on record (moving a placed item, by phone tap and in the editor, and full screen on the phone). The owner has not ruled where they are fixed. GitHub issue #211 and milestone 20 were not changed.
 
 ### S16-08: F1 capture fix for CSS background pieces
 
