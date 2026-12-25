@@ -30148,7 +30148,7 @@ sample; the probe now samples a filled region with a small colour tolerance.
 - **Changes:** `src/server/features/photo/`, `src/server/db/`, `src/server/app.ts`, `src/web/features/photo/`, the embed composition in `src/web/App.tsx`, the three documents
 - **GitHub number:** #217
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** slice 17 scope (a); rulings 1 and 2
 - **Target user profiles:** Curious Visitor, Tinkerer, Independent Interactive Artist
 - **Platform effect:** the piece page, `/view` and embeds.
@@ -30166,7 +30166,7 @@ sample; the probe now samples a filled region with a small colour tolerance.
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `feat/photo-save`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The migration, read, save and clear routes, the two controls, the saved layer on the three views, and tests.
@@ -30213,14 +30213,27 @@ Saved drawings consume database storage. Thumbnails, rooms, the wall and ZIP ret
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/photo-save`
-- **Status:** Open
+- **Status:** Closed
 
-**1. Deliverables** The build merged and S17-03 closed out.
-**2. Functionalities** As S17-03.1.
-**3. Data structures and algorithms** No change beyond the build.
-**4. Testing** Tips and file list as reported; `git diff --check` clean; `npm test` on a fresh database (the S17-03.1 rule) and `npm run check`.
-**5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all S17-03 status lines read Closed.
-**Ramifications** The migration reaches production in S17-07.
+**1. Deliverables** **CONFIRMED:** Merge `6eb57c98e3a2a5cf3723246eef75d7eaafc0f4c1` closes S17-03 in the issue record. Muse closes GitHub #217 after verification.
+
+**2. Functionalities** As S17-03.1. The merged tree equals `feat/photo-save` exactly.
+
+**3. Data structures and algorithms** No changes beyond the build. Migration 0020 adds the saved drawing layer.
+
+**4. Testing** **CONFIRMED:** The build stopped twice under the failure rule. First stop: 491 passed, 3 failed on augmentrart_s17_run_164000 and augmentrart_s17_run_164010 (two migration tests expecting the old table list; store.test.ts counting 6 public pieces where the new fixture made 7). Second stop: the proof confirmed drawing-my3kt42c was the only added public piece with all six original states unchanged, and the lane named the further assertions it needed permission to touch (proof database augmentrart_s17_run_164237, spent).
+
+The granted widening: the six photo_drawings column expectations in the migration test; the store exact list, pagination and counts updated for the fixture; the fixture made deterministic with a fixed updated_at and isolated schemas.
+
+Final build runs: four full runs at 494 passed, 0 failed, 0 skipped (augmentrart_s17_run_164624, augmentrart_s17_run_164638, augmentrart_s17_run_164906, augmentrart_s17_run_164919), plus runs verifying the explicit nullability assertions.
+
+Browser checks passed (reload, piece page, /view, embed, photo hide and restore, clear, no autosave) using real API routes with a test identity. The hosted sign-in UI remains unverified; its proof is deferred to the S17-07 deployed walk and is not claimed here.
+
+Merge gate: `npm test` on augmentrart_s17_run_165135 passed 494, failed 0, skipped 0. `npm run check` and `git diff --check` passed. The 16-file tree diff was +487/−40.
+
+**5. Criteria and pass test** **CONFIRMED:** The merge parents are the pinned main and build tip in order, the merge tree equals the build tree, and all three S17-03 status lines read Closed.
+
+**Ramifications** Migration 0020 reaches production in S17-07. The deployed sign-in walk remains outstanding.
 
 ### S17-04: AI reference image at the one door
 
