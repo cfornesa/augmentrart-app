@@ -30287,8 +30287,16 @@ The single run. It costs one metered call on the owner's key.
 4. **Testing.** One request attempt returned `URLError`. No response was available for `checkEditAnswer`.
 5. **Criteria and pass test.** Fail. The call did not finish with an answer, the edit check could not pass, and no answer change demonstrated picture recognition.
 
+**Continuation, Dec 25, 2026**
+
+1. **Deliverables.** This continuation record only. The owner authorized one re-probe with the same confirmed provider and model.
+2. **Functionalities.** No user-facing changes.
+3. **Data structures and algorithms.** The same red circle on white, prompt, edit instructions and strict edit schema were used. Python HTTPS failed certificate verification. The ordinary curl path returned HTTP 401 on the unauthenticated models endpoint. The re-probe used curl with the key read from the local secret store.
+4. **Testing.** One re-probe completed with finish reason `stop`. The pinned `checkEditAnswer` passed for target `visual-object`. The answer changed CSS from red to blue and renamed the HTML class from `shape` to `probe`.
+5. **Criteria and pass test.** Fail. The call finished and the edit check passed. The answer named no circle or other pictured shape, so it did not demonstrate picture recognition.
+
 **Ramifications**
-Ruling 4 is now open for the owner. The recorded recommendation is choice 1, change the model on the same provider. No new model was chosen. No build entry assumes vision before a passing probe; another attempt requires owner approval.
+Vision FAILED. Ruling 4 is open for the owner. The recorded recommendation is choice 1, change the model on the same provider. No new model was chosen. No build entry assumes vision before a passing probe.
 
 #### Prompt S17-04.2: build
 
