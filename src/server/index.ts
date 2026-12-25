@@ -13,6 +13,7 @@ import { createPostgresStore } from './db/store.js';
 import { createPostgresEditorStore } from './db/editorStore.js';
 import { createPostgresPublishingStore } from './db/publishingStore.js';
 import { createPostgresAdminStore } from './db/adminStore.js';
+import { PostgresSkyThemeStore } from './db/skyThemeStore.js';
 import { createPostgresDirectoryStore } from './db/directoryStore.js';
 import { createPostgresFileStore } from './db/fileStore.js';
 import { createFileStorage } from './storage/appStorage.js';
@@ -58,6 +59,7 @@ createApp(createPostgresStore(pool), {
 }, {
   store: createPostgresAdminStore(pool),
   adminUserId: process.env.ADMIN_CLERK_USER_ID,
+  sky: new PostgresSkyThemeStore(pool),
 }, createPostgresDirectoryStore(pool), {
   store: createPostgresFileStore(pool),
   storage: createFileStorage(),

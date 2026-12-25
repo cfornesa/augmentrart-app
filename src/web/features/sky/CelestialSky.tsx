@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from 'react';
-import { SKY_DEFAULTS, STAR_SHARES, skyMotion } from '../../../core/skyTheme.js';
+import { STAR_SHARES, skyMotion, type SkyTheme } from '../../../core/skyTheme.js';
 import { useSkyPaused } from './pause';
 import ShootingStars from './ShootingStars';
+import { useSkyTheme } from './theme';
 import { useRunningPiece, useSkyPage } from './useSkyPage';
 // Vite handles stylesheet imports; TypeScript has no CSS declaration in this starter.
 // @ts-expect-error Vite resolves CSS imports at build time.
@@ -39,31 +40,39 @@ function makeStars(count: number) {
   return Array.from({ length: count }, () => {
     const size = Math.random() < 0.07 ? 2 + Math.random() * 1.2 : 0.7 + Math.random() * 0.9;
     const spectral = Math.random();
-    const colour = SKY_DEFAULTS.sky.stars[STAR_SHARES.findIndex((share) => spectral < share)]!;
     return {
+      // Which of the five star colours; the colour itself is the owner's.
+      shade: STAR_SHARES.findIndex((share) => spectral < share),
+      style: {
       left: `${(Math.random() * 100).toFixed(1)}%`,
       top: `${(Math.random() * 100).toFixed(1)}%`,
       width: `${size.toFixed(1)}px`,
       height: `${size.toFixed(1)}px`,
-      background: colour,
-      boxShadow: `0 0 4px 1px color-mix(in srgb, ${colour} 40%, transparent)`,
       animationDuration: `${(10 + Math.random() * 14).toFixed(1)}s`,
       animationDelay: `${(-Math.random() * 15).toFixed(1)}s`,
-    } satisfies CSSProperties;
+      } satisfies CSSProperties,
+    };
   });
 }
 
-function Sky() {
+// contained: the admin preview, which stays inside its box and leaves the page alone.
+export function Sky({ theme, contained = false }: { theme: SkyTheme; contained?: boolean }) {
   const paused = useSkyPaused();
-  const motion = skyMotion({ ...useConditions(), paused, runningPiece: useRunningPiece() });
+  const running = useRunningPiece();
+  const motion = skyMotion({ ...useConditions(), paused, runningPiece: running }, theme);
   const stars = useMemo(() => makeStars(motion.stars), [motion.stars]);
-  const theme = SKY_DEFAULTS;
 
   // The body is transparent only while the sky is there to paint the ground.
   useLayoutEffect(() => {
-    document.documentElement.classList.add('sky-on');
-    return () => document.documentElement.classList.remove('sky-on');
-  }, []);
+    if (contained) return;
+    const root = document.documentElement;
+    root.classList.add('sky-on');
+    root.style.setProperty('--sky-background', theme.sky.background);
+    return () => {
+      root.classList.remove('sky-on');
+      root.style.removeProperty('--sky-background');
+    };
+  }, [contained, theme.sky.background]);
 
   const variables = {
     '--sky-background': theme.sky.background,
@@ -78,7 +87,7 @@ function Sky() {
     '--sky-drift-3': `${theme.nebulaSeconds && theme.nebulaSeconds + 20}s`,
   } as CSSProperties;
 
-  return <div className="sky" aria-hidden="true" style={variables}
+  return <div className={contained ? 'sky sky--contained' : 'sky'} aria-hidden="true" style={variables}
     data-turn={motion.turn} data-drift={motion.drift} data-twinkle={motion.twinkle} data-frozen={motion.frozen}>
     <div className="sky__wash sky__wash--1" />
     <div className="sky__wash sky__wash--2" />
@@ -92,12 +101,18 @@ function Sky() {
       <path d="M 16 16 L 84 84 M 84 16 L 16 84" strokeDasharray="1 5" strokeWidth="0.05" />
     </svg>
     <div className="sky__disc">
-      {stars.map((style, index) => <span key={index} className="sky__star" style={style} />)}
+      {stars.map(({ shade, style }, index) => {
+        const colour = theme.sky.stars[shade]!;
+        return <span key={index} className="sky__star"
+          style={{ ...style, background: colour, boxShadow: `0 0 4px 1px color-mix(in srgb, ${colour} 40%, transparent)` }} />;
+      })}
     </div>
-    {motion.shoot && <ShootingStars />}
+    {motion.shoot && <ShootingStars contained={contained} />}
   </div>;
 }
 
 export default function CelestialSky() {
-  return useSkyPage() ? <Sky /> : null;
+  const page = useSkyPage();
+  const theme = useSkyTheme(page);
+  return page && theme?.enabled ? <Sky theme={theme} /> : null;
 }
