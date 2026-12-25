@@ -30295,6 +30295,14 @@ The single run. It costs one metered call on the owner's key.
 4. **Testing.** One re-probe completed with finish reason `stop`. The pinned `checkEditAnswer` passed for target `visual-object`. The answer changed CSS from red to blue and renamed the HTML class from `shape` to `probe`.
 5. **Criteria and pass test.** Fail. The call finished and the edit check passed. The answer named no circle or other pictured shape, so it did not demonstrate picture recognition.
 
+**Continuation 2, Dec 25, 2026**
+
+1. **Deliverables.** This request-shape verification record only.
+2. **Functionalities.** No user-facing changes.
+3. **Data structures and algorithms.** The body used a system string, then a user content array with a text part followed by an image_url part. The image_url value was an object with a url string containing a PNG data URL with base64 bytes. The pinned SDK's ImageURLChunk types accept both this object and a string. The object differs from the string example but is a supported SDK form. Judgment: RIGHT SHAPE.
+4. **Testing.** Installed the pinned dependencies locally with npm ci. The SDK inbound and outbound schemas accepted and preserved the exact image part form in a local check. No metered call ran.
+5. **Criteria and pass test.** The request shape was verified against the SDK types and schemas. The standing verdict is vision FAILED for mistral-small-latest, as sent. The answer passed the edit check and did not name or use the circle.
+
 **Ramifications**
 Vision FAILED. Ruling 4 is open for the owner. The recorded recommendation is choice 1, change the model on the same provider. No new model was chosen. No build entry assumes vision before a passing probe.
 
