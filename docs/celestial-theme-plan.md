@@ -19,6 +19,9 @@ Profiles served, in order: the **Curious Visitor** (the sky is the first impress
 | R3 | Hard gate, owner words: "I do not want this redesign to negatively impact any functionalities if that's possible." Nothing is removed, hidden, weakened, slowed or made harder to reach. Contrast, focus order, keyboard reach, accessible names and reduced motion hold or improve. | Owner ruling 3 |
 | R4 | Reduced motion stills the sky. A low-power path cuts motion on weak devices, as the AH code does. | Owner ruling 4 |
 | R5 | Standalone lane, not a slice. Its `docs/ISSUES.md` home is its own section. | Owner ruling 5 |
+| R6 | The sky is on at first deploy. | Owner answer to open question 1, Dec 25, 2026 |
+| R7 | "Galaxy rotation" is the astrolabe grid. The painted star field and rings stay still. | Owner answer to open question 2, Dec 25, 2026 |
+| R8 | The visitor "Pause sky" switch is kept. | Owner answer to open question 3, Dec 25, 2026 |
 
 ## 1. Source inventory (AH)
 
@@ -86,14 +89,14 @@ No field has a current home: every row is a **NEW FIELD** in the new sky theme s
 
 | Admin field | Type | Default (AH value) | Key | Step |
 |---|---|---|---|---|
-| Sky on | switch | on (ASSUMPTION, see Q1) | `enabled` | 2 |
+| Sky on | switch | on (R6) | `enabled` | 2 |
 | Sky background | colour | `#000000` | `sky.background` | 2 |
 | Nebula colour 1, 2, 3 | colour ×3 | `#00b4d2`, `#d22d8c`, `#d7912d` (alphas fixed at 0.25, 0.28, 0.22) | `sky.nebula[0..2]` | 2 |
 | Grid and ring colour | colour | `#c89b3c` | `sky.grid` | 2 |
 | Star colours | colour ×5 | `#a5c3ff`, `#ffffff`, `#ffdc82`, `#ffaa5a`, `#ff6e50` (shares fixed) | `sky.stars[0..4]` | 2 |
 | Sky density (twinkling stars) | number, slider 0-120 | 28; low power uses half | `starCount` | 2 |
 | Star rotation speed | number, slider, seconds per turn 30-600, with "still" | 60 | `starTurnSeconds` (0 = still) | 2 |
-| Galaxy rotation | number, slider, seconds per turn 60-900, with "still" | 300 (the astrolabe grid; see Q2) | `galaxyTurnSeconds` | 2 |
+| Galaxy rotation | number, slider, seconds per turn 60-900, with "still" | 300 (the astrolabe grid, R7) | `galaxyTurnSeconds` | 2 |
 | Nebula drift | number, slider, seconds 20-180, with "still" | 55; washes use n, n+10, n+20 | `nebulaSeconds` | 2 |
 | Shooting stars | switch | on | `shootingStars` | 2 |
 | Text colour | colour | `#e8ddbf` | `page.text` | 3 |
@@ -153,7 +156,7 @@ Do not deploy T1 alone: it has no owner off switch until T2.
 |---|---|---|
 | Performance | Three `blur(80px)` layers with `screen` blend, two large rotating layers and a full-screen canvas run beside live WebGL pieces, camera and hand tracking | T1 measures. If a piece page loses frames: replace the blur with softer gradients; if still, still the sky on pages with a running piece. Transform and opacity animation only; no canvas loop while no star is active; stop when the tab is hidden |
 | Contrast | At the default AH wash colours, a worst case with all three washes at peak on the same spot gives about `#544557` behind text: `#aaa4b8` falls to 3.7:1 and footer `#726c7e` to 1.8:1 (on today's `#0d0b14`: 8.1 and 3.9). Single wash peaks keep `#aaa4b8` above 6:1. Computed on `#0d0b14`; the washes' centres differ, so this is an upper bound | T1 measures rendered pixels; lift muted and footer text (about `#bcb8c8` or lighter clears the bound) or lower wash alpha. Save-time check in `core` uses the worst case |
-| Moving content | Reduced motion alone does not give a visitor who has not set it a way to stop endless motion (WCAG 2.2 success criterion 2.2.2) | "Pause sky" switch in T1. It is a new control (ASSUMPTION, see Q3) |
+| Moving content | Reduced motion alone does not give a visitor who has not set it a way to stop endless motion (WCAG 2.2 success criterion 2.2.2) | "Pause sky" switch in T1. It is a new control (R8) |
 | Readability of script headings | Pinyon Script, the AH default, is harder to read than today's headings, including for low-vision readers and long piece titles | It is the ruled default; the owner can pick Lora or System. The walk checks headings at 375 |
 | Shooting stars over controls | AH draws them over everything | **Deviation (ASSUMPTION):** draw them in the sky layer, behind content, and time them by clock, not by frame |
 | Weak-device test | `hardwareConcurrency <= 4` and `deviceMemory <= 4` class many phones as weak | Kept as AH has it (R4). In low power, rotations, drift and shooting stars stop; 14 stars still twinkle, as in AH. Reduced motion and Pause stop everything |
@@ -168,8 +171,4 @@ Do not deploy T1 alone: it has no owner off switch until T2.
 
 ## 7. Open questions
 
-| # | Question | Plan's assumption until answered |
-|---|---|---|
-| Q1 | Is the sky on at first deploy, or off until the owner switches it on? | On |
-| Q2 | Does "galaxy rotation" mean the astrolabe grid (AH's only other turning layer), or should the painted star field and rings, which are still in AH, also turn? | The astrolabe grid; the painted field stays still |
-| Q3 | Keep the visitor "Pause sky" switch? | Keep; without it the accessibility gate is not met for visitors who have not set reduced motion |
+None. The three questions asked at planning were answered on Dec 25, 2026 and are recorded as R6 to R8 in section 0. These are rulings for the plan, not an implementation go.

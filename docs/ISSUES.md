@@ -29644,7 +29644,7 @@ S16-07 starts only after this merge; F1's hold on the deploy lifts here.
 
 **1. Deliverables.** The plan document `docs/celestial-theme-plan.md`. Then, as the lane's build scope (plan section 5), none started: T1 sky layer and guards (`feat/theme-01-1-sky-layer`); T2 store, routes and sky fields (`feat/theme-01-2-sky-settings`); T3 page colours and fonts (`feat/theme-01-3-tokens-fonts`); T4 per-page extras the owner names (optional, `feat/theme-01-4-extras`); T5 deploy, walk and document close-out (`docs/theme-01-walk`).
 
-**2. Functionalities.** A visitor sees a turning, twinkling sky with nebula washes, an astrolabe grid and shooting stars behind the ordinary pages, and can pause it. The owner turns it on or off, sets colours, fonts, star and galaxy rotation, nebula drift, shooting stars and density in `/admin`, and resets to the Augment Humankind values. Reduced motion stills the sky; weak devices get less motion.
+**2. Functionalities.** A visitor sees a turning, twinkling sky with nebula washes, an astrolabe grid and shooting stars behind the ordinary pages, and can pause it. The sky is on at first deploy, galaxy rotation turns the astrolabe grid only, and "Pause sky" stays (owner rulings, Dec 25, 2026). The owner turns it on or off, sets colours, fonts, star and galaxy rotation, nebula drift, shooting stars and density in `/admin`, and resets to the Augment Humankind values. Reduced motion stills the sky; weak devices get less motion.
 
 **3. Data structures and algorithms.** New `platform_sky_theme` single-row JSONB table; `core/skyTheme.ts` (defaults, ranges, validation, fallback reads, contrast check); `GET /api/sky-theme`, `PUT` and `DELETE /api/admin/sky-theme`, mounted before the admin router; `server/features/sky` and `web/features/sky`; one fixed `aria-hidden` layer behind content. The room look is not touched.
 
@@ -29655,7 +29655,7 @@ S16-07 starts only after this merge; F1's hold on the deploy lifts here.
 **Planning record (THEME-01, Dec 25, 2026).** Tool Claude Code, running model `claude-sonnet-5-6` (the starter names Claude Sonnet 5.5), Plan Mode, documents only. Branch `docs/celestial-theme-plan`, from `main` at `dab2baf761848660b136a4acdcdf9611b4268104`, fresh clone.
 
 1. **Deliverables.** The plan document and this section, in one commit. No code, GitHub issue, deploy or publish.
-2. **Functionalities.** A runner can take any build step with its scope, branch and pass line; the owner has three open questions (plan section 7).
+2. **Functionalities.** A runner can take any build step with its scope, branch and pass line; the three planning questions were answered by the owner on Dec 25, 2026 (plan R6 to R8).
 3. **Data structures and algorithms.** None built.
 4. **Testing.** Read only: the Augment Humankind sources at `d1d07b336fdd900557cc439796f502fd93205a15` and AugmentrART at the pin. `npm test`, `npm run check` and browser checks are NOT RUN.
 5. **Criteria and pass test.** Status-line pattern `^- \*\*Status:\*\* `: 607 before, 608 after (607 + THEME-01). Open 0 before, 1 after; Closed 604 before and after; 3 other lines (2 Review, 1 Passed) unchanged. The diff is the plan document and `docs/ISSUES.md` only.
