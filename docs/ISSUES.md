@@ -30146,7 +30146,7 @@ sample; the probe now samples a filled region with a small colour tolerance.
 - **Depends on:** S17-02 merged. Ruling 1 is settled (choice 2: a drawing layer held apart from the piece, and saving needs sign-in) and ruling 2 is settled (choice 1), Dec 25, 2026.
 - **Creates:** one numbered migration (next free number at build time), routes and data access for saved drawings, tests
 - **Changes:** `src/server/features/photo/`, `src/server/db/`, `src/server/app.ts`, `src/web/features/photo/`, the embed composition in `src/web/App.tsx`, the three documents
-- **GitHub number:** not yet created
+- **GitHub number:** #217
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
 - **Status:** Open
 - **Source anchor:** slice 17 scope (a); rulings 1 and 2
@@ -30185,6 +30185,26 @@ Route tests for every `drawing` value by signed out, signed in and owner; a draf
 
 **Ramifications**
 Saved drawings are stored bytes that grow with use. The drawing is a layer held apart from the piece, and saving needs sign-in. Thumbnails, rooms, the wall and the ZIP show the photo without the drawing.
+
+**Build result — CONFIRMED (S17-03.1 and continuations)**
+
+**1. Deliverables**
+Migration 0020, saved-drawing routes and storage, explicit Save and owner Clear controls, and the layer on the piece page, /view and embed. The build remains open for merge.
+
+**2. Functionalities**
+Signed-in owners may save; signed-in visitors may save on public pieces with drawing set to signed-in or anyone. Drafts remain private. Saves require a press and reject stale revisions. The owner can confirm a clear. A photo change hides the layer until the original photo returns.
+
+**3. Data structures and algorithms**
+One photo_drawings row per piece holds the photo file ID, PNG, revision, artist and time. A piece row lock serializes saves and clears. The PNG is limited to 2 MiB and 1600 pixels per side. Drawing bytes never enter the media library.
+
+**4. Testing**
+Route tests cover the twelve access cases, draft privacy, invalid and oversized PNGs, stale revisions, clear and photo matching. Migration 0020 runs twice. The first continuation identified the two stale migration table lists and the public fixture's effect on store counts. The second added all six column expectations, updated the exact public list and counts, and fixed the fixture's updated_at to 2000-01-01 so it sorts last. Separate test schemas prevent visibility changes from interfering with list checks. The fresh-database suites passed 494 tests, 0 failed, 0 skipped. The browser checked no autosave, reload, all three views, photo hide/restore and clear against the running app and API. Save and clear used a test identity; the hosted sign-in control was not exercised.
+
+**5. Criteria and pass test**
+**CONFIRMED:** Suite runs on augmentrart_s17_run_164624 and augmentrart_s17_run_164638 passed. After adding explicit column nullability assertions, runs on augmentrart_s17_run_164906 and augmentrart_s17_run_164919 also passed. The browser checks passed on augmentrart_s17_run_164818 with a test identity. npm run check and git diff --check passed.
+
+**Ramifications**
+Saved drawings consume database storage. Thumbnails, rooms, the wall and ZIP retain the photo alone. The owner clear removes the stored layer. Hosted sign-in still requires its deployed proof.
 
 #### Prompt S17-03.2: merge of `feat/photo-save`
 

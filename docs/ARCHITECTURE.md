@@ -2542,3 +2542,13 @@ when the viewer leaves. No drawing route or storage is added.
 in frame coordinates before applying the existing camera composition.
 Photo screenshots over 2,800,000 characters are scaled to fit that limit.
 Code-piece capture and thumbnail paths retain their existing limits.
+
+## S17-03 permitted save
+
+**CONFIRMED (build):** Migration 0020 adds one photo_drawings row per piece.
+The photo routes read the current version and enforce sign-in and ownership or
+public drawing permission. A piece row lock serializes revision checks,
+replacement and owner clear. PNG validation bounds bytes and dimensions.
+The stored file ID determines whether the layer is returned for display.
+The page-owned canvas displays the layer on the piece page, /view and embed.
+Other views and exports continue to use the photo alone.

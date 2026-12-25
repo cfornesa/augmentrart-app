@@ -54,7 +54,7 @@ test('fresh database records the schema once and a second run does nothing', { s
     await migrateDatabase(url);
     assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, migrationVersions);
     const firstShape = await shape(pool);
-    assert.deepEqual(firstShape.tables, ['ai_runs', 'artists', 'file_revisions', 'files', 'piece_versions', 'pieces', 'platform_room_look', 'platform_sky_theme', 'post_versions', 'posts', 'reactions', 'schema_migrations']);
+    assert.deepEqual(firstShape.tables, ['ai_runs', 'artists', 'file_revisions', 'files', 'photo_drawings', 'piece_versions', 'pieces', 'platform_room_look', 'platform_sky_theme', 'post_versions', 'posts', 'reactions', 'schema_migrations']);
     assert.ok(firstShape.columns.includes('ai_runs.artist_id:integer'));
     assert.ok(firstShape.columns.includes('ai_runs.status:text'));
     assert.ok(firstShape.columns.includes('files.id:text'));
@@ -84,7 +84,12 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
     await pool.query("INSERT INTO schema_migrations (version) VALUES ('0001_slice1_schema.sql')");
     await migrateDatabase(url);
     const after = await shape(pool);
-    assert.deepEqual(after.tables, [...before.tables, 'files', 'file_revisions', 'ai_runs', 'posts', 'post_versions', 'reactions', 'platform_room_look', 'platform_sky_theme'].sort());
+    assert.deepEqual((await pool.query<{ column_name: string; is_nullable: string }>(
+      `SELECT column_name, is_nullable FROM information_schema.columns
+       WHERE table_schema = current_schema() AND table_name = 'photo_drawings' ORDER BY ordinal_position`,
+    )).rows, ['piece_id', 'photo_file_id', 'png', 'revision', 'artist_id', 'saved_at']
+      .map(column_name => ({ column_name, is_nullable: 'NO' })));
+    assert.deepEqual(after.tables, [...before.tables, 'files', 'file_revisions', 'ai_runs', 'photo_drawings', 'posts', 'post_versions', 'reactions', 'platform_room_look', 'platform_sky_theme'].sort());
     assert.deepEqual([...after.columns].sort(), [...before.columns,
       'platform_room_look.id:integer', 'platform_room_look.look:jsonb',
       'platform_sky_theme.id:integer', 'platform_sky_theme.theme:jsonb',
@@ -108,6 +113,8 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
       'file_revisions.file_id:text', 'file_revisions.revision:integer', 'file_revisions.object_name:text',
       'file_revisions.content_type:text', 'file_revisions.size_bytes:integer', 'file_revisions.original_name:text',
       'file_revisions.replaced_at:timestamp with time zone',
+      'photo_drawings.piece_id:integer', 'photo_drawings.photo_file_id:text', 'photo_drawings.png:bytea',
+      'photo_drawings.revision:integer', 'photo_drawings.artist_id:integer', 'photo_drawings.saved_at:timestamp with time zone',
       'piece_versions.media_refs:jsonb',
       'ai_runs.id:integer', 'ai_runs.artist_id:integer', 'ai_runs.kind:text', 'ai_runs.status:text', 'ai_runs.error:text',
       'ai_runs.model:text', 'ai_runs.input_tokens:integer', 'ai_runs.output_tokens:integer',

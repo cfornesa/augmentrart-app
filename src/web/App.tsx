@@ -42,7 +42,7 @@ import ControlBar from './features/controls/ControlBar';
 import DownloadButton from './features/download/DownloadButton';
 import OwnerDownload from './features/download/OwnerDownload';
 import { fetchPieceFile, ownsPiece } from './features/download/downloadApi';
-import EmbedPage from './features/embed/EmbedPage';
+import EmbedPage from './features/photo/PhotoEmbedPage';
 import EmbedCode from './features/embed/EmbedCode';
 import PostsPage from './features/posts/PostsPage';
 import PostWritePage from './features/posts/PostWritePage';

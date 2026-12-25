@@ -1,3 +1,7 @@
+import { createDrawingRoutes } from './features/photo/drawingRoutes.js';
+import { PostgresPhotoDrawingStore } from './db/photoDrawingStore.js';
+import { PostgresEditorStore } from './db/editorStore.js';
+import { drawingByteLimit } from './db/photoDrawingRules.js';
 import { createPhotoRoutes } from './features/photo/routes.js';
 import { createInstrumentRoutes } from './features/instruments/routes.js';
 import { createThumbnailRoutes } from './features/thumbnails/routes.js';
@@ -96,6 +100,10 @@ export function createApp(
   }
   if (thumbnails && uploads?.storage) app.use('/api', createThumbnailRoutes(thumbnails, uploads.storage, readersFor(uploads.lookup), admin?.adminUserId));
   if (uploads) app.use('/api', createUploadRoutes(uploads.store, uploads.storage, readersFor(uploads.lookup), undefined, store));
+  if (editor?.store instanceof PostgresEditorStore) {
+    app.post('/api/photo/pieces/:slug/drawing', express.raw({ type: '*/*', limit: drawingByteLimit }));
+    app.use('/api', createDrawingRoutes(new PostgresPhotoDrawingStore(editor.store.pool), readersFor(editor.lookup)));
+  }
   app.use(express.json({ limit: '1mb' }));
   if (ai) app.use('/api', createAiRoutes({
     ...ai,
