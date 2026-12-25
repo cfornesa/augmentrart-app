@@ -18,7 +18,7 @@ import { MovementCross, ZoomSlider, type Direction as CrossDirection } from '../
 import { useGyroscope } from '../../components/useGyroscope.js';
 import type { ViewerProps } from '../../screens/PiecePage';
 
-export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone }: ViewerProps) {
+export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone, DrawingSurface }: ViewerProps & { DrawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode }> }) {
   const slug = piece.slug;
   const audioPath = readSetting(piece.version.htmlCode, 'recurring-audio');
   const [sound, setSound] = useState(initialRoomSound);
@@ -35,7 +35,7 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   const { capture, capturing, captureFailed } = useFrameCapture(frame, slug);
   const Mount = mountFor(piece, immersive);
   return <div ref={viewer} className={`piece-viewer${standalone ? ' piece-viewer--standalone' : ''}${fullscreen ? ' piece-viewer--fullscreen' : ''}`}>
-    <Mount piece={piece} frame={frame} resetKey={resetKey} sound={sound} changeSound={setSound}
+    <Mount drawingSurface={DrawingSurface} piece={piece} frame={frame} resetKey={resetKey} sound={sound} changeSound={setSound}
       {...(OwnerAction ? { download: <OwnerAction slug={piece.slug} /> } : {})} />
     {standalone && binding?.hand && <p className="hand-steering-help">Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
     {standalone && !immersive && audioPath && <RoomSoundControls state={sound} change={setSound} />}
@@ -53,14 +53,16 @@ type Props = {
   resetKey: number;
 };
 
-type MountProps = Props & { sound: RoomSoundState; changeSound(sound: RoomSoundState): void; download?: ReactNode };
+type MountProps = Props & { drawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode }>; sound: RoomSoundState; changeSound(sound: RoomSoundState): void; download?: ReactNode };
 
-function RegularForm({ piece, frame }: MountProps) {
-  return <PieceFrame piece={piece} viewerFrame={frame} />;
+function RegularForm({ piece, frame, drawingSurface: Surface }: MountProps) {
+  const content = <PieceFrame piece={piece} viewerFrame={frame} />;
+  return Surface && readSetting(piece.version.htmlCode, 'piece-type') === 'photo'
+    ? <Surface piece={piece}>{content}</Surface> : content;
 }
 
 export function mountFor(piece: PieceDetail, immersive: boolean) {
-  if (!immersive) return RegularForm;
+  if (!immersive || readSetting(piece.version.htmlCode, 'piece-type') === 'photo') return RegularForm;
   switch (modeOf(piece.version)) {
     case 'three': return ThreeForm;
     case 'aframe': return AFrameForm;

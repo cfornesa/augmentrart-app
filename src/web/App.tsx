@@ -36,6 +36,8 @@ import { deleteUpload, uploadFile } from './features/uploads/uploadsApi';
 import CreatePage from './features/create/CreatePage';
 import { createAiPiece, fetchAiStatus } from './features/create/createApi';
 import PieceViewer from './features/viewer/PieceViewer';
+import DrawingSurface from './features/photo/DrawingSurface';
+import type { ViewerProps } from './screens/PiecePage';
 import ControlBar from './features/controls/ControlBar';
 import DownloadButton from './features/download/DownloadButton';
 import OwnerDownload from './features/download/OwnerDownload';
@@ -53,6 +55,10 @@ import { fetchFeed } from './features/feed/feedApi';
 import CelestialSky from './features/sky/CelestialSky';
 import PauseSkySwitch from './features/sky/PauseSkySwitch';
 import SkyEditor from './features/sky/SkyEditor';
+function ComposedPieceViewer(props: ViewerProps) {
+  return <PieceViewer {...props} DrawingSurface={DrawingSurface} />;
+}
+
 
 function Download({ slug }: { slug: string }) {
   return <DownloadButton slug={slug} fetchFile={fetchPieceFile} />;
@@ -124,8 +130,8 @@ export default function App() {
         <Route path="/" element={<GalleryHome />} />
         <Route path="/room" element={<CollectionRoom />} />
         <Route path="/room/image/:slug" element={<ImmersiveImage />} />
-        <Route path="/piece/:slug" element={<PiecePage Viewer={PieceViewer} Controls={ControlBar} Embed={EmbedCode} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
-        <Route path="/view/:slug" element={<PiecePage standalone Viewer={PieceViewer} Controls={ControlBar} Embed={EmbedCode} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
+        <Route path="/piece/:slug" element={<PiecePage Viewer={ComposedPieceViewer} Controls={ControlBar} Embed={EmbedCode} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
+        <Route path="/view/:slug" element={<PiecePage standalone Viewer={ComposedPieceViewer} Controls={ControlBar} Embed={EmbedCode} OwnerAction={clerkConfigured ? PieceOwnerActions : undefined} Love={clerkConfigured ? PieceLove : undefined} />} />
         <Route path="/embed/:slug" element={<EmbedPage />} />
         <Route path="/artist/:slug/wall" element={<ArtistWall useMicrophone={useRoomMicrophone} />} />
         <Route path="/artist/:slug" element={<ArtistPage />} />

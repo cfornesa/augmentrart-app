@@ -1023,3 +1023,18 @@ after outstanding edits are saved. A photo fills the available area with
 contain sizing and its library alt text. “Who can draw” offers “No one”,
 “Only me”, “Signed-in people” and “Anyone”. The control saves the setting.
 Drawing tools remain S17-02.
+
+
+### S17-02.1 photo drawing
+
+**CONFIRMED (build):** The piece page and standalone view show Pencil, Paint,
+Eraser and eight named colours when the drawing setting permits. Buttons
+announce their pressed state and support arrow navigation within each group.
+With no tool selected the canvas does not intercept swipes. The tools state
+that freehand drawing needs a pointer and that drawings are not saved.
+
+### S17-02.2 photo screenshots
+
+**CONFIRMED (build):** Take screenshot includes the current drawing at its
+displayed position. Oversized photo screenshots may have reduced resolution.
+The drawing remains unsaved.

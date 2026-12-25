@@ -1,0 +1,123 @@
+// Real app and API. Run with DATABASE_URL for a fresh disposable database.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { createServer } from 'node:net';
+import { join } from 'node:path';
+import { chromium } from '@playwright/test';
+import { Pool } from 'pg';
+import { setupDatabase } from '../src/server/db/setup.js';
+import { photoPiece } from '../src/core/photoPiece.js';
+import { PostgresWorkspaceStore } from '../src/server/db/workspaceStore.js';
+
+assert.ok(process.env.DATABASE_URL);
+await setupDatabase();
+const directory = await mkdtemp(join(tmpdir(), 'photo-screenshot-'));
+const browser = await chromium.launch();
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+let server: ReturnType<typeof spawn> | undefined;
+try {
+  const maker = await browser.newPage();
+  const photos = await maker.evaluate(() => {
+    const c = document.createElement('canvas'), ctx = c.getContext('2d')!;
+    c.width = 4000; c.height = 3125;
+    const p = ctx.createImageData(c.width, c.height);
+    let seed = 123;
+    for (let i = 0; i < p.data.length; i += 4) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      p.data[i] = seed >>> 24; p.data[i + 1] = seed >>> 16; p.data[i + 2] = seed >>> 8; p.data[i + 3] = 255;
+    }
+    ctx.putImageData(p, 0, 0);
+    const large = c.toDataURL('image/jpeg', .6).split(',')[1]!;
+    c.width = 800; c.height = 625;
+    ctx.fillStyle = '#2468ac'; ctx.fillRect(0, 0, c.width, c.height);
+    return [ctx.canvas.toDataURL().split(',')[1]!, large];
+  });
+  await maker.close();
+  const artist = (await pool.query<{ id: number }>("INSERT INTO artists (slug,name) VALUES ('screenshot-test-owner','Screenshot owner') RETURNING id")).rows[0]!.id;
+  const slugs: string[] = [];
+  for (let i = 0; i < photos.length; i++) {
+    const id = (i ? 'e' : 'd').repeat(32), objectName = 'uploads/' + id + (i ? '.jpg' : '.png');
+    const bytes = Buffer.from(photos[i]!, 'base64');
+    const { mkdir } = await import('node:fs/promises');
+    await mkdir(join(directory, 'uploads'), { recursive: true });
+    await writeFile(join(directory, objectName), bytes);
+    await pool.query("INSERT INTO files (id,artist_id,object_name,role,content_type,size_bytes,original_name,title,alt_text,confirmed_at) VALUES ($1,$2,$3,'image',$5,$4,'photo',$6,'Photo',NOW())", [id, artist, objectName, bytes.length, i ? 'image/jpeg' : 'image/png', 'Photo']);
+    const code = photoPiece(id, 'Photo');
+    code.code.htmlCode = code.code.htmlCode.replace('data-drawing="off"', 'data-drawing="anyone"');
+    const { slug } = await new PostgresWorkspaceStore(pool).createDraft(artist, 'Screenshot photo ' + i, 'blank', code);
+    await pool.query("UPDATE pieces SET status='active' WHERE slug=$1", [slug]);
+    slugs.push(slug);
+  }
+  const port = await new Promise<number>(resolve => {
+    const probe = createServer();
+    probe.listen(0, '127.0.0.1', () => {
+      const address = probe.address();
+      if (!address || typeof address === 'string') throw new Error('No port');
+      probe.close(() => resolve(address.port));
+    });
+  });
+  const base = 'http://127.0.0.1:' + port;
+  server = spawn(process.execPath, ['--import', 'tsx', 'src/server/index.ts'], {
+    env: { ...process.env, PORT: String(port), FILE_STORE_DIR: directory }, stdio: ['ignore', 'pipe', 'inherit']
+  });
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Server startup timed out')), 15000);
+    server!.stdout!.on('data', chunk => { if (String(chunk).includes('listening')) { clearTimeout(timer); resolve(); } });
+    server!.once('exit', code => { clearTimeout(timer); reject(new Error('Server exited ' + code)); });
+  });
+  const failures: string[] = [];
+  for (const width of [375, 1280]) {
+    const page = await browser.newPage({ viewport: { width, height: 1400 }, acceptDownloads: true });
+    try {
+      await page.goto(base + '/piece/' + slugs[0]);
+      const canvas = page.locator('.photo-drawing-canvas');
+      await canvas.waitFor();
+      await page.getByRole('button', { name: 'Pencil' }).click();
+      await page.getByRole('button', { name: 'Red' }).click();
+      await canvas.scrollIntoViewIfNeeded();
+      const box = (await canvas.boundingBox())!;
+      await page.mouse.move(box.x + box.width * .4, box.y + box.height * .48);
+      await page.mouse.down();
+      for (let row = 0; row <= 20; row++) {
+        await page.mouse.move(box.x + box.width * (row % 2 ? .4 : .6), box.y + box.height * (.48 + row * .002));
+      }
+      await page.mouse.up();
+      const downloadPromise = page.waitForEvent('download', { timeout: 20000 });
+      await page.getByRole('button', { name: 'Take screenshot' }).click();
+      const download = await downloadPromise;
+      const stream = await download.createReadStream();
+      const chunks: Buffer[] = [];
+      for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+      const data = 'data:image/png;base64,' + Buffer.concat(chunks).toString('base64');
+      const pixels = await page.evaluate(`(async () => {
+        const image = await createImageBitmap(await (await fetch(${JSON.stringify(data)})).blob());
+        const c = document.createElement('canvas'); c.width = image.width; c.height = image.height;
+        const ctx = c.getContext('2d'); ctx.drawImage(image, 0, 0);
+        return [[.5, .5], [.2, .4]].map(([x,y]) => Array.from(ctx.getImageData(Math.round(c.width*x), Math.round(c.height*y), 1, 1).data));
+      })()`) as number[][];
+      // Resampling may blend the edge of a pencil stroke by a few colour values.
+      assert.ok(pixels[0]![0]! >= 250 && pixels[0]![1]! <= 5 && pixels[0]![2]! <= 5 && pixels[0]![3] === 255, JSON.stringify(pixels[0]));
+      assert.deepEqual(pixels[1], [36, 104, 172, 255]);
+      console.log(width, 'stroke and photo passed');
+    } catch (error) { failures.push(width + ' stroke: ' + String(error)); }
+    try {
+      await page.addInitScript(`window.addEventListener('message', e => { if(e.data?.type === 'augmentrart:thumbnail') window.lastCaptureLength = e.data.image?.length; })`);
+      await page.goto(base + '/view/' + slugs[1]);
+      await page.locator('.photo-drawing-canvas').waitFor();
+      const downloadPromise = page.waitForEvent('download', { timeout: 20000 });
+      await page.getByRole('button', { name: 'Take screenshot' }).click();
+      await downloadPromise;
+      const length = await page.evaluate('window.lastCaptureLength') as number;
+      if (width === 1280) assert.ok(length > 2_800_000, 'large capture must exceed limit, got ' + length);
+      console.log(width, 'large download passed', length);
+    } catch (error) { failures.push(width + ' large: ' + String(error)); }
+    await page.close();
+  }
+  assert.deepEqual(failures, []);
+} finally {
+  server?.kill();
+  await browser.close();
+  await pool.end();
+}
