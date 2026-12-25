@@ -29847,7 +29847,7 @@ Account deletion in this app is soft, so under any choice stored records remain,
 - **Changes:** `docs/ISSUES.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md`
 - **GitHub number:** not yet created
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** the slice 17 scope summary and the ruled scope above
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** none (documents only).
@@ -29864,7 +29864,7 @@ Account deletion in this app is soft, so under any choice stored records remain,
 - **Model:** Claude Sonnet 5.5 (ran as Claude Sonnet 5.6)
 - **Mode:** Plan Mode, Medium reasoning; documents only after approval
 - **Branch:** `docs/slice-17-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The slice 17 entries, the code inventory, five open rulings, and the planned sections in `docs/DESIGN.md` and `docs/ARCHITECTURE.md`, committed and pushed.
@@ -29921,12 +29921,12 @@ S17-01, S17-03 and S17-05 wait on rulings before their build prompts are sent. T
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `docs/slice-17-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** The planning branch merged into `main`, with the close-out of S17-00.
 **2. Functionalities** None; documents only.
 **3. Data structures and algorithms** None.
-**4. Testing** Origin and both tips as reported; only the three documents differ; `git diff --check` is clean; status-line counts match S17-00.1.
+**4. Testing** Remote pins and the three-file tree diff (+727/−2) verified. Merge `7207d1eced407c5ca225f203335f3a8128c916ab` matched the planning tip tree exactly. First `npm test` on `augmentrart_s17_00_merge_run_153002` returned 482 passed, 1 failed, 0 skipped. The uploadRoutes test received plain “not found” instead of JSON. LIKELY the known S16-05 class, based on the signature match and documents-only diff; responder identity remains unproven. The bounded single-file run on `augmentrart_s17_00_merge_run_153143` passed 12, failed 0, skipped 0. The full run on `augmentrart_s17_00_merge_run_153150` passed 483, failed 0, skipped 0. `npm run check` and `git diff --check` passed.
 **5. Criteria and pass test** **Pass test:** the merge is on the `main` tip verified with `git ls-remote`, and all three S17-00 status lines read Closed.
 **Ramifications** Muse creates the GitHub issues on milestone 21 after this merge.
 
