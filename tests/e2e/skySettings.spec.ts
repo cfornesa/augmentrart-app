@@ -60,7 +60,8 @@ test.describe('celestial sky settings', () => {
       const names = ['Sky on', 'Sky background', 'Nebula colour 1', 'Nebula colour 2', 'Nebula colour 3',
         'Grid and ring colour', 'Star colour 1', 'Star colour 2', 'Star colour 3', 'Star colour 4', 'Star colour 5',
         'Sky density', 'Star rotation still', 'Star rotation speed', 'Galaxy rotation still', 'Galaxy rotation',
-        'Nebula drift still', 'Nebula drift', 'Shooting stars'];
+        'Nebula drift still', 'Nebula drift', 'Shooting stars', 'Text colour', 'Muted text colour', 'Panel colour',
+        'Accent colour', 'Heading font', 'Body font', 'Code font'];
       await page.getByRole('switch', { name: 'Sky on' }).focus();
       for (const [index, name] of names.entries()) {
         const field = page.getByLabel(name, { exact: true });

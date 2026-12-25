@@ -1,5 +1,18 @@
+import { ARTIST_ACCENTS } from './artistAccent.js';
+
 // The celestial sky's default values and motion rules (THEME-01, T1).
 // The values are the Augment Humankind ones; docs/celestial-theme-plan.md sections 1 and 3 name them.
+// The muted and accent defaults are a step lighter than theirs (#bba681, #c49440), which fall
+// below 4.5:1 on the worst-case sky (owner ruling, T3).
+
+// The closed font lists; 'system' is the look without the sky.
+export const FONT_CHOICES = {
+  heading: ['pinyon', 'lora', 'system'],
+  body: ['lora', 'system'],
+  code: ['courier', 'system'],
+} as const;
+
+export type SkyFonts = { [Key in keyof typeof FONT_CHOICES]: (typeof FONT_CHOICES)[Key][number] };
 
 export type SkyTheme = {
   // The owner's off switch. false: no sky anywhere.
@@ -16,6 +29,9 @@ export type SkyTheme = {
   galaxyTurnSeconds: number;
   nebulaSeconds: number;
   shootingStars: boolean;
+  // Colours and fonts of the pages that show the sky.
+  page: { text: string; muted: string; panel: string; accent: string };
+  fonts: SkyFonts;
 };
 
 export const SKY_DEFAULTS: SkyTheme = {
@@ -31,6 +47,8 @@ export const SKY_DEFAULTS: SkyTheme = {
   galaxyTurnSeconds: 300,
   nebulaSeconds: 55,
   shootingStars: true,
+  page: { text: '#e8ddbf', muted: '#beaa86', panel: '#1c1a17', accent: '#cea660' },
+  fonts: { heading: 'pinyon', body: 'lora', code: 'courier' },
 };
 
 // Slider ranges. A speed may also be 0 (still).
@@ -58,6 +76,9 @@ function hexList(value: unknown, length: number): boolean {
 function whole(value: unknown, { min, max }: { min: number; max: number }): value is number {
   return Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
 }
+function choice<Key extends keyof SkyFonts>(value: unknown, key: Key): value is SkyFonts[Key] {
+  return (FONT_CHOICES[key] as readonly unknown[]).includes(value);
+}
 function speed(value: unknown, key: SpeedKey): value is number {
   return value === 0 || whole(value, SKY_RANGES[key]);
 }
@@ -66,6 +87,8 @@ function speed(value: unknown, key: SpeedKey): value is number {
 export function validSkyTheme(input: unknown): input is SkyTheme {
   const x = record(input);
   const sky = record(x.sky);
+  const page = record(x.page);
+  const fonts = record(x.fonts);
   return onlyKeys(x, Object.keys(SKY_DEFAULTS))
     && onlyKeys(sky, Object.keys(SKY_DEFAULTS.sky))
     && typeof x.enabled === 'boolean'
@@ -74,13 +97,19 @@ export function validSkyTheme(input: unknown): input is SkyTheme {
     && speed(x.starTurnSeconds, 'starTurnSeconds')
     && speed(x.galaxyTurnSeconds, 'galaxyTurnSeconds')
     && speed(x.nebulaSeconds, 'nebulaSeconds')
-    && typeof x.shootingStars === 'boolean';
+    && typeof x.shootingStars === 'boolean'
+    && onlyKeys(page, Object.keys(SKY_DEFAULTS.page))
+    && hex(page.text) && hex(page.muted) && hex(page.panel) && hex(page.accent)
+    && onlyKeys(fonts, Object.keys(SKY_DEFAULTS.fonts))
+    && choice(fonts.heading, 'heading') && choice(fonts.body, 'body') && choice(fonts.code, 'code');
 }
 
 // For reads: each bad or missing value falls back to its own default.
 export function skyTheme(input: unknown): SkyTheme {
   const x = record(input);
   const sky = record(x.sky);
+  const page = record(x.page);
+  const fonts = record(x.fonts);
   const d = SKY_DEFAULTS;
   const colour = (value: unknown, fallback: string) => hex(value) ? value : fallback;
   const colours = <T extends string[]>(value: unknown, fallback: T) =>
@@ -89,6 +118,10 @@ export function skyTheme(input: unknown): SkyTheme {
   const seconds = (key: SpeedKey) => {
     const value = x[key];
     return speed(value, key) ? value : d[key];
+  };
+  const font = <Key extends keyof SkyFonts>(key: Key): SkyFonts[Key] => {
+    const value = fonts[key];
+    return choice(value, key) ? value : d.fonts[key];
   };
   return {
     enabled: flag(x.enabled, d.enabled),
@@ -103,6 +136,13 @@ export function skyTheme(input: unknown): SkyTheme {
     galaxyTurnSeconds: seconds('galaxyTurnSeconds'),
     nebulaSeconds: seconds('nebulaSeconds'),
     shootingStars: flag(x.shootingStars, d.shootingStars),
+    page: {
+      text: colour(page.text, d.page.text),
+      muted: colour(page.muted, d.page.muted),
+      panel: colour(page.panel, d.page.panel),
+      accent: colour(page.accent, d.page.accent),
+    },
+    fonts: { heading: font('heading'), body: font('body'), code: font('code') },
   };
 }
 
@@ -126,6 +166,42 @@ export function skyContrast(theme: SkyTheme, text: string): number {
   }, rgb(theme.sky.background));
   const [light, dark] = [luminance(rgb(text)), luminance(ground)].sort((a, b) => b - a) as [number, number];
   return (light + 0.05) / (dark + 0.05);
+}
+
+export const CONTRAST_FLOOR = 4.5;
+
+// An artist's accent as the sky pages draw it: sky.css mixes it 25% with white.
+function lifted(colour: string): string {
+  return `#${rgb(colour).map((c) => Math.round((c * 0.75 + 0.25) * 255).toString(16).padStart(2, '0')).join('')}`;
+}
+
+// The first text on the sky that falls below the floor, or null. The focus outline takes
+// the accent colour, so the accent pair covers it. Artist accents are each artist's own
+// choice; the sky behind them is what the owner can change.
+export function lowContrast(theme: SkyTheme): { pair: string; ratio: number } | null {
+  const pairs: [string, string][] = [
+    ['Text colour', theme.page.text],
+    ['Muted text colour', theme.page.muted],
+    ['Accent colour (links and focus)', theme.page.accent],
+    ...ARTIST_ACCENTS.map((accent): [string, string] => [`Artist accent ${accent.name}`, lifted(accent.color)]),
+  ];
+  for (const [pair, colour] of pairs) {
+    const ratio = skyContrast(theme, colour);
+    if (ratio < CONTRAST_FLOOR) return { pair, ratio };
+  }
+  return null;
+}
+
+// Label colour on an accent-filled button: black or white, whichever reads better.
+export function onAccent(accent: string): '#000000' | '#ffffff' {
+  const light = luminance(rgb(accent));
+  return (light + 0.05) / 0.05 >= 1.05 / (light + 0.05) ? '#000000' : '#ffffff';
+}
+
+// The sentence the refused save shows.
+export function contrastMessage({ pair, ratio }: { pair: string; ratio: number }): string {
+  // Rounded down, so a failing ratio never reads as passing.
+  return `${pair} on the sky is ${(Math.floor(ratio * 100) / 100).toFixed(2)}:1; it needs at least ${CONTRAST_FLOOR}:1. Nothing was saved.`;
 }
 
 // Upper bound of each spectral colour's share of the stars, in the order of sky.stars.

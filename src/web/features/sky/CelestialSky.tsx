@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from 'react';
-import { STAR_SHARES, skyMotion, type SkyTheme } from '../../../core/skyTheme.js';
+import { STAR_SHARES, onAccent, skyMotion, type SkyTheme } from '../../../core/skyTheme.js';
 import { useSkyPaused } from './pause';
 import ShootingStars from './ShootingStars';
 import { useSkyTheme } from './theme';
@@ -36,6 +36,28 @@ function useConditions() {
   };
 }
 
+// 'system' sets nothing, so the stylesheet's fallback (the look without the sky) stands.
+const fontStacks: Record<string, string> = {
+  pinyon: "'Pinyon Script', cursive",
+  lora: "'Lora', serif",
+  courier: "'Courier Prime', monospace",
+};
+
+// The page colours and fonts the stylesheets read; unset whenever no sky is drawn.
+function pageVariables({ page, fonts, sky }: SkyTheme): [string, string | undefined][] {
+  return [
+    ['--sky-background', sky.background],
+    ['--page-text', page.text],
+    ['--page-muted', page.muted],
+    ['--page-panel', page.panel],
+    ['--page-accent', page.accent],
+    ['--page-on-accent', onAccent(page.accent)],
+    ['--font-heading', fontStacks[fonts.heading]],
+    ['--font-body', fontStacks[fonts.body]],
+    ['--font-code', fontStacks[fonts.code]],
+  ];
+}
+
 function makeStars(count: number) {
   return Array.from({ length: count }, () => {
     const size = Math.random() < 0.07 ? 2 + Math.random() * 1.2 : 0.7 + Math.random() * 0.9;
@@ -66,13 +88,16 @@ export function Sky({ theme, contained = false }: { theme: SkyTheme; contained?:
   useLayoutEffect(() => {
     if (contained) return;
     const root = document.documentElement;
+    const set = pageVariables(theme);
     root.classList.add('sky-on');
-    root.style.setProperty('--sky-background', theme.sky.background);
+    root.dataset.headingFont = theme.fonts.heading;
+    for (const [name, value] of set) if (value) root.style.setProperty(name, value);
     return () => {
       root.classList.remove('sky-on');
-      root.style.removeProperty('--sky-background');
+      delete root.dataset.headingFont;
+      for (const [name] of set) root.style.removeProperty(name);
     };
-  }, [contained, theme.sky.background]);
+  }, [contained, theme]);
 
   const variables = {
     '--sky-background': theme.sky.background,

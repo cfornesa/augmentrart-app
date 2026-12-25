@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express';
-import { SKY_DEFAULTS, skyTheme, validSkyTheme } from '../../../core/skyTheme.js';
+import { SKY_DEFAULTS, lowContrast, skyTheme, validSkyTheme } from '../../../core/skyTheme.js';
 import type { SkyThemeStore } from '../../db/skyThemeStore.js';
 
 type Readers = {
@@ -28,6 +28,8 @@ export function createSkyRoutes(store: SkyThemeStore, readers: Readers): Router 
     try {
       if (!await authorize(request, response)) return;
       if (!validSkyTheme(request.body)) return response.status(400).json({ error: 'invalid' });
+      const failing = lowContrast(request.body);
+      if (failing) return response.status(400).json({ error: 'low_contrast', field: failing.pair });
       await store.write(request.body);
       return response.json({ theme: request.body });
     } catch { return serverError(response); }
