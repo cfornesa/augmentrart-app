@@ -1,11 +1,28 @@
 /* The celestial sky (THEME-01). Values: docs/celestial-theme-plan.md section 1. */
 
-/* The sky paints the ground, so the body lets it show. */
-html.sky-on { background: var(--sky-background, #000); --muted: #ccc8d8; }
+/* Self-hosted, unmodified files from google/fonts (SIL OFL, licences beside them). A font is
+   fetched only when a page uses it, so nothing loads with the sky off. */
+@font-face { font-family: 'Pinyon Script'; src: url('../../fonts/PinyonScript-Regular.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Lora'; src: url('../../fonts/Lora-Variable.ttf') format('truetype'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url('../../fonts/CourierPrime-Regular.ttf') format('truetype'); font-display: swap; }
+
+/* The sky paints the ground, so the body lets it show. The page colours and fonts are the
+   owner's; the stylesheets read them with today's look as the fallback. */
+html.sky-on {
+  background: var(--sky-background, #000);
+  color: var(--page-text);
+  font-family: var(--font-body, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+  --muted: var(--page-muted);
+  --panel: var(--page-panel);
+  --page-accent-hover: color-mix(in srgb, var(--page-accent) 85%, white);
+}
 html.sky-on body { background: transparent; }
+/* "System" leaves each heading with the face it has without the sky. */
+html.sky-on:not([data-heading-font="system"]) :is(h1, h2, h3, .piece-card__title > span:last-child) { font-family: var(--font-heading); letter-spacing: normal; }
+/* The script face has one weight and long strokes: give its lines room. */
+html.sky-on[data-heading-font="pinyon"] :is(h1, h2, h3, .piece-card__title > span:last-child) { line-height: 1.35; font-weight: 400; }
 /* Small and muted text is lifted where the sky sits behind it. */
 html.sky-on .site-footer, html.sky-on .account-delete-link { color: var(--muted); }
-html.sky-on .eyebrow { color: #d5c9fb; }
 /* The artist's accent keeps its hue, a step lighter. */
 html.sky-on .artist-page a, html.sky-on .artist-profile h1 { color: color-mix(in srgb, var(--artist-accent, #cdbfff) 75%, white); }
 
@@ -164,6 +181,7 @@ html:has(:fullscreen) .sky, html:has(.piece-viewer--fullscreen) .sky { display: 
 .sky-editor__check input { width: 22px; height: 22px; }
 .sky-editor__colour { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .sky-editor__colour input { width: 72px; min-height: 44px; }
+.sky-editor__colour select { min-height: 44px; min-width: 160px; }
 .sky-editor__slider { display: grid; gap: 4px; }
 .sky-editor__slider input { width: 100%; min-height: 32px; }
 .sky-editor__actions { display: flex; flex-wrap: wrap; gap: 10px; }

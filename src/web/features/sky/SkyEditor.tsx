@@ -1,7 +1,7 @@
 import { useAuth } from '@clerk/react';
 import { useEffect, useRef, useState } from 'react';
-import { SKY_DEFAULTS, SKY_RANGES, type SkyTheme } from '../../../core/skyTheme.js';
-import { requestJson } from '../../request.js';
+import { FONT_CHOICES, SKY_DEFAULTS, SKY_RANGES, contrastMessage, lowContrast, type SkyFonts, type SkyTheme } from '../../../core/skyTheme.js';
+import { ApiError, requestJson } from '../../request.js';
 import { Sky } from './CelestialSky';
 import { fetchSkyTheme, setSkyTheme } from './theme';
 
@@ -15,6 +15,21 @@ function Colour({ label, value, onChange }: { label: string; value: string; onCh
   return <label className="sky-editor__colour">{label}
     <input type="color" value={value} onChange={(event) => onChange(event.target.value)} />
   </label>;
+}
+
+const fontNames: Record<string, string> = {
+  pinyon: 'Pinyon Script', lora: 'Lora', courier: 'Courier Prime', system: 'System',
+};
+
+function Font({ id, label, value, choices, onChange }: {
+  id: string; label: string; value: string; choices: readonly string[]; onChange(next: string): void;
+}) {
+  return <div className="sky-editor__colour">
+    <label htmlFor={id}>{label}</label>
+    <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
+      {choices.map((choice) => <option key={choice} value={choice}>{fontNames[choice]}</option>)}
+    </select>
+  </div>;
 }
 
 function Slider({ id, label, value, unit, range, onChange }: {
@@ -67,12 +82,21 @@ export default function SkyEditor() {
       setTheme(result.theme);
       setSkyTheme(result.theme);
       setStatus(done);
-    } catch { setStatus(failed); }
+    } catch (error) {
+      // The server names the pair; the ratio is worked out from what was sent.
+      const failing = error instanceof ApiError && error.code === 'low_contrast' && theme ? lowContrast(theme) : null;
+      setStatus(failing ? contrastMessage(failing) : failed);
+    }
     finally { setBusy(false); }
   }
 
   const change = (next: Partial<SkyTheme>) => { setTheme((current) => current && { ...current, ...next }); setStatus(''); };
   const paint = (next: Partial<SkyTheme['sky']>) => { if (theme) change({ sky: { ...theme.sky, ...next } }); };
+
+  const tint = (next: Partial<SkyTheme['page']>) => { if (theme) change({ page: { ...theme.page, ...next } }); };
+  const type = (key: keyof SkyFonts, next: string) => {
+    if (theme) change({ fonts: { ...theme.fonts, [key]: next } as SkyFonts });
+  };
 
   return <section className="admin__section sky-editor" aria-labelledby="sky-heading">
     <h2 id="sky-heading">Celestial sky</h2>
@@ -99,6 +123,13 @@ export default function SkyEditor() {
         unit="seconds" range={SKY_RANGES.nebulaSeconds} fallback={SKY_DEFAULTS.nebulaSeconds}
         onChange={(nebulaSeconds) => change({ nebulaSeconds })} />
       <Switch label="Shooting stars" checked={theme.shootingStars} onChange={(shootingStars) => change({ shootingStars })} />
+      <Colour label="Text colour" value={theme.page.text} onChange={(text) => tint({ text })} />
+      <Colour label="Muted text colour" value={theme.page.muted} onChange={(muted) => tint({ muted })} />
+      <Colour label="Panel colour" value={theme.page.panel} onChange={(panel) => tint({ panel })} />
+      <Colour label="Accent colour" value={theme.page.accent} onChange={(accent) => tint({ accent })} />
+      <Font id="sky-heading-font" label="Heading font" value={theme.fonts.heading} choices={FONT_CHOICES.heading} onChange={(next) => type('heading', next)} />
+      <Font id="sky-body-font" label="Body font" value={theme.fonts.body} choices={FONT_CHOICES.body} onChange={(next) => type('body', next)} />
+      <Font id="sky-code-font" label="Code font" value={theme.fonts.code} choices={FONT_CHOICES.code} onChange={(next) => type('code', next)} />
       <div className="sky-editor__actions">
         <button className="button" disabled={busy}>Save sky</button>
         <button type="button" className="button--secondary" disabled={busy} onClick={() => dialog.current?.showModal()}>Reset to AH defaults</button>

@@ -67,6 +67,11 @@ test('the public read, a validated save and a reset', async () => {
       assert.equal((await app.send('PUT', 'owner', body)).status, 400, String(body));
     }
     assert.deepEqual(app.calls, []);
+    const dim = { ...SKY_DEFAULTS, page: { ...SKY_DEFAULTS.page, muted: '#555555' } };
+    const refused = await app.send('PUT', 'owner', JSON.stringify(dim));
+    assert.equal(refused.status, 400);
+    assert.deepEqual(await refused.json(), { error: 'low_contrast', field: 'Muted text colour' });
+    assert.deepEqual(app.calls, []);
     const next = { ...SKY_DEFAULTS, enabled: false, starCount: 60, sky: { ...SKY_DEFAULTS.sky, grid: '#123456' } };
     assert.equal((await app.send('PUT', 'owner', JSON.stringify(next))).status, 200);
     assert.deepEqual(await app.read(), { theme: next });
