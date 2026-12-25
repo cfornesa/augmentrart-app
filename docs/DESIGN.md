@@ -782,7 +782,22 @@ Scope level only; the slice 15 planning pass sets screens and words. Editor plac
 
 ## Slice 17: photo pieces and AI image context (not yet built)
 
-Scope level only: photo pieces with a public drawing surface, and an image reference for AI requests. The scope summary is in `docs/ISSUES.md`, slice 17. No design is set here.
+Scope level only: photo pieces with a public drawing surface, and an image reference for AI requests. The scope summary is in `docs/ISSUES.md`, slice 17. Planned by S17-00 (Dec 25, 2026); nothing is built. Items that wait on a ruling are named there.
+
+**Photo pieces (planned).**
+
+- **Making one:** "New photo piece" in the workspace picks one ready photo from the media library. The whole photo shows, never cropped.
+- **Who can draw,** set by the owner per piece: "No one" (default), "Only me", "Signed-in people", "Anyone".
+- **Tools:** pencil, paint, eraser and eight colours (black, white, red, orange, yellow, green, blue, purple). No size fields, layers or undo stack. The eraser never erases the photo.
+- **Where tools show:** the piece page and `/view`. Embeds, rooms, the wall, thumbnails and the ZIP show the photo without tools. A saved drawing shows on the piece page, `/view` and the embed only.
+- **Saving:** not saved by default. "Drawings are not saved unless you press Save" where Save shows; "Drawings are not saved" where it does not.
+- **Screenshots** hold the photo and the drawing, saved or not.
+
+**AI reference picture (planned).** "Add a picture for reference" and "Remove picture" beside the prompt on the create screen and in the editor. One picture, at most 2 MB, for a first request or one change. The editor's box accepts it too; the picture never becomes part of a piece. Errors: "That picture is over 2 MB. Choose a smaller one." and "That file is not a picture. Use PNG, JPEG, WebP or GIF."
+
+**AI reference image (owner ruling, Dec 24, 2026).** The image is associated with a prompt to help the model understand the user's intent; that is its whole definition. It is stored as part of that run record, beside the prompt it served. It is private to that user and shows only in that user's run history. It is deleted when the record is deleted. It never enters the media library and never enters a piece. C2.js pieces and editor pieces use existing media, not references.
+
+**Accessibility (planned).** WCAG 2.2 AA bar, no conformance claim: keyboard reach, visible focus, accessible names, 44 px tool targets, text contrast 4.5:1 and control edges 3:1. Freehand drawing needs a pointer.
 
 ## Slice 18: personal spaces and design (not yet built)
 

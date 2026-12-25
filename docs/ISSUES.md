@@ -29711,6 +29711,704 @@ S16-07 starts only after this merge; F1's hold on the deploy lifts here.
 1. **Photo pieces.** A special piece type, declared in the piece settings registry; it is not an instantiation of C2.js. The artist picks one of their uploaded photos as the piece; the photo is the built-in background, and a public editor surface sits in the foreground with basic pencil and paint tools, a colour palette and an eraser. The piece owner decides per piece whether drawing can happen at all, and who can draw: any visitor, only logged-in users, or only the owner. Drawings are not saved by default; saves are contingent on who can take a drawing action (the owner's words; what a save makes is sized at slice 17 planning). **Pass line:** drawings show in screenshots whether they are saved or not. A partial form of this editor existed for individual pieces in Augment Humankind; this slice builds it as a platform piece type in AugmentrART.
 2. **AI image context.** The AI prompt surfaces in the create flow and the editor accept one image file of up to 2 MB as a reference for a vision-capable model, for an initial request or for a specific change. The image is a reference that informs the model; it is not a rule the output must follow. The build extends the one AI request shape at the one AI door and proves with a probe run that the configured model accepts image input before the feature counts as working. The reference is kept with the prompt record (owner ruling, Dec 24, 2026, choice 2): it is stored as part of that run record, beside the prompt it served, private to the user, shown only in that user's run history, and deleted when the record is deleted. It never enters the media library. It never enters a piece.
 
+**Planned by S17-00 (Dec 25, 2026; not built).** Entries S17-00 to S17-07 follow, in dependency order. Constant-update rule for this slice: the planning commit is this prompt's `docs/ISSUES.md` update; every later slice 17 prompt carries its own same-commit update, and each merge carries the close-out commit that flips its issue to Closed. Every entry repeats the rule. GitHub issues are created after the planning merge, on milestone 21, "Slice 17: Photo pieces and AI image context".
+
+**Ruled scope added for planning (owner, Dec 24, 2026, Choice A).** A photo piece is not a C2.js piece; an uploaded image is its built-in background. The piece owner decides per piece whether drawing can happen at all and who may draw: any visitor, only logged-in users, or only the owner. Changes are not saved by default; a change is saved only when the user permits it. Changes always show in screenshots, saved or not. The AI image is a reference: it is associated with a prompt to help the model understand the user's intent. It is kept with the prompt record, private to that user, shown only in that user's run history, and deleted when the record is deleted. It never enters the media library or a piece. C2.js pieces and editor pieces use existing media, not references. The one AI door is extended with image parts; there is no second door.
+
+**Not in this slice.** The two slice 16 walk fails (tap-to-place and full screen on the phone; no workable select or move path in the 3D editor) go to a future slice. No slice 18 entry, BYOK work or AI profiles work is planned here.
+
+**Entry count.** Eight, at the slice cap, counting planning, review and deploy. No split by kind is needed. S17-02 is the heaviest entry and has two build prompts.
+
+**Order.** S17-01, then S17-02, then S17-03. S17-04, then S17-05. The two halves are independent where their files differ; one writer per file at a time. Then S17-06 and S17-07.
+
+**Scope map.**
+
+| Scope | Entries |
+|---|---|
+| (a) Photo pieces | S17-01, S17-02, S17-03 |
+| (b) AI image context | S17-04, S17-05 |
+| Planning, review, deploy and walk | S17-00, S17-06, S17-07 |
+
+### Slice 17 code inventory
+
+Read-only at `a42073ed43582076527ad9bbde7a80e21f3f30dd`. CONFIRMED in code unless graded.
+
+| Half | Area | Where it lives today | Tests today |
+|---|---|---|---|
+| Photo | Piece types and settings | `src/core/pieceRegistry.ts` (`PIECE_SETTINGS`), `src/core/pieceKind.ts`, `src/core/pieceCapabilities.ts` (`modeOf`), `src/core/templates/` | `tests/pieceRegistry.test.ts`, `tests/pieceKind.test.ts`, `tests/pieceCapabilities.test.ts`, `tests/templates.test.ts` |
+| Photo | Backgrounds and images | `src/core/mediaRules.ts`, `src/core/mediaPlacement.ts`; migrations `0009`, `0017`, `0018`; `src/server/db/fileStore.ts` `findForServing` (a file is public only when a public piece's current version names it) | `tests/fileStore.test.ts`, `tests/fileRoutes.test.ts`, `tests/mediaPlacement.test.ts` |
+| Photo | Public page and viewer | `src/web/screens/PiecePage.tsx`, `src/web/features/viewer/PieceViewer.tsx`, `src/web/components/PieceFrame.tsx`, `src/core/pieceDocument.ts` | `tests/pieceDocument.test.ts`, `tests/e2e/public.spec.ts` |
+| Photo | Editor, creation, publishing | `src/web/features/editor/EditorPage.tsx`, `src/server/db/editorStore.ts` (`writePieceVersion`), `src/server/db/publishingStore.ts`, `src/server/db/workspaceStore.ts` (`createDraft`) | `tests/editorRoutes.test.ts`, `tests/editorStore.test.ts`, `tests/publishingStore.test.ts` |
+| Photo | Screenshots and thumbnails | `src/web/components/WallOverlay.tsx` (`useFrameCapture`, `composePieceCamera`; captures over 2,800,000 characters are dropped at line 84), `src/core/thumbnailCapture.ts` (a view capture of a page with a canvas draws only the first canvas), `src/server/features/thumbnails/routes.ts` (PNG, 2 MB) | `tests/cameraScreenshot.test.ts`, `tests/thumbnails.test.ts`, `tests/e2e/captureBackground.public.spec.ts` |
+| Photo | Uploads | `src/server/features/uploads/routes.ts`, `src/core/uploadRules.ts` (10 MB, type read from bytes) | `tests/uploadRoutes.test.ts`, `tests/uploadRules.test.ts` |
+| AI | The one door | `src/server/ai/generate.ts` (`AiRequest` is text only), `src/server/ai/providers/mistral.ts` (user content is one string; `@mistralai/mistralai` 4.1.0; default model `mistral-small-latest`), `src/server/ai/stub.ts` | `tests/aiGenerate.test.ts`, `tests/mediaAi.test.ts`, `tests/boundaries.test.ts` |
+| AI | Routes and limits | `src/server/features/ai/routes.ts`, `src/core/aiRules.ts`, `src/server/db/aiStore.ts` (limits count `ai_runs` rows, lines 27-32); `express.json` limit 1 MB at `src/server/app.ts:98` | `tests/aiRoutes.test.ts`, `tests/aiStore.test.ts`, `tests/aiRules.test.ts` |
+| AI | Screens | `src/web/features/create/CreatePage.tsx:113`, `createApi.ts`; `src/web/features/editor/EditorPage.tsx:348` | `tests/e2e/ai.spec.ts` |
+| AI | Run record | migration `0010_ai_runs.sql` (no prompt column); a prompt is stored only on a successful version (`editorStore.ts:74`); no run history screen or route, and no run deletion, was found | `tests/migrate.test.ts` |
+
+**Findings.**
+
+1. CONFIRMED: there is no run history, and a run stores no prompt. Ruling 5 covers this.
+2. CONFIRMED: deleting a run row would give back a run against the 24-hour limits.
+3. CONFIRMED: a 2 MB image does not fit the current 1 MB JSON limit.
+4. LIKELY, not measured: a large photo screenshot can pass the 2,800,000-character capture limit.
+5. CONFIRMED in code: a canvas placed inside the piece frame would screenshot without its photo. The drawing canvas therefore sits in the page, over the frame.
+6. Augment Humankind: no pencil, eraser or brush surface was found in the parts of `augment-humankind` and `augment-humankind-react-node` searched on Dec 25, 2026, or in the current versions of its 106 public pieces. The "partly implemented" note is not confirmed, so no shape is copied. If the owner names the piece, the build reads it first.
+7. `platform_sky_theme`: no direct touch point was found. No change is planned.
+
+### Slice 17 open rulings
+
+Prepared by S17-00. Rulings 1, 2 and 5 are RULED (owner, Dec 25, 2026); ruling 3 stands as written; ruling 4 is open and conditional. The unchosen choices are kept as the record of what was decided against. Recording an answer is a ruling, not a go to build.
+
+#### Ruling 1: the permitted save
+
+**RULED (owner, Dec 25, 2026, choice A): choice 2.** A save writes a drawing layer held apart from the piece, one layer per piece. Saving needs sign-in. A signed-out visitor may draw where the piece setting allows it, may screenshot, and saves nothing. Unsaved drawing is discarded on leaving or reload, with the plain line below. A save replaces the layer; a save against an older layer is refused and reloads. The piece owner may clear the drawing.
+
+**Context.** Only a piece's owner writes versions today, and each save adds a version row. Nobody else writes to a piece. Thumbnails are per version. Ruled: not saved by default; saved only when the user permits it; who may press save follows who may draw.
+
+**Choices, with ramifications.**
+1. A drawing layer held apart from the piece, one per piece; anyone who may draw may save, signed out included. One new table and one public write route. A stranger can leave any picture on the owner's public page. Needs a size cap, a rate limit and an owner "Clear drawing".
+2. The same layer; saving needs sign-in. Signed-out visitors draw and screenshot, and save nothing. Every saved layer has a named account. This narrows "save follows draw" for the "anyone" setting.
+3. A save makes a new version; only the owner saves. Full history and undo; visitors and signed-in non-owners save nothing; each save needs a new thumbnail.
+4. A save makes a copy in the drawer's account. The original never changes; the drawer then holds a copy of the owner's photo, which raises a consent question.
+
+In all choices, unsaved drawing is discarded on leaving or reload, with the line "Drawings are not saved unless you press Save" where Save shows, and "Drawings are not saved" where it does not. Under 1 and 2 a save replaces the layer, and a save made against an older layer is refused.
+
+**Recommendation:** 2.
+**Why not:** 1 lets unidentified people publish pictures on the site; 3 and 4 leave visitors' drawings nowhere on the piece.
+**Changes if:** the owner wants signed-out saves and accepts that risk (1), or drawings should have history (3).
+
+#### Ruling 2: the photo background, where it lives and what happens to it
+
+**RULED (owner, Dec 25, 2026, choice A): choice 1.** The background is a media library file named by the piece. Unpublishing stops the file being public by the standing file rule. Deleting the piece (soft) leaves the file in the library. Changing the photo makes a new version that names the new file; the old file stays. A saved drawing records its photo's file ID and shows only over that photo; changing the photo hides it, changing back shows it; nothing is erased.
+
+**Context.** A library file is already public only while a public piece's current version names it, is listed under "Used in", goes into the ZIP, is captured into thumbnails, and can be replaced in place. The slice scope says the artist picks one of their uploaded photos.
+
+**Choices, with ramifications.**
+1. A media library file named by the piece code. Unpublish: the file stops being public by itself. Delete the piece: the file stays in the library. Change the photo: a new version names the new file and the old file stays. Deleting the file in the library leaves a gap, with today's warning. "Replace file" swaps the picture under any saved drawing.
+2. Piece data in its own table. The photo follows the piece. Needs a new serving route, access rule, capture and ZIP handling; nothing is reused.
+
+Where ruling 1 is choice 1 or 2, a saved drawing records its photo's file ID and shows only over that photo. Changing the photo hides it; changing back shows it. Nothing is erased.
+
+**Recommendation:** 1.
+**Why not:** 2 builds a second file system.
+**Changes if:** a photo must disappear with its piece.
+
+#### Ruling 3: AI reference retention, confirmation in the documents
+
+**Context.** The rule is already ruled. Before this pass, `docs/ISSUES.md` stated most of it; `docs/ARCHITECTURE.md` omitted "shown only in that user's run history"; `docs/DESIGN.md` stated none of it; none said that C2.js pieces and editor pieces use existing media.
+
+**Choices, with ramifications.**
+1. State the rule in full in the slice 17 sections of `docs/DESIGN.md` and `docs/ARCHITECTURE.md` (two added paragraphs).
+2. Point those two documents at `docs/ISSUES.md` (two pointers).
+
+**Recommendation:** 1. The owner approved the S17-00 plan, which proposed these lines, so S17-00 wrote them: "**AI reference image (owner ruling, Dec 24, 2026).** The image is associated with a prompt to help the model understand the user's intent; that is its whole definition. It is stored as part of that run record, beside the prompt it served. It is private to that user and shows only in that user's run history. It is deleted when the record is deleted. It never enters the media library and never enters a piece. C2.js pieces and editor pieces use existing media, not references."
+**Why not:** 2 leaves the design documents unable to be checked alone.
+**Changes if:** the owner rewords the rule. No new retention choice is made here.
+
+#### Ruling 4: if the vision probe fails
+
+**OPEN and conditional.** It wakes only if the S17-04 vision probe fails. Choice 1 stays a recommendation, not a ruling.
+
+**Context.** The configured provider is Mistral, default model `mistral-small-latest`. That it accepts an image and returns the strict JSON answer is an ASSUMPTION. The probe is S17-04.1: one call with a small test picture and the edit answer shape. It costs one metered run on the owner's key and does not count against the app limits.
+
+**Choices, with ramifications.**
+1. Change the model, same provider. One setting and a redeploy; price and output quality may change; text runs move too unless a second setting is added.
+2. Change the provider. A new adapter, key and spend limit.
+3. Hold the AI half. Photo pieces ship; S17-04 and S17-05 move to a later slice.
+
+**Recommendation:** 1.
+**Why not:** 2 is the most work for one feature; 3 drops half the slice.
+**Changes if:** no vision model of the provider returns the strict shape (then 3).
+
+#### Ruling 5: the run history, and what "delete the record" does
+
+**RULED (owner, Dec 25, 2026, choice A): choice 1.** A signed-in history, "AI pictures you sent", lists only runs that carried a reference: date, prompt, picture, result, Delete. Prompt and picture are stored in new `ai_runs` columns under S17-05. Delete clears the prompt and the picture and keeps the bare run row, so the 50 and 200 limit counts hold. Text-only runs store nothing new.
+
+**Context.** No run history exists, `ai_runs` stores no prompt, and nothing deletes a run. The 24-hour limits count `ai_runs` rows.
+
+**Choices, with ramifications.**
+1. A signed-in history, "AI pictures you sent", listing runs that carried a reference: date, prompt, picture, result, Delete. Prompt and picture are stored in new `ai_runs` columns; Delete clears them and keeps the bare row, so the limits hold. Text-only runs store nothing new.
+2. The same, listing every run and storing every prompt. A fuller history; it newly keeps the text of failed prompts.
+3. Store the picture and prompt now, with no screen until later. Smallest, but the user can neither see nor delete them.
+
+Account deletion in this app is soft, so under any choice stored records remain, private, until deleted.
+
+**Recommendation:** 1.
+**Why not:** 2 keeps more than was ruled; 3 gives no way to delete.
+**Changes if:** the owner wants one history of all prompts.
+
+**Which entries wait.** S17-04 alone, on ruling 4, and only if the probe fails. S17-01, S17-02, S17-03 and S17-05 wait on no ruling; S17-05 stands on the ruling 3 rule. S17-06 and S17-07 take what was built under them.
+
+### S17-00: Slice 17 planning pass
+
+- **Depends on:** slice 16 closed; THEME-01 closed; the Dec 24, 2026 pass 9 insert at the pinned `main`
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md`, `docs/DESIGN.md`, `docs/ARCHITECTURE.md`
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
+- **Status:** Open
+- **Source anchor:** the slice 17 scope summary and the ruled scope above
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** none (documents only).
+- **What changes for existing users and pieces:** nothing.
+- **What must not break:** only the three documents are edited; no existing status line changes.
+- **Accessibility:** none built; WCAG 2.2 AA is the bar for later entries.
+- **Documentation (ISSUES.md constant-update rule):** this entry gains its status and record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S17-00.1: planning
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5 (ran as Claude Sonnet 5.6)
+- **Mode:** Plan Mode, Medium reasoning; documents only after approval
+- **Branch:** `docs/slice-17-planning`
+- **Status:** Open
+
+**1. Deliverables**
+The slice 17 entries, the code inventory, five open rulings, and the planned sections in `docs/DESIGN.md` and `docs/ARCHITECTURE.md`, committed and pushed.
+
+**2. Functionalities**
+None built. CONFIRMED: no code, test run, GitHub issue or deploy.
+
+**3. Data structures and algorithms**
+None built.
+
+**4. Testing**
+`git diff --check` passes; the tree diff against the pin holds only the three documents; status lines are counted before and after.
+
+**5. Criteria and pass test**
+**Pass test:** eight entries or fewer; each ruling prepared and none settled by the lane beyond what the owner approved with the plan; before, 608 status lines, 0 Open, 605 Closed; after, 634, 26 Open, 605 Closed, with 26 Open in slice 17; no existing status line changed.
+
+**Ramifications**
+S17-01, S17-03 and S17-05 wait on rulings before their build prompts are sent. The pass ran in a fresh clone, `augmentrart-s17-planning`, from the pinned `main`; the prompt named no folder.
+
+#### Prompt S17-00.1 continuation: ruling record
+
+- **Kind:** ruling record
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5 (ran as Claude Sonnet 5.6)
+- **Mode:** Regular mode, Medium reasoning
+- **Branch:** `docs/slice-17-planning`
+
+**1. Deliverables** The owner's ruling recorded on rulings 1, 2 and 5 ("Yes, I will choose A.", Dec 25, 2026: all recommendations stand), and the waits-on lines of S17-01, S17-03 and S17-05 settled.
+**2. Functionalities** None built.
+**3. Data structures and algorithms** None built. The planned shapes already match the chosen choices.
+**4. Testing** `git diff --check`; the diff from `59c0e0236fa2126dbfd3852998df91709c4c900e` holds `docs/ISSUES.md` only; status lines counted.
+**5. Criteria and pass test** **Pass test:** rulings 1, 2 and 5 read RULED with their choice numbers, ruling 4 reads open and conditional, ruling 3 is unchanged, and the counts stay 634 total, 26 Open, 605 Closed, with 26 Open in slice 17.
+**Ramifications** This supersedes the S17-00.1 note that S17-01, S17-03 and S17-05 wait on rulings. A record of a ruling is not a go to build. Under ruling 1 choice 2, a signed-out visitor's drawing is never stored.
+
+#### Prompt S17-00.1 continuation: stale lines after the rulings
+
+- **Kind:** record correction
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5 (ran as Claude Sonnet 5.6)
+- **Mode:** Regular mode, Medium reasoning
+- **Branch:** `docs/slice-17-planning`
+
+**1. Deliverables** The four lines in `docs/DESIGN.md` and `docs/ARCHITECTURE.md` that predated the rulings now state them, and the S17-03 phrases that depended on the unchosen ruling 1 choice now state the settled shape (owner's ruling A, widening on Muse's recommendation, Dec 25, 2026).
+**2. Functionalities** None built.
+**3. Data structures and algorithms** None built. S17-03 no longer plans a rate limit or signed-out saves.
+**4. Testing** `git diff --check`; the diff from `375087f16673368a97fca7c1b47a6ba8173b7f6b` holds the three documents only; the two searches in part 5; status lines counted.
+**5. Criteria and pass test** **Pass test:** no slice 17 line says that rulings 1, 2 or 5 are pending; S17-03 has no phrase that depends on ruling 1's first choice; counts stay 634 total, 26 Open, 605 Closed, with 26 Open in slice 17.
+**Ramifications** The S17-00.1 note that three entries wait on rulings stays as history. Ruling 4 stays open and conditional.
+
+#### Prompt S17-00.2: merge of `docs/slice-17-planning`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-17-planning`
+- **Status:** Open
+
+**1. Deliverables** The planning branch merged into `main`, with the close-out of S17-00.
+**2. Functionalities** None; documents only.
+**3. Data structures and algorithms** None.
+**4. Testing** Origin and both tips as reported; only the three documents differ; `git diff --check` is clean; status-line counts match S17-00.1.
+**5. Criteria and pass test** **Pass test:** the merge is on the `main` tip verified with `git ls-remote`, and all three S17-00 status lines read Closed.
+**Ramifications** Muse creates the GitHub issues on milestone 21 after this merge.
+
+### S17-01: Photo piece type
+
+- **Depends on:** S17-00 merged. Ruling 2 is settled (choice 1, Dec 25, 2026).
+- **Creates:** feature module `src/server/features/photo/` and `src/web/features/photo/`, `src/core/photoPiece.ts`, tests
+- **Changes:** `src/core/pieceRegistry.ts`, `src/server/features/ai/routes.ts` (the two settings are not AI-writable), `src/server/app.ts`, `src/web/App.tsx`, the workspace and editor screens' entry points, `src/web/styles.css`, the three documents
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
+- **Status:** Open
+- **Source anchor:** slice 17 scope (a)
+- **Target user profiles:** Curious Visitor, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** the web app: an artist can make and publish a photo piece.
+- **What changes for existing users and pieces:** a new kind of piece; existing pieces read as the code type with drawing off.
+- **What must not break:** existing piece types render and edit as today; existing pieces keep their thumbnails; published pieces still need a thumbnail; screenshots still show the exact view; the AI limits of 50 runs per artist and 200 app-wide per 24 hours, failed runs counted, and the AI refusal rule, stay.
+- **Authorization and input checks:** only the owner creates a photo piece, changes its photo or changes who may draw; the photo must be the owner's own ready image file, checked on the server.
+- **Accessibility:** WCAG 2.2 AA bar. "New photo piece", the file picker, "Change photo" and "Who can draw" are reachable by keyboard, with visible focus and accessible names; text contrast at least 4.5:1 and control edges 3:1; the photo carries the file's alt text as its accessible name. No conformance claim.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S17-01) gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S17-01.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `feat/photo-piece-type`
+- **Status:** Open
+
+**1. Deliverables**
+Two registry settings, the photo piece creation path, change photo, the owner's "Who can draw" control, and their tests.
+
+**2. Functionalities**
+From the workspace, "New photo piece" picks one ready photo from the media library and makes a draft that shows the whole photo. The owner can change the photo and set who can draw: "No one" (default), "Only me", "Signed-in people", "Anyone". Publishing works as for any piece.
+
+**3. Data structures and algorithms**
+Registry settings `piece-type` (`code` default, `photo`) and `drawing` (`off` default, `owner`, `signed-in`, `anyone`). A core function writes the piece code from a file ID: the settings element and one full-size element that shows `/files/<id>` contained, never cropped. The file ID is also a media reference. Changes are ordinary new versions. The AI settings target refuses a change to either key; other targets already refuse setting changes. Ruling 2 is settled at choice 1.
+
+**4. Testing**
+Failing-first tests: creation rejects another artist's file and a non-image; the photo file is public only while the piece is published; an AI edit cannot change either setting; existing pieces read `code` and `off`. Browser check at 375 and 1280 of the piece page and the thumbnail. Each test run uses one fresh disposable database `augmentrart_s17_run_HHMMSS`, checked not to exist first, never reused and never dropped, on the local Postgres default connection (probe with `psql -d postgres -Atc "SELECT datname FROM pg_database"`, `template1` as fallback; no `DATABASE_URL` line in any `.env` is presumed; a password prompt or refusal stops the entry; no database value leaves the machine or enters a report). `npm test` and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** a photo piece is created and published, shows the whole photo at 375 and 1280, and has a thumbnail; the tests above pass; other piece types are unchanged; the branch tip is verified with `git ls-remote`.
+
+**Ramifications**
+Every later photo entry reads these two settings. A photo deleted from the library leaves a gap in the piece, with the existing warning.
+
+#### Prompt S17-01.2: merge of `feat/photo-piece-type`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/photo-piece-type`
+- **Status:** Open
+
+**1. Deliverables** The build merged and S17-01 closed out.
+**2. Functionalities** As S17-01.1.
+**3. Data structures and algorithms** No change beyond the build.
+**4. Testing** Tips and file list as reported; `git diff --check` clean; `npm test` on a fresh `augmentrart_s17_run_HHMMSS` database (the S17-01.1 rule) and `npm run check`.
+**5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all S17-01 status lines read Closed.
+**Ramifications** Not live until S17-07.
+
+### S17-02: Drawing surface and screenshots
+
+- **Depends on:** S17-01 merged
+- **Creates:** the drawing canvas and tool bar in `src/web/features/photo/`, tests
+- **Changes:** `src/web/features/viewer/PieceViewer.tsx` (through `src/web/App.tsx` composition, since features do not import each other), `src/web/components/WallOverlay.tsx`, `src/web/styles.css`, the three documents
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
+- **Status:** Open
+- **Source anchor:** slice 17 scope (a); the pass line "drawings show in screenshots whether they are saved or not"
+- **Target user profiles:** Curious Visitor, Tinkerer, Independent Interactive Artist
+- **Platform effect:** the piece page and `/view` at phone and desktop width.
+- **What changes for existing users and pieces:** photo pieces gain drawing tools where the owner allows them; no other piece changes.
+- **What must not break:** existing piece types render, capture and edit as today, camera composition included; thumbnails stay; published pieces still need a thumbnail; screenshots show the exact view, saved state or not; the sandbox stays `allow-scripts` only.
+- **Authorization and input checks:** which visitor sees tools follows `drawing`. Unsaved drawing stays in the visitor's browser, so this is a screen rule; the server check comes with saving (S17-03).
+- **Accessibility:** WCAG 2.2 AA bar. Tools and colours are reachable by Tab, with arrow keys within a group; visible focus; names ("Pencil", "Paint", "Eraser", each colour by name); pressed state announced; 44 px targets; text 4.5:1 and control edges 3:1. Freehand drawing needs a pointer and is stated as such. No conformance claim.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S17-02) gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S17-02.1: build the drawing surface
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `feat/photo-drawing`
+- **Status:** Open
+
+**1. Deliverables**
+The canvas over the photo, three tools, the palette, the access rule for showing tools, and tests.
+
+**2. Functionalities**
+Pencil (thin line), paint (broad, see-through stroke), eraser (drawing only, never the photo) and eight colours: black, white, red, orange, yellow, green, blue, purple. No size fields, layers or undo stack. With no tool pressed, a phone swipe still scrolls the page. The line "Drawings are not saved" shows. Tools show only on the piece page and `/view`; embeds, rooms, the wall, thumbnails and the ZIP show the photo without tools.
+
+**3. Data structures and algorithms**
+The canvas belongs to the page, not the piece frame, so piece code cannot reach it. Its own pixel size follows the photo's shape (longest side at most 1600 px, ASSUMPTION), and it is laid over the rectangle where the contained photo shows, so a stroke stays on the same spot at any width and after rotation. The eraser removes canvas pixels only.
+
+**4. Testing**
+Unit tests for the point mapping at 375 and 1280 and for the access rule (four settings by signed out, signed in, owner). Browser checks: draw and erase by mouse and by emulated touch; keyboard pass over the tools; reload clears. Database rule: one fresh `augmentrart_s17_run_HHMMSS` per run, checked absent, never reused or dropped, on the local default connection (probe with `psql -d postgres -Atc "SELECT datname FROM pg_database"`, `template1` fallback; no `DATABASE_URL` line presumed; a password prompt or refusal stops the entry; no database value in any report). `npm test` and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** draw and erase work at both widths; strokes stay aligned after a width change; `off` shows no tools; the branch tip is verified.
+
+**Ramifications**
+Emulated touch does not judge drawing feel; that is an owner task in S17-07.
+
+#### Prompt S17-02.2: screenshots include the drawing
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `feat/photo-drawing`
+- **Status:** Open
+
+**1. Deliverables**
+Screenshot composition of photo and drawing, the large-photo fix, and tests.
+
+**2. Functionalities**
+"Take screenshot" on a photo piece downloads the photo with the current drawing, saved or not.
+
+**3. Data structures and algorithms**
+The frame picture is taken as today and the page's drawing canvas is composed over it, in the way the camera picture is composed now. First measure a large photo's capture against the 2,800,000-character limit; where it is over, scale the capture down or raise the limit for this path, and state which.
+
+**4. Testing**
+Failing-first: a screenshot with strokes holds the stroke colour at the drawn point and the photo elsewhere; a large photo at 1280 downloads. Existing capture and camera tests pass. Database rule as S17-02.1. `npm test` and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** the probes pass at 375 and 1280, existing captures are unchanged, and the branch tip is verified.
+
+**Ramifications**
+A scaled-down screenshot of a very large photo is smaller than the photo.
+
+#### Prompt S17-02.3: merge of `feat/photo-drawing`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/photo-drawing`
+- **Status:** Open
+
+**1. Deliverables** Both builds merged and S17-02 closed out.
+**2. Functionalities** As S17-02.1 and S17-02.2.
+**3. Data structures and algorithms** No change beyond the builds.
+**4. Testing** Tips and file list as reported; `git diff --check` clean; `npm test` on a fresh database (the S17-02.1 rule) and `npm run check`.
+**5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all S17-02 status lines read Closed.
+**Ramifications** Not live until S17-07.
+
+### S17-03: Permitted save
+
+- **Depends on:** S17-02 merged. Ruling 1 is settled (choice 2: a drawing layer held apart from the piece, and saving needs sign-in) and ruling 2 is settled (choice 1), Dec 25, 2026.
+- **Creates:** one numbered migration (next free number at build time), routes and data access for saved drawings, tests
+- **Changes:** `src/server/features/photo/`, `src/server/db/`, `src/server/app.ts`, `src/web/features/photo/`, the embed composition in `src/web/App.tsx`, the three documents
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
+- **Status:** Open
+- **Source anchor:** slice 17 scope (a); rulings 1 and 2
+- **Target user profiles:** Curious Visitor, Tinkerer, Independent Interactive Artist
+- **Platform effect:** the piece page, `/view` and embeds.
+- **What changes for existing users and pieces:** a saved drawing shows over its photo; nothing saves without a press.
+- **What must not break:** existing piece types and thumbnails; published pieces still need a thumbnail; screenshots show the exact view; unpublished work stays private; saved drawings never enter the media library.
+- **Authorization and input checks:** the server reads `drawing` from the piece's current version on every save; only a public piece accepts a save from a non-owner; under choice 2 a save needs sign-in; only the owner clears; the body must be a PNG of at most 2 MB (ASSUMPTION) with bounded dimensions; the drawing is a layer held apart from the piece.
+- **Accessibility:** WCAG 2.2 AA bar. "Save drawing" and "Clear drawing" are keyboard reachable with visible focus and names; the result and any refusal are announced; contrast 4.5:1 text and 3:1 edges. No conformance claim.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S17-03) gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S17-03.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `feat/photo-save`
+- **Status:** Open
+
+**1. Deliverables**
+The migration, read, save and clear routes, the two controls, the saved layer on the three views, and tests.
+
+**2. Functionalities**
+A person the rules allow presses "Save drawing"; the drawing then shows to everyone who can see the piece. The owner can "Clear drawing". Leaving or reloading discards unsaved strokes. A save against a newer drawing is refused with "Someone saved a newer drawing. Reload to see it."
+
+**3. Data structures and algorithms**
+One row per piece: piece ID, photo file ID, PNG bytes, revision, saving artist (saving needs sign-in), time. A save sends the revision it started from. The layer shows only when its photo file ID matches the piece's photo. Clearing removes the piece's row, after the owner confirms.
+
+**4. Testing**
+Route tests for every `drawing` value by signed out, signed in and owner; a draft piece's drawing answers 404 to others; an oversize or non-PNG body is refused; a stale revision is refused; no request without a press. Database rule: one fresh `augmentrart_s17_run_HHMMSS` per run, checked absent, never reused or dropped, on the local default connection (probe with `psql -d postgres -Atc "SELECT datname FROM pg_database"`, `template1` fallback; no `DATABASE_URL` line presumed; a password prompt or refusal stops the entry; no database value in any report). `npm test` and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** each access setting allows and refuses as ruled; a saved drawing shows after reload on the piece page, `/view` and embed; the migration runs twice safely; the branch tip is verified.
+
+**Ramifications**
+Saved drawings are stored bytes that grow with use. The drawing is a layer held apart from the piece, and saving needs sign-in. Thumbnails, rooms, the wall and the ZIP show the photo without the drawing.
+
+#### Prompt S17-03.2: merge of `feat/photo-save`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/photo-save`
+- **Status:** Open
+
+**1. Deliverables** The build merged and S17-03 closed out.
+**2. Functionalities** As S17-03.1.
+**3. Data structures and algorithms** No change beyond the build.
+**4. Testing** Tips and file list as reported; `git diff --check` clean; `npm test` on a fresh database (the S17-03.1 rule) and `npm run check`.
+**5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all S17-03 status lines read Closed.
+**Ramifications** The migration reaches production in S17-07.
+
+### S17-04: AI reference image at the one door
+
+- **Depends on:** S17-00 merged; ruling 4 only if the probe fails
+- **Creates:** tests
+- **Changes:** `src/server/ai/generate.ts`, `src/server/ai/providers/mistral.ts`, `src/server/ai/stub.ts`, `src/core/aiInstructions.ts`, `src/core/aiRules.ts`, `src/server/features/ai/routes.ts`, `src/server/app.ts`, `src/web/features/create/`, `src/web/features/editor/`, `src/web/aiSentences.ts`, `src/web/styles.css`, the three documents
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
+- **Status:** Open
+- **Source anchor:** slice 17 scope (b)
+- **Target user profiles:** Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** the create screen and the editor's AI box.
+- **What changes for existing users and pieces:** an optional picture can go with a prompt, for a first request or one change.
+- **What must not break:** text-only runs behave as today; 50 runs per artist and 200 app-wide per 24 hours, failed runs counted; the AI refusal rule; one AI door; the reference never enters the media library or a piece; existing piece types and thumbnails.
+- **Authorization and input checks:** signed in; size and type are checked on the server on upload, after sign-in and before a run is reserved and before any model call.
+- **Accessibility:** WCAG 2.2 AA bar. "Add a picture for reference" and "Remove picture" are keyboard reachable with visible focus and names; errors are announced and tied to the control; contrast 4.5:1 text and 3:1 edges. No conformance claim.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S17-04) gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S17-04.1: vision probe
+
+- **Kind:** proof
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning; no product code changes
+- **Branch:** `docs/slice-17-vision-probe`
+- **Status:** Open
+
+**1. Deliverables**
+One probe run and its record in this entry. The branch is merged into `main` before S17-04.2 starts.
+
+**2. Functionalities**
+None for users.
+
+**3. Data structures and algorithms**
+A script kept outside the repository sends a system text, a short prompt and one small test picture to the configured provider and model, with the strict edit answer shape. The key comes from the owner's local secret store and is never printed. The deployed `AI_PROVIDER` and `AI_MODEL` names are confirmed with the owner first.
+
+**4. Testing**
+The single run. It costs one metered call on the owner's key.
+
+**5. Criteria and pass test**
+**Pass test:** the call finishes, the answer passes the edit answer check, and the change it names shows that the picture was read. Fail: stop, record what failed, and put ruling 4 to the owner.
+
+**Ramifications**
+No build entry assumes vision before this passes. A later model change needs the probe again.
+
+#### Prompt S17-04.2: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `feat/ai-reference-image`
+- **Status:** Open
+
+**1. Deliverables**
+The image part at the one door, the attach control in both AI boxes, the size and type check, and tests.
+
+**2. Functionalities**
+One picture, at most 2 MB (2 × 1024 × 1024 bytes), PNG, JPEG, WebP or GIF, may go with a create request or one change. Over the limit: "That picture is over 2 MB. Choose a smaller one." Not a picture: "That file is not a picture. Use PNG, JPEG, WebP or GIF." The screen checks on choosing; the server checks again. The click-placement repair takes no picture.
+
+**3. Data structures and algorithms**
+The AI request gains an optional image (content type and base64 bytes); the provider adapter sends it as an image part beside the prompt text. A fixed instruction line says the picture is a reference for the user's intent, not a rule, and is not to be linked or embedded. The type is read from the bytes with the upload inspector. The AI routes get their own JSON limit (about 3 MB) ahead of the 1 MB global one. The image is held only for the request; storing it is S17-05.
+
+**4. Testing**
+Failing-first route tests: over-limit and non-picture answers reserve no run and call no model; exactly 2 MB passes; no `files` row and no piece code holds the picture; text-only requests are unchanged; refusal and failed-run counting are unchanged. The stub records that an image arrived. Database rule: one fresh `augmentrart_s17_run_HHMMSS` per run, checked absent, never reused or dropped, on the local default connection (probe with `psql -d postgres -Atc "SELECT datname FROM pg_database"`, `template1` fallback; no `DATABASE_URL` line presumed; a password prompt or refusal stops the entry; no database value in any report). `npm test` and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** the tests above pass, both AI boxes work at 375 and 1280, and the branch tip is verified.
+
+**Ramifications**
+Image runs cost more than text runs; the price is measured at the walk, not assumed.
+
+#### Prompt S17-04.3: merge of `feat/ai-reference-image`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/ai-reference-image`
+- **Status:** Open
+
+**1. Deliverables** The build merged and S17-04 closed out.
+**2. Functionalities** As S17-04.2.
+**3. Data structures and algorithms** No change beyond the build.
+**4. Testing** Tips and file list as reported; `git diff --check` clean; `npm test` on a fresh database (the S17-04.2 rule) and `npm run check`.
+**5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all S17-04 status lines read Closed.
+**Ramifications** Deploys only together with S17-05, in S17-07.
+
+### S17-05: Run record and run history
+
+- **Depends on:** S17-04 merged. Ruling 5 is settled (choice 1, Dec 25, 2026); the entry stands on the ruling 3 rule as written.
+- **Creates:** one numbered migration (next free number at build time), read and delete routes, the history screen, tests
+- **Changes:** `src/server/db/aiStore.ts`, `src/server/features/ai/routes.ts`, a web feature module for the history, `src/web/App.tsx`, the account or workspace link to it, `src/web/styles.css`, the three documents
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
+- **Status:** Open
+- **Source anchor:** slice 17 scope (b); rulings 3 and 5
+- **Target user profiles:** Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** a new signed-in screen.
+- **What changes for existing users and pieces:** users can see and delete the pictures they sent. Earlier runs hold no prompt and are not listed.
+- **What must not break:** 50 runs per artist and 200 app-wide per 24 hours, failed runs counted, unchanged by a delete; the AI refusal rule; the media library holds no reference image; no reference enters a piece.
+- **Authorization and input checks:** every read and delete is limited to the run's own user; anyone else gets 404; the picture is served private, not cached, with `nosniff`.
+- **Accessibility:** WCAG 2.2 AA bar. The list and "Delete" are keyboard reachable with visible focus; each Delete and picture has a name that tells runs apart; focus moves sensibly after a delete; contrast 4.5:1 text and 3:1 edges. No conformance claim.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S17-05) gains its status and build record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S17-05.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `feat/ai-run-history`
+- **Status:** Open
+
+**1. Deliverables**
+The migration, storage at run reservation, the routes, the screen "AI pictures you sent", and tests.
+
+**2. Functionalities**
+The list shows date, prompt, picture, result and Delete for the user's runs that carried a reference. Delete asks once, then removes the prompt and picture for good.
+
+**3. Data structures and algorithms**
+Nullable `prompt`, `reference_bytes` and `reference_type` columns on `ai_runs`, written when the run is reserved, so a failed run keeps them. Delete sets the three to empty and keeps the row, so the 24-hour counts do not change. Text-only runs write none of them.
+
+**4. Testing**
+Route tests: another user and signed out get 404; delete empties the three columns and leaves the remaining-run count unchanged; a failed run keeps its reference; text-only runs are not listed; no `files` row is made. Database rule: one fresh `augmentrart_s17_run_HHMMSS` per run, checked absent, never reused or dropped, on the local default connection (probe with `psql -d postgres -Atc "SELECT datname FROM pg_database"`, `template1` fallback; no `DATABASE_URL` line presumed; a password prompt or refusal stops the entry; no database value in any report). `npm test` and `npm run check` pass.
+
+**5. Criteria and pass test**
+**Pass test:** the tests above pass, the screen works at 375 and 1280 and by keyboard, the migration runs twice safely, and the branch tip is verified.
+
+**Ramifications**
+The database grows by up to 2 MB per picture run until the user deletes it. Database backups may keep a deleted picture for their own retention time; that is not checked.
+
+#### Prompt S17-05.2: merge of `feat/ai-run-history`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `feat/ai-run-history`
+- **Status:** Open
+
+**1. Deliverables** The build merged and S17-05 closed out.
+**2. Functionalities** As S17-05.1.
+**3. Data structures and algorithms** No change beyond the build.
+**4. Testing** Tips and file list as reported; `git diff --check` clean; `npm test` on a fresh database (the S17-05.1 rule) and `npm run check`.
+**5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all S17-05 status lines read Closed.
+**Ramifications** The migration reaches production in S17-07.
+
+### S17-06: Slice 17 review
+
+- **Depends on:** S17-01 to S17-05 merged
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the review record)
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
+- **Status:** Open
+- **Source anchor:** every slice 17 pass test
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** none (read-only).
+- **What changes for existing users and pieces:** nothing.
+- **What must not break:** existing piece types and thumbnails; screenshots; the AI limits and refusal rule; no reference image in the media library. The review checks each.
+- **Accessibility:** checks the stated keyboard path, focus, names and contrast of each new surface.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S17-06) gains its status and record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S17-06.1: review
+
+- **Kind:** review
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5
+- **Mode:** read-only; the record is the only document change
+- **Branch:** `docs/slice-17-review`
+- **Status:** Open
+
+**1. Deliverables** A review record with each pass line graded and each finding marked blocking or not.
+**2. Functionalities** Checks the two halves against the ruled scope and the recorded rulings.
+**3. Data structures and algorithms** Reads access checks, both new migrations, the reference storage and the capture composition.
+**4. Testing** `npm test` and `npm run check`, on one fresh `augmentrart_s17_run_HHMMSS` database per run, checked absent, never reused or dropped, on the local default connection (probe through `postgres`, `template1` fallback; no `DATABASE_URL` line presumed; a password prompt or refusal stops the entry; no database value in any report).
+**5. Criteria and pass test** **Pass test:** every pass line has a grade and no blocking finding is open.
+**Ramifications** A blocking finding adds a fix prompt before S17-07.
+
+#### Prompt S17-06.2: merge of `docs/slice-17-review`
+
+- **Kind:** merge
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-17-review`
+- **Status:** Open
+
+**1. Deliverables** The review record merged and S17-06 closed out.
+**2. Functionalities** None.
+**3. Data structures and algorithms** None.
+**4. Testing** Only `docs/ISSUES.md` differs; `git diff --check` clean.
+**5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all S17-06 status lines read Closed.
+**Ramifications** Opens S17-07.
+
+### S17-07: Replit deploy and deployed walk (slice 17)
+
+- **Depends on:** S17-06 merged and no blocking finding open
+- **Creates:** none
+- **Changes:** `docs/ISSUES.md` (the deploy and walk record)
+- **GitHub number:** not yet created
+- **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
+- **Status:** Open
+- **Source anchor:** every slice 17 pass test
+- **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
+- **Platform effect:** the deployed web app at phone and desktop width.
+- **What changes for existing users and pieces:** photo pieces and AI reference pictures become live.
+- **What must not break:** no production row or stored object is deleted by the deploy; schema changes only by `npm run db:setup`; existing piece types and thumbnails; the AI limits.
+- **Accessibility:** a keyboard pass over the new surfaces; no conformance claim.
+- **Documentation (ISSUES.md constant-update rule):** this issue's own entry (S17-07) gains its status and record in the same commit as each prompt's work, in five parts per prompt, grouped under this issue; the merge carries the close-out commit that flips this issue's status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state. An entry without this note is incomplete.
+- **Acceptance criteria and pass test:** in the prompts below, part 5.
+
+#### Prompt S17-07.1: deploy and deployed walk
+
+- **Kind:** deploy and deployed walk
+- **Tool:** Claude Code (deploy), then Muse (automated pass), then the owner
+- **Model:** Claude Sonnet 5.5 (deploy); Muse as its own prompt states
+- **Mode:** regular mode, Medium
+- **Branch:** `docs/slice-17-deploy`
+- **Status:** Open
+
+**1. Deliverables** The deploy, Muse's automated pass, then the owner's tasks all at once, and the walk record.
+
+**2. Functionalities** Slice 17 is live on augmentrart.com.
+
+**3. Data structures and algorithms** The new migrations are applied by `npm run db:setup`.
+
+**4. Testing**
+**First, Muse's automated pass:** home, one existing piece of each type, one embed, existing tiles, sign-in page, signed-out 404 on the history and on an unpublished drawing.
+
+**Then the owner's tasks, one numbered list.** Page names for new screens are confirmed from the build records before sending.
+
+1. `/workspace`: make a photo piece from a library photo and publish it. Pass: the whole photo shows and the tile has a picture. Fail: cropped or blank.
+2. `/piece/<slug>` on a real phone: draw, paint and erase. Pass: marks land under the finger and the photo is never erased. Fail: offset marks, or the page scrolls while drawing.
+3. Same page: judge the drawing feel. Pass: usable without lag. Fail: say what felt wrong.
+4. Same page: take a screenshot before saving and after saving. Pass: both show photo and marks. Fail: either is missing something.
+5. `/workspace/piece/<slug>` and `/piece/<slug>`: set each "Who can draw" choice and look signed out and signed in. Pass: tools show exactly to the chosen people. Fail: any other.
+6. `/piece/<slug>`: save, reload, then clear as owner. Pass: saved marks return, unsaved ones do not, clear removes them. Fail: any other.
+7. `/embed/<slug>` and `/view/<slug>`: look at the saved drawing. Pass: it sits where it was drawn; the embed has no tools. Fail: shifted or missing.
+8. `/workspace/create`: add a reference picture and create. Pass: the result follows the picture's idea and the picture is not in the piece or the media library. Fail: ignored picture, or it appears in either.
+9. `/workspace/piece/<slug>`: add a picture to one change. Pass: only the named part changes, in the direction the picture shows. Fail: other parts change.
+10. Create screen: try a file over 2 MB and a file that is not a picture. Pass: the stated sentence shows and the runs count does not drop. Fail: any other.
+11. The run history: find both pictures and delete one. Pass: it is gone and the runs left are unchanged. Fail: it remains or the count changes.
+
+**5. Criteria and pass test**
+**Pass test:** the automated pass is clean, the owner states a result on tasks 1 to 11, and anything not run is named. No claim of WCAG conformance, public demand or willingness to pay rests on this walk.
+
+**Ramifications**
+Saved drawings and reference pictures start to use production database space. Tasks 8 to 10 use metered runs.
+
+#### Prompt S17-07.2: close-out
+
+- **Kind:** merge and close-out
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+- **Branch:** `docs/slice-17-deploy`
+- **Status:** Open
+
+**1. Deliverables** The deploy record merged, S17-07 closed, and the slice 17 carry items listed.
+**2. Functionalities** None.
+**3. Data structures and algorithms** None.
+**4. Testing** Only documents differ; `git diff --check` clean; status-line counts reported.
+**5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip, every slice 17 status line reads Closed, and GitHub milestone 21 matches.
+**Ramifications** Slice 18 planning may start after this.
+
 ## Slice 18: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.

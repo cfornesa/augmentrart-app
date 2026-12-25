@@ -2411,10 +2411,22 @@ Planned by S16-00 (Dec 24, 2026). Entries and rulings are in `docs/ISSUES.md`, s
 
 ## Slice 17: photo pieces and AI image context (not yet built)
 
-Scope summary in `docs/ISSUES.md`, slice 17 (owner ruling, Dec 24, 2026). Nothing here exists yet, and no design is set here.
+Scope summary in `docs/ISSUES.md`, slice 17 (owner ruling, Dec 24, 2026). Planned by S17-00 (Dec 25, 2026); nothing here exists yet. The code inventory and the open rulings are in that section.
 
 - **Photo pieces:** a piece type declared in the piece settings registry.
 - **AI image context:** the reference goes through the one AI door in an extended request shape, and is stored as part of the run record, private to the user and deleted with the record. It never enters the media library or a piece.
+
+**AI reference image (owner ruling, Dec 24, 2026).** The image is associated with a prompt to help the model understand the user's intent; that is its whole definition. It is stored as part of that run record, beside the prompt it served. It is private to that user and shows only in that user's run history. It is deleted when the record is deleted. It never enters the media library and never enters a piece. C2.js pieces and editor pieces use existing media, not references.
+
+**Planned shape (not built).**
+
+- **Settings:** `piece-type` (`code` default, `photo`) and `drawing` (`off` default, `owner`, `signed-in`, `anyone`) in the piece settings registry; AI edits change neither.
+- **Photo:** a media library file named by the piece code (ruling 2, choice 1).
+- **Drawing:** a canvas owned by the page, outside the sandboxed frame and laid over the area where the frame shows the photo; screenshots compose it over the frame picture.
+- **Saved drawing:** one stored layer per piece, outside the media library (rulings 1 and 2; saving needs sign-in).
+- **AI request:** an optional image part at the one door; the server checks size (2 MB) and type from the bytes before a run is reserved; the AI routes get their own JSON size limit. A probe proves vision before the build.
+- **Run record:** prompt and reference held on `ai_runs`; deleting clears them and keeps the row so the 24-hour limits hold (ruling 5, choice 1).
+- **Modules:** `src/server/features/photo/` and `src/web/features/photo/`; new tables and columns in numbered migrations.
 
 ### S16-04 Clerk production switch runbook
 
