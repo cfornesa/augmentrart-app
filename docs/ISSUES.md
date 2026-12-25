@@ -29346,7 +29346,7 @@ S16-08 must merge its F1 fix before the S16-07 deploy. GitHub issue #210 is left
 - **Depends on:** S16-06 merged and no blocking finding open
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the deploy and walk record)
-- **GitHub number:** not yet created
+- **GitHub number:** #211
 - **Milestone:** GitHub milestone 20, "Slice 16: Core completion and hardening"
 - **Status:** Open
 - **Source anchor:** the slice 16 pass tests; slice 16 scope item 6
@@ -29402,6 +29402,55 @@ Each pass line walked and graded. The paging check, keyboard walk and phone-widt
 
 **Ramifications**
 The Clerk switch signs everyone out and can lock the owner out of their pieces if the relink is wrong; rolling back means restoring the old keys and the recorded IDs.
+
+**Deploy record S16-07.1 (Dec 24, 2026).** The issue and prompt statuses stay Open; the flips belong to the S16-07.2 close-out. This record was written from the facts in the step 7 starter. Unless a line says it was checked while writing, CONFIRMED means confirmed as reported by the deploy lane, Muse or the owner, and was not re-run for this record.
+
+1. **Deliverables.**
+   - CONFIRMED: the workspace synced to pin `c60951a38160d94c125d118eafebe2f3984fde4e`; `npm run check` passed; `db:setup` ran with no new migrations. One empty "Published your App" commit was moved aside onto a Replit-local branch and never reached GitHub. GitHub `main` stands at the pin (also checked while writing, with `git ls-remote`).
+   - CONFIRMED: first publish, live build `ed6493e4`, an empty Replit publish commit on the pin with an identical tree.
+   - CONFIRMED (owner steps, verified in the owner's manual-steps chat, Dec 24, 2026): the Clerk production instance was created by cloning the development instance, domain `augmentrart.com`. Clerk shows the domain Verified: Frontend API, Account portal, Email 4 of 4, SSL certificates Issued. Six DNS records were added at Hostinger; no existing record changed and nothing was deleted.
+   - CONFIRMED (same source): production values stand in the Replit Secrets under `VITE_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `ADMIN_CLERK_USER_ID`. Google SSO stands on the owner's own credentials in the production instance. The owner removed a wrongly named secret entry after saving the correct one. No key value or full user ID is in this record.
+   - CONFIRMED: relink approved by the owner, Dec 24, 2026, 20:59 CT: "Yes, you have my relink approval."
+   - CONFIRMED: the relink ran once, on artist row id 64 (`cfornesa`) only. The read-back shows that row holding the new production ID and the other four artist rows unchanged by checksum. The test-user row was not touched. The old value is saved in a private file outside the repo, owner-only permissions, and was checked against the database before the update.
+   - CONFIRMED departure from the runbook: a single guarded update stood in for the runbook's transaction. The guard matched both the old and new checksums, and the read-back proves the one-row change. Both full user IDs were visible on screen in the lane session, so they sit in that session's local transcript; they are in no reply, no commit and no record.
+   - NOT CHECKED: whether Replit keeps a query history.
+   - CONFIRMED: republish on the production keys, live build `8e2b9ffd`, an empty Replit publish commit with a tree identical to the pin.
+   - CONFIRMED: the backfill ran once, on the owner's OK, from the Admin page control "Fill missing thumbnails", run by Muse in the owner's signed-in browser session. This departs from the lane's step 6, at the owner's direction in the owner's main chat. Result text: "Thumbnails saved:2. Skipped:0." It is not to be run again.
+   - CONFIRMED: this deploy session ran on Claude Sonnet 5.6; the starters named Claude Sonnet 5.5.
+
+2. **Functionalities.**
+   - CONFIRMED: signed-out smoke checks after the republish passed for home, gallery and one piece page. The sign-in page runs on the production instance with Google and email offered and no development-key warning.
+   - CONFIRMED: the owner signed in on the live site with `cfornesa@outlook.com` through the email field. The owner's Workspace lists 21 of the owner's pieces (8 drafts, 13 published entries). The site menu holds "Media library", with that exact wording, and an "Admin" link.
+   - CONFIRMED: after the backfill, Proof 4 shows its meadow picture and Proof 3 shows its sunrise picture in the home Grid view; neither reads "No picture yet" (Muse's read).
+   - CONFIRMED observed, cause UNPROVEN: the owner received two verification-code emails at that sign-in; one code worked and one did not. Offered cause, not proven: a code was requested twice (a first Continue press, or a page loaded before the republish that still held the development key). Clerk keeps only the newest code valid, and a development code cannot complete a production sign-in, so the working code shows the production instance is the live one.
+   - R36, owner ruling, Dec 24, 2026, 21:00 CT: "AR3 Choice 1". **R36 is graded LIKELY encrypted.** The app `sslmode` is one of `prefer`, `require` or `verify-ca`; the database library treats all three as `verify-full`, so the app asks for an encrypted, certificate-checked connection. The database reports `ssl = false` for the app's connections. Encryption likely ends at a Replit proxy; that last part is not verified. No Replit support question was sent.
+
+3. **Data structures and algorithms.** None built. No schema change. The one hand-made data write is the approved relink of artist row id 64; the old value was recorded first, so it can be reversed together with the keys. The backfill saved two thumbnails through the app's own control. No production row or stored object was deleted.
+
+4. **Testing.**
+   - Muse's automated pass on the live site, Dec 24, 2026:
+     - CONFIRMED PASS: home page, desktop. Before the backfill, 19 tiles, 17 with pictures, 2 reading "No picture yet" (Proof 4, meadow background; Proof 3, sunrise background).
+     - CONFIRMED PASS: one piece page.
+     - CONFIRMED PASS: one embed.
+     - CONFIRMED PASS: sign-in page, production instance, no development warning.
+     - CONFIRMED PASS: media library route, signed out. It redirects to sign-in and no files show.
+     - CONFIRMED PASS: response headers, for what the stack sets. The app sets `X-Content-Type-Options: nosniff` and it is present live; the hosting layer adds `Strict-Transport-Security`, present live. The pass reported that the code sets no content security policy and no referrer policy, so nothing promised is missing. Correction, CONFIRMED by a code read at the pin while writing: there is no app-wide content security policy and no referrer policy, but the media file route (`src/server/features/uploads/routes.ts`) and the instrument routes (`src/server/routes.ts`) do set `Content-Security-Policy` on their own responses. Those two headers were not reported as checked live.
+     - NOT RUN: phone width at exactly 375 px. The checking browser could not set that width. The owner's real-phone task covers it.
+   - Owner tasks, one line each. The owner gave the results on Dec 24, 2026, late evening CT, in the owner's manual-steps chat:
+     1. CONFIRMED PASS: sign in on the live site; the pieces are still the owner's. Closed before the walk and already on record: the owner signed in with `cfornesa@outlook.com` through the email field; the Workspace lists 21 of his pieces.
+     2. CONFIRMED FAIL: tap-to-place on the owner's phone. Owner's words: "Fail, my position doesn't move and full screen isn't full screen". The tap did not move the item. Full screen is not full screen: his phone screenshot of the Spring Jewel Spinner piece page shows the scene in a band with a blue area below it.
+     3. CONFIRMED PASS: find the media library from the menu. Owner's words: "Pass".
+     4. CONFIRMED PASS: thumbnails of Proof 3 and Proof 4 after the backfill. Owner's words: "Pass, all have thumbnails on the Home Screen".
+     5. CONFIRMED CLOSED ON THE FILE COUNT, per the item's own rule: page the media library. The owner directed Muse to check it in his signed-in session. The Media library page shows "8 files"; the paging line reads "Page 1 of 1"; Previous and Next are both disabled. 8 files is under the 24-file single-page bound. No second page exists to test. No filler files were uploaded. The paging controls exist and are correctly disabled for one page.
+     6. CONFIRMED FAIL: keyboard walk of placement and the library. Owner's words: "It doesn't work with the selected piece (same as I used for the mobile task). I can't move anything in the 3D editor, which is also a requirement. There is no intuitive way for me to click and drag an item, for instance, or select anything. I don't know if that is even possible." His judgment as stated: the editor move task fails for him, on the same piece as the phone task; he found no workable select or move path. This repeats the slice 15 finding (moving a placed item is not intuitive), now on the production build.
+     7. CONFIRMED PARTIAL: phone-width pass on a real phone. Owner's words: "They look right but I'm not logging in." Layout PASS on the pages he opened, signed out. The signed-in pages on the phone are NOT CHECKED; he did not sign in on the phone.
+     8. CONFIRMED ACCEPTABLE: the owner's judgment on the blank wait. Owner's words: "The wait looks acceptable to me."
+   - NOT CHECKED: a count of live AI runs; none was reported to this record.
+   - NOT RUN while writing: `npm test` and `npm run check`; this commit changes `docs/ISSUES.md` only.
+
+5. **Criteria and pass test.** NOT YET MET. The automated pass has no failure, with the 375 px width NOT RUN. The automated pass and tasks 1, 3, 4, 5 and 8 stand passed or closed. Tasks 2 and 6 stand FAIL, both on moving a placed item in the editor (phone tap; editor select and move), with a full-screen defect inside task 2. Task 7 stands partial. The two fails are findings for the owner's ruling on where they are fixed; the S16-07.2 merge waits on that ruling. No claim of WCAG conformance, public demand or willingness to pay rests on this walk.
+
+**Ramifications.** The live site now signs in through the production Clerk instance, and the switch signs everyone out. Rolling back means restoring the old keys and the recorded ID together.
 
 #### Prompt S16-07.2: merge of `docs/slice-16-deploy`
 
