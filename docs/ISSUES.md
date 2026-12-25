@@ -30240,7 +30240,7 @@ Merge gate: `npm test` on augmentrart_s17_run_165135 passed 494, failed 0, skipp
 - **Depends on:** S17-00 merged; ruling 4 only if the probe fails
 - **Creates:** tests
 - **Changes:** `src/server/ai/generate.ts`, `src/server/ai/providers/mistral.ts`, `src/server/ai/stub.ts`, `src/core/aiInstructions.ts`, `src/core/aiRules.ts`, `src/server/features/ai/routes.ts`, `src/server/app.ts`, `src/web/features/create/`, `src/web/features/editor/`, `src/web/aiSentences.ts`, `src/web/styles.css`, the three documents
-- **GitHub number:** not yet created
+- **GitHub number:** #218
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
 - **Status:** Open
 - **Source anchor:** slice 17 scope (b)
@@ -30277,8 +30277,18 @@ The single run. It costs one metered call on the owner's key.
 **5. Criteria and pass test**
 **Pass test:** the call finishes, the answer passes the edit answer check, and the change it names shows that the picture was read. Fail: stop, record what failed, and put ruling 4 to the owner.
 
+**Result, Dec 25, 2026 — FAIL (CONFIRMED).** The single request attempt returned `URLError`. No answer was received, so the edit answer check could not pass and no change was named. Whether the provider received or billed the request is unknown. No retry was made.
+
+**Probe record**
+
+1. **Deliverables.** This record and the correction to GitHub issue #218 only. The owner confirmed deployed provider `mistral` and model `mistral-small-latest` in the conversation. A key was present in the local secret store.
+2. **Functionalities.** No user-facing changes.
+3. **Data structures and algorithms.** An external script generated a 64 × 64 PNG of a red circle on white and sent it beside the app's visual-object edit instructions and strict edit schema. The prompt was “Change the shape in the picture to blue. Update the HTML shape name to match the picture and set its color to blue.” The request included a small HTML/CSS piece.
+4. **Testing.** One request attempt returned `URLError`. No response was available for `checkEditAnswer`.
+5. **Criteria and pass test.** Fail. The call did not finish with an answer, the edit check could not pass, and no answer change demonstrated picture recognition.
+
 **Ramifications**
-No build entry assumes vision before this passes. A later model change needs the probe again.
+Ruling 4 is now open for the owner. The recorded recommendation is choice 1, change the model on the same provider. No new model was chosen. No build entry assumes vision before a passing probe; another attempt requires owner approval.
 
 #### Prompt S17-04.2: build
 
