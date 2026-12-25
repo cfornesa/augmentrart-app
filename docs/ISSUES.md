@@ -30242,7 +30242,7 @@ Merge gate: `npm test` on augmentrart_s17_run_165135 passed 494, failed 0, skipp
 - **Changes:** `src/server/ai/generate.ts`, `src/server/ai/providers/mistral.ts`, `src/server/ai/stub.ts`, `src/core/aiInstructions.ts`, `src/core/aiRules.ts`, `src/server/features/ai/routes.ts`, `src/server/app.ts`, `src/web/features/create/`, `src/web/features/editor/`, `src/web/aiSentences.ts`, `src/web/styles.css`, the three documents
 - **GitHub number:** #218
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** slice 17 scope (b)
 - **Target user profiles:** Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** the create screen and the editor's AI box.
@@ -30331,7 +30331,7 @@ vision CONFIRMED for mistral-medium-latest. S17-04.2 builds with `mistral-medium
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `feat/ai-reference-image`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The image part at the one door, the attach control in both AI boxes, the size and type check, and tests.
@@ -30368,7 +30368,7 @@ Image runs cost more than text runs; the price is measured at the walk, not assu
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/ai-reference-image`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** The build merged and S17-04 closed out.
 **2. Functionalities** As S17-04.2.
@@ -30376,6 +30376,16 @@ Image runs cost more than text runs; the price is measured at the walk, not assu
 **4. Testing** Tips and file list as reported; `git diff --check` clean; `npm test` on a fresh database (the S17-04.2 rule) and `npm run check`.
 **5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all S17-04 status lines read Closed.
 **Ramifications** Deploys only together with S17-05, in S17-07.
+
+**Merge result**
+
+1. **Deliverables.** CONFIRMED. Merged `feat/ai-reference-image` at `9bb5b666263d91d2cbbd9aa537607ed80de7c5ef`; S17-04 closed.
+2. **Functionalities.** As S17-04.2. The hosted sign-in path is proven at the S17-07 walk, not here.
+3. **Data structures and algorithms.** No change beyond the build. The server entry changed only its model default line under the owner's recorded widening.
+4. **Testing.** Build evidence: 498 passed, 0 failed, 0 skipped; routes 56 of 56 on `augmentrart_s17_run_172103`, full suite on `augmentrart_s17_run_172109`. Both AI boxes passed browser checks at 375 and 1280 with simulated sign-in; Clerk credentials were absent. The earlier focused-run 404 in “AI script check: edit valid script” had no captured body; LIKELY the known S16-05 class. Merge: 498 passed, 0 failed, 0 skipped on `augmentrart_s17_run_172634`; `npm run check` and `git diff --check` passed.
+5. **Criteria and pass test.** CONFIRMED. The merged tree equals the build tip and all S17-04 status lines read Closed.
+
+**Ramifications.** Issue #218 can close on the owner's verified report. Deploys with S17-05 in S17-07.
 
 ### S17-05: Run record and run history
 
