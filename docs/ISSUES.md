@@ -29631,6 +29631,35 @@ S16-07 starts only after this merge; F1's hold on the deploy lifts here.
 
 **Planning record (S16-00, Dec 24, 2026).** Fresh clone made for this run; origin `https://github.com/cfornesa/augmentrart-app.git`; planned against `main` at `afbbf3256da5d422b95f1f795796e544f69a2886`; branch `docs/slice-16-planning`. Tool Claude Code, running model `claude-sonnet-5-6` (the starter names Claude Sonnet 5.5). Status-line pattern `^- \*\*Status:\*\* ` (grep -E, line start): 579 before, 604 after; the 25 new lines are all in slice 16 and all Open (per entry: S16-00 3, S16-01 3, S16-02 3, S16-03 3, S16-04 3, S16-05 4, S16-06 3, S16-07 3). 17 prompts, each with five parts. NOT RUN: `npm test`, `npm run check`. NOT CHECKED: the live site, production data, the Clerk dashboard settings.
 
+## Standalone lane: Celestial theme
+
+(New lane, Dec 25, 2026, owner ruling. It is not a slice, joins no slice, waits for no slice and blocks nothing. Plan: `docs/celestial-theme-plan.md`.)
+
+### THEME-01: Celestial theme: rotating sky as an editable admin theme
+
+- **Status:** Open
+- **Depends on:** nothing
+- **Target user profiles:** Curious Visitor first (the sky is the first impression), then the site owner as theme editor in `/admin`
+- **What must not break:** every current page, control and setting works with the theme off and with the theme on; contrast, focus order, keyboard reach, accessible names and reduced motion hold or improve
+
+**1. Deliverables.** The plan document `docs/celestial-theme-plan.md`. Then, as the lane's build scope (plan section 5), none started: T1 sky layer and guards (`feat/theme-01-1-sky-layer`); T2 store, routes and sky fields (`feat/theme-01-2-sky-settings`); T3 page colours and fonts (`feat/theme-01-3-tokens-fonts`); T4 per-page extras the owner names (optional, `feat/theme-01-4-extras`); T5 deploy, walk and document close-out (`docs/theme-01-walk`).
+
+**2. Functionalities.** A visitor sees a turning, twinkling sky with nebula washes, an astrolabe grid and shooting stars behind the ordinary pages, and can pause it. The owner turns it on or off, sets colours, fonts, star and galaxy rotation, nebula drift, shooting stars and density in `/admin`, and resets to the Augment Humankind values. Reduced motion stills the sky; weak devices get less motion.
+
+**3. Data structures and algorithms.** New `platform_sky_theme` single-row JSONB table; `core/skyTheme.ts` (defaults, ranges, validation, fallback reads, contrast check); `GET /api/sky-theme`, `PUT` and `DELETE /api/admin/sky-theme`, mounted before the admin router; `server/features/sky` and `web/features/sky`; one fixed `aria-hidden` layer behind content. The room look is not touched.
+
+**4. Testing.** Existing suites unchanged and green, browser specs run with the sky on and off (plan section 6). New: core validation and contrast tests, store and route guard tests, browser tests for motion, reduced motion, low power and pause, a frame-rate reading on a heavy piece page, and the owner's deployed walk with a signed-in admin save and reset.
+
+**5. Criteria and pass test.** The plan document is merged. T1 to T3 and T5 are merged, each passing its pass line in plan section 5 (T4 only if the owner names an extra). On augmentrart.com the sky rotates, every listed field changes it and reset restores it, and the plan section 6 walk shows the same controls, names and tab order (plus Pause), no contrast below today's or below 4.5:1 and no frame-rate loss, with the theme off and on.
+
+**Planning record (THEME-01, Dec 25, 2026).** Tool Claude Code, running model `claude-sonnet-5-6` (the starter names Claude Sonnet 5.5), Plan Mode, documents only. Branch `docs/celestial-theme-plan`, from `main` at `dab2baf761848660b136a4acdcdf9611b4268104`, fresh clone.
+
+1. **Deliverables.** The plan document and this section, in one commit. No code, GitHub issue, deploy or publish.
+2. **Functionalities.** A runner can take any build step with its scope, branch and pass line; the owner has three open questions (plan section 7).
+3. **Data structures and algorithms.** None built.
+4. **Testing.** Read only: the Augment Humankind sources at `d1d07b336fdd900557cc439796f502fd93205a15` and AugmentrART at the pin. `npm test`, `npm run check` and browser checks are NOT RUN.
+5. **Criteria and pass test.** Status-line pattern `^- \*\*Status:\*\* `: 607 before, 608 after (607 + THEME-01). Open 0 before, 1 after; Closed 604 before and after; 3 other lines (2 Review, 1 Passed) unchanged. The diff is the plan document and `docs/ISSUES.md` only.
+
 ## Slice 17: Photo pieces and AI image context
 
 (New slice, Dec 24, 2026, pass 9, owner ruling, Choice A.)
