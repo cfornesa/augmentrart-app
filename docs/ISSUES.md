@@ -29758,9 +29758,11 @@ Read-only at `a42073ed43582076527ad9bbde7a80e21f3f30dd`. CONFIRMED in code unles
 
 ### Slice 17 open rulings
 
-Prepared by S17-00. **None is settled.** Recording an answer is a ruling, not a go to build.
+Prepared by S17-00. Rulings 1, 2 and 5 are RULED (owner, Dec 25, 2026); ruling 3 stands as written; ruling 4 is open and conditional. The unchosen choices are kept as the record of what was decided against. Recording an answer is a ruling, not a go to build.
 
 #### Ruling 1: the permitted save
+
+**RULED (owner, Dec 25, 2026, choice A): choice 2.** A save writes a drawing layer held apart from the piece, one layer per piece. Saving needs sign-in. A signed-out visitor may draw where the piece setting allows it, may screenshot, and saves nothing. Unsaved drawing is discarded on leaving or reload, with the plain line below. A save replaces the layer; a save against an older layer is refused and reloads. The piece owner may clear the drawing.
 
 **Context.** Only a piece's owner writes versions today, and each save adds a version row. Nobody else writes to a piece. Thumbnails are per version. Ruled: not saved by default; saved only when the user permits it; who may press save follows who may draw.
 
@@ -29777,6 +29779,8 @@ In all choices, unsaved drawing is discarded on leaving or reload, with the line
 **Changes if:** the owner wants signed-out saves and accepts that risk (1), or drawings should have history (3).
 
 #### Ruling 2: the photo background, where it lives and what happens to it
+
+**RULED (owner, Dec 25, 2026, choice A): choice 1.** The background is a media library file named by the piece. Unpublishing stops the file being public by the standing file rule. Deleting the piece (soft) leaves the file in the library. Changing the photo makes a new version that names the new file; the old file stays. A saved drawing records its photo's file ID and shows only over that photo; changing the photo hides it, changing back shows it; nothing is erased.
 
 **Context.** A library file is already public only while a public piece's current version names it, is listed under "Used in", goes into the ZIP, is captured into thumbnails, and can be replaced in place. The slice scope says the artist picks one of their uploaded photos.
 
@@ -29804,6 +29808,8 @@ Where ruling 1 is choice 1 or 2, a saved drawing records its photo's file ID and
 
 #### Ruling 4: if the vision probe fails
 
+**OPEN and conditional.** It wakes only if the S17-04 vision probe fails. Choice 1 stays a recommendation, not a ruling.
+
 **Context.** The configured provider is Mistral, default model `mistral-small-latest`. That it accepts an image and returns the strict JSON answer is an ASSUMPTION. The probe is S17-04.1: one call with a small test picture and the edit answer shape. It costs one metered run on the owner's key and does not count against the app limits.
 
 **Choices, with ramifications.**
@@ -29816,6 +29822,8 @@ Where ruling 1 is choice 1 or 2, a saved drawing records its photo's file ID and
 **Changes if:** no vision model of the provider returns the strict shape (then 3).
 
 #### Ruling 5: the run history, and what "delete the record" does
+
+**RULED (owner, Dec 25, 2026, choice A): choice 1.** A signed-in history, "AI pictures you sent", lists only runs that carried a reference: date, prompt, picture, result, Delete. Prompt and picture are stored in new `ai_runs` columns under S17-05. Delete clears the prompt and the picture and keeps the bare run row, so the 50 and 200 limit counts hold. Text-only runs store nothing new.
 
 **Context.** No run history exists, `ai_runs` stores no prompt, and nothing deletes a run. The 24-hour limits count `ai_runs` rows.
 
@@ -29830,7 +29838,7 @@ Account deletion in this app is soft, so under any choice stored records remain,
 **Why not:** 2 keeps more than was ruled; 3 gives no way to delete.
 **Changes if:** the owner wants one history of all prompts.
 
-**Which entries wait.** S17-01: ruling 2. S17-02: none. S17-03: rulings 1 and 2. S17-04: ruling 4, only if the probe fails. S17-05: ruling 5, on the ruling 3 rule. S17-06 and S17-07: what was built under them.
+**Which entries wait.** S17-04 alone, on ruling 4, and only if the probe fails. S17-01, S17-02, S17-03 and S17-05 wait on no ruling; S17-05 stands on the ruling 3 rule. S17-06 and S17-07 take what was built under them.
 
 ### S17-00: Slice 17 planning pass
 
@@ -29876,6 +29884,21 @@ None built.
 **Ramifications**
 S17-01, S17-03 and S17-05 wait on rulings before their build prompts are sent. The pass ran in a fresh clone, `augmentrart-s17-planning`, from the pinned `main`; the prompt named no folder.
 
+#### Prompt S17-00.1 continuation: ruling record
+
+- **Kind:** ruling record
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5 (ran as Claude Sonnet 5.6)
+- **Mode:** Regular mode, Medium reasoning
+- **Branch:** `docs/slice-17-planning`
+
+**1. Deliverables** The owner's ruling recorded on rulings 1, 2 and 5 ("Yes, I will choose A.", Dec 25, 2026: all recommendations stand), and the waits-on lines of S17-01, S17-03 and S17-05 settled.
+**2. Functionalities** None built.
+**3. Data structures and algorithms** None built. The planned shapes already match the chosen choices.
+**4. Testing** `git diff --check`; the diff from `59c0e0236fa2126dbfd3852998df91709c4c900e` holds `docs/ISSUES.md` only; status lines counted.
+**5. Criteria and pass test** **Pass test:** rulings 1, 2 and 5 read RULED with their choice numbers, ruling 4 reads open and conditional, ruling 3 is unchanged, and the counts stay 634 total, 26 Open, 605 Closed, with 26 Open in slice 17.
+**Ramifications** This supersedes the S17-00.1 note that S17-01, S17-03 and S17-05 wait on rulings. A record of a ruling is not a go to build. Under ruling 1 choice 2, a signed-out visitor's drawing is never stored.
+
 #### Prompt S17-00.2: merge of `docs/slice-17-planning`
 
 - **Kind:** merge
@@ -29894,7 +29917,7 @@ S17-01, S17-03 and S17-05 wait on rulings before their build prompts are sent. T
 
 ### S17-01: Photo piece type
 
-- **Depends on:** S17-00 merged; ruling 2 recorded
+- **Depends on:** S17-00 merged. Ruling 2 is settled (choice 1, Dec 25, 2026).
 - **Creates:** feature module `src/server/features/photo/` and `src/web/features/photo/`, `src/core/photoPiece.ts`, tests
 - **Changes:** `src/core/pieceRegistry.ts`, `src/server/features/ai/routes.ts` (the two settings are not AI-writable), `src/server/app.ts`, `src/web/App.tsx`, the workspace and editor screens' entry points, `src/web/styles.css`, the three documents
 - **GitHub number:** not yet created
@@ -29926,7 +29949,7 @@ Two registry settings, the photo piece creation path, change photo, the owner's 
 From the workspace, "New photo piece" picks one ready photo from the media library and makes a draft that shows the whole photo. The owner can change the photo and set who can draw: "No one" (default), "Only me", "Signed-in people", "Anyone". Publishing works as for any piece.
 
 **3. Data structures and algorithms**
-Registry settings `piece-type` (`code` default, `photo`) and `drawing` (`off` default, `owner`, `signed-in`, `anyone`). A core function writes the piece code from a file ID: the settings element and one full-size element that shows `/files/<id>` contained, never cropped. The file ID is also a media reference. Changes are ordinary new versions. The AI settings target refuses a change to either key; other targets already refuse setting changes. Under ruling 2 choice 2, storage, serving and capture are re-planned before this build.
+Registry settings `piece-type` (`code` default, `photo`) and `drawing` (`off` default, `owner`, `signed-in`, `anyone`). A core function writes the piece code from a file ID: the settings element and one full-size element that shows `/files/<id>` contained, never cropped. The file ID is also a media reference. Changes are ordinary new versions. The AI settings target refuses a change to either key; other targets already refuse setting changes. Ruling 2 is settled at choice 1.
 
 **4. Testing**
 Failing-first tests: creation rejects another artist's file and a non-image; the photo file is public only while the piece is published; an AI edit cannot change either setting; existing pieces read `code` and `off`. Browser check at 375 and 1280 of the piece page and the thumbnail. Each test run uses one fresh disposable database `augmentrart_s17_run_HHMMSS`, checked not to exist first, never reused and never dropped, on the local Postgres default connection (probe with `psql -d postgres -Atc "SELECT datname FROM pg_database"`, `template1` as fallback; no `DATABASE_URL` line in any `.env` is presumed; a password prompt or refusal stops the entry; no database value leaves the machine or enters a report). `npm test` and `npm run check` pass.
@@ -30043,7 +30066,7 @@ A scaled-down screenshot of a very large photo is smaller than the photo.
 
 ### S17-03: Permitted save
 
-- **Depends on:** S17-02 merged; rulings 1 and 2 recorded. Written for ruling 1 choices 1 and 2; under choice 3 or 4 this entry is re-planned before build.
+- **Depends on:** S17-02 merged. Ruling 1 is settled (choice 2) and ruling 2 is settled (choice 1), Dec 25, 2026; lines naming ruling 1 choice 1 do not apply.
 - **Creates:** one numbered migration (next free number at build time), routes and data access for saved drawings, tests
 - **Changes:** `src/server/features/photo/`, `src/server/db/`, `src/server/app.ts`, `src/web/features/photo/`, the embed composition in `src/web/App.tsx`, the three documents
 - **GitHub number:** not yet created
@@ -30192,7 +30215,7 @@ Image runs cost more than text runs; the price is measured at the walk, not assu
 
 ### S17-05: Run record and run history
 
-- **Depends on:** S17-04 merged; ruling 5 recorded (written for choice 1; choice 2 widens the list, choice 3 removes the screen)
+- **Depends on:** S17-04 merged. Ruling 5 is settled (choice 1, Dec 25, 2026); the entry stands on the ruling 3 rule as written.
 - **Creates:** one numbered migration (next free number at build time), read and delete routes, the history screen, tests
 - **Changes:** `src/server/db/aiStore.ts`, `src/server/features/ai/routes.ts`, a web feature module for the history, `src/web/App.tsx`, the account or workspace link to it, `src/web/styles.css`, the three documents
 - **GitHub number:** not yet created
