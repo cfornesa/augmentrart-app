@@ -30022,7 +30022,7 @@ passed with approved Mach port access. No hosted deployment was performed.
 - **Depends on:** S17-01 merged
 - **Creates:** the drawing canvas and tool bar in `src/web/features/photo/`, tests
 - **Changes:** `src/web/features/viewer/PieceViewer.tsx` (through `src/web/App.tsx` composition, since features do not import each other), `src/web/components/WallOverlay.tsx`, `src/web/styles.css`, the three documents
-- **GitHub number:** not yet created
+- **GitHub number:** #216
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
 - **Status:** Open
 - **Source anchor:** slice 17 scope (a); the pass line "drawings show in screenshots whether they are saved or not"
@@ -30061,6 +30061,18 @@ Unit tests for the point mapping at 375 and 1280 and for the access rule (four s
 
 **Ramifications**
 Emulated touch does not judge drawing feel; that is an owner task in S17-07.
+
+**Build result, CONFIRMED:** The page-owned canvas, controls and access tests
+are implemented. The full suite passed 491, failed 0, skipped 0 on
+`augmentrart_s17_run_155612`. TypeScript and `git diff --check` passed.
+Real-app browser checks used seeded photo fixtures on
+`augmentrart_s17_run_155852`. Mouse and emulated touch passed at 375 and
+1280 for drawing, erasing, resizing, keyboard navigation, reload and off.
+The first browser fixture run on `augmentrart_s17_run_155722` failed
+because the test pointed outside the visible viewport after focusing a
+toolbar button. The test now scrolls the canvas into view before drawing.
+Chromium required permission outside the command sandbox on macOS.
+No simulated API responses were used. Screenshots remain S17-02.2.
 
 #### Prompt S17-02.2: screenshots include the drawing
 

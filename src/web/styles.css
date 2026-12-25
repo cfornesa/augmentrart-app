@@ -1406,3 +1406,17 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .photo-picker label { width: 100%; }
 .photo-picker select { max-width: 100%; border: 1px solid #8794ab; }
 .photo-picker :focus-visible { outline: 3px solid #79c5ff; outline-offset: 3px; }
+
+/* Drawing sits above the page's photo frame. */
+.photo-drawing-frame { position: relative; min-width: 0; }
+.piece-viewer--standalone .photo-drawing-frame,
+.piece-viewer--fullscreen .photo-drawing-frame { flex: 1; min-height: 0; display: flex; }
+.photo-drawing-frame > .piece-frame-wrap { width: 100%; }
+.photo-drawing-canvas { position: absolute; display: block; }
+.photo-drawing { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .75rem 0; color: #f5f2ff; }
+.photo-drawing [role="group"] { display: flex; flex-wrap: wrap; gap: 4px; }
+.photo-drawing button { min-width: 44px; min-height: 44px; padding: 4px 8px; color: #fff; background: #202133; border: 2px solid #a6b5cf; border-radius: 6px; cursor: pointer; }
+.photo-drawing button[aria-pressed="true"] { border-color: #fff; box-shadow: inset 0 0 0 2px #79c5ff; }
+.photo-drawing button:focus-visible { outline: 3px solid #79c5ff; outline-offset: 2px; }
+.photo-drawing button span { display: inline-block; width: 14px; height: 14px; border: 1px solid #fff; border-radius: 50%; margin-right: 4px; }
+.photo-drawing p { margin: 0; color: #f5f2ff; }

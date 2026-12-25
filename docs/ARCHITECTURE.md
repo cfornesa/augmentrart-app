@@ -2521,3 +2521,17 @@ a base-version check. The existing file-serving query exposes a file while
 a published current version names its address. No migration is needed.
 The registry defaults to `piece-type=code` and `drawing=off`. The AI edit
 route rejects changes to either setting.
+
+
+## S17-02.1 drawing surface
+
+**CONFIRMED (build):** The viewer composes the photo feature's page-owned
+canvas around the sandboxed frame. The photo's intrinsic dimensions determine
+the canvas size, capped at 1600 pixels on the longest side. The contained
+rectangle is measured against the frame on resize. Pointer coordinates map
+to canvas pixels. Erasing uses canvas compositing and leaves the frame intact.
+
+**CONFIRMED (build):** The screen checks the drawing setting. For an owner-only
+piece, the signed-in visitor's ownership is checked through the existing
+authenticated editor read. Drawing remains in component memory and is cleared
+when the viewer leaves. No drawing route or storage is added.
