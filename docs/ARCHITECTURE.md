@@ -2510,3 +2510,14 @@ a settings-only change. The gate remains unchanged.
 - **Web:** `src/web/features/sky/` holds the layer, shooting stars, "Pause sky" switch and admin editor; `App.tsx` passes the editor to the admin screen, because features do not import each other. The layer reads the theme once per page load and sets the page colour and font properties on `<html>`.
 - **Read failure:** if the read fails, no sky is drawn: no sky element, no `<html>` class and no "Pause sky". The page also paints plain until the read answers.
 - **Slice 18:** its planning takes this store as given for the owner site layer, and does not make a second theme store (`docs/celestial-theme-plan.md`, section 2.2, overlap note).
+
+## S17-01 photo pieces
+
+**CONFIRMED (build):** `src/core/photoPiece.ts` produces a contained image
+and its media reference. The photo routes check the signed-in artist and
+the file's ownership, image role and readiness. Creation uses the workspace
+draft transaction. Changing a photo uses the editor's versioned save with
+a base-version check. The existing file-serving query exposes a file while
+a published current version names its address. No migration is needed.
+The registry defaults to `piece-type=code` and `drawing=off`. The AI edit
+route rejects changes to either setting.

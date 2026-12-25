@@ -1401,3 +1401,8 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .editor-preview__cancel { position: absolute; top: 8px; right: 8px; min-height: 44px; }
 .media-picker__grid button:focus-visible { outline: 3px solid var(--accent, #68aaff); outline-offset: 2px; }
 .media-picker__actions button[aria-disabled="true"] { opacity: .6; }
+
+.photo-picker { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: 1rem; }
+.photo-picker label { width: 100%; }
+.photo-picker select { max-width: 100%; border: 1px solid #8794ab; }
+.photo-picker :focus-visible { outline: 3px solid #79c5ff; outline-offset: 3px; }
