@@ -30394,7 +30394,7 @@ Image runs cost more than text runs; the price is measured at the walk, not assu
 - **Changes:** `src/server/db/aiStore.ts`, `src/server/features/ai/routes.ts`, a web feature module for the history, `src/web/App.tsx`, the account or workspace link to it, `src/web/styles.css`, the three documents
 - **GitHub number:** #219
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** slice 17 scope (b); rulings 3 and 5
 - **Target user profiles:** Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** a new signed-in screen.
@@ -30412,7 +30412,7 @@ Image runs cost more than text runs; the price is measured at the walk, not assu
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `feat/ai-run-history`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 The migration, storage at run reservation, the routes, the screen "AI pictures you sent", and tests.
@@ -30453,12 +30453,16 @@ The database grows by up to 2 MB per picture run until the user deletes it. Data
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/ai-run-history`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** The build merged and S17-05 closed out.
 **2. Functionalities** As S17-05.1.
 **3. Data structures and algorithms** No change beyond the build.
-**4. Testing** Tips and file list as reported; `git diff --check` clean; `npm test` on a fresh database (the S17-05.1 rule) and `npm run check`.
+**4. Testing** CONFIRMED: pinned tips and the 44-file diff (442 insertions, 53 deletions) matched the build record. Merge `463bfb3f81a76fbb967cc610713595cdeff604ac` has the pinned parents and the build tip's exact tree.
+
+The final build runs on `augmentrart_s17_run_174305` and `augmentrart_s17_run_174315` each passed 499, with 0 failed and 0 skipped. The stop history was the migration-test grant, the “relative import” and “own origin absolute” failures, the LIKELY listener collision diagnosis, and the listener bind fix across test fixtures with product code untouched. Three focused runs passed 56/56. Browser checks passed at 375 and 1280 with simulated sign-in and the real API. Hosted sign-in is proven at the S17-07 walk. Migration 0021 reaches production in S17-07.
+
+This merge's `npm test` passed 499, with 0 failed and 0 skipped, on fresh `augmentrart_s17_run_174658`. `npm run check` and `git diff --check` passed.
 **5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all S17-05 status lines read Closed.
 **Ramifications** The migration reaches production in S17-07.
 
