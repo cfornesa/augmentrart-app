@@ -59,6 +59,35 @@ export async function composePieceCamera(image: string, frame: HTMLIFrameElement
   return new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No picture')), 'image/png'));
 }
 
+// Photo screenshots use the frame's displayed coordinates, including its contain margins.
+async function composePhotoDrawing(image: string, frame: HTMLIFrameElement): Promise<string> {
+  const drawing = frame.closest('.photo-drawing-frame')?.querySelector<HTMLCanvasElement>('.photo-drawing-canvas');
+  const limit = 2_800_000;
+  if (!drawing && image.length <= limit) return image;
+  const piece = new Image();
+  await new Promise<void>((resolve, reject) => { piece.onload = () => resolve(); piece.onerror = reject; piece.src = image; });
+  const bounds = frame.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) throw new Error('No frame bounds');
+  const layer = drawing?.getBoundingClientRect();
+  let scale = 1;
+  for (let attempt = 0; attempt < 12; attempt++, scale *= .85) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(piece.width * scale));
+    canvas.height = Math.max(1, Math.round(piece.height * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('No canvas');
+    context.drawImage(piece, 0, 0, canvas.width, canvas.height);
+    if (drawing && layer) {
+      const sx = canvas.width / bounds.width, sy = canvas.height / bounds.height;
+      context.drawImage(drawing, (layer.left - bounds.left) * sx, (layer.top - bounds.top) * sy,
+        layer.width * sx, layer.height * sy);
+    }
+    const result = canvas.toDataURL('image/png');
+    if (result.length <= limit) return result;
+  }
+  throw new Error('Picture too large');
+}
+
 // Capture the displayed sandbox frame. Replies are accepted only from that frame
 // and for the outstanding request.
 export function useFrameCapture(frame: RefObject<HTMLIFrameElement | null>, slug: string | undefined) {
@@ -81,11 +110,14 @@ export function useFrameCapture(frame: RefObject<HTMLIFrameElement | null>, slug
       if (!current || event.source !== current.source || event.source !== frame.current?.contentWindow ||
         event.data?.type !== 'augmentrart:thumbnail' || event.data.request !== current.request) return;
       const image = event.data.image;
-      if (image !== null && (typeof image !== 'string' || !image.startsWith('data:image/png;base64,') || image.length > 2_800_000)) return;
+      const photoFrame = frame.current?.closest('.photo-drawing-frame') ? frame.current : null;
+      if (image !== null && (typeof image !== 'string' || !image.startsWith('data:image/png;base64,') ||
+        image.length > (photoFrame ? 32_000_000 : 2_800_000))) return;
       clearTimeout(current.timer); pending.current = null; setCapturing(false);
       if (image === null) { setCaptureFailed(true); return; }
       try {
-        const blob = await composePieceCamera(image, frame.current);
+        const picture = photoFrame ? await composePhotoDrawing(image, photoFrame) : image;
+        const blob = await composePieceCamera(picture, frame.current);
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url; link.download = `${slug}.png`;

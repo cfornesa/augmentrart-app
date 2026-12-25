@@ -2535,3 +2535,10 @@ to canvas pixels. Erasing uses canvas compositing and leaves the frame intact.
 piece, the signed-in visitor's ownership is checked through the existing
 authenticated editor read. Drawing remains in component memory and is cleared
 when the viewer leaves. No drawing route or storage is added.
+
+## S17-02.2 photo screenshots
+
+**CONFIRMED (build):** `WallOverlay.tsx` composites the page-owned drawing
+in frame coordinates before applying the existing camera composition.
+Photo screenshots over 2,800,000 characters are scaled to fit that limit.
+Code-piece capture and thumbnail paths retain their existing limits.

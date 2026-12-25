@@ -1032,3 +1032,9 @@ Eraser and eight named colours when the drawing setting permits. Buttons
 announce their pressed state and support arrow navigation within each group.
 With no tool selected the canvas does not intercept swipes. The tools state
 that freehand drawing needs a pointer and that drawings are not saved.
+
+### S17-02.2 photo screenshots
+
+**CONFIRMED (build):** Take screenshot includes the current drawing at its
+displayed position. Oversized photo screenshots may have reduced resolution.
+The drawing remains unsaved.

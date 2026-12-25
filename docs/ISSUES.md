@@ -30101,6 +30101,30 @@ Failing-first: a screenshot with strokes holds the stroke colour at the drawn po
 **Ramifications**
 A scaled-down screenshot of a very large photo is smaller than the photo.
 
+**Build result, CONFIRMED:** The screenshot path now composites the page
+drawing over the frame picture before camera composition. The capture helper
+is `src/web/components/WallOverlay.tsx`; thumbnail capture is unchanged.
+A 4000×3125 noisy photo in a 1280×1000 capture measured 2,876,666
+characters before the fix. The real-app large JPEG probe produced 4,563,794
+characters at 1280. Oversized photo captures are scaled down to fit
+2,800,000 characters to bound the downloaded PNG size. The screenshot can
+therefore be smaller than the photo. Code-piece limits remain unchanged.
+
+**Testing result, CONFIRMED:** Real-app Chromium probes passed at 375 and
+1280 for stroke colour, photo colour and download. The full suite passed 491,
+failed 0, skipped 0 on `augmentrart_s17_run_161010`. TypeScript and
+`git diff --check` passed. The browser run passed on
+`augmentrart_s17_run_161030`. Existing camera and capture tests passed.
+
+**Browser probe attempts:** `augmentrart_s17_run_160509` hit a listener
+collision. `augmentrart_s17_run_160728` exposed a browser evaluation
+helper error and an oversized source file. `augmentrart_s17_run_160752`
+and `augmentrart_s17_run_160817` used a source exceeding the image
+fetch limit. `augmentrart_s17_run_160831` reproduced the missing stroke
+and failed large download before the fix. `augmentrart_s17_run_160923`
+and `augmentrart_s17_run_160944` exposed antialiasing in the stroke
+sample; the probe now samples a filled region with a small colour tolerance.
+
 #### Prompt S17-02.3: merge of `feat/photo-drawing`
 
 - **Kind:** merge
