@@ -29937,7 +29937,7 @@ S17-01, S17-03 and S17-05 wait on rulings before their build prompts are sent. T
 - **Changes:** `src/core/pieceRegistry.ts`, `src/server/features/ai/routes.ts` (the two settings are not AI-writable), `src/server/app.ts`, `src/web/App.tsx`, the workspace and editor screens' entry points, `src/web/styles.css`, the three documents
 - **GitHub number:** 215
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
-- **Status:** Open
+- **Status:** Closed
 - **Source anchor:** slice 17 scope (a)
 - **Target user profiles:** Curious Visitor, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** the web app: an artist can make and publish a photo piece.
@@ -29955,7 +29955,7 @@ S17-01, S17-03 and S17-05 wait on rulings before their build prompts are sent. T
 - **Model:** GPT Luna 6.1
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `feat/photo-piece-type`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables**
 Built the photo feature routes and picker, core photo code, registry settings,
@@ -30008,14 +30008,14 @@ passed with approved Mach port access. No hosted deployment was performed.
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
 - **Branch:** `feat/photo-piece-type`
-- **Status:** Open
+- **Status:** Closed
 
-**1. Deliverables** The build merged and S17-01 closed out.
+**1. Deliverables** Merged `feat/photo-piece-type` into `main` with merge commit `cd1d14438072764fe30c3e00482ab44b5c3b3bc8` and closed S17-01.
 **2. Functionalities** As S17-01.1.
 **3. Data structures and algorithms** No change beyond the build.
-**4. Testing** Tips and file list as reported; `git diff --check` clean; `npm test` on a fresh `augmentrart_s17_run_HHMMSS` database (the S17-01.1 rule) and `npm run check`.
-**5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all S17-01 status lines read Closed.
-**Ramifications** Not live until S17-07.
+**4. Testing** **CONFIRMED:** The merge tree equals the build tip. Build runs `augmentrart_s17_run_154215` returned 487 passed, 2 failed, 0 skipped. The two failing tests were not named in the build report, so their class stands UNVERIFIED. `augmentrart_s17_run_154348` and `augmentrart_s17_run_154502` each returned 489 passed, 0 failed, 0 skipped. This merge's `npm test` on `augmentrart_s17_run_154951` returned 489 passed, 0 failed, 0 skipped. `npm run check` and `git diff --check` passed.
+**5. Criteria and pass test** **CONFIRMED:** Both merge parents and tree equality were verified, all gates passed, and all three S17-01 status lines read Closed.
+**Ramifications** The photo-public failing-first test was not observed failing first: the existing public-file rule already covered photos. The test stands and passes. The build's browser check used simulated API responses. Real-path proof is deferred to the S17-07 deployed walk and is not claimed here.
 
 ### S17-02: Drawing surface and screenshots
 
