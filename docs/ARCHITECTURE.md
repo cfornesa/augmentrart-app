@@ -2487,3 +2487,14 @@ verified. The record is in `docs/ISSUES.md`, S16-07.1.
 check on keywords, but the saved edit must change registered settings only.
 The no-helper test rejects HTML content, CSS and JavaScript changes and accepts
 a settings-only change. The gate remains unchanged.
+
+## Celestial theme (THEME-01)
+
+**CONFIRMED (read in the source at `0f2ca62`).**
+
+- **Store:** table `platform_sky_theme`, one row (`id = 1`) holding the theme as JSONB (migration `0019_platform_sky_theme.sql`); access in `src/server/db/skyThemeStore.ts`. No row means the defaults apply, and reset deletes the row.
+- **Core:** `src/core/skyTheme.ts` holds the type, defaults, ranges and motion rules; `validSkyTheme` for writes (every key, in range, no unknown key); `skyTheme` for reads (each bad or missing value falls back to its own default); and the contrast check (`lowContrast`, against the background with all three washes at peak).
+- **Routes:** `src/server/features/sky/routes.ts`: public `GET /api/sky-theme`; `PUT` and `DELETE /api/admin/sky-theme` with the admin 503, 401, 403 guard. A low-contrast write answers 400 `low_contrast`. The router is mounted before the admin router, whose catch-all would answer 404.
+- **Web:** `src/web/features/sky/` holds the layer, shooting stars, "Pause sky" switch and admin editor; `App.tsx` passes the editor to the admin screen, because features do not import each other. The layer reads the theme once per page load and sets the page colour and font properties on `<html>`.
+- **Read failure:** if the read fails, no sky is drawn: no sky element, no `<html>` class and no "Pause sky". The page also paints plain until the read answers.
+- **Slice 18:** its planning takes this store as given for the owner site layer, and does not make a second theme store (`docs/celestial-theme-plan.md`, section 2.2, overlap note).
