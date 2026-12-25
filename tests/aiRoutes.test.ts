@@ -50,24 +50,26 @@ function fixture(options: { configured?: boolean; result?: AiResult<AiCreateAnsw
     },
     async softDeleteOwnPiece() { return false; },
   };
+  let reservations = 0;
   const aiStore: AiStore = {
-    async reserve(_artistId, _kind, _model) { return options.reservation ?? { ok: true, id: 1 }; },
+    async reserve(_artistId, _kind, _model) { reservations++; return options.reservation ?? { ok: true, id: 1 }; },
     async finish(id, status, error) { finished.push({ id, status, error }); },
     async remaining() { return { artist: AI_LIMITS.dailyPerArtist, app: AI_LIMITS.dailyApp }; },
   };
+  let lastImage: import('../src/core/aiRules.js').ReferenceImage | undefined;
   let createCalls = 0;
   let editCalls = 0;
   const generator: AiGenerator = {
-    async create() { createCalls++; return options.result ?? { ok: true, value: answer, inputTokens: 12, outputTokens: 34 }; },
-    async edit() { editCalls++; return options.editResult ?? { ok: true, value: { edits: [{ field: 'htmlCode', find: 'Hi', replace: 'Hello' }] }, inputTokens: 12, outputTokens: 34 }; },
+    async create(_prompt, _media, image) { lastImage = image; createCalls++; return options.result ?? { ok: true, value: answer, inputTokens: 12, outputTokens: 34 }; },
+    async edit(_piece, _target, _prompt, _media, image) { lastImage = image; editCalls++; return options.editResult ?? { ok: true, value: { edits: [{ field: 'htmlCode', find: 'Hi', replace: 'Hello' }] }, inputTokens: 12, outputTokens: 34 }; },
   };
-  return { lookup, workspaceStore, editorStore, saved, editSaves, aiStore, finished, generator, get createCalls() { return createCalls; }, get editCalls() { return editCalls; }, configured: options.configured ?? true };
+  return { lookup, workspaceStore, editorStore, saved, editSaves, aiStore, finished, generator, get lastImage() { return lastImage; }, get reservations() { return reservations; }, get createCalls() { return createCalls; }, get editCalls() { return editCalls; }, configured: options.configured ?? true };
 }
 
 async function withServer(run: (url: string, data: ReturnType<typeof fixture>) => Promise<void>, options: Parameters<typeof fixture>[0] = {}, authConfigured = true) {
   const data = fixture(options);
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: '3mb' }));
   app.use('/api', createAiRoutes({
     readers: {
       configured: authConfigured,
@@ -571,7 +573,7 @@ for (const [name, path, code, status] of [
   await withServer(async (url, data) => {
     const response = path === 'create' ? await post(url) :
       await postEdit(url, 'my-world', { baseVersionId: 7, target: 'js', prompt: 'Change the code' });
-    assert.equal(response.status, status);
+    assert.equal(response.status, status, await response.clone().text());
     assert.equal(data.saved.length + data.editSaves.length, status === 201 ? 1 : 0);
     if (status === 502) {
       assert.deepEqual(await response.json(), { error: 'ai_bad_output' });
@@ -657,4 +659,42 @@ test('AI settings edits cannot change photo type or drawing permission', async (
     assert.equal(response.status, 422);
     assert.equal(data.editSaves.length, 0);
   }, { editResult: { ok: true, value: { edits: [{ field: 'htmlCode', find: attribute + '="' + value + '"', replace: attribute + '="' + replacement + '"' }] }, inputTokens: 1, outputTokens: 1 } });
+});
+
+test('reference pictures are checked before reservation and never saved as media', async () => {
+  await withServer(async (url, data) => {
+    const png = Buffer.alloc(2 * 1024 * 1024);
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(png);
+    const image = (bytes: Buffer) => ({ contentType: 'image/png', base64: bytes.toString('base64') });
+    for (const bytes of [Buffer.concat([png, Buffer.from([0])]), Buffer.from('not a picture')]) {
+      const response = await post(url, { prompt: 'A world', image: image(bytes) });
+      assert.equal(response.status, 400);
+      assert.equal(data.reservations, 0);
+      assert.equal(data.createCalls, 0);
+    }
+    const response = await post(url, { prompt: 'A world', image: image(png) });
+    assert.equal(response.status, 201);
+    assert.equal(data.reservations, 1);
+    assert.equal(data.createCalls, 1);
+    assert.deepEqual(data.lastImage, image(png));
+    assert.ok(!JSON.stringify(data.saved).includes(png.toString('base64')));
+    assert.equal(data.saved[0]?.content?.mediaRefs, undefined);
+  });
+});
+
+test('reference images reach edits and are rejected on click repairs', async () => {
+  await withServer(async (url, data) => {
+    const image = { contentType: 'image/gif', base64: Buffer.from('GIF89a').toString('base64') };
+    const edit = await postEdit(url, 'my-world', { baseVersionId: 7, target: 'html', prompt: 'Say hello', image });
+    assert.equal(edit.status, 201);
+    assert.deepEqual(data.lastImage, image);
+    assert.ok(!JSON.stringify(data.editSaves).includes(image.base64));
+    const repair = await fetch(url + '/api/ai/pieces/my-world/repairs/click-placement', {
+      method: 'POST', headers: { authorization: 'Bearer user-1', 'content-type': 'application/json' },
+      body: JSON.stringify({ baseVersionId: 7, image }),
+    });
+    assert.equal(repair.status, 400);
+    assert.equal(data.reservations, 1);
+    assert.equal(data.editCalls, 1);
+  });
 });

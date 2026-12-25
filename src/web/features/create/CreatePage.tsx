@@ -1,9 +1,9 @@
 import MediaPicker, { type PickerFile, type PickerQuery } from '../../components/MediaPicker.js';
 import { type MediaRef } from '../../../core/mediaRules.js';
 import { fetchCreateMedia } from './createApi.js';
-import { AI_SENTENCES as sentences } from '../../aiSentences.js';
+import { AI_SENTENCES as sentences, ReferencePicture } from '../../aiSentences.js';
 import { useAuth } from '@clerk/react';
-import { AI_LIMITS } from '../../../core/aiRules.js';
+import { AI_LIMITS, type ReferenceImage } from '../../../core/aiRules.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -11,7 +11,7 @@ import { Link, useNavigate } from 'react-router';
 type AiStatus = { configured: boolean; remainingToday: number };
 type CreateApi = {
   fetchAiStatus(token: string): Promise<AiStatus>;
-  createAiPiece(token: string, prompt: string, refs?: MediaRef[]): Promise<{ slug: string }>;
+  createAiPiece(token: string, prompt: string, refs?: MediaRef[], image?: ReferenceImage): Promise<{ slug: string }>;
 };
 function isApiError(error: unknown): error is Error & { status: number; code: string } { return error instanceof Error && 'status' in error && 'code' in error; }
 
@@ -29,6 +29,7 @@ export default function CreatePage({ api }: { api: CreateApi }) {
     if (!token) throw new Error('sign_in');
     return fetchCreateMedia(token, query);
   }, [getToken]);
+  const [image, setImage] = useState<ReferenceImage>();
   const [words, setWords] = useState('');
   const [running, setRunning] = useState(false);
   const [errorCode, setErrorCode] = useState('');
@@ -78,7 +79,7 @@ export default function CreatePage({ api }: { api: CreateApi }) {
     try {
       const token = await getToken();
       if (!token) { navigate('/sign-in'); return; }
-      const piece = await api.createAiPiece(token, words, refs);
+      const piece = await api.createAiPiece(token, words, refs, image);
       if (here.current) navigate(`/workspace/piece/${encodeURIComponent(piece.slug)}`);
     } catch (cause) {
       if (!here.current || leftForAccount(cause)) return;
@@ -111,6 +112,7 @@ export default function CreatePage({ api }: { api: CreateApi }) {
       <form className="create__form" onSubmit={(event) => void make(event)}>
         <label htmlFor="create-words">Describe the piece you want to see</label>
         <textarea id="create-words" rows={6} placeholder="A night ocean where each tap sends out a ring of light." value={words} readOnly={running} onChange={(event) => setWords(event.target.value)} />
+        <ReferencePicture image={image} onChange={setImage} disabled={running} id="create-reference" />
         <button className="button" type="submit" disabled={off || running || !words.trim()}>Make it</button>
       </form>
       {running && <div className="create__waiting" role="status"><p>Making your piece. This can take a few minutes.</p><p>If you leave, it will appear in your workspace.</p></div>}

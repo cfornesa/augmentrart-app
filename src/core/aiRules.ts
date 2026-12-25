@@ -48,3 +48,6 @@ export function checkEditAnswer(value: unknown, target: AiTarget): AiEditAnswer 
   }
   return value as AiEditAnswer;
 }
+
+export const REFERENCE_IMAGE_LIMIT = 2 * 1024 * 1024;
+export type ReferenceImage = { contentType: 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif'; base64: string };

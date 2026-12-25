@@ -21,7 +21,7 @@ test('create and edit use the selected provider and configured model with struct
   const edited = await createAiGenerator({ apiKey: 'fake-key', providers: { mistral: editProvider } }).edit({ title: 'World', htmlCode: '', cssCode: 'red', generatedCode: '' }, 'css', 'Make it blue');
   assert.deepEqual(edited, { ok: true, value: { edits: [{ field: 'cssCode', find: 'red', replace: 'blue' }] }, inputTokens: 2, outputTokens: 5 });
   assert.equal(seen[1]?.kind, 'edit');
-  assert.equal(seen[1]?.model, 'mistral-small-latest');
+  assert.equal(seen[1]?.model, 'mistral-medium-latest');
 });
 
 test('missing key, stub with real key, and unknown provider fail closed', async () => {
@@ -56,4 +56,32 @@ test('provider outcomes map to named errors and preserve send accounting', async
     assert.equal(result.ok, false);
     if (!result.ok) { assert.equal(result.error, error); assert.equal(result.reachedProvider, reachedProvider); }
   });
+});
+
+test('default model and optional reference reach the provider', async () => {
+  const requests: AiRequest[] = [];
+  const provider: AiProvider = { async generate(request) {
+    requests.push(request);
+    return { text: JSON.stringify({ title: 'World', htmlCode: '<main></main>', cssCode: '', generatedCode: '' }), inputTokens: 1, outputTokens: 1, finish: 'stop' };
+  } };
+  const image = { contentType: 'image/png' as const, base64: 'iVBORw0KGgo=' };
+  const generator = createAiGenerator({ provider: 'mistral', model: '', apiKey: 'fake', stub: '', providers: { mistral: provider } });
+  await generator.create('A world', [], image);
+  await generator.create('A world');
+  assert.equal(requests[0]?.model, 'mistral-medium-latest');
+  assert.deepEqual(requests[0]?.image, image);
+  assert.equal(requests[1]?.image, undefined);
+  await createAiGenerator({ model: 'override', apiKey: 'fake', stub: '', providers: { mistral: provider } }).create('A world');
+  assert.equal(requests[2]?.model, 'override');
+});
+
+test('fixture records the reference without a provider call', async () => {
+  const { createFixtureProvider } = await import('../src/server/ai/stub.js');
+  const seen: AiRequest[] = [];
+  const provider = createFixtureProvider(request => seen.push(request));
+  const image = { contentType: 'image/gif' as const, base64: 'R0lGODlh' };
+  const generator = createAiGenerator({ apiKey: 'fake', stub: '', providers: { mistral: provider } });
+  await generator.create('A world', [], image);
+  assert.deepEqual(seen[0]?.image, image);
+  assert.match(seen[0]?.system ?? '', /reference for the user/);
 });

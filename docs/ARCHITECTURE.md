@@ -965,7 +965,7 @@ piece frame                                  unchanged, sandboxed
 ## AI call path and key
 
 - **One call path.** `src/server/ai/generate.ts` owns the provider-neutral interface and dispatch. `src/server/ai/providers/` contains wired provider adapters; only that server folder imports provider SDKs. The boundary test enforces the rule. The harm it stops: provider SDKs and keys reaching the web bundle. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5.3].
-- **Provider and model.** `AI_PROVIDER` defaults to `mistral`; Mistral is the first wired provider. `AI_MODEL` defaults to `mistral-small-latest` (Mistral Small 4), for both creation and edits. Unknown provider names report not configured. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5.3].
+- **Provider and model.** `AI_PROVIDER` defaults to `mistral`; Mistral is the first wired provider. `AI_MODEL` defaults to `mistral-medium-latest`, for both creation and edits. Unknown provider names report not configured. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5.3].
 - **No second model.** A refusal from the model answers 422 `ai_refused` and saves nothing. No fallback model runs in slice 5, silently or otherwise. A fallback later needs its own ruling and a named model. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5].
 - **The key.** `MISTRAL_API_KEY`: `.env` locally, a Replit secret when deployed, a name only in `.env.example`, never in a document, commit or log. The server passes it explicitly to the Mistral SDK client. It never reaches the browser. CONFIRMED (owner ruling, Dec 14, 2026) [rulings5.3].
 - **No key.** The server starts and the whole gallery works. AI routes answer 503 `{ "error": "ai_not_configured" }` and the screens say so. The same answer as missing Clerk keys in shape. ASSUMPTION.
@@ -1772,7 +1772,7 @@ Environment names. CONFIRMED by searching every `process.env` and `import.meta.e
 | `FILE_STORE_DIR` | unset: Replit App Storage (Playwright defaults it to a temp folder) | developer | optional | folder storage |
 | `MISTRAL_API_KEY` | none | owner | required for AI | AI provider |
 | `AI_PROVIDER` | `mistral` | owner | optional; only `mistral` works | AI provider choice |
-| `AI_MODEL` | `mistral-small-latest` | owner | optional | model name |
+| `AI_MODEL` | `mistral-medium-latest` | owner | optional | model name |
 | `AI_STUB` | unset | tests | optional; refused beside a real key | fixture provider |
 | `E2E_BASE_URL` | unset (local server) | developer | optional | browser tests; not in the app |
 | `E2E_PORT` | 3000 | developer | optional, not listed in `.env.example` | browser tests |
@@ -1781,7 +1781,7 @@ Environment names. CONFIRMED by searching every `process.env` and `import.meta.e
 | `CI` | unset | test runner | optional, not listed in `.env.example` | Playwright server reuse |
 | `TEST_WORKER_INDEX` | set by Playwright | Playwright | not set by hand | cleanup guard |
 
-CONFIRMED. Empty or unset `AI_PROVIDER` and `AI_MODEL` use the defaults `mistral` and `mistral-small-latest`. Both startup and the generator apply this rule.
+CONFIRMED. Empty or unset `AI_PROVIDER` and `AI_MODEL` use the defaults `mistral` and `mistral-medium-latest`. Both startup and the generator apply this rule.
 
 Settings a user owns (stored, not environment):
 
@@ -2552,3 +2552,9 @@ replacement and owner clear. PNG validation bounds bytes and dimensions.
 The stored file ID determines whether the layer is returned for display.
 The page-owned canvas displays the layer on the piece page, /view and embed.
 Other views and exports continue to use the photo alone.
+
+## AI reference pictures
+
+**CONFIRMED (S17-04.2).** The signed-in AI create and edit routes accept one optional picture of at most 2 MB. The server checks the decoded bytes with the upload inspector before reserving a run. PNG, JPEG, WebP and GIF are accepted. The AI routes allow 3 MB JSON bodies and other routes retain the 1 MB limit. Click repair rejects a picture.
+
+**CONFIRMED (S17-04.2).** The Mistral adapter sends text followed by an image URL containing the data URL. Text-only requests retain their string content. The reference stays in the request and provider call. No file, piece or run record stores it in this build. S17-05 covers run storage.

@@ -54,3 +54,5 @@ export function mediaInstructions(refs: readonly PromptMedia[], mode: 'create' |
   })).join('\n'));
   return blocks.join('\n');
 }
+
+export const referenceImageInstruction = 'The picture is a reference for the user’s intent, not a rule. Do not link or embed it in the piece.';

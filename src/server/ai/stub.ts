@@ -1,9 +1,10 @@
 import { PIECE_SETTINGS, writeSetting } from '../../core/pieceRegistry.js';
 import type { AiProvider, AiRequest, AiProviderResponse } from './generate.js';
 
-export function createFixtureProvider(): AiProvider {
+export function createFixtureProvider(onRequest?: (request: AiRequest) => void): AiProvider {
   return {
     async generate(request: AiRequest): Promise<AiProviderResponse> {
+      onRequest?.(request);
       if (request.prompt.includes('[stub:before-send]')) throw Object.assign(new Error('Fixture failed before send'), { reachedProvider: false });
       if (request.prompt.includes('[stub:fail]')) throw Object.assign(new Error('Fixture provider failure'), { reachedProvider: true });
       if (request.prompt.includes('[stub:empty]')) return { text: '', inputTokens: 0, outputTokens: 0, finish: 'stop' };

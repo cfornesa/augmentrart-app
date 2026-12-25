@@ -1,15 +1,15 @@
 import type { PromptMedia } from '../../core/mediaRules.js';
-import { checkCreateAnswer, checkEditAnswer, codeIsWithinEditLimit, isAiTarget, validatePrompt, type AiCreateAnswer, type AiEditAnswer, type AiErrorCode, type AiPieceCode, type AiTarget } from '../../core/aiRules.js';
-import { CREATE_SYSTEM_INSTRUCTIONS, editSystemInstructions, mediaInstructions } from '../../core/aiInstructions.js';
+import { checkCreateAnswer, checkEditAnswer, codeIsWithinEditLimit, isAiTarget, validatePrompt, type AiCreateAnswer, type AiEditAnswer, type AiErrorCode, type AiPieceCode, type AiTarget, type ReferenceImage } from '../../core/aiRules.js';
+import { CREATE_SYSTEM_INSTRUCTIONS, editSystemInstructions, mediaInstructions, referenceImageInstruction } from '../../core/aiInstructions.js';
 import { createFixtureProvider } from './stub.js';
 import { createMistralProvider } from './providers/mistral.js';
 
-export type AiRequest = { kind: 'create' | 'edit'; model: string; system: string; prompt: string; schema: Record<string, unknown> };
+export type AiRequest = { kind: 'create' | 'edit'; model: string; system: string; prompt: string; schema: Record<string, unknown>; image?: ReferenceImage };
 export type AiProviderResponse = { text: string; inputTokens: number; outputTokens: number; finish: 'stop' | 'length' | 'refusal' | 'error' };
 export type AiProvider = { generate(request: AiRequest): Promise<AiProviderResponse> };
 export type AiProviderFailure = Error & { reachedProvider: boolean };
 export type AiResult<T> = { ok: true; value: T; inputTokens: number; outputTokens: number } | { ok: false; error: AiErrorCode; reachedProvider: boolean; inputTokens?: number; outputTokens?: number };
-export type AiGenerator = { create(prompt: string, media?: readonly PromptMedia[]): Promise<AiResult<AiCreateAnswer>>; edit(piece: AiPieceCode & { title?: string }, target: AiTarget, prompt: string, media?: readonly PromptMedia[]): Promise<AiResult<AiEditAnswer>> };
+export type AiGenerator = { create(prompt: string, media?: readonly PromptMedia[], image?: ReferenceImage): Promise<AiResult<AiCreateAnswer>>; edit(piece: AiPieceCode & { title?: string }, target: AiTarget, prompt: string, media?: readonly PromptMedia[], image?: ReferenceImage): Promise<AiResult<AiEditAnswer>> };
 
 export const CREATE_SCHEMA = { type: 'object', additionalProperties: false, required: ['title', 'htmlCode', 'cssCode', 'generatedCode'], properties: { title: { type: 'string' }, htmlCode: { type: 'string' }, cssCode: { type: 'string' }, generatedCode: { type: 'string' } } };
 export const EDIT_SCHEMA = { type: 'object', additionalProperties: false, required: ['edits'], properties: { edits: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['field', 'find', 'replace'], properties: { field: { type: 'string', enum: ['htmlCode', 'cssCode', 'generatedCode'] }, find: { type: 'string' }, replace: { type: 'string' } } } } } };
@@ -27,7 +27,7 @@ export function createAiGenerator(config: {
   providers?: Record<string, AiProvider>;
 } = {}): AiGenerator {
   const providerName = (config.provider ?? process.env.AI_PROVIDER) || 'mistral';
-  const model = (config.model ?? process.env.AI_MODEL) || 'mistral-small-latest';
+  const model = (config.model ?? process.env.AI_MODEL) || 'mistral-medium-latest';
   const apiKey = config.apiKey ?? process.env.MISTRAL_API_KEY;
   const stub = config.stub ?? process.env.AI_STUB;
   const configuredProvider = config.providers?.[providerName] ?? (providerName === 'mistral' ? createMistralProvider(apiKey) : undefined);
@@ -56,14 +56,14 @@ export function createAiGenerator(config: {
   }
 
   return {
-    create(prompt, media = []) {
+    create(prompt, media = [], image) {
       if (validatePrompt(prompt)) return Promise.resolve({ ok: false, error: 'invalid', reachedProvider: false });
-      return run({ kind: 'create', model, system: CREATE_SYSTEM_INSTRUCTIONS + '\n' + mediaInstructions(media, 'create'), prompt, schema: CREATE_SCHEMA }, checkCreateAnswer);
+      return run({ kind: 'create', model, system: CREATE_SYSTEM_INSTRUCTIONS + '\n' + mediaInstructions(media, 'create') + (image ? '\n' + referenceImageInstruction : ''), prompt, schema: CREATE_SCHEMA, ...(image ? { image } : {}) }, checkCreateAnswer);
     },
-    edit(piece, target, prompt, media = []) {
+    edit(piece, target, prompt, media = [], image) {
       if (validatePrompt(prompt)) return Promise.resolve({ ok: false, error: 'invalid', reachedProvider: false });
       if (!isAiTarget(target) || !codeIsWithinEditLimit(piece)) return Promise.resolve({ ok: false, error: 'ai_bad_output', reachedProvider: false });
-      return run({ kind: 'edit', model, system: editSystemInstructions(target) + '\n' + mediaInstructions(media, 'edit'), prompt: `Piece: ${piece.title ?? ''}\nHTML:\n${piece.htmlCode}\nCSS:\n${piece.cssCode}\nJavaScript:\n${piece.generatedCode}\n\nRequested edit: ${prompt}`, schema: EDIT_SCHEMA }, (answer) => checkEditAnswer(answer, target));
+      return run({ kind: 'edit', model, system: editSystemInstructions(target) + '\n' + mediaInstructions(media, 'edit') + (image ? '\n' + referenceImageInstruction : ''), ...(image ? { image } : {}), prompt: `Piece: ${piece.title ?? ''}\nHTML:\n${piece.htmlCode}\nCSS:\n${piece.cssCode}\nJavaScript:\n${piece.generatedCode}\n\nRequested edit: ${prompt}`, schema: EDIT_SCHEMA }, (answer) => checkEditAnswer(answer, target));
     },
   };
 }

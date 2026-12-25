@@ -1,8 +1,9 @@
+import { inspectUploadBytes } from '../../../core/uploadRules.js';
 import { incompatibleMedia, parseMediaRefs, mediaOutputValid, preservesFileAddresses, type PromptMedia } from '../../../core/mediaRules.js';
 import { Router } from 'express';
 import { Script } from 'node:vm';
 import { normalizePieceTitle } from '../../../core/pieceRules.js';
-import { codeIsWithinEditLimit, isAiTarget, validatePrompt } from '../../../core/aiRules.js';
+import { codeIsWithinEditLimit, isAiTarget, validatePrompt, REFERENCE_IMAGE_LIMIT, type ReferenceImage } from '../../../core/aiRules.js';
 import { CLICK_REPAIR_PROMPT, CLICK_REPAIR_REQUEST } from '../../../core/aiInstructions.js';
 import { isAiSettingChangeAllowed, hasClickHelper, hasValidSetting, isSettingOnlyChange, readSetting, sameSettingValues, writeSetting } from '../../../core/pieceRegistry.js';
 import { applyAiEdit } from '../../../core/aiEdit.js';
@@ -55,6 +56,8 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       const id = await artistId(request, response);
       if (id === null) return;
 
+      const reference = readReference(request.body?.image);
+      if (typeof reference === 'string') return response.status(400).json({ error: reference, field: 'image' });
       const prompt = request.body?.prompt;
       const invalid = validatePrompt(prompt);
       if (invalid) return response.status(400).json({ error: 'invalid', field: invalid });
@@ -71,7 +74,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       if (!reserved.ok) return sendReservationError(response, reserved);
       reservation = reserved;
 
-      const generated = await generator.create(prompt as string, media);
+      const generated = await generator.create(prompt as string, media, reference);
       usage = generated;
       if (!generated.ok) {
         await finishRun(reservation.id, generated.reachedProvider ? 'failed' : 'not_sent', generated.error,
@@ -80,7 +83,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       }
 
       const field = invalidVersionField(generated.value);
-      if (field || !scriptsValid(generated.value, request.get('host')) || !mediaOutputValid(generated.value, media) || (!media.length && !preservesFileAddresses(generated.value, empty))) {
+      if (field || containsReference(generated.value, reference) || !scriptsValid(generated.value, request.get('host')) || !mediaOutputValid(generated.value, media) || (!media.length && !preservesFileAddresses(generated.value, empty))) {
         await finishRun(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
         return response.status(502).json({ error: 'ai_bad_output' });
       }
@@ -128,6 +131,9 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       const slug = request.params.slug;
       if (typeof slug !== 'string') return response.status(400).json({ error: 'invalid' });
       const repair = request.path.endsWith('/repairs/click-placement');
+      if (repair && request.body?.image !== undefined) return response.status(400).json({ error: 'invalid', field: 'image' });
+      const reference = readReference(request.body?.image);
+      if (typeof reference === 'string') return response.status(400).json({ error: reference, field: 'image' });
       const prompt = repair ? CLICK_REPAIR_REQUEST : request.body?.prompt;
       const target = repair ? 'js' : request.body?.target;
       const baseVersionId = request.body?.baseVersionId;
@@ -162,7 +168,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
         return response.status(422).json({ error: 'needs_click_repair' });
       }
       if (target === 'settings') baseCode.htmlCode = writeSetting(baseCode.htmlCode, readSetting(baseCode.htmlCode));
-      const generated = await generator.edit({ ...baseCode, title: current.piece.title }, target, prompt as string, media);
+      const generated = await generator.edit({ ...baseCode, title: current.piece.title }, target, prompt as string, media, reference);
       usage = generated;
       if (!generated.ok) {
         await finishRun(reservation.id, generated.reachedProvider ? 'failed' : 'not_sent', generated.error,
@@ -190,7 +196,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
       }
       if (repair && !hasValidSetting(applied.code.htmlCode)) applied.code.htmlCode = writeSetting(applied.code.htmlCode, 'exact');
       const field = invalidVersionField(applied.code);
-      if (field || !scriptsValid(applied.code, request.get('host')) || !mediaOutputValid(applied.code, media) || !preservesFileAddresses(baseCode, applied.code, repair ? undefined : media.map(ref => '/files/' + ref.fileId))) {
+      if (field || containsReference(applied.code, reference) || !scriptsValid(applied.code, request.get('host')) || !mediaOutputValid(applied.code, media) || !preservesFileAddresses(baseCode, applied.code, repair ? undefined : media.map(ref => '/files/' + ref.fileId))) {
         await finishRun(reservation.id, 'failed', 'ai_bad_output', generated.inputTokens, generated.outputTokens);
         return response.status(502).json({ error: 'ai_bad_output' });
       }
@@ -223,6 +229,25 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
   });
 
   return router;
+}
+
+function readReference(value: unknown): ReferenceImage | undefined | string {
+  if (value === undefined) return undefined;
+  if (!value || typeof value !== 'object' || !('base64' in value) || !('contentType' in value) ||
+      typeof value.base64 !== 'string' || typeof value.contentType !== 'string') return 'reference_not_picture';
+  const base64 = value.base64;
+  if (base64.length > Math.ceil(REFERENCE_IMAGE_LIMIT / 3) * 4) return 'reference_too_large';
+  if (!base64 || base64.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) return 'reference_not_picture';
+  const bytes = Buffer.from(base64, 'base64');
+  if (bytes.length > REFERENCE_IMAGE_LIMIT) return 'reference_too_large';
+  if (bytes.toString('base64') !== base64) return 'reference_not_picture';
+  const inspected = inspectUploadBytes(bytes);
+  if ('error' in inspected || inspected.file.role !== 'image' || inspected.file.contentType !== value.contentType) return 'reference_not_picture';
+  return { contentType: inspected.file.contentType as ReferenceImage['contentType'], base64 };
+}
+
+function containsReference(code: { htmlCode: string; cssCode: string; generatedCode: string }, image?: ReferenceImage): boolean {
+  return Boolean(image && [code.htmlCode, code.cssCode, code.generatedCode].some(field => field.includes(image.base64)));
 }
 
 function scriptsValid(code: { htmlCode: string; generatedCode: string }, host: string | undefined): boolean {
