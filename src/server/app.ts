@@ -24,6 +24,8 @@ import type { PublishingStore } from './db/publishingStore.js';
 import { createPublishingRoutes } from './features/publishing/routes.js';
 import type { AdminStore } from './db/adminStore.js';
 import { createAdminRoutes } from './features/admin/routes.js';
+import type { SkyThemeStore } from './db/skyThemeStore.js';
+import { createSkyRoutes } from './features/sky/routes.js';
 import type { DirectoryStore } from './db/directoryStore.js';
 import { createDirectoryRoutes } from './features/directory/routes.js';
 import { createFileRoutes, createUploadRoutes } from './features/uploads/routes.js';
@@ -44,7 +46,7 @@ export function createApp(
   workspace?: { store: WorkspaceStore; lookup: OwnerLookup },
   editor?: { store: EditorStore; lookup: OwnerLookup },
   publishing?: { store: PublishingStore; lookup: OwnerLookup },
-  admin?: { store: AdminStore; adminUserId?: string },
+  admin?: { store: AdminStore; adminUserId?: string; sky?: SkyThemeStore },
   directory?: DirectoryStore,
   uploads?: { store?: FileStore; storage?: FileStorage; lookup: OwnerLookup },
   ai?: Omit<AiRouteDependencies, 'readers'>,
@@ -127,6 +129,13 @@ export function createApp(
   }
   if (posts) app.use('/api', createPostRoutes(posts.store, readersFor(posts.lookup)));
   if (reactions) app.use('/api', createReactionRoutes(reactions.store, readersFor(reactions.lookup)));
+  // Before the admin router: its catch-all 404 would answer these paths first.
+  if (admin?.sky) {
+    app.use('/api', createSkyRoutes(admin.sky, {
+      readUserId: identity?.readers.readUserId ?? (() => null),
+      adminUserId: admin.adminUserId,
+    }));
+  }
   if (admin) {
     app.use('/api', createAdminRoutes(admin.store, {
       readUserId: identity?.readers.readUserId ?? (() => null),

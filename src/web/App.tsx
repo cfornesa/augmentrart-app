@@ -51,6 +51,7 @@ import FeedPage from './features/feed/FeedPage';
 import { fetchFeed } from './features/feed/feedApi';
 import CelestialSky from './features/sky/CelestialSky';
 import PauseSkySwitch from './features/sky/PauseSkySwitch';
+import SkyEditor from './features/sky/SkyEditor';
 
 function Download({ slug }: { slug: string }) {
   return <DownloadButton slug={slug} fetchFile={fetchPieceFile} />;
@@ -117,7 +118,7 @@ export default function App() {
           <Route path="/workspace/posts" element={<PostsPage api={postsApi} />} />
           <Route path="/workspace/posts/new" element={<PostWritePage api={postsApi} fetchPieces={fetchWorkspacePieces} />} />
           <Route path="/workspace/posts/:slug" element={<PostWritePage api={postsApi} fetchPieces={fetchWorkspacePieces} />} />
-          <Route path="/admin" element={<AdminPage api={adminApi} backfill={thumbnailApi.backfill} />} />
+          <Route path="/admin" element={<AdminPage api={adminApi} backfill={thumbnailApi.backfill} SkyEditor={SkyEditor} />} />
         </>}
         <Route path="/" element={<GalleryHome />} />
         <Route path="/room" element={<CollectionRoom />} />

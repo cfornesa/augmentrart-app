@@ -1,6 +1,6 @@
 import { ROOM_FRAMES, ROOM_LOOK_DEFAULTS, validRoomLook, type RoomLook } from '../../../core/roomLook.js';
 import { useAuth } from '@clerk/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { Link } from 'react-router';
 
 type AdminArtist = { slug: string; name: string; deleted: boolean; directoryListed: boolean; pieceCount: number };
@@ -27,7 +27,11 @@ function NotFound() {
   return <main className="admin page-shell"><p>We could not find that.</p><Link className="button--secondary" to="/">Back to AugmentrART</Link></main>;
 }
 
-export default function AdminPage({ api, backfill }: { api: AdminApi; backfill: (source: ThumbnailTokenSource) => Promise<BackfillResult> }) {
+export default function AdminPage({ api, backfill, SkyEditor }: {
+  api: AdminApi;
+  backfill: (source: ThumbnailTokenSource) => Promise<BackfillResult>;
+  SkyEditor?: ComponentType;
+}) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const [look, setLook] = useState<RoomLook>(ROOM_LOOK_DEFAULTS);
   const [lookStatus, setLookStatus] = useState('');
@@ -146,6 +150,7 @@ export default function AdminPage({ api, backfill }: { api: AdminApi; backfill: 
         {lookStatus && <p role="status">{lookStatus}</p>}
       </form>
     </section>
+    {SkyEditor && <SkyEditor />}
     <section className="admin__section"><h2>Thumbnails</h2>
       <button className="button--secondary" disabled={busy} onClick={() => void fillThumbnails()}>{busy ? 'Working…' : 'Fill missing thumbnails'}</button>
       {backfillResult && <p role="status">Thumbnails saved: {backfillResult.saved}. Skipped: {backfillResult.skipped}.

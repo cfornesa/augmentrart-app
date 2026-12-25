@@ -1,7 +1,7 @@
 /* The celestial sky (THEME-01). Values: docs/celestial-theme-plan.md section 1. */
 
 /* The sky paints the ground, so the body lets it show. */
-html.sky-on { background: #000; --muted: #ccc8d8; }
+html.sky-on { background: var(--sky-background, #000); --muted: #ccc8d8; }
 html.sky-on body { background: transparent; }
 /* Small and muted text is lifted where the sky sits behind it. */
 html.sky-on .site-footer, html.sky-on .account-delete-link { color: var(--muted); }
@@ -150,3 +150,23 @@ html:has(:fullscreen) .sky, html:has(.piece-viewer--fullscreen) .sky { display: 
 }
 
 .sky-switch__mark { display: inline-block; min-width: 1em; margin-left: .35em; }
+
+/* The admin's sky section and its contained preview. */
+.sky-preview { position: relative; overflow: hidden; container-type: size; isolation: isolate; width: 100%; max-width: 560px; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 12px; }
+.sky.sky--contained { position: absolute; z-index: 0; }
+.sky--contained .sky__wash { filter: blur(40px); }
+.sky--contained .sky__grid { width: 85cqmax; height: 85cqmax; }
+.sky--contained .sky__disc { width: 150cqmax; height: 150cqmax; }
+.sky-preview__off { padding: 16px; }
+.sky-editor form { display: grid; gap: 14px; max-width: 560px; }
+.sky-editor fieldset { display: grid; gap: 10px; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.sky-editor__check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.sky-editor__check input { width: 22px; height: 22px; }
+.sky-editor__colour { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sky-editor__colour input { width: 72px; min-height: 44px; }
+.sky-editor__slider { display: grid; gap: 4px; }
+.sky-editor__slider input { width: 100%; min-height: 32px; }
+.sky-editor__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.sky-editor__actions button { min-height: 44px; }
+.sky-editor dialog { color: inherit; }
+.sky-editor dialog::backdrop { background: rgba(4,3,8,.72); }
