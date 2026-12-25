@@ -987,3 +987,15 @@ camera behavior awaits the owner’s deployed retest.
 **CONFIRMED (S16-01.1 build):** Publishing announces “Picture thumbnail saved.” or “Title tile saved.” with the publication sentence in one status region. Unpublishing clears the thumbnail message. A failed capture uses a title tile when storage succeeds. Publication continues if thumbnail storage fails.
 
 **S16-03.1 build record.** CONFIRMED on the build branch: signed-in site menus and the workspace link use “Media library” for `/workspace/uploads`. The menu switches to inline at 860px. The signed-out route guard is unchanged.
+
+## Celestial theme (THEME-01): current design state
+
+**CONFIRMED (read in the source at `0f2ca62`).** The plan is `docs/celestial-theme-plan.md`; the walk record is in `docs/ISSUES.md`.
+
+- **Sky layer:** a painted star field, measurement rings, three nebula washes, a turning astrolabe grid, a turning disc of twinkling stars and shooting stars, all behind the content. None on `/admin`, `/embed/:slug`, `?embed` or framed pages, `/room`, `/room/image/:slug`, `/view/:slug` or the artist wall. The sky holds still on piece pages, public and workspace.
+- **Store and admin:** one stored theme for the whole site, set by the owner in the "Celestial sky" section of `/admin`, with a contained preview, "Save sky" and "Reset to AH defaults". `/admin` itself keeps the default look. A save that puts text on the sky below 4.5:1 is refused by the pair's name.
+- **Fields:** sky on; sky background, three nebula colours, grid colour, five star colours; star density; star rotation, galaxy rotation and nebula drift speeds (each can be still); shooting stars; text, muted, panel and accent colours; heading, body and code fonts (closed lists, self-hosted).
+- **Defaults:** sky on, background `#000000`, nebula `#00b4d2` `#d22d8c` `#d7912d`, grid `#c89b3c`, stars `#a5c3ff` `#ffffff` `#ffdc82` `#ffaa5a` `#ff6e50`, 28 stars, 60 s star turn, 300 s galaxy turn, 55 s drift, shooting stars on, text `#e8ddbf`, muted `#beaa86`, panel `#1c1a17`, accent `#cea660`, Pinyon Script headings, Lora body, Courier Prime code. Muted and accent are a step lighter than the Augment Humankind values (`#bba681`, `#c49440`), which give 4.35:1 and 3.75:1 on the worst-case default sky (owner ruling, T3).
+- **Guards:** reduced motion stills everything and makes no shooting-star canvas; low power (including data saving, or 4 or fewer cores or gigabytes) stills washes, grid and disc, makes no canvas and keeps half the stars twinkling; high contrast dims stars and shooting stars; a hidden tab pauses; "Pause sky", last in the site menu and kept in the browser, stills the sky for that visitor.
+- **Kept separate:** the platform room look and each artist's own settings (accent, room atmosphere) are not part of the theme. A sky save or reset does not touch them, and room, wall and piece surfaces keep their own colours.
+- **With the sky off,** or if the theme cannot be read, the pages look as they did before the theme.
