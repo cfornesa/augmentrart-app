@@ -30596,7 +30596,7 @@ A fix prompt for F1, F2 and F3 goes before S17-07; each needs a test that fails 
 - **Depends on:** S17-06 merged and no blocking finding open
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the deploy and walk record)
-- **GitHub number:** not yet created
+- **GitHub number:** #221
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
 - **Status:** Open
 - **Source anchor:** every slice 17 pass test
@@ -30645,6 +30645,35 @@ A fix prompt for F1, F2 and F3 goes before S17-07; each needs a test that fails 
 
 **Ramifications**
 Saved drawings and reference pictures start to use production database space. Tasks 8 to 10 use metered runs.
+
+##### S17-07.1 deploy record (Dec 26, 2026 UTC; Dec 25 local)
+
+Run by Claude Code on Claude Sonnet 5.6 (the prompt names Sonnet 5.5), through the Replit workspace in the owner's Chrome. This records the deploy only. Muse's automated pass and the owner's walk have not been run here; their results land in S17-07.2.
+
+**1. Deliverables**
+- CONFIRMED: production runs the code of `main` `06851b9acdd0bfabbcd0fd371e90d8ba662a0996`. The published workspace head was `dcbccba8d800c06c7a90ae69aec8f4c498fd3532`: three "Published your App" commits from earlier publishes on top of the pin, with no file differing from the pin (`git diff --name-only` gave 0 lines) and nothing uncommitted. So the head is not the pinned hash itself; its files are the pin's.
+- Sync: the Git tab only (fetch and Pull; Push and Sync Changes not pressed). The panel stayed stale until the page was reloaded. Read-only git commands in the Replit Shell checked the result.
+
+**2. Functionalities**
+- CONFIRMED: Replit reported the deployment Live after Republish. No database approval screen or SQL was seen.
+- CONFIRMED, live read-backs on `https://augmentrart.com`: the home page showed the universe of pieces; the piece page "Soft Signal" showed the running piece and its embed code; the sign-in page showed Continue with Google and the email field.
+- The browser was signed in as the owner, so `/sign-in` redirected to the account page. The signed-out sign-in page was read in a cookie-less (`credentialless`) frame on the same site; nobody was signed out. Home and the piece page were read signed in.
+
+**3. Data structures and algorithms**
+- CONFIRMED, workspace database: `npm run db:setup` exited 0. The ledger ended at `0019` before and at `0022` after, adding `0020_photo_drawings.sql`, `0021_ai_run_reference.sql` and `0022_photo_drawing_pair.sql`. The command printed no error and no deletion. Counts of pieces, piece_versions, files and ai_runs were 7, 7, 0, 0 both before and after.
+- CONFIRMED, production database (read-only): the ledger holds `0020`, `0021` and `0022`, applied Dec 26, 2026 at 00:46:24 UTC; `0019` is the one before. LIKELY: the deployment's run command (`npm run db:setup && npm start`) applied them.
+- CONFIRMED, production after the publish: pieces 32, piece_versions 68, files 48, ai_runs 14, artists 5, photo_drawings 0, schema_migrations 22.
+- NOT CHECKED: production row counts before the publish, and the production setup output in the deployment log. That no row was deleted rests on the three migration files, which hold no `DELETE`, `TRUNCATE`, `DROP TABLE` or `DROP COLUMN`; `0022` replaces the primary key of the new `photo_drawings` table.
+
+**4. Testing**
+- The read-backs and ledger reads above. No test suite was run, since no code changed; the merge gate result at the pin (506 passed, 0 failed, 0 skipped) is taken from the prompt, not re-run.
+- F7, the deployed `AI_MODEL` value: NOT CHECKED. No secret was opened or changed. The owner checks it before the walk: `mistral-small-latest` must become `mistral-medium-latest` or be removed, followed by a republish if Replit asks for one.
+
+**5. Criteria and pass test**
+Met for the deploy: the pin's files are published, the three migrations are applied, the deployment reported Live, the three read-backs loaded, and this record is on `docs/slice-17-deploy`. The slice walk is not done.
+
+**Ramifications**
+Production now holds the `photo_drawings` table and the `ai_runs` reference columns. Pictures that start to be saved there use production database space. The walk's creation tasks use metered runs, on whatever model the F7 value selects.
 
 #### Prompt S17-07.2: close-out
 
