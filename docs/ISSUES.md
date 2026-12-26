@@ -30473,7 +30473,7 @@ This merge's `npm test` passed 499, with 0 failed and 0 skipped, on fresh `augme
 - **Changes:** `docs/ISSUES.md` (the review record)
 - **GitHub number:** #220
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
-- **Status:** Open
+- **Status:** Closed (S17-06 merge and gates passed)
 - **Source anchor:** every slice 17 pass test
 - **Target user profiles:** Curious Visitor, Tinkerer, Aspiring Creator, Independent Interactive Artist
 - **Platform effect:** none (read-only).
@@ -30490,7 +30490,7 @@ This merge's `npm test` passed 499, with 0 failed and 0 skipped, on fresh `augme
 - **Model:** Claude Sonnet 5.5
 - **Mode:** read-only; the record is the only document change
 - **Branch:** `docs/slice-17-review`
-- **Status:** Open
+- **Status:** Closed (S17-06 merge and gates passed)
 
 **1. Deliverables** A review record with each pass line graded and each finding marked blocking or not.
 **2. Functionalities** Checks the two halves against the ruled scope and the recorded rulings.
@@ -30549,21 +30549,26 @@ The suite and type check as in check 13. Browser harnesses: screenshots on `augm
 **Ramifications**
 A fix prompt for F1, F2 and F3 goes before S17-07; each needs a test that fails first. Check F7 before the walk. F4, F5, F6, F8 and F9 wait on the owner's choice of where they go. Departure from the clone rule: the two existence checks for the clone folder ran in the holding folder in the same command line as the clone.
 
-#### Prompt S17-06.2: merge of `docs/slice-17-review`
+#### Prompt S17-06.2: merge of `feat/slice-17-review-fixes`
 
 - **Kind:** merge
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1
 - **Mode:** Medium
-- **Branch:** `docs/slice-17-review`
-- **Status:** Open
+- **Branch:** `feat/slice-17-review-fixes`
+- **Status:** Closed (S17-06 merge and gates passed)
 
-**1. Deliverables** The review record merged and S17-06 closed out.
-**2. Functionalities** None.
-**3. Data structures and algorithms** None.
-**4. Testing** Only `docs/ISSUES.md` differs; `git diff --check` clean.
-**5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all S17-06 status lines read Closed.
-**Ramifications** Opens S17-07.
+**1. Deliverables** Merged the review record and fixes together in merge `3c351cd208d74623462d36ede8703be8a4569685`; closed S17-06.
+
+**2. Functionalities** No new functionality. The merged tree matches the fix branch.
+
+**3. Data structures and algorithms** No additional changes.
+
+**4. Testing** The review passed 499 of 499 on `augmentrart_s17_run_182053` but found three blockers, F1–F3, and failed its pass test. The fix's seven regression checks failed first and passed after. The embed frame grew from 150 px to 743 px at both widths, with and without a saved drawing. Migration 0022 ran twice with existing drawings. The fix suite passed 506, failed 0, skipped 0 on `augmentrart_s17_run_183354`. This merge passed 506, failed 0, skipped 0 on `augmentrart_s17_run_183719`; `npm run check` and `git diff --check` passed. F6 is accepted as built, with live proof at the S17-07 walk. The owner checks the deployed AI_MODEL value at deploy for F7. F9 is deferred to a later slice by the owner.
+
+**5. Criteria and pass test** Passed. The merge tree equals the branch tip, all gates passed, and all S17-06 status lines are closed.
+
+**Ramifications** S17-07 carries the deployed proof. No deployment was performed.
 
 #### Prompt S17-06.3: fix the slice 17 review findings
 
@@ -30572,7 +30577,7 @@ A fix prompt for F1, F2 and F3 goes before S17-07; each needs a test that fails 
 - **Model:** GPT-6
 - **Mode:** implementation
 - **Branch:** `feat/slice-17-review-fixes`
-- **Status:** Open
+- **Status:** Closed (S17-06 merge and gates passed)
 
 **1. Deliverables** Fix F1 to F5 and F8, including migration 0022 and regression tests. The revised S17-06.2 merge is to carry the review and fixes together.
 
