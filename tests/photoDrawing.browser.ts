@@ -27,10 +27,11 @@ try {
       const pencil = page.getByRole('button', { name: 'Pencil' });
       await pencil.focus();
       await page.keyboard.press('ArrowRight');
-      assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Paint');
-      await page.getByRole('button', { name: 'Black' }).focus();
-      await page.keyboard.press('ArrowRight');
-      assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'White');
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Paint');
+      await page.getByRole('button', { name: 'Colour', exact: true }).click();
+      await page.getByRole('textbox', { name: 'Hex colour' }).fill('#12ab67');
+      await page.getByRole('textbox', { name: 'Hex colour' }).press('Tab');
+      await page.getByRole('button', { name: 'Close colour picker' }).click();
       await pencil.click();
       await canvas.scrollIntoViewIfNeeded();
       const box = await canvas.boundingBox(); assert.ok(box);

@@ -18,7 +18,7 @@ import { MovementCross, ZoomSlider, type Direction as CrossDirection } from '../
 import { useGyroscope } from '../../components/useGyroscope.js';
 import type { ViewerProps } from '../../screens/PiecePage';
 
-export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone, DrawingSurface }: ViewerProps & { DrawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode }> }) {
+export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone, DrawingSurface }: ViewerProps & { DrawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void }> }) {
   const slug = piece.slug;
   const audioPath = readSetting(piece.version.htmlCode, 'recurring-audio');
   const [sound, setSound] = useState(initialRoomSound);
@@ -31,11 +31,14 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   const [resetKey, setResetKey] = useState(0);
   const frame = useRef<HTMLIFrameElement>(null);
   const viewer = useRef<HTMLDivElement>(null);
-  const { fullscreen, toggle: toggleFullscreen } = useViewFullscreen(viewer);
+  const surface = useRef<HTMLDivElement>(null);
+  const photo = readSetting(piece.version.htmlCode, 'piece-type') === 'photo';
+  const { fullscreen, toggle: toggleFullscreen } = useViewFullscreen(photo ? surface : viewer);
   const { capture, capturing, captureFailed } = useFrameCapture(frame, slug);
   const Mount = mountFor(piece, immersive);
   return <div ref={viewer} className={`piece-viewer${standalone ? ' piece-viewer--standalone' : ''}${fullscreen ? ' piece-viewer--fullscreen' : ''}`}>
-    <Mount drawingSurface={DrawingSurface} piece={piece} frame={frame} resetKey={resetKey} sound={sound} changeSound={setSound}
+    <Mount drawingSurface={DrawingSurface} surfaceRef={surface} fullscreen={photo && fullscreen}
+      exitFullscreen={() => void toggleFullscreen()} piece={piece} frame={frame} resetKey={resetKey} sound={sound} changeSound={setSound}
       {...(OwnerAction ? { download: <OwnerAction slug={piece.slug} /> } : {})} />
     {standalone && binding?.hand && <p className="hand-steering-help">Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
     {standalone && !immersive && audioPath && <RoomSoundControls state={sound} change={setSound} />}
@@ -53,12 +56,12 @@ type Props = {
   resetKey: number;
 };
 
-type MountProps = Props & { drawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode }>; sound: RoomSoundState; changeSound(sound: RoomSoundState): void; download?: ReactNode };
+type MountProps = Props & { surfaceRef: RefObject<HTMLDivElement | null>; fullscreen: boolean; exitFullscreen: () => void; drawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void }>; sound: RoomSoundState; changeSound(sound: RoomSoundState): void; download?: ReactNode };
 
-function RegularForm({ piece, frame, drawingSurface: Surface }: MountProps) {
+function RegularForm({ piece, frame, drawingSurface: Surface, surfaceRef, fullscreen, exitFullscreen }: MountProps) {
   const content = <PieceFrame piece={piece} viewerFrame={frame} />;
   return Surface && readSetting(piece.version.htmlCode, 'piece-type') === 'photo'
-    ? <Surface piece={piece}>{content}</Surface> : content;
+    ? <Surface piece={piece} surfaceRef={surfaceRef} fullscreen={fullscreen} exitFullscreen={exitFullscreen}>{content}</Surface> : content;
 }
 
 export function mountFor(piece: PieceDetail, immersive: boolean) {

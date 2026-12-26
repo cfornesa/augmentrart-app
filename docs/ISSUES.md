@@ -30706,6 +30706,76 @@ Saved drawings and reference pictures start to use production database space. Ta
 
 **Ramifications** The live owner walk remains outstanding after redeploy. The fix branch stays in place.
 
+### S17-09: Photo drawing surface rework
+
+- **GitHub number:** #223
+- **Milestone:** 21
+- **Status:** Open
+- **Scope:** Points 1–7 of the issue, excluding the creation address field, picker file name and expanded bar level reserved for S17-09.2. The merge prompt closes the issue after sign-off.
+
+#### Prompt S17-09.1: build the surface
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium implementation
+- **Branch:** `feat/photo-drawing-surface`
+- **Status:** Open
+
+**1. Deliverables** **CONFIRMED:** New photo seeds allow anyone to draw. The photo surface owns the overlay tools and fullscreen target. Existing pieces and stored drawings are unchanged. Photo capture returns the photo for page composition with the current canvas.
+
+**2. Functionalities** **CONFIRMED:** Pencil, Paint, Eraser, Line, Rectangle and Circle use one drawing canvas. The colour button opens the native colour input with a hex field for precise selection. Save and Clear use icons and retain their permission checks and messages. The embed has no tools.
+
+**3. Data structures and algorithms** **CONFIRMED:** Shapes restore a pixel snapshot during the drag. Erasing removes drawing pixels. The photo frame answers capture with a PNG capped at the drawing size of 1600 pixels on the longest side. The page composites the live drawing. The generic capture path remains in use for code pieces. **ASSUMPTION:** The platform colour input plus hex entry provides fine colour choice across the tested browsers.
+
+**4. Testing** **CONFIRMED:** The seed check failed before the change. The new browser checks failed on the baseline for controls, colour and fullscreen. The original screenshot harness passed on the pinned Chromium baseline, so the reported screenshot failure was not reproduced there. The photo had no dedicated capture responder and relied on generic document rendering. The new photo response removes that dependency. Browser checks cover the surface and unsaved screenshot at 375 and 1280 pixels, and simulated sign-in checks cover save, reload and clear. The final suite passed 507, failed 0, skipped 0. Type checking and
+`git diff --check` passed. Real-app Chromium checks passed at 375 and 1280
+pixels for both fullscreen paths, screenshot pixels and the saved embed.
+The separate save browser check used simulated sign-in and API responses.
+Status counts are 642 total, 7 Open, 632 Closed and 3 other.
+
+**5. Criteria and pass test** **CONFIRMED:** B1–B7 are covered by the seed, browser and pixel checks. B8 requires the full suite, document counts and a verified branch tip. No merge is included.
+
+**Ramifications** The browser save proof uses simulated sign-in and API responses. Hosted sign-in and real phone picker behavior remain for a deployed walk. The native picker appearance depends on the browser and operating system.
+
+#### Prompt S17-09.2: creation repairs
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium implementation
+- **Branch:** `feat/photo-creation-repairs`
+- **Status:** Open
+
+**1. Deliverables** **CONFIRMED:** The photo creation confirmation has a title and editable address. The upload input retains the selected filename through confirmation. Expanded control-bar buttons share a top line. Existing piece addresses are unchanged.
+
+**2. Functionalities** **CONFIRMED:** The address follows the title until edited. Invalid and taken addresses produce plain messages and create no piece. A free address is stored and used for navigation. The regular control bar and button actions are unchanged.
+
+**3. Data structures and algorithms** **CONFIRMED:** The create path already uses `makePieceSlug` in `src/core/pieceRules.ts`. Validation checks that a supplied address equals its canonical output. The store checks global uniqueness, including deleted pieces, and handles the unique constraint on concurrent inserts. **ASSUMPTION:** The generated canonical form defines valid edited addresses, including one-character addresses.
+
+**4. Testing** **CONFIRMED:** Before the fix, the malformed-address route returned 201 instead of 400. Browser checks at 375 and 1280 pixels failed for the missing address, cleared file selection and uneven control tops. The initial control measurement used the standalone bar fixture. After the fix, Chromium checks used the actual download component and browser fullscreen. Button tops were 8 pixels at 375 and 20 pixels at 1280. The picker checks used simulated sign-in and API responses. Database checks verified the stored address, editor lookup and rejection of a duplicate without a second insert. The final suite passed 509, failed 0, skipped 0. Type checking and `git diff --check` passed. Status counts remain 642 total, 7 Open, 632 Closed and 3 other.
+
+**5. Criteria and pass test** **CONFIRMED:** C1 and C4 passed in the picker browser checks. C2 passed for the requested slug in the store and editor lookup, and for navigation in the browser fixture. C3 passed in route, database and browser checks. C5 passed with measured button tops at both widths. C6 passed with the full suite and unchanged status counts. No merge is included.
+
+**Ramifications** **CONFIRMED:** The browser fixture uses simulated authentication and API responses. A hosted sign-in walk and the deployed native phone picker were not checked. The merge prompt retains responsibility for closing all four status lines after sign-off.
+
+#### Prompt S17-09.3: merge
+
+- **Kind:** merge
+- **Status:** Open
+
+**1. Deliverables** Merge after owner sign-off.
+
+**2. Functionalities** Verify the built scope.
+
+**3. Data structures and algorithms** Verify the merged tree.
+
+**4. Testing** Record merge checks.
+
+**5. Criteria and pass test** Verify the remote tip and close S17-09.
+
+**Ramifications** The merge closes the issue after both builds.
+
 ## Slice 18: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.

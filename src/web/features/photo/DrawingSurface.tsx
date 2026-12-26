@@ -5,13 +5,24 @@ import type { PieceDetail } from '../../api.js';
 import { apiFetch } from '../../request.js';
 import { canDraw, containRect, drawingPoint, drawingSize, type DrawingPoint } from './drawing.js';
 
-const tools = ['Pencil', 'Paint', 'Eraser'] as const;
-const colours = { Black: '#000000', White: '#ffffff', Red: '#ff0000', Orange: '#ff8000',
-  Yellow: '#ffff00', Green: '#008000', Blue: '#0000ff', Purple: '#800080' };
+const tools = ['Pencil', 'Paint', 'Eraser', 'Line', 'Rectangle', 'Circle'] as const;
 type Tool = typeof tools[number];
-type Colour = keyof typeof colours;
+const paths: Record<Tool | 'Save drawing' | 'Clear drawing' | 'Exit fullscreen', string> = {
+  Pencil: 'M3 17l1 4 4-1L21 7l-4-4L3 17Zm12-12 4 4',
+  Paint: 'M14 4l6 6-8 8-6-6 8-8ZM6 14c-3 1-2 5-4 7 5 0 8-2 8-5',
+  Eraser: 'M3 15 14 4l7 7-9 9H8l-5-5Zm5-5 7 7M12 20h9',
+  Line: 'M4 20 20 4', Rectangle: 'M4 6h16v12H4Z', Circle: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
+  'Save drawing': 'M4 3h14l3 3v15H3V3h1Zm3 0v7h10V3M7 21v-8h10v8',
+  'Clear drawing': 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v8m4-8v8',
+  'Exit fullscreen': 'M9 3v6H3m12-6v6h6M3 15h6v6m12-6h-6v6',
+};
+function ToolIcon({ name }: { name: keyof typeof paths }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+    strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
+}
 
-type Props = { piece: PieceDetail; children: ReactNode; readOnly?: boolean };
+type SurfaceControls = { surfaceRef?: import('react').Ref<HTMLDivElement>; fullscreen?: boolean; exitFullscreen?: () => void };
+type Props = { piece: PieceDetail; children: ReactNode; readOnly?: boolean } & SurfaceControls;
 type Session = { signedIn: boolean; userId: string | null | undefined; getToken: () => Promise<string | null> };
 type Drawing = { owner: boolean; canSave: boolean; revision: number; png: string | null };
 
@@ -25,7 +36,7 @@ export default function DrawingSurface(props: Props) {
   return configured && !props.readOnly ? <SignedInSurface {...props} /> : <Surface {...props} />;
 }
 
-function Surface({ piece, children, readOnly, session }: Props & { session?: Session }) {
+function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, exitFullscreen }: Props & { session?: Session }) {
   const [drawing, setDrawing] = useState<Drawing | null>(null);
   const skipPaint = useRef(false);
   const [loaded, setLoaded] = useState(false);
@@ -52,11 +63,13 @@ function Surface({ piece, children, readOnly, session }: Props & { session?: Ses
 
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const stroke = useRef<{ id: number; point: DrawingPoint } | null>(null);
+  const stroke = useRef<{ id: number; point: DrawingPoint; start: DrawingPoint; snapshot?: ImageData } | null>(null);
   const [photo, setPhoto] = useState<{ width: number; height: number } | null>(null);
   const [rect, setRect] = useState<ReturnType<typeof containRect> | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
-  const [colour, setColour] = useState<Colour>('Black');
+  const [colour, setColour] = useState('#000000');
+  const [hasStrokes, setHasStrokes] = useState(false);
+  const [picker, setPicker] = useState(false);
   const file = piece.version.htmlCode.match(/<img\b(?=[^>]*\bid="photo-piece")[^>]*\bsrc="(\/files\/[a-f0-9]{32})"/)?.[1];
 
   useEffect(() => {
@@ -121,13 +134,21 @@ function Surface({ piece, children, readOnly, session }: Props & { session?: Ses
       if (!response.ok) throw new Error('save');
       const result = await response.json() as { revision: number };
       skipPaint.current = true;
-      setDrawing({ ...drawing, revision: result.revision });
+      setDrawing({ ...drawing, revision: result.revision, png: canvas.current.toDataURL('image/png').split(',')[1]! });
+      setHasStrokes(false);
       // Keep the current canvas, including any strokes made before the save.
       setMessage('Drawing saved.');
     } catch { setMessage('Could not save the drawing. Try again.'); }
     finally { setBusy(false); }
   }
   async function clear() {
+    if (!drawing?.owner || !drawing.png) {
+      if (drawing) setDrawing({ ...drawing });
+      else canvas.current?.getContext('2d')?.clearRect(0, 0, canvas.current.width, canvas.current.height);
+      setHasStrokes(false);
+      setMessage('Drawing cleared.');
+      return;
+    }
     if (!window.confirm('Clear this drawing?')) return;
     setBusy(true); setMessage('');
     try {
@@ -137,6 +158,7 @@ function Surface({ piece, children, readOnly, session }: Props & { session?: Ses
       const refreshed = await apiFetch(endpoint, token ?? undefined);
       if (!refreshed.ok) throw new Error('reload');
       setDrawing(await refreshed.json() as Drawing);
+      setHasStrokes(false);
       setMessage('Drawing cleared.');
     } catch { setMessage('Could not clear the drawing. Try again.'); }
     finally { setBusy(false); }
@@ -152,9 +174,9 @@ function Surface({ piece, children, readOnly, session }: Props & { session?: Ses
     ctx.save();
     ctx.globalCompositeOperation = tool === 'Eraser' ? 'destination-out' : 'source-over';
     ctx.globalAlpha = tool === 'Paint' ? .35 : 1;
-    ctx.strokeStyle = colours[colour];
-    ctx.fillStyle = colours[colour];
-    ctx.lineWidth = (tool === 'Pencil' ? 2 : tool === 'Paint' ? 22 : 28) * unit;
+    ctx.strokeStyle = colour;
+    ctx.fillStyle = colour;
+    ctx.lineWidth = (tool === 'Eraser' ? 28 : tool === 'Paint' ? 22 : 2) * unit;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath();
     if (from.x === to.x && from.y === to.y) {
@@ -164,18 +186,48 @@ function Surface({ piece, children, readOnly, session }: Props & { session?: Ses
     }
     ctx.restore();
   }
+  function shape(from: DrawingPoint, to: DrawingPoint) {
+    const ctx = canvas.current?.getContext('2d');
+    if (!ctx || !tool) return;
+    ctx.save(); ctx.strokeStyle = colour;
+    ctx.lineWidth = Math.max(canvas.current!.width, canvas.current!.height) / 400;
+    ctx.beginPath();
+    if (tool === 'Rectangle') ctx.rect(from.x, from.y, to.x - from.x, to.y - from.y);
+    else if (tool === 'Circle') {
+      const radius = Math.hypot(to.x - from.x, to.y - from.y);
+      if (radius > 0) ctx.arc(from.x, from.y, radius, 0, Math.PI * 2);
+    } else { ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); }
+    ctx.stroke(); ctx.restore();
+  }
   function down(event: PointerEvent<HTMLCanvasElement>) {
     if (!allowed || !loaded || busy || !tool || stroke.current || event.button !== 0) return;
     const p = point(event);
     event.currentTarget.setPointerCapture(event.pointerId);
-    stroke.current = { id: event.pointerId, point: p }; mark(p, p);
+    const shaped = tool === 'Line' || tool === 'Rectangle' || tool === 'Circle';
+    const ctx = canvas.current!.getContext('2d')!;
+    stroke.current = { id: event.pointerId, point: p, start: p,
+      ...(shaped ? { snapshot: ctx.getImageData(0, 0, canvas.current!.width, canvas.current!.height) } : {}) };
+    if (!shaped) { mark(p, p); if (tool !== 'Eraser') setHasStrokes(true); }
   }
   function move(event: PointerEvent<HTMLCanvasElement>) {
     if (stroke.current?.id !== event.pointerId) return;
-    const p = point(event); mark(stroke.current.point, p); stroke.current.point = p;
+    const p = point(event);
+    if (stroke.current.snapshot) {
+      canvas.current!.getContext('2d')!.putImageData(stroke.current.snapshot, 0, 0);
+      shape(stroke.current.start, p);
+    } else mark(stroke.current.point, p);
+    stroke.current.point = p;
   }
   function end(event: PointerEvent<HTMLCanvasElement>) {
-    if (stroke.current?.id === event.pointerId) stroke.current = null;
+    if (stroke.current?.id === event.pointerId) {
+      if (stroke.current.snapshot) {
+        const p = point(event);
+        canvas.current!.getContext('2d')!.putImageData(stroke.current.snapshot, 0, 0);
+        shape(stroke.current.start, p);
+        setHasStrokes(true);
+      }
+      stroke.current = null;
+    }
   }
   function arrows(event: KeyboardEvent<HTMLDivElement>) {
     const delta = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 :
@@ -186,30 +238,42 @@ function Surface({ piece, children, readOnly, session }: Props & { session?: Ses
     if (index < 0) return;
     event.preventDefault(); buttons[(index + delta + buttons.length) % buttons.length]?.focus();
   }
-  return <>
-    <div className="photo-drawing-frame" ref={host}>
-      {children}
-      {pixels && rect && <canvas ref={canvas} width={pixels.width} height={pixels.height}
-        className="photo-drawing-canvas" aria-hidden="true"
-        style={{ ...rect, pointerEvents: allowed && loaded && tool ? 'auto' : 'none', touchAction: allowed && tool ? 'none' : 'auto' }}
-        onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} />}
-    </div>
-    {allowed && file && <section className="photo-drawing" aria-label="Drawing tools">
-      <div role="group" aria-label="Drawing tool" onKeyDown={arrows}>
-        {tools.map(t => <button key={t} type="button" aria-pressed={tool === t}
-          onClick={() => { stroke.current = null; setTool(tool === t ? null : t); }}>{t}</button>)}
+  return <div className={`photo-drawing-frame${fullscreen ? ' photo-drawing-frame--fullscreen' : ''}`} ref={node => {
+    host.current = node;
+    if (typeof surfaceRef === 'function') surfaceRef(node);
+    else if (surfaceRef) surfaceRef.current = node;
+  }}>
+    {children}
+    {pixels && rect && <canvas ref={canvas} width={pixels.width} height={pixels.height}
+      className="photo-drawing-canvas" aria-hidden="true"
+      style={{ ...rect, pointerEvents: allowed && loaded && tool ? 'auto' : 'none', touchAction: allowed && tool ? 'none' : 'auto' }}
+      onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} />}
+    {!readOnly && file && (allowed || (drawing?.owner && drawing.png)) && <div className="photo-drawing" aria-label="Drawing tools">
+      {allowed && <><div role="group" aria-label="Drawing tool" onKeyDown={arrows}>
+        {tools.map(t => <button key={t} type="button" aria-label={t} title={t} aria-pressed={tool === t}
+          onClick={() => { stroke.current = null; setTool(tool === t ? null : t); }}><ToolIcon name={t} /></button>)}
       </div>
-      <div role="group" aria-label="Colour" onKeyDown={arrows}>
-        {(Object.keys(colours) as Colour[]).map(c => <button key={c} type="button" aria-label={c}
-          aria-pressed={colour === c} onClick={() => setColour(c)}>
-          <span aria-hidden="true" style={{ backgroundColor: colours[c] }} />{c}</button>)}
+      <div className="photo-colour">
+        <button type="button" aria-label="Colour" title="Colour" aria-expanded={picker}
+          onClick={() => setPicker(!picker)}><span className="photo-colour-swatch" style={{ backgroundColor: colour }} /></button>
+        {picker && <div className="photo-colour-picker">
+          <input type="color" aria-label="Drawing colour" value={colour} onChange={e => setColour(e.target.value)} />
+          <input type="text" aria-label="Hex colour" key={colour} defaultValue={colour}
+            onBlur={e => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) setColour(e.target.value); }} />
+          <button type="button" aria-label="Close colour picker" onClick={() => setPicker(false)}>×</button>
+        </div>}
       </div>
-      <p>Freehand drawing needs a pointer. {signedIn && drawing?.canSave
-        ? 'Drawings are not saved unless you press Save' : 'Drawings are not saved'}</p>
-      {signedIn && drawing?.canSave && <button type="button" disabled={!loaded || busy} onClick={() => void save()}>Save drawing</button>}
-    </section>}
-    {!readOnly && drawing?.owner && <button className="button--secondary" type="button" disabled={busy}
-      onClick={() => void clear()}>Clear drawing</button>}
-    {!readOnly && <p role="status" aria-live="polite">{message}</p>}
-  </>;
+      {signedIn && drawing?.canSave && <button type="button" aria-label="Save drawing" title="Save drawing"
+        disabled={!loaded || busy} onClick={() => void save()}><ToolIcon name="Save drawing" /></button>}</>}
+      {((drawing?.png && drawing.owner) || hasStrokes) && <button type="button" aria-label="Clear drawing" title="Clear drawing"
+        disabled={busy} onClick={() => void clear()}><ToolIcon name="Clear drawing" /></button>}
+    </div>}
+    {!readOnly && fullscreen && <button className="photo-fullscreen-exit" type="button" aria-label="Exit fullscreen"
+      onClick={exitFullscreen}><ToolIcon name="Exit fullscreen" /></button>}
+    {!readOnly && (allowed || message) && <div className="photo-drawing-status">
+      {allowed && <p>Freehand drawing needs a pointer. {signedIn && drawing?.canSave
+        ? 'Drawings are not saved unless you press Save' : 'Drawings are not saved'}</p>}
+      <p role="status" aria-live="polite">{message}</p>
+    </div>}
+  </div>;
 }
