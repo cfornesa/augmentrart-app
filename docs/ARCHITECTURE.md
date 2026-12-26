@@ -2545,11 +2545,11 @@ Code-piece capture and thumbnail paths retain their existing limits.
 
 ## S17-03 permitted save
 
-**CONFIRMED (build):** Migration 0020 adds one photo_drawings row per piece.
+**CONFIRMED (build):** Migration 0020 adds photo_drawings. Migration 0022 keys rows by piece and photo file together.
 The photo routes read the current version and enforce sign-in and ownership or
 public drawing permission. A piece row lock serializes revision checks,
 replacement and owner clear. PNG validation bounds bytes and dimensions.
-The stored file ID determines whether the layer is returned for display.
+The current photo selects its own row. Saves carry the rendered photo file ID and refuse a changed photo. Clear retains the pair with empty contents and advances its revision. The drawing setting off denies saves to every artist, including the owner. Owner clear remains available.
 The page-owned canvas displays the layer on the piece page, /view and embed.
 Other views and exports continue to use the photo alone.
 
