@@ -59,33 +59,22 @@ export async function composePieceCamera(image: string, frame: HTMLIFrameElement
   return new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No picture')), 'image/png'));
 }
 
-// Photo screenshots use the frame's displayed coordinates, including its contain margins.
+// The photo frame returns the photo at drawing resolution. Composite the live
+// page-owned drawing, including strokes that have not been saved.
 async function composePhotoDrawing(image: string, frame: HTMLIFrameElement): Promise<string> {
   const drawing = frame.closest('.photo-drawing-frame')?.querySelector<HTMLCanvasElement>('.photo-drawing-canvas');
-  const limit = 2_800_000;
-  if (!drawing && image.length <= limit) return image;
-  const piece = new Image();
-  await new Promise<void>((resolve, reject) => { piece.onload = () => resolve(); piece.onerror = reject; piece.src = image; });
-  const bounds = frame.getBoundingClientRect();
-  if (!bounds.width || !bounds.height) throw new Error('No frame bounds');
-  const layer = drawing?.getBoundingClientRect();
-  let scale = 1;
-  for (let attempt = 0; attempt < 12; attempt++, scale *= .85) {
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(piece.width * scale));
-    canvas.height = Math.max(1, Math.round(piece.height * scale));
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('No canvas');
-    context.drawImage(piece, 0, 0, canvas.width, canvas.height);
-    if (drawing && layer) {
-      const sx = canvas.width / bounds.width, sy = canvas.height / bounds.height;
-      context.drawImage(drawing, (layer.left - bounds.left) * sx, (layer.top - bounds.top) * sy,
-        layer.width * sx, layer.height * sy);
-    }
-    const result = canvas.toDataURL('image/png');
-    if (result.length <= limit) return result;
-  }
-  throw new Error('Picture too large');
+  if (!drawing) return image;
+  const photo = new Image();
+  await new Promise<void>((resolve, reject) => {
+    photo.onload = () => resolve(); photo.onerror = reject; photo.src = image;
+  });
+  const canvas = document.createElement('canvas');
+  canvas.width = drawing.width; canvas.height = drawing.height;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('No canvas');
+  context.drawImage(photo, 0, 0, canvas.width, canvas.height);
+  context.drawImage(drawing, 0, 0);
+  return canvas.toDataURL('image/png');
 }
 
 // Capture the displayed sandbox frame. Replies are accepted only from that frame

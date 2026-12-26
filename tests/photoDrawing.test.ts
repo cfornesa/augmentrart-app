@@ -24,3 +24,10 @@ test('contained photo points stay aligned at phone and desktop widths', () => {
   }
   assert.deepEqual(drawingSize(400, 800), { width: 400, height: 800 });
 });
+
+import { photoPiece } from '../src/core/photoPiece.js';
+import { readSetting } from '../src/core/pieceRegistry.js';
+
+test('new photo pieces allow anyone to draw', () => {
+  assert.equal(readSetting(photoPiece('a'.repeat(32), 'Photo').code.htmlCode, 'drawing'), 'anyone');
+});

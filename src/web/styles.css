@@ -1416,20 +1416,41 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .photo-picker__pages { display: flex; flex-wrap: wrap; gap: 8px; }
 .photo-picker :focus-visible { outline: 3px solid #79c5ff; outline-offset: 3px; }
 
-/* Drawing sits above the page's photo frame. */
+/* Drawing and its controls stay inside the photo surface. */
 .photo-drawing-frame { position: relative; min-width: 0; }
 .embed .photo-drawing-frame,
 .piece-viewer--standalone .photo-drawing-frame,
 .piece-viewer--fullscreen .photo-drawing-frame { flex: 1; min-height: 0; display: flex; }
 .photo-drawing-frame > .piece-frame-wrap { width: 100%; }
 .photo-drawing-canvas { position: absolute; display: block; }
-.photo-drawing { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .75rem 0; color: #f5f2ff; }
+.photo-drawing-frame:fullscreen, .photo-drawing-frame--fullscreen {
+  background: #080710; display: flex; width: 100%; height: 100%;
+}
+.photo-drawing-frame--fullscreen:not(:fullscreen) { position: fixed; inset: 0; z-index: 1000; }
+.photo-drawing-frame--fullscreen > .piece-frame-wrap { flex: 1; min-height: 0; height: auto; border: 0; border-radius: 0; }
+.photo-drawing, .photo-fullscreen-exit {
+  position: absolute; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px;
+}
+.photo-drawing { bottom: 52px; left: 8px; right: 8px; z-index: 3; align-items: flex-start; pointer-events: none; }
 .photo-drawing [role="group"] { display: flex; flex-wrap: wrap; gap: 4px; }
-.photo-drawing button { min-width: 44px; min-height: 44px; padding: 4px 8px; color: #fff; background: #202133; border: 2px solid #a6b5cf; border-radius: 6px; cursor: pointer; }
-.photo-drawing button[aria-pressed="true"] { border-color: #fff; box-shadow: inset 0 0 0 2px #79c5ff; }
-.photo-drawing button:focus-visible { outline: 3px solid #79c5ff; outline-offset: 2px; }
-.photo-drawing button span { display: inline-block; width: 14px; height: 14px; border: 1px solid #fff; border-radius: 50%; margin-right: 4px; }
-.photo-drawing p { margin: 0; color: #f5f2ff; }
+.photo-drawing button, .photo-fullscreen-exit {
+  pointer-events: auto; width: 44px; height: 44px; padding: 10px; color: #fff;
+  background: #202133; border: 1px solid #8794ab; border-radius: 8px; cursor: pointer;
+}
+.photo-drawing button:disabled { opacity: .55; cursor: default; }
+.photo-drawing button svg, .photo-fullscreen-exit svg { display: block; width: 100%; height: 100%; }
+.photo-drawing button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #79c5ff; }
+.photo-drawing button:focus-visible, .photo-fullscreen-exit:focus-visible { outline: 3px solid #79c5ff; outline-offset: 2px; }
+.photo-colour { pointer-events: auto; }
+.photo-colour-swatch { display: block; width: 100%; height: 100%; border: 1px solid #fff; border-radius: 50%; }
+.photo-colour-picker { position: absolute; bottom: calc(100% + 4px); left: 0; padding: 8px; display: flex; gap: 6px;
+  background: #202133; border: 1px solid #8794ab; border-radius: 8px; z-index: 3; }
+.photo-colour-picker input[type="text"] { width: 85px; }
+.photo-fullscreen-exit { top: 8px; right: 8px; }
+.photo-drawing-status { position: absolute; z-index: 1; bottom: 8px; left: 8px; max-width: calc(100% - 16px);
+  color: #fff; background: #202133; border-radius: 6px; padding: 4px 8px; pointer-events: none; }
+.photo-drawing-status:empty, .photo-drawing-status p:empty { display: none; }
+.photo-drawing-status p { margin: 0; }
 
 .reference-picture { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .reference-picture p { flex-basis: 100%; }

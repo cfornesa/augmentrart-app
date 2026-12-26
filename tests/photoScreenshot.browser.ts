@@ -75,7 +75,10 @@ try {
       const canvas = page.locator('.photo-drawing-canvas');
       await canvas.waitFor();
       await page.getByRole('button', { name: 'Pencil' }).click();
-      await page.getByRole('button', { name: 'Red' }).click();
+      await page.getByRole('button', { name: 'Colour', exact: true }).click();
+      await page.getByRole('textbox', { name: 'Hex colour' }).fill('#ff0000');
+      await page.getByRole('textbox', { name: 'Hex colour' }).press('Tab');
+      await page.getByRole('button', { name: 'Close colour picker' }).click();
       await canvas.scrollIntoViewIfNeeded();
       const box = (await canvas.boundingBox())!;
       await page.mouse.move(box.x + box.width * .4, box.y + box.height * .48);

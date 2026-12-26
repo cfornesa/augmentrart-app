@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { PHOTO_CAPTURE_SCRIPT } from '../../core/photoPiece.js';
+import { readSetting } from '../../core/pieceRegistry.js';
 import { buildPieceDocument } from '../../core/pieceDocument';
 import type { PieceDetail } from '../api';
 
@@ -11,7 +13,9 @@ export default function PieceFrame({ piece, viewerFrame }: PieceFrameProps) {
   const localFrame = useRef<HTMLIFrameElement>(null);
   const frameRef = viewerFrame ?? localFrame;
   const [failed, setFailed] = useState(false);
-  const srcDoc = buildPieceDocument({ title: piece.title, version: piece.version, thumbnailCapture: Boolean(viewerFrame) });
+  const photoCapture = Boolean(viewerFrame) && readSetting(piece.version.htmlCode, 'piece-type') === 'photo';
+  const document = buildPieceDocument({ title: piece.title, version: piece.version, thumbnailCapture: Boolean(viewerFrame) && !photoCapture });
+  const srcDoc = photoCapture ? document.replace('</body>', '<script>' + PHOTO_CAPTURE_SCRIPT + '</script></body>') : document;
 
   useLayoutEffect(() => {
     function onMessage(event: MessageEvent) {

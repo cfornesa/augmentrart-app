@@ -2530,6 +2530,10 @@ canvas around the sandboxed frame. The photo's intrinsic dimensions determine
 the canvas size, capped at 1600 pixels on the longest side. The contained
 rectangle is measured against the frame on resize. Pointer coordinates map
 to canvas pixels. Erasing uses canvas compositing and leaves the frame intact.
+Pencil, Paint, Eraser, Line, Rectangle and Circle share the canvas. Shape
+previews restore a pixel snapshot while dragging. The colour button opens a
+native colour input and a hex field. Tool, save and clear controls overlay
+the surface, which is also the fullscreen target.
 
 **CONFIRMED (build):** The screen checks the drawing setting. For an owner-only
 piece, the signed-in visitor's ownership is checked through the existing
