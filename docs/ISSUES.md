@@ -30666,7 +30666,7 @@ Saved drawings and reference pictures start to use production database space. Ta
 
 - **GitHub number:** #222
 - **Milestone:** 21
-- **Status:** Open
+- **Status:** Closed
 - **Scope:** Replace the photo name list with a thumbnail dialog and in-popup upload confirmation. The owner ruled this fix into slice 17 after the S17-07 walk.
 
 #### Prompt S17-08.1: build
@@ -30676,7 +30676,7 @@ Saved drawings and reference pictures start to use production database space. Ta
 - **Model:** GPT Luna 6.1 (prompt designation)
 - **Mode:** Regular implementation mode, Medium reasoning
 - **Branch:** `feat/photo-picker-popup`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** Rebuilt the photo picker as a dialog with a responsive thumbnail grid, paging, upload and confirmation. Added browser checks. **CONFIRMED:** The branch stands on `334743ffdc729f866defaec8d91e0b6cac8fb040`, whose tree `6b879d480f21be07381e966364f6d0080fb5dbbc` equals the tree of `06851b9acdd0bfabbcd0fd371e90d8ba662a0996`. The four intervening commits are file-empty Replit publish records.
 
@@ -30692,7 +30692,19 @@ Saved drawings and reference pictures start to use production database space. Ta
 
 #### Prompt S17-08.2: merge
 
-- **Status:** Open
+- **Status:** Closed
+
+**1. Deliverables** Merged `feat/photo-picker-popup` into `main` as `31068d9e67b97d775bd64f2a69b4f20f3a149272`. **CONFIRMED:** the merge tree equals the branch tip.
+
+**2. Functionalities** The photo popup provides a thumbnail grid, photos only, click-to-pick, working paging, and in-popup upload with title and alt text confirmation.
+
+**3. Data structures and algorithms** **CONFIRMED:** no additional code or schema changes in the merge. The build stands on `334743ff`, tree-identical to `06851b9` after the four file-empty Replit publish commits.
+
+**4. Testing** The owner walk on S17-07 task 1 found a name-only dropdown, dead paging buttons, no thumbnails and no upload. Choice 1, fix now, was ruled Dec 25, 2026. **CONFIRMED:** the build passed 4 browser checks at phone and desktop widths and 506/506 suite tests. The initial pin stop was resolved by the amended base on the tree-identical Replit publish commits. The build browser checks used simulated authentication and API responses. The owner's re-run of walk task 1 after redeploy remains the live proof. This merge passed 506/506, 0 failed, 0 skipped on `augmentrart_s17_run_192716`; `npm run check` and `git diff --check` passed. Browser attempts on `augmentrart_s17_run_192748` and `augmentrart_s17_run_192903` both hit macOS Chromium Mach-port permission denial (1100) at launch, before any check executed. Under the continuation ruling, the 4/4 browser pass stands on the identical build tree.
+
+**5. Criteria and pass test** The merge has the pinned parents and the exact branch tree. **CONFIRMED:** the gates and browser ruling are recorded above. Pass requires the close-out on the verified remote `main` tip.
+
+**Ramifications** The live owner walk remains outstanding after redeploy. The fix branch stays in place.
 
 ## Slice 18: Personal spaces and design
 
