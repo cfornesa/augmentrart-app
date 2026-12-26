@@ -30677,6 +30677,38 @@ Production now holds the `photo_drawings` table and the `ai_runs` reference colu
 
 **Redeploy (Dec 26, 2026 UTC; Dec 25 local), carrying the S17-08 photo picker fix.** Run by Claude Code on Claude Sonnet 5.6 (the prompt names Sonnet 5.5), through the Replit workspace in the owner's Chrome. CONFIRMED: the redeployed `main` is `e04a7095647fa339111f51d71117e0ce204e20a0`. The workspace was synced by the Git tab (fetch and Pull; Push and Sync Changes not pressed). Read-only Shell checks before the publish showed head `3cc7d787768934793c591b807c8fa76f9d0b8a1a`, tree `99e5a715a86dfc3f0e7c2656af7cb28fcbdfb620` (the pin's tree), nothing uncommitted and no file differing from the pin; after the publish the head was `dd88d1f3a01797597b611e505ba680b17bff5f5a` with the same tree and nothing uncommitted. The extra commits are Replit "Published your App" records. No migration step was run by this lane and no schema changed: no file under the migrations or database code differs from the first deploy's `06851b9acdd0bfabbcd0fd371e90d8ba662a0996`; the deployment's run command still calls `npm run db:setup` at start, and its log was not read. CONFIRMED: after Republish, Replit showed the deployment Live. Live read-backs on `https://augmentrart.com`, signed in as the owner: the home page showed the universe of pieces; `/piece/soft-signal` showed the running piece; `/workspace` showed the drafts, the published pieces and the "New photo piece" button. The served script and stylesheet hold the new picker's grid, upload and confirm class names. The picker was not opened and no piece was created. The owner's re-run of walk tasks 1 to 7 follows on this build; its results are not in this record and land in the S17-07.2 close-out.
 
+##### S17-07.4 redeploy record (Dec 26, 2026 UTC; Dec 25 local)
+
+Puts the S17-09 fix entry (GitHub #223) live. Run by Claude Code on Claude Sonnet 5.6 (the prompt names Sonnet 5.5), driving the Replit workspace in the owner's Chrome.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from `main` `753a134a7e940786edc8e8cc8750a3adec7199e2` (parent: merge `b10d9a1b253fbc7f7535e87d280ff5a42e8c04be`), and Replit showed the deployment Live.
+- CONFIRMED: the pin's tree is `cf1ead078b81b7a0a21eea1b7ecb3d730816e4e1`. The workspace tree was the same hash before the publish and after it, with nothing uncommitted and no file differing from the pin.
+- Workspace commits: after the sync the head was `38f2480b31d2dda3bbbe292c6d8d503f2cb85bdd`, above `61a15c8fbd91c0656a3d4d6c6b1bf299dedc7fb8` and the pin. The publish added `84617d926565032de1b054de7a3ebbb2529a22a5`.
+- ASSUMPTION: the prompt's "S17-07.3 redeploy" is the S17-08 redeploy paragraph above, which carries no number.
+
+**2. Functionalities**
+- The deployed code now includes the S17-09 drawing surface and photo creation repairs. The creation repairs were not exercised on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED: no migration file differs between `e04a7095647fa339111f51d71117e0ce204e20a0` and the pin. No migration was run by hand and the Database pane was not opened.
+- The deployment's run command still calls `npm run db:setup` at start. Its log was not read.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed). The tree checks were read-only Git commands in the Replit Shell. Signed-out reads used the Claude desktop app's built-in browser; nothing was clicked, typed or submitted on the site.
+- PASSED, home `/`: the universe of pieces loaded, with "Sign in" in the header.
+- PASSED, `/piece/photo-piece`: the piece loaded with the Pencil, Paint, Eraser, Line, Rectangle, Circle and Colour buttons.
+- FAILED as written, `/workspace` signed out: the page redirected to `/sign-in`, so no "New photo piece" button showed.
+- Extra read, signed in as the owner in Chrome (not part of the signed-out test): `/workspace` loaded and showed "New photo piece".
+- PASSED, live files `index-BnpVS1hq.js` and `index-CNZrV-ee.css`: both hold `photo-colour`, `photo-colour-swatch`, `photo-colour-picker`, `photo-fullscreen-exit` and `photo-drawing-status`. The S17-09.1 build record names the tools but no class names, so these were taken from `DrawingSurface.tsx` at the pin; none of them is in the code at `e04a7095`.
+- NOT CHECKED: drawing, saving, clearing, fullscreen, screenshot, embed, the creation address field, the picker file name, the expanded control bar, a real phone, the deployment log and production row counts. No test suite was run.
+
+**5. Criteria and pass test**
+R1 and R2 met: the tree hashes match before and after the publish. R3 not fully met: the signed-out workspace read cannot show the button, because the page requires sign-in; the other read-backs passed. R4: this record is the only change in its commit. R5 met: no app file was changed, no migration was run by hand and no database was read.
+
+**Ramifications**
+The deployed proof of S17-09's behaviour (GitHub #223) is still to be walked. The S17-07 status lines stay as they are until the S17-07.2 close-out.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
