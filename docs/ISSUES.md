@@ -30710,7 +30710,7 @@ Saved drawings and reference pictures start to use production database space. Ta
 
 - **GitHub number:** #223
 - **Milestone:** 21
-- **Status:** Open
+- **Status:** Closed
 - **Scope:** Points 1–7 of the issue, excluding the creation address field, picker file name and expanded bar level reserved for S17-09.2. The merge prompt closes the issue after sign-off.
 
 #### Prompt S17-09.1: build the surface
@@ -30720,7 +30720,7 @@ Saved drawings and reference pictures start to use production database space. Ta
 - **Model:** GPT Luna 6.1 (prompt designation)
 - **Mode:** Medium implementation
 - **Branch:** `feat/photo-drawing-surface`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** **CONFIRMED:** New photo seeds allow anyone to draw. The photo surface owns the overlay tools and fullscreen target. Existing pieces and stored drawings are unchanged. Photo capture returns the photo for page composition with the current canvas.
 
@@ -30745,7 +30745,7 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 - **Model:** GPT Luna 6.1 (prompt designation)
 - **Mode:** Medium implementation
 - **Branch:** `feat/photo-creation-repairs`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** **CONFIRMED:** The photo creation confirmation has a title and editable address. The upload input retains the selected filename through confirmation. Expanded control-bar buttons share a top line. Existing piece addresses are unchanged.
 
@@ -30762,19 +30762,20 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 #### Prompt S17-09.3: merge
 
 - **Kind:** merge
-- **Status:** Open
+- **Status:** Closed
 
-**1. Deliverables** Merge after owner sign-off.
+**1. Deliverables** **CONFIRMED:** Merged both stacked builds into main with merge commit b10d9a1b253fbc7f7535e87d280ff5a42e8c04be. Its ordered parents are e04a7095647fa339111f51d71117e0ce204e20a0 and d70ac23a2a76077c05ef5eca7eb949f86705713c. No conflicts occurred.
 
-**2. Functionalities** Verify the built scope.
+**2. Functionalities** **CONFIRMED:** The merge includes the photo surface and creation repairs. **ASSUMPTION:** The pinned stacked tip contains both builds as reviewed in the preceding prompts.
 
-**3. Data structures and algorithms** Verify the merged tree.
+**3. Data structures and algorithms** **CONFIRMED:** The merge tree is byte-identical to the creation-repairs tip. The drawing-surface tip is the parent of that tip and main at the pin is its parent. This close-out changes only the four S17-09 statuses and this record.
 
-**4. Testing** Record merge checks.
+**4. Testing** **CONFIRMED:** The full suite passed 509, failed 0, skipped 0 on fresh database `augmentrart_s17_run_211334`. Type checking and `git diff --check` passed. The photo surface browser launch was denied twice by macOS Mach-port permission (`bootstrap_check_in`, permission denied 1100), on fresh databases `augmentrart_s17_run_211402` and `augmentrart_s17_run_211410`. The browser gate was not checked successfully on the merged tree. The slice's merge exception applies because the merged tree matches the previously checked branch tip byte for byte. The remaining photo save, screenshot, embed and creation browser checks were not run on the merged tree.
 
-**5. Criteria and pass test** Verify the remote tip and close S17-09.
+**5. Criteria and pass test** **CONFIRMED:** The merge parents, full suite and tree identity meet the specified tests. Status count before close-out was 642 total, 7 Open, 632 Closed, 3 other. Four flips and zero added status lines yield 642 total, 3 Open, 636 Closed, 3 other. The remaining slice 17 Open lines belong to S17-07. Remote tip verification follows the close-out push.
 
-**Ramifications** The merge closes the issue after both builds.
+**Ramifications** **CONFIRMED:** Both feature branches are to remain in place. Hosted sign-in and the deployed native phone picker were not checked. Browser proofs and their simulated authentication limits are recorded under the build prompts. GitHub issue #223 remains for Muse to close after verification.
+
 
 ## Slice 18: Personal spaces and design
 
