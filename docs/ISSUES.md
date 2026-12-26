@@ -30471,7 +30471,7 @@ This merge's `npm test` passed 499, with 0 failed and 0 skipped, on fresh `augme
 - **Depends on:** S17-01 to S17-05 merged
 - **Creates:** none
 - **Changes:** `docs/ISSUES.md` (the review record)
-- **GitHub number:** not yet created
+- **GitHub number:** #220
 - **Milestone:** GitHub milestone 21, "Slice 17: Photo pieces and AI image context"
 - **Status:** Open
 - **Source anchor:** every slice 17 pass test
@@ -30498,6 +30498,56 @@ This merge's `npm test` passed 499, with 0 failed and 0 skipped, on fresh `augme
 **4. Testing** `npm test` and `npm run check`, on one fresh `augmentrart_s17_run_HHMMSS` database per run, checked absent, never reused or dropped, on the local default connection (probe through `postgres`, `template1` fallback; no `DATABASE_URL` line presumed; a password prompt or refusal stops the entry; no database value in any report).
 **5. Criteria and pass test** **Pass test:** every pass line has a grade and no blocking finding is open.
 **Ramifications** A blocking finding adds a fix prompt before S17-07.
+
+**Review record, S17-06.1 (Dec 25, 2026)**
+
+Ran as Claude Sonnet 5.6 (the prompt names Claude Sonnet 5.5). Code read at `main` `49fb6f08b4b51d2b32c03725b5696759c27c3146` in a fresh clone, `augmentrart-s17-06`. **Result: the pass test FAILS. Three blocking findings are open (F1, F2, F3). S17-07 does not start until a fix prompt closes them.** Nothing was fixed here.
+
+**1. Deliverables**
+Thirteen graded checks and nine findings, F1 to F9. The stale GitHub number line in this entry is corrected to #220.
+
+**2. Functionalities**
+The two halves were checked against the slice 17 entries and rulings. Grades (CONFIRMED means run here; a code read is named as such):
+
+| # | Check | Grade | Evidence |
+|---|---|---|---|
+| 1 | Photo piece type | FAIL (F2, F4) | Settings at `src/core/pieceRegistry.ts:5-6`; edit guard at `routes.ts:230,235` under `src/server/features/ai/`; unpublish and photo change in `tests/photoPiece.test.ts`; soft delete by code read (the public-file rule excludes deleted pieces and deletes no file). A drawing can be recorded against the wrong photo (F2); AI creation can write both settings (F4). |
+| 2 | Drawing surface | PASS | Three tools and eight colours, no size, layer or undo control, eraser on canvas pixels only (`src/web/features/photo/DrawingSurface.tsx:8,150`); 1600 px cap (`drawing.ts:14`); tool gating and point mapping in `tests/photoDrawing.test.ts`; both save sentences at `DrawingSurface.tsx:205`. The mouse and touch harness `tests/photoDrawing.browser.ts` was NOT re-run. |
+| 3 | Screenshots and embeds | FAIL (F1) | Composition and downscale CONFIRMED: `tests/photoScreenshot.browser.ts` passed at 375 and 1280 (`WallOverlay.tsx:63,73`). Only the piece surfaces and `/embed` mount the layer (code read). The embed renders a photo piece 150 px tall (F1). |
+| 4 | Permitted save | FAIL (F3) | Sign-in, one layer per piece, replace, the exact sentence (`DrawingSurface.tsx:119`), owner clear: `tests/photoSave.test.ts` and `photoDrawingStore.ts:38-64`. No rate limit on signed-in saves (code read). A stale save is accepted after a clear (F3). See also F5. |
+| 5 | Migration 0020 | PASS | Six non-null columns (`tests/migrate.test.ts:86-91`); applied twice in `tests/photoSave.test.ts`. |
+| 6 | The door | PASS | Size, type from bytes and declared type at `routes.ts:276`, after sign-in and before reservation (`routes.ts:101,115,177,199`); repair refuses an image (`routes.ts:176`); both sentences match; 3 MB limit on `/api/ai` only, ahead of the 1 MB global (`src/server/app.ts:107-108`); `tests/aiRoutes.test.ts`. |
+| 7 | The request | FAIL, not blocking (F6) | Text part then image part (`src/server/ai/providers/mistral.ts:23`); instruction line as settled (`src/core/aiInstructions.ts:58`); text-only content stays a string. The sent shape is not the one the probe verified. |
+| 8 | The model | PASS | `mistral-medium-latest` in `src/server/ai/generate.ts:30` and `src/server/index.ts:41`; `AI_MODEL` overrides. See F7 for the deployed value. |
+| 9 | The record | PASS | Three columns written at reservation (`src/server/db/aiStore.ts:52`); failed run keeps them, text-only run writes none, no `files` row (`tests/aiRunHistory.test.ts:44-52`); output holding the picture bytes is refused. A run that ends `not_sent` also keeps and lists them. |
+| 10 | The history | PASS (F8) | Owner-only reads and delete, 404 for others, headers, delete keeps the row and counts, only reference runs listed (`aiStore.ts:67-85`, `tests/aiRunHistory.test.ts:55-75`). An out-of-range id answers 500 (F8). |
+| 11 | Caps and refusal | PASS | The slice diff changes no limit value, no counting query and no refusal branch (`src/server/ai/generate.ts:43`). |
+| 12 | Accessibility | FAIL, not blocking (F9) | Keyboard, focus and names hold for the drawing tools and attach and remove (code read), and for history (`tests/aiHistory.browser.ts` passed at 375 and 1280). Gaps in F9. Contrast is a code read, not a rendered proof. |
+| 13 | Suite health | PASS | CONFIRMED: `npm test` 499 passed, 0 failed, 0 skipped on `augmentrart_s17_run_182053`; `npm run check` passed. No 404 appeared. |
+
+**Findings**
+
+- **F1, BLOCKING: a photo piece collapses in `/embed`.** CONFIRMED in Chromium on the built app (`augmentrart_s17_run_182135`): the frame is 375 × 150 at a 375 × 812 window and 1280 × 150 at 1280 × 800, with a 200 × 150 drawing layer; a code piece's embed frame is 375 × 755 and 1280 × 743. It happens with or without a saved drawing. Likely cause (code read): the `.photo-drawing-frame` wrapper gets flex sizing only in the standalone and fullscreen viewers (`src/web/styles.css:1411-1413`), so `.embed .piece-frame-wrap` (`:208`) has no flex parent. This affects every embedded photo piece and would fail S17-07 task 7.
+- **F2, BLOCKING: a drawing can be saved against a photo it was not drawn on.** CONFIRMED by a store probe (`augmentrart_s17_run_182219`): a visitor holds revision 0 over photo A, the owner changes to photo B, the visitor saves. The save is accepted, recorded with B's file ID and shown over B. A save sends only the revision, a photo change does not move it, and the server takes the file ID from the current version (`photoDrawingStore.ts:44-48`). Ruling 2 says a drawing shows only over its own photo.
+- **F3, BLOCKING: a stale save is accepted after an owner clear.** CONFIRMED by the same probe: a user holds revision 1, the owner clears, another save creates a new revision 1, and the first user's save is accepted and replaces the newer drawing. Clearing deletes the row (`photoDrawingStore.ts:64`), so revision numbers repeat.
+- **F4, not blocking: AI creation can set `piece-type` and `drawing`.** CONFIRMED with a fake generator (`augmentrart_s17_run_182219`): an answer carrying both attributes is saved with `photo` and `anyone`. Only the edit paths are guarded (`routes.ts:139` creates without a check). Not blocking: the create instructions do not name the settings, the result is the artist's own draft, and saving also needs a matching photo element.
+- **F5, not blocking: the server lets the owner save when `drawing` is `off`.** `canSaveDrawing` ignores the setting for the owner (`photoDrawingRules.ts:4`), and `tests/photoSave.test.ts` expects this. The screen shows no tools when off. Only the owner's own piece is affected. The owner may want to rule whether `off` binds the owner at the server.
+- **F6, not blocking: the image part differs from the probed form.** CONFIRMED by serialising a request with the pinned SDK and a dummy key, intercepted before sending: the app sends `image_url` as a string; the passing probe sent an object with a `url`. Not blocking: the probe record names the string as the SDK's example form and the SDK types accept both. The built form has had no live call; S17-07 tasks 8 and 9 are its first proof.
+- **F7, not blocking for this review; check before the S17-07 walk: the deployed model setting.** The S17-04.1 record says the owner confirmed deployed model `mistral-small-latest`, which FAILED the vision probe. If Replit sets `AI_MODEL` to that value, it overrides the new default. The deployed value was not read here.
+- **F8, not blocking: history routes answer 500 for an id above the integer range.** CONFIRMED (`augmentrart_s17_run_182219`): `GET`, picture and `DELETE` for id `3000000000` return 500 with an HTML error page; id `999999` returns 404. No data is read or changed.
+- **F9, not blocking: accessibility gaps and record gaps.** (a) Computed from the styles against `#100e17`, the `button--secondary` edge used by "Change photo", "Clear drawing" and the photo picker is about 1.8:1, and the "Who can draw" select edge (`--line`) about 1.3:1, under the 3:1 the entries state. (b) "Remove picture" unmounts itself, so focus is lost. (c) Drawing-save and history-delete errors are announced but not tied to their control. (d) `docs/DESIGN.md:783` and `docs/ARCHITECTURE.md:2412` still head slice 17 "not yet built". (e) `/embed` now renders a copy, `PhotoEmbedPage`, while `tests/errorStates.browser.tsx` still tests the unused `EmbedPage`. Not blocking: the two edge styles are used elsewhere on the site, the controls carry visible text or labels, the keyboard path works and no conformance claim is made.
+
+**3. Data structures and algorithms**
+Read: the access checks, migrations 0020 and 0021, the drawing store and PNG check, the reference storage and history queries, the capture composition and the slice's style rules. No product file changed.
+
+**4. Testing**
+The suite and type check as in check 13. Browser harnesses: screenshots on `augmentrart_s17_run_182240`, history on `augmentrart_s17_run_182248`, both passed. Throwaway probes, kept outside the repository: embed sizing on `augmentrart_s17_run_182135` (`augmentrart_s17_run_182129` was spent by a script that did not compile); store, history-id and AI-create probes on `augmentrart_s17_run_182206` and `augmentrart_s17_run_182219`. Each database was fresh on the local default connection, checked absent, not reused and not dropped. `npm ci` and `npm run build` ran in the clone; neither changed a tracked file. No call reached the AI provider and nothing was deployed.
+
+**5. Criteria and pass test**
+**Pass test: FAILED.** Every check has a grade, and three blocking findings are open: F1, F2 and F3.
+
+**Ramifications**
+A fix prompt for F1, F2 and F3 goes before S17-07; each needs a test that fails first. Check F7 before the walk. F4, F5, F6, F8 and F9 wait on the owner's choice of where they go. Departure from the clone rule: the two existence checks for the clone folder ran in the holding folder in the same command line as the clone.
 
 #### Prompt S17-06.2: merge of `docs/slice-17-review`
 
