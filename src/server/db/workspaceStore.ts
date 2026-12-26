@@ -2,9 +2,13 @@ import type { MediaRef, PromptMedia } from '../../core/mediaRules.js';
 import { writePieceVersion, DuplicatePieceTitleError, type EditorSaveProvenance } from './editorStore.js';
 import { storePool } from './pool.js';
 import { Pool } from 'pg';
-import { makePieceSlug, resolvePieceTitle } from '../../core/pieceRules.js';
+import { isPieceSlug, makePieceSlug, resolvePieceTitle } from '../../core/pieceRules.js';
 import { findTemplate } from '../../core/templates/index.js';
 import type { AiPieceCode } from '../../core/aiRules.js';
+
+export class PieceSlugTakenError extends Error {
+  constructor() { super('That address is taken.'); }
+}
 
 export type WorkspacePiece = { slug: string; title: string; status: 'draft' | 'active' | 'archived'; updatedAt: string };
 export type WorkspaceStore = {
@@ -14,7 +18,7 @@ export type WorkspaceStore = {
     mediaRefs?: MediaRef[];
     code?: AiPieceCode;
     provenance?: EditorSaveProvenance;
-  }, typedTitle?: boolean): Promise<{ slug: string }>;
+  }, typedTitle?: boolean, requestedSlug?: string): Promise<{ slug: string }>;
   softDeleteOwnPiece(artistId: number, slug: string): Promise<boolean>;
 };
 
@@ -51,7 +55,8 @@ export class PostgresWorkspaceStore implements WorkspaceStore {
     mediaRefs?: MediaRef[];
     code?: AiPieceCode;
     provenance?: EditorSaveProvenance;
-  }, typedTitle = false): Promise<{ slug: string }> {
+  }, typedTitle = false, requestedSlug?: string): Promise<{ slug: string }> {
+    if (requestedSlug !== undefined && !isPieceSlug(requestedSlug)) throw new Error('Invalid piece address');
     const template = findTemplate(templateId ?? 'blank')!;
     const code = content?.code ?? template;
     const provenance = content?.provenance;
@@ -60,11 +65,15 @@ export class PostgresWorkspaceStore implements WorkspaceStore {
       try {
         await client.query('BEGIN');
         await client.query('SELECT id FROM artists WHERE id = $1 FOR UPDATE', [artistId]);
+        if (requestedSlug !== undefined) {
+          const taken = await client.query('SELECT id FROM pieces WHERE slug = $1', [requestedSlug]);
+          if (taken.rowCount) throw new PieceSlugTakenError();
+        }
         const existing = await client.query<{ title: string }>('SELECT title FROM pieces WHERE artist_id = $1 AND deleted_at IS NULL', [artistId]);
         const resolved = resolvePieceTitle(title, existing.rows.map(row => row.title), typedTitle);
         if ('duplicate' in resolved) throw new DuplicatePieceTitleError(resolved.duplicate);
         const finalTitle = resolved.title;
-        const slug = makePieceSlug(finalTitle, number);
+        const slug = requestedSlug ?? makePieceSlug(finalTitle, number);
         const inserted = await client.query<{ id: number }>(
           `INSERT INTO pieces (slug, artist_id, title, status, library)
            VALUES ($1, $2, $3, 'draft', $4) RETURNING id`, [slug, artistId, finalTitle, template.library],
@@ -75,7 +84,10 @@ export class PostgresWorkspaceStore implements WorkspaceStore {
         return { slug };
       } catch (error) {
         await client.query('ROLLBACK');
-        if (isPieceSlugConflict(error)) continue;
+        if (isPieceSlugConflict(error)) {
+          if (requestedSlug !== undefined) throw new PieceSlugTakenError();
+          continue;
+        }
         throw error;
       } finally {
         client.release();

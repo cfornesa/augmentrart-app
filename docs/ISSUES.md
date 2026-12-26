@@ -30741,19 +30741,23 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 #### Prompt S17-09.2: creation repairs
 
 - **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium implementation
+- **Branch:** `feat/photo-creation-repairs`
 - **Status:** Open
 
-**1. Deliverables** Creation address field, picker file name and expanded bar level.
+**1. Deliverables** **CONFIRMED:** The photo creation confirmation has a title and editable address. The upload input retains the selected filename through confirmation. Expanded control-bar buttons share a top line. Existing piece addresses are unchanged.
 
-**2. Functionalities** Reserved for the next build.
+**2. Functionalities** **CONFIRMED:** The address follows the title until edited. Invalid and taken addresses produce plain messages and create no piece. A free address is stored and used for navigation. The regular control bar and button actions are unchanged.
 
-**3. Data structures and algorithms** To be recorded by that build.
+**3. Data structures and algorithms** **CONFIRMED:** The create path already uses `makePieceSlug` in `src/core/pieceRules.ts`. Validation checks that a supplied address equals its canonical output. The store checks global uniqueness, including deleted pieces, and handles the unique constraint on concurrent inserts. **ASSUMPTION:** The generated canonical form defines valid edited addresses, including one-character addresses.
 
-**4. Testing** To be recorded by that build.
+**4. Testing** **CONFIRMED:** Before the fix, the malformed-address route returned 201 instead of 400. Browser checks at 375 and 1280 pixels failed for the missing address, cleared file selection and uneven control tops. The initial control measurement used the standalone bar fixture. After the fix, Chromium checks used the actual download component and browser fullscreen. Button tops were 8 pixels at 375 and 20 pixels at 1280. The picker checks used simulated sign-in and API responses. Database checks verified the stored address, editor lookup and rejection of a duplicate without a second insert. The final suite passed 509, failed 0, skipped 0. Type checking and `git diff --check` passed. Status counts remain 642 total, 7 Open, 632 Closed and 3 other.
 
-**5. Criteria and pass test** To be recorded by that build.
+**5. Criteria and pass test** **CONFIRMED:** C1 and C4 passed in the picker browser checks. C2 passed for the requested slug in the store and editor lookup, and for navigation in the browser fixture. C3 passed in route, database and browser checks. C5 passed with measured button tops at both widths. C6 passed with the full suite and unchanged status counts. No merge is included.
 
-**Ramifications** Outside S17-09.1.
+**Ramifications** **CONFIRMED:** The browser fixture uses simulated authentication and API responses. A hosted sign-in walk and the deployed native phone picker were not checked. The merge prompt retains responsibility for closing all four status lines after sign-off.
 
 #### Prompt S17-09.3: merge
 

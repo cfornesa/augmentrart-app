@@ -33,3 +33,8 @@ export function makePieceSlug(title: string, number = 1): string {
   const suffix = `-${number}`;
   return `${base.slice(0, 40 - suffix.length).replace(/-+$/g, '')}${suffix}`;
 }
+
+// A supplied piece address must already be in the form produced by the create path.
+export function isPieceSlug(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0 && makePieceSlug(value) === value;
+}
