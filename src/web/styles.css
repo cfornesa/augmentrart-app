@@ -1402,9 +1402,18 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .media-picker__grid button:focus-visible { outline: 3px solid var(--accent, #68aaff); outline-offset: 2px; }
 .media-picker__actions button[aria-disabled="true"] { opacity: .6; }
 
-.photo-picker { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: 1rem; }
-.photo-picker label { width: 100%; }
-.photo-picker select { max-width: 100%; border: 1px solid #8794ab; }
+.photo-picker { position: fixed; inset: 0; margin: auto; width: min(720px, calc(100% - 24px)); max-width: none; max-height: calc(100% - 24px); overflow: auto; padding: clamp(12px, 3vw, 24px); color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-sizing: border-box; }
+.photo-picker::backdrop { background: rgba(4, 3, 8, .72); }
+.photo-picker h2 { margin: 0 0 1rem; }
+.photo-picker label { display: grid; gap: 6px; min-width: 0; }
+.photo-picker input { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.photo-picker__upload, .photo-picker__confirm, .photo-picker__grid, .photo-picker__pages { margin-bottom: 1rem; }
+.photo-picker__confirm { display: grid; gap: 10px; }
+.photo-picker__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(120px, 100%), 1fr)); gap: 10px; }
+.photo-picker__tile { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 6px; border: 1px solid #8794ab; border-radius: 8px; background: var(--panel); color: inherit; cursor: pointer; text-align: left; }
+.photo-picker__tile img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+.photo-picker__tile span { overflow-wrap: anywhere; }
+.photo-picker__pages { display: flex; flex-wrap: wrap; gap: 8px; }
 .photo-picker :focus-visible { outline: 3px solid #79c5ff; outline-offset: 3px; }
 
 /* Drawing sits above the page's photo frame. */

@@ -30662,6 +30662,38 @@ Saved drawings and reference pictures start to use production database space. Ta
 **5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip, every slice 17 status line reads Closed, and GitHub milestone 21 matches.
 **Ramifications** Slice 18 planning may start after this.
 
+### S17-08: Photo picker popup
+
+- **GitHub number:** #222
+- **Milestone:** 21
+- **Status:** Open
+- **Scope:** Replace the photo name list with a thumbnail dialog and in-popup upload confirmation. The owner ruled this fix into slice 17 after the S17-07 walk.
+
+#### Prompt S17-08.1: build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Regular implementation mode, Medium reasoning
+- **Branch:** `feat/photo-picker-popup`
+- **Status:** Open
+
+**1. Deliverables** Rebuilt the photo picker as a dialog with a responsive thumbnail grid, paging, upload and confirmation. Added browser checks. **CONFIRMED:** The branch stands on `334743ffdc729f866defaec8d91e0b6cac8fb040`, whose tree `6b879d480f21be07381e966364f6d0080fb5dbbc` equals the tree of `06851b9acdd0bfabbcd0fd371e90d8ba662a0996`. The four intervening commits are file-empty Replit publish records.
+
+**2. Functionalities** Ready images can be picked immediately. Uploads remain in the dialog and require a title and alt text. Errors preserve entered details. Cancel returns focus to the opener. Existing creation and change callbacks remain unchanged.
+
+**3. Data structures and algorithms** `fetchPickerPage` requests ready images with `LIBRARY_PAGE_SIZE` offsets. The binary POST to `/api/uploads` uses the existing upload protocol and reads the returned file ID. The existing `requestJson` client posts details to `/api/uploads/:id/details`. No server or schema changes. **CONFIRMED:** Neither DESIGN.md nor ARCHITECTURE.md names the old dropdown or name list, so neither changed.
+
+**4. Testing** **CONFIRMED:** The old select and absent upload were verified by reading the shipped component and the owner walk record. Four focused Chromium checks passed across 375 and 1280 pixels with simulated API responses and authentication, without a database. They cover paging, filtering, selection, confirmation error recovery, focus and overflow. Full runs on `augmentrart_s17_run_192245` and `augmentrart_s17_run_192349` each passed 506, failed 0, skipped 0. Both databases were fresh and remain in place. `npm run check` and `git diff --check` passed.
+
+**5. Criteria and pass test** **CONFIRMED:** The focused browser checks and full suite pass. Both call sites retain the picker signature. The branch awaits merge sign-off.
+
+**Ramifications** The browser harness simulates the API and sign-in. The existing upload helper discards the response ID, so the picker uses the same HTTP upload protocol directly to identify the draft without crossing feature import boundaries. No hosted walk was performed.
+
+#### Prompt S17-08.2: merge
+
+- **Status:** Open
+
 ## Slice 18: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.
