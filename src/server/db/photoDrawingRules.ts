@@ -2,7 +2,7 @@ import { crc32, inflateSync } from 'node:zlib';
 
 export const drawingByteLimit = 2 * 1024 * 1024;
 export function canSaveDrawing(setting: string, signedIn: boolean, owner: boolean, publicPiece: boolean) {
-  return signedIn && (owner || (publicPiece && (setting === 'signed-in' || setting === 'anyone')));
+  return signedIn && setting !== 'off' && (owner || (publicPiece && (setting === 'signed-in' || setting === 'anyone')));
 }
 
 // Browser canvas PNGs use 8-bit, non-interlaced RGB or RGBA.

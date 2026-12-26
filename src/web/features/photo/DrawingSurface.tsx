@@ -114,6 +114,7 @@ function Surface({ piece, children, readOnly, session }: Props & { session?: Ses
       const token = await getToken?.();
       const response = await fetch(endpoint, { method: 'POST', headers: {
         'Content-Type': 'image/png', 'X-Drawing-Revision': String(drawing.revision),
+        'X-Photo-File-Id': file?.split('/').pop() ?? '',
         ...(token ? { Authorization: 'Bearer ' + token } : {}),
       }, body: blob });
       if (response.status === 409) { setMessage('Someone saved a newer drawing. Reload to see it.'); return; }
@@ -133,7 +134,9 @@ function Surface({ piece, children, readOnly, session }: Props & { session?: Ses
       const token = await getToken?.();
       const response = await apiFetch(endpoint, token ?? undefined, 'DELETE');
       if (!response.ok) throw new Error('clear');
-      setDrawing({ owner: true, canSave: drawing?.canSave ?? false, revision: 0, png: null });
+      const refreshed = await apiFetch(endpoint, token ?? undefined);
+      if (!refreshed.ok) throw new Error('reload');
+      setDrawing(await refreshed.json() as Drawing);
       setMessage('Drawing cleared.');
     } catch { setMessage('Could not clear the drawing. Try again.'); }
     finally { setBusy(false); }

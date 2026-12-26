@@ -1045,7 +1045,7 @@ The drawing remains unsaved.
 the signed-in visitor can press “Save drawing”. The line reads “Drawings are
 not saved unless you press Save”. Otherwise it reads “Drawings are not saved”.
 A stale save says “Someone saved a newer drawing. Reload to see it.”
-The owner can confirm “Clear drawing”. Saved strokes appear on the piece page,
+The owner can confirm “Clear drawing” even when drawing is off. Off prevents all saves. Each photo retains its own drawing when the piece changes photos. Saved strokes appear on the piece page,
  /view and embed while the same photo is in use. Controls have visible focus
 and results are announced. Freehand drawing needs a pointer.
 

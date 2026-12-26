@@ -25,10 +25,11 @@ export function createDrawingRoutes(store: PhotoDrawingStore, readers: ArtistRea
     try {
       const artist = await artistIdOrRespond(req, res, readers); if (artist === null) return;
       const revision = req.get('X-Drawing-Revision');
-      if (!revision || !/^\d+$/.test(revision) || !Number.isSafeInteger(Number(revision)) ||
+      const photoId = req.get('X-Photo-File-Id');
+      if (!photoId || !/^[a-f0-9]{32}$/.test(photoId) || !revision || !/^\d+$/.test(revision) || !Number.isSafeInteger(Number(revision)) ||
           !Buffer.isBuffer(req.body) || !validDrawingPng(req.body))
         return res.status(400).json({ error: 'invalid_drawing' });
-      const result = await store.save(req.params.slug!, artist, Number(revision), req.body);
+      const result = await store.save(req.params.slug!, artist, Number(revision), req.body, photoId);
       if (result === 'not_found') return res.status(404).json({ error: result });
       if (result === 'forbidden') return res.status(403).json({ error: result });
       if (result === 'stale') return res.status(409).json({ error: result });

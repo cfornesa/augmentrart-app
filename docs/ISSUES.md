@@ -30565,6 +30565,27 @@ A fix prompt for F1, F2 and F3 goes before S17-07; each needs a test that fails 
 **5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all S17-06 status lines read Closed.
 **Ramifications** Opens S17-07.
 
+#### Prompt S17-06.3: fix the slice 17 review findings
+
+- **Kind:** fix
+- **Tool:** Codex
+- **Model:** GPT-6
+- **Mode:** implementation
+- **Branch:** `feat/slice-17-review-fixes`
+- **Status:** Open
+
+**1. Deliverables** Fix F1 to F5 and F8, including migration 0022 and regression tests. The revised S17-06.2 merge is to carry the review and fixes together.
+
+**2. Functionalities** Embedded photo frames fill their available space. Saves identify the rendered photo and reject a changed photo. Clear advances the revision and retains the row. Each piece and photo pair retains its own drawing. AI creation strips the two registry settings. Off denies the owner a save while permitting clear. Out-of-range history IDs return 404.
+
+**3. Data structures and algorithms** Migration 0022 replaces the primary key with the piece and photo file pair. Reads, writes and clears select that pair under the existing piece lock for writes. An empty PNG marks a cleared drawing and preserves the increasing revision.
+
+**4. Testing** The baseline regression checks failed for F2, F3, the pair rule, F5, F4 and F8, and passed after the fix. The real-app Chromium embed check failed at 150 px before the CSS fix and passed at 375 and 1280 with and without a saved drawing, at 743 px frame height. Migration 0022 ran twice against an existing pair and preserved it. The full suite passed 506, failed 0, skipped 0. Type checking and diff checks passed.
+
+**5. Criteria and pass test** **Pass test: passed.** The regressions, full suite, type check, migration and browser checks passed.
+
+**Ramifications** The existing owner-while-off test expectation was corrected to match the owner ruling. The separate S17-06.2 review merge does not run. The revised merge closes S17-06. No deployment was performed.
+
 ### S17-07: Replit deploy and deployed walk (slice 17)
 
 - **Depends on:** S17-06 merged and no blocking finding open

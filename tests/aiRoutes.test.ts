@@ -698,3 +698,22 @@ test('reference images reach edits and are rejected on click repairs', async () 
     assert.equal(data.editCalls, 1);
   });
 });
+
+
+test('AI create cannot set photo registry settings', async () => {
+  await withServer(async (url, data) => {
+    assert.equal((await post(url)).status, 201);
+    assert.doesNotMatch(data.saved[0]!.content!.code!.htmlCode, /data-(piece-type|drawing)=/);
+  }, { result: { ok:true, value: { ...answer, htmlCode:'<main>Hi</main><div id="augmentrart-settings" data-piece-type="photo" data-drawing="anyone"></div>' }, inputTokens:1, outputTokens:1 } });
+});
+
+test('history IDs outside PostgreSQL integer range are unknown', async () => {
+  await withServer(async (url, data) => {
+    const fail = async () => { throw new Error('out-of-range ID reached database'); };
+    data.aiStore.readReference = fail; data.aiStore.readPicture = fail; data.aiStore.deleteReference = fail;
+    for (const [suffix, method] of [['','GET'],['/picture','GET'],['','DELETE']]) {
+      const response = await fetch(url + '/api/ai/runs/3000000000' + suffix, { method, headers:{Authorization:'Bearer user-1'} });
+      assert.equal(response.status,404, await response.text());
+    }
+  });
+});

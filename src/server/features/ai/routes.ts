@@ -56,7 +56,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
     const owner = await historyOwner(request, response);
     if (owner === null) return;
     const id = Number(request.params.id);
-    const run = Number.isSafeInteger(id) && id > 0 ? await aiStore.readReference?.(owner, id) : null;
+    const run = Number.isSafeInteger(id) && id > 0 && id <= 2147483647 ? await aiStore.readReference?.(owner, id) : null;
     if (!run) return response.status(404).json({ error: 'not_found' });
     response.set('Cache-Control', 'private, no-store').json({ run });
   });
@@ -65,7 +65,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
     const owner = await historyOwner(request, response);
     if (owner === null) return;
     const id = Number(request.params.id);
-    const picture = Number.isSafeInteger(id) && id > 0 ? await aiStore.readPicture?.(owner, id) : null;
+    const picture = Number.isSafeInteger(id) && id > 0 && id <= 2147483647 ? await aiStore.readPicture?.(owner, id) : null;
     if (!picture) return response.status(404).json({ error: 'not_found' });
     response.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Type': picture.type }).send(picture.bytes);
   });
@@ -74,7 +74,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
     const owner = await historyOwner(request, response);
     if (owner === null) return;
     const id = Number(request.params.id);
-    const deleted = Number.isSafeInteger(id) && id > 0 && await aiStore.deleteReference?.(owner, id);
+    const deleted = Number.isSafeInteger(id) && id > 0 && id <= 2147483647 && await aiStore.deleteReference?.(owner, id);
     if (!deleted) return response.status(404).json({ error: 'not_found' });
     response.status(204).end();
   });
@@ -138,7 +138,7 @@ export function createAiRoutes(dependencies: AiRouteDependencies): Router {
 
       const piece = await workspaceStore.createDraft(id, title, undefined, {
         code: {
-          htmlCode: generated.value.htmlCode,
+          htmlCode: stripAiRegistrySettings(generated.value.htmlCode),
           cssCode: generated.value.cssCode,
           generatedCode: generated.value.generatedCode,
         },
@@ -338,4 +338,8 @@ function sendAiError(response: import('express').Response, result: Extract<AiRes
   else if (result.error === 'invalid') response.status(400).json({ error: 'invalid', field: 'prompt' });
   else if (result.error === 'ai_timeout') response.status(504).json({ error: 'ai_timeout' });
   else response.status(502).json({ error: 'ai_unavailable' });
+}
+
+function stripAiRegistrySettings(html: string): string {
+  return html.replace(/\sdata-(?:piece-type|drawing)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
 }
