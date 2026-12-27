@@ -1,4 +1,6 @@
 # AugmentrART
+<img src="assets/logo-augmentrart.jpg" alt="AugmentrART logo" width="185">
+
 
 AugmentrART: a universe gallery for showcasing interactive, AI-assisted art. Your assets. Your world.
 
