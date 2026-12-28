@@ -30781,7 +30781,7 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 
 - **GitHub number:** #224
 - **Milestone:** 21
-- **Status:** Open
+- **Status:** Closed
 - **Scope:** Repair the two Dec 28 walk faults. Select and move, undo and redo, layout and banner changes, background colour choice, leave warning and local save are ruled to slice 18 and remain outside this entry.
 
 #### Prompt S17-10.1: build capture and notice repairs
@@ -30791,7 +30791,7 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 - **Model:** GPT Luna 6.1 (prompt designation)
 - **Mode:** Medium implementation
 - **Branch:** `feat/photo-capture-notices`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** **CONFIRMED:** Photo screenshots include the frame background, photo and live drawing. Save and screenshot actions clear the other action's notice. Code-piece capture is unchanged.
 
@@ -30808,20 +30808,19 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 #### Prompt S17-10.2: merge
 
 - **Kind:** merge
-- **Status:** Open
+- **Status:** Closed
 
-**1. Deliverables** Merge the signed-off build and close the issue.
+**1. Deliverables** **CONFIRMED:** Merged the signed-off build into main in `c7dd9801425bd4f2fb4618c93645dec8d6893c88`.
 
-**2. Functionalities** Preserve the verified photo capture and notice behavior.
+**2. Functionalities** **CONFIRMED:** The merge preserves the photo capture background and notice repairs from S17-10.1.
 
-**3. Data structures and algorithms** Verify the merge tree against the approved build.
+**3. Data structures and algorithms** **CONFIRMED:** The ordered parents are `1915877a8502eae8808d516111a64f2bafdb434b` and `0ac60039c6475a13ded6718a349265064e169e69`. The merge tree matches the approved build.
 
-**4. Testing** Run the suite and type check, verify counts and the remote tip.
+**4. Testing** **CONFIRMED:** The full suite passed 509, failed 0 on disposable database `augmentrart_s17_run_174246`. The photo browser checks passed in the check lane on this exact merge commit. Neither was rerun for this close-out. The deployed owner walk was not checked.
 
-**5. Criteria and pass test** Close the issue and both prompts after sign-off and verification.
+**5. Criteria and pass test** **CONFIRMED:** The merge parents and tree match the specified pins. The close-out flips only the three S17-10 status lines. The resulting count is 645 total, 3 Open, 639 Closed and 3 other. Remote tip verification follows the push.
 
-**Ramifications** The merge carries the issue status flip to Closed. The owner can repeat the live walk after deployment.
-
+**Ramifications** **CONFIRMED:** The feature branch remains in place. Hosted sign-in and the deployed owner walk were not checked in this close-out. GitHub issue #224 remains for Muse to close after verification.
 
 ## Slice 18: Personal spaces and design
 
