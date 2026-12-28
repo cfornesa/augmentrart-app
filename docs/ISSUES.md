@@ -30709,6 +30709,36 @@ R1 and R2 met: the tree hashes match before and after the publish. R3 not fully 
 **Ramifications**
 The deployed proof of S17-09's behaviour (GitHub #223) is still to be walked. The S17-07 status lines stay as they are until the S17-07.2 close-out.
 
+##### S17-07.5 redeploy record (Dec 28, 2026)
+
+Puts the S17-10 fixes (photo screenshot background, save and screenshot notices; GitHub #224) live. Run by Claude Code on Claude Sonnet 5.6 (the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome, not from a session inside the workspace as the prompt states.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the files of `main` `bc2c236cf64ae991626aa250591be2d504bb71e7`, and Replit showed the deployment Live.
+- CONFIRMED: the pin's tree is `30d989658ecca8e7de6ce6a8a27b22984aa175a5`. The workspace HEAD had the same tree before the publish and after it, with 0 files differing from the pin and nothing uncommitted.
+- Workspace commits: after the sync the head was `77945578940752373c7088f51e7d2ba4f2e5d4ec`, above `86fe08e5c56d3464d2601510c088553065dd0b5b`, `3ad47b634e2b23e9faeb658d0df8dee1fa613523` and the pin. The publish added `243ea6a867c2dac542d0e8a80e4670fa508b683f`. All four are "Published your App" commits.
+
+**2. Functionalities**
+- The deployed code now includes the S17-10 fixes. Their behaviour was not exercised on the live site.
+
+**3. Data structures and algorithms**
+- No migration step was run by hand and the Database pane was not opened. The deployment's startup may run its standard setup; its log was not read.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed). The tree checks were read-only Git commands in the Replit Shell. Signed-out reads used `curl` with no cookies, and the Claude desktop app's built-in browser; nothing was clicked, typed or submitted on the site.
+- PASSED, home `/`: answered 200; the universe of pieces loaded, with "Sign in" in the header.
+- PASSED, `/piece/photo-piece`: answered 200; the piece loaded with its drawing tool buttons.
+- PASSED, live script `/assets/index-Rcj_TpHt.js`: holds `photo:drawing-notice` (3 occurrences), `photo:capture-notice` (3), `Math.min(width / image.naturalWidth, height / image.naturalHeight)` (1) and `const transparent = function (colour)` (1). All four were read from the source at the pin, and none is in the source at `1915877`.
+- Live stylesheet `/assets/index-CNZrV-ee.css`: answered 200. It has the same file name as at S17-07.4. S17-10 changed no stylesheet, so it carries no S17-10 marker.
+- SKIPPED, the `/workspace` button check signed out: signed out, the workspace redirects to `/sign-in` by design, so the check cannot pass as written.
+- NOT CHECKED: drawing, saving, clearing, screenshot download, the notices on the live surface, a real phone, the deployment log, production row counts and the test suite.
+
+**5. Criteria and pass test**
+Met for the deploy: the pin's tree matched before and after the publish, the deployment showed Live, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The deployed proof of S17-10's behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
