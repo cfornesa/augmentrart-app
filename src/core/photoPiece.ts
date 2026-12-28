@@ -38,13 +38,23 @@ export const PHOTO_CAPTURE_SCRIPT = `
     image.crossOrigin = 'anonymous';
     image.onload = function () {
       try {
-        const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+        const width = window.innerWidth, height = window.innerHeight;
+        if (!width || !height) { answer(null); return; }
+        const fit = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+        const scale = Math.min(1 / fit, 1600 / Math.max(width, height));
         const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
         const ctx = canvas.getContext('2d');
         if (!ctx) { answer(null); return; }
-        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const transparent = function (colour) { return !colour || colour === 'transparent' || colour === 'rgba(0, 0, 0, 0)'; };
+        const root = getComputedStyle(document.documentElement).backgroundColor;
+        const body = getComputedStyle(document.body).backgroundColor;
+        ctx.fillStyle = transparent(root) ? '#ffffff' : root;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (!transparent(body)) { ctx.fillStyle = body; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+        const w = image.naturalWidth * fit * scale, h = image.naturalHeight * fit * scale;
+        ctx.drawImage(image, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
         answer(canvas.toDataURL('image/png'));
       } catch { answer(null); }
     };

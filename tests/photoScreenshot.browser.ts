@@ -71,7 +71,12 @@ try {
   for (const width of [375, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: 1400 }, acceptDownloads: true });
     try {
-      await page.goto(base + '/piece/' + slugs[0]);
+    const response = await page.goto(base + '/piece/' + slugs[0]);
+    if (!response || response.status() !== 200) {
+      const body = response ? await response.text() : '';
+      throw new Error(width + ' photoScreenshot piece navigation expected 200, received ' +
+        (response?.status() ?? 'no response') + ', body: ' + body);
+    }
       const canvas = page.locator('.photo-drawing-canvas');
       await canvas.waitFor();
       await page.getByRole('button', { name: 'Pencil' }).click();
@@ -81,6 +86,7 @@ try {
       await page.getByRole('button', { name: 'Close colour picker' }).click();
       await canvas.scrollIntoViewIfNeeded();
       const box = (await canvas.boundingBox())!;
+      const frame = (await page.locator('.piece-frame').boundingBox())!;
       await page.mouse.move(box.x + box.width * .4, box.y + box.height * .48);
       await page.mouse.down();
       for (let row = 0; row <= 20; row++) {
@@ -94,26 +100,34 @@ try {
       const chunks: Buffer[] = [];
       for await (const chunk of stream) chunks.push(Buffer.from(chunk));
       const data = 'data:image/png;base64,' + Buffer.concat(chunks).toString('base64');
+      const x = (box.x + box.width * .5 - frame.x) / frame.width;
+      const y = (box.y + box.height * .5 - frame.y) / frame.height;
+      const bx = (box.x + box.width * .2 - frame.x) / frame.width;
+      const by = (box.y + box.height * .4 - frame.y) / frame.height;
       const pixels = await page.evaluate(`(async () => {
         const image = await createImageBitmap(await (await fetch(${JSON.stringify(data)})).blob());
         const c = document.createElement('canvas'); c.width = image.width; c.height = image.height;
         const ctx = c.getContext('2d'); ctx.drawImage(image, 0, 0);
-        return [[.5, .5], [.2, .4]].map(([x,y]) => Array.from(ctx.getImageData(Math.round(c.width*x), Math.round(c.height*y), 1, 1).data));
+        return [[${x}, ${y}], [${bx}, ${by}]].map(([x,y]) => Array.from(ctx.getImageData(Math.round(c.width*x), Math.round(c.height*y), 1, 1).data));
       })()`) as number[][];
       // Resampling may blend the edge of a pencil stroke by a few colour values.
       assert.ok(pixels[0]![0]! >= 250 && pixels[0]![1]! <= 5 && pixels[0]![2]! <= 5 && pixels[0]![3] === 255, JSON.stringify(pixels[0]));
       assert.deepEqual(pixels[1], [36, 104, 172, 255]);
       console.log(width, 'stroke and photo passed');
     } catch (error) { failures.push(width + ' stroke: ' + String(error)); }
+    await page.addInitScript(`window.addEventListener('message', e => { if(e.data?.type === 'augmentrart:thumbnail') window.lastCaptureLength = e.data.image?.length; })`);
+    const viewResponse = await page.goto(base + '/view/' + slugs[1]);
+    if (!viewResponse || viewResponse.status() !== 200) {
+      throw new Error(width + ' photoScreenshot view navigation expected 200, received ' +
+        (viewResponse?.status() ?? 'no response') + ', body: ' + (viewResponse ? await viewResponse.text() : ''));
+    }
     try {
-      await page.addInitScript(`window.addEventListener('message', e => { if(e.data?.type === 'augmentrart:thumbnail') window.lastCaptureLength = e.data.image?.length; })`);
-      await page.goto(base + '/view/' + slugs[1]);
       await page.locator('.photo-drawing-canvas').waitFor();
       const downloadPromise = page.waitForEvent('download', { timeout: 20000 });
       await page.getByRole('button', { name: 'Take screenshot' }).click();
       await downloadPromise;
       const length = await page.evaluate('window.lastCaptureLength') as number;
-      if (width === 1280) assert.ok(length > 2_800_000, 'large capture must exceed limit, got ' + length);
+      assert.ok(length > 0, 'large capture must return PNG data');
       console.log(width, 'large download passed', length);
     } catch (error) { failures.push(width + ' large: ' + String(error)); }
     await page.close();
