@@ -41,6 +41,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   const skipPaint = useRef(false);
   const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState('');
+  const noticeVersion = useRef(0);
   const [busy, setBusy] = useState(false);
   const signedIn = Boolean(session?.signedIn);
   const getToken = session?.getToken;
@@ -62,6 +63,12 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   }, [endpoint, piece.version.htmlCode, signedIn, userId, getToken]);
 
   const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const surface = host.current;
+    function captureNotice() { noticeVersion.current++; setMessage(''); }
+    surface?.addEventListener('photo:capture-notice', captureNotice);
+    return () => surface?.removeEventListener('photo:capture-notice', captureNotice);
+  }, []);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stroke = useRef<{ id: number; point: DrawingPoint; start: DrawingPoint; snapshot?: ImageData } | null>(null);
   const [photo, setPhoto] = useState<{ width: number; height: number } | null>(null);
@@ -120,6 +127,9 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   }, [drawing, Boolean(pixels), Boolean(rect)]);
   async function save() {
     if (!canvas.current || !drawing || !loaded || busy) return;
+    const notice = ++noticeVersion.current;
+    host.current?.dispatchEvent(new Event('photo:drawing-notice', { bubbles: true }));
+    const report = (text: string) => { if (notice === noticeVersion.current) setMessage(text); };
     setBusy(true); setMessage('');
     try {
       const blob = await new Promise<Blob>((resolve, reject) => canvas.current!.toBlob(
@@ -130,15 +140,15 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
         'X-Photo-File-Id': file?.split('/').pop() ?? '',
         ...(token ? { Authorization: 'Bearer ' + token } : {}),
       }, body: blob });
-      if (response.status === 409) { setMessage('Someone saved a newer drawing. Reload to see it.'); return; }
+      if (response.status === 409) { report('Someone saved a newer drawing. Reload to see it.'); return; }
       if (!response.ok) throw new Error('save');
       const result = await response.json() as { revision: number };
       skipPaint.current = true;
       setDrawing({ ...drawing, revision: result.revision, png: canvas.current.toDataURL('image/png').split(',')[1]! });
       setHasStrokes(false);
       // Keep the current canvas, including any strokes made before the save.
-      setMessage('Drawing saved.');
-    } catch { setMessage('Could not save the drawing. Try again.'); }
+      report('Drawing saved.');
+    } catch { report('Could not save the drawing. Try again.'); }
     finally { setBusy(false); }
   }
   async function clear() {

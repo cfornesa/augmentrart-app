@@ -69,11 +69,15 @@ async function composePhotoDrawing(image: string, frame: HTMLIFrameElement): Pro
     photo.onload = () => resolve(); photo.onerror = reject; photo.src = image;
   });
   const canvas = document.createElement('canvas');
-  canvas.width = drawing.width; canvas.height = drawing.height;
+  canvas.width = photo.width; canvas.height = photo.height;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('No canvas');
   context.drawImage(photo, 0, 0, canvas.width, canvas.height);
-  context.drawImage(drawing, 0, 0);
+  const bounds = frame.getBoundingClientRect(), ink = drawing.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) throw new Error('No frame');
+  context.drawImage(drawing, (ink.left - bounds.left) * canvas.width / bounds.width,
+    (ink.top - bounds.top) * canvas.height / bounds.height,
+    ink.width * canvas.width / bounds.width, ink.height * canvas.height / bounds.height);
   return canvas.toDataURL('image/png');
 }
 
@@ -82,9 +86,15 @@ async function composePhotoDrawing(image: string, frame: HTMLIFrameElement): Pro
 export function useFrameCapture(frame: RefObject<HTMLIFrameElement | null>, slug: string | undefined) {
   const [capturing, setCapturing] = useState(false);
   const [captureFailed, setCaptureFailed] = useState(false);
-  const pending = useRef<{ request: string; timer: number; source: Window } | null>(null);
+  const pending = useRef<{ request: string; timer: number; source: Window; quiet?: boolean } | null>(null);
   useEffect(() => {
     setCapturing(false); setCaptureFailed(false);
+    function drawingNotice(event: Event) {
+      if (!(event.target instanceof Element) || !event.target.contains(frame.current)) return;
+      setCaptureFailed(false);
+      if (pending.current) pending.current.quiet = true;
+    }
+    window.addEventListener('photo:drawing-notice', drawingNotice);
     async function receive(event: MessageEvent) {
       const current = pending.current;
       if (current && event.source === current.source && event.source === frame.current?.contentWindow &&
@@ -102,8 +112,9 @@ export function useFrameCapture(frame: RefObject<HTMLIFrameElement | null>, slug
       const photoFrame = frame.current?.closest('.photo-drawing-frame') ? frame.current : null;
       if (image !== null && (typeof image !== 'string' || !image.startsWith('data:image/png;base64,') ||
         image.length > (photoFrame ? 32_000_000 : 2_800_000))) return;
-      clearTimeout(current.timer); pending.current = null; setCapturing(false);
-      if (image === null) { setCaptureFailed(true); return; }
+      clearTimeout(current.timer); setCapturing(false);
+      if (!photoFrame) pending.current = null;
+      if (image === null) { pending.current = null; if (!current.quiet) setCaptureFailed(true); return; }
       try {
         const picture = photoFrame ? await composePhotoDrawing(image, photoFrame) : image;
         const blob = await composePieceCamera(picture, frame.current);
@@ -112,11 +123,13 @@ export function useFrameCapture(frame: RefObject<HTMLIFrameElement | null>, slug
         link.href = url; link.download = `${slug}.png`;
         document.body.append(link); link.click(); link.remove();
         window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      } catch { setCaptureFailed(true); }
+      } catch { if (!current.quiet) setCaptureFailed(true); }
+      finally { if (pending.current === current) pending.current = null; }
     }
     window.addEventListener('message', receive);
     return () => {
       window.removeEventListener('message', receive);
+      window.removeEventListener('photo:drawing-notice', drawingNotice);
       if (pending.current) clearTimeout(pending.current.timer);
       pending.current = null;
     };
@@ -127,8 +140,10 @@ export function useFrameCapture(frame: RefObject<HTMLIFrameElement | null>, slug
     if (!slug || !source || !frame.current?.isConnected) { setCaptureFailed(true); return; }
     const request = crypto.randomUUID();
     setCaptureFailed(false); setCapturing(true);
+    frame.current.closest('.photo-drawing-frame')?.dispatchEvent(new Event('photo:capture-notice'));
     const timer = window.setTimeout(() => {
-      pending.current = null; setCapturing(false); setCaptureFailed(true);
+      const quiet = pending.current?.quiet;
+      pending.current = null; setCapturing(false); if (!quiet) setCaptureFailed(true);
     }, 12_000);
     pending.current = { request, timer, source };
     source.postMessage({ type: 'augmentrart:capture', request, view: true }, '*');

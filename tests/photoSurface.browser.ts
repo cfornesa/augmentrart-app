@@ -125,6 +125,7 @@ try {
       await page.getByRole('button', { name: 'Close colour picker' }).click();
       await page.getByRole('button', { name: 'Pencil' }).click();
       const b = (await canvas.boundingBox())!;
+      const f = (await page.locator('.piece-frame').boundingBox())!;
       await page.mouse.move(b.x+b.width*.45,b.y+b.height*.4); await page.mouse.down();
       await page.mouse.move(b.x+b.width*.55,b.y+b.height*.4,{steps:15}); await page.mouse.up();
       const download = page.waitForEvent('download', { timeout: 5000 });
@@ -132,15 +133,17 @@ try {
       const stream = await (await download).createReadStream(), chunks: Buffer[] = [];
       for await (const chunk of stream) chunks.push(Buffer.from(chunk));
       const data = 'data:image/png;base64,' + Buffer.concat(chunks).toString('base64');
-      const result = await page.evaluate(async data => {
+      const result = await page.evaluate(async ({ data, x, y, bx, by }) => {
         const im = await createImageBitmap(await (await fetch(data)).blob());
         const c=document.createElement('canvas'); c.width=im.width;c.height=im.height;
         const ctx=c.getContext('2d')!;ctx.drawImage(im,0,0);
-        return { size:[c.width,c.height], pixel:Array.from(ctx.getImageData(Math.round(c.width*.5),Math.round(c.height*.4),1,1).data),
-          background:Array.from(ctx.getImageData(Math.round(c.width*.2),Math.round(c.height*.3),1,1).data) };
-      }, data);
-      assert.deepEqual(result.size, [800,625]);
-      assert.ok(result.pixel[0]! > 240 && result.pixel[1]! < 20, JSON.stringify(result.pixel));
+        const area = ctx.getImageData(Math.round(c.width*x)-4,Math.round(c.height*y)-4,9,9).data;
+        let red = false;
+        for (let i=0;i<area.length;i+=4) if (area[i]! > 240 && area[i+1]! < 20 && area[i+2]! < 20) red = true;
+        return { red, background:Array.from(ctx.getImageData(Math.round(c.width*bx),Math.round(c.height*by),1,1).data) };
+      }, { data, x: (b.x+b.width*.5-f.x)/f.width, y: (b.y+b.height*.4-f.y)/f.height,
+        bx: (b.x+b.width*.2-f.x)/f.width, by: (b.y+b.height*.3-f.y)/f.height });
+      assert.ok(result.red);
       assert.deepEqual(result.background,[36,104,172,255]);
     });
     await check('view and embed', async () => {

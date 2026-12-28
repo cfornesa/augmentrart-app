@@ -30777,6 +30777,52 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 **Ramifications** **CONFIRMED:** Both feature branches are to remain in place. Hosted sign-in and the deployed native phone picker were not checked. Browser proofs and their simulated authentication limits are recorded under the build prompts. GitHub issue #223 remains for Muse to close after verification.
 
 
+### S17-10: Photo capture background and notices
+
+- **GitHub number:** #224
+- **Milestone:** 21
+- **Status:** Open
+- **Scope:** Repair the two Dec 28 walk faults. Select and move, undo and redo, layout and banner changes, background colour choice, leave warning and local save are ruled to slice 18 and remain outside this entry.
+
+#### Prompt S17-10.1: build capture and notice repairs
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium implementation
+- **Branch:** `feat/photo-capture-notices`
+- **Status:** Open
+
+**1. Deliverables** **CONFIRMED:** Photo screenshots include the frame background, photo and live drawing. Save and screenshot actions clear the other action's notice. Code-piece capture is unchanged.
+
+**2. Functionalities** **CONFIRMED:** A save reports “Drawing saved.” on success. A screenshot downloads its PNG or reports “No picture could be taken.” on failure. Starting either action clears the other notice.
+
+**3. Data structures and algorithms** **CONFIRMED:** The frame's document canvas supplies the white background behind the transparent photo element. The old responder drew the image alone at its natural aspect ratio, omitting the frame's letterbox. It now paints the background and contained photo at frame proportions, capped at 1600 pixels. The page maps its drawing onto that frame. Save held its own message while the capture hook independently held its failure flag. Surface events clear the other notice and suppress late notices from an earlier action. **ASSUMPTION:** The prompt's GPT Luna 6.1 designation identifies the requested model label.
+
+**4. Testing** **CONFIRMED:** The baseline Chromium fixture showed blue at the PNG corner and retained “Drawing saved.” after screenshot. The corrected fixture passed at 375 and 1280 with white corner, blue photo and black stroke pixels, and cleared a forced screenshot failure on save. The real-app screenshot browser check passed at both widths after building the web assets. Its initial navigation failed with 500 and {“error”:“server_error”} because the fresh clone had no built web assets. The full suite passed 509, failed 0, skipped 0. Type checking passed.
+
+**5. Criteria and pass test** **CONFIRMED:** D1 passed with pixel checks at both widths. D2 and D3 passed with save, screenshot and forced failure sequences. D4 is recorded above. D5 requires the final suite, status count and verified branch tip. The three new status lines remain Open.
+
+**Ramifications** Browser notice checks use simulated sign-in and API responses. The real-app screenshot check uses a disposable database. The deployed owner walk remains outstanding.
+
+#### Prompt S17-10.2: merge
+
+- **Kind:** merge
+- **Status:** Open
+
+**1. Deliverables** Merge the signed-off build and close the issue.
+
+**2. Functionalities** Preserve the verified photo capture and notice behavior.
+
+**3. Data structures and algorithms** Verify the merge tree against the approved build.
+
+**4. Testing** Run the suite and type check, verify counts and the remote tip.
+
+**5. Criteria and pass test** Close the issue and both prompts after sign-off and verification.
+
+**Ramifications** The merge carries the issue status flip to Closed. The owner can repeat the live walk after deployment.
+
+
 ## Slice 18: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.
