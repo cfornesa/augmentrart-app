@@ -1079,7 +1079,7 @@ Decision record from S17-12.1 (Dec 28, 2026). The full plan is in `docs/ISSUES.m
 
 - **Layers:** each mark is a layer. A layers button opens a panel over the surface (right column; bottom sheet on a phone) with select, up and down, hide and delete. A drawing from before this model is one fixed bottom row, "Earlier drawing".
 - **Selection:** any stored mark, after reload too. Shift+click, or a "Select multiple" toggle in the panel. A group moves together. A moved mark stays inside the canvas.
-- **Moving without dragging:** arrow keys (1 pixel, Shift for 10) and four buttons in the layers panel (10 pixels) nudge the selection.
+- **Accessibility, nudging (planned, not built):** a selection moves without dragging. Arrow keys move it 1 pixel, Shift with an arrow 10; nudge buttons in the layers panel make the same moves. Each nudge is one undo step and stays within the canvas bounds rule.
 - **Eraser:** holes belong to the mark and move with it.
 - **Background:** the surround colour and opacity are stored, default white and opaque, down to none. Behind none, the frame's dark backdrop shows; the screenshot keeps the transparency.
 - **Banner:** only while a tool is active, tool name only. No default tool.
