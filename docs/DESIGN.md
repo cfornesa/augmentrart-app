@@ -1073,13 +1073,13 @@ Users without server save can save on this device, reload that picture and
 clear it. A refused local save reports the failure in the notice area.
 
 
-## S17-12 stored drawing layers (model built)
+## S17-12 stored drawing layers
 
-Decision record from S17-12.1 (Dec 28, 2026). The full plan is in `docs/ISSUES.md`, S17-12. **CONFIRMED (S17-12.2):** Marks remain selectable after reload, moves stay within bounds, and erase masks move with their marks. Background colour and opacity are stored; the server revision takes precedence over a local copy. The panel, banner, notices and background control remain planned for S17-12.3.
+Decision record from S17-12.1 (Dec 28, 2026). The full plan is in `docs/ISSUES.md`, S17-12. **CONFIRMED (S17-12.2):** Marks remain selectable after reload, moves stay within bounds, and erase masks move with their marks. Background colour and opacity are stored; the server revision takes precedence over a local copy. **CONFIRMED (S17-12.3):** The panel, background controls and transient notices are built.
 
 - **Layers:** each mark is a layer. A layers button opens a panel over the surface (right column; bottom sheet on a phone) with select, up and down, hide and delete. A drawing from before this model is one fixed bottom row, "Earlier drawing".
 - **Selection:** any stored mark, after reload too. Shift+click, or a "Select multiple" toggle in the panel. A group moves together. A moved mark stays inside the canvas.
-- **Accessibility, nudging (planned, not built):** a selection moves without dragging. Arrow keys move it 1 pixel, Shift with an arrow 10; nudge buttons in the layers panel make the same moves. Each nudge is one undo step and stays within the canvas bounds rule.
+- **Accessibility, nudging (built):** a selection moves without dragging. Arrow keys move it 1 pixel, Shift with an arrow 10; nudge buttons in the layers panel make the same moves. Each nudge is one undo step and stays within the canvas bounds rule.
 - **Eraser (built):** holes belong to the mark and move with it.
 - **Background:** the surround colour and opacity are stored, default white and opaque, down to none. Behind none, the frame's dark backdrop shows; the screenshot keeps the transparency.
 - **Banner:** only while a tool is active, tool name only. No default tool.

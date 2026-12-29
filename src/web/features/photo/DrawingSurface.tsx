@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Poin
 import { readSetting } from '../../../core/pieceRegistry.js';
 import type { PieceDetail } from '../../api.js';
 import { apiFetch } from '../../request.js';
-import { addMark, appendPoint, clampMove, clearMarks, createSession, defaultBackground, eraseDrawing, hitMark, markBounds, moveGroup, redo, undo, validDrawingData, validPngSize, useLocalDrawing, type DrawingData, type DrawingSession, type MarkInput, type MarkKind, type Erase } from '../../../core/photoDrawingSession.js';
+import { addMark, appendPoint, clampMove, clearMarks, createSession, defaultBackground, deleteMarks, hideBase, hideMark, reorderMark, eraseDrawing, hitMark, markBounds, moveGroup, redo, undo, validDrawingData, validPngSize, useLocalDrawing, type DrawingData, type DrawingSession, type MarkInput, type MarkKind, type Erase } from '../../../core/photoDrawingSession.js';
 import { paintLayers } from './paintDrawing.js';
 import { canDraw, containRect, drawingPoint, drawingSize, type DrawingPoint } from './drawing.js';
 
@@ -50,12 +50,24 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   const base = useRef<HTMLCanvasElement | null>(null);
   const drawingSession = useRef<DrawingSession>(createSession());
   const [history, setHistory] = useState(drawingSession.current);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [panel, setPanel] = useState(false);
+  const [multiple, setMultiple] = useState(false);
+  const [step, setStep] = useState<1 | 10>(1);
+  const announced = useRef(false);
+  const indices = history.marks.flatMap((m, i) => selected.includes(m.id) && !m.hidden ? [i] : []);
   const [selectionOffset, setSelectionOffset] = useState({ x: 0, y: 0 });
   function update(next: DrawingSession) { drawingSession.current = next; setHistory(next); }
-  function resetSession() { update(createSession()); setSelected(null); setSelectionOffset({ x: 0, y: 0 }); }
+  function resetSession() { update(createSession()); setSelected([]); setSelectionOffset({ x: 0, y: 0 }); }
   const [loaded, setLoaded] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessageState] = useState('');
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  function setMessage(text: string) {
+    clearTimeout(noticeTimer.current);
+    setMessageState(text);
+    if (text) noticeTimer.current = setTimeout(() => setMessageState(''), 4000);
+  }
+  useEffect(() => () => clearTimeout(noticeTimer.current), []);
   const noticeVersion = useRef(0);
   const [busy, setBusy] = useState(false);
   const signedIn = Boolean(session?.signedIn);
@@ -67,7 +79,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   const endpoint = '/api/photo/pieces/' + encodeURIComponent(piece.slug) + '/drawing';
   useEffect(() => {
     let live = true;
-    setDrawing(null); setLoaded(false); setMessage('');
+    setDrawing(null); setLoaded(false); setMessage(''); announced.current = false;
     void (async () => {
       const token = signedIn ? await getToken?.() : null;
       const response = await apiFetch(endpoint, token ?? undefined);
@@ -86,7 +98,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     return () => surface?.removeEventListener('photo:capture-notice', captureNotice);
   }, []);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const stroke = useRef<{ id: number; start: DrawingPoint; mark?: Draft; index?: number } | null>(null);
+  const stroke = useRef<{ id: number; start: DrawingPoint; mark?: Draft; indices?: number[]; hit?: number } | null>(null);
   const [photo, setPhoto] = useState<{ width: number; height: number } | null>(null);
   const [rect, setRect] = useState<ReturnType<typeof containRect> | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
@@ -176,7 +188,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     if (!drawing || !canvas.current || !pixels || !rect) return;
     let live = true;
     const target = canvas.current;
-    setLoaded(false); setSelected(null); base.current = null;
+    setLoaded(false); setSelected([]); base.current = null;
     let stored: LocalDrawing | null = null;
     try {
       const value = localStorage.getItem(localKey);
@@ -204,6 +216,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     const ready = () => {
       if (!live) return;
       render(session);
+      if (stored) setMessage('Saved on this device only.');
       baseline.current = JSON.stringify({ marks: session.marks, baseErase: session.baseErase, baseHidden: session.baseHidden,
         background: record.background ?? defaultBackground, basePresent: session.basePresent });
       setDirty(Boolean(stored && canSave)); setLoaded(true);
@@ -270,8 +283,8 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
       setDrawing(d => d ? { ...d } : d);
       setMessage('Drawing cleared.'); return;
     }
-    if (drawingSession.current.marks.length || drawingSession.current.basePresent || drawingSession.current.past.length) {
-      update(clearMarks(drawingSession.current)); setSelected(null);
+    if (allowed && (drawingSession.current.marks.length || drawingSession.current.basePresent || drawingSession.current.past.length)) {
+      update(clearMarks(drawingSession.current)); setSelected([]);
       setMessage('Drawing cleared.'); return;
     }
     if (!drawing?.owner || !drawing.png) return;
@@ -297,20 +310,31 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     const p = point(event);
     if (tool === 'Cursor') {
       const box = event.currentTarget.getBoundingClientRect();
-      const index = hitMark(drawingSession.current.marks, p, 6 * event.currentTarget.width / box.width, selected ?? undefined);
-      setSelected(index); setSelectionOffset({ x: 0, y: 0 });
-      if (index === null) return;
-      stroke.current = { id: event.pointerId, start: p, index };
-      const target = event.currentTarget;
-      const below = document.createElement('canvas'), above = document.createElement('canvas');
-      below.width = above.width = target.width; below.height = above.height = target.height;
-      const s = drawingSession.current, layer = scratch.current ??= document.createElement('canvas');
-      if (layer.width !== target.width || layer.height !== target.height) { layer.width = target.width; layer.height = target.height; }
-      paintLayers(below.getContext('2d')!, s.marks.slice(0, index), s.basePresent ? base.current : null, s.baseErase, s.baseHidden, layer);
-      paintLayers(above.getContext('2d')!, s.marks.slice(index + 1), null, [], false, layer);
-      dragCache.current = { index, below, above };
+      event.currentTarget.focus();
+      const index = hitMark(drawingSession.current.marks, p, 6 * event.currentTarget.width / box.width,
+        indices.length === 1 ? indices[0] : undefined);
+      setSelectionOffset({ x: 0, y: 0 });
+      if (index === null) { setSelected([]); return; }
+      const id = drawingSession.current.marks[index]!.id;
+      if (event.shiftKey || multiple) {
+        setSelected(old => old.includes(id) ? old.filter(v => v !== id) : [...old, id]);
+        return;
+      }
+      const group = selected.includes(id) ? indices : [index];
+      if (!selected.includes(id)) setSelected([id]);
+      stroke.current = { id: event.pointerId, start: p, indices: group, hit: index };
+      if (group.length === 1) {
+        const target = event.currentTarget;
+        const below = document.createElement('canvas'), above = document.createElement('canvas');
+        below.width = above.width = target.width; below.height = above.height = target.height;
+        const s = drawingSession.current, layer = scratch.current ??= document.createElement('canvas');
+        if (layer.width !== target.width || layer.height !== target.height) { layer.width = target.width; layer.height = target.height; }
+        paintLayers(below.getContext('2d')!, s.marks.slice(0, index), s.basePresent ? base.current : null, s.baseErase, s.baseHidden, layer);
+        paintLayers(above.getContext('2d')!, s.marks.slice(index + 1), null, [], false, layer);
+        dragCache.current = { index, below, above };
+      }
     } else {
-      setSelected(null);
+      setSelected([]);
       const unit = Math.max(event.currentTarget.width, event.currentTarget.height) / 800;
       const kind = tool.toLowerCase() as MarkKind | 'eraser';
       const mark: Draft = { kind, points: [p], colour, width: (kind === 'eraser' ? 28 : kind === 'paint' ? 22 : 2) * unit };
@@ -323,11 +347,11 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     const active = stroke.current;
     if (!active || active.id !== event.pointerId) return;
     const p = point(event);
-    if (active.index !== undefined) {
+    if (active.indices !== undefined) {
       const dx = p.x - active.start.x, dy = p.y - active.start.y;
       const size = event.currentTarget;
-      const delta = clampMove(drawingSession.current.marks, [active.index], dx, dy, size);
-      const moved = moveGroup(drawingSession.current, [active.index], dx, dy, size);
+      const delta = clampMove(drawingSession.current.marks, active.indices, dx, dy, size);
+      const moved = moveGroup(drawingSession.current, active.indices, dx, dy, size);
       render(moved); setSelectionOffset(delta);
     } else if (active.mark) {
       const m = active.mark;
@@ -341,12 +365,20 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     if (!active || active.id !== event.pointerId) return;
     if (event.type === 'pointerup') {
       advance(event);
-      if (active.index !== undefined) {
+      if (active.indices !== undefined) {
         const p = point(event);
-        update(moveGroup(drawingSession.current, [active.index], p.x - active.start.x, p.y - active.start.y, event.currentTarget));
+        const dx = p.x - active.start.x, dy = p.y - active.start.y;
+        if (Math.hypot(dx, dy) < 0.5) setSelected([drawingSession.current.marks[active.hit!]!.id]);
+        else update(moveGroup(drawingSession.current, active.indices, dx, dy, event.currentTarget));
       } else if (active.mark) {
         const next = active.mark.kind === 'eraser' ? eraseDrawing(drawingSession.current, active.mark) : addMark(drawingSession.current, active.mark);
-        if (validDrawingData(data(next))) update(next);
+        if (validDrawingData(data(next))) {
+          update(next);
+          if (!announced.current && next !== history && active.mark.kind !== 'eraser') {
+            announced.current = true;
+            setMessage(canSave ? 'Drawings are not saved unless you press Save' : 'Drawings are not saved');
+          }
+        }
         else setMessage('Drawing limit reached.');
       }
     }
@@ -354,10 +386,32 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   }
   function historyStep(direction: 'undo' | 'redo') {
     update(direction === 'undo' ? undo(drawingSession.current) : redo(drawingSession.current));
-    setSelected(null); setSelectionOffset({ x: 0, y: 0 });
+    setSelected([]); setSelectionOffset({ x: 0, y: 0 });
   }
-  const selectedMark = selected === null ? undefined : history.marks[selected];
-  const bounds = selectedMark && markBounds(selectedMark);
+  function nudge(dx: number, dy: number) {
+    const target = canvas.current;
+    if (!target || !indices.length) return;
+    const next = moveGroup(drawingSession.current, indices, dx, dy, target);
+    if (next !== drawingSession.current) update(next);
+  }
+  function nudgeKeys(event: KeyboardEvent<HTMLElement>) {
+    if ((event.target as HTMLElement).matches('input, textarea, select, [contenteditable="true"]')) return;
+    if (event.key === 'Delete' && indices.length) {
+      event.preventDefault(); event.stopPropagation();
+      update(deleteMarks(drawingSession.current, indices)); setSelected([]);
+      return;
+    }
+    const direction: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    const d = direction[event.key];
+    if (!d || !indices.length) return;
+    event.preventDefault(); event.stopPropagation();
+    const amount = event.shiftKey ? 10 : 1;
+    nudge(d[0] * amount, d[1] * amount);
+  }
+  function choose(id: number) {
+    setTool('Cursor');
+    setSelected(old => multiple ? old.includes(id) ? old.filter(v => v !== id) : [...old, id] : [id]);
+  }
   function arrows(event: KeyboardEvent<HTMLDivElement>) {
     const delta = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 :
       ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 0;
@@ -373,23 +427,25 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     else if (surfaceRef) surfaceRef.current = node;
   }}>
     {children}
-    <div className="photo-background" data-photo-background={background} aria-hidden="true">
+    <div className="photo-background" data-photo-background={background} data-photo-opacity={opacity} aria-hidden="true">
       {rect && <div style={{ ...rect, boxShadow: '0 0 0 100vmax ' + background + Math.round(opacity * 2.55).toString(16).padStart(2, '0') }} />}
     </div>
     {pixels && rect && <canvas ref={canvas} width={pixels.width} height={pixels.height}
-      className="photo-drawing-canvas" aria-hidden="true"
+      className="photo-drawing-canvas" tabIndex={allowed && loaded ? 0 : -1} aria-label="Photo drawing"
+      onKeyDown={nudgeKeys}
       style={{ ...rect, pointerEvents: allowed && loaded && tool ? 'auto' : 'none', touchAction: allowed && tool ? 'none' : 'auto' }}
       onPointerDown={down} onPointerMove={advance} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} />}
-    {pixels && rect && bounds && tool === 'Cursor' && <svg className="photo-drawing-selection"
+    {pixels && rect && indices.length > 0 && tool === 'Cursor' && <svg className="photo-drawing-selection"
       aria-hidden="true" style={{ ...rect }} viewBox={`0 0 ${pixels.width} ${pixels.height}`} preserveAspectRatio="none">
-      <rect x={bounds.x + selectionOffset.x} y={bounds.y + selectionOffset.y} width={bounds.width} height={bounds.height} />
+      {indices.map(i => { const b = markBounds(history.marks[i]!); return <rect key={history.marks[i]!.id}
+        x={b.x + selectionOffset.x} y={b.y + selectionOffset.y} width={b.width} height={b.height} />; })}
     </svg>}
     {!readOnly && file && (allowed || (drawing?.owner && drawing.png)) && <div className="photo-drawing" aria-label="Drawing tools">
       <div className="photo-drawing-tools">
       {allowed && <>
       <div role="group" aria-label="Drawing tool" onKeyDown={arrows}>
         {tools.map(t => <button key={t} type="button" aria-label={t} title={t} aria-pressed={tool === t}
-          onClick={() => { stroke.current = null; dragCache.current = null; setSelected(null); setTool(tool === t ? null : t); }}><ToolIcon name={t} /></button>)}
+          onClick={() => { stroke.current = null; dragCache.current = null; setSelected([]); setTool(tool === t ? null : t); }}><ToolIcon name={t} /></button>)}
       </div>
       {(['colour', 'background'] as const).map(kind => <div className="photo-colour" key={kind}>
         <button type="button" aria-label={kind === 'colour' ? 'Colour' : 'Background colour'}
@@ -403,6 +459,10 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
           <input type="text" aria-label="Hex colour" key={kind === 'colour' ? colour : background}
             defaultValue={kind === 'colour' ? colour : background}
             onBlur={e => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) (kind === 'colour' ? setColour : setBackground)(e.target.value); }} />
+          {kind === 'background' && <label>Opacity
+            <input type="range" aria-label="Background opacity" min="0" max="100" value={opacity}
+              onChange={e => setOpacity(Number(e.target.value))} />
+          </label>}
           <button type="button" aria-label="Close colour picker" onClick={() => setPicker(null)}>×</button>
         </div>}
       </div>)}
@@ -410,6 +470,9 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
       </div>
       <div className="photo-drawing-actions">
       {allowed && <>
+      <button type="button" aria-label="Layers" title="Layers" aria-expanded={panel} onClick={() => setPanel(!panel)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 18l9 5 9-5" /></svg>
+      </button>
       <button type="button" aria-label="Undo" title="Undo" disabled={!loaded || busy || !history.past.length}
         onClick={() => historyStep('undo')}><ToolIcon name="Undo" /></button>
       <button type="button" aria-label="Redo" title="Redo" disabled={!loaded || busy || !history.future.length}
@@ -420,11 +483,46 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
         disabled={busy} onClick={() => void clear()}><ToolIcon name="Clear drawing" /></button>}
       </div>
     </div>}
+    {allowed && panel && <section className="photo-layers" aria-label="Layers" onKeyDown={nudgeKeys}>
+      <div className="photo-layer-controls">
+        <button type="button" aria-pressed={multiple} onClick={() => setMultiple(!multiple)}>Select multiple</button>
+        <button type="button" aria-label="Nudge step" aria-pressed={step === 10} onClick={() => setStep(step === 1 ? 10 : 1)}>{step} px</button>
+        {([['Left', -1, 0], ['Right', 1, 0], ['Up', 0, -1], ['Down', 0, 1]] as const).map(([name, x, y]) =>
+          <button key={name} type="button" aria-label={'Nudge ' + name} disabled={!indices.length}
+            onClick={() => nudge(x * step, y * step)}>{({ Left: '←', Right: '→', Up: '↑', Down: '↓' })[name]}</button>)}
+      </div>
+      <div className="photo-layer-list">
+      {[...history.marks].reverse().map(m => {
+        const i = history.marks.indexOf(m), name = m.kind[0]!.toUpperCase() + m.kind.slice(1) + ' ' + m.id;
+        return <div className="photo-layer-row" key={m.id}>
+          <button type="button" className="photo-layer-select" aria-pressed={selected.includes(m.id)}
+            onClick={e => { if (e.shiftKey) { setTool('Cursor'); setSelected(old => old.includes(m.id) ? old.filter(v => v !== m.id) : [...old, m.id]); } else choose(m.id); }}>
+            <span className="photo-layer-chip" style={{ background: m.colour }} />{name}
+          </button>
+          <button type="button" aria-label={(m.hidden ? 'Show ' : 'Hide ') + name} onClick={() => {
+            update(hideMark(drawingSession.current, i)); setSelected(old => old.filter(id => id !== m.id));
+          }}>{m.hidden ? 'Show' : 'Hide'}</button>
+          <button type="button" aria-label={'Move ' + name + ' up'} disabled={i === history.marks.length - 1}
+            onClick={() => update(reorderMark(drawingSession.current, i, i + 1))}>↑</button>
+          <button type="button" aria-label={'Move ' + name + ' down'} disabled={i === 0}
+            onClick={() => update(reorderMark(drawingSession.current, i, i - 1))}>↓</button>
+          <button type="button" aria-label={'Delete ' + name} onClick={() => {
+            update(deleteMarks(drawingSession.current, [i])); setSelected(old => old.filter(id => id !== m.id));
+          }}>×</button>
+        </div>;
+      })}
+      {history.basePresent && <div className="photo-layer-row">
+        <span className="photo-layer-select">Earlier drawing</span>
+        <button type="button" aria-label={(history.baseHidden ? 'Show' : 'Hide') + ' Earlier drawing'}
+          onClick={() => update(hideBase(drawingSession.current))}>{history.baseHidden ? 'Show' : 'Hide'}</button>
+        <button type="button" aria-label="Delete Earlier drawing" onClick={() => update(deleteMarks(drawingSession.current, [], true))}>×</button>
+      </div>}
+      </div>
+    </section>}
     {!readOnly && fullscreen && <button className="photo-fullscreen-exit" type="button" aria-label="Exit fullscreen"
       onClick={exitFullscreen}><ToolIcon name="Exit fullscreen" /></button>}
-    {!readOnly && (allowed || message) && <div className="photo-drawing-status">
-      {allowed && <p className="photo-drawing-banner"><span>{tool ?? 'Cursor'}</span><span>{local
-        ? 'Saved on this device only.' : canSave ? 'Drawings are not saved unless you press Save' : 'Drawings are not saved'}</span></p>}
+    {!readOnly && <div className="photo-drawing-status">
+      {allowed && tool && <p className="photo-drawing-banner">{tool}</p>}
       <p role="status" aria-live="polite">{message}</p>
     </div>}
   </div>;

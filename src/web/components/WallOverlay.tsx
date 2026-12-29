@@ -78,8 +78,11 @@ async function composePhotoDrawing(image: string, frame: HTMLIFrameElement): Pro
   const x = (ink.left - bounds.left) * canvas.width / bounds.width;
   const y = (ink.top - bounds.top) * canvas.height / bounds.height;
   const w = ink.width * canvas.width / bounds.width, h = ink.height * canvas.height / bounds.height;
-  context.fillStyle = surface?.querySelector<HTMLElement>('[data-photo-background]')?.dataset.photoBackground ?? '#ffffff';
+  const background = surface?.querySelector<HTMLElement>('[data-photo-background]')?.dataset;
+  context.fillStyle = background?.photoBackground ?? '#ffffff';
+  context.globalAlpha = Number(background?.photoOpacity ?? 100) / 100;
   context.fillRect(0, 0, canvas.width, canvas.height);
+  context.globalAlpha = 1;
   context.drawImage(photo, x, y, w, h, x, y, w, h);
   context.drawImage(drawing, (ink.left - bounds.left) * canvas.width / bounds.width,
     (ink.top - bounds.top) * canvas.height / bounds.height,

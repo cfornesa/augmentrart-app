@@ -31022,21 +31022,22 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 #### Prompt S17-12.3: panel and surface build
 
 - **Kind:** build
-- **Tool:** set by its prompt
-- **Model:** set by its prompt
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
 - **Status:** Open
 
-**1. Deliverables** The layers panel, multi-select, arrow-key and button nudging, opacity control, banner and notice rules and screenshot purity, built on S17-12.2.
+**1. Deliverables** **CONFIRMED (build):** The layers panel, multi-select, arrow-key and button nudging, opacity control, banner and notice rules and screenshot purity, built on S17-12.2.
 
-**2. Functionalities** Q6 (nudging included), Q7, Q8 (control and view), Q9 and Q11 of the plan.
+**2. Functionalities** **CONFIRMED:** Q6 (nudging included), Q7, Q8 (control and view), Q9 and Q11 of the plan.
 
-**3. Data structures and algorithms** A set of selected ids; one clamped group delta, shared by drag and nudge (a nudge is a delta of 1 or 10 pixels that commits one history step through the same Q5 clamp; a fully blocked nudge adds no step); capture from frame picture, background record and layer canvas.
+**3. Data structures and algorithms** **CONFIRMED:** A set of selected ids; one clamped group delta, shared by drag and nudge (a nudge is a delta of 1 or 10 pixels that commits one history step through the same Q5 clamp; a fully blocked nudge adds no step); capture from frame picture, background record and layer canvas.
 
-**4. Testing** Browser checks at 375 and 1280: panel select, reorder, hide and delete; Shift+click and the touch toggle; arrow (1 pixel), Shift+arrow (10) and button nudges at both steps on one mark and a group, stopping at the canvas edge, undone one press at a time, with toolbar arrow keys unchanged; no banner with no tool; a notice gone after 4 seconds; screenshot pixels with banner, toolbar, panel and border on screen, and alpha at opacity 0; `npm test` and `npm run check`.
+**4. Testing** **CONFIRMED:** Chromium panel checks passed at 375 and 1280, covering selection, group clamp, nudge and undo, layer actions, opacity and capture pixels with controls visible. Presentation checks passed at both widths. Full suite: 520 passed, 0 failed, 0 skipped, 0 against the 520 baseline. Type check passed. Hosted sign-in was not checked.
 
-**5. Criteria and pass test** **Pass test:** a selection moves without dragging, by keys and by panel buttons, 1 or 10 pixels, one undo step each, never past the Q5 bounds; the checks above pass, and the screenshot holds only photo, visible layers and stored background.
+**5. Criteria and pass test** **CONFIRMED:** C1 panel actions, C2 multi-selection and group drag, C3 keyboard and button nudges with undo, C4 conditional banner, C5 transient notices, C6 capture purity and alpha, and C7 suite and type check passed. The browser fixtures simulate sign-in.
 
-**Ramifications** The drawing gains keyboard focus, and arrow keys there no longer scroll the page while a selection stands. The S17-11 browser checks that expect the standing banner or a session-only background change with the behaviour.
+**Ramifications** The drawing gains keyboard focus, and arrow keys there no longer scroll the page while a selection stands. The S17-11 check in `tests/photoPresentation.browser.ts` now checks the active banner directly, checks its absence after deselection, and removes the standing not-saved expectations after load and local clear. Its toolbar list includes Layers and its fixture supplies the stored record fields. Background changes now count as unsaved work and persist on save.
 
 #### Prompt S17-12.4: merge
 
