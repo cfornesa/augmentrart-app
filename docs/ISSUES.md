@@ -30822,6 +30822,73 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 
 **Ramifications** **CONFIRMED:** The feature branch remains in place. Hosted sign-in and the deployed owner walk were not checked in this close-out. GitHub issue #224 remains for Muse to close after verification.
 
+### S17-11: Drawing toolbar round
+
+- **GitHub number:** #225
+- **Milestone:** 21
+- **Status:** Open
+- **Scope:** Session selection and movement, undo and redo, action layout, active-tool banner, background colour, leave warning and local save. The owner ruled these into slice 17 at session scope. Saved drawing marks are flat and cannot be selected.
+
+#### Prompt S17-11.1: build session objects
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium implementation (prompt designation)
+- **Branch:** `feat/photo-drawing-objects`
+- **Status:** Open
+
+**1. Deliverables** **CONFIRMED:** The photo surface records session marks and provides Cursor, Undo and Redo. The toolbar presentation, background colour, leave warning and local save remain for S17-11.2.
+
+**2. Functionalities** **CONFIRMED:** Cursor selects and moves a session shape or freehand stroke. A marching dashed border shows its bounds. Empty space clears selection. Undo and redo cover adds, moves, erases and session clear. The saved base cannot be selected or undone.
+
+**3. Data structures and algorithms** **CONFIRMED:** Plain TypeScript stores ordered marks with kind, points, colour and width, and keeps past and future mark lists. New acts discard the future. The surface replays the flat saved drawing and session marks onto the drawing canvas. Erasers replay with destination-out on that canvas only, leaving the photo intact. An eraser masks earlier marks at the erased point for selection. The border is a separate SVG overlay and never enters the PNG. The record format and database are unchanged. **ASSUMPTION:** The model and mode labels above are the prompt designations.
+
+**4. Testing** **CONFIRMED:** The initial model test failed with a missing module before implementation and passed after. The erased-hit test then failed with index 0 instead of null and passed after masking. Chromium at 375 and 1280 checked the border animation, rectangle and freehand movement, pixel reads through undo, redo and erase, saved PNG reload, and inability to select or undo the loaded base. The browser fixture simulated sign-in and the API. The existing save and clear fixture passed at both widths. The full suite passed 512, failed 0, skipped 0. Type checking passed.
+
+**5. Criteria and pass test** **CONFIRMED:** E1 confirms Cursor first and no banner change. E2 and E3 confirm movement and border at both widths. E4 confirms ordered history and its limits. E5 confirms moved pixels after save and reload with the existing PNG format. E6 requires the green suite and scoped commit. Four new Open lines give 649 total, 7 Open, 639 Closed and 3 other.
+
+**Ramifications** **CONFIRMED:** The owner ruling limits selection to marks made in this visit. The loaded drawing is flat. The browser checks used simulated sign-in and API responses. Hosted sign-in and a deployed walk were not checked. No S17-11 status line is flipped by this build.
+
+#### Prompt S17-11.2: build toolbar presentation and local work
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium implementation (prompt designation)
+- **Branch:** `feat/photo-drawing-presentation`
+- **Status:** Open
+
+**1. Deliverables** **CONFIRMED:** The photo toolbar, active-tool banner, session background, leave warning and device-only save are built on S17-11.1.
+
+**2. Functionalities** **CONFIRMED:** Tools and colour controls stand on the left. Undo, Redo, Save and the conditional Clear stand at the right. The banner names the active tool and states the save rule. Background colour lasts for the visit and appears in screenshots. A server-eligible user with changed pixels gets the browser leave warning. Other users can save locally, reload and clear the local picture.
+
+**3. Data structures and algorithms** **CONFIRMED:** The page compares the drawing PNG with its saved baseline for the warning. Local storage holds a flat PNG under a key containing the piece slug and current photo path. A refused write reports failure. Background colour lives only in component state. Screenshot composition fills the surround with that colour. The server route, revision check and session history remain unchanged. **ASSUMPTION:** Tool, model and mode are prompt designations.
+
+**4. Testing** **CONFIRMED:** Baseline Chromium probes on the pin failed for order, square swatch, banner, background button, leave warning and local Save. The new browser proof passed at 375 and 1280 for toolbar alignment, swatch dimensions and shape, all tool names, screenshot corner pixels, dirty and clean leave events, local restore and clear, and refused storage. Existing screenshot notices, session objects and server save browser checks passed at both widths. The full suite passed 512, failed 0, skipped 0. Type checking passed.
+
+**5. Criteria and pass test** **CONFIRMED:** F1–F6 passed in the browser fixture with simulated sign-in and API responses. F7 passed with 649 status lines, 7 Open, 639 Closed and 3 other. No status line changed.
+
+**Ramifications** **CONFIRMED:** Local storage is specific to this browser and device. Background colour is not persisted. Hosted sign-in and a deployed walk were not checked. This build remains open for the S17-11.3 merge close-out.
+
+
+#### Prompt S17-11.3: merge
+
+- **Kind:** merge
+- **Status:** Open
+
+**1. Deliverables** **ASSUMPTION:** Merge the owner-approved builds into main.
+
+**2. Functionalities** **ASSUMPTION:** Preserve the approved drawing toolbar round.
+
+**3. Data structures and algorithms** **ASSUMPTION:** Verify parents and tree against the approved tips.
+
+**4. Testing** **ASSUMPTION:** Verify suite, type check and browser evidence on the approved result.
+
+**5. Criteria and pass test** **CONFIRMED:** Close the issue and prompt lines only at merge close-out, and verify the remote tip.
+
+**Ramifications** **CONFIRMED:** GitHub #225 remains open for owner close-out after verification.
+
 ## Slice 18: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.
