@@ -2557,6 +2557,20 @@ The current photo selects its own row. Saves carry the rendered photo file ID an
 The page-owned canvas displays the layer on the piece page, /view and embed.
 Other views and exports continue to use the photo alone.
 
+## S17-11 photo drawing session
+
+**CONFIRMED (S17-11.1 build):** The page-owned drawing surface keeps a flat
+loaded drawing as its base and replays ordered session marks above it.
+`src/core/photoDrawingSession.ts` holds plain TypeScript marks, geometry,
+colour, width and past and future lists. Add, move, erase and clear commit
+new lists. A new act clears redo. The base is never in history. Eraser
+marks use destination-out on the drawing canvas only, leaving the photo
+underneath. Hit testing walks newest to oldest and stops at an erased
+portion. The selection border is a separate SVG overlay. Saving still
+sends the composed flat PNG through the existing route and revision check.
+A reload makes that picture the base and starts a new session.
+
+
 ## AI reference pictures
 
 **CONFIRMED (S17-04.2).** The signed-in AI create and edit routes accept one optional picture of at most 2 MB. The server checks the decoded bytes with the upload inspector before reserving a run. PNG, JPEG, WebP and GIF are accepted. The AI routes allow 3 MB JSON bodies and other routes retain the 1 MB limit. Click repair rejects a picture.

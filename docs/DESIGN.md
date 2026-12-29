@@ -1052,6 +1052,18 @@ The owner can confirm “Clear drawing” even when drawing is off. Off prevents
  /view and embed while the same photo is in use. Controls have visible focus
 and results are announced. Freehand drawing needs a pointer.
 
+## S17-11 photo drawing session
+
+**CONFIRMED (S17-11.1 build):** Cursor stands first in the drawing tools.
+Press a session shape or freehand stroke to select it. An animated dashed
+border follows its bounds as it moves. Press empty space to clear the
+selection. Loaded marks are part of the flat picture and cannot be selected.
+Undo and Redo stand before Save and step through session actions, including
+erase and clear. Disabled buttons mark the ends of history. The border
+never appears in the saved picture. Toolbar layout, the active-tool banner,
+background colour, leave warning and local save remain for S17-11.2.
+
+
 ## AI reference controls
 
 **CONFIRMED (S17-04.2).** Both prompt screens offer “Add a picture for reference” and “Remove picture”. The screen checks the picture on selection and announces errors. The server checks it again before the run. The reference is used for one request and never becomes part of the piece. Screen checks at 375 and 1280 passed with simulated sign-in. Hosted sign-in was not checked.

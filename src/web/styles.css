@@ -1471,3 +1471,8 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
   align-items: flex-start;
   flex-wrap: nowrap;
 }
+
+.photo-drawing-selection { position: absolute; pointer-events: none; overflow: visible; }
+.photo-drawing-selection rect { fill: none; stroke: white; stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; animation: photo-selection-march .6s linear infinite; }
+@keyframes photo-selection-march { to { stroke-dashoffset: -10; } }
+.photo-drawing-selection rect { filter: drop-shadow(0 0 1px #111) drop-shadow(0 0 1px #111); }
