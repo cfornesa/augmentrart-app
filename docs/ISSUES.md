@@ -30896,7 +30896,7 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 
 - **GitHub number:** #226
 - **Milestone:** 21
-- **Status:** Open
+- **Status:** Closed
 - **Scope:** A saved drawing keeps its marks as records beside the flat picture. Select after reload, multi-select, a layers panel, a stored background, quiet banner and notices, and a settled local-copy rule. Owner rulings, Dec 28, 2026, from the walk on the live S17-11 surface; they supersede the S17-11 session-scope ruling.
 - **Depends on:** S17-11 merged (`main` `f0141eaf5be4a6f48399e14c9cead63754595a12`).
 - **Settled and unchanged:** drawings per (piece, photo) pair; the stale save sentence; tools as icon overlays; the embed carries no tools; saving needs the standing permissions.
@@ -30911,7 +30911,7 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 - **Model:** Claude Sonnet 5.5 (prompt designation; ran as Claude Sonnet 5.6)
 - **Mode:** Plan Mode (documents only)
 - **Branch:** `docs/slice-17-layers-planning`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** This entry with the plan below, and planned-not-built decision records in `docs/DESIGN.md` and `docs/ARCHITECTURE.md`. No app code.
 
@@ -31005,7 +31005,7 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1 (prompt designation)
 - **Mode:** Medium
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** **CONFIRMED (build):** Stored marks, masks, bounds and layer operations, history, migration 0023, JSON save and read, and the adapted photo surface. The panel and controls remain for S17-12.3.
 
@@ -31025,7 +31025,7 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1 (prompt designation)
 - **Mode:** Medium
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** **CONFIRMED (build):** The layers panel, multi-select, arrow-key and button nudging, opacity control, banner and notice rules and screenshot purity, built on S17-12.2.
 
@@ -31042,21 +31042,22 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 #### Prompt S17-12.4: merge
 
 - **Kind:** merge
-- **Tool:** set by its prompt
-- **Model:** set by its prompt
-- **Status:** Open
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
+- **Status:** Closed
 
-**1. Deliverables** Both builds merged and S17-12 closed out.
+**1. Deliverables** **CONFIRMED:** Merge `6853f70e82e5bd72f2e1a2dd4f594757a33c09da` lands the plan and both builds. Fixture fix `9ea07c9ce52a4e2c1f64a3575b4413cbd8eebc42` updates the capture-notices spec's pre-S17-12 response shape to the full record the server always sends. No app file changed in the fix.
 
-**2. Functionalities** As S17-12.2 and S17-12.3.
+**2. Functionalities** **CONFIRMED:** The merged result includes stored drawing marks, layer selection and controls, background persistence and the local-copy rule described in S17-12.2 and S17-12.3.
 
-**3. Data structures and algorithms** As built; `docs/ARCHITECTURE.md` and `docs/DESIGN.md` records move from planned to built.
+**3. Data structures and algorithms** **CONFIRMED:** The merge parents are `f0141eaf5be4a6f48399e14c9cead63754595a12` then `b48e9493717ef91c5039f234cad09db583604ba7`. The fixture fix supplies the server's default base, marks, erase masks, visibility and background fields.
 
-**4. Testing** Pins verified, `npm test` on a fresh database, `npm run check`, browser checks.
+**4. Testing** **CONFIRMED:** The suite passed 520/0/0 on the merge on fresh database `augmentrart_s17_run_205623` and again on the fixture tip on `augmentrart_s17_run_210744`. Type checking passed. Across two check lanes, six photo browser specs passed at 375 and 1280 on the merge and six on the fixture tip. The latter covered photoCaptureNotices, photoDrawing (with the seed correction), photoEmbed, photoScreenshot, photoSurface and `tests/e2e/photoPicker.editor.spec.ts`. These browser runs used separate fresh databases.
 
-**5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all five S17-12 status lines read Closed, with no new status lines.
+**5. Criteria and pass test** **CONFIRMED:** The merge parents, suite and browser gates match the ruling. The five S17-12 status lines are Closed. Status counts are 654 total, 3 Open, 648 Closed and 3 other, with no new status line.
 
-**Ramifications** Deploy and the deployed walk are not part of this entry.
+**Ramifications** Hosted Clerk sign-in and a real phone were not checked. Deployment and the deployed walk remain outside this close-out.
 
 ## Slice 18: Personal spaces and design
 
