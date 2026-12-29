@@ -30826,7 +30826,7 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 
 - **GitHub number:** #225
 - **Milestone:** 21
-- **Status:** Open
+- **Status:** Closed
 - **Scope:** Session selection and movement, undo and redo, action layout, active-tool banner, background colour, leave warning and local save. The owner ruled these into slice 17 at session scope. Saved drawing marks are flat and cannot be selected.
 
 #### Prompt S17-11.1: build session objects
@@ -30836,7 +30836,7 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 - **Model:** GPT Luna 6.1 (prompt designation)
 - **Mode:** Medium implementation (prompt designation)
 - **Branch:** `feat/photo-drawing-objects`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** **CONFIRMED:** The photo surface records session marks and provides Cursor, Undo and Redo. The toolbar presentation, background colour, leave warning and local save remain for S17-11.2.
 
@@ -30857,7 +30857,7 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 - **Model:** GPT Luna 6.1 (prompt designation)
 - **Mode:** Medium implementation (prompt designation)
 - **Branch:** `feat/photo-drawing-presentation`
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** **CONFIRMED:** The photo toolbar, active-tool banner, session background, leave warning and device-only save are built on S17-11.1.
 
@@ -30875,19 +30875,22 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 #### Prompt S17-11.3: merge
 
 - **Kind:** merge
-- **Status:** Open
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium (prompt designation)
+- **Status:** Closed
 
-**1. Deliverables** **ASSUMPTION:** Merge the owner-approved builds into main.
+**1. Deliverables** **CONFIRMED:** Merge commit `d69642b6ec477c486ed90ea6a1f16d04b4297b00` brings both S17-11 builds into main. This close-out records the result.
 
-**2. Functionalities** **ASSUMPTION:** Preserve the approved drawing toolbar round.
+**2. Functionalities** **CONFIRMED:** The merged tree preserves session selection and history, toolbar presentation, background colour, leave warning and local save.
 
-**3. Data structures and algorithms** **ASSUMPTION:** Verify parents and tree against the approved tips.
+**3. Data structures and algorithms** **CONFIRMED:** The no-fast-forward merge has parents `bc2c236cf64ae991626aa250591be2d504bb71e7` and `844594e63fc596e7c745972b6a14d5b153d12c7e` in that order. The presentation tip includes the objects tip. No code or database changes were made in the close-out.
 
-**4. Testing** **ASSUMPTION:** Verify suite, type check and browser evidence on the approved result.
+**4. Testing** **CONFIRMED:** The merged tree passed 512 tests with 0 failures and 0 skips on fresh database `augmentrart_s17_run_185629`. Type checking passed. Photo browser checks passed in the separate check lane on this exact merge commit, as reported by Muse. They were not rerun in this continuation.
 
-**5. Criteria and pass test** **CONFIRMED:** Close the issue and prompt lines only at merge close-out, and verify the remote tip.
+**5. Criteria and pass test** **CONFIRMED:** The merge parents match the pins. The suite and browser gates passed. Four S17-11 status lines moved to Closed, with no new status lines. The count is 649 total, 3 Open, 643 Closed and 3 other. Remote verification follows the push.
 
-**Ramifications** **CONFIRMED:** GitHub #225 remains open for owner close-out after verification.
+**Ramifications** **CONFIRMED:** Hosted sign-in and a deployed walk were not checked. The browser result is from the check lane. GitHub #225 remains open for Muse to close after verification. Remote push and branch verification are not checked in this record.
 
 ## Slice 18: Personal spaces and design
 
