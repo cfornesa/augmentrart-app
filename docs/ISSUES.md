@@ -31202,3 +31202,22 @@ None of these is dropped, and none has an issue. A parked item gets a home only 
 | User-built named collections | Parked as a later candidate by the Dec 17, 2026 total set. PHP collections were curated, not user-built. A user-facing gallery builder needs its own data model (a collection record, an items list, an order, an editor). The collective room permission question in slice 10 (item 12) does not change this line. | Its own owner ruling. |
 
 **Record:** this roadmap was written Dec 16, 2026, from the owner's rulings in the planning conversation, before any slice 7-12 issue prompt. It was reconciled Dec 17, 2026 to the Option A map, and reconciled again Dec 17, 2026 (reconciliation pass 2) to insert the new slice 10 after the S9-08 walk, moving the old slices 10, 11, 12 to 11, 12, 13 (documents only; no issue entries written or changed). It was reconciled a third time on Dec 18, 2026 (pass 3) to insert the new slice 11, the piece experience findings, after the S10-13 deployed walk, moving personal spaces and design, the shells proof and the store release to slices 12, 13 and 14 (documents only; no issue entries written or changed).
+
+## Repository infrastructure
+
+### CI-01 — GitHub Actions test workflow (GitHub issue #227)
+
+- **Status:** Open
+- **GitHub issue:** #227
+
+**Deliverables.** Add .github/workflows/test.yml and this entry. No other files change.
+
+**Functionalities.** The workflow runs on every push and pull request. It installs dependencies, type-checks, creates a fresh uniquely named database inside the runner, and runs the full test suite with DATABASE_URL set only on the test step.
+
+**Data structures and algorithms.** Application data is unchanged. The database name derives from the GitHub run ID and attempt so each run and rerun uses a new database. The workflow never drops the database.
+
+**Testing.** The local proof runs the suite and type check at the pin. The first GitHub Actions run on the branch push is the acceptance test.
+
+**Criteria / pass test.** The branch push run concludes successfully with the check and test steps passing. The tree diff against the pin touches exactly the two named files. Status counts move from 654 total and 3 Open to 655 total and 4 Open, with CI-01 providing the one new status line.
+
+**Build record.** Branch ci/github-actions-tests. The local suite passed 520 tests with 0 failed and 0 skipped against augmentrart_ci01_run_002553. The type check passed. The build report gives the first GitHub run result by run link. The record is amended at merge close-out.
