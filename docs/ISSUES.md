@@ -31002,21 +31002,22 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 #### Prompt S17-12.2: model build
 
 - **Kind:** build
-- **Tool:** set by its prompt
-- **Model:** set by its prompt
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
 - **Status:** Open
 
-**1. Deliverables** The stored-mark model, migration 0023, save and read changes, and the surface adapted to them, as in the S17-12.1 build split.
+**1. Deliverables** **CONFIRMED (build):** Stored marks, masks, bounds and layer operations, history, migration 0023, JSON save and read, and the adapted photo surface. The panel and controls remain for S17-12.3.
 
-**2. Functionalities** Saved marks can be selected and moved after a reload; a drag stays inside the canvas; erased parts move with their mark; the background survives a reload; the local-copy rule of Q10.
+**2. Functionalities** **CONFIRMED:** Saved marks remain selectable after reload, moves respect the bounds, masks travel with marks, and background values survive server and device saves. A signed-in server revision wins over a local copy; revision zero loads the copy as unsaved work.
 
-**3. Data structures and algorithms** Q1, Q3, Q5, Q8 and Q10 of the plan.
+**3. Data structures and algorithms** **CONFIRMED:** Migration 0023 adds nullable mark records and base PNG, base masks and visibility, and background colour and opacity. Old PNGs become a fixed base. The core checks record limits and clamps a shared movement delta; painting uses per-mark masks.
 
-**4. Testing** A failing test first for each Q4 cause; pre-model rows load as base; limits refused on both sides; migration runs twice; `npm test`, `npm run check`, browser checks at 375 and 1280.
+**4. Testing** **CONFIRMED:** Q4a failed with bounds at -31; Q4b failed to grab the rectangle interior; Q4c failed to reach a mark over an erased patch. Each passed after the fix. Q4d failed with getToken in the effect dependencies; the identity check passes after removing that dependency. A Chromium fixture also changes token reader identity on rerender and preserves the drawing without another read. Hosted Clerk refresh was not checked. Migration 0023 ran twice; route tests reject oversized writes and reads. Full suite: 520 passed, 0 failed, 0 skipped, +8 against 512. Type check passed. Chromium photo checks passed at 375 and 1280, including simulated sign-in, repeat moves after reload, base preservation and local promotion.
 
-**5. Criteria and pass test** **Pass test:** a saved mark is selected and moved repeatedly after a reload without leaving the canvas or becoming unreachable, and the background reads the same after a reload.
+**5. Criteria and pass test** **CONFIRMED:** The saved mark was selected and moved repeatedly after reload at both widths. Background colour and opacity survived server and local reloads. The live hosted sign-in walk remains open.
 
-**Ramifications** The save request changes; a tab opened before the deploy must reload to save.
+**Ramifications** The save request changes; a tab opened before the deploy must reload to save. The flat PNG remains available without the background. Migration rollback requires care because old writers cannot maintain the records.
 
 #### Prompt S17-12.3: panel and surface build
 

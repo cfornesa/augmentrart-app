@@ -74,6 +74,9 @@ try {
     }, png);
     assert.deepEqual(corner, [18,171,52,255]);
     const warning = () => page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
+    assert.equal(await warning(), true);
+    await button('Save drawing').click();
+    await page.getByText('Drawing saved.', { exact: true }).waitFor();
     assert.equal(await warning(), false);
     await button('Pencil').click();
     async function draw() {
@@ -94,7 +97,7 @@ try {
     await button('Pencil').click(); await draw();
     assert.equal(await warning(), false);
     await button('Save drawing').click();
-    await page.getByText('Drawing saved on this device only.', { exact: true }).waitFor();
+    await page.getByRole('status').getByText('Saved on this device only.', { exact: true }).waitFor();
     await page.reload();
     await page.getByText('Saved on this device only.', { exact: true }).waitFor();
     assert.equal(await page.locator('[data-photo-background]').getAttribute('data-photo-background'), '#ffffff');

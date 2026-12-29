@@ -2583,9 +2583,9 @@ Storage errors are reported in the notice area. Server save rules and
 revision checks remain unchanged.
 
 
-## S17-12 stored drawing layers (planned, not built)
+## S17-12 stored drawing layers (model built)
 
-Decision record from S17-12.1 (Dec 28, 2026). The full plan is in `docs/ISSUES.md`, S17-12.
+Decision record from S17-12.1 (Dec 28, 2026). The full plan is in `docs/ISSUES.md`, S17-12. **CONFIRMED (S17-12.2):** The record model, migration, save and read paths, masks and single mark surface integration are built. The panel and remaining controls are planned.
 
 - **Records:** the `photo_drawings` row, still keyed by piece and photo, gains `marks` (NULL for older drawings), `base_png`, `base_erase`, `base_hidden`, `background_colour` and `background_opacity` (migration 0023, additive). A mark is id, kind, points, colour, width, hidden and erase strokes; array order is layer order.
 - **Flat picture:** `png` stays the composed visible layers without the background, drawn by surfaces that carry no tools. Tool surfaces replay the records.
