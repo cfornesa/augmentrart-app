@@ -1484,3 +1484,23 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .photo-drawing-selection rect { fill: none; stroke: white; stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; animation: photo-selection-march .6s linear infinite; }
 @keyframes photo-selection-march { to { stroke-dashoffset: -10; } }
 .photo-drawing-selection rect { filter: drop-shadow(0 0 1px #111) drop-shadow(0 0 1px #111); }
+
+.photo-layers { position: absolute; z-index: 4; right: 8px; top: 48px; bottom: 62px; width: min(360px, calc(100% - 16px)); overflow: auto; background: #171627; color: white; padding: 8px; border-radius: 8px; }
+.photo-layer-controls, .photo-layer-row { display: flex; align-items: center; gap: 4px; }
+.photo-layer-controls { flex-wrap: wrap; }
+.photo-layers button { min-width: 44px; min-height: 44px; border: 1px solid #65647b; border-radius: 4px; background: #28273b; color: white; cursor: pointer; }
+.photo-layers button:disabled { opacity: .5; cursor: default; }
+.photo-layers button[aria-pressed="true"] { outline: 2px solid #79c5ff; outline-offset: -2px; }
+.photo-layer-list { overflow: auto; }
+.photo-layer-row { margin-top: 4px; }
+.photo-layer-select { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; text-align: left; }
+.photo-layer-chip { width: 16px; height: 16px; flex-shrink: 0; border: 1px solid white; }
+.photo-colour-picker label { display: flex; flex-direction: column; }
+.photo-colour-picker input[type="range"] { width: 90px; }
+.photo-drawing-canvas:focus-visible { outline: 2px solid #79c5ff; }
+.photo-drawing-status { pointer-events: none; }
+.photo-drawing-status p[role="status"]:not(:empty), .photo-drawing-banner { background: #171627; color: white; border-radius: 4px; padding: 4px 8px; }
+@media (max-width: 600px) { .photo-layers { top: auto; bottom: 105px; left: 8px; width: calc(100% - 16px); max-height: 50%; } }
+.photo-drawing-status { background: transparent; padding: 0; }
+.photo-drawing:has(.photo-colour-picker) { z-index: 5; }
+.photo-drawing-status p[role="status"]:empty { display: block; padding: 0; }

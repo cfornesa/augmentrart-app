@@ -32,12 +32,14 @@ try {
       return c.toDataURL('image/png').split(',')[1]!;
     });
     await seedPage.close();
-    let png = seed, revision = 1;
+    let drawing: Record<string, unknown> = { png: seed, base: seed, marks: [], baseErase: [], baseHidden: false,
+      background: { colour: '#ffffff', opacity: 100 } }, revision = 1;
     await page.route('**/api/photo/pieces/fixture/drawing', async route => {
       if (route.request().method() === 'POST') {
-        png = route.request().postDataBuffer()!.toString('base64');
+        const saved = route.request().postDataJSON() as Record<string, unknown>;
+        drawing = { ...saved, base: saved.base === 'keep' ? drawing.base : saved.base === 'none' ? null : saved.base };
         await route.fulfill({ json: { revision: ++revision } });
-      } else await route.fulfill({ json: { owner: true, canSave: true, revision, png } });
+      } else await route.fulfill({ json: { owner: true, canSave: true, revision, ...drawing } });
     });
     await page.goto('http://127.0.0.1:4219/fixture');
     const button = (name: string) => page.getByRole('button', { name, exact: true });
@@ -93,7 +95,7 @@ try {
     const base = pos(575/800, 475/625); await page.mouse.click(base.x, base.y);
     assert.equal(await selection.count(), 0);
     await button('Save drawing').click(); await page.getByText('Drawing saved.').waitFor();
-    assert.ok(png !== seed);
+    assert.ok(drawing.png !== seed);
     await page.reload();
     await button('Save drawing').waitFor();
     await page.waitForFunction(() => {
@@ -103,7 +105,7 @@ try {
     assert.equal(await black(.45,.35), true);
     assert.equal(await button('Undo').isDisabled(), true);
     await button('Cursor').click(); const saved = pos(.45,.35); await page.mouse.click(saved.x,saved.y);
-    assert.equal(await selection.count(), 0);
+    await selection.waitFor();
     await page.close();
     console.log(width, 'rectangle, freehand, erase, history, base selection and saved pixels passed');
   }

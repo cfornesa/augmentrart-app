@@ -46,7 +46,7 @@ test('photo drawing routes enforce every access setting, visibility, revision an
     let server: ReturnType<express.Express['listen']> | undefined;
     try {
     const app = express();
-    app.post('/api/photo/pieces/:slug/drawing', express.raw({type:'*/*',limit:2097152}));
+    app.post('/api/photo/pieces/:slug/drawing', express.json({limit:'7mb'}));
     app.use('/api',createDrawingRoutes(new PostgresPhotoDrawingStore(pool), {
       configured:true, readUserId: req => (req as express.Request).get('Authorization') ?? null,
       lookup: { async findArtistByClerkUserId(id) { return {id:id === 'owner' ? owner : other,deleted:false}; } },
@@ -54,7 +54,7 @@ test('photo drawing routes enforce every access setting, visibility, revision an
     server = app.listen(0, '127.0.0.1'); await once(server,'listening');
     const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port + '/api/photo/pieces/' + slug + '/drawing';
     const save = (who: string, revision = 0, body: Buffer = png()) => fetch(base, { method:'POST',
-      headers: { ...(who ? {Authorization:who} : {}), 'Content-Type':'image/png', 'X-Drawing-Revision':String(revision), 'X-Photo-File-Id':file }, body: new Uint8Array(body) });
+      headers: { ...(who ? {Authorization:who} : {}), 'Content-Type':'application/json', 'X-Drawing-Revision':String(revision), 'X-Photo-File-Id':file }, body: JSON.stringify({ png: body.toString('base64'), base: 'none', marks: [], baseErase: [], baseHidden: false, background: { colour: '#ffffff', opacity: 100 } }) });
     const read = async (who = '') => (await fetch(base, {headers: who ? {Authorization:who} : {}})).json() as Promise<{png:string|null;revision:number}>;
     for (const setting of ['off','owner','signed-in','anyone']) {
       await pool.query('UPDATE piece_versions SET html_code=$1 WHERE id=$2',[writeSetting(code,setting,'drawing'),version]);
@@ -71,12 +71,21 @@ test('photo drawing routes enforce every access setting, visibility, revision an
     assert.equal((await fetch(base,{headers:{Authorization:'owner'}})).status,200);
     await pool.query("UPDATE pieces SET status='active' WHERE id=$1",[piece]);
     assert.equal((await save('owner',0,Buffer.from('bad'))).status,400);
-    assert.equal((await save('owner',0,Buffer.alloc(2097153))).status,413);
+    assert.equal((await save('owner',0,Buffer.alloc(2097153))).status,400);
     const initial = (await read()).revision;
     assert.equal((await save('owner',initial)).status,200);
     assert.equal((await save('owner',initial)).status,409);
     assert.equal((await read()).revision,initial + 1);
     assert.ok((await read()).png);
+    const oversized = { png: png().toString('base64'), base: 'none', marks: Array(501).fill({}),
+      baseErase: [], baseHidden: false, background: { colour: '#ffffff', opacity: 100 } };
+    const invalid = await fetch(base, { method: 'POST', headers: { Authorization: 'owner', 'Content-Type': 'application/json',
+      'X-Drawing-Revision': String(initial + 1), 'X-Photo-File-Id': file }, body: JSON.stringify(oversized) });
+    assert.equal(invalid.status, 400);
+    await pool.query('UPDATE photo_drawings SET marks=$1 WHERE piece_id=$2 AND photo_file_id=$3',
+      [JSON.stringify(oversized.marks), piece, file]);
+    assert.equal((await fetch(base)).status, 500);
+    await pool.query("UPDATE photo_drawings SET marks='[]'::jsonb WHERE piece_id=$1 AND photo_file_id=$2", [piece, file]);
     assert.equal((await fetch(base,{method:'DELETE',headers:{Authorization:'other'}})).status,403);
     await pool.query('UPDATE piece_versions SET html_code=$1 WHERE id=$2',[writeSetting(photoPiece(second,'Photo').code.htmlCode,'anyone','drawing'),version]);
     assert.equal((await read()).png,null);
@@ -84,8 +93,8 @@ test('photo drawing routes enforce every access setting, visibility, revision an
     assert.equal(stalePhoto.status,409);
     assert.deepEqual(await stalePhoto.json(), {error:'stale'});
     assert.equal((await pool.query('SELECT 1 FROM photo_drawings WHERE piece_id=$1 AND photo_file_id=$2',[piece,second])).rowCount,0);
-    const saveB = await fetch(base,{method:'POST',headers:{Authorization:'owner','Content-Type':'image/png',
-      'X-Drawing-Revision':'0','X-Photo-File-Id':second},body:new Uint8Array(png())});
+    const saveB = await fetch(base,{method:'POST',headers:{Authorization:'owner','Content-Type':'application/json',
+      'X-Drawing-Revision':'0','X-Photo-File-Id':second},body:JSON.stringify({ png: png().toString('base64'), base: 'none', marks: [], baseErase: [], baseHidden: false, background: { colour: '#ffffff', opacity: 100 } })});
     assert.equal(saveB.status,200);
     await pool.query('UPDATE piece_versions SET html_code=$1 WHERE id=$2',[writeSetting(code,'anyone','drawing'),version]);
     assert.ok((await read()).png);
@@ -114,7 +123,9 @@ for (const finding of ['F2', 'F3', 'pair', 'F5'] as const) {
       await migrateDatabase(url);
       const f = await seedDrawingFixture(pool);
       const store = new PostgresPhotoDrawingStore(pool);
-      const save = store.save.bind(store) as (slug: string, artist: number, revision: number, png: Buffer, file: string) => Promise<string>;
+      const save = (slug: string, artist: number, revision: number, png: Buffer, file: string) =>
+        store.save(slug, artist, revision, { png, base: 'none', marks: [], baseErase: [], baseHidden: false,
+          background: { colour: '#ffffff', opacity: 100 } }, file);
       await pool.query('UPDATE piece_versions SET html_code=$1 WHERE id=$2',[writeSetting(f.code,'anyone','drawing'),f.version]);
       const a = Buffer.from('A'), b = Buffer.from('B');
       if (finding === 'F5') {
@@ -162,5 +173,27 @@ test('0022 preserves existing drawing pairs and can run twice', { skip: !process
     const rows = await pool.query('SELECT piece_id,photo_file_id,png FROM photo_drawings');
     assert.deepEqual(rows.rows,[{piece_id:f.piece,photo_file_id:f.file,png:Buffer.from('A')}]);
     await pool.query('INSERT INTO photo_drawings (piece_id,photo_file_id,png,revision,artist_id) VALUES ($1,$2,$3,1,$4)',[f.piece,f.second,Buffer.from('B'),f.owner]);
+  });
+});
+
+test('0023 is repeatable and preserves an earlier drawing as a fixed base on save', { skip: !process.env.DATABASE_URL }, async () => {
+  const { readFile } = await import('node:fs/promises');
+  const migration = await readFile(new URL('../src/server/db/migrations/0023_photo_drawing_marks.sql', import.meta.url), 'utf8');
+  await withDrawingSchema(process.env.DATABASE_URL!, async (url, pool) => {
+    await migrateDatabase(url);
+    const f = await seedDrawingFixture(pool);
+    const image = png();
+    await pool.query('INSERT INTO photo_drawings (piece_id,photo_file_id,png,revision,artist_id) VALUES ($1,$2,$3,1,$4)',
+      [f.piece, f.file, image, f.owner]);
+    await pool.query(migration); await pool.query(migration);
+    const store = new PostgresPhotoDrawingStore(pool);
+    const old = (await store.read(f.slug, f.owner))!;
+    assert.deepEqual(old.base, image); assert.deepEqual(old.marks, []);
+    const marks = [{ id: 1, kind: 'line' as const, points: [{ x: 2, y: 3 }, { x: 4, y: 5 }],
+      colour: '#ff0000', width: 2, hidden: false, erase: [] }];
+    const background = { colour: '#123abc', opacity: 37 };
+    assert.equal(await store.save(f.slug, f.owner, 1, { png: image, base: 'keep', marks, baseErase: [], baseHidden: false, background }, f.file), 'saved');
+    const loaded = (await store.read(f.slug, f.owner))!;
+    assert.deepEqual(loaded.base, image); assert.deepEqual(loaded.marks, marks); assert.deepEqual(loaded.background, background);
   });
 });

@@ -1073,6 +1073,20 @@ Users without server save can save on this device, reload that picture and
 clear it. A refused local save reports the failure in the notice area.
 
 
+## S17-12 stored drawing layers
+
+Decision record from S17-12.1 (Dec 28, 2026). The full plan is in `docs/ISSUES.md`, S17-12. **CONFIRMED (S17-12.2):** Marks remain selectable after reload, moves stay within bounds, and erase masks move with their marks. Background colour and opacity are stored; the server revision takes precedence over a local copy. **CONFIRMED (S17-12.3):** The panel, background controls and transient notices are built.
+
+- **Layers:** each mark is a layer. A layers button opens a panel over the surface (right column; bottom sheet on a phone) with select, up and down, hide and delete. A drawing from before this model is one fixed bottom row, "Earlier drawing".
+- **Selection:** any stored mark, after reload too. Shift+click, or a "Select multiple" toggle in the panel. A group moves together. A moved mark stays inside the canvas.
+- **Accessibility, nudging (built):** a selection moves without dragging. Arrow keys move it 1 pixel, Shift with an arrow 10; nudge buttons in the layers panel make the same moves. Each nudge is one undo step and stays within the canvas bounds rule.
+- **Eraser (built):** holes belong to the mark and move with it.
+- **Background:** the surround colour and opacity are stored, default white and opaque, down to none. Behind none, the frame's dark backdrop shows; the screenshot keeps the transparency.
+- **Banner:** only while a tool is active, tool name only. No default tool.
+- **Notices:** 4 seconds, then gone. The not-saved sentence shows once, when the first unsaved mark lands. One device-only sentence: "Saved on this device only."
+- **Local copy at sign-in (built):** a stored server drawing wins; where none was ever stored, the local copy loads as unsaved work.
+- **Screenshots:** photo, visible layers and stored background only; never the banner, tools, panel or selection border.
+
 ## AI reference controls
 
 **CONFIRMED (S17-04.2).** Both prompt screens offer “Add a picture for reference” and “Remove picture”. The screen checks the picture on selection and announces errors. The server checks it again before the run. The reference is used for one request and never becomes part of the piece. Screen checks at 375 and 1280 passed with simulated sign-in. Hosted sign-in was not checked.

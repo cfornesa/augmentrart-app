@@ -30892,6 +30892,172 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 
 **Ramifications** **CONFIRMED:** Hosted sign-in and a deployed walk were not checked. The browser result is from the check lane. GitHub #225 remains open for Muse to close after verification. Remote push and branch verification are not checked in this record.
 
+### S17-12: Stored drawing layers
+
+- **GitHub number:** #226
+- **Milestone:** 21
+- **Status:** Open
+- **Scope:** A saved drawing keeps its marks as records beside the flat picture. Select after reload, multi-select, a layers panel, a stored background, quiet banner and notices, and a settled local-copy rule. Owner rulings, Dec 28, 2026, from the walk on the live S17-11 surface; they supersede the S17-11 session-scope ruling.
+- **Depends on:** S17-11 merged (`main` `f0141eaf5be4a6f48399e14c9cead63754595a12`).
+- **Settled and unchanged:** drawings per (piece, photo) pair; the stale save sentence; tools as icon overlays; the embed carries no tools; saving needs the standing permissions.
+- **Acceptance profiles:** Tinkerer (a real editor surface), Aspiring Creator (work survives reload and sign-in), Curious Visitor (the surface reads clean).
+- **Documentation (ISSUES.md constant-update rule):** every implementation prompt carries its `docs/ISSUES.md` update in the same commit, five parts per prompt plus Ramifications, grouped under this issue. S17-12.4 flips the status lines to Closed with the merge hash and proof. `docs/ARCHITECTURE.md` and `docs/DESIGN.md` are amended in the same pass where the result changes what they state.
+- **Order:** S17-12.1, then S17-12.2, then S17-12.3, then S17-12.4.
+
+#### Prompt S17-12.1: planning
+
+- **Kind:** planning
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5 (prompt designation; ran as Claude Sonnet 5.6)
+- **Mode:** Plan Mode (documents only)
+- **Branch:** `docs/slice-17-layers-planning`
+- **Status:** Open
+
+**1. Deliverables** This entry with the plan below, and planned-not-built decision records in `docs/DESIGN.md` and `docs/ARCHITECTURE.md`. No app code.
+
+**2. Functionalities** None built. Q1 to Q11 are answered below. These are planning rulings and recommendations, never an implementation go.
+
+**3. Data structures and algorithms** Recorded in Q1, Q3, Q5 and Q8 below.
+
+**4. Testing** No tests run (planning prompt). Claims about current behaviour come from reading the code at the pin. No fault was reproduced in a browser.
+
+**5. Criteria and pass test** P1: every question Q1 to Q11 is answered. P2: the build split is stated in dependency order. P3: 654 status lines, 8 Open, 643 Closed, 3 other, in a documents-only commit.
+
+**Ramifications** The plan changes the save request, adds a migration and replaces the S17-11 session model. Items the plan could not settle are listed at the end.
+
+**The plan**
+
+Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's choice, standing unless the owner changes it before its build prompt).
+
+**Q1. Stored-mark record.** Recommended.
+- A mark: `id` (integer, never reused in a drawing), `kind` (`pencil`, `paint`, `line`, `rectangle`, `circle`), `points`, `colour`, `width`, `hidden`, `erase` (list of `{points, width}`, Q3). Array position is the order, bottom first. A layer's name is its kind and id ("Rectangle 3"). The eraser is no longer a mark kind.
+- Coordinates are canvas pixels of the photo's drawing size (`drawingSize`, longest side 1600), rounded to one decimal.
+- Home: the existing `photo_drawings` row, keyed (piece, photo). Alternative: a row per mark; rejected, because a drawing is always read and written whole and one revision number already guards it.
+- Migration 0023, additive and safe to run twice: `marks JSONB` (NULL means a drawing from before this model), `base_png BYTEA` (same 2 MB check), `base_erase JSONB NOT NULL DEFAULT '[]'`, `base_hidden BOOLEAN NOT NULL DEFAULT false`, `background_colour TEXT NOT NULL DEFAULT '#ffffff'`, `background_opacity SMALLINT NOT NULL DEFAULT 100` (0 to 100). No data is rewritten.
+- `png` stays the composed flat picture of the visible layers, without the background. Surfaces without tools draw it. Surfaces with tools replay the records, and Save composes `png` from that same replay, so the two match.
+- Save request: JSON in place of the raw PNG: `png`, `marks`, `baseErase`, `baseHidden`, `base` (`keep`, `none`, or a PNG, the last only when a local copy is promoted, Q10), `background`. The revision and photo headers stay. `keep` on a pre-model row copies the old `png` into `base_png` before overwriting it. A raw-PNG post from a tab opened before the deploy is refused; a reload fixes it.
+- Read response adds `marks`, `base`, `baseErase`, `baseHidden` and `background`.
+- Size guard, checked by one plain-TypeScript rule on both sides: at most 500 marks; 5,000 points in one stroke; 20,000 points in the drawing, erase strokes included; 512 KB of record JSON; each PNG passes `validDrawingPng` (2 MB, 1600 px); route limit 7 MB, mounted before the 1 MB parser. Points closer than 2 px to the last one are dropped while drawing. At a limit the new act is refused with a notice. **ASSUMPTION:** these limits fit real drawings; no drawing was measured.
+- The server cannot check that `png` matches the records. Who may save is unchanged, so the trust is the same as today.
+
+**Q2. Old drawings.** Recommended: the base cannot be selected. It loads as a fixed bottom row, "Earlier drawing". A user can draw above it, erase parts of it, hide it, delete it (undoable until Save) and Clear it. A user cannot select it on the canvas, move it or reorder it. Alternative: select it as a whole. Rejected: the flat picture has no mark bounds, so its bounds are the canvas, and under Q5 it could not move anyway.
+
+**Q3. The eraser.** Recommended: **an erase mask stored per mark.** An eraser stroke is added to `erase` on every visible mark it crosses, and to `baseErase` where it crosses the base. A mark with a mask is painted on an offscreen canvas, its erase strokes cut with `destination-out`, then the result is drawn (translucent Paint keeps its 0.35 alpha at this last step). Holes move with their mark. Reorder never changes what is erased. A new mark drawn over a hole is whole.
+- Costs: a stroke crossing several marks is stored once per mark, inside the Q1 limits; painting needs one reused offscreen canvas and more work per frame, so layers that are not moving are cached during a drag; hit testing skips erased points on that mark only and goes on to the marks below. A fully erased mark stays in the panel until deleted.
+- Rejected: erase as its own replayed act (today's model): a moved mark slides out from under its hole and erased ink returns. Splitting marks: it needs geometry cutting for rectangles, circles and translucent strokes, far more code for no user gain here. Erasing only the selected layer (the Paint.NET habit): it changes what the eraser does today.
+
+**Q4. The move fault.** **LIKELY**, from reading the code; not reproduced. The place you can grab a mark gets smaller, or disappears, as you move it. Three causes in the S17-11 code:
+1. The pointer is held inside the canvas, the mark is not. `drawingPoint` clamps the pointer (`src/web/features/photo/drawing.ts:26`) and `moveMark` applies the whole delta with no bounds check (`src/core/photoDrawingSession.ts:12`). Each move can push more of a mark past an edge. The border still shows out there (`overflow: visible`, `src/web/styles.css:1483`), but presses outside the canvas reach nothing. The toolbar also covers the bottom of the canvas. This fits "selected, but it will not move".
+2. The grab target is the ink only. A press calls `hitMark` again (`DrawingSurface.tsx:253`), which tests outlines and strokes, not the selection box. A press inside the dashed border of a rectangle or circle, off the line, clears the selection and starts no drag (`DrawingSurface.tsx:254-255`).
+3. Erase strokes stay where they were drawn. `hitMark` returns null at any point under a newer eraser stroke (`photoDrawingSession.ts:44-48`), so a mark moved onto an erased patch is hidden there and cannot be picked up.
+- **ASSUMPTION, not checked:** a fourth path. The load effect depends on `getToken` (`DrawingSurface.tsx:76`); if its identity changes, the reload resets the session (`:156`) and marks flatten or vanish. Whether Clerk changes it was not tested.
+- **Guards the new model carries:** moves are clamped by mark bounds (Q5); a press inside a selected mark's bounds drags it unless it lands on another mark's ink; erase masks travel with their mark (Q3); the drawing reloads only when the piece, photo, user or save permission changes, and never drops unsaved marks without the leave warning. The build starts with a failing test for each of causes 1 to 3.
+
+**Q5. Drag bounds.** Recommended. A moved mark's whole bounds (`markBounds`, half the line width included) stay inside the canvas. Named exceptions: on an axis where a mark already sticks out (drawn at an edge), it may move inward but no further out; on an axis where a mark is larger than the canvas, its centre stays inside. Erase masks do not shrink the bounds. A group clamps one shared delta so that every member obeys the rule. Drawing a new mark is unchanged.
+
+**Q6. Multi-select.** Ruled: Shift+click on desktop (canvas and panel rows). Recommended for touch: a **"Select multiple" toggle in the layers panel**; while it is on, a tap on the canvas or a row adds or removes. It also serves keyboard users. Alternatives: long-press (hidden, and it collides with starting a drag); checkboxes alone (forces every multi-select through the panel). Group behaviour: each selected mark shows its own border; dragging any one moves all by one clamped delta, keeping their relative places; one move is one undo step. A plain press on a selected mark drags the group; a press and release without movement selects only that mark. Shift+click on a selected mark removes it. A press on empty space clears. Delete removes all selected.
+- **Moving without dragging.** Ruled (owner, Dec 28, 2026, Choice A), inside S17-12.3: with a selection standing (one mark or several), an arrow key moves it 1 pixel and Shift with an arrow moves it 10; nudge buttons in the layers panel make the same moves for touch and mouse; a nudge is one undoable act, like a drag, and obeys the Q5 bounds rule. Recommended detail: a pixel is a drawing pixel; the panel has four direction buttons and a 1 or 10 step switch, each at least 44 px with an accessible name; arrow keys nudge while focus is on the drawing or the layers panel, so toolbar focus movement and text fields keep their arrow keys; the drawing becomes focusable with an accessible name.
+
+**Q7. Layers panel.** Recommended. A layers icon button with the actions on the right opens a panel over the surface: a right-side column at desktop width, a bottom sheet of at most half the height at phone width. It is not modal and it scrolls. Rows run top layer first: colour chip, name, hide button, up and down buttons; the base row is fixed at the bottom. Choosing a row selects the mark and turns on Cursor. Controls are at least 44 px with accessible names.
+- Reorder: up and down buttons. Drag to reorder is left out (harder on touch and keyboard, more code).
+- Delete layer: **include** (there is no other way to remove one mark or the base). Undoable.
+- Hide layer: **include** (cheap, and it reaches marks underneath). Stored; hidden layers are not in `png` or a screenshot.
+- Rename, per-layer opacity, merge, lock and thumbnails: **leave out**.
+- Undo and Redo cover add, move, erase, delete, hide, reorder and clear. History is not stored; after a reload it is empty and the loaded layers are not undoable into nothing.
+- Clear: for a user who can save, it empties all layers in the session, and Save keeps that. For an owner who cannot save (drawing off), or with no layers left, it confirms and deletes the stored drawing as today, which also resets the background. Clearing a local copy removes the device entry as today.
+
+**Q8. Background.** Ruled: colour and opacity are stored, on the server with Save and in local storage with a local save; default white and fully opaque; fully transparent is a user choice. Recommended: an opacity slider (0 to 100) in the background picker; a background change counts as unsaved work (leave warning included) but is not an undo step. Today the colour is only component state, reset on every load (`DrawingSurface.tsx:103`), which is the reload fault.
+- The background is the surround around the photo, as today (`DrawingSurface.tsx:316`), not a layer under it.
+- Behind a transparent or part-transparent background, the piece page, `/view` and the embed show the frame's own dark backdrop (`#080710`, `src/web/styles.css:192`). No checkerboard.
+- The screenshot file carries the stored colour and alpha; at opacity 0 the surround is transparent in the PNG.
+
+**Q9. Banner and notices.** Ruled: the banner box renders only while a tool is active, with no default label (today `tool ?? 'Cursor'`, `DrawingSurface.tsx:365`); notices are transient; the standing not-saved line leaves; neither shows in a screenshot. Recommended and ruled by this plan:
+- The banner holds the tool name only.
+- Every notice lasts **4 seconds**; a newer one replaces it. The live region stays mounted and empties, so screen readers still hear each one.
+- Not-saved: shown once per visit, when the first unsaved mark lands: "Drawings are not saved unless you press Save" where the user can save, "Drawings are not saved" where not.
+- Device-only, one sentence, used after a local save and when a local copy loads: "Saved on this device only."
+- Save, clear, limit and load-failure messages follow the same 4 seconds. The stale save sentence keeps its wording.
+
+**Q10. Local copy at sign-in.** Recommended: **the server drawing wins; an empty server takes the local copy.**
+- A stored server drawing exists for the pair: it shows. The local copy stays stored for signed-out visits and is not touched.
+- No server drawing was ever stored (revision 0) and the user can save: the local copy loads as unsaved work with the "Saved on this device only." notice. Save sends it to the server, and only a successful save removes the local copy.
+- A cleared drawing (revision above 0, empty) does not bring the local copy back.
+- Alternatives: server always wins (the case the walk left open: work seems lost at sign-in); offer the local copy every time (a prompt, and it can overwrite a shared drawing); local wins until cleared (a stale device copy hides newer saved work).
+- Cost: where a server drawing exists, a signed-in user cannot bring the local copy over.
+- The local entry becomes versioned JSON (marks, base, erase, background) under the same key. An old flat PNG entry loads as the base. A refused write reports failure as today. The embed, which already reads the local copy, keeps doing so by replaying its records.
+
+**Q11. Screenshot purity.** Ruled: no banner, toolbar, panel or selection border. Mechanism: exclusion by construction. The capture composes from three sources only: the frame's photo picture, the background record (colour and opacity, not a DOM box), and the canvas that holds the visible layers (`composePhotoDrawing`, `src/web/components/WallOverlay.tsx:64`). It never renders page DOM. The banner, toolbar, panel and border stay outside that canvas. The build proves it by pixel checks taken with all four on screen. This covers the app's Take screenshot, not the device's own screen capture.
+
+**Build split, in dependency order**
+
+- **S17-12.2, model build.** Plain TypeScript records, limits and their check, hit test with erase masks, bounds clamp, group move, delete, hide, reorder and history (`src/core`); painting with masks; migration 0023; store, routes and body limit; the surface adapted to the new model for load, save, local copy (Q10), stored background colour and opacity, and the Q4 guards. Tests first: the Q4 causes, pre-model rows, limits, migration twice. Q1 to Q5, Q8 (storage), Q10.
+- **S17-12.3, panel and surface build,** from the S17-12.2 tip. Layers panel, multi-select by Shift+click and the touch toggle, group drag, arrow-key and button nudging, the opacity control, banner and notice rules, screenshot alpha and purity checks, at 375 and 1280. Q6, Q7, Q8 (control and view), Q9, Q11.
+- **S17-12.4, merge.** Both builds, suite and browser gates, status flips, documents matched to the result.
+
+**Open, not settled by this plan**
+- The Q4 cause is read from code, not reproduced. The S17-12.2 failing tests settle it.
+- Deployed proof. Hosted sign-in and the Q10 case need a walk on the live site; no deploy prompt is part of this entry. **ASSUMPTION:** the owner places it after S17-12.4.
+- Rolling the app back after migration 0023 would let old code overwrite `png` and leave stale records.
+
+#### Prompt S17-12.2: model build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
+- **Status:** Open
+
+**1. Deliverables** **CONFIRMED (build):** Stored marks, masks, bounds and layer operations, history, migration 0023, JSON save and read, and the adapted photo surface. The panel and controls remain for S17-12.3.
+
+**2. Functionalities** **CONFIRMED:** Saved marks remain selectable after reload, moves respect the bounds, masks travel with marks, and background values survive server and device saves. A signed-in server revision wins over a local copy; revision zero loads the copy as unsaved work.
+
+**3. Data structures and algorithms** **CONFIRMED:** Migration 0023 adds nullable mark records and base PNG, base masks and visibility, and background colour and opacity. Old PNGs become a fixed base. The core checks record limits and clamps a shared movement delta; painting uses per-mark masks.
+
+**4. Testing** **CONFIRMED:** Q4a failed with bounds at -31; Q4b failed to grab the rectangle interior; Q4c failed to reach a mark over an erased patch. Each passed after the fix. Q4d failed with getToken in the effect dependencies; the identity check passes after removing that dependency. A Chromium fixture also changes token reader identity on rerender and preserves the drawing without another read. Hosted Clerk refresh was not checked. Migration 0023 ran twice; route tests reject oversized writes and reads. Full suite: 520 passed, 0 failed, 0 skipped, +8 against 512. Type check passed. Chromium photo checks passed at 375 and 1280, including simulated sign-in, repeat moves after reload, base preservation and local promotion.
+
+**5. Criteria and pass test** **CONFIRMED:** The saved mark was selected and moved repeatedly after reload at both widths. Background colour and opacity survived server and local reloads. The live hosted sign-in walk remains open.
+
+**Ramifications** The save request changes; a tab opened before the deploy must reload to save. The flat PNG remains available without the background. Migration rollback requires care because old writers cannot maintain the records.
+
+#### Prompt S17-12.3: panel and surface build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
+- **Status:** Open
+
+**1. Deliverables** **CONFIRMED (build):** The layers panel, multi-select, arrow-key and button nudging, opacity control, banner and notice rules and screenshot purity, built on S17-12.2.
+
+**2. Functionalities** **CONFIRMED:** Q6 (nudging included), Q7, Q8 (control and view), Q9 and Q11 of the plan.
+
+**3. Data structures and algorithms** **CONFIRMED:** A set of selected ids; one clamped group delta, shared by drag and nudge (a nudge is a delta of 1 or 10 pixels that commits one history step through the same Q5 clamp; a fully blocked nudge adds no step); capture from frame picture, background record and layer canvas.
+
+**4. Testing** **CONFIRMED:** Chromium panel checks passed at 375 and 1280, covering selection, group clamp, nudge and undo, layer actions, opacity and capture pixels with controls visible. Presentation checks passed at both widths. Full suite: 520 passed, 0 failed, 0 skipped, 0 against the 520 baseline. Type check passed. Hosted sign-in was not checked.
+
+**5. Criteria and pass test** **CONFIRMED:** C1 panel actions, C2 multi-selection and group drag, C3 keyboard and button nudges with undo, C4 conditional banner, C5 transient notices, C6 capture purity and alpha, and C7 suite and type check passed. The browser fixtures simulate sign-in.
+
+**Ramifications** The drawing gains keyboard focus, and arrow keys there no longer scroll the page while a selection stands. The S17-11 check in `tests/photoPresentation.browser.ts` now checks the active banner directly, checks its absence after deselection, and removes the standing not-saved expectations after load and local clear. Its toolbar list includes Layers and its fixture supplies the stored record fields. Background changes now count as unsaved work and persist on save.
+
+#### Prompt S17-12.4: merge
+
+- **Kind:** merge
+- **Tool:** set by its prompt
+- **Model:** set by its prompt
+- **Status:** Open
+
+**1. Deliverables** Both builds merged and S17-12 closed out.
+
+**2. Functionalities** As S17-12.2 and S17-12.3.
+
+**3. Data structures and algorithms** As built; `docs/ARCHITECTURE.md` and `docs/DESIGN.md` records move from planned to built.
+
+**4. Testing** Pins verified, `npm test` on a fresh database, `npm run check`, browser checks.
+
+**5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip and all five S17-12 status lines read Closed, with no new status lines.
+
+**Ramifications** Deploy and the deployed walk are not part of this entry.
+
 ## Slice 18: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.

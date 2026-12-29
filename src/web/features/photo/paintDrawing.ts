@@ -1,10 +1,11 @@
-import type { Mark } from '../../../core/photoDrawingSession.js';
+import type { Erase, Mark, MarkInput } from '../../../core/photoDrawingSession.js';
 
-export function paintMark(ctx: CanvasRenderingContext2D, m: Mark) {
+type Path = MarkInput | (Erase & { kind: 'eraser'; colour: string });
+export function paintMark(ctx: CanvasRenderingContext2D, m: Path, alpha = true) {
   const a = m.points[0]!, b = m.points.at(-1)!;
   ctx.save();
   ctx.globalCompositeOperation = m.kind === 'eraser' ? 'destination-out' : 'source-over';
-  ctx.globalAlpha = m.kind === 'paint' ? .35 : 1;
+  ctx.globalAlpha = alpha && m.kind === 'paint' ? .35 : 1;
   ctx.strokeStyle = ctx.fillStyle = m.colour;
   ctx.lineWidth = m.width;
   ctx.lineCap = ctx.lineJoin = 'round';
@@ -21,4 +22,23 @@ export function paintMark(ctx: CanvasRenderingContext2D, m: Mark) {
     for (const p of m.points.slice(1)) ctx.lineTo(p.x, p.y);
   }
   ctx.stroke(); ctx.restore();
+}
+export function paintLayers(ctx: CanvasRenderingContext2D, marks: Mark[], base: HTMLCanvasElement | null,
+  baseErase: Erase[], baseHidden: boolean, scratch: HTMLCanvasElement) {
+  const off = scratch.getContext('2d')!;
+  function masks(erase: Erase[]) {
+    for (const e of erase) paintMark(off, { ...e, kind: 'eraser', colour: '#000000' });
+  }
+  if (base && !baseHidden) {
+    off.clearRect(0, 0, scratch.width, scratch.height);
+    off.drawImage(base, 0, 0); masks(baseErase); ctx.drawImage(scratch, 0, 0);
+  }
+  for (const m of marks) {
+    if (m.hidden) continue;
+    if (!m.erase.length) { paintMark(ctx, m); continue; }
+    off.clearRect(0, 0, scratch.width, scratch.height);
+    paintMark(off, m, false); masks(m.erase);
+    ctx.save(); ctx.globalAlpha = m.kind === 'paint' ? .35 : 1;
+    ctx.drawImage(scratch, 0, 0); ctx.restore();
+  }
 }
