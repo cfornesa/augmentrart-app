@@ -27,7 +27,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 }, acceptDownloads: true });
     await page.route('**/api/photo/pieces/fixture/drawing', async route => {
       await route.fulfill({ json: route.request().method() === 'POST' ? { revision: 1 } :
-        { owner: true, canSave: true, revision: 0, png: null } });
+        { owner: true, canSave: true, revision: 0, png: null, base: null, marks: [], baseErase: [], baseHidden: false, background: { colour: '#ffffff', opacity: 100 } } });
     });
     await page.goto('http://127.0.0.1:4219/fixture');
     const button = (name: string) => page.getByRole('button', { name, exact: true });
