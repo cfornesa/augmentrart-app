@@ -30739,6 +30739,37 @@ Met for the deploy: the pin's tree matched before and after the publish, the dep
 **Ramifications**
 The deployed proof of S17-10's behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.6 redeploy record (Dec 28, 2026)
+
+Puts the S17-11 drawing toolbar (session objects, cursor select and move, undo and redo, toolbar layout and banner, background colour, leave warning, local save; GitHub #225) live. Run by Claude Code on Claude Sonnet 5.6 (the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome, not from a session inside the workspace as the prompt states.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the files of `main` `f0141eaf5be4a6f48399e14c9cead63754595a12`, and Replit showed the deployment Live.
+- CONFIRMED: the pin's tree is `fd48a68fad083c4b20d7445459a637e644b90fd4`. The workspace HEAD had the same tree before the publish and after it, with 0 files differing from the pin and nothing uncommitted.
+- Workspace commits: before the sync the head was `243ea6a867c2dac542d0e8a80e4670fa508b683f`. After the sync it was `f301c06ba1778dfa178403ead961ebfb20192bbe`, above `7ae536deb4930d21013bb5ca506c07bd1b0cf76d`, `40e28c8d317652ac89d748b2021771100909d059`, `d9ba6069bba5e4db0aafc32defd2da6e4e3dd796` and the pin. The publish added `a005a96a7911edf30c2fdfb0bae7b2ab8286e73b`. All five are "Published your App" commits.
+
+**2. Functionalities**
+- The deployed code now includes the S17-11 drawing toolbar. Its behaviour was not exercised on the live site.
+
+**3. Data structures and algorithms**
+- No migration step was run by hand and the Database pane was not opened. The deployment's startup may run its standard setup; its log was not read.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed). The tree checks were read-only Git commands in the Replit Shell. Signed-out reads used `curl` with no cookies. Nothing was clicked, typed or submitted on the site.
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- PASSED, live script `/assets/index-CVBC-y-K.js`: holds `Saved on this device only.`, `Drawing saved on this device only.`, the control name `Background colour`, `Background colour value`, `augmentrart:photo-drawing:`, `photo-drawing-selection`, `photo-drawing-banner` and `data-photo-background`. All were read from the source at the pin, and none is in the source at `bc2c236`.
+- Also found in the live script, but not S17-11 markers because the source at `bc2c236` already had them: `Drawings are not saved unless you press Save` and `beforeunload`.
+- PASSED, live stylesheet `/assets/index-CTasJPOg.css`: holds `photo-drawing-selection`, `photo-drawing-banner`, `photo-background`, `photo-selection-march` and `photo-drawing-actions`, none of which is in the source at `bc2c236`.
+- SKIPPED, the `/workspace` button check signed out: signed out, the workspace redirects to `/sign-in` by design, so the check cannot pass as written.
+- NOT CHECKED: drawing, selecting, moving, undo, redo, saving, the local save, the leave warning, clearing, screenshot download, a real phone, the deployment log, production row counts and the test suite. The rendered pages were not viewed.
+
+**5. Criteria and pass test**
+Met for the deploy: the pin's tree matched before and after the publish, the deployment showed Live, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The deployed proof of S17-11's behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
