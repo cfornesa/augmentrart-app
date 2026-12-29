@@ -30770,6 +30770,36 @@ Met for the deploy: the pin's tree matched before and after the publish, the dep
 **Ramifications**
 The deployed proof of S17-11's behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.7 redeploy record (Dec 28, 2026)
+
+Puts the S17-12 stored drawing layers round (GitHub #226) live, under GitHub #221. Run by Claude Code on Claude Sonnet 5.6 (the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the files of `main` `290be2de965e15d3ee7a27cf891c36f977c38b97`, and Replit showed the deployment Live.
+- CONFIRMED: the pin's tree is `1de9ea512097d531953e423c7334b042960e590c`. The workspace HEAD had the same tree before the publish and after it, with 0 files differing from the pin and nothing uncommitted.
+- Workspace commits: before the sync the head was `a005a96a7911edf30c2fdfb0bae7b2ab8286e73b` (tree `fd48a68fad083c4b20d7445459a637e644b90fd4`). After the sync the commits above the pin, oldest first, were `be90624c641abc29ff7b38eca7c34decc5c0d85a`, `08f519a4e82f19bd36cc59acf45674113eb9fd06`, `936d6e816c7537a8a7841cb065241fedd31c9bd3`, `3e67581f0f655b3d953e8227eb2f2dcb9a8fe81d` and `ccfa889582fe7f0129cc3124a715e3910b568c31`. The publish added `0f4ba408046e178859a653ee03e882aa8d695054`. All six are "Published your App" commits.
+
+**2. Functionalities**
+- The deployed code now includes the S17-12 stored drawing layers, layers panel and surface controls. Their behaviour was not exercised on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED, production database (read-only mode): the ledger line is `0023_photo_drawing_marks.sql`, applied `2026-12-29T03:20:18.549Z` (the evening of Dec 28 local). `0020` to `0022` stand as applied on Dec 26. The table list showed `schema_migrations` with 23 rows.
+- No migration was run by hand. LIKELY: the deployment's run command (`npm run db:setup && npm start`) applied `0023`.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed). The tree checks were read-only Git commands in the Replit Shell. The ledger was read by one `SELECT` in the Database pane with editing off. Signed-out reads used `curl` with no cookies. Nothing was clicked, typed or submitted on the site.
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- PASSED, live script `/assets/index-DD7SjtVu.js`: holds `Select multiple` once and `photo-layers` once. Neither is in `src` or `index.html` at the previous build's `f0141eaf5be4a6f48399e14c9cead63754595a12`.
+- SKIPPED, the `/workspace` button check signed out: signed out, the workspace redirects to `/sign-in` by design.
+- NOT CHECKED: drawing, selecting, moving, the panel, saving, the local save, a real phone, the deployment log, the test suite and the rendered pages.
+
+**5. Criteria and pass test**
+Met for the deploy: the pin's tree matched before and after the publish, the deployment showed Live, `0023` stands applied in production, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The deployed proof of S17-12's behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
