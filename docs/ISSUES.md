@@ -31207,7 +31207,7 @@ None of these is dropped, and none has an issue. A parked item gets a home only 
 
 ### CI-01 — GitHub Actions test workflow (GitHub issue #227)
 
-- **Status:** Open
+- **Status:** Closed
 - **GitHub issue:** #227
 
 **Deliverables.** Add .github/workflows/test.yml and this entry. No other files change.
@@ -31220,4 +31220,4 @@ None of these is dropped, and none has an issue. A parked item gets a home only 
 
 **Criteria / pass test.** The branch push run concludes successfully with the check and test steps passing. The tree diff against the pin touches exactly the two named files. Status counts move from 654 total and 3 Open to 655 total and 4 Open, with CI-01 providing the one new status line.
 
-**Build record.** Branch ci/github-actions-tests. The local suite passed 520 tests with 0 failed and 0 skipped against augmentrart_ci01_run_002553. The type check passed. The build report gives the first GitHub run result by run link. The record is amended at merge close-out.
+**Build record.** Branch ci/github-actions-tests. The local suite passed 520 tests with 0 failed and 0 skipped against augmentrart_ci01_run_002553. The type check passed. Merge commit b94f9f217670466db31f4eb0c30926f9ed65717a. The merged suite passed 520 tests with 0 failed and 0 skipped against augmentrart_ci01_merge_run_003127. The type check and git diff --check passed. [GitHub Actions branch run 52464399599](https://github.com/cfornesa/augmentrart-app/actions/runs/52464399599) concluded success.
