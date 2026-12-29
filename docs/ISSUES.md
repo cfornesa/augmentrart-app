@@ -30956,6 +30956,7 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 **Q5. Drag bounds.** Recommended. A moved mark's whole bounds (`markBounds`, half the line width included) stay inside the canvas. Named exceptions: on an axis where a mark already sticks out (drawn at an edge), it may move inward but no further out; on an axis where a mark is larger than the canvas, its centre stays inside. Erase masks do not shrink the bounds. A group clamps one shared delta so that every member obeys the rule. Drawing a new mark is unchanged.
 
 **Q6. Multi-select.** Ruled: Shift+click on desktop (canvas and panel rows). Recommended for touch: a **"Select multiple" toggle in the layers panel**; while it is on, a tap on the canvas or a row adds or removes. It also serves keyboard users. Alternatives: long-press (hidden, and it collides with starting a drag); checkboxes alone (forces every multi-select through the panel). Group behaviour: each selected mark shows its own border; dragging any one moves all by one clamped delta, keeping their relative places; one move is one undo step. A plain press on a selected mark drags the group; a press and release without movement selects only that mark. Shift+click on a selected mark removes it. A press on empty space clears. Delete removes all selected.
+- **Moving without dragging.** Ruled (owner, Dec 28, 2026): arrow-key and button nudging, built in S17-12.3. Recommended detail: an arrow key moves the selection 1 drawing pixel, Shift+arrow 10; four named buttons (left, right, up, down, at least 44 px) in the layers panel move it 10 and are disabled with nothing selected. A nudge moves a group by one delta under the Q5 clamp, and each press is one undo step. Arrow keys nudge only while focus is on the drawing or a panel row, so the toolbar's arrow-key focus movement and text fields keep their behaviour; the drawing becomes focusable with an accessible name for this.
 
 **Q7. Layers panel.** Recommended. A layers icon button with the actions on the right opens a panel over the surface: a right-side column at desktop width, a bottom sheet of at most half the height at phone width. It is not modal and it scrolls. Rows run top layer first: colour chip, name, hide button, up and down buttons; the base row is fixed at the bottom. Choosing a row selects the mark and turns on Cursor. Controls are at least 44 px with accessible names.
 - Reorder: up and down buttons. Drag to reorder is left out (harder on touch and keyboard, more code).
@@ -30990,12 +30991,11 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 **Build split, in dependency order**
 
 - **S17-12.2, model build.** Plain TypeScript records, limits and their check, hit test with erase masks, bounds clamp, group move, delete, hide, reorder and history (`src/core`); painting with masks; migration 0023; store, routes and body limit; the surface adapted to the new model for load, save, local copy (Q10), stored background colour and opacity, and the Q4 guards. Tests first: the Q4 causes, pre-model rows, limits, migration twice. Q1 to Q5, Q8 (storage), Q10.
-- **S17-12.3, panel and surface build,** from the S17-12.2 tip. Layers panel, multi-select by Shift+click and the touch toggle, group drag, the opacity control, banner and notice rules, screenshot alpha and purity checks, at 375 and 1280. Q6, Q7, Q8 (control and view), Q9, Q11.
+- **S17-12.3, panel and surface build,** from the S17-12.2 tip. Layers panel, multi-select by Shift+click and the touch toggle, group drag, arrow-key and button nudging, the opacity control, banner and notice rules, screenshot alpha and purity checks, at 375 and 1280. Q6, Q7, Q8 (control and view), Q9, Q11.
 - **S17-12.4, merge.** Both builds, suite and browser gates, status flips, documents matched to the result.
 
 **Open, not settled by this plan**
 - The Q4 cause is read from code, not reproduced. The S17-12.2 failing tests settle it.
-- Moving a mark without dragging: `docs/DESIGN.md` sets a WCAG 2.2 AA bar, which asks for a non-drag way to do a drag action. Arrow-key or button nudging is not in the walk rulings and is not in the split. The owner decides whether S17-12.3 takes it.
 - Deployed proof. Hosted sign-in and the Q10 case need a walk on the live site; no deploy prompt is part of this entry. **ASSUMPTION:** the owner places it after S17-12.4.
 - Rolling the app back after migration 0023 would let old code overwrite `png` and leave stale records.
 
@@ -31025,13 +31025,13 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 - **Model:** set by its prompt
 - **Status:** Open
 
-**1. Deliverables** The layers panel, multi-select, opacity control, banner and notice rules and screenshot purity, built on S17-12.2.
+**1. Deliverables** The layers panel, multi-select, arrow-key and button nudging, opacity control, banner and notice rules and screenshot purity, built on S17-12.2.
 
-**2. Functionalities** Q6, Q7, Q8 (control and view), Q9 and Q11 of the plan.
+**2. Functionalities** Q6 (nudging included), Q7, Q8 (control and view), Q9 and Q11 of the plan.
 
 **3. Data structures and algorithms** A set of selected ids; one clamped group delta; capture from frame picture, background record and layer canvas.
 
-**4. Testing** Browser checks at 375 and 1280: panel select, reorder, hide and delete; Shift+click and the touch toggle; no banner with no tool; a notice gone after 4 seconds; screenshot pixels with banner, toolbar, panel and border on screen, and alpha at opacity 0; `npm test` and `npm run check`.
+**4. Testing** Browser checks at 375 and 1280: panel select, reorder, hide and delete; Shift+click and the touch toggle; arrow, Shift+arrow and button nudges on one mark and a group, stopping at the canvas edge, undone one press at a time, with toolbar arrow keys unchanged; no banner with no tool; a notice gone after 4 seconds; screenshot pixels with banner, toolbar, panel and border on screen, and alpha at opacity 0; `npm test` and `npm run check`.
 
 **5. Criteria and pass test** **Pass test:** the checks above pass, and the screenshot holds only photo, visible layers and stored background.
 
