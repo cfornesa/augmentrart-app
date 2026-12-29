@@ -30853,19 +30853,24 @@ Status counts are 642 total, 7 Open, 632 Closed and 3 other.
 #### Prompt S17-11.2: build toolbar presentation and local work
 
 - **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium implementation (prompt designation)
+- **Branch:** `feat/photo-drawing-presentation`
 - **Status:** Open
 
-**1. Deliverables** **CONFIRMED:** Planned follow-on covers toolbar layout, background colour, leave warning and local save.
+**1. Deliverables** **CONFIRMED:** The photo toolbar, active-tool banner, session background, leave warning and device-only save are built on S17-11.1.
 
-**2. Functionalities** **CONFIRMED:** Align actions right, square the colour button, center the active-tool banner, retain save-state wording, add a session background colour and include it in screenshots. Warn a user who can save before leaving with unsaved changes. Allow visitors without server save permission to keep a local version.
+**2. Functionalities** **CONFIRMED:** Tools and colour controls stand on the left. Undo, Redo, Save and the conditional Clear stand at the right. The banner names the active tool and states the save rule. Background colour lasts for the visit and appears in screenshots. A server-eligible user with changed pixels gets the browser leave warning. Other users can save locally, reload and clear the local picture.
 
-**3. Data structures and algorithms** **CONFIRMED:** Background defaults to white. Local storage is scoped to the browser and device. Server save permissions and the flat PNG format remain unchanged.
+**3. Data structures and algorithms** **CONFIRMED:** The page compares the drawing PNG with its saved baseline for the warning. Local storage holds a flat PNG under a key containing the piece slug and current photo path. A refused write reports failure. Background colour lives only in component state. Screenshot composition fills the surround with that colour. The server route, revision check and session history remain unchanged. **ASSUMPTION:** Tool, model and mode are prompt designations.
 
-**4. Testing** **ASSUMPTION:** Check phone and desktop layout, screenshot background, leave warning, and local restoration without an account.
+**4. Testing** **CONFIRMED:** Baseline Chromium probes on the pin failed for order, square swatch, banner, background button, leave warning and local Save. The new browser proof passed at 375 and 1280 for toolbar alignment, swatch dimensions and shape, all tool names, screenshot corner pixels, dirty and clean leave events, local restore and clear, and refused storage. Existing screenshot notices, session objects and server save browser checks passed at both widths. The full suite passed 512, failed 0, skipped 0. Type checking passed.
 
-**5. Criteria and pass test** **ASSUMPTION:** Prove each presentation and persistence point at both widths, then run the full suite and type check.
+**5. Criteria and pass test** **CONFIRMED:** F1–F6 passed in the browser fixture with simulated sign-in and API responses. F7 passed with 649 status lines, 7 Open, 639 Closed and 3 other. No status line changed.
 
-**Ramifications** **CONFIRMED:** This work is stacked on S17-11.1 and remains open.
+**Ramifications** **CONFIRMED:** Local storage is specific to this browser and device. Background colour is not persisted. Hosted sign-in and a deployed walk were not checked. This build remains open for the S17-11.3 merge close-out.
+
 
 #### Prompt S17-11.3: merge
 

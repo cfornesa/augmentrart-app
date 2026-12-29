@@ -62,7 +62,8 @@ export async function composePieceCamera(image: string, frame: HTMLIFrameElement
 // The photo frame returns the photo at drawing resolution. Composite the live
 // page-owned drawing, including strokes that have not been saved.
 async function composePhotoDrawing(image: string, frame: HTMLIFrameElement): Promise<string> {
-  const drawing = frame.closest('.photo-drawing-frame')?.querySelector<HTMLCanvasElement>('.photo-drawing-canvas');
+  const surface = frame.closest('.photo-drawing-frame');
+  const drawing = surface?.querySelector<HTMLCanvasElement>('.photo-drawing-canvas');
   if (!drawing) return image;
   const photo = new Image();
   await new Promise<void>((resolve, reject) => {
@@ -72,9 +73,14 @@ async function composePhotoDrawing(image: string, frame: HTMLIFrameElement): Pro
   canvas.width = photo.width; canvas.height = photo.height;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('No canvas');
-  context.drawImage(photo, 0, 0, canvas.width, canvas.height);
   const bounds = frame.getBoundingClientRect(), ink = drawing.getBoundingClientRect();
   if (!bounds.width || !bounds.height) throw new Error('No frame');
+  const x = (ink.left - bounds.left) * canvas.width / bounds.width;
+  const y = (ink.top - bounds.top) * canvas.height / bounds.height;
+  const w = ink.width * canvas.width / bounds.width, h = ink.height * canvas.height / bounds.height;
+  context.fillStyle = surface?.querySelector<HTMLElement>('[data-photo-background]')?.dataset.photoBackground ?? '#ffffff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(photo, x, y, w, h, x, y, w, h);
   context.drawImage(drawing, (ink.left - bounds.left) * canvas.width / bounds.width,
     (ink.top - bounds.top) * canvas.height / bounds.height,
     ink.width * canvas.width / bounds.width, ink.height * canvas.height / bounds.height);

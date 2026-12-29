@@ -632,7 +632,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--page-accent, #c
 .gallery-room::before { left: 0; transform-origin: left center; transform: rotateY(90deg); }
 .gallery-room::after { right: 0; transform-origin: right center; transform: rotateY(-90deg); }
 
-.direction-buttons { position: absolute; z-index: 2; bottom: 8px; left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, 40px); gap: 3px; touch-action: none; }
+.direction-buttons { position: absolute; z-index: 2; top: 8px; left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, 40px); gap: 3px; touch-action: none; }
 .direction-buttons button, .gallery-close { min-width: 40px; min-height: 40px; border: 1px solid #888399; border-radius: 8px; background: #211c30; color: white; font-size: 1.3rem; cursor: pointer; touch-action: none; }
 .direction-up { grid-column: 2; }
 .direction-left { grid-column: 1; }
@@ -1431,7 +1431,13 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .photo-drawing, .photo-fullscreen-exit {
   position: absolute; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px;
 }
-.photo-drawing { bottom: 52px; left: 8px; right: 8px; z-index: 3; align-items: flex-start; pointer-events: none; }
+.photo-drawing { bottom: 8px; left: 8px; right: 8px; z-index: 3; align-items: flex-start; justify-content: space-between; pointer-events: none; }
+.photo-drawing-tools, .photo-drawing-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.photo-drawing-tools { flex: 1 1 350px; }
+.photo-drawing-actions { margin-left: auto; justify-content: flex-end; }
+.photo-background { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.photo-background > div { position: absolute; }
+.photo-drawing-canvas, .photo-drawing-selection { z-index: 1; }
 .photo-drawing [role="group"] { display: flex; flex-wrap: wrap; gap: 4px; }
 .photo-drawing button, .photo-fullscreen-exit {
   pointer-events: auto; width: 44px; height: 44px; padding: 10px; color: #fff;
@@ -1442,15 +1448,17 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .photo-drawing button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #79c5ff; }
 .photo-drawing button:focus-visible, .photo-fullscreen-exit:focus-visible { outline: 3px solid #79c5ff; outline-offset: 2px; }
 .photo-colour { pointer-events: auto; }
-.photo-colour-swatch { display: block; width: 100%; height: 100%; border: 1px solid #fff; border-radius: 50%; }
+.photo-colour-swatch { display: block; width: 100%; height: 100%; border: 1px solid #fff; border-radius: 2px; }
 .photo-colour-picker { position: absolute; bottom: calc(100% + 4px); left: 0; padding: 8px; display: flex; gap: 6px;
   background: #202133; border: 1px solid #8794ab; border-radius: 8px; z-index: 3; }
 .photo-colour-picker input[type="text"] { width: 85px; }
 .photo-fullscreen-exit { top: 8px; right: 8px; }
-.photo-drawing-status { position: absolute; z-index: 1; bottom: 8px; left: 8px; max-width: calc(100% - 16px);
+.photo-drawing-status { position: absolute; z-index: 2; top: 8px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); text-align: center;
   color: #fff; background: #202133; border-radius: 6px; padding: 4px 8px; pointer-events: none; }
 .photo-drawing-status:empty, .photo-drawing-status p:empty { display: none; }
 .photo-drawing-status p { margin: 0; }
+.photo-drawing-banner span { display: block; }
+@media (max-width: 600px) { .photo-drawing-tools { flex-basis: 100%; } }
 
 .reference-picture { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .reference-picture p { flex-basis: 100%; }

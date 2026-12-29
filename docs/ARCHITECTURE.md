@@ -2570,6 +2570,18 @@ portion. The selection border is a separate SVG overlay. Saving still
 sends the composed flat PNG through the existing route and revision check.
 A reload makes that picture the base and starts a new session.
 
+**CONFIRMED (S17-11.2 build):** The page surface groups tools and colour
+controls separately from right-aligned actions. The banner follows tool and
+save state. Background colour is component state and is never persisted.
+Screenshot composition uses it to fill the frame surround before drawing
+the photo and ink. A beforeunload listener is installed only for a
+server-eligible user whose rendered PNG differs from the saved baseline.
+Local Save stores the drawing PNG in browser local storage under the piece
+slug and photo path. Loading prefers the local picture when server Save is
+unavailable. Clear removes the local entry and reloads the server base.
+Storage errors are reported in the notice area. Server save rules and
+revision checks remain unchanged.
+
 
 ## AI reference pictures
 

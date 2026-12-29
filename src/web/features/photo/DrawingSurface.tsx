@@ -9,7 +9,8 @@ import { canDraw, containRect, drawingPoint, drawingSize, type DrawingPoint } fr
 
 const tools = ['Cursor', 'Pencil', 'Paint', 'Eraser', 'Line', 'Rectangle', 'Circle'] as const;
 type Tool = typeof tools[number];
-const paths: Record<Tool | 'Undo' | 'Redo' | 'Save drawing' | 'Clear drawing' | 'Exit fullscreen', string> = {
+const paths: Record<Tool | 'Undo' | 'Redo' | 'Save drawing' | 'Clear drawing' | 'Exit fullscreen' | 'Background colour', string> = {
+  'Background colour': 'M3 4h18v16H3z M3 16l6-6 5 5 3-3 4 4 M16 8h1',
   Cursor: 'M5 3l14 12-7 1-3 6L5 3Z',
   Undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6',
   Redo: 'm15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6',
@@ -88,8 +89,25 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   const [tool, setTool] = useState<Tool | null>(null);
   const [colour, setColour] = useState('#000000');
   const hasStrokes = history.marks.length > 0;
-  const [picker, setPicker] = useState(false);
+  const [picker, setPicker] = useState<'colour' | 'background' | null>(null);
+  const [background, setBackground] = useState('#ffffff');
+  const [local, setLocal] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const baseline = useRef('');
+
   const file = piece.version.htmlCode.match(/<img\b(?=[^>]*\bid="photo-piece")[^>]*\bsrc="(\/files\/[a-f0-9]{32})"/)?.[1];
+
+  const localKey = 'augmentrart:photo-drawing:' + piece.slug + ':' + (file ?? '');
+  const canSave = signedIn && Boolean(drawing?.canSave);
+  useEffect(() => {
+    setBackground('#ffffff'); setLocal(false); setDirty(false); baseline.current = '';
+  }, [localKey]);
+  useEffect(() => {
+    if (!canSave || !dirty) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [canSave, dirty]);
 
   useEffect(() => {
     let active = true;
@@ -136,8 +154,19 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     let live = true;
     const target = canvas.current;
     setLoaded(false); resetSession(); base.current = null;
-    const ready = () => { if (live) { render(); setLoaded(true); } };
-    if (!drawing.png) { ready(); return () => { live = false; }; }
+    let stored: string | null = null;
+    if (!canSave) {
+      try {
+        const value = localStorage.getItem(localKey);
+        if (value?.startsWith('data:image/png;base64,')) stored = value;
+      } catch { /* Storage can be unavailable. */ }
+    }
+    setLocal(Boolean(stored));
+    const ready = () => {
+      if (!live) return;
+      render(); baseline.current = target.toDataURL('image/png'); setDirty(false); setLoaded(true);
+    };
+    if (!stored && !drawing.png) { ready(); return () => { live = false; }; }
     const image = new Image();
     image.onload = () => {
       if (!live) return;
@@ -147,10 +176,13 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
       base.current = layer; ready();
     };
     image.onerror = () => { if (live) setMessage('Could not load the saved drawing. Reload to try again.'); };
-    image.src = 'data:image/png;base64,' + drawing.png;
+    image.src = stored ?? 'data:image/png;base64,' + drawing.png;
     return () => { live = false; };
-  }, [drawing, Boolean(pixels), Boolean(rect)]);
-  useLayoutEffect(() => { render(); }, [history]);
+  }, [drawing, Boolean(pixels), Boolean(rect), localKey, canSave]);
+  useLayoutEffect(() => {
+    render();
+    if (loaded && canvas.current) setDirty(canvas.current.toDataURL('image/png') !== baseline.current);
+  }, [history, loaded]);
   async function save() {
     if (!canvas.current || !drawing || !loaded || busy) return;
     const notice = ++noticeVersion.current;
@@ -158,6 +190,12 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     const report = (text: string) => { if (notice === noticeVersion.current) setMessage(text); };
     setBusy(true); setMessage('');
     try {
+      if (!canSave) {
+        const png = canvas.current.toDataURL('image/png');
+        localStorage.setItem(localKey, png);
+        baseline.current = png; setLocal(true); setDirty(false);
+        report('Drawing saved on this device only.'); return;
+      }
       const blob = await new Promise<Blob>((resolve, reject) => canvas.current!.toBlob(
         value => value ? resolve(value) : reject(new Error('png')), 'image/png'));
       const token = await getToken?.();
@@ -169,14 +207,22 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
       if (response.status === 409) { report('Someone saved a newer drawing. Reload to see it.'); return; }
       if (!response.ok) throw new Error('save');
       const result = await response.json() as { revision: number };
+      baseline.current = canvas.current.toDataURL('image/png'); setDirty(false);
       skipLoad.current = true;
       setDrawing({ ...drawing, revision: result.revision, png: canvas.current.toDataURL('image/png').split(',')[1]! });
       // Keep the current canvas, including any strokes made before the save.
       report('Drawing saved.');
-    } catch { report('Could not save the drawing. Try again.'); }
+    } catch { report(canSave ? 'Could not save the drawing. Try again.' : 'Could not save the drawing on this device.'); }
     finally { setBusy(false); }
   }
   async function clear() {
+    if (local) {
+      try { localStorage.removeItem(localKey); }
+      catch { setMessage('Could not remove the drawing from this device.'); return; }
+      setLocal(false);
+      setDrawing(d => d ? { ...d } : d);
+      setMessage('Drawing cleared.'); return;
+    }
     if (drawingSession.current.marks.length || drawingSession.current.past.length) {
       update(clearMarks(drawingSession.current)); setSelected(null);
       setMessage('Drawing cleared.'); return;
@@ -266,6 +312,9 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     else if (surfaceRef) surfaceRef.current = node;
   }}>
     {children}
+    <div className="photo-background" data-photo-background={background} aria-hidden="true">
+      {rect && <div style={{ ...rect, boxShadow: '0 0 0 100vmax ' + background }} />}
+    </div>
     {pixels && rect && <canvas ref={canvas} width={pixels.width} height={pixels.height}
       className="photo-drawing-canvas" aria-hidden="true"
       style={{ ...rect, pointerEvents: allowed && loaded && tool ? 'auto' : 'none', touchAction: allowed && tool ? 'none' : 'auto' }}
@@ -275,34 +324,46 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
       <rect x={bounds.x + selectionOffset.x} y={bounds.y + selectionOffset.y} width={bounds.width} height={bounds.height} />
     </svg>}
     {!readOnly && file && (allowed || (drawing?.owner && drawing.png)) && <div className="photo-drawing" aria-label="Drawing tools">
-      {allowed && <><div role="group" aria-label="Drawing tool" onKeyDown={arrows}>
+      <div className="photo-drawing-tools">
+      {allowed && <>
+      <div role="group" aria-label="Drawing tool" onKeyDown={arrows}>
         {tools.map(t => <button key={t} type="button" aria-label={t} title={t} aria-pressed={tool === t}
           onClick={() => { stroke.current = null; setSelected(null); setTool(tool === t ? null : t); }}><ToolIcon name={t} /></button>)}
       </div>
-      <div className="photo-colour">
-        <button type="button" aria-label="Colour" title="Colour" aria-expanded={picker}
-          onClick={() => setPicker(!picker)}><span className="photo-colour-swatch" style={{ backgroundColor: colour }} /></button>
-        {picker && <div className="photo-colour-picker">
-          <input type="color" aria-label="Drawing colour" value={colour} onChange={e => setColour(e.target.value)} />
-          <input type="text" aria-label="Hex colour" key={colour} defaultValue={colour}
-            onBlur={e => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) setColour(e.target.value); }} />
-          <button type="button" aria-label="Close colour picker" onClick={() => setPicker(false)}>×</button>
+      {(['colour', 'background'] as const).map(kind => <div className="photo-colour" key={kind}>
+        <button type="button" aria-label={kind === 'colour' ? 'Colour' : 'Background colour'}
+          title={kind === 'colour' ? 'Colour' : 'Background colour'} aria-expanded={picker === kind}
+          onClick={() => setPicker(picker === kind ? null : kind)}>
+          {kind === 'colour' ? <span className="photo-colour-swatch" style={{ backgroundColor: colour }} /> : <ToolIcon name="Background colour" />}
+        </button>
+        {picker === kind && <div className="photo-colour-picker">
+          <input type="color" aria-label={kind === 'colour' ? 'Drawing colour' : 'Background colour value'}
+            value={kind === 'colour' ? colour : background} onChange={e => (kind === 'colour' ? setColour : setBackground)(e.target.value)} />
+          <input type="text" aria-label="Hex colour" key={kind === 'colour' ? colour : background}
+            defaultValue={kind === 'colour' ? colour : background}
+            onBlur={e => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) (kind === 'colour' ? setColour : setBackground)(e.target.value); }} />
+          <button type="button" aria-label="Close colour picker" onClick={() => setPicker(null)}>×</button>
         </div>}
+      </div>)}
+      </>}
       </div>
+      <div className="photo-drawing-actions">
+      {allowed && <>
       <button type="button" aria-label="Undo" title="Undo" disabled={!loaded || busy || !history.past.length}
         onClick={() => historyStep('undo')}><ToolIcon name="Undo" /></button>
       <button type="button" aria-label="Redo" title="Redo" disabled={!loaded || busy || !history.future.length}
         onClick={() => historyStep('redo')}><ToolIcon name="Redo" /></button>
-      {signedIn && drawing?.canSave && <button type="button" aria-label="Save drawing" title="Save drawing"
-        disabled={!loaded || busy} onClick={() => void save()}><ToolIcon name="Save drawing" /></button>}</>}
-      {((drawing?.png && drawing.owner) || hasStrokes) && <button type="button" aria-label="Clear drawing" title="Clear drawing"
+      <button type="button" aria-label="Save drawing" title="Save drawing"
+        disabled={!loaded || busy} onClick={() => void save()}><ToolIcon name="Save drawing" /></button></>}
+      {((drawing?.png && drawing.owner) || hasStrokes || local) && <button type="button" aria-label="Clear drawing" title="Clear drawing"
         disabled={busy} onClick={() => void clear()}><ToolIcon name="Clear drawing" /></button>}
+      </div>
     </div>}
     {!readOnly && fullscreen && <button className="photo-fullscreen-exit" type="button" aria-label="Exit fullscreen"
       onClick={exitFullscreen}><ToolIcon name="Exit fullscreen" /></button>}
     {!readOnly && (allowed || message) && <div className="photo-drawing-status">
-      {allowed && <p>Freehand drawing needs a pointer. {signedIn && drawing?.canSave
-        ? 'Drawings are not saved unless you press Save' : 'Drawings are not saved'}</p>}
+      {allowed && <p className="photo-drawing-banner"><span>{tool ?? 'Cursor'}</span><span>{local
+        ? 'Saved on this device only.' : canSave ? 'Drawings are not saved unless you press Save' : 'Drawings are not saved'}</span></p>}
       <p role="status" aria-live="polite">{message}</p>
     </div>}
   </div>;
