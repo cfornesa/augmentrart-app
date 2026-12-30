@@ -31284,6 +31284,273 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 **Ramifications** **CONFIRMED:** The editor e2e thumbnail failure found by the check lane reproduced on main before this merge. It stands as issue #231 and remains outside this merge. Redeploy is tracked separately in S17-07.10.
 
+### S17-16: Editor schemes for 3D pieces and 2D pieces across types
+
+- **Status:** Open
+- **GitHub number:** #232
+- **Milestone:** none on GitHub at planning
+- **Scope:** S17-16.1 plans. S17-16.2 to S17-16.9 are skeletons for the builds the plan proposes. No skeleton is a go to build.
+
+**1. Deliverables** **CONFIRMED:** A 3D editor scheme and a 2D editor scheme, each usable by the original artist and by visitors, as ruled (owner, Dec 29 and 30, 2026; issue #232). The plan is in S17-16.1.
+
+**2. Functionalities** **ASSUMPTION:** Placed primitives and assets, their editing, the save, fork and download model, and the artist's per-piece controls. Not built.
+
+**3. Data structures and algorithms** **ASSUMPTION:** An additions record held beside the piece. Piece code is not touched.
+
+**4. Testing** **ASSUMPTION:** Each build proves at 375 and 1280 px, with `npm test` on a fresh database and `npm run check`. A build that touches sign-in names its deployed walk.
+
+**5. Criteria and pass test** **ASSUMPTION:** Every build entry below passes, following the owner rulings on OQ1 to OQ8 (Dec 30, 2026).
+
+**Ramifications** **CONFIRMED:** No new slice opens before the account-level work (owner). Standards are context, never a constraint on capability (owner, Dec 29, 2026).
+
+#### Prompt S17-16.1: planning
+
+- **Kind:** planning
+- **Status:** Open
+- **Tool:** Claude Code
+- **Model:** Claude Sonnet 5.5 (prompt designation)
+- **Mode:** Plan Mode
+- **Branch:** `docs/slice-17-3d-planning`
+- **Pin:** `70263bfc5ec0c4d8daa74ed2850afd4e4bc27f40`
+
+**1. Deliverables** **CONFIRMED:** This entry, its planning record, eight build skeletons, and the editor-scheme sections in `docs/DESIGN.md` and `docs/ARCHITECTURE.md` for the settled points only.
+
+**2. Functionalities** **CONFIRMED:** The record answers Q1 to Q10 and holds the owner's eight rulings. Nothing is built.
+
+**3. Data structures and algorithms** **CONFIRMED:** Read-only inspection of the code at the pin. No code was changed or run.
+
+**4. Testing** **CONFIRMED:** Documents only. Status lines are counted before and after.
+
+**5. Criteria and pass test** **CONFIRMED:** The branch is pushed, not merged, and its remote tip verified with `git ls-remote`.
+
+**Ramifications** **CONFIRMED:** The owner ruled OQ1 to OQ8 on Dec 30, 2026. The rulings are recorded below and are not an implementation go.
+
+##### Planning record
+
+Line numbers are at the pin. A grade covers the sentence or bullet it starts.
+
+**Q1. What a 3D piece is today.**
+
+- **CONFIRMED** Storage: the same three fields as any piece, HTML, CSS and JS, on a version row (`src/core/piece.ts:9-24`, `src/core/versionRules.ts:1-3`, 100,000 characters each). There is no scene field and no scene format of the app's own.
+- **CONFIRMED** "3D" is derived. The `piece-kind` setting wins; otherwise the code is matched for `<a-scene`, `<model-viewer`, `THREE.` or a three import (`src/core/pieceKind.ts:4-9`, `src/core/pieceRegistry.ts`).
+- **CONFIRMED** The scene lives in the piece's code and exists only while that code runs in the frame. The renderers are:
+  - three.js, the global build 0.160.1 from jsDelivr in the starter (`src/core/templates/threejs.ts`);
+  - A-Frame 1.7.1, declarative `<a-scene>` markup in the HTML field (`src/core/templates/aframe.ts`);
+  - `<model-viewer>` 4.4.0, served by the app, which "Add media" writes for a model (`src/core/pieceInsert.ts:9-22`);
+  - `/vendor/media-helper.js`, three 0.183.2 with `GLTFLoader`, for piece code that loads models itself (`src/core/mediaHelper.js`).
+- **CONFIRMED** The code editor writes text into the three fields. The AI box changes one named part of them. "Add media" appends an `<img>` or `<model-viewer>` tag (`src/web/features/editor/EditorPage.tsx:280-290`). There is no 3D scene editor.
+- **CONFIRMED** Rendering is `buildPieceDocument` into a `sandbox="allow-scripts"` frame (`src/core/pieceDocument.ts:38-59`). The piece page and `/view/:slug` use the plain frame (`src/web/features/viewer/PieceViewer.tsx:77-93`). `/view/:slug?form=immersive` uses `WorldForm`, which adds the steering script, the movement cross and zoom (`PieceViewer.tsx:83-93`, `:258-318`).
+- **CONFIRMED** The steering script finds a camera in `<model-viewer>`, in A-Frame, or in a global `THREE` (`pieceDocument.ts:111-156`). **CONFIRMED** Module-only three.js is not reached (S8-11 record). **CONFIRMED** The regular piece page has no view movement control of the app's own.
+- **CONFIRMED** The same document builder also serves the room, the wall, the overlay, embed, thumbnails, the download and `src/server/routes.ts:35`. Anything placed beside a piece must reach all of them.
+
+**Q2. The inserted-objects record.**
+
+- **CONFIRMED** The standing pattern is `photo_drawings`: a row beside the piece, a revision number, a stale save refused with 409, size checks in the table and the route (`src/server/db/migrations/0020_photo_drawings.sql`, `src/server/db/photoDrawingStore.ts`). It carries.
+- **ASSUMPTION** What differs: one table `piece_additions`, keyed by piece alone (no photo), holding JSON and no pixels: `piece_id`, `record`, `revision`, `artist_id`, `saved_at`. One numbered migration, additive. A migration is needed.
+- **ASSUMPTION** Record: `version`; `objects[]` of `id`, `kind` (`sphere`, `cube`, `box`, `model`, `image`), `fileId` for assets, `name`, `position` [x, y, z], `rotation` [x, y, z] in degrees, `size` [w, h, d], `colour`, `opacity` 0 to 100, `hidden`, `folderId`; `folders[]` of `id`, `name`, `opacity`; `rootOrder`. A sphere and a cube keep equal sides; a box does not.
+- **ASSUMPTION** Limits: 200 objects, 50 folders, names of 80 characters, finite numbers within stated bounds, 256 KB of record. This fits the 1 MB JSON limit (`src/server/app.ts:107`).
+- **ASSUMPTION** Revision: the record is not versioned with the code. Editor undo and restore of code leave the additions as they are. Record undo is the session's own history, as in `src/core/photoDrawingSession.ts`.
+- **CONFIRMED** Previous build: the migration runner reads only its own files and ignores extra applied ones (`src/server/db/migrate.ts`), and no old query reads a new table. **LIKELY** After a rollback the piece shows without additions and the rows stay.
+- **CONFIRMED** The record is a small structured file beside the piece. The piece itself stays HTML, CSS and JS (`CLAUDE.md`, "The piece format").
+- **CONFIRMED** Gap: a thumbnail is stored once per version and a second save is refused (`src/server/db/thumbnailStore.ts`, `save`). A change to additions would leave the old picture. S17-16.3 must replace it on an additions save.
+- **ASSUMPTION** Where the objects draw. The platform adds one script to the piece document, outside stored code, fed the record by message.
+  - In the piece's own scene: A-Frame (`a-scene.object3D`) and global three.js, using the piece's own `THREE`. The objects occlude and are occluded correctly, and appear in the canvas capture. Finding a three.js scene needs a hook like the camera hook (`pieceDocument.ts:111-128`). It is not proven.
+  - On a platform stage: a transparent layer with the app's three 0.183.2 over the piece, for scenes that cannot be reached (module-only three.js, `<model-viewer>`, a 3D piece with no scene). It follows the camera where readable and does not occlude with the piece. Ruled: they take objects on this layer (OQ1).
+- **CONFIRMED** The piece's code shares the frame with that script, so it can forge its messages. **ASSUMPTION** The page validates every message against the record rules, and saves only on the person's own action in the page.
+
+**Q3. Primitives: sphere, cube, box.**
+
+- **ASSUMPTION** All named actions are in: insert, select, move, resize, rotate, recolour, opacity, rename, delete, copy, paste, undo, redo.
+- **ASSUMPTION** Carried from the photo editor (`src/core/photoDrawingSession.ts`, `src/web/features/photo/DrawingSurface.tsx`): one selection set shared by surface and panel; Shift, Ctrl and Cmd toggle; marquee; layers panel with checkbox, eye, rename, opacity, trash, folders and drag or arrow-key ordering; one history step per act; keyboard nudge.
+- **ASSUMPTION** 3D form of the marquee: a screen rectangle selects the visible objects whose projected bounds it touches, at any depth.
+- **ASSUMPTION** 3D only: rotation on three axes, depth, per-axis size, picking by ray inside the frame. In editor mode a drag on an object moves it on the plane facing the camera; a drag on empty space turns the view; marquee is a named toggle so it does not take the drag.
+- **ASSUMPTION** Differences: list order does not decide what is in front (depth does); folder opacity multiplies into each member; the eraser and freehand tools do not carry to 3D objects.
+
+**Q4. Assets.**
+
+- **CONFIRMED** The library stores images (PNG, JPEG, GIF, WebP), models (GLB, glTF 2.0) and audio, typed from the bytes, 10 MB each. A glTF or GLB must be self-contained (`src/core/uploadRules.ts:8-95`, `src/server/features/uploads/routes.ts`).
+- **CONFIRMED** Both web loaders in the app read GLB and glTF (`GLTFLoader`, `<model-viewer>`). No OBJ, STL, FBX or USDZ upload or loader exists. **ASSUMPTION** The plan uses GLB and glTF. Other formats are a later ruling, not refused here.
+- **CONFIRMED** Gap: a compressed model passes the upload check, which does not read `extensionsRequired`. The app's `GLTFLoader` is given no Draco, Meshopt or KTX2 decoder and fails on such a file; `<model-viewer>` fetches its Draco decoder from `www.gstatic.com`. S17-16.5 bundles decoders or refuses those files by name. Bundling is recommended.
+- **CONFIRMED** Gap: `/files/:id` is public only when a public piece's current version names the file in its code, and only for the piece owner's own files (`src/server/db/fileStore.ts`, `findForServing`). An asset named only in the record would be hidden from visitors. The "Used in" list and delete warning (`listLibrary`) and the download's file set (`src/server/features/download/routes.ts`, `wantedFiles`) also miss it. S17-16.5 adds the record to all three.
+- **CONFIRMED** Files are served with `Access-Control-Allow-Origin: *`, so the sandboxed frame can load them as textures and models (`uploads/routes.ts`, `createFileRoutes`).
+- **ASSUMPTION** A 2D asset is a flat plane with the image's own ratio, moved, rotated, resized and rescaled like any object. An animated GIF shows one still frame.
+- **ASSUMPTION** "Upload" from the editor uses the existing upload route and its title and alt-text confirmation, then inserts.
+- **CONFIRMED (owner ruling, OQ4).** A visitor may insert the piece's own files and, when signed in, files from their own library. No device-only files. Primitives are always available.
+
+**Q5. Controls.**
+
+- **CONFIRMED** The cross, turn, float, reset and zoom exist only in the immersive forms (`PieceViewer.tsx:258-318`, `src/web/components/scheme/MovementCross.tsx`). The Controls and Editor toggles are view state, both on at load; Editor shows only while Controls is on; Controls off hides the cross (`PieceViewer.tsx:37-61`, `src/web/styles.css:1601`). Today Editor on a code piece only shows or hides the editor link.
+- **ASSUMPTION** The rule (owner ruling, direction; details proposed):
+  - Editor on with a selection: the cross moves the selection across and in depth relative to the view, float moves it up and down, turn rotates it about the vertical axis.
+  - Editor on with nothing selected, or Editor off: the same buttons move the view.
+  - The cross is labelled with what it moves, and announces it.
+- **ASSUMPTION** Placement: the existing cross position in immersive and room views; the 3D editor also shows it on the regular piece view and `/view`, which then need the steering script.
+- **ASSUMPTION** Phone: a bottom drawer holds add, assets, layers, the fields, undo, redo, save, download and fork. It opens partly, leaving the piece and cross in view. Desktop shows the same parts in a side panel.
+- **ASSUMPTION** Numeric fields for position, size and rotation, per axis, in the drawer and panel. They are a second path beside drag and the cross, as `CLAUDE.md` requires ("No numeric inspector as the main edit path").
+
+**Q6. Save and fork.**
+
+- **ASSUMPTION** Artist: Save writes the record to the server, with the revision check.
+- **ASSUMPTION** Visitor: changes stay in this browser's storage for that piece. Nothing reaches the artist's record. Proposed notice on the surface: "Your changes stay on this device. Fork this piece to keep them in your account." Without forking: "Your changes stay on this device."
+- **CONFIRMED** Today a signed-in visitor may save over a photo piece's shared drawing where its setting allows (`src/server/db/photoDrawingRules.ts:4-6`). This stands until the fork build ships (OQ3).
+- **CONFIRMED** Download today is owner only and needs a published piece with `download` on, which is the default (`download/routes.ts`, the two `/download/pieces` routes; `PieceViewer` receives the owner action). No visitor can download.
+- **ASSUMPTION** The whole piece as the viewer made it downloads in two forms: the existing offline HTML ZIP with the additions and their files inside (`src/core/pieceDownload.ts`), and a PNG of the current view (the existing capture, `src/core/thumbnailCapture.ts`). The ZIP keeps the piece running; the PNG is the render. **CONFIRMED** The capture reads the first canvas, so a platform stage must be composited.
+- **ASSUMPTION** A lone scene file (GLB) is not the main form: it cannot carry the piece's scripts or shaders, and module-only scenes are unreachable. **CONFIRMED (owner ruling, OQ8).** ZIP and PNG; no GLB scene file in this slice.
+- **ASSUMPTION** Controls live in the piece settings registry (`src/core/pieceRegistry.ts`), the standing home for per-piece choices: `visitor-editing` (`off`, `on`; the artist always edits), `visitor-download` (`off`, `on`), `forking` (`off`, `on`). AI changes may not alter them (extend `isAiSettingChangeAllowed`). The existing `download` key keeps its meaning and is never used for visitors. **CONFIRMED (owner rulings, OQ5 and OQ6).** All three are off until the artist turns them on per piece.
+- **CONFIRMED** No fork exists. `docs/ARCHITECTURE.md` reserves the shape: the source's current content becomes version 1 of a new piece, with a nullable link to the source.
+- **ASSUMPTION** A fork needs sign-in and creates a draft with the code, settings and additions record; the visitor's local changes go with it.
+- **CONFIRMED** A forker's piece cannot serve the source artist's files (`findForServing` requires the piece's artist to own the file). **ASSUMPTION** The fork copies each referenced file into the forker's library and rewrites the file IDs in the code and record. The record's structure is intact; the fork keeps working if the original is deleted or replaced.
+- **CONFIRMED (owner ruling, OQ7).** When the artist turns editing off, the viewer's existing changes stay, read only, with the fork offer where forking is allowed. Nothing is hidden or deleted.
+
+**Q7. The 2D scheme across piece types.**
+
+- **CONFIRMED** A code piece's editor today is the workspace editor: code tabs, the AI box with its target, the settings list, "Add media" with over, behind and background placement, and versions (`EditorPage.tsx`, `src/core/mediaPlacement.ts`). On the piece surface there is nothing to edit; only the photo piece has surface tools (`PieceViewer.tsx:77-81`).
+- **CONFIRMED** Assets already reach 2D code pieces for the artist, by writing code. They do not reach a visitor.
+- **CONFIRMED (owner ruling, OQ2).** 2D code pieces get the surface editor: shapes, drawing and images on the surface, on the photo editor's model. **ASSUMPTION** It saves in the additions record under the same save, fork, download and control rules.
+- **ASSUMPTION** Cost of the ruled scheme: the drawing surface is tied to a photo's size and file (`DrawingSurface.tsx`, `photo_drawings`). A code piece needs its own stated canvas size and a way to let clicks through to the piece when Editor is off.
+
+**Q8. The thumbnail fault (#231).**
+
+- **LIKELY** It is a stale test, not a product fault. The test expects "No thumbnail" after a broken save (`tests/e2e/editor.spec.ts`, "saved canvas thumbnails follow undo and restore and broken pieces keep the tile"). Since `2d51bf1` (S16-01.1) a failed capture stores a title tile by the ruled behaviour (`src/web/features/thumbnails/thumbnailApi.ts:110-116`), which the tile labels "Current version thumbnail". The test was skipped for lack of Clerk keys in earlier gates (S17-14.3). Not run here.
+- **CONFIRMED** The tile named in #231 is the editor's (`EditorPage.tsx` `Tile`), not a workspace list tile.
+- **Recommendation:** its own small entry, S17-16.2. It shares no file with the schemes and waits on nothing. The fix updates the test to expect a new title tile, after one run confirms the tile's content. If the run shows the old picture, it is a product fault and the entry says so. A visible "title tile" notice in the editor (S16 finding F5) stays a separate choice.
+
+**Q9. The build split.** S17-16.2 stands alone. Then S17-16.3 (record and render host), S17-16.4 (primitives with controls), S17-16.5 (assets), S17-16.6 (artist controls and visitor local editing), S17-16.7 (download), S17-16.8 (fork). S17-16.9 (2D, ruled by OQ2) depends on S17-16.3 to S17-16.8 for the shared record, controls and fork. Each scope and pass shape is in its entry below.
+
+**Q10. Not settled here.** The account-level work; groups and roles; profiles, BYOK and AI profiles; AI editing of placed objects (the AI target list is unchanged); sharing beyond fork and download; moderation of visitor work; real-time co-editing; editing objects that the piece's own code creates, including models added by "Add media" today; the two slice 16 walk fails on tap-to-place and full screen, except that placed objects gain select and move; slices 18 to 21; and any build.
+
+##### Owner rulings (Dec 30, 2026)
+
+**CONFIRMED.** Each question keeps the options it was put with. A ruling is never an implementation go.
+
+**OQ1. A 3D scene the platform cannot reach** (module-only three.js, `<model-viewer>`, no scene).
+A: show objects on a platform stage over the piece, without mutual occlusion, and say so. B: offer no objects on such pieces. C: the artist must change the piece's code to opt in.
+**Recommended:** A. B trims the capability; C makes the artist write code.
+**RULED (owner, Dec 30, 2026):** A scene the platform cannot reach still takes placed objects, drawn on a layer over the piece, never hidden behind the piece's own shapes.
+
+**OQ2. What the 2D scheme adds to code pieces.**
+A: one on-surface scheme: shapes, drawing and image assets. B: image assets only. C: nothing beyond the code editor.
+**Recommended:** A.
+**RULED (owner, Dec 30, 2026):** 2D code pieces get the surface editor: shapes, drawing, and images on the surface, on the photo editor's model.
+
+**OQ3. Photo drawings and "visitor changes local only".**
+A: photo saving stays as shipped until fork ships, then visitors become local plus fork. B: photo saving by signed-in visitors stays for good. C: change it now.
+**Recommended:** A. No visitor loses saving before there is another way to keep work. Existing saved layers stay.
+**RULED (owner, Dec 30, 2026):** Signed-in visitors keep saving over a photo drawing at the server until the fork build ships; from that build, visitor changes are local plus fork.
+
+**OQ4. What a visitor may insert.**
+A: the files the artist put in the piece, plus their own library when signed in. B: also files from the device that never leave it. C: primitives only.
+**Recommended:** A. B adds a second local file store with no path into a fork.
+**RULED (owner, Dec 30, 2026):** A visitor may insert the piece's own files, plus their own media library files when signed in. No device-only files. Primitives are always available.
+
+**OQ5. Visitor downloads.**
+A: a new `visitor-download` setting, off by default. B: the existing `download` setting also opens to visitors. C: visitors download only from their own fork.
+**Recommended:** A. Under B every published piece would become downloadable at once, because `download` is on by default.
+**RULED (owner, Dec 30, 2026):** Visitor downloads get a new piece setting, off by default. The existing `download` setting is not reused for visitors.
+
+**OQ6. Editor and forking defaults.**
+A: visitor editing and forking off until the artist turns them on; the artist always edits. B: both on by default.
+**Recommended:** A. It changes nothing on existing pieces.
+**RULED (owner, Dec 30, 2026):** Visitor editing and visitor forking both default off, until the artist turns them on per piece.
+
+**OQ7. What a viewer keeps when the artist turns editing off.**
+A: their local changes stay, shown read only with a notice; download follows its own setting. B: kept but hidden until editing returns. C: deleted.
+**Recommended:** A. Forks already made are never affected under any choice.
+**RULED (owner, Dec 30, 2026):** When the artist turns editing off, the viewer's existing changes stay and stand read-only, with the fork offer where forking is allowed. Nothing is hidden or deleted.
+
+**OQ8. A scene file as well.**
+A: ZIP and PNG only. B: also a GLB of the placed objects and assets. C: B, and try to include the piece's own scene where reachable.
+**Recommended:** A first; B is a small later addition if the files are wanted in other tools.
+**RULED (owner, Dec 30, 2026):** The download is the ZIP plus the PNG. No GLB scene file in this slice.
+
+#### Prompt S17-16.2: broken-piece thumbnail test (#231)
+
+- **Status:** Open
+
+**1. Deliverables** The corrected browser test and, only if the run shows a product fault, its fix.
+**2. Functionalities** A broken save keeps the ruled title tile; save, undo and restore are unchanged.
+**3. Data structures and algorithms** No data change. `thumbnailApi.ts` stays the one capture rule.
+**4. Testing** `tests/e2e/editor.spec.ts` with Clerk test keys at 375 and 1280, run before and after; suite and type check.
+**5. Criteria and pass test** The test passes and states what the tile shows; #231 is closed with the cause.
+**Ramifications** Depends on nothing. Local sign-in proves the test path only; no hosted sign-in change.
+
+#### Prompt S17-16.3: additions record and render host
+
+- **Status:** Open
+
+**1. Deliverables** A proving record first, then the migration, core record rules, store, routes, and the platform script that draws the record in every place a piece renders.
+**2. Functionalities** A saved record of primitives shows on the piece page, `/view`, immersive, room, wall, embed and thumbnail, with piece code unchanged.
+**3. Data structures and algorithms** `piece_additions`; validation and limits in `src/core`; in-scene host for A-Frame and global three.js; a layer over the piece for scenes the platform cannot reach, never hidden behind the piece's shapes (OQ1). A version keeps one thumbnail and refuses a second, so an object change would leave the old picture: an additions save replaces it.
+**4. Testing** Unit rules and limits; a browser fixture per 3D kind at 375 and 1280; old-build read of the new schema; stale save; the thumbnail changes after an object change; suite and type check.
+**5. Criteria and pass test** The proving record names which kinds draw in scene and which on the layer, every 3D kind takes objects, and the build matches it. Stop and report if a kind needs a weaker sandbox or changed piece code.
+**Ramifications** OQ1 ruled. Every later entry builds on it. A rollback hides additions and keeps them.
+
+#### Prompt S17-16.4: 3D primitives, selection and controls
+
+- **Status:** Open
+
+**1. Deliverables** The 3D editor surface: tools, selection, layers panel, fields, cross behaviour, phone drawer.
+**2. Functionalities** All Q3 actions on sphere, cube and box by pointer, touch, keyboard, cross and fields; the artist saves.
+**3. Data structures and algorithms** A plain-TypeScript 3D session with past and future lists; ray picking and screen marquee in the frame; folders and order as in the record.
+**4. Testing** Unit session; mouse, touch and keyboard browser proofs at 375 and 1280 across the Controls and Editor states; existing photo and view-toggle specs; suite and type check.
+**5. Criteria and pass test** Each named action works, survives a reload after Save, and leaves piece code byte-identical.
+**Ramifications** Depends on S17-16.3. The steering script and object drag share the pointer and must not fight.
+
+#### Prompt S17-16.5: model and image assets
+
+- **Status:** Open
+
+**1. Deliverables** Asset insert from the library or upload; 2D planes; files named only in the record are served to visitors of a public piece; "Used in", delete warning and download file set read the record too; decoder gap closed.
+**2. Functionalities** GLB, glTF and images are inserted and edited like primitives and are visible to visitors of a public piece.
+**3. Data structures and algorithms** `fileId` references checked for ownership and readiness on save; the public test extended to current records of public pieces.
+**4. Testing** Upload type and size cases, compressed models, private versus public access, unpublish, delete warning; browser proofs at 375 and 1280; suite and type check.
+**5. Criteria and pass test** A signed-out visitor sees the assets of a public piece and gets 404 for them after unpublish.
+**Ramifications** Depends on S17-16.4. It widens what makes a file public, so the access tests gate it.
+
+#### Prompt S17-16.6: artist controls and visitor editing
+
+- **Status:** Open
+
+**1. Deliverables** The `visitor-editing` setting, visitor editing with local storage, the local notice, and the read-only state.
+**2. Functionalities** Visitor editing is off until the artist turns it on per piece (OQ6). A visitor edits without touching the artist's record, inserting primitives, the piece's own files and, when signed in, their own library files; no device-only files (OQ4). When the artist turns editing off, existing changes stay, read only; nothing is hidden or deleted (OQ7).
+**3. Data structures and algorithms** Registry entries with AI-change protection; a local record per piece, validated on load.
+**4. Testing** Signed-out and signed-in proofs at 375 and 1280; setting off and on; off after changes exist; another person's private file refused; storage refused; suite and type check; a deployed walk for the sign-in paths.
+**5. Criteria and pass test** No visitor action changes a server row; the notice stands whenever changes are local.
+**Ramifications** Depends on S17-16.5. OQ4, OQ6, OQ7 ruled. The fork offer in the read-only state arrives with S17-16.8. Photo drawing saves by signed-in visitors are unchanged here (OQ3).
+
+#### Prompt S17-16.7: whole-piece download and render
+
+- **Status:** Open
+
+**1. Deliverables** ZIP and PNG of the piece with additions, for the artist and for permitted visitors, and the `visitor-download` setting. No GLB scene file (OQ8).
+**2. Functionalities** The download is the whole piece as that viewer made it. Visitors download only where `visitor-download` is on; it is off by default, and the existing `download` setting is never used for them (OQ5).
+**3. Data structures and algorithms** A public download path that takes a validated local record and reads only files that viewer may read; the existing size estimate and ZIP builder; stage composited into captures.
+**4. Testing** Offline file opened at 375 and 1280; permission refusals; `download` on with `visitor-download` off refuses a visitor; another artist's private file refused; suite and type check.
+**5. Criteria and pass test** The offline ZIP and the PNG match the screen.
+**Ramifications** Depends on S17-16.6. OQ5 and OQ8 ruled. A public route that builds a ZIP needs a rate limit.
+
+#### Prompt S17-16.8: fork
+
+- **Status:** Open
+
+**1. Deliverables** The fork action and `forking` setting (off by default, OQ6), source link, file copies, the "original was deleted" line, the fork offer in the read-only state (OQ7), and the photo drawing change (OQ3).
+**2. Functionalities** A signed-in viewer forks a permitted piece into a draft that carries code, settings and additions, their own changes included. From this build, visitor changes are local plus fork: signed-in visitors stop saving over a photo drawing at the server (OQ3). Existing saved layers stay.
+**3. Data structures and algorithms** A nullable source column; one transaction for piece, version and record; file copy with ID rewrite; cleanup on failure.
+**4. Testing** Fork, then edit, replace and delete the original; private assets; forking off; a visitor photo save refused and existing layers kept; duplicate title; suite and type check; deployed walk.
+**5. Criteria and pass test** The fork renders the same and stays unchanged when the original changes.
+**Ramifications** Depends on S17-16.6. OQ3, OQ6, OQ7 ruled. Copies use storage.
+
+#### Prompt S17-16.9: 2D scheme across piece types
+
+- **Status:** Open
+
+**1. Deliverables** The surface editor on 2D code pieces, on the photo editor's model (OQ2), sharing the record, controls, download and fork.
+**2. Functionalities** Shapes, drawing and images on the surface of a 2D code piece, with selection, layers and fields, under the same visitor, download and fork rules.
+**3. Data structures and algorithms** The photo session's geometry reused; a stated canvas size for code pieces; 2D object kinds added to the record.
+**4. Testing** p5, c2, SVG and HTML fixtures at 375 and 1280; clicks reach the piece with Editor off; every photo browser spec; suite and type check.
+**5. Criteria and pass test** The piece runs unchanged under the layer and its code is byte-identical.
+**Ramifications** OQ2 and OQ3 ruled. Depends on S17-16.3 to S17-16.8. It may split at its own planning.
+
 ## Slice 18: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.

@@ -1109,3 +1109,25 @@ Decision record from S17-12.1 (Dec 28, 2026). The full plan is in `docs/ISSUES.m
 **CONFIRMED (S17-14.2):** Layer rows offer an opacity popup with a percentage, square colour swatches where colour is editable, and a trash icon. The folder button uses an icon. Drag a row name with mouse or touch to reorder or move into or out of a folder. Arrow keys on the focused row name reorder it. The Move cluster continues to nudge the surface selection. The earlier drawing supports opacity without recolouring.
 
 **CONFIRMED (S17-15.1):** Photo layer and folder rows offer Rename. Enter or blur commits, Escape cancels, and the earlier drawing keeps its fixed name. The square layer chip matches the surface colour button size. Piece controls use the workspace dialog surface and shared button states. Drawing shortcuts appear in the canvas title and leave inputs untouched.
+
+## S17-16 editor schemes (planned, not built)
+
+Plan and open questions: `docs/ISSUES.md`, S17-16. **CONFIRMED (owner rulings, Dec 29 and 30, 2026):**
+
+- 3D pieces and 2D pieces each have their own editor scheme, for the original artist and for visitors.
+- In 3D, the directional pad moves and rotates the selection in editor mode, and moves the view outside it.
+- Editor controls sit in a drawer on a phone. Position, size and rotation can also be typed as numbers. Typing is a second path, never the only one.
+- The artist's additions are saved with the piece. A visitor's changes stay local until the piece is forked, and the surface says so plainly.
+- The artist controls, per piece, editor activation, downloads and forking.
+- The download is the whole piece as the viewer made it.
+
+**CONFIRMED (owner rulings on OQ1 to OQ8, Dec 30, 2026):**
+
+- A scene the platform cannot reach still takes placed objects, drawn on a layer over the piece, never hidden behind the piece's own shapes.
+- 2D code pieces get the surface editor: shapes, drawing, and images on the surface, on the photo editor's model.
+- Signed-in visitors keep saving over a photo drawing at the server until the fork build ships; from that build, visitor changes are local plus fork.
+- A visitor may insert the piece's own files, plus their own media library files when signed in. No device-only files. Primitives are always available.
+- Visitor downloads get a new piece setting, off by default. The existing `download` setting is not reused for visitors.
+- Visitor editing and visitor forking both default off, until the artist turns them on per piece.
+- When the artist turns editing off, the viewer's existing changes stay and stand read-only, with the fork offer where forking is allowed. Nothing is hidden or deleted.
+- The download is the ZIP plus the PNG. No GLB scene file in this slice.
