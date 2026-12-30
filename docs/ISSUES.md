@@ -30862,6 +30862,37 @@ Met for the deploy: the pin's tree matched before and after the publish, the dep
 **Ramifications**
 The deployed proof of S17-14's behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.10 redeploy record (Dec 30, 2026 UTC)
+
+Puts the S17-15 editor corrections round live, under GitHub #221. Run by Claude Code on Claude Sonnet 5.6 (`claude-sonnet-5-6`; the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the files of `main` `70263bfc5ec0c4d8daa74ed2850afd4e4bc27f40`, and Replit showed the deployment Live. The pin was read by `git ls-remote` from the owner's Mac before the sync.
+- The pin's tree is `6cb40c5f54f9dbae4dcb57b562cfd1726946c340`, read from the Mac clone. The Git tab does not show tree hashes.
+- CONFIRMED: before the publish the Git tab showed no changes to commit and the pin as up to date with the remote. The eight commits above the pin each showed 0 changed files, in one single-parent chain from the pin.
+- Workspace commits above the pin after the Pull, oldest first: `2fa9e13`, `1f75f48`, `65a7187`, `b07b25d`, `29201bf`, `1a7d1dd`, `7d2aee1` and `03c5585`. The publish added `bb3b79f`, also 0 changed files. All nine are "Published your App" commits, given as the short hashes the Git tab shows.
+- LIKELY: the first eight are the eight publish commits of the S17-07.9 record under new hashes, replayed onto the pin by the Pull.
+
+**2. Functionalities**
+- The deployed code now includes the S17-15 layer renaming and editor corrections, and the Controls and Editor view toggles. Their behaviour was not exercised on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED: no migration was added. The last deployed `main`, `529d94d74a0922ce4d0e2f12241a4e1123f86432`, and the pin both hold `0001_slice1_schema.sql` to `0025_photo_layer_layout.sql`. No file stands at one and not at the other.
+- The production ledger was not read, since there was no new migration to verify.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed for `main`). No terminal Git command was run in the workspace. Signed-out reads used `curl` with no cookies from the owner's Mac, at about 20:58 UTC.
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- PASSED, live script `/assets/index-CESDe3Q-.js`: the layer rename control's label `Rename` appears 2 times, and the view toggle's label `Editor` 6 times. The count for `Editor` includes identifiers such as `setEditorOn`. As compiled literals, the Rename button text, the `Rename ` accessible-name prefix and the Editor button text appear once each. The Rename control and the Editor toggle are not in `src/web` at `529d94d`.
+- NOT CHECKED: renaming, the toggles, drawing, fullscreen, saving, hosted sign-in, a real phone, the deployment log, the test suite and page rendering beyond the read-backs.
+
+**5. Criteria and pass test**
+Met for the deploy: the workspace stood on the pin with only file-empty commits above it, the deployment showed Live, no migration was due, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The deployed proof of S17-15's behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
