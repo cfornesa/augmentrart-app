@@ -31061,7 +31061,7 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 ### S17-13: Photo drawing surface and layers
 
-- **Status:** Open
+- **Status:** Closed
 - **GitHub number:** #228
 - **Milestone:** 21
 - **Scope:** Surface build S17-13.1, panel build S17-13.2, then merge S17-13.3. Owner rulings are recorded in issue comments 8210342670, 8210427396 and 8210430662. The panel checkbox and row drag work follows the surface build.
@@ -31072,7 +31072,7 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1 (prompt designation)
 - **Mode:** Medium
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** **CONFIRMED:** Surface selection, selectable earlier drawing, per-tool sizes, corner and centre circle drawing, selection colour and resize. Add the base transform migration and retain the drag guard. The panel build remains separate.
 
@@ -31092,7 +31092,7 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1 (prompt designation)
 - **Mode:** Medium
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** **CONFIRMED:** Built eye controls, the Move heading and fixed one-pixel buttons, shared row checkboxes, pointer dragging, layer colour pickers and folders. Added migration 0025 for the saved layout.
 
@@ -31109,19 +31109,19 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 #### Prompt S17-13.3: merge
 
 - **Kind:** merge
-- **Status:** Open
+- **Status:** Closed
 
-**1. Deliverables** **ASSUMPTION:** Merge both builds after owner sign-off.
+**1. Deliverables** **CONFIRMED:** Merge `176ec438fadf489d3ec60bac5f2c49f66ce83683` joins main `753ba437380d91ac4d09673d37327bbcc33ce436` and panel branch `0d05d11d0e058e00b6da99d08548a912243f91d3`, in that parent order. Both builds are included.
 
-**2. Functionalities** **ASSUMPTION:** Verify the integrated surface and panel.
+**2. Functionalities** **CONFIRMED:** The integrated surface and panel share selection, movement, colour and layout controls. The browser check lane passed the photo interaction and presentation specs at 375 and 1280 px.
 
-**3. Data structures and algorithms** **ASSUMPTION:** Check the combined records and ordering.
+**3. Data structures and algorithms** **CONFIRMED:** The merged drawing records include the base transform and optional layer layout from migrations 0024 and 0025. The six drag guard cases reported exact stored deltas.
 
-**4. Testing** **ASSUMPTION:** Run the suite, check and browser proofs.
+**4. Testing** **CONFIRMED:** The merge lane passed 524 tests, 0 failed, 0 skipped on `augmentrart_s17_run_234037`. `npm run check` passed. The Claude Code check lane passed all 14 photo browser spec files at both widths, each on a fresh database in the range `augmentrart_s17_run_234356` through `augmentrart_s17_run_234547`. No seed corrections or stop lines occurred. The check lane verified HEAD and the clean tree before and after.
 
-**5. Criteria and pass test** **ASSUMPTION:** Verify the merge and remote tip, then close the status lines.
+**5. Criteria and pass test** **CONFIRMED:** The merge parents and gates match the ruling. Closing the four S17-13 status lines leaves 659 total, 3 Open, 653 Closed and 3 other. No status line was added.
 
-**Ramifications** Deployment proof remains separate.
+**Ramifications** Hosted deployment remains separate.
 
 ## Slice 18: Personal spaces and design
 
