@@ -9,6 +9,7 @@ import { chromium } from '@playwright/test';
 import { Pool } from 'pg';
 import { setupDatabase } from '../src/server/db/setup.js';
 import { photoPiece } from '../src/core/photoPiece.js';
+import { PostgresPhotoDrawingStore } from '../src/server/db/photoDrawingStore.js';
 import { PostgresWorkspaceStore } from '../src/server/db/workspaceStore.js';
 
 assert.ok(process.env.DATABASE_URL);
@@ -50,6 +51,11 @@ try {
     await pool.query("UPDATE pieces SET status='active' WHERE slug=$1", [slug]);
     slugs.push(slug);
   }
+  const store = new PostgresPhotoDrawingStore(pool);
+  assert.equal(await store.save(slugs[0]!, artist, 0, {
+    png: Buffer.from(photos[0]!, 'base64'), base: 'none', marks: [], baseErase: [], baseHidden: false,
+    background: { colour: '#ff0000', opacity: 40 },
+  }, 'd'.repeat(32)), 'saved');
   const port = await new Promise<number>(resolve => {
     const probe = createServer();
     probe.listen(0, '127.0.0.1', () => {
@@ -77,6 +83,39 @@ try {
       throw new Error(width + ' photoScreenshot piece navigation expected 200, received ' +
         (response?.status() ?? 'no response') + ', body: ' + body);
     }
+      {
+      await page.waitForFunction(() => document.querySelector<HTMLElement>('[data-photo-opacity]')?.dataset.photoOpacity === '40');
+      const frameColour = await page.locator('.piece-frame').evaluate(el => getComputedStyle(el).backgroundColor);
+      const rgb = frameColour.match(/\d+/g)!.map(Number);
+      const expected = [255, 0, 0].map((v, i) => Math.round(v * .4 + rgb[i]! * .6));
+      const ink = (await page.locator('.photo-drawing-canvas').boundingBox())!;
+      const frame = (await page.locator('.piece-frame').boundingBox())!;
+      const ix = (ink.x - frame.x) / frame.width, iy = (ink.y - frame.y) / frame.height;
+      const right = ix + ink.width / frame.width, bottom = iy + ink.height / frame.height;
+      const gap = iy > .005 ? [.5, iy / 2] : bottom < .995 ? [.5, (1 + bottom) / 2] :
+        ix > .005 ? [ix / 2, .5] : right < .995 ? [(1 + right) / 2, .5] : null;
+      assert.ok(gap, 'fixture must have a surround');
+      const shot = await page.screenshot();
+      const preview = await page.evaluate(async ({ data, x, y }) => {
+        const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob());
+        const c = document.createElement('canvas'); c.width = image.width; c.height = image.height;
+        const ctx = c.getContext('2d')!; ctx.drawImage(image, 0, 0);
+        return Array.from(ctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data);
+      }, { data: shot.toString('base64'), x: frame.x + frame.width * gap[0]!, y: frame.y + frame.height * gap[1]! });
+      const pending = page.waitForEvent('download', { timeout: 20000 });
+      await page.getByRole('button', { name: 'Take screenshot' }).click();
+      const download = await pending, stream = await download.createReadStream(), parts: Buffer[] = [];
+      for await (const part of stream) parts.push(Buffer.from(part));
+      const screenshot = await page.evaluate(async ({ data, gap }) => {
+        const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob());
+        const c = document.createElement('canvas'); c.width = image.width; c.height = image.height;
+        const ctx = c.getContext('2d')!; ctx.drawImage(image, 0, 0);
+        return Array.from(ctx.getImageData(Math.floor(c.width * gap[0]!), Math.floor(c.height * gap[1]!), 1, 1).data);
+      }, { data: Buffer.concat(parts).toString('base64'), gap });
+      console.log(width, frameColour, 'preview', preview, 'screenshot', screenshot);
+      assert.ok([...expected, 255].every((v,i) => Math.abs(preview[i]! - v) <= 3));
+      assert.ok([255,0,0,102].every((v,i) => Math.abs(screenshot[i]! - v) <= 8));
+      }
       const canvas = page.locator('.photo-drawing-canvas');
       await canvas.waitFor();
       await page.getByRole('button', { name: 'Pencil' }).click();

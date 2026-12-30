@@ -31123,6 +31123,74 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 **Ramifications** Hosted deployment remains separate.
 
+### S17-14: Photo surface corrections
+
+- **Status:** Open
+- **Scope:** S17-14.1 builds the surface corrections. S17-14.2 covers the panel round. S17-14.3 covers merge.
+
+**1. Deliverables** **CONFIRMED:** This issue records the surface build and the remaining panel and merge prompts.
+
+**2. Functionalities** **CONFIRMED:** Tool sizes, constrained shapes, Cursor return and the ruled dark-frame preview belong to the surface build.
+
+**3. Data structures and algorithms** **CONFIRMED:** The drawing record remains unchanged.
+
+**4. Testing** **CONFIRMED:** The surface build uses browser proofs at 375 and 1280 px and the full suite.
+
+**5. Criteria and pass test** **CONFIRMED:** T1–T5 govern the surface build. Panel and merge remain open.
+
+**Ramifications** **CONFIRMED:** The screenshot retains colour and alpha. The preview uses the frame colour.
+
+#### Prompt S17-14.1: Surface corrections
+
+- **Status:** Open
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
+
+**1. Deliverables** **CONFIRMED:** Move size controls into the tool strip, add Paint size, constrain shape drags, return finished shapes to Cursor, and update the editor preview.
+
+**2. Functionalities** **CONFIRMED:** Each sized tool retains its size. Shift makes squares and circles, including with Alt centre start. Finished shapes are selected with Cursor active. Freehand tools stay active.
+
+**3. Data structures and algorithms** **CONFIRMED:** Pointer deltas determine constrained geometry. The existing mark representation stores the result. The editor composites the background over the frame colour from the styles, #080710. Screenshot composition retains the stored colour and alpha.
+
+**4. Testing** **CONFIRMED:** The earlier cold-load and control proofs showed red/37 and red/40 respectively compositing over white. Outcome C prompted the owner's Choice B ruling. The new stored red/40 proof measured [106,4,9,255] on the surface and [255,0,0,102] in the PNG at both widths. The tool proof exercised touch at 375 and mouse at 1280 with the layers panel open for size changes. The six drag guard cases passed. The suite passed 524 with zero failures or skips and the type check passed.
+
+**5. Criteria and pass test** **CONFIRMED:** T1–T3 passed in photoSurfaceTools.browser.ts. T4 passed in photoScreenshot.browser.ts. T5 passed for the suite, type check and drag guard. All 13 photo browser spec or harness files passed at both widths where applicable.
+
+**Ramifications** **CONFIRMED:** Preview appearance changes at partial opacity. The PNG remains transparent at zero. The panel round and merge remain open. Authenticated hosted saving and deployment were not checked.
+
+#### Prompt S17-14.2: Panel round
+
+- **Status:** Open
+
+**1. Deliverables** **ASSUMPTION:** Panel opacity popup, square swatches, touch row drag, icon buttons and styling.
+
+**2. Functionalities** **ASSUMPTION:** Panel controls support the ruled layer actions.
+
+**3. Data structures and algorithms** **ASSUMPTION:** Reuse the existing layer layout.
+
+**4. Testing** **ASSUMPTION:** Check touch and mouse at both widths.
+
+**5. Criteria and pass test** **ASSUMPTION:** The panel actions and existing photo checks pass.
+
+**Ramifications** **CONFIRMED:** Separate build prompt remains open.
+
+#### Prompt S17-14.3: Merge
+
+- **Status:** Open
+
+**1. Deliverables** **ASSUMPTION:** Merge the approved surface and panel builds and reconcile documents.
+
+**2. Functionalities** **ASSUMPTION:** Preserve both builds' behavior.
+
+**3. Data structures and algorithms** **ASSUMPTION:** Verify the merged drawing representation.
+
+**4. Testing** **ASSUMPTION:** Run the full suite, type check and photo browser proofs.
+
+**5. Criteria and pass test** **ASSUMPTION:** Owner sign-off and passing merge checks close the issue.
+
+**Ramifications** **CONFIRMED:** Merge requires owner sign-off.
+
 ## Slice 18: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.

@@ -106,7 +106,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   const [rect, setRect] = useState<ReturnType<typeof containRect> | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
   const [colour, setColour] = useState('#000000');
-  const [sizes, setSizes] = useState({ Pencil: 2, Line: 2, Rectangle: 2, Circle: 2 });
+  const [sizes, setSizes] = useState({ Pencil: 2, Paint: 22, Line: 2, Rectangle: 2, Circle: 2 });
   const hasStrokes = history.marks.length > 0;
   const [picker, setPicker] = useState<'colour' | 'background' | null>(null);
   const colourStart = useRef<DrawingSession | null>(null);
@@ -412,8 +412,15 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
       }
     } else if (active.mark) {
       const m = active.mark;
-      if (m.kind === 'circle' && event.altKey) m.points = [{ x: 2 * active.start.x - p.x, y: 2 * active.start.y - p.y }, p];
-      else if (m.kind === 'line' || m.kind === 'rectangle' || m.kind === 'circle') m.points = [active.start, p];
+      if (m.kind === 'rectangle' || m.kind === 'circle') {
+        let dx = p.x - active.start.x, dy = p.y - active.start.y;
+        if (event.shiftKey) {
+          const side = Math.max(Math.abs(dx), Math.abs(dy));
+          dx = (dx < 0 ? -1 : 1) * side; dy = (dy < 0 ? -1 : 1) * side;
+        }
+        const a = event.altKey ? { x: active.start.x - dx, y: active.start.y - dy } : active.start;
+        m.points = [a, { x: active.start.x + dx, y: active.start.y + dy }];
+      } else if (m.kind === 'line') m.points = [active.start, p];
       else appendPoint(m.points, p);
       render(drawingSession.current, m);
     }
@@ -451,9 +458,16 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
         } else if (Math.hypot(dx, dy) < 0.5) setSelected([active.hit]);
         else update(moveSelection(current, active.ids, dx, dy, size));
       } else if (active.mark) {
+        if (['line', 'rectangle', 'circle'].includes(active.mark.kind) &&
+            Math.hypot(active.mark.points.at(-1)!.x - active.start.x, active.mark.points.at(-1)!.y - active.start.y) < 0.5) {
+          stroke.current = null; dragCache.current = null; setPreviewBox(null); render(); return;
+        }
         const next = active.mark.kind === 'eraser' ? eraseDrawing(drawingSession.current, active.mark) : addMark(drawingSession.current, active.mark);
         if (validDrawingData(data(next))) {
           update(next);
+          if (['line', 'rectangle', 'circle'].includes(active.mark.kind)) {
+            setTool('Cursor'); setSelected([next.nextId - 1]);
+          }
           if (!announced.current && next !== history && active.mark.kind !== 'eraser') {
             announced.current = true;
             setMessage(canSave ? 'Drawings are not saved unless you press Save' : 'Drawings are not saved');
@@ -540,7 +554,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   }}>
     {children}
     <div className="photo-background" data-photo-background={background} data-photo-opacity={opacity} aria-hidden="true">
-      {rect && <div style={{ ...rect, boxShadow: '0 0 0 100vmax ' + background + Math.round(opacity * 2.55).toString(16).padStart(2, '0') }} />}
+      {rect && <div style={{ ...rect, boxShadow: '0 0 0 100vmax ' + background + Math.round(opacity * 255 / 100).toString(16).padStart(2, '0') + ', 0 0 0 100vmax #080710' }} />}
     </div>
     {pixels && rect && <canvas ref={canvas} width={pixels.width} height={pixels.height}
       className="photo-drawing-canvas" tabIndex={allowed && loaded ? 0 : -1} aria-label="Photo drawing"
@@ -560,14 +574,14 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     {!readOnly && file && (allowed || (drawing?.owner && drawing.png)) && <div className="photo-drawing" aria-label="Drawing tools">
       <div className="photo-drawing-tools">
       {allowed && <>
-      <div role="group" aria-label="Drawing tool" onKeyDown={arrows}>
-        {tools.map(t => <button key={t} type="button" aria-label={t} title={t} aria-pressed={tool === t}
-          onClick={() => { stroke.current = null; dragCache.current = null; setSelected([]); setTool(tool === t ? null : t); }}><ToolIcon name={t} /></button>)}
-      </div>
       {tool && tool in sizes && <label className="photo-tool-size">{tool} size
         <input type="range" aria-label={tool + ' size'} min={1} max={40} value={sizes[tool as keyof typeof sizes]}
           onChange={e => setSizes(old => ({ ...old, [tool]: Number(e.target.value) }))} />
       </label>}
+      <div role="group" aria-label="Drawing tool" onKeyDown={arrows}>
+        {tools.map(t => <button key={t} type="button" aria-label={t} title={t} aria-pressed={tool === t}
+          onClick={() => { stroke.current = null; dragCache.current = null; setSelected([]); setTool(tool === t ? null : t); }}><ToolIcon name={t} /></button>)}
+      </div>
       {(['colour', 'background'] as const).map(kind => <div className="photo-colour" key={kind}>
         <button type="button" aria-label={kind === 'colour' ? 'Colour' : 'Background colour'}
           title={kind === 'colour' ? 'Colour' : 'Background colour'} aria-expanded={picker === kind}

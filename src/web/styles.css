@@ -1519,3 +1519,11 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .photo-layer-row { position: relative; }
 .photo-layer-colour { position: static; }
 .photo-layer-colour .photo-colour-picker { top: 100%; bottom: auto; left: auto; right: 0; z-index: 10; }
+
+/* Keep the active tool's options above the tool buttons. */
+.photo-drawing-tools { align-content: flex-start; }
+.photo-tool-size { order: -1; flex: 0 0 100%; width: fit-content; pointer-events: auto;
+  color: white; background: #202133; border-radius: 6px; padding: 4px 8px; }
+.photo-tool-size input { min-height: 32px; touch-action: pan-y; }
+
+.photo-drawing:has(.photo-tool-size) { z-index: 5; }

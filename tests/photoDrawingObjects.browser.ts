@@ -68,7 +68,7 @@ try {
     assert.equal(await button('Undo').isDisabled(), true);
     await button('Rectangle').click(); await drag(.15,.2,.35,.4);
     assert.equal(await black(.25,.2), true);
-    await button('Cursor').click();
+    assert.equal(await button('Cursor').getAttribute('aria-pressed'), 'true');
     const click = pos(.25,.2); await page.mouse.click(click.x, click.y);
     const selection = page.locator('.photo-drawing-selection rect');
     await selection.waitFor();
