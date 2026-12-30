@@ -1107,3 +1107,5 @@ Decision record from S17-12.1 (Dec 28, 2026). The full plan is in `docs/ISSUES.m
 ## S17-14 panel controls
 
 **CONFIRMED (S17-14.2):** Layer rows offer an opacity popup with a percentage, square colour swatches where colour is editable, and a trash icon. The folder button uses an icon. Drag a row name with mouse or touch to reorder or move into or out of a folder. Arrow keys on the focused row name reorder it. The Move cluster continues to nudge the surface selection. The earlier drawing supports opacity without recolouring.
+
+**CONFIRMED (S17-15.1):** Photo layer and folder rows offer Rename. Enter or blur commits, Escape cancels, and the earlier drawing keeps its fixed name. The square layer chip matches the surface colour button size. Piece controls use the workspace dialog surface and shared button states. Drawing shortcuts appear in the canvas title and leave inputs untouched.

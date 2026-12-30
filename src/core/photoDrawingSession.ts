@@ -1,12 +1,12 @@
 export type Point = { x: number; y: number };
-export type MarkKind = 'pencil' | 'paint' | 'line' | 'rectangle' | 'circle';
+export type MarkKind = 'pencil' | 'paint' | 'line' | 'rectangle' | 'circle' | 'picture';
 export type Erase = { points: Point[]; width: number };
-export type Mark = { id: number; kind: MarkKind; points: Point[]; colour: string; width: number; hidden: boolean; erase: Erase[]; circleBox?: boolean; folderId?: string; opacity?: number };
+export type Mark = { id: number; kind: MarkKind; points: Point[]; colour: string; width: number; hidden: boolean; erase: Erase[]; circleBox?: boolean; folderId?: string; opacity?: number; name?: string };
 export type Background = { colour: string; opacity: number };
 export const defaultBackground: Background = { colour: '#ffffff', opacity: 100 };
 export type BaseTransform = { x: number; y: number; width: number; height: number };
 export type Folder = { id: string; name: string; opacity?: number };
-export type LayerLayout = { folders?: Folder[]; layerOrder?: number[]; baseFolderId?: string; baseOpacity?: number; rootOrder?: (number | string)[] };
+export type LayerLayout = { baseRemoved?: boolean; folders?: Folder[]; layerOrder?: number[]; baseFolderId?: string; baseOpacity?: number; rootOrder?: (number | string)[] };
 export type DrawingData = LayerLayout & { baseTransform?: BaseTransform; marks: Mark[]; baseErase: Erase[]; baseHidden: boolean; background: Background };
 export type LayerState = LayerLayout & { baseTransform?: BaseTransform; marks: Mark[]; baseErase: Erase[]; baseHidden: boolean; basePresent: boolean };
 export type DrawingSession = LayerState & { baseInk?: BaseTransform; past: LayerState[]; future: LayerState[]; nextId: number };
@@ -17,7 +17,7 @@ export function createSession(marks: Mark[] = [], basePresent = false, baseErase
   return { marks, basePresent, baseErase, baseHidden, past: [], future: [], nextId: Math.max(0, ...marks.map(m => m.id)) + 1 };
 }
 function snapshot(s: DrawingSession): LayerState {
-  return { folders: s.folders, layerOrder: s.layerOrder, baseFolderId: s.baseFolderId, baseOpacity: s.baseOpacity, rootOrder: s.rootOrder, baseTransform: s.baseTransform, marks: s.marks, basePresent: s.basePresent, baseErase: s.baseErase, baseHidden: s.baseHidden };
+  return { baseRemoved: s.baseRemoved, folders: s.folders, layerOrder: s.layerOrder, baseFolderId: s.baseFolderId, baseOpacity: s.baseOpacity, rootOrder: s.rootOrder, baseTransform: s.baseTransform, marks: s.marks, basePresent: s.basePresent, baseErase: s.baseErase, baseHidden: s.baseHidden };
 }
 function commit(s: DrawingSession, layers: LayerState): DrawingSession {
   return { ...s, ...layers, past: [...s.past, snapshot(s)], future: [] };
@@ -55,6 +55,7 @@ function strokeAt(e: Erase, p: Point) {
 }
 function inkAt(m: MarkInput, p: Point, tolerance: number) {
   const a = m.points[0]!, b = m.points.at(-1)!, limit = tolerance + m.width / 2;
+  if (m.kind === 'picture') return p.x >= Math.min(a.x,b.x)-tolerance && p.x <= Math.max(a.x,b.x)+tolerance && p.y >= Math.min(a.y,b.y)-tolerance && p.y <= Math.max(a.y,b.y)+tolerance;
   if (m.kind === 'circle' && (m as Mark).circleBox) {
     const rx = Math.abs(b.x - a.x) / 2, ry = Math.abs(b.y - a.y) / 2;
     if (!rx || !ry) return false;
@@ -152,6 +153,7 @@ export const drawingLimits = { marks: 500, strokePoints: 5000, points: 20000, js
 export function validDrawingData(value: unknown): value is DrawingData {
   if (!value || typeof value !== 'object') return false;
   const d = value as DrawingData;
+  if (d.baseRemoved !== undefined && typeof d.baseRemoved !== 'boolean') return false;
   if (d.baseTransform && (!Number.isFinite(d.baseTransform.x) || !Number.isFinite(d.baseTransform.y) ||
       !Number.isFinite(d.baseTransform.width) || !Number.isFinite(d.baseTransform.height) ||
       d.baseTransform.width <= 0 || d.baseTransform.height <= 0 ||
@@ -161,7 +163,7 @@ export function validDrawingData(value: unknown): value is DrawingData {
       !Number.isInteger(d.background.opacity) || d.background.opacity < 0 || d.background.opacity > 100) return false;
   if (d.folders !== undefined && (!Array.isArray(d.folders) || d.folders.length > 500 ||
       d.folders.some(f => !f || typeof f.id !== 'string' || !/^folder-[1-9]\d{0,5}$/.test(f.id) ||
-        typeof f.name !== 'string' || !f.name.length || f.name.length > 80) ||
+        typeof f.name !== 'string' || !f.name.trim().length || f.name.length > 80) ||
       new Set(d.folders.map(f => f.id)).size !== d.folders.length)) return false;
   const validOpacity = (n: unknown) => n === undefined || (Number.isInteger(n) && Number(n) >= 0 && Number(n) <= 100);
   if (!validOpacity(d.baseOpacity) || d.folders?.some(f => !validOpacity(f.opacity)) ||
@@ -188,13 +190,13 @@ export function validDrawingData(value: unknown): value is DrawingData {
   const ids = new Set<number>();
   for (const m of d.marks) {
     if (!m || !Number.isSafeInteger(m.id) || m.id < 1 || ids.has(m.id) ||
-        !['pencil','paint','line','rectangle','circle'].includes(m.kind) ||
-        !/^#[0-9a-f]{6}$/i.test(m.colour) || typeof m.hidden !== 'boolean' || !stroke(m) ||
+        !['pencil','paint','line','rectangle','circle','picture'].includes(m.kind) ||
+        (m.name !== undefined && (typeof m.name !== 'string' || !m.name.trim() || m.name.length > 80)) || !/^#[0-9a-f]{6}$/i.test(m.colour) || typeof m.hidden !== 'boolean' || !stroke(m) ||
         !Array.isArray(m.erase) || !m.erase.every(stroke)) return false;
     ids.add(m.id);
   }
   if (!d.baseErase.every(stroke)) return false;
-  return new TextEncoder().encode(JSON.stringify({ baseOpacity: d.baseOpacity, rootOrder: d.rootOrder, folders: d.folders, layerOrder: d.layerOrder, baseFolderId: d.baseFolderId, baseTransform: d.baseTransform, marks: d.marks, baseErase: d.baseErase, baseHidden: d.baseHidden, background: d.background })).length <= drawingLimits.jsonBytes;
+  return new TextEncoder().encode(JSON.stringify({ baseRemoved: d.baseRemoved, baseOpacity: d.baseOpacity, rootOrder: d.rootOrder, folders: d.folders, layerOrder: d.layerOrder, baseFolderId: d.baseFolderId, baseTransform: d.baseTransform, marks: d.marks, baseErase: d.baseErase, baseHidden: d.baseHidden, background: d.background })).length <= drawingLimits.jsonBytes;
 }
 export function appendPoint(points: Point[], p: Point) {
   const last = points.at(-1);
@@ -354,4 +356,39 @@ export function setLayerOpacity(s: DrawingSession, key: number | string, value: 
   else layers.marks = s.marks.map(m => m.id === key ? { ...m, opacity } : m);
   if (layerOpacity(s, key) === opacity) return s;
   return record ? commit(s, layers) : { ...s, ...layers };
+}
+
+export function renameLayer(s: DrawingSession, id: number | string, value: string): DrawingSession {
+  const name = value.trim();
+  if (!name || name.length > 80 || id === 0) return s;
+  if (typeof id === 'string') {
+    const folder = s.folders?.find(f => f.id === id);
+    if (!folder || folder.name === name) return s;
+    return commit(s, { ...snapshot(s), folders: s.folders!.map(f => f.id === id ? { ...f, name } : f) });
+  }
+  const mark = s.marks.find(m => m.id === id);
+  if (!mark || mark.name === name) return s;
+  return commit(s, { ...snapshot(s), marks: s.marks.map(m => m.id === id ? { ...m, name } : m) });
+}
+
+export type LayerClipboard = { marks: Mark[]; picture: boolean };
+export function copyLayers(s: DrawingSession, ids: number[], size: Size): LayerClipboard {
+  const marks = layerOrder(s).filter(id => ids.includes(id)).flatMap(id => {
+    if (id !== 0) return s.marks.filter(m => m.id === id);
+    if (!s.basePresent) return [];
+    const b = s.baseTransform ?? { x: 0, y: 0, ...size };
+    return [{ id: 0, kind: 'picture' as const, points: [{ x: b.x, y: b.y }, { x: b.x + b.width, y: b.y + b.height }],
+      colour: '#000000', width: 1, hidden: s.baseHidden, erase: s.baseErase, opacity: s.baseOpacity }];
+  });
+  return { marks: structuredClone(marks), picture: marks.some(m => m.kind === 'picture') };
+}
+export function pasteLayers(s: DrawingSession, clipboard: LayerClipboard, step = 10): { session: DrawingSession; selected: number[] } {
+  if (!clipboard.marks.length) return { session: s, selected: [] };
+  const shift = (p: Point) => ({ x: p.x + step, y: p.y + step });
+  const copies = clipboard.marks.map((m, i) => ({ ...structuredClone(m), id: s.nextId + i, folderId: undefined,
+    points: m.points.map(shift), erase: m.erase.map(e => ({ ...e, points: e.points.map(shift) })) }));
+  const selected = copies.map(m => m.id);
+  const session = commit(s, { ...snapshot(s), marks: [...s.marks, ...copies],
+    layerOrder: [...layerOrder(s), ...selected], rootOrder: s.rootOrder ? [...selected].reverse().concat(s.rootOrder as number[]) : undefined });
+  return { session: { ...session, nextId: s.nextId + copies.length }, selected };
 }
