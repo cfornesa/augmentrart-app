@@ -1504,3 +1504,18 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .photo-drawing-status { background: transparent; padding: 0; }
 .photo-drawing:has(.photo-colour-picker) { z-index: 5; }
 .photo-drawing-status p[role="status"]:empty { display: block; padding: 0; }
+
+.photo-drawing-selection circle { fill: white; stroke: #222; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.photo-tool-size { display: inline-flex; align-items: center; gap: 6px; }
+.photo-tool-size input { width: 90px; }
+/* Photo layer controls */
+.photo-layer-row { touch-action: none; }
+.photo-layer-row input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 auto; }
+.photo-layer-row button { min-width: 32px; }
+.photo-layer-row button svg { width: 20px; height: 20px; }
+.photo-layer-colour { position: relative; }
+.photo-folder-members { padding-left: 12px; }
+.photo-layer-root { padding: 8px; font-size: .8rem; }
+.photo-layer-row { position: relative; }
+.photo-layer-colour { position: static; }
+.photo-layer-colour .photo-colour-picker { top: 100%; bottom: auto; left: auto; right: 0; z-index: 10; }

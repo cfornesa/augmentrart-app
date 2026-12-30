@@ -38,3 +38,30 @@ test('an erased portion cannot be selected while a later mark remains selectable
   s = addMark(s, rectangle);
   assert.equal(hitMark(s.marks, { x: 30, y: 10 }, 1), 1);
 });
+
+test('folders, base placement and stack steps share reversible drawing history', async () => {
+  const { addFolder, deleteFolder, folderOf, layerOrder, placeLayer, stepLayer, validDrawingData, defaultBackground } =
+    await import('../src/core/photoDrawingSession.js');
+  let s = addMark(addMark(createSession([], true), rectangle), pencil);
+  s = addFolder(s);
+  const folder = s.folders![0]!.id;
+  s = placeLayer(s, 1, folder);
+  s = placeLayer(s, 0, folder, 1, false);
+  assert.equal(folderOf(s, 0), folder);
+  assert.equal(folderOf(s, 1), folder);
+  assert.deepEqual(layerOrder(s), [2, 0, 1]);
+  const moved = stepLayer(s, 0, 1);
+  assert.deepEqual(layerOrder(moved), [2, 1, 0]);
+  assert.deepEqual(layerOrder(undo(moved)), [2, 0, 1]);
+  const removed = deleteFolder(s, folder);
+  assert.equal(folderOf(removed, 0), undefined);
+  assert.equal(folderOf(removed, 1), undefined);
+  assert.equal(removed.marks.length, 2);
+  assert.equal(undo(removed).folders!.length, 1);
+  const record = { marks: s.marks, baseErase: [], baseHidden: false, background: defaultBackground,
+    folders: s.folders, layerOrder: s.layerOrder, baseFolderId: s.baseFolderId };
+  assert.equal(validDrawingData(record), true);
+  assert.equal(validDrawingData({ ...record, baseFolderId: 'missing' }), false);
+  assert.equal(validDrawingData({ ...record, layerOrder: [1, 1, 2] }), false);
+  assert.equal(validDrawingData({ marks: [], baseErase: [], baseHidden: false, background: defaultBackground }), true);
+});

@@ -1095,3 +1095,11 @@ Decision record from S17-12.1 (Dec 28, 2026). The full plan is in `docs/ISSUES.m
 ## AI pictures you sent
 
 **CONFIRMED (S17-05.1 build).** The workspace links to a signed-in history of runs that carried a reference picture. Each entry shows the date, prompt, picture, result and Delete. One confirmation precedes deletion. The entry disappears and focus moves to the next Delete or the heading. Pictures and Delete controls have distinct accessible names. The screen has visible keyboard focus and wraps at phone width. The 375 and 1280 checks used simulated sign-in with the real API.
+
+## S17-13 surface controls
+
+**CONFIRMED (S17-13.1):** Click selects a mark or the earlier drawing. Shift, Ctrl and Cmd toggle a shape. Drag empty space to select by box, or hold a modifier to add. Drag a selected shape to move the group. Corner handles resize the group, with Shift preserving proportions. Each drawing tool remembers its own size for the session. Alt draws a circle from its centre. The colour picker changes selected marks in one undo step. The earlier drawing keeps its colours. Screenshot backgrounds retain their opacity.
+
+## S17-13 panel controls
+
+**CONFIRMED (S17-13.2):** Each layer and the earlier drawing have a selection checkbox and an eye control. A slashed eye means hidden. Move buttons step one drawing pixel. Shift selects a row range and Ctrl and Cmd toggle rows. A mark's colour swatch opens its own picker. New folder groups rows, and dragging a row changes its position or folder. Pressing a folder selects its contents. Deleting it returns its layers to the top level.
