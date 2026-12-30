@@ -31306,7 +31306,7 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 #### Prompt S17-16.1: planning
 
 - **Kind:** planning
-- **Status:** Open
+- **Status:** Closed
 - **Tool:** Claude Code
 - **Model:** Claude Sonnet 5.5 (prompt designation)
 - **Mode:** Plan Mode
@@ -31324,6 +31324,20 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 **5. Criteria and pass test** **CONFIRMED:** The branch is pushed, not merged, and its remote tip verified with `git ls-remote`.
 
 **Ramifications** **CONFIRMED:** The owner ruled OQ1 to OQ8 on Dec 30, 2026. The rulings are recorded below and are not an implementation go.
+
+##### Merge close-out
+
+**1. Deliverables** **CONFIRMED:** The three planning documents landed in merge `087ef6cf391dca85780589f4fba3e57a746b9a20`.
+
+**2. Functionalities** **CONFIRMED:** The merge contains the editor-scheme plan and build skeletons only. No implementation was authorized.
+
+**3. Data structures and algorithms** **CONFIRMED:** No code or data structures changed in the merge.
+
+**4. Testing** **CONFIRMED:** `npm test` passed 528, failed 0 and skipped 0 on fresh local database `augmentrart_s17_run_151612`.
+
+**5. Criteria and pass test** **CONFIRMED:** The merge parents in order are `70263bfc5ec0c4d8daa74ed2850afd4e4bc27f40` and `8f0f48520bd69c005b6127797b91b78ac7e151c1`. The S17-16.1 planning line alone flipped to Closed. Counts are 677 total, 12 Open, 662 Closed and 3 other.
+
+**Ramifications** **CONFIRMED:** No browser or deployment gate applies to this documents-only merge. The build skeletons remain without a go to implement.
 
 ##### Planning record
 
