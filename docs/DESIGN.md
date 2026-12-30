@@ -1120,3 +1120,14 @@ Plan and open questions: `docs/ISSUES.md`, S17-16. **CONFIRMED (owner rulings, D
 - The artist's additions are saved with the piece. A visitor's changes stay local until the piece is forked, and the surface says so plainly.
 - The artist controls, per piece, editor activation, downloads and forking.
 - The download is the whole piece as the viewer made it.
+
+**CONFIRMED (owner rulings on OQ1 to OQ8, Dec 30, 2026):**
+
+- A scene the platform cannot reach still takes placed objects, drawn on a layer over the piece, never hidden behind the piece's own shapes.
+- 2D code pieces get the surface editor: shapes, drawing, and images on the surface, on the photo editor's model.
+- Signed-in visitors keep saving over a photo drawing at the server until the fork build ships; from that build, visitor changes are local plus fork.
+- A visitor may insert the piece's own files, plus their own media library files when signed in. No device-only files. Primitives are always available.
+- Visitor downloads get a new piece setting, off by default. The existing `download` setting is not reused for visitors.
+- Visitor editing and visitor forking both default off, until the artist turns them on per piece.
+- When the artist turns editing off, the viewer's existing changes stay and stand read-only, with the fork offer where forking is allowed. Nothing is hidden or deleted.
+- The download is the ZIP plus the PNG. No GLB scene file in this slice.

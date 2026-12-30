@@ -2628,3 +2628,10 @@ Plan and open questions: `docs/ISSUES.md`, S17-16.
 - **CONFIRMED (planning ruling).** Objects and assets that a person places are kept in a record beside the piece. The piece's HTML, CSS and JS are never rewritten to hold them. A fork carries the record.
 - **ASSUMPTION.** The record follows the drawing record's pattern: one row per piece in its own table, a revision number, a stale save refused, limits checked at the table and route, added by a numbered migration.
 - **CONFIRMED (read at `70263bf`).** Three rules read only piece code today and must also read the record before assets ship: which files are public, where a file is used, and which files a download holds.
+- **CONFIRMED (owner ruling, OQ1).** A scene the platform cannot reach still takes placed objects, drawn on a layer over the piece, never hidden behind the piece's own shapes.
+- **CONFIRMED (owner ruling, OQ2).** 2D code pieces get the surface editor: shapes, drawing, and images on the surface, on the photo editor's model.
+- **CONFIRMED (owner ruling, OQ3).** Signed-in visitors keep saving over a photo drawing at the server until the fork build ships; from that build, visitor changes are local plus fork.
+- **CONFIRMED (owner ruling, OQ4).** A visitor may insert the piece's own files, plus their own media library files when signed in. No device-only files. Primitives are always available.
+- **CONFIRMED (owner rulings, OQ5 and OQ6).** Visitor downloads get a new piece setting, off by default. The existing `download` setting is not reused for visitors. Visitor editing and visitor forking both default off, until the artist turns them on per piece.
+- **CONFIRMED (owner ruling, OQ7).** When the artist turns editing off, the viewer's existing changes stay and stand read-only, with the fork offer where forking is allowed. Nothing is hidden or deleted.
+- **CONFIRMED (owner ruling, OQ8).** The download is the ZIP plus the PNG. No GLB scene file in this slice.
