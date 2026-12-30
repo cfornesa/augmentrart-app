@@ -54,7 +54,7 @@ test('fresh database records the schema once and a second run does nothing', { s
     await migrateDatabase(url);
     assert.deepEqual((await pool.query('SELECT version FROM schema_migrations ORDER BY version')).rows, migrationVersions);
     const firstShape = await shape(pool);
-    assert.deepEqual(firstShape.tables, ['ai_runs', 'artists', 'file_revisions', 'files', 'photo_drawings', 'piece_versions', 'pieces', 'platform_room_look', 'platform_sky_theme', 'post_versions', 'posts', 'reactions', 'schema_migrations']);
+    assert.deepEqual(firstShape.tables, ['ai_runs', 'artists', 'file_revisions', 'files', 'photo_drawings', 'piece_additions', 'piece_versions', 'pieces', 'platform_room_look', 'platform_sky_theme', 'post_versions', 'posts', 'reactions', 'schema_migrations']);
     assert.ok(firstShape.columns.includes('ai_runs.artist_id:integer'));
     assert.ok(firstShape.columns.includes('ai_runs.status:text'));
     assert.ok(firstShape.columns.includes('files.id:text'));
@@ -89,7 +89,7 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
        WHERE table_schema = current_schema() AND table_name = 'photo_drawings' ORDER BY ordinal_position`,
     )).rows, ['piece_id', 'photo_file_id', 'png', 'revision', 'artist_id', 'saved_at', 'marks', 'base_png', 'base_erase', 'base_hidden', 'background_colour', 'background_opacity', 'base_transform', 'layer_layout']
       .map(column_name => ({ column_name, is_nullable: ['marks','base_png','base_transform','layer_layout'].includes(column_name) ? 'YES' : 'NO' })));
-    assert.deepEqual(after.tables, [...before.tables, 'files', 'file_revisions', 'ai_runs', 'photo_drawings', 'posts', 'post_versions', 'reactions', 'platform_room_look', 'platform_sky_theme'].sort());
+    assert.deepEqual(after.tables, [...before.tables, 'files', 'file_revisions', 'ai_runs', 'photo_drawings', 'piece_additions', 'posts', 'post_versions', 'reactions', 'platform_room_look', 'platform_sky_theme'].sort());
     assert.deepEqual([...after.columns].sort(), [...before.columns,
       'platform_room_look.id:integer', 'platform_room_look.look:jsonb',
       'platform_sky_theme.id:integer', 'platform_sky_theme.theme:jsonb',
@@ -117,6 +117,8 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
       'photo_drawings.marks:jsonb', 'photo_drawings.base_png:bytea', 'photo_drawings.base_erase:jsonb',
       'photo_drawings.layer_layout:jsonb', 'photo_drawings.base_hidden:boolean', 'photo_drawings.base_transform:jsonb', 'photo_drawings.background_colour:text', 'photo_drawings.background_opacity:smallint',
       'photo_drawings.revision:integer', 'photo_drawings.artist_id:integer', 'photo_drawings.saved_at:timestamp with time zone',
+      'piece_additions.piece_id:integer', 'piece_additions.record:jsonb', 'piece_additions.revision:integer',
+      'piece_additions.artist_id:integer', 'piece_additions.saved_at:timestamp with time zone',
       'piece_versions.media_refs:jsonb',
       'ai_runs.id:integer', 'ai_runs.artist_id:integer', 'ai_runs.kind:text', 'ai_runs.status:text', 'ai_runs.error:text',
       'ai_runs.model:text', 'ai_runs.input_tokens:integer', 'ai_runs.output_tokens:integer',

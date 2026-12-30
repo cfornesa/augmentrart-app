@@ -35,6 +35,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       if (finish) { imageRequests.delete(e.data.id); finish(e.data.data); }
     }
   });
+  let composing = false;
   let captureCause = 'No readable image';
   addEventListener('augmentrart:thumbnail-ready', function () { sceneReady = true; if (pending) draw(); });
   for (const event of ['load', 'loaded', 'model-loaded']) {
@@ -43,6 +44,27 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
   addEventListener('error', function () { failed = true; });
   addEventListener('unhandledrejection', function () { failed = true; });
   function send(value, cause) {
+    if (!pending) return;
+    if (composing) return;
+    const overlay = document.querySelector('canvas[data-augmentrart-additions="layer"]');
+    if (value && overlay) {
+      composing = true;
+      const request = pending;
+      const snapshot = overlay.toDataURL('image/png');
+      const base = new Image(), layer = new Image();
+      Promise.all([new Promise(function(resolve,reject){base.onload=resolve;base.onerror=reject;base.src=value}),
+        new Promise(function(resolve,reject){layer.onload=resolve;layer.onerror=reject;layer.src=snapshot})]).then(function(){
+        if (pending !== request) return;
+        const out = document.createElement('canvas'); out.width=base.width; out.height=base.height;
+        const ctx=out.getContext('2d'); ctx.drawImage(base,0,0); ctx.drawImage(layer,0,0,out.width,out.height);
+        sendComposite(out.toDataURL('image/png'), cause);
+      }).catch(function(){ if (pending === request) sendComposite(null,'Addition layer could not be captured'); });
+      return;
+    }
+    sendComposite(value,cause);
+  }
+  function sendComposite(value,cause) {
+    composing = false;
     if (!pending) return;
     parent.postMessage({type:'augmentrart:thumbnail', request:pending, image:value, cause:cause}, '*');
     pending = null;
@@ -70,6 +92,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       const images = [];
       originals.forEach(function (element, index) {
         const style = getComputedStyle(element), target = copies[index];
+        if (element instanceof HTMLCanvasElement && element.dataset.augmentrartAdditions === 'layer') { target.remove(); return; }
         for (let i = 0; i < style.length; i++) {
           const key = style[i];
           const value = style.getPropertyValue(key);
@@ -130,7 +153,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
             if (pixels[i]) { send(canvas.toDataURL('image/png')); return; }
           }
           // An explicitly zero-size canvas has a valid transparent document.
-          const emptyCanvas = document.querySelector('canvas');
+          const emptyCanvas = document.querySelector('canvas:not([data-augmentrart-additions])');
           if (roomCapture && emptyCanvas && (!emptyCanvas.width || !emptyCanvas.height)) {
             send(canvas.toDataURL('image/png')); return;
           }
@@ -178,7 +201,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
         return !item.getObject3D || !item.getObject3D('mesh');
       })) return;
       if (placedCapture) { drawDocument(); return; }
-      const liveCanvas = document.querySelector('canvas');
+      const liveCanvas = document.querySelector('canvas:not([data-augmentrart-additions])');
       if ((roomCapture || viewCapture) && liveCanvas) {
         if (webglCanvases.has(liveCanvas) && renderedCanvas !== liveCanvas) return;
         const rect = liveCanvas.getBoundingClientRect();
@@ -196,16 +219,16 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
       }
       if (roomCapture || viewCapture) { drawDocument(); return; }
       // A room image must include the entire DOM at the frame's actual viewport.
-      if (roomCapture && !scene && !document.querySelector('canvas')) { drawDocument(); return; }
+      if (roomCapture && !scene && !document.querySelector('canvas:not([data-augmentrart-additions])')) { drawDocument(); return; }
       // A zero-size canvas paints nothing. Capture its surrounding document.
-      const canvasElement = document.querySelector('canvas');
+      const canvasElement = document.querySelector('canvas:not([data-augmentrart-additions])');
       if (roomCapture && !scene && canvasElement && (!canvasElement.width || !canvasElement.height)) {
         drawDocument(); return;
       }
       if ([document.documentElement, ...document.querySelectorAll('body *')].some(function (element) {
         return getComputedStyle(element).backgroundImage.includes('url(');
       })) { drawDocument(); return; }
-      const element = document.querySelector('canvas') || document.querySelector('svg') || document.querySelector('img');
+      const element = document.querySelector('canvas:not([data-augmentrart-additions])') || document.querySelector('svg') || document.querySelector('img');
       if (!element) { drawDocument(); return; }
       const rect = element.getBoundingClientRect();
       const width = element.width?.baseVal?.value || element.width || rect.width;
@@ -268,7 +291,7 @@ export const THUMBNAIL_CAPTURE_SCRIPT = `
     if (failed) { send(null, 'Piece encountered an error'); return; }
     // A distant room can have its animation callbacks paused. Allow a render
     // while capturing, then restore the room's previous pause state.
-    if (roomCapture && !approaching && document.querySelector('canvas')) {
+    if (roomCapture && !approaching && document.querySelector('canvas:not([data-augmentrart-additions])')) {
       resumeAfterCapture = true;
       dispatchEvent(new MessageEvent('message', {source:parent, data:{type:'augmentrart:approach',play:true}}));
     }

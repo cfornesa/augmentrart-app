@@ -31492,12 +31492,47 @@ A: ZIP and PNG only. B: also a GLB of the placed objects and assets. C: B, and t
 
 - **Status:** Open
 
-**1. Deliverables** A proving record first, then the migration, core record rules, store, routes, and the platform script that draws the record in every place a piece renders.
-**2. Functionalities** A saved record of primitives shows on the piece page, `/view`, immersive, room, wall, embed and thumbnail, with piece code unchanged.
-**3. Data structures and algorithms** `piece_additions`; validation and limits in `src/core`; in-scene host for A-Frame and global three.js; a layer over the piece for scenes the platform cannot reach, never hidden behind the piece's shapes (OQ1). A version keeps one thumbnail and refuses a second, so an object change would leave the old picture: an additions save replaces it.
-**4. Testing** Unit rules and limits; a browser fixture per 3D kind at 375 and 1280; old-build read of the new schema; stale save; the thumbnail changes after an object change; suite and type check.
-**5. Criteria and pass test** The proving record names which kinds draw in scene and which on the layer, every 3D kind takes objects, and the build matches it. Stop and report if a kind needs a weaker sandbox or changed piece code.
-**Ramifications** OQ1 ruled. Every later entry builds on it. A rollback hides additions and keeps them.
+**Tool:** Codex. **Model:** GPT Luna 6.1. **Mode:** Medium (as supplied in the prompt).
+
+**1. Deliverables** **CONFIRMED:** The proving record above precedes migration `0026_piece_additions.sql`, core validation, the store and routes, the platform host, and thumbnail replacement. No editor controls or asset renderer were added.
+
+**2. Functionalities** **CONFIRMED:** The artist can save and read a piece-level record. A stale revision returns 409 with the standing drawing sentence. Public render paths receive the record. A-Frame and global three use their scenes; module three, model-viewer and scene-free pieces use the transparent layer. A save replaces an existing version thumbnail with a capture of the proposed record. A version without a thumbnail gets none from this save.
+
+**3. Data structures and algorithms** **CONFIRMED:** `piece_additions` has one row per piece with JSON, revision, artist and save time. Version 1 contains objects with id, kind, optional fileId, name, position, rotation in degrees, size, colour, opacity, hidden and folderId, plus folders with id, name and opacity, and rootOrder. No fields beyond Q2 were added to the record. Limits are 200 objects, 50 folders, 80-character names and 256 KiB, with finite bounded transforms and equal sphere and cube dimensions. The save locks the piece, checks its revision and updates the thumbnail pointer in the same transaction. The read response also reports whether a thumbnail exists. The code and its version history remain unchanged.
+
+**4. Testing** **CONFIRMED:** `npm test` passed 532, 0 failed, 0 skipped on `augmentrart_s17_run_160637`. `npm run check`, build and `git diff --check` passed. The migration runs twice in the migration and additions tests. The old public reader returns the same piece after a record is saved. `tests/additions.browser.ts` passed on `augmentrart_s17_run_160414` at 375 and 1280 for all five scene kinds on page, /view, immersive, room, wall and embed. It checks red primitive pixels in replacement thumbnails and the new thumbnail ID. The browser fixture uses a signed-out Clerk stub for the room controls. The photo browser set passed in photoCaptureNotices, photoCreation, photoDrawing (mouse and touch), photoDrawingObjects, photoEditorCorrections, photoEditorDialog, photoEmbed, photoLayersPanel, photoPanelCorrections, photoPiece, photoPresentation, photoScreenshot, photoSurface, photoSurfaceSave and photoSurfaceTools. The four photoPicker.editor Playwright cases passed. The six photoDrag cases passed for A and D on retina desktop, retina phone and large photos. The fresh databases for those runs are listed below.
+
+**5. Criteria and pass test** **CONFIRMED:** A1 scene proof above; A2 validation, ownership, read and stale route checks passed; A3 all six surfaces passed at both widths; A4 thumbnail pixel and ID checks passed; A5 the unchanged public reader and host-free document checks passed; The suite, type check, photo and drag parts of A6 passed. The continuation below establishes A6 in differential form. The same A-Frame capture, piece scheme and public navigation failures reproduced on the pinned source without configured Clerk credentials. The signed-in browser path and hosted sign-in were not proven.
+
+**Photo regression databases** `augmentrart_s17_run_` suffixes in the order above are 160602, 160605, 160608, 160616, 160620, 160624, 160625, 160629, 160644, 160656, 160658, 160720, 160729, 160737, 160741. Picker 160742. Drag 160753, 160756, 160759, 160801, 160804, 160806. Each run used a new database. Baseline comparisons used 160956, 161008, 161027 and 161037. No databases were dropped.
+
+**Ramifications** **CONFIRMED:** OQ1 is implemented with the original sandbox and unchanged piece code. A rollback hides additions and keeps the rows. Asset rendering and editing controls remain for later entries. The public browser run also lacked the configured Clerk test user. No hosted sign-in or deployment was performed.
+
+##### S17-16.3 continuation — A6 ruling
+
+**Tool:** Codex. **Model:** GPT Luna 6.1. **Mode:** Medium (as supplied).
+
+**1. Deliverables** **CONFIRMED:** The five public failures were compared individually with the pinned source `f579273cf7bdfdb27e4b086935425b40dde0e20b`. The build is unchanged by this ruling.
+
+**2. Functionalities** **CONFIRMED:** A6 passes in the differential form. Each observed failure below has the same assertion and result on the pin. The original broad run was interrupted during artist paging, which did not report a failing assertion.
+
+**3. Data structures and algorithms** **CONFIRMED:** No product or schema changes in this continuation. The comparison uses the same phone project, local configuration, separate fresh databases and a non-hidden pinned source directory.
+
+**4. Testing** **CONFIRMED:** Targeted logs `augmentrart-diff-{build,pin}-{coverage,scheme,public}.log` in the local temporary directory establish the following.
+
+| Check | Build | Pin | Local condition |
+|---|---|---|---|
+| coverage.public: capture produces real pixels | A-Frame, 1 colour, expected more than 2 | Same | Local headless A-Frame capture returned one colour despite scene readiness. The cause of the blank pixels was not established. |
+| pieceScheme.public: piece scheme on the regular page and in fullscreen | No complementary named Piece controls | Same | The 375 px layout exposes a dialog named Piece controls. The check asks for a complementary landmark. |
+| public: link spacing signed out | Sign in link absent | Same | Local setup has no Clerk publishable key. |
+| public: link spacing signed in | Auth state file missing, ENOENT | Same | No Clerk test user or saved phone auth state is configured. |
+| public: a signed-out visitor can explore the universe, piece, and artist | Strict selector found 4 Mira Sol links | Same | The local seed page has three artist links plus the named artist link. The selector matches all four. |
+
+The build databases were 163248, 163257 and 163307 and the pin databases were 163420, 163429 and 163440, each prefixed `augmentrart_s17_run_`. Both runs used the same Playwright phone project and port. The pinned archive was moved out of a hidden directory before comparison because Express denied serving files from a dot directory.
+
+**5. Criteria and pass test** **CONFIRMED:** All five observed failures match the pin. A6 stands proven under the owner's differential ruling. A1–A5 retain their earlier evidence. Counts remain 677 total, 11 Open, 663 Closed and 3 other.
+
+**Ramifications** **CONFIRMED:** The shared failures are standing local conditions. Hosted sign-in and the configured signed-in browser walk remain unproven. No status line changed.
 
 #### Prompt S17-16.4: 3D primitives, selection and controls
 
