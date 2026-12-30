@@ -1,4 +1,4 @@
-import { layerOrder, type Erase, type Mark, type MarkInput } from '../../../core/photoDrawingSession.js';
+import { folderOf, rootRows, layerOrder, type Erase, type Mark, type MarkInput } from '../../../core/photoDrawingSession.js';
 
 type Path = MarkInput | (Erase & { kind: 'eraser'; colour: string });
 export function paintMark(ctx: CanvasRenderingContext2D, m: Path, alpha = true) {
@@ -52,15 +52,31 @@ export function paintLayers(ctx: CanvasRenderingContext2D, marks: Mark[], base: 
 
 export function paintStack(ctx: CanvasRenderingContext2D, session: import('../../../core/photoDrawingSession.js').DrawingSession,
   base: HTMLCanvasElement | null, scratch: HTMLCanvasElement) {
-  const ids = layerOrder(session);
-  const at = ids.indexOf(0);
-  if (!base || !session.basePresent || at <= 0) {
-    const marks = ids.filter(id => id !== 0).flatMap(id => session.marks.filter(m => m.id === id));
-    paintLayers(ctx, marks, base, session.baseErase, session.baseHidden, scratch, session.baseTransform);
-    return;
+  const { width, height } = ctx.canvas;
+  const group = document.createElement('canvas'), item = document.createElement('canvas');
+  group.width = item.width = width; group.height = item.height = height;
+  const g = group.getContext('2d')!, i = item.getContext('2d')!;
+  const order = layerOrder(session);
+  function drawLayer(target: CanvasRenderingContext2D, id: number) {
+    const mark = session.marks.find(m => m.id === id);
+    const opacity = (id === 0 ? session.baseOpacity : mark?.opacity) ?? 100;
+    if (!opacity) return;
+    const dest = opacity === 100 ? target : i;
+    if (dest === i) i.clearRect(0, 0, width, height);
+    if (id === 0) paintLayers(dest, [], base, session.baseErase, session.baseHidden, scratch, session.baseTransform);
+    else if (mark) paintLayers(dest, [mark], null, [], false, scratch);
+    if (dest === i) {
+      target.save(); target.globalAlpha = opacity / 100; target.drawImage(item, 0, 0); target.restore();
+    }
   }
-  const marks = (part: number[]) => part.flatMap(id => session.marks.filter(m => m.id === id));
-  paintLayers(ctx, marks(ids.slice(0, at)), null, [], false, scratch);
-  paintLayers(ctx, [], base, session.baseErase, session.baseHidden, scratch, session.baseTransform);
-  paintLayers(ctx, marks(ids.slice(at + 1)), null, [], false, scratch);
+  for (const key of rootRows(session).reverse()) {
+    if (typeof key === 'number') drawLayer(ctx, key);
+    else {
+      const opacity = session.folders?.find(f => f.id === key)?.opacity ?? 100;
+      if (!opacity) continue;
+      g.clearRect(0, 0, width, height);
+      for (const id of order.filter(id => folderOf(session, id) === key)) drawLayer(g, id);
+      ctx.save(); ctx.globalAlpha = opacity / 100; ctx.drawImage(group, 0, 0); ctx.restore();
+    }
+  }
 }

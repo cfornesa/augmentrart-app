@@ -24,7 +24,7 @@ await server.listen();
 const browser = await chromium.launch();
 try {
   for (const width of [375, 1280]) {
-    const page = await browser.newPage({ viewport: { width, height: 1100 } });
+    const page = await browser.newPage({ viewport: { width, height: 1100 }, hasTouch: width === 375 });
     let record: Record<string, unknown> = { png: null, base: null, marks: [], baseErase: [], baseHidden: false,
       background: { colour: '#ffffff', opacity: 100 } };
     let revision = 0;
@@ -60,6 +60,60 @@ try {
       await button('Save drawing').click();
       await page.getByText('Drawing saved.', { exact: true }).waitFor();
     }
+    const sized = ['Pencil', 'Paint', 'Line', 'Rectangle', 'Circle'] as const;
+    for (const [i, name] of sized.entries()) {
+      await button(name).click();
+      await button('Layers').click();
+      const slider = page.getByRole('slider', { name: name + ' size' });
+      await slider.scrollIntoViewIfNeeded();
+      assert.ok(await slider.isVisible());
+      assert.ok(await slider.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      }), name + ' slider is covered');
+      if (width === 375) await slider.tap();
+      await slider.fill(String(6 + i));
+      await button('Layers').click();
+      await drag(100 + i * 110, 100, 150 + i * 110, 140);
+      if (i >= 2) assert.equal(await button('Cursor').getAttribute('aria-pressed'), 'true');
+      else assert.equal(await button(name).getAttribute('aria-pressed'), 'true');
+    }
+    await save();
+    const measured = record.marks as { width: number; points: {x:number;y:number}[] }[];
+    assert.equal(measured.length, 5);
+    for (let i = 0; i < measured.length; i++)
+      assert.ok(Math.abs(measured[i]!.width / measured[0]!.width - (6 + i) / 6) < .01);
+    for (const name of sized) {
+      await button(name).click();
+      assert.equal(await page.getByRole('slider', { name: name + ' size' }).inputValue(), String(6 + sized.indexOf(name)));
+    }
+    await button('Rectangle').click();
+    await drag(100, 250, 180, 290, 'Shift');
+    assert.equal(await button('Cursor').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.photo-drawing-selection circle').count(), 4);
+    await click(700, 550);
+    await button('Circle').click();
+    await drag(300, 250, 380, 290, 'Shift');
+    await button('Rectangle').click();
+    await drag(500, 250, 580, 290, 'Alt');
+    await button('Pencil').click();
+    await drag(100, 500, 180, 510);
+    assert.equal(await button('Pencil').getAttribute('aria-pressed'), 'true');
+    await save();
+    const shapes = record.marks as { points: {x:number;y:number}[] }[];
+    for (const shape of shapes.slice(5, 7)) {
+      const [a,b] = shape.points;
+      assert.ok(Math.abs(Math.abs(b!.x-a!.x)-Math.abs(b!.y-a!.y)) < 1);
+    }
+    assert.equal(shapes.length, 9); // Cursor press created nothing.
+    const [a,b] = shapes[7]!.points;
+    assert.ok(Math.abs(Math.abs(b!.x-a!.x)-Math.abs(b!.y-a!.y)) > 20);
+    record = { png: null, base: null, marks: [], baseErase: [], baseHidden: false,
+      background: { colour: '#ffffff', opacity: 100 } };
+    revision = 0;
+    await page.reload();
+    await button('Save drawing').waitFor();
+    await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('[aria-label="Save drawing"]')?.disabled);
     await button('Pencil').click();
     await page.getByRole('slider', { name: 'Pencil size' }).fill('8');
     await drag(100,100,200,100);
@@ -67,7 +121,7 @@ try {
     assert.equal(await page.getByRole('slider', { name: 'Line size' }).inputValue(), '2');
     await drag(300,200,400,200);
     await button('Rectangle').click(); await drag(500,300,580,360);
-    await button('Circle').click(); await drag(100,350,180,430); await drag(300,400,340,440,'Alt');
+    await button('Circle').click(); await drag(100,350,180,430); await button('Circle').click(); await drag(300,400,340,440,'Alt');
     await save();
     type M = { id: number; points: {x:number;y:number}[]; width:number; colour:string; circleBox?:boolean };
     let marks = record.marks as M[];
@@ -76,7 +130,7 @@ try {
     assert.equal(marks[3]!.circleBox,true);
     assert.ok(Math.abs(marks[3]!.points[0]!.x - 100) < 3);
     assert.ok(Math.abs(marks[4]!.points[0]!.x - 260) < 3);
-    await button('Cursor').click();
+    assert.equal(await button('Cursor').getAttribute('aria-pressed'), 'true');
     for (const key of ['Control','Meta','Shift'] as const) {
       await click(150,100); await click(350,200,key);
       assert.equal(await page.locator('.photo-drawing-selection circle').count(),4);
@@ -137,7 +191,7 @@ try {
     await button('Layers').click();
     await button('Eraser').click(); await drag(580,480,590,480);
     await button('Undo').click();
-    await button('Layers').click(); await button('Delete Earlier drawing').click();
+    await button('Layers').click(); await button('Delete layer Earlier drawing').click();
     await button('Undo').click(); await button('Layers').click();
     console.log(width, 'base selection, group movement, nudge, visibility, erase and delete passed');
 

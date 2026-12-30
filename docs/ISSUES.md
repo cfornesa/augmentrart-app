@@ -31123,6 +31123,74 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 **Ramifications** Hosted deployment remains separate.
 
+### S17-14: Photo surface corrections
+
+- **Status:** Open
+- **Scope:** S17-14.1 builds the surface corrections. S17-14.2 covers the panel round. S17-14.3 covers merge.
+
+**1. Deliverables** **CONFIRMED:** This issue records the surface build and the remaining panel and merge prompts.
+
+**2. Functionalities** **CONFIRMED:** Tool sizes, constrained shapes, Cursor return and the ruled dark-frame preview belong to the surface build.
+
+**3. Data structures and algorithms** **CONFIRMED:** The drawing record remains unchanged.
+
+**4. Testing** **CONFIRMED:** The surface build uses browser proofs at 375 and 1280 px and the full suite.
+
+**5. Criteria and pass test** **CONFIRMED:** T1–T5 govern the surface build. Panel and merge remain open.
+
+**Ramifications** **CONFIRMED:** The screenshot retains colour and alpha. The preview uses the frame colour.
+
+#### Prompt S17-14.1: Surface corrections
+
+- **Status:** Open
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
+
+**1. Deliverables** **CONFIRMED:** Move size controls into the tool strip, add Paint size, constrain shape drags, return finished shapes to Cursor, and update the editor preview.
+
+**2. Functionalities** **CONFIRMED:** Each sized tool retains its size. Shift makes squares and circles, including with Alt centre start. Finished shapes are selected with Cursor active. Freehand tools stay active.
+
+**3. Data structures and algorithms** **CONFIRMED:** Pointer deltas determine constrained geometry. The existing mark representation stores the result. The editor composites the background over the frame colour from the styles, #080710. Screenshot composition retains the stored colour and alpha.
+
+**4. Testing** **CONFIRMED:** The earlier cold-load and control proofs showed red/37 and red/40 respectively compositing over white. Outcome C prompted the owner's Choice B ruling. The new stored red/40 proof measured [106,4,9,255] on the surface and [255,0,0,102] in the PNG at both widths. The tool proof exercised touch at 375 and mouse at 1280 with the layers panel open for size changes. The six drag guard cases passed. The suite passed 524 with zero failures or skips and the type check passed.
+
+**5. Criteria and pass test** **CONFIRMED:** T1–T3 passed in photoSurfaceTools.browser.ts. T4 passed in photoScreenshot.browser.ts. T5 passed for the suite, type check and drag guard. All 13 photo browser spec or harness files passed at both widths where applicable.
+
+**Ramifications** **CONFIRMED:** Preview appearance changes at partial opacity. The PNG remains transparent at zero. The panel round and merge remain open. Authenticated hosted saving and deployment were not checked.
+
+#### Prompt S17-14.2: Panel round
+
+- **Status:** Open
+
+**1. Deliverables** **CONFIRMED:** Add layer opacity, square swatches, trash and folder icons, pointer row dragging, keyboard ordering and dialog styling. Keep the Move nudges and base colour limit.
+
+**2. Functionalities** **CONFIRMED:** Shape, earlier drawing and folder opacity range from 0 to 100. Folder opacity composites the contents together. The popup shows the percentage and commits on release or close. Drag names with mouse or touch to move layers between folders or reorder folders. Focus a row name and use Up, Down, Left or Right to reorder. The per-layer arrows were removed after the two-width drag proof passed.
+
+**3. Data structures and algorithms** **CONFIRMED:** Optional mark and folder opacity, baseOpacity and rootOrder persist with the existing drawing and layout JSON. Missing values default to 100. A folder is drawn to an intermediate canvas before compositing. Slider previews retain the starting session for one undo step.
+
+**4. Testing** **CONFIRMED:** `npm test` passed 526, 0 failed, 0 skipped on `augmentrart_s17_run_033717`. `npm run check` passed. `photoPanelCorrections.browser.ts` passed at 375 and 1280 on `augmentrart_s17_run_033716` using Chromium mouse and CDP touchStart, touchMove and touchEnd. It checks canvas and downloaded PNG pixels, old records, server and device reload, folder entry and exit, keyboard and absent arrows. The six `photoDrag.browser.ts` cases A and D passed for retina desktop, retina phone and large photo. The other photo browser specs and drawing harness passed at both widths, including four photo picker Playwright tests.
+
+**5. Criteria and pass test** **CONFIRMED:** P1–P2 passed on the rendered and downloaded pixels and cold loads. P3 passed through the named controls and square swatch styling. P4 passed with mouse, emulated touch, folder moves and focused arrow keys. P5 uses the following existing style sources. P6 passed with 526 tests, type checking and the six drag guard cases.
+
+**Ramifications** **CONFIRMED:** The panel and popups use `src/web/styles.css` workspace dialog `--panel`, `--line`, 18px radius and `0 24px 80px rgba(0,0,0,.45)` shadow. Buttons use the secondary button's transparent rest, `rgba(229,219,255,.22)` border, 999px radius and `rgba(255,255,255,.08)` hover. Pressed uses the existing editor tab accent and on-accent colours. The primary button hover colour supplies the active state. The global focus-visible rule supplies the 2px accent outline and 3px offset. The same panel surface styles the banner and tool popups. See [before](../tests/evidence/photo-panel-before-375.png) and [after](../tests/evidence/photo-panel-after-375.png). Hosted sign-in and deployment were not checked.
+
+#### Prompt S17-14.3: Merge
+
+- **Status:** Open
+
+**1. Deliverables** **ASSUMPTION:** Merge the approved surface and panel builds and reconcile documents.
+
+**2. Functionalities** **ASSUMPTION:** Preserve both builds' behavior.
+
+**3. Data structures and algorithms** **ASSUMPTION:** Verify the merged drawing representation.
+
+**4. Testing** **ASSUMPTION:** Run the full suite, type check and photo browser proofs.
+
+**5. Criteria and pass test** **ASSUMPTION:** Owner sign-off and passing merge checks close the issue.
+
+**Ramifications** **CONFIRMED:** Merge requires owner sign-off.
+
 ## Slice 18: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.

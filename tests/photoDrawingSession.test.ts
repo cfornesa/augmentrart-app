@@ -65,3 +65,40 @@ test('folders, base placement and stack steps share reversible drawing history',
   assert.equal(validDrawingData({ ...record, layerOrder: [1, 1, 2] }), false);
   assert.equal(validDrawingData({ marks: [], baseErase: [], baseHidden: false, background: defaultBackground }), true);
 });
+
+test('layer opacity previews form one undo step and old layers default to full strength', async () => {
+  const { addFolder, layerOpacity, setLayerOpacity, validDrawingData } = await import('../src/core/photoDrawingSession.js');
+  let s = addFolder(addMark(createSession([], true), rectangle));
+  for (const key of [0, 1, 'folder-1']) {
+    assert.equal(layerOpacity(s, key), 100);
+    const start = s;
+    const preview = setLayerOpacity(start, key, 65, false);
+    assert.equal(preview.past.length, start.past.length);
+    s = setLayerOpacity(start, key, 40);
+    assert.equal(layerOpacity(s, key), 40);
+    assert.equal(layerOpacity(undo(s), key), 100);
+    assert.equal(layerOpacity(redo(undo(s)), key), 40);
+  }
+  const data = { marks: s.marks, folders: s.folders, baseOpacity: s.baseOpacity,
+    baseErase: [], baseHidden: false, background: { colour: '#ffffff', opacity: 100 } };
+  assert.equal(validDrawingData(data), true);
+  for (const bad of [-1, 101, 1.5, null, '40']) {
+    assert.equal(validDrawingData({ ...data, baseOpacity: bad }), false);
+    assert.equal(validDrawingData({ ...data, marks: [{ ...s.marks[0], opacity: bad }] }), false);
+    assert.equal(validDrawingData({ ...data, folders: [{ ...s.folders![0], opacity: bad }] }), false);
+  }
+});
+
+test('folder root ordering survives undo and rejects stale references', async () => {
+  const { addFolder, moveRoot, rootRows, deleteFolder, validDrawingData } = await import('../src/core/photoDrawingSession.js');
+  const start = addFolder(addMark(createSession([], true), rectangle));
+  const rows = rootRows(start);
+  const moved = moveRoot(start, 'folder-1', 0, false);
+  assert.equal(rootRows(moved).at(-1), 'folder-1');
+  assert.deepEqual(rootRows(undo(moved)), rows);
+  const removed = deleteFolder(moved, 'folder-1');
+  const data = { marks: removed.marks, folders: removed.folders, rootOrder: removed.rootOrder,
+    baseErase: [], baseHidden: false, background: { colour: '#ffffff', opacity: 100 } };
+  assert.equal(validDrawingData(data), true);
+  assert.equal(validDrawingData({ ...data, rootOrder: ['folder-1'] }), false);
+});

@@ -98,8 +98,8 @@ try {
     };
     await dragRow('Line 1', 'Line 2');
     assert.deepEqual(await page.locator('[data-layer-id]').evaluateAll(es => es.map(e => e.getAttribute('data-layer-id'))), ['1', '2']);
-    await button('Move Line 1 down').click();
-    await button('Move Line 1 up').click();
+    await button('Line 1').focus(); await page.keyboard.press('ArrowDown');
+    await button('Line 1').focus(); await page.keyboard.press('ArrowUp');
     await button('New folder').click();
     await dragRow('Line 1', 'Folder');
     await dragRow('Line 2', 'Folder');
@@ -125,7 +125,7 @@ try {
     await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
     await page.mouse.down(); await page.mouse.move(root.x + root.width / 2, root.y + root.height / 2, { steps: 8 }); await page.mouse.up();
     assert.equal(await page.locator('.photo-folder-members [data-layer-id="1"]').count(), 0);
-    await button('Delete Folder').click();
+    await button('Delete layer Folder').click();
     assert.equal(await check('Line 1').count(), 1);
     await button('Hide layer').first().click();
     await button('Show layer').click();
