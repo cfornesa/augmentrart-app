@@ -138,8 +138,25 @@ test('saved canvas thumbnails follow undo and restore and broken pieces keep the
     await page.getByLabel('JS code').fill('throw new Error("broken thumbnail")');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText('This piece could not run.')).toBeVisible();
-    await expect(page.getByRole('img', { name: 'No thumbnail' })).toBeVisible();
-    expect((await read()).thumbnailFileId).toBeNull();
+    await expect.poll(async () => { const v = await read(); return v.id !== second.id && Boolean(v.thumbnailFileId); }, { timeout: 20000 }).toBe(true);
+    const broken = await (await page.request.get(`/api/editor/pieces/${slug}`, { headers })).json();
+    expect(broken.version.thumbnailFileId).not.toBe(second.thumbnailFileId);
+    await expect(page.getByRole('img', { name: 'Current version thumbnail' })).toBeVisible();
+    const thumbnail = await (await page.request.get(`/api/thumbnails/${broken.version.id}`, { headers })).json();
+    const stored = await page.request.get(thumbnail.url);
+    expect(stored.ok()).toBeTruthy();
+    // The broken save stores a title tile, with the piece title on a dark background.
+    const titleTile = await page.evaluate((title: string) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640; canvas.height = 480;
+      const ctx = canvas.getContext('2d')!;
+      ctx.fillStyle = '#242637'; ctx.fillRect(0, 0, 640, 480);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 32px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(title || 'Untitled', 320, 240, 560);
+      return canvas.toDataURL('image/png').split(',')[1];
+    }, broken.piece.title as string);
+    expect((await stored.body()).equals(Buffer.from(titleTile, 'base64'))).toBe(true);
   } finally {
     await page.request.delete(`/api/workspace/pieces/${slug}`, { headers });
   }

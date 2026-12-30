@@ -31481,12 +31481,12 @@ A: ZIP and PNG only. B: also a GLB of the placed objects and assets. C: B, and t
 
 - **Status:** Open
 
-**1. Deliverables** The corrected browser test and, only if the run shows a product fault, its fix.
-**2. Functionalities** A broken save keeps the ruled title tile; save, undo and restore are unchanged.
-**3. Data structures and algorithms** No data change. `thumbnailApi.ts` stays the one capture rule.
-**4. Testing** `tests/e2e/editor.spec.ts` with Clerk test keys at 375 and 1280, run before and after; suite and type check.
-**5. Criteria and pass test** The test passes and states what the tile shows; #231 is closed with the cause.
-**Ramifications** Depends on nothing. Local sign-in proves the test path only; no hosted sign-in change.
+**1. Deliverables** **CONFIRMED:** Corrected the browser test only. The old expectation was stale.
+**2. Functionalities** **CONFIRMED:** A broken save stores the title tile. Save, undo and restore still pass.
+**3. Data structures and algorithms** **CONFIRMED:** No product or data change. The test checks a new thumbnail file ID and compares the stored PNG with a title tile rendered from the piece title.
+**4. Testing** **CONFIRMED:** The unchanged desktop test failed on “No thumbnail” in `augmentrart_s17_run_151944`. The corrected focused desktop test passed in `augmentrart_s17_run_152031`. The full editor spec passed at 375 in `augmentrart_s17_run_152054` and 1280 in `augmentrart_s17_run_152131`. All 528 suite tests passed in `augmentrart_s17_run_152231` with `AI_MODEL` unset to use the test default. Type checking passed.
+**5. Criteria and pass test** **CONFIRMED:** The stored PNG matched the rendered title tile byte for byte and its file ID differed from the previous picture. Both widths show the current thumbnail and pass the title tile assertion. Cause for #231 is a stale test expectation.
+**Ramifications** **CONFIRMED:** No capture rule or hosted sign-in change. Local Clerk sign-in proves the test path only. The editor notice remains outside this work.
 
 #### Prompt S17-16.3: additions record and render host
 
