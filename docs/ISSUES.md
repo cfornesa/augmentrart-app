@@ -31059,6 +31059,67 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 **Ramifications** Hosted Clerk sign-in and a real phone were not checked. Deployment and the deployed walk remain outside this close-out.
 
+### S17-13: Photo drawing surface and layers
+
+- **Status:** Open
+- **GitHub number:** #228
+- **Milestone:** 21
+- **Scope:** Surface build S17-13.1, panel build S17-13.2, then merge S17-13.3. Owner rulings are recorded in issue comments 8210342670, 8210427396 and 8210430662. The panel checkbox and row drag work follows the surface build.
+
+#### Prompt S17-13.1: surface build
+
+- **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
+- **Status:** Open
+
+**1. Deliverables** **CONFIRMED:** Surface selection, selectable earlier drawing, per-tool sizes, corner and centre circle drawing, selection colour and resize. Add the base transform migration and retain the drag guard. The panel build remains separate.
+
+**2. Functionalities** **CONFIRMED:** Shift, Ctrl and Cmd toggle selection. A marquee replaces or adds with a modifier. A drag moves the selected group. The base joins that selection, and marks recolour and resize with undo. The screenshot carries background opacity.
+
+**3. Data structures and algorithms** **CONFIRMED:** One selection set uses mark ids and zero for the base. Shared bounds govern movement and corner resize. The base transform is stored in migration 0024. Existing circles retain their original representation until transformed.
+
+**4. Testing** **CONFIRMED:** Six drag guard runs passed at retina desktop, retina phone and large photo conditions. Surface interaction and screenshot pixel proofs passed at 375 and 1280. The photo browser regressions passed, including mouse and touch drawing. The suite passed 523 with zero failures or skips, three above the 520 baseline. Type checking passed.
+
+**5. Criteria and pass test** **CONFIRMED:** D1–D10 passed. The drag is NOT REPRODUCED. The six lab cases, pixel-ratio 2 and full-size runs and the owner's Chrome walk had exact deltas. The live piece was restored at revision 21 with the owner's three marks intact. The owner's observed failure remains unexplained.
+
+**Ramifications** The base image is moved by a stored transform. Surface controls share the selection set with the existing panel. The panel changes and merge remain open. Hosted deployment was not checked.
+
+#### Prompt S17-13.2: panel build
+
+- **Kind:** build
+- **Status:** Open
+
+**1. Deliverables** **ASSUMPTION:** Panel controls and folders remain for the next build.
+
+**2. Functionalities** **CONFIRMED:** The ruling calls for row checkboxes on the shared selection set, stack dragging, folder movement, eye icons, a Move heading and swatch presses.
+
+**3. Data structures and algorithms** **ASSUMPTION:** The panel build will record its folder representation and ordering.
+
+**4. Testing** **ASSUMPTION:** Proof is pending the panel build.
+
+**5. Criteria and pass test** **ASSUMPTION:** The panel build will record its pass lines.
+
+**Ramifications** The panel must use the same selection set as the surface.
+
+#### Prompt S17-13.3: merge
+
+- **Kind:** merge
+- **Status:** Open
+
+**1. Deliverables** **ASSUMPTION:** Merge both builds after owner sign-off.
+
+**2. Functionalities** **ASSUMPTION:** Verify the integrated surface and panel.
+
+**3. Data structures and algorithms** **ASSUMPTION:** Check the combined records and ordering.
+
+**4. Testing** **ASSUMPTION:** Run the suite, check and browser proofs.
+
+**5. Criteria and pass test** **ASSUMPTION:** Verify the merge and remote tip, then close the status lines.
+
+**Ramifications** Deployment proof remains separate.
+
 ## Slice 18: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.

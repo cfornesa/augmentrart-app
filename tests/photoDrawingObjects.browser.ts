@@ -93,7 +93,7 @@ try {
     await button('Redo').click(); assert.equal(await black(.4,.72), false);
     await button('Cursor').click();
     const base = pos(575/800, 475/625); await page.mouse.click(base.x, base.y);
-    assert.equal(await selection.count(), 0);
+    assert.equal(await selection.count(), 1);
     await button('Save drawing').click(); await page.getByText('Drawing saved.').waitFor();
     assert.ok(drawing.png !== seed);
     await page.reload();

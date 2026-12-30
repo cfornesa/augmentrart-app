@@ -52,7 +52,7 @@ try {
     const at = (x: number, y: number) => [box.x + x / 800 * box.width, box.y + y / 200 * box.height] as const;
     await page.mouse.click(...at(130, 80));
     await page.keyboard.down('Shift'); await page.mouse.click(...at(330, 80)); await page.keyboard.up('Shift');
-    assert.equal(await page.locator('.photo-drawing-selection rect').count(), 2);
+    assert.equal(await page.locator('.photo-drawing-selection rect').count(), 1);
     await page.mouse.move(...at(130, 80)); await page.mouse.down();
     await page.mouse.move(...at(750, 80)); await page.mouse.up();
     await button('Layers').click();
@@ -62,12 +62,13 @@ try {
     assert.ok(bounds.width <= width);
     if (width === 375) assert.ok(bounds.height <= (await page.locator('.photo-drawing-frame').boundingBox())!.height / 2 + 1);
     const selectedX = () => page.locator('.photo-drawing-selection rect').evaluateAll(els => els.map(e => Number(e.getAttribute('x'))));
-    const movedX = await selectedX();
-    assert.ok(Math.max(...movedX) < 740 && Math.max(...movedX) > 730);
+    const movedX = await page.locator('.photo-drawing-selection rect').evaluate(el =>
+      Number(el.getAttribute('x')) + Number(el.getAttribute('width')));
+    assert.ok(movedX <= 800 && movedX > 790);
     await button('Undo').click();
     await button('Select multiple').click();
     await button('Line 1').click(); await button('Line 2').click();
-    assert.equal(await page.locator('.photo-drawing-selection rect').count(), 2);
+    assert.equal(await page.locator('.photo-drawing-selection rect').count(), 1);
     const original = await selectedX();
     await button('Nudge Right').click();
     assert.deepEqual(await selectedX(), original.map(x => x + 1));

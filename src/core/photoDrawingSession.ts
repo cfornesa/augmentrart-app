@@ -1,20 +1,21 @@
 export type Point = { x: number; y: number };
 export type MarkKind = 'pencil' | 'paint' | 'line' | 'rectangle' | 'circle';
 export type Erase = { points: Point[]; width: number };
-export type Mark = { id: number; kind: MarkKind; points: Point[]; colour: string; width: number; hidden: boolean; erase: Erase[] };
+export type Mark = { id: number; kind: MarkKind; points: Point[]; colour: string; width: number; hidden: boolean; erase: Erase[]; circleBox?: boolean };
 export type Background = { colour: string; opacity: number };
 export const defaultBackground: Background = { colour: '#ffffff', opacity: 100 };
-export type DrawingData = { marks: Mark[]; baseErase: Erase[]; baseHidden: boolean; background: Background };
-export type LayerState = { marks: Mark[]; baseErase: Erase[]; baseHidden: boolean; basePresent: boolean };
-export type DrawingSession = LayerState & { past: LayerState[]; future: LayerState[]; nextId: number };
-export type MarkInput = Pick<Mark, 'kind' | 'points' | 'colour' | 'width'>;
+export type BaseTransform = { x: number; y: number; width: number; height: number };
+export type DrawingData = { baseTransform?: BaseTransform; marks: Mark[]; baseErase: Erase[]; baseHidden: boolean; background: Background };
+export type LayerState = { baseTransform?: BaseTransform; marks: Mark[]; baseErase: Erase[]; baseHidden: boolean; basePresent: boolean };
+export type DrawingSession = LayerState & { baseInk?: BaseTransform; past: LayerState[]; future: LayerState[]; nextId: number };
+export type MarkInput = Pick<Mark, 'kind' | 'points' | 'colour' | 'width' | 'circleBox'>;
 export type Size = { width: number; height: number };
 
 export function createSession(marks: Mark[] = [], basePresent = false, baseErase: Erase[] = [], baseHidden = false): DrawingSession {
   return { marks, basePresent, baseErase, baseHidden, past: [], future: [], nextId: Math.max(0, ...marks.map(m => m.id)) + 1 };
 }
 function snapshot(s: DrawingSession): LayerState {
-  return { marks: s.marks, basePresent: s.basePresent, baseErase: s.baseErase, baseHidden: s.baseHidden };
+  return { baseTransform: s.baseTransform, marks: s.marks, basePresent: s.basePresent, baseErase: s.baseErase, baseHidden: s.baseHidden };
 }
 function commit(s: DrawingSession, layers: LayerState): DrawingSession {
   return { ...s, ...layers, past: [...s.past, snapshot(s)], future: [] };
@@ -30,7 +31,7 @@ export function markBounds(m: MarkInput) {
     left = Math.min(left, p.x); right = Math.max(right, p.x);
     top = Math.min(top, p.y); bottom = Math.max(bottom, p.y);
   }
-  if (m.kind === 'circle') {
+  if (m.kind === 'circle' && !(m as Mark).circleBox) {
     const r = Math.hypot(b.x - a.x, b.y - a.y);
     left = a.x - r; right = a.x + r; top = a.y - r; bottom = a.y + r;
   }
@@ -52,6 +53,12 @@ function strokeAt(e: Erase, p: Point) {
 }
 function inkAt(m: MarkInput, p: Point, tolerance: number) {
   const a = m.points[0]!, b = m.points.at(-1)!, limit = tolerance + m.width / 2;
+  if (m.kind === 'circle' && (m as Mark).circleBox) {
+    const rx = Math.abs(b.x - a.x) / 2, ry = Math.abs(b.y - a.y) / 2;
+    if (!rx || !ry) return false;
+    const r = Math.hypot((p.x - (a.x + b.x) / 2) / rx, (p.y - (a.y + b.y) / 2) / ry);
+    return Math.abs(r - 1) * Math.min(rx, ry) <= limit;
+  }
   if (m.kind === 'circle') return Math.abs(Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(b.x - a.x, b.y - a.y)) <= limit;
   const points = m.kind === 'rectangle' ? [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }, a] : m.points;
   if (distance(p, a, a) <= limit) return true;
@@ -114,7 +121,7 @@ export function eraseDrawing(s: DrawingSession, erase: Erase) {
 }
 export function deleteMarks(s: DrawingSession, indices: number[], base = false) {
   return commit(s, { ...snapshot(s), marks: s.marks.filter((_, i) => !indices.includes(i)),
-    basePresent: base ? false : s.basePresent, baseErase: base ? [] : s.baseErase });
+    baseTransform: base ? undefined : s.baseTransform, basePresent: base ? false : s.basePresent, baseErase: base ? [] : s.baseErase });
 }
 export function hideMark(s: DrawingSession, index: number) {
   return commit(s, { ...snapshot(s), marks: s.marks.map((m, i) => i === index ? { ...m, hidden: !m.hidden } : m) });
@@ -141,6 +148,10 @@ export const drawingLimits = { marks: 500, strokePoints: 5000, points: 20000, js
 export function validDrawingData(value: unknown): value is DrawingData {
   if (!value || typeof value !== 'object') return false;
   const d = value as DrawingData;
+  if (d.baseTransform && (!Number.isFinite(d.baseTransform.x) || !Number.isFinite(d.baseTransform.y) ||
+      !Number.isFinite(d.baseTransform.width) || !Number.isFinite(d.baseTransform.height) ||
+      d.baseTransform.width <= 0 || d.baseTransform.height <= 0 ||
+      Object.values(d.baseTransform).some(v => Math.abs(v) > 10000))) return false;
   if (!Array.isArray(d.marks) || d.marks.length > drawingLimits.marks || !Array.isArray(d.baseErase) ||
       typeof d.baseHidden !== 'boolean' || !d.background || !/^#[0-9a-f]{6}$/i.test(d.background.colour) ||
       !Number.isInteger(d.background.opacity) || d.background.opacity < 0 || d.background.opacity > 100) return false;
@@ -161,7 +172,7 @@ export function validDrawingData(value: unknown): value is DrawingData {
     ids.add(m.id);
   }
   if (!d.baseErase.every(stroke)) return false;
-  return new TextEncoder().encode(JSON.stringify({ marks: d.marks, baseErase: d.baseErase, baseHidden: d.baseHidden, background: d.background })).length <= drawingLimits.jsonBytes;
+  return new TextEncoder().encode(JSON.stringify({ baseTransform: d.baseTransform, marks: d.marks, baseErase: d.baseErase, baseHidden: d.baseHidden, background: d.background })).length <= drawingLimits.jsonBytes;
 }
 export function appendPoint(points: Point[], p: Point) {
   const last = points.at(-1);
@@ -178,4 +189,63 @@ export function validPngSize(base64: unknown): base64 is string {
   if (typeof base64 !== 'string' || !base64.length || base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) return false;
   const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
   return base64.length / 4 * 3 - padding <= 2 * 1024 * 1024;
+}
+
+export function selectionBounds(s: LayerState & { baseInk?: BaseTransform }, ids: number[], size: Size): BaseTransform | null {
+  const boxes = s.marks.filter(m => ids.includes(m.id) && !m.hidden).map(markBounds);
+  if (ids.includes(0) && s.basePresent && !s.baseHidden)
+    {
+      const image = s.baseTransform ?? { x: 0, y: 0, width: size.width, height: size.height };
+      const ink = s.baseInk ?? { x: 0, y: 0, width: size.width, height: size.height };
+      boxes.push({ x: image.x + ink.x * image.width / size.width, y: image.y + ink.y * image.height / size.height,
+        width: ink.width * image.width / size.width, height: ink.height * image.height / size.height });
+    }
+  if (!boxes.length) return null;
+  const x = Math.min(...boxes.map(b => b.x)), y = Math.min(...boxes.map(b => b.y));
+  return { x, y, width: Math.max(...boxes.map(b => b.x + b.width)) - x,
+    height: Math.max(...boxes.map(b => b.y + b.height)) - y };
+}
+
+export function transformSelection(s: DrawingSession, ids: number[], from: BaseTransform, to: BaseTransform, size: Size) {
+  if (!from.width || !from.height || to.width <= 0 || to.height <= 0) return s;
+  // Permit existing overhang while preventing any increase in overhang.
+  const x = Math.max(Math.min(0, from.x), to.x), y = Math.max(Math.min(0, from.y), to.y);
+  const right = Math.min(Math.max(size.width, from.x + from.width), to.x + to.width);
+  const bottom = Math.min(Math.max(size.height, from.y + from.height), to.y + to.height);
+  if (right <= x || bottom <= y) return s;
+  const sx = (right - x) / from.width, sy = (bottom - y) / from.height;
+  if (x === from.x && y === from.y && sx === 1 && sy === 1) return s;
+  const map = (p: Point) => ({ x: x + (p.x - from.x) * sx, y: y + (p.y - from.y) * sy });
+  const mask = (e: Erase): Erase => ({ ...e, points: e.points.map(map), width: e.width * Math.sqrt(sx * sy) });
+  const marks = s.marks.map(m => {
+    if (!ids.includes(m.id)) return m;
+    let points = m.points;
+    if (m.kind === 'circle' && !m.circleBox) {
+      const a = points[0]!, b = points.at(-1)!, r = Math.hypot(b.x - a.x, b.y - a.y);
+      points = [{ x: a.x - r, y: a.y - r }, { x: a.x + r, y: a.y + r }];
+    }
+    return { ...m, points: points.map(map), ...(m.kind === 'circle' ? { circleBox: true } : {}),
+      width: m.width * Math.sqrt(sx * sy), erase: m.erase.map(mask) };
+  });
+  let baseTransform = s.baseTransform, baseErase = s.baseErase;
+  if (ids.includes(0) && s.basePresent) {
+    const b = baseTransform ?? { x: 0, y: 0, width: size.width, height: size.height };
+    baseTransform = { ...map(b), width: b.width * sx, height: b.height * sy };
+    baseErase = baseErase.map(mask);
+  }
+  return commit(s, { ...snapshot(s), marks, baseTransform, baseErase });
+}
+
+export function moveSelection(s: DrawingSession, ids: number[], dx: number, dy: number, size: Size) {
+  const b = selectionBounds(s, ids, size);
+  if (!b) return s;
+  const clamp = (d: number, start: number, length: number, limit: number) =>
+    Math.max(Math.min(0, -start), Math.min(Math.max(0, limit - start - length), d));
+  const x = clamp(dx, b.x, b.width, size.width), y = clamp(dy, b.y, b.height, size.height);
+  return transformSelection(s, ids, b, { ...b, x: b.x + x, y: b.y + y }, size);
+}
+
+export function colourSelection(s: DrawingSession, ids: number[], colour: string) {
+  if (!s.marks.some(m => ids.includes(m.id) && m.colour !== colour)) return s;
+  return commit(s, { ...snapshot(s), marks: s.marks.map(m => ids.includes(m.id) ? { ...m, colour } : m) });
 }

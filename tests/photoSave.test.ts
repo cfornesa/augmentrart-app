@@ -77,10 +77,19 @@ test('photo drawing routes enforce every access setting, visibility, revision an
     assert.equal((await save('owner',initial)).status,409);
     assert.equal((await read()).revision,initial + 1);
     assert.ok((await read()).png);
+    const transform = { x: 12, y: -3, width: 800, height: 625 };
+    const transformed = await fetch(base, { method: 'POST', headers: { Authorization: 'owner', 'Content-Type': 'application/json',
+      'X-Drawing-Revision': String(initial + 1), 'X-Photo-File-Id': file }, body: JSON.stringify({
+      png: png().toString('base64'), base: png().toString('base64'), baseTransform: transform,
+      marks: [], baseErase: [], baseHidden: false, background: { colour: '#ffffff', opacity: 100 }
+    }) });
+    assert.equal(transformed.status, 200);
+    assert.deepEqual((await read() as { baseTransform?: unknown }).baseTransform, transform);
+
     const oversized = { png: png().toString('base64'), base: 'none', marks: Array(501).fill({}),
       baseErase: [], baseHidden: false, background: { colour: '#ffffff', opacity: 100 } };
     const invalid = await fetch(base, { method: 'POST', headers: { Authorization: 'owner', 'Content-Type': 'application/json',
-      'X-Drawing-Revision': String(initial + 1), 'X-Photo-File-Id': file }, body: JSON.stringify(oversized) });
+      'X-Drawing-Revision': String(initial + 2), 'X-Photo-File-Id': file }, body: JSON.stringify(oversized) });
     assert.equal(invalid.status, 400);
     await pool.query('UPDATE photo_drawings SET marks=$1 WHERE piece_id=$2 AND photo_file_id=$3',
       [JSON.stringify(oversized.marks), piece, file]);
@@ -98,6 +107,7 @@ test('photo drawing routes enforce every access setting, visibility, revision an
     assert.equal(saveB.status,200);
     await pool.query('UPDATE piece_versions SET html_code=$1 WHERE id=$2',[writeSetting(code,'anyone','drawing'),version]);
     assert.ok((await read()).png);
+
     const held = (await read()).revision;
     assert.equal((await fetch(base,{method:'DELETE',headers:{Authorization:'owner'}})).status,204);
     const cleared = await read();
@@ -106,8 +116,10 @@ test('photo drawing routes enforce every access setting, visibility, revision an
     assert.equal((await save('owner',cleared.revision)).status,200);
     assert.equal((await save('owner',held)).status,409);
     assert.ok((await read()).png);
+
     await pool.query('UPDATE piece_versions SET html_code=$1 WHERE id=$2',[writeSetting(photoPiece(second,'Photo').code.htmlCode,'anyone','drawing'),version]);
     assert.ok((await read()).png);
+
     await pool.query('UPDATE piece_versions SET html_code=$1 WHERE id=$2',[writeSetting(code,'off','drawing'),version]);
     assert.equal((await save('owner')).status,403);
     assert.equal((await fetch(base,{method:'DELETE',headers:{Authorization:'owner'}})).status,204);

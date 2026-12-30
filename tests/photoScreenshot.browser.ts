@@ -114,6 +114,38 @@ try {
       assert.ok(pixels[0]![0]! >= 250 && pixels[0]![1]! <= 5 && pixels[0]![2]! <= 5 && pixels[0]![3] === 255, JSON.stringify(pixels[0]));
       assert.deepEqual(pixels[1], [36, 104, 172, 255]);
       console.log(width, 'stroke and photo passed');
+      await page.getByRole('button', { name: 'Background colour' }).click();
+      const hex = page.getByRole('textbox', { name: 'Hex colour' });
+      await hex.fill('#336699'); await hex.press('Tab');
+      const opacity = page.getByRole('slider', { name: 'Background opacity' });
+      for (const strength of [40, 0]) {
+        await opacity.fill(String(strength));
+        await page.getByRole('button', { name: 'Close colour picker' }).click();
+        const pending = page.waitForEvent('download', { timeout: 20000 });
+        await page.getByRole('button', { name: 'Take screenshot' }).click();
+        const dl = await pending, input = await dl.createReadStream(), parts: Buffer[] = [];
+        for await (const part of input) parts.push(Buffer.from(part));
+        const url = 'data:image/png;base64,' + Buffer.concat(parts).toString('base64');
+        const ix = (box.x - frame.x) / frame.width, iy = (box.y - frame.y) / frame.height;
+        const right = ix + box.width / frame.width, bottom = iy + box.height / frame.height;
+        const gap = iy > .005 ? [.5, iy / 2] : bottom < .995 ? [.5, (1 + bottom) / 2] :
+          ix > .005 ? [ix / 2, .5] : right < .995 ? [(1 + right) / 2, .5] : null;
+        assert.ok(gap, 'fixture must have a photo surround');
+        const pixel = await page.evaluate(`(async () => {
+          const image = await createImageBitmap(await (await fetch(${JSON.stringify(url)})).blob());
+          const c = document.createElement('canvas'); c.width = image.width; c.height = image.height;
+          const ctx = c.getContext('2d'); ctx.drawImage(image,0,0);
+          return Array.from(ctx.getImageData(Math.floor(c.width * ${gap[0]}), Math.floor(c.height * ${gap[1]}),1,1).data);
+        })()`) as number[];
+        if (strength === 0) assert.equal(pixel[3], 0);
+        else {
+          assert.ok(Math.abs(pixel[3]! - 102) <= 1, JSON.stringify(pixel));
+          for (let i = 0; i < 3; i++) assert.ok(Math.abs(pixel[i]! - [51,102,153][i]!) <= 2, JSON.stringify(pixel));
+        }
+        await page.getByRole('button', { name: 'Background colour' }).click();
+      }
+      await page.getByRole('button', { name: 'Close colour picker' }).click();
+      console.log(width, 'background opacity 40 and 0 pixels passed');
     } catch (error) { failures.push(width + ' stroke: ' + String(error)); }
     await page.addInitScript(`window.addEventListener('message', e => { if(e.data?.type === 'augmentrart:thumbnail') window.lastCaptureLength = e.data.image?.length; })`);
     const viewResponse = await page.goto(base + '/view/' + slugs[1]);

@@ -1504,3 +1504,7 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .photo-drawing-status { background: transparent; padding: 0; }
 .photo-drawing:has(.photo-colour-picker) { z-index: 5; }
 .photo-drawing-status p[role="status"]:empty { display: block; padding: 0; }
+
+.photo-drawing-selection circle { fill: white; stroke: #222; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.photo-tool-size { display: inline-flex; align-items: center; gap: 6px; }
+.photo-tool-size input { width: 90px; }

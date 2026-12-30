@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Poin
 import { readSetting } from '../../../core/pieceRegistry.js';
 import type { PieceDetail } from '../../api.js';
 import { apiFetch } from '../../request.js';
-import { addMark, appendPoint, clampMove, clearMarks, createSession, defaultBackground, deleteMarks, hideBase, hideMark, reorderMark, eraseDrawing, hitMark, markBounds, moveGroup, redo, undo, validDrawingData, validPngSize, useLocalDrawing, type DrawingData, type DrawingSession, type MarkInput, type MarkKind, type Erase } from '../../../core/photoDrawingSession.js';
+import { addMark, appendPoint, colourSelection, moveSelection, selectionBounds, transformSelection, type BaseTransform, clearMarks, createSession, defaultBackground, deleteMarks, hideBase, hideMark, reorderMark, eraseDrawing, hitMark, markBounds, redo, undo, validDrawingData, validPngSize, useLocalDrawing, type DrawingData, type DrawingSession, type MarkInput, type MarkKind, type Erase } from '../../../core/photoDrawingSession.js';
 import { paintLayers } from './paintDrawing.js';
 import { canDraw, containRect, drawingPoint, drawingSize, type DrawingPoint } from './drawing.js';
 
@@ -56,9 +56,9 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   const [step, setStep] = useState<1 | 10>(1);
   const announced = useRef(false);
   const indices = history.marks.flatMap((m, i) => selected.includes(m.id) && !m.hidden ? [i] : []);
-  const [selectionOffset, setSelectionOffset] = useState({ x: 0, y: 0 });
+  const [previewBox, setPreviewBox] = useState<BaseTransform | null>(null);
   function update(next: DrawingSession) { drawingSession.current = next; setHistory(next); }
-  function resetSession() { update(createSession()); setSelected([]); setSelectionOffset({ x: 0, y: 0 }); }
+  function resetSession() { update(createSession()); setSelected([]); setPreviewBox(null); }
   const [loaded, setLoaded] = useState(false);
   const [message, setMessageState] = useState('');
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -98,13 +98,15 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     return () => surface?.removeEventListener('photo:capture-notice', captureNotice);
   }, []);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const stroke = useRef<{ id: number; start: DrawingPoint; mark?: Draft; indices?: number[]; hit?: number } | null>(null);
+  const stroke = useRef<{ id: number; start: DrawingPoint; mark?: Draft; ids?: number[]; hit?: number; box?: BaseTransform; corner?: number; centre?: boolean } | null>(null);
   const [photo, setPhoto] = useState<{ width: number; height: number } | null>(null);
   const [rect, setRect] = useState<ReturnType<typeof containRect> | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
   const [colour, setColour] = useState('#000000');
+  const [sizes, setSizes] = useState({ Pencil: 2, Line: 2, Rectangle: 2, Circle: 2 });
   const hasStrokes = history.marks.length > 0;
   const [picker, setPicker] = useState<'colour' | 'background' | null>(null);
+  const colourStart = useRef<DrawingSession | null>(null);
   const [background, setBackground] = useState(defaultBackground.colour);
   const [opacity, setOpacity] = useState(100);
   const scratch = useRef<HTMLCanvasElement | null>(null);
@@ -161,7 +163,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
 
   const pixels = photo && drawingSize(photo.width, photo.height);
   function data(s = drawingSession.current): DrawingData {
-    return { marks: s.marks, baseErase: s.baseErase, baseHidden: s.baseHidden, background: { colour: background, opacity } };
+    return { baseTransform: s.baseTransform, marks: s.marks, baseErase: s.baseErase, baseHidden: s.baseHidden, background: { colour: background, opacity } };
   }
   function signature(s = drawingSession.current) {
     return JSON.stringify({ ...data(s), basePresent: s.basePresent });
@@ -181,7 +183,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
       const moving = session.marks[cache.index];
       if (moving) paintLayers(ctx, [moving], null, [], false, layer);
       ctx.drawImage(cache.above, 0, 0);
-    } else paintLayers(ctx, session.marks, session.basePresent ? base.current : null, session.baseErase, session.baseHidden, layer);
+    } else paintLayers(ctx, session.marks, session.basePresent ? base.current : null, session.baseErase, session.baseHidden, layer, session.baseTransform);
   }
   useEffect(() => {
     if (skipLoad.current) { skipLoad.current = false; return; }
@@ -211,14 +213,14 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     }
     serverBase.current = !stored && Boolean(baseImage);
     promoted.current = Boolean(stored && canSave);
-    const session = createSession(record.marks ?? [], Boolean(baseImage), record.baseErase ?? [], record.baseHidden ?? false);
+    const session = { ...createSession(record.marks ?? [], Boolean(baseImage), record.baseErase ?? [], record.baseHidden ?? false), baseTransform: record.baseTransform };
     update(session); setBackground(record.background?.colour ?? '#ffffff'); setOpacity(record.background?.opacity ?? 100);
     const ready = () => {
       if (!live) return;
       render(session);
       if (stored) setMessage('Saved on this device only.');
       baseline.current = JSON.stringify({ marks: session.marks, baseErase: session.baseErase, baseHidden: session.baseHidden,
-        background: record.background ?? defaultBackground, basePresent: session.basePresent });
+        background: record.background ?? defaultBackground, basePresent: session.basePresent, baseTransform: session.baseTransform });
       setDirty(Boolean(stored && canSave)); setLoaded(true);
     };
     if (!baseImage) { ready(); return () => { live = false; }; }
@@ -228,7 +230,19 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
       const layer = document.createElement('canvas');
       layer.width = target.width; layer.height = target.height;
       layer.getContext('2d')!.drawImage(image, 0, 0, layer.width, layer.height);
-      base.current = layer; ready();
+      base.current = layer;
+      const rgba = layer.getContext('2d')!.getImageData(0, 0, layer.width, layer.height).data;
+      let left = layer.width, top = layer.height, right = -1, bottom = -1;
+      for (let y = 0; y < layer.height; y++) for (let x = 0; x < layer.width; x++) {
+        if (rgba[(y * layer.width + x) * 4 + 3]) {
+          left = Math.min(left, x); top = Math.min(top, y); right = Math.max(right, x); bottom = Math.max(bottom, y);
+        }
+      }
+      if (right >= left) {
+        const withInk = { ...session, baseInk: { x: left, y: top, width: right - left + 1, height: bottom - top + 1 } };
+        update(withInk); render(withInk);
+      }
+      ready();
     };
     image.onerror = () => { if (live) setMessage('Could not load the saved drawing. Reload to try again.'); };
     image.src = 'data:image/png;base64,' + baseImage;
@@ -307,37 +321,62 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   }
   function down(event: PointerEvent<HTMLCanvasElement>) {
     if (!allowed || !loaded || busy || !tool || stroke.current || event.button !== 0) return;
+    colourStart.current = null;
     const p = point(event);
     if (tool === 'Cursor') {
       const box = event.currentTarget.getBoundingClientRect();
       event.currentTarget.focus();
-      const index = hitMark(drawingSession.current.marks, p, 6 * event.currentTarget.width / box.width,
-        indices.length === 1 ? indices[0] : undefined);
-      setSelectionOffset({ x: 0, y: 0 });
-      if (index === null) { setSelected([]); return; }
-      const id = drawingSession.current.marks[index]!.id;
-      if (event.shiftKey || multiple) {
-        setSelected(old => old.includes(id) ? old.filter(v => v !== id) : [...old, id]);
-        return;
+      const current = drawingSession.current;
+      const tolerance = 6 * event.currentTarget.width / box.width;
+      const bounds = selectionBounds(current, selected, event.currentTarget);
+      const corners = bounds ? [{ x: bounds.x, y: bounds.y }, { x: bounds.x + bounds.width, y: bounds.y },
+        { x: bounds.x + bounds.width, y: bounds.y + bounds.height }, { x: bounds.x, y: bounds.y + bounds.height }] : [];
+      const corner = corners.findIndex(c => Math.hypot((c.x - p.x) * box.width / event.currentTarget.width,
+        (c.y - p.y) * box.height / event.currentTarget.height) <= 9);
+      if (bounds && corner >= 0) {
+        stroke.current = { id: event.pointerId, start: p, ids: selected, box: bounds, corner };
+        event.currentTarget.setPointerCapture(event.pointerId); return;
       }
-      const group = selected.includes(id) ? indices : [index];
+      const index = hitMark(current.marks, p, tolerance, indices.length === 1 ? indices[0] : undefined);
+      let id = index === null ? null : current.marks[index]!.id;
+      if (id === null && current.basePresent && !current.baseHidden && base.current) {
+        const b = current.baseTransform ?? { x: 0, y: 0, width: event.currentTarget.width, height: event.currentTarget.height };
+        const bx = Math.floor((p.x - b.x) / b.width * base.current.width);
+        const by = Math.floor((p.y - b.y) / b.height * base.current.height);
+        if (bx >= 0 && by >= 0 && bx < base.current.width && by < base.current.height &&
+          base.current.getContext('2d')!.getImageData(bx, by, 1, 1).data[3] &&
+          !current.baseErase.some(e => e.points.some(q => Math.hypot(q.x - p.x, q.y - p.y) <= e.width / 2))) id = 0;
+      }
+      setPreviewBox(null);
+      if (id !== null && (event.shiftKey || event.ctrlKey || event.metaKey || multiple)) {
+        const key = id;
+        setSelected(old => old.includes(key) ? old.filter(v => v !== key) : [...old, key]); return;
+      }
+      if (id === null) {
+        const add = event.shiftKey || event.ctrlKey || event.metaKey;
+        if (!add) setSelected([]);
+        stroke.current = { id: event.pointerId, start: p, ids: [], centre: add };
+        event.currentTarget.setPointerCapture(event.pointerId); return;
+      }
+      const group = selected.includes(id) ? selected : [id];
       if (!selected.includes(id)) setSelected([id]);
-      stroke.current = { id: event.pointerId, start: p, indices: group, hit: index };
-      if (group.length === 1) {
+      stroke.current = { id: event.pointerId, start: p, ids: group, hit: id };
+      if (group.length === 1 && index !== null) {
         const target = event.currentTarget;
         const below = document.createElement('canvas'), above = document.createElement('canvas');
         below.width = above.width = target.width; below.height = above.height = target.height;
-        const s = drawingSession.current, layer = scratch.current ??= document.createElement('canvas');
+        const layer = scratch.current ??= document.createElement('canvas');
         if (layer.width !== target.width || layer.height !== target.height) { layer.width = target.width; layer.height = target.height; }
-        paintLayers(below.getContext('2d')!, s.marks.slice(0, index), s.basePresent ? base.current : null, s.baseErase, s.baseHidden, layer);
-        paintLayers(above.getContext('2d')!, s.marks.slice(index + 1), null, [], false, layer);
+        paintLayers(below.getContext('2d')!, current.marks.slice(0, index), current.basePresent ? base.current : null, current.baseErase, current.baseHidden, layer, current.baseTransform);
+        paintLayers(above.getContext('2d')!, current.marks.slice(index + 1), null, [], false, layer);
         dragCache.current = { index, below, above };
       }
     } else {
       setSelected([]);
       const unit = Math.max(event.currentTarget.width, event.currentTarget.height) / 800;
       const kind = tool.toLowerCase() as MarkKind | 'eraser';
-      const mark: Draft = { kind, points: [p], colour, width: (kind === 'eraser' ? 28 : kind === 'paint' ? 22 : 2) * unit };
+      const width = tool in sizes ? sizes[tool as keyof typeof sizes] : kind === 'eraser' ? 28 : 22;
+      const mark: Draft = { kind, points: [p], colour, width: width * unit, ...(kind === 'circle' ? { circleBox: true } : {}) };
       stroke.current = { id: event.pointerId, start: p, mark };
       render(drawingSession.current, mark);
     }
@@ -347,15 +386,32 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     const active = stroke.current;
     if (!active || active.id !== event.pointerId) return;
     const p = point(event);
-    if (active.indices !== undefined) {
-      const dx = p.x - active.start.x, dy = p.y - active.start.y;
-      const size = event.currentTarget;
-      const delta = clampMove(drawingSession.current.marks, active.indices, dx, dy, size);
-      const moved = moveGroup(drawingSession.current, active.indices, dx, dy, size);
-      render(moved); setSelectionOffset(delta);
+    if (active.ids !== undefined) {
+      const size = event.currentTarget, current = drawingSession.current;
+      if (active.box && active.corner !== undefined) {
+        const b = active.box, c = active.corner;
+        const ax = c === 0 || c === 3 ? b.x + b.width : b.x;
+        const ay = c === 0 || c === 1 ? b.y + b.height : b.y;
+        let x = p.x, y = p.y;
+        if (event.shiftKey) {
+          const scale = Math.max(Math.abs(x - ax) / b.width, Math.abs(y - ay) / b.height);
+          x = ax + (c === 0 || c === 3 ? -1 : 1) * b.width * scale;
+          y = ay + (c === 0 || c === 1 ? -1 : 1) * b.height * scale;
+        }
+        const to = { x: Math.min(ax, x), y: Math.min(ay, y), width: Math.abs(x - ax), height: Math.abs(y - ay) };
+        const next = transformSelection(current, active.ids, b, to, size);
+        render(next); setPreviewBox(selectionBounds(next, active.ids, size));
+      } else if (active.hit === undefined) {
+        setPreviewBox({ x: Math.min(p.x, active.start.x), y: Math.min(p.y, active.start.y),
+          width: Math.abs(p.x - active.start.x), height: Math.abs(p.y - active.start.y) });
+      } else {
+        const moved = moveSelection(current, active.ids, p.x - active.start.x, p.y - active.start.y, size);
+        render(moved); setPreviewBox(selectionBounds(moved, active.ids, size));
+      }
     } else if (active.mark) {
       const m = active.mark;
-      if (m.kind === 'line' || m.kind === 'rectangle' || m.kind === 'circle') m.points = [active.start, p];
+      if (m.kind === 'circle' && event.altKey) m.points = [{ x: 2 * active.start.x - p.x, y: 2 * active.start.y - p.y }, p];
+      else if (m.kind === 'line' || m.kind === 'rectangle' || m.kind === 'circle') m.points = [active.start, p];
       else appendPoint(m.points, p);
       render(drawingSession.current, m);
     }
@@ -365,11 +421,33 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     if (!active || active.id !== event.pointerId) return;
     if (event.type === 'pointerup') {
       advance(event);
-      if (active.indices !== undefined) {
-        const p = point(event);
-        const dx = p.x - active.start.x, dy = p.y - active.start.y;
-        if (Math.hypot(dx, dy) < 0.5) setSelected([drawingSession.current.marks[active.hit!]!.id]);
-        else update(moveGroup(drawingSession.current, active.indices, dx, dy, event.currentTarget));
+      if (active.ids !== undefined) {
+        const p = point(event), dx = p.x - active.start.x, dy = p.y - active.start.y;
+        const current = drawingSession.current, size = event.currentTarget;
+        if (active.box && active.corner !== undefined) {
+          const b = active.box, c = active.corner;
+          const ax = c === 0 || c === 3 ? b.x + b.width : b.x;
+          const ay = c === 0 || c === 1 ? b.y + b.height : b.y;
+          let x = p.x, y = p.y;
+          if (event.shiftKey) {
+            const scale = Math.max(Math.abs(x - ax) / b.width, Math.abs(y - ay) / b.height);
+            x = ax + (c === 0 || c === 3 ? -1 : 1) * b.width * scale;
+            y = ay + (c === 0 || c === 1 ? -1 : 1) * b.height * scale;
+          }
+          update(transformSelection(current, active.ids, b, { x: Math.min(ax, x), y: Math.min(ay, y),
+            width: Math.abs(x - ax), height: Math.abs(y - ay) }, size));
+        } else if (active.hit === undefined) {
+          const box = { x: Math.min(p.x, active.start.x), y: Math.min(p.y, active.start.y),
+            width: Math.abs(dx), height: Math.abs(dy) };
+          const intersects = (b: BaseTransform) => b.x <= box.x + box.width && b.x + b.width >= box.x &&
+            b.y <= box.y + box.height && b.y + b.height >= box.y;
+          if (Math.hypot(dx, dy) >= 1) {
+            const hits = current.marks.filter(m => !m.hidden && intersects(markBounds(m))).map(m => m.id);
+            if (current.basePresent && !current.baseHidden && intersects(selectionBounds(current, [0], size)!)) hits.push(0);
+            setSelected(old => active.centre ? [...new Set([...old, ...hits])] : hits);
+          }
+        } else if (Math.hypot(dx, dy) < 0.5) setSelected([active.hit]);
+        else update(moveSelection(current, active.ids, dx, dy, size));
       } else if (active.mark) {
         const next = active.mark.kind === 'eraser' ? eraseDrawing(drawingSession.current, active.mark) : addMark(drawingSession.current, active.mark);
         if (validDrawingData(data(next))) {
@@ -382,31 +460,41 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
         else setMessage('Drawing limit reached.');
       }
     }
-    stroke.current = null; dragCache.current = null; setSelectionOffset({ x: 0, y: 0 }); render();
+    stroke.current = null; dragCache.current = null; setPreviewBox(null); render();
   }
   function historyStep(direction: 'undo' | 'redo') {
+    colourStart.current = null;
     update(direction === 'undo' ? undo(drawingSession.current) : redo(drawingSession.current));
-    setSelected([]); setSelectionOffset({ x: 0, y: 0 });
+    setSelected([]); setPreviewBox(null);
   }
   function nudge(dx: number, dy: number) {
+    colourStart.current = null;
     const target = canvas.current;
-    if (!target || !indices.length) return;
-    const next = moveGroup(drawingSession.current, indices, dx, dy, target);
+    if (!target || !selected.length) return;
+    const next = moveSelection(drawingSession.current, selected, dx, dy, target);
     if (next !== drawingSession.current) update(next);
   }
   function nudgeKeys(event: KeyboardEvent<HTMLElement>) {
     if ((event.target as HTMLElement).matches('input, textarea, select, [contenteditable="true"]')) return;
-    if (event.key === 'Delete' && indices.length) {
+    if (event.key === 'Delete' && selected.length) {
       event.preventDefault(); event.stopPropagation();
-      update(deleteMarks(drawingSession.current, indices)); setSelected([]);
+      update(deleteMarks(drawingSession.current, indices, selected.includes(0))); setSelected([]);
       return;
     }
     const direction: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     const d = direction[event.key];
-    if (!d || !indices.length) return;
+    if (!d || !selected.length) return;
     event.preventDefault(); event.stopPropagation();
     const amount = event.shiftKey ? 10 : 1;
     nudge(d[0] * amount, d[1] * amount);
+  }
+  function changeColour(kind: 'colour' | 'background', value: string) {
+    if (kind === 'background') setBackground(value);
+    else {
+      setColour(value);
+      const start = colourStart.current ??= drawingSession.current;
+      update(colourSelection(start, selected, value));
+    }
   }
   function choose(id: number) {
     setTool('Cursor');
@@ -435,11 +523,16 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
       onKeyDown={nudgeKeys}
       style={{ ...rect, pointerEvents: allowed && loaded && tool ? 'auto' : 'none', touchAction: allowed && tool ? 'none' : 'auto' }}
       onPointerDown={down} onPointerMove={advance} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} />}
-    {pixels && rect && indices.length > 0 && tool === 'Cursor' && <svg className="photo-drawing-selection"
-      aria-hidden="true" style={{ ...rect }} viewBox={`0 0 ${pixels.width} ${pixels.height}`} preserveAspectRatio="none">
-      {indices.map(i => { const b = markBounds(history.marks[i]!); return <rect key={history.marks[i]!.id}
-        x={b.x + selectionOffset.x} y={b.y + selectionOffset.y} width={b.width} height={b.height} />; })}
-    </svg>}
+    {pixels && rect && tool === 'Cursor' && (() => {
+      const b = previewBox ?? selectionBounds(history, selected, pixels);
+      if (!b) return null;
+      return <svg className="photo-drawing-selection" aria-hidden="true" style={{ ...rect }}
+        viewBox={`0 0 ${pixels.width} ${pixels.height}`} preserveAspectRatio="none">
+        <rect x={b.x} y={b.y} width={b.width} height={b.height} />
+        {selected.length > 0 && [[b.x, b.y], [b.x + b.width, b.y], [b.x + b.width, b.y + b.height], [b.x, b.y + b.height]]
+          .map(([x, y], i) => <circle key={i} cx={x} cy={y} r={pixels.width / Math.max(rect.width, 1) * 4} />)}
+      </svg>;
+    })()}
     {!readOnly && file && (allowed || (drawing?.owner && drawing.png)) && <div className="photo-drawing" aria-label="Drawing tools">
       <div className="photo-drawing-tools">
       {allowed && <>
@@ -447,23 +540,27 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
         {tools.map(t => <button key={t} type="button" aria-label={t} title={t} aria-pressed={tool === t}
           onClick={() => { stroke.current = null; dragCache.current = null; setSelected([]); setTool(tool === t ? null : t); }}><ToolIcon name={t} /></button>)}
       </div>
+      {tool && tool in sizes && <label className="photo-tool-size">{tool} size
+        <input type="range" aria-label={tool + ' size'} min={1} max={40} value={sizes[tool as keyof typeof sizes]}
+          onChange={e => setSizes(old => ({ ...old, [tool]: Number(e.target.value) }))} />
+      </label>}
       {(['colour', 'background'] as const).map(kind => <div className="photo-colour" key={kind}>
         <button type="button" aria-label={kind === 'colour' ? 'Colour' : 'Background colour'}
           title={kind === 'colour' ? 'Colour' : 'Background colour'} aria-expanded={picker === kind}
-          onClick={() => setPicker(picker === kind ? null : kind)}>
+          onClick={() => { colourStart.current = null; setPicker(picker === kind ? null : kind); }}>
           {kind === 'colour' ? <span className="photo-colour-swatch" style={{ backgroundColor: colour }} /> : <ToolIcon name="Background colour" />}
         </button>
         {picker === kind && <div className="photo-colour-picker">
           <input type="color" aria-label={kind === 'colour' ? 'Drawing colour' : 'Background colour value'}
-            value={kind === 'colour' ? colour : background} onChange={e => (kind === 'colour' ? setColour : setBackground)(e.target.value)} />
+            value={kind === 'colour' ? colour : background} onChange={e => changeColour(kind, e.target.value)} />
           <input type="text" aria-label="Hex colour" key={kind === 'colour' ? colour : background}
             defaultValue={kind === 'colour' ? colour : background}
-            onBlur={e => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) (kind === 'colour' ? setColour : setBackground)(e.target.value); }} />
+            onBlur={e => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) changeColour(kind, e.target.value); }} />
           {kind === 'background' && <label>Opacity
             <input type="range" aria-label="Background opacity" min="0" max="100" value={opacity}
               onChange={e => setOpacity(Number(e.target.value))} />
           </label>}
-          <button type="button" aria-label="Close colour picker" onClick={() => setPicker(null)}>×</button>
+          <button type="button" aria-label="Close colour picker" onClick={() => { colourStart.current = null; setPicker(null); }}>×</button>
         </div>}
       </div>)}
       </>}
@@ -488,7 +585,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
         <button type="button" aria-pressed={multiple} onClick={() => setMultiple(!multiple)}>Select multiple</button>
         <button type="button" aria-label="Nudge step" aria-pressed={step === 10} onClick={() => setStep(step === 1 ? 10 : 1)}>{step} px</button>
         {([['Left', -1, 0], ['Right', 1, 0], ['Up', 0, -1], ['Down', 0, 1]] as const).map(([name, x, y]) =>
-          <button key={name} type="button" aria-label={'Nudge ' + name} disabled={!indices.length}
+          <button key={name} type="button" aria-label={'Nudge ' + name} disabled={!selected.length}
             onClick={() => nudge(x * step, y * step)}>{({ Left: '←', Right: '→', Up: '↑', Down: '↓' })[name]}</button>)}
       </div>
       <div className="photo-layer-list">
@@ -512,7 +609,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
         </div>;
       })}
       {history.basePresent && <div className="photo-layer-row">
-        <span className="photo-layer-select">Earlier drawing</span>
+        <button type="button" className="photo-layer-select" aria-pressed={selected.includes(0)} onClick={() => choose(0)}>Earlier drawing</button>
         <button type="button" aria-label={(history.baseHidden ? 'Show' : 'Hide') + ' Earlier drawing'}
           onClick={() => update(hideBase(drawingSession.current))}>{history.baseHidden ? 'Show' : 'Hide'}</button>
         <button type="button" aria-label="Delete Earlier drawing" onClick={() => update(deleteMarks(drawingSession.current, [], true))}>×</button>

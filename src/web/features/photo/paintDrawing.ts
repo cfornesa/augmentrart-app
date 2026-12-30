@@ -12,8 +12,13 @@ export function paintMark(ctx: CanvasRenderingContext2D, m: Path, alpha = true) 
   ctx.beginPath();
   if (m.kind === 'rectangle') ctx.rect(a.x, a.y, b.x - a.x, b.y - a.y);
   else if (m.kind === 'circle') {
-    const r = Math.hypot(b.x - a.x, b.y - a.y);
-    if (r) ctx.arc(a.x, a.y, r, 0, Math.PI * 2);
+    if ((m as Mark).circleBox) {
+      const rx = Math.abs(b.x - a.x) / 2, ry = Math.abs(b.y - a.y) / 2;
+      if (rx && ry) ctx.ellipse((a.x + b.x) / 2, (a.y + b.y) / 2, rx, ry, 0, 0, Math.PI * 2);
+    } else {
+      const r = Math.hypot(b.x - a.x, b.y - a.y);
+      if (r) ctx.arc(a.x, a.y, r, 0, Math.PI * 2);
+    }
   } else if (m.kind === 'line') { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
   else if (m.points.length === 1) {
     ctx.arc(a.x, a.y, m.width / 2, 0, Math.PI * 2); ctx.fill(); ctx.restore(); return;
@@ -24,14 +29,16 @@ export function paintMark(ctx: CanvasRenderingContext2D, m: Path, alpha = true) 
   ctx.stroke(); ctx.restore();
 }
 export function paintLayers(ctx: CanvasRenderingContext2D, marks: Mark[], base: HTMLCanvasElement | null,
-  baseErase: Erase[], baseHidden: boolean, scratch: HTMLCanvasElement) {
+  baseErase: Erase[], baseHidden: boolean, scratch: HTMLCanvasElement, transform?: import('../../../core/photoDrawingSession.js').BaseTransform) {
   const off = scratch.getContext('2d')!;
   function masks(erase: Erase[]) {
     for (const e of erase) paintMark(off, { ...e, kind: 'eraser', colour: '#000000' });
   }
   if (base && !baseHidden) {
     off.clearRect(0, 0, scratch.width, scratch.height);
-    off.drawImage(base, 0, 0); masks(baseErase); ctx.drawImage(scratch, 0, 0);
+    if (transform) off.drawImage(base, transform.x, transform.y, transform.width, transform.height);
+    else off.drawImage(base, 0, 0);
+    masks(baseErase); ctx.drawImage(scratch, 0, 0);
   }
   for (const m of marks) {
     if (m.hidden) continue;
