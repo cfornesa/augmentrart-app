@@ -30832,6 +30832,36 @@ Met for the deploy: the pin's tree matched before and after the publish, the dep
 **Ramifications**
 The deployed proof of S17-13's behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.9 redeploy record (Dec 30, 2026 UTC)
+
+Puts the S17-14 photo corrections round live, under GitHub #221. Run by Claude Code on Claude Sonnet 5.6 (`claude-sonnet-5-6`; the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the files of `main` `529d94d74a0922ce4d0e2f12241a4e1123f86432`, and Replit showed the deployment Live. The pin was read from the workspace by `git ls-remote` before the sync.
+- CONFIRMED: the pin's tree is `2a974df7601d62b75317e2a2d8ae7f59ae36ceb4`. The workspace HEAD had the same tree after the Pull, before the publish, and after it, with 0 files differing from the pin and nothing uncommitted.
+- Workspace commits: before the sync the head was `58a7334b730f6e086a7c98153b7a7e26039de74c` (tree `f9cf37e113f7ba0a00b55bcc420fc6f182c2bcbb`), with nothing uncommitted. After the Pull the commits above the pin, oldest first, were `0d8f923ed36e2c34f73c61066e2cfd7d9d0e3364`, `9cef624d3512ecde7e538e05629481cd67a87430`, `1344fc4c9bb1b12ce3e81159fdbe75b5a20d6696`, `f90ef7d7aef19a761678878414cfa2e42483aa8f`, `18f99524196385d7f81a35489a33e77410958136`, `45a625e373a0fd2c32c8c0adc11e919c1aca0333` and `92d80b96ea1a30c3cce8fdd0c5122bcc8fd3fdf8`. The publish added `dc37fe9ca86782415d2c3010bc4128fc828a753e`. All eight are "Published your App" commits.
+- LIKELY: the first seven are the seven publish commits of the S17-07.8 record under new hashes, replayed onto the pin by the Pull.
+
+**2. Functionalities**
+- The deployed code now includes the S17-14 photo corrections to the drawing tools, frame preview and layer panel. Their behaviour was not exercised on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED: no migration was added. The pin and the last deployed `main`, `9896df03411c3b06f8cba8181cb1952c09a36c42`, hold the same migration files, `0001_slice1_schema.sql` to `0025_photo_layer_layout.sql`. No file stands at the pin and not at the last deployed `main`.
+- The production ledger was not read, since there was no new migration to verify.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed). The pin and tree checks were read-only Git commands in the Replit Shell. Signed-out reads used `curl` with no cookies from the owner's Mac; the Chrome session was not signed out.
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- PASSED, live script `/assets/index-DNnnf463.js`: holds `Layer opacity` and `Delete layer`. Both are in `src/web/features/photo/DrawingSurface.tsx` at the pin. Neither is in `src` or `index.html` at `9896df03411c3b06f8cba8181cb1952c09a36c42`.
+- NOT CHECKED: drawing, selecting, the panel, folders, layer opacity, saving, a real phone, the deployment log, the test suite and page rendering beyond the read-backs.
+
+**5. Criteria and pass test**
+Met for the deploy: the pin's tree matched before and after the publish, the deployment showed Live, no migration was due, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The deployed proof of S17-14's behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
