@@ -31479,13 +31479,13 @@ A: ZIP and PNG only. B: also a GLB of the placed objects and assets. C: B, and t
 
 #### Prompt S17-16.2: broken-piece thumbnail test (#231)
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** **CONFIRMED:** Corrected the browser test only. The old expectation was stale.
 **2. Functionalities** **CONFIRMED:** A broken save stores the title tile. Save, undo and restore still pass.
 **3. Data structures and algorithms** **CONFIRMED:** No product or data change. The test checks a new thumbnail file ID and compares the stored PNG with a title tile rendered from the piece title.
-**4. Testing** **CONFIRMED:** The unchanged desktop test failed on “No thumbnail” in `augmentrart_s17_run_151944`. The corrected focused desktop test passed in `augmentrart_s17_run_152031`. The full editor spec passed at 375 in `augmentrart_s17_run_152054` and 1280 in `augmentrart_s17_run_152131`. All 528 suite tests passed in `augmentrart_s17_run_152231` with `AI_MODEL` unset to use the test default. Type checking passed.
-**5. Criteria and pass test** **CONFIRMED:** The stored PNG matched the rendered title tile byte for byte and its file ID differed from the previous picture. Both widths show the current thumbnail and pass the title tile assertion. Cause for #231 is a stale test expectation.
+**4. Testing** **CONFIRMED:** The unchanged desktop test failed on “No thumbnail” in `augmentrart_s17_run_151944`. The corrected focused desktop test passed in `augmentrart_s17_run_152031`. Merge `c78fbcb98f5031c2e483aad265ac63ecfd633980` passed 528 suite tests with zero failures or skips on `augmentrart_s17_run_153917`. Type checking passed. The Claude Code check lane ran the full editor spec on that merge, with 6 of 6 passed at 375 px on `augmentrart_s17_run_154254` and 6 of 6 at 1280 px on `augmentrart_s17_run_154329`, including the corrected thumbnail test. It recorded no console or server errors.
+**5. Criteria and pass test** **CONFIRMED:** The stored PNG matched the rendered title tile byte for byte and its file ID differed from the previous picture. Both widths show the current thumbnail and pass the title tile assertion. The build proof established that the stored PNG matched the rendered title tile byte for byte. The test was stale and the product already behaved as ruled. No product code changed.
 **Ramifications** **CONFIRMED:** No capture rule or hosted sign-in change. Local Clerk sign-in proves the test path only. The editor notice remains outside this work.
 
 #### Prompt S17-16.3: additions record and render host
