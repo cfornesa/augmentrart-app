@@ -14,7 +14,9 @@ export interface GalleryPage {
   offset: number;
 }
 
+import type { AdditionRecord } from '../core/pieceAdditions.js';
 export interface PieceDetail extends Omit<GalleryPiece, 'updatedAt' | 'thumbnailUrl'> {
+  additions?: AdditionRecord;
   version: {
     versionNumber: number;
     htmlCode: string;

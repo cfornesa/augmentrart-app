@@ -14,7 +14,7 @@ export default function PieceFrame({ piece, viewerFrame }: PieceFrameProps) {
   const frameRef = viewerFrame ?? localFrame;
   const [failed, setFailed] = useState(false);
   const photoCapture = Boolean(viewerFrame) && readSetting(piece.version.htmlCode, 'piece-type') === 'photo';
-  const document = buildPieceDocument({ title: piece.title, version: piece.version, thumbnailCapture: Boolean(viewerFrame) && !photoCapture });
+  const document = buildPieceDocument({ title: piece.title, version: piece.version, additions: piece.additions, thumbnailCapture: Boolean(viewerFrame) && !photoCapture });
   const srcDoc = photoCapture ? document.replace('</body>', '<script>' + PHOTO_CAPTURE_SCRIPT + '</script></body>') : document;
 
   useLayoutEffect(() => {

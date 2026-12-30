@@ -2635,3 +2635,9 @@ Plan and open questions: `docs/ISSUES.md`, S17-16.
 - **CONFIRMED (owner rulings, OQ5 and OQ6).** Visitor downloads get a new piece setting, off by default. The existing `download` setting is not reused for visitors. Visitor editing and visitor forking both default off, until the artist turns them on per piece.
 - **CONFIRMED (owner ruling, OQ7).** When the artist turns editing off, the viewer's existing changes stay and stand read-only, with the fork offer where forking is allowed. Nothing is hidden or deleted.
 - **CONFIRMED (owner ruling, OQ8).** The download is the ZIP plus the PNG. No GLB scene file in this slice.
+
+### Piece additions host (S17-16.3)
+
+**CONFIRMED:** Migration 0026 adds one `piece_additions` row per piece, separate from versioned HTML, CSS and JavaScript. The store serializes saves under a piece lock and checks the revision. Existing thumbnails are replaced in the same transaction when a fresh capture is supplied. A save without an existing thumbnail creates none. The previous reader ignores the additional table.
+
+**CONFIRMED:** The shared piece document loads the platform's bundled three.js host only when a record exists. A-Frame exposes its scene and global three exposes a scene render hook. Other fixtures use a transparent WebGL layer. The original sandbox remains `allow-scripts`. The capture path composites the layer over the piece. The proof and its limits are recorded in S17-16.3.

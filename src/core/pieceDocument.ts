@@ -1,10 +1,12 @@
 import { createHandGrammar, createHandActivity, LOOK_YAW, LOOK_PITCH, HAND_GAP_MS, filterHandSample, WRIST_ALPHA, WRIST_DEAD_ZONE, PINCH_ENTER, PINCH_EXIT, PINCH_DWELL_MS } from './handGrammar.js';
 import type { PieceVersion } from './piece.js';
+import type { AdditionRecord } from './pieceAdditions.js';
 import { CLICK_HELPER_SCRIPT } from './clickHelper.js';
 import { THUMBNAIL_CAPTURE_SCRIPT } from './thumbnailCapture.js';
 
 export interface PieceDocumentInput {
   title: string;
+  additions?: AdditionRecord | null;
   thumbnailCapture?: boolean;
   worldSteering?: boolean;
   escapeToParent?: boolean;
@@ -35,13 +37,13 @@ const errorReporter = `
   });
 </script>`;
 
-export function buildPieceDocument({ title, version, thumbnailCapture, worldSteering, escapeToParent, approachAnimation }: PieceDocumentInput): string {
+export function buildPieceDocument({ title, version, additions, thumbnailCapture, worldSteering, escapeToParent, approachAnimation }: PieceDocumentInput): string {
   const cssCode = neutralizeClosingTag(version.cssCode, 'style');
   const generatedCode = neutralizeClosingTag(version.generatedCode, 'script');
 
   return `<!doctype html>
 <html lang="en">
-<head>${approachAnimation ? `<script>${APPROACH_SCRIPT}</script>` : ''}${escapeToParent ? `<script>window.addEventListener('keydown',function(e){if(e.key==='Escape')parent.postMessage({type:'augmentrart:overlay-escape'},'*')});</script>` : ''}${worldSteering ? `
+<head>${additions ? `<script>window.augmentrartAdditions=${JSON.stringify(additions).replaceAll('<', '\\u003c')};</script><script src="/vendor/additions-host.js"></script>` : ''}${approachAnimation ? `<script>${APPROACH_SCRIPT}</script>` : ''}${escapeToParent ? `<script>window.addEventListener('keydown',function(e){if(e.key==='Escape')parent.postMessage({type:'augmentrart:overlay-escape'},'*')});</script>` : ''}${worldSteering ? `
   <style>html,body{touch-action:none;overscroll-behavior:none;}</style>
   <script>${WORLD_STEERING_SCRIPT}</script>` : ''}${thumbnailCapture ? `
   <script>${THUMBNAIL_CAPTURE_SCRIPT}</script>` : ''}
@@ -124,7 +126,10 @@ const WORLD_STEERING_SCRIPT = `(function(){
   if(existing) watchThree(existing);
   else {
     try {
-      Object.defineProperty(window,'THREE',{configurable:true,get:function(){return existing},set:function(v){existing=v;watchThree(v)}});
+      var descriptor=Object.getOwnPropertyDescriptor(window,'THREE');
+      Object.defineProperty(window,'THREE',{configurable:true,get:function(){return descriptor && descriptor.get ? descriptor.get.call(window) : existing},set:function(v){
+        existing=v; if(descriptor && descriptor.set) descriptor.set.call(window,v); watchThree(v);
+      }});
     } catch(e){}
   }
   function find(){

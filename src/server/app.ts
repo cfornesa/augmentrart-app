@@ -1,3 +1,5 @@
+import { PostgresAdditionsStore } from './db/additionsStore.js';
+import { createAdditionsRoutes } from './features/additions/routes.js';
 import { createDrawingRoutes } from './features/photo/drawingRoutes.js';
 import { PostgresPhotoDrawingStore } from './db/photoDrawingStore.js';
 import { PostgresEditorStore } from './db/editorStore.js';
@@ -82,6 +84,10 @@ export function createApp(
     response.set('Cache-Control', 'public, max-age=0, must-revalidate');
     response.sendFile('model-viewer-umd.min.js', { root: vendorDirectory });
   });
+  app.get('/vendor/additions-host.js', (_request, response) => {
+    response.set('Cache-Control', 'public, max-age=0, must-revalidate');
+    response.sendFile('additions-host.js', { root: mediaVendorDirectory });
+  });
   app.get('/vendor/media-helper.js', (_request, response) => {
     response.set('Cache-Control', 'public, max-age=0, must-revalidate');
     response.sendFile('media-helper.js', { root: mediaVendorDirectory });
@@ -91,6 +97,7 @@ export function createApp(
     const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
     app.use((request, response, next) => {
       if (/^\/api\/(?:me|workspace|editor|publishing|writing|admin|uploads|ai|download|thumbnails|photo)(?:\/|$)/.test(request.path)
+          || /^\/api\/pieces\/[^/]+\/additions\/?$/.test(request.path)
           || /^\/api\/(?:pieces|posts)\/[^/]+\/love\/?$/.test(request.path)) {
         return authenticate(request, response, next);
       }
@@ -104,13 +111,16 @@ export function createApp(
     app.use('/api', createDrawingRoutes(new PostgresPhotoDrawingStore(editor.store.pool), readersFor(editor.lookup)));
   }
   app.use('/api/ai', express.json({ limit: '3mb' }));
+  app.use('/api/pieces/:slug/additions', express.json({ limit: '4mb' }));
   app.use(express.json({ limit: '1mb' }));
   if (ai) app.use('/api', createAiRoutes({
     ...ai,
     editorStore: editor?.store ?? ai.editorStore,
     readers: readersFor(workspace?.lookup ?? { async findArtistByClerkUserId() { return null; } }),
   }));
-  app.use('/api', createRoutes(store));
+  const additions = editor?.store instanceof PostgresEditorStore ? new PostgresAdditionsStore(editor.store.pool) : undefined;
+  if (additions && editor) app.use('/api', createAdditionsRoutes(additions, readersFor(editor.lookup), uploads?.storage));
+  app.use('/api', createRoutes(store, additions));
   if (directory) app.use('/api', createDirectoryRoutes(directory));
   if (feed) app.use('/api', createFeedRoutes(feed));
   if (identity) {

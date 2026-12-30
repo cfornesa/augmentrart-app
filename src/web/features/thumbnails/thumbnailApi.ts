@@ -1,14 +1,15 @@
 import { buildPieceDocument } from '../../../core/pieceDocument.js';
 import { addFileAccess } from '../../../core/fileAccess.js';
+import type { AdditionRecord } from '../../../core/pieceAdditions.js';
 import type { VersionCode } from '../../../core/versionRules.js';
 import { ApiError, requestJson } from '../../request.js';
 import { captureImageData } from '../../imageAnswer.js';
 
 type CaptureResult = { blob: Blob | null; cause?: string };
-export async function captureThumbnail(code: VersionCode, title: string, access: Record<string, string> = {}): Promise<Blob | null> {
-  return (await captureThumbnailResult(code, title, access)).blob;
+export async function captureThumbnail(code: VersionCode, title: string, access: Record<string, string> = {}, additions?: AdditionRecord): Promise<Blob | null> {
+  return (await captureThumbnailResult(code, title, access, additions)).blob;
 }
-function captureThumbnailResult(code: VersionCode, title: string, access: Record<string, string> = {}): Promise<CaptureResult> {
+function captureThumbnailResult(code: VersionCode, title: string, access: Record<string, string> = {}, additions?: AdditionRecord): Promise<CaptureResult> {
   return new Promise((resolve) => {
     const host = document.createElement('div');
     const shadow = host.attachShadow({ mode: 'closed' });
@@ -44,8 +45,8 @@ function captureThumbnailResult(code: VersionCode, title: string, access: Record
     }
     const timer = window.setTimeout(() => finish(null, 'Capture timed out'), 12000);
     window.addEventListener('message', receive);
-    frame.onload = () => frame.contentWindow?.postMessage({ type: 'augmentrart:capture', request, placed: /data-media-id\s*=|augmentrart-placement:start/.test(code.htmlCode) }, '*');
-    frame.srcdoc = buildPieceDocument({ title, thumbnailCapture: true, version: {
+    frame.onload = () => frame.contentWindow?.postMessage({ type: 'augmentrart:capture', request, view: Boolean(additions), placed: /data-media-id\s*=|augmentrart-placement:start/.test(code.htmlCode) }, '*');
+    frame.srcdoc = buildPieceDocument({ title, thumbnailCapture: true, additions, version: {
       htmlCode: addFileAccess(code.htmlCode, access), cssCode: addFileAccess(code.cssCode, access),
       generatedCode: addFileAccess(code.generatedCode, access),
     } });
