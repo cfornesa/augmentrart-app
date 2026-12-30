@@ -30800,6 +30800,38 @@ Met for the deploy: the pin's tree matched before and after the publish, the dep
 **Ramifications**
 The deployed proof of S17-12's behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.8 redeploy record (Dec 29, 2026 local; Dec 30 UTC)
+
+Puts the S17-13 photo drawing surface and layers round live, under GitHub #221. Run by Claude Code on Claude Sonnet 5.6 (the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome. No S17-07.8 record stood in this file before this commit.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the files of `main` `9896df03411c3b06f8cba8181cb1952c09a36c42`, and Replit showed the deployment Live.
+- CONFIRMED: the pin's tree is `f9cf37e113f7ba0a00b55bcc420fc6f182c2bcbb`. The workspace HEAD had the same tree after the Pull, before the publish, and after it, with 0 files differing from the pin and nothing uncommitted.
+- Workspace commits: before the sync the head was `0f4ba408046e178859a653ee03e882aa8d695054` (tree `1de9ea512097d531953e423c7334b042960e590c`), with nothing uncommitted. After the Pull the commits above the pin, oldest first, were `baf5cc50b8a07ad25202362735e57fbc705e8682`, `cea5ad144be864a6eb11296d77e9c961e35309ac`, `e1d37f0834ddff7a39ae067126099e053908ada8`, `abcb62f51c2f9d67eddf2926944711501dfbaac3`, `68a19354afb0ce828a9a9108fdc0c0c0258d5217` and `3e97fbdec0c5833ca2786e08bcfb98ba317464db`. The publish added `58a7334b730f6e086a7c98153b7a7e26039de74c`. All seven are "Published your App" commits.
+- LIKELY: the first six are the six publish commits of the S17-07.7 record under new hashes, replayed onto the pin by the Pull.
+
+**2. Functionalities**
+- The deployed code now includes the S17-13 drawing surface selection, sizing and resize, and the layer panel selection, ordering and folders. Their behaviour was not exercised on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED: two new migrations stand at the pin, `0024_photo_base_transform.sql` and `0025_photo_layer_layout.sql`. The prompt expected none. Each adds one nullable column to `photo_drawings` (`base_transform`, `layer_layout`); the folder layout is stored in `layer_layout`.
+- CONFIRMED, production database (read-only mode): the ledger lines are `0024_photo_base_transform.sql`, applied `2026-12-30T05:53:02.258Z`, and `0025_photo_layer_layout.sql`, applied `2026-12-30T05:53:02.447Z`.
+- No migration was run by hand. LIKELY: the deployment's run command (`npm run db:setup && npm start`) applied both.
+- CONFIRMED: the prompt names `753ba437380d91ac4d09673d37327bbcc33ce436` as the last deployed `main`. The S17-07.7 record and the workspace both show the last publish was from `290be2de965e15d3ee7a27cf891c36f977c38b97`. Between those two commits only `.github/workflows/test.yml` and `docs/ISSUES.md` differ, so the migration finding is the same from either.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed). The tree checks were read-only Git commands in the Replit Shell. The ledger was read by one `SELECT` in the Database pane with editing off. Signed-out reads used `curl` with no cookies. Nothing was clicked, typed or submitted on the site.
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- PASSED, live script `/assets/index-CKF8bfNj.js`: holds `New folder` once and `Hide layer` once. Both are in `src/web/features/photo/DrawingSurface.tsx` at the pin. Neither is in `src` or `index.html` at `290be2d` or `753ba43`.
+- NOT CHECKED: drawing, selecting, the panel, folders, saving, a real phone, the deployment log, the test suite and page rendering beyond the read-backs.
+
+**5. Criteria and pass test**
+Met for the deploy: the pin's tree matched before and after the publish, the deployment showed Live, `0024` and `0025` stand applied in production, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The deployed proof of S17-13's behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
