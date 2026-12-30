@@ -1,4 +1,4 @@
-# AGENTS.md (draft)
+# AGENTS.md
 
 Working rules for every agent in this repo. Project background is in `CLAUDE.md`; the plan is in `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/ISSUES.md`.
 
@@ -49,11 +49,11 @@ Working rules for every agent in this repo. Project background is in `CLAUDE.md`
 
 - Delete nothing until all checks for the task have passed.
 - Keys and secrets live in `.env` or the host's secret store, never in code or a commit. Keep the Node `.gitignore`.
-- Database tests run only against a disposable development database.
+- Database tests run only against a disposable database. One fresh database per test run, named uniquely for that run. A database an earlier run used is never reused, and a failed run spends its database too. Tests never run against the production database, and no command uses the production DATABASE_URL.
 
 ## Finishing a build task
 
-1. Run `npm test` and `npm run check`, once they exist.
+1. Run `npm test` and `npm run check`. Both must pass. A running dev server is not proof; the test suite and the type check are the proof path.
 2. Commit.
 3. Push the named branch.
 4. Verify the remote tip with `git ls-remote`.
