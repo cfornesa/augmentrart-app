@@ -31196,7 +31196,7 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 ### S17-15: Editor corrections
 
-- **Status:** Open
+- **Status:** Closed
 - **Scope:** S17-15.1 builds the corrections. S17-15.2 covers view toggles and S17-15.3 covers merge.
 
 **1. Deliverables** **CONFIRMED:** Rename shapes and folders, correct the rendered swatch and style Piece controls. Add editor shortcuts.
@@ -31213,7 +31213,7 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 #### Prompt S17-15.1: Editor corrections
 
-- **Status:** Open
+- **Status:** Closed
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1 (prompt designation)
 - **Mode:** Medium
@@ -31236,7 +31236,7 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 #### Prompt S17-15.2: View toggles
 
-- **Status:** Open
+- **Status:** Closed
 
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1 (prompt designation)
@@ -31267,7 +31267,22 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 #### Prompt S17-15.3: Merge
 
-- **Status:** Open
+- **Status:** Closed
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1
+- **Mode:** Medium
+
+**1. Deliverables** **CONFIRMED:** Merge `feat/photo-view-toggles` into main and close the four S17-15 status lines. The passing merge is `c54e15e0b7d57a8aa5161acea5af24dfe699a11b`. This close-out changes only `docs/ISSUES.md`.
+
+**2. Functionalities** **CONFIRMED:** The first merge `92bb8321` failed photo-surface fullscreen. Branch fix `8e3b63cb` restored the drawing surface as the photo fullscreen target. The second merge `be62ba7f` failed because the surface and shared chrome both supplied an exit control. Branch fix `240b7869` left the exit on the surface. The third merge `c54e15e0` passed the browser gate with Controls and Editor available in fullscreen.
+
+**3. Data structures and algorithms** **CONFIRMED:** The merge parents in order are `529d94d74a0922ce4d0e2f12241a4e1123f86432` and `240b7869d1c86258ad6f6909403ad1c3eb0bbd2a`. The toggles use view state. Photo fullscreen targets the surface and other views target the viewer.
+
+**4. Testing** **CONFIRMED:** `npm test` passed 528, failed 0 and skipped 0 on `augmentrart_s17_run_144429`. Type check and build passed. At 375 and 1280 px, photo surface passed on `augmentrart_s17_run_144501` and view toggles passed on `augmentrart_s17_run_144510`. The six drag cases passed on fresh databases `augmentrart_s17_run_144524`, `augmentrart_s17_run_144528`, `augmentrart_s17_run_144531`, `augmentrart_s17_run_144533`, `augmentrart_s17_run_144535` and `augmentrart_s17_run_144538`. The remaining photo specs passed on separate fresh databases from `augmentrart_s17_run_144540` through `augmentrart_s17_run_144706`.
+
+**5. Criteria and pass test** **CONFIRMED:** The ordered parents, suite, type check, build and browser gates passed on the final merge. The four S17-15 lines are closed. The status count is 667 total, 3 Open, 661 Closed and 3 other.
+
+**Ramifications** **CONFIRMED:** The editor e2e thumbnail failure found by the check lane reproduced on main before this merge. It stands as issue #231 and remains outside this merge. Redeploy is tracked separately in S17-07.10.
 
 ## Slice 18: Personal spaces and design
 
