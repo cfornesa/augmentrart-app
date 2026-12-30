@@ -31490,7 +31490,7 @@ A: ZIP and PNG only. B: also a GLB of the placed objects and assets. C: B, and t
 
 #### Prompt S17-16.3: additions record and render host
 
-- **Status:** Open
+- **Status:** Closed
 
 **Tool:** Codex. **Model:** GPT Luna 6.1. **Mode:** Medium (as supplied in the prompt).
 
@@ -31533,6 +31533,22 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 **5. Criteria and pass test** **CONFIRMED:** All five observed failures match the pin. A6 stands proven under the owner's differential ruling. A1–A5 retain their earlier evidence. Counts remain 677 total, 11 Open, 663 Closed and 3 other.
 
 **Ramifications** **CONFIRMED:** The shared failures are standing local conditions. Hosted sign-in and the configured signed-in browser walk remain unproven. No status line changed.
+
+##### S17-16.3 merge close-out — differential browser proof
+
+**Tool:** Codex. **Model:** GPT Luna 6.1. **Mode:** Medium (as supplied).
+
+**1. Deliverables** **CONFIRMED:** Merge `a149dfc894ce434f230371debc6c1a5139680821` has first parent `f579273cf7bdfdb27e4b086935425b40dde0e20b` and second parent `1a79fcc7a399f9a6e57237d5b5dda9c077873fad`. The close-out changes this record only.
+
+**2. Functionalities** **CONFIRMED:** The check lane passed the additions fixtures, photo specs and drag guard on the merge at 375 and 1280 px. The public comparison used the same local configuration on the merge and pin. Pages including /room and the artist wall render nothing without a Clerk key. The local sign-in file is also missing.
+
+**3. Data structures and algorithms** **CONFIRMED:** No feature or schema changes in the merge lane beyond the merged work. The close-out flips the S17-16.3 status alone and adds no status line.
+
+**4. Testing** **CONFIRMED:** The merge lane passed 532 tests, 0 failed and 0 skipped on `augmentrart_s17_run_163737`. Type checking passed. Chromium was denied twice in this lane with macOS Mach-port error 1100. The check lane then passed the additions fixtures, every photo spec and the drag guard at both widths on the merge. Of the public failures, 70 matched outright on the pin. The remaining `sky.public.spec.ts:123` check at 375 px stopped at a different route. Six repeat runs on the merge stopped at varying routes, establishing timing as the cause of that difference.
+
+**5. Criteria and pass test** **CONFIRMED:** A1–A5 retain the evidence above. A6 passes in differential form with 71 standing local failures in total, including the timing-sensitive sky check. The shared local conditions are the absent Clerk key, leaving pages including /room and the artist wall empty, and the missing local sign-in file. The 70 outright matches and six sky repeats establish the comparison against the pin. The earlier targeted five-check comparison above describes the narrower build run.
+
+**Ramifications** **CONFIRMED:** The standing local condition covers all 71 named failures in the broad comparison. Hosted sign-in and deployment remain outside this lane. The S17-16.3 line alone changed from Open to Closed, leaving 677 status lines, 10 Open, 664 Closed and 3 other.
 
 #### Prompt S17-16.4: 3D primitives, selection and controls
 
