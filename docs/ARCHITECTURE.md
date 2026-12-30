@@ -2620,3 +2620,11 @@ Decision record from S17-12.1 (Dec 28, 2026). The full plan is in `docs/ISSUES.m
 **CONFIRMED (S17-14.2):** Optional mark and folder opacity and the base opacity and root row order are stored with the drawing and layout JSON. Missing opacity loads as 100. The renderer isolates each folder before compositing it at its opacity, so overlapping contents receive group opacity once. Pointer capture handles mouse and touch row dragging. Focused row buttons use arrow keys for ordering. Slider previews share a single history entry on release or close.
 
 **CONFIRMED (S17-15.1):** Photo marks may carry a name or reference the stored base PNG as a picture layer. The layout records when the original base has been removed while picture copies remain. Names and picture geometry use the existing drawing save path and history. No migration is required.
+
+## S17-16 editor schemes (planned, not built)
+
+Plan and open questions: `docs/ISSUES.md`, S17-16.
+
+- **CONFIRMED (planning ruling).** Objects and assets that a person places are kept in a record beside the piece. The piece's HTML, CSS and JS are never rewritten to hold them. A fork carries the record.
+- **ASSUMPTION.** The record follows the drawing record's pattern: one row per piece in its own table, a revision number, a stale save refused, limits checked at the table and route, added by a numbered migration.
+- **CONFIRMED (read at `70263bf`).** Three rules read only piece code today and must also read the record before assets ship: which files are public, where a file is used, and which files a download holds.
