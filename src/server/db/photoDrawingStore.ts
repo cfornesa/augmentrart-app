@@ -29,7 +29,7 @@ export class PostgresPhotoDrawingStore implements PhotoDrawingStore {
       await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
       const p = await piece(client, slug);
       if (!p || !visible(p, artist)) return null;
-      const result = await client.query<{ photo_file_id: string; png: Buffer; revision: number; marks: DrawingData['marks'] | null; base_png: Buffer | null; base_erase: DrawingData['baseErase']; base_hidden: boolean; base_transform: DrawingData['baseTransform'] | null; background_colour: string; background_opacity: number; layer_layout: Pick<DrawingData, 'folders' | 'layerOrder' | 'baseFolderId'> | null }>(
+      const result = await client.query<{ photo_file_id: string; png: Buffer; revision: number; marks: DrawingData['marks'] | null; base_png: Buffer | null; base_erase: DrawingData['baseErase']; base_hidden: boolean; base_transform: DrawingData['baseTransform'] | null; background_colour: string; background_opacity: number; layer_layout: Pick<DrawingData, 'folders' | 'layerOrder' | 'baseFolderId' | 'baseOpacity' | 'rootOrder'> | null }>(
         'SELECT photo_file_id, png, revision, marks, base_png, base_erase, base_hidden, base_transform, background_colour, background_opacity, layer_layout FROM photo_drawings WHERE piece_id = $1 AND photo_file_id = $2', [p.id, photoFileId(p.html_code)]);
       const layer = result.rows[0];
       return { owner: p.artist_id === artist, canSave: canSaveDrawing(readSetting(p.html_code, 'drawing'),
@@ -64,7 +64,7 @@ export class PostgresPhotoDrawingStore implements PhotoDrawingStore {
         background_colour = EXCLUDED.background_colour, background_opacity = EXCLUDED.background_opacity, layer_layout = EXCLUDED.layer_layout`,
       [p.id, file, drawing.png, current + 1, artist, JSON.stringify(drawing.marks), base,
         JSON.stringify(drawing.baseErase), drawing.baseHidden, drawing.background.colour, drawing.background.opacity, drawing.base === 'keep', drawing.baseTransform ? JSON.stringify(drawing.baseTransform) : null,
-        JSON.stringify({ folders: drawing.folders, layerOrder: drawing.layerOrder, baseFolderId: drawing.baseFolderId })]);
+        JSON.stringify({ folders: drawing.folders, layerOrder: drawing.layerOrder, baseFolderId: drawing.baseFolderId, baseOpacity: drawing.baseOpacity, rootOrder: drawing.rootOrder })]);
       await client.query('COMMIT');
       return 'saved' as const;
     } finally { await client.query('ROLLBACK'); client.release(); }

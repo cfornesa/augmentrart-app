@@ -1527,3 +1527,40 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .photo-tool-size input { min-height: 32px; touch-action: pan-y; }
 
 .photo-drawing:has(.photo-tool-size) { z-index: 5; }
+
+/* Photo controls use the workspace dialog surface and the shared button states. */
+.photo-layers, .photo-colour-picker, .photo-drawing-status p[role="status"]:not(:empty), .photo-drawing-banner {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.45);
+  color: inherit;
+}
+.photo-layers { color: var(--page-text, #f5f2ff); }
+.photo-layers button, .photo-drawing button, .photo-fullscreen-exit {
+  background: transparent;
+  color: var(--page-text, #eee8ff);
+  border: 1px solid rgba(229, 219, 255, .22);
+  border-radius: 999px;
+}
+.photo-layers button:hover:not(:disabled), .photo-drawing button:hover:not(:disabled), .photo-fullscreen-exit:hover {
+  background: rgba(255,255,255,.08);
+}
+.photo-layers button:active:not(:disabled), .photo-drawing button:active:not(:disabled), .photo-fullscreen-exit:active {
+  background: var(--page-accent-hover, #fff);
+  color: var(--page-on-accent, #211837);
+}
+.photo-layers button:focus-visible, .photo-drawing button:focus-visible, .photo-fullscreen-exit:focus-visible {
+  outline: 2px solid var(--page-accent, #cdbfff);
+  outline-offset: 3px;
+}
+.photo-layers button[aria-pressed="true"], .photo-drawing button[aria-pressed="true"] {
+  background: var(--page-accent, #eae3ff);
+  color: var(--page-on-accent, #211837);
+}
+.photo-layer-select { touch-action: none; cursor: grab; }
+.photo-layer-row { touch-action: auto; }
+.photo-layer-chip, .photo-colour-swatch { border-radius: 0; }
+.photo-layer-opacity { position: static; }
+.photo-opacity-picker { top: 100%; bottom: auto; left: auto; right: 0; z-index: 11; align-items: center; }
+.photo-opacity-picker output { font-variant-numeric: tabular-nums; }

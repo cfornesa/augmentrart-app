@@ -2614,3 +2614,7 @@ Decision record from S17-12.1 (Dec 28, 2026). The full plan is in `docs/ISSUES.m
 ## S17-13 panel layout
 
 **CONFIRMED (S17-13.2):** The photo drawing session stores optional folders, layer order and base membership. Marks carry their folder id. Migration 0025 stores layout JSON with the drawing row; records without it load at the top level. The surface and panel share one selection set. Stack placement, folder changes and colour changes use session history. The renderer composites the base at its stored position and saves a flat PNG.
+
+## S17-14 panel corrections
+
+**CONFIRMED (S17-14.2):** Optional mark and folder opacity and the base opacity and root row order are stored with the drawing and layout JSON. Missing opacity loads as 100. The renderer isolates each folder before compositing it at its opacity, so overlapping contents receive group opacity once. Pointer capture handles mouse and touch row dragging. Focused row buttons use arrow keys for ordering. Slider previews share a single history entry on release or close.

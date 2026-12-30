@@ -1103,3 +1103,7 @@ Decision record from S17-12.1 (Dec 28, 2026). The full plan is in `docs/ISSUES.m
 ## S17-13 panel controls
 
 **CONFIRMED (S17-13.2):** Each layer and the earlier drawing have a selection checkbox and an eye control. A slashed eye means hidden. Move buttons step one drawing pixel. Shift selects a row range and Ctrl and Cmd toggle rows. A mark's colour swatch opens its own picker. New folder groups rows, and dragging a row changes its position or folder. Pressing a folder selects its contents. Deleting it returns its layers to the top level.
+
+## S17-14 panel controls
+
+**CONFIRMED (S17-14.2):** Layer rows offer an opacity popup with a percentage, square colour swatches where colour is editable, and a trash icon. The folder button uses an icon. Drag a row name with mouse or touch to reorder or move into or out of a folder. Arrow keys on the focused row name reorder it. The Move cluster continues to nudge the surface selection. The earlier drawing supports opacity without recolouring.

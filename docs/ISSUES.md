@@ -31163,17 +31163,17 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 - **Status:** Open
 
-**1. Deliverables** **ASSUMPTION:** Panel opacity popup, square swatches, touch row drag, icon buttons and styling.
+**1. Deliverables** **CONFIRMED:** Add layer opacity, square swatches, trash and folder icons, pointer row dragging, keyboard ordering and dialog styling. Keep the Move nudges and base colour limit.
 
-**2. Functionalities** **ASSUMPTION:** Panel controls support the ruled layer actions.
+**2. Functionalities** **CONFIRMED:** Shape, earlier drawing and folder opacity range from 0 to 100. Folder opacity composites the contents together. The popup shows the percentage and commits on release or close. Drag names with mouse or touch to move layers between folders or reorder folders. Focus a row name and use Up, Down, Left or Right to reorder. The per-layer arrows were removed after the two-width drag proof passed.
 
-**3. Data structures and algorithms** **ASSUMPTION:** Reuse the existing layer layout.
+**3. Data structures and algorithms** **CONFIRMED:** Optional mark and folder opacity, baseOpacity and rootOrder persist with the existing drawing and layout JSON. Missing values default to 100. A folder is drawn to an intermediate canvas before compositing. Slider previews retain the starting session for one undo step.
 
-**4. Testing** **ASSUMPTION:** Check touch and mouse at both widths.
+**4. Testing** **CONFIRMED:** `npm test` passed 526, 0 failed, 0 skipped on `augmentrart_s17_run_033717`. `npm run check` passed. `photoPanelCorrections.browser.ts` passed at 375 and 1280 on `augmentrart_s17_run_033716` using Chromium mouse and CDP touchStart, touchMove and touchEnd. It checks canvas and downloaded PNG pixels, old records, server and device reload, folder entry and exit, keyboard and absent arrows. The six `photoDrag.browser.ts` cases A and D passed for retina desktop, retina phone and large photo. The other photo browser specs and drawing harness passed at both widths, including four photo picker Playwright tests.
 
-**5. Criteria and pass test** **ASSUMPTION:** The panel actions and existing photo checks pass.
+**5. Criteria and pass test** **CONFIRMED:** P1–P2 passed on the rendered and downloaded pixels and cold loads. P3 passed through the named controls and square swatch styling. P4 passed with mouse, emulated touch, folder moves and focused arrow keys. P5 uses the following existing style sources. P6 passed with 526 tests, type checking and the six drag guard cases.
 
-**Ramifications** **CONFIRMED:** Separate build prompt remains open.
+**Ramifications** **CONFIRMED:** The panel and popups use `src/web/styles.css` workspace dialog `--panel`, `--line`, 18px radius and `0 24px 80px rgba(0,0,0,.45)` shadow. Buttons use the secondary button's transparent rest, `rgba(229,219,255,.22)` border, 999px radius and `rgba(255,255,255,.08)` hover. Pressed uses the existing editor tab accent and on-accent colours. The primary button hover colour supplies the active state. The global focus-visible rule supplies the 2px accent outline and 3px offset. The same panel surface styles the banner and tool popups. See [before](../tests/evidence/photo-panel-before-375.png) and [after](../tests/evidence/photo-panel-after-375.png). Hosted sign-in and deployment were not checked.
 
 #### Prompt S17-14.3: Merge
 

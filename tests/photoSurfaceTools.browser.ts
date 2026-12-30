@@ -191,7 +191,7 @@ try {
     await button('Layers').click();
     await button('Eraser').click(); await drag(580,480,590,480);
     await button('Undo').click();
-    await button('Layers').click(); await button('Delete Earlier drawing').click();
+    await button('Layers').click(); await button('Delete layer Earlier drawing').click();
     await button('Undo').click(); await button('Layers').click();
     console.log(width, 'base selection, group movement, nudge, visibility, erase and delete passed');
 
