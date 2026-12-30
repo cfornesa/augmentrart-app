@@ -1,4 +1,4 @@
-import type { Erase, Mark, MarkInput } from '../../../core/photoDrawingSession.js';
+import { layerOrder, type Erase, type Mark, type MarkInput } from '../../../core/photoDrawingSession.js';
 
 type Path = MarkInput | (Erase & { kind: 'eraser'; colour: string });
 export function paintMark(ctx: CanvasRenderingContext2D, m: Path, alpha = true) {
@@ -48,4 +48,19 @@ export function paintLayers(ctx: CanvasRenderingContext2D, marks: Mark[], base: 
     ctx.save(); ctx.globalAlpha = m.kind === 'paint' ? .35 : 1;
     ctx.drawImage(scratch, 0, 0); ctx.restore();
   }
+}
+
+export function paintStack(ctx: CanvasRenderingContext2D, session: import('../../../core/photoDrawingSession.js').DrawingSession,
+  base: HTMLCanvasElement | null, scratch: HTMLCanvasElement) {
+  const ids = layerOrder(session);
+  const at = ids.indexOf(0);
+  if (!base || !session.basePresent || at <= 0) {
+    const marks = ids.filter(id => id !== 0).flatMap(id => session.marks.filter(m => m.id === id));
+    paintLayers(ctx, marks, base, session.baseErase, session.baseHidden, scratch, session.baseTransform);
+    return;
+  }
+  const marks = (part: number[]) => part.flatMap(id => session.marks.filter(m => m.id === id));
+  paintLayers(ctx, marks(ids.slice(0, at)), null, [], false, scratch);
+  paintLayers(ctx, [], base, session.baseErase, session.baseHidden, scratch, session.baseTransform);
+  paintLayers(ctx, marks(ids.slice(at + 1)), null, [], false, scratch);
 }

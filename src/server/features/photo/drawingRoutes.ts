@@ -24,9 +24,8 @@ export function createDrawingRoutes(store: PhotoDrawingStore, readers: ArtistRea
       const drawing = await store.read(req.params.slug!, artist);
       res.set('Cache-Control', 'private, no-store');
       if (!drawing) return res.status(404).json({ error: 'not_found' });
-      const { marks, baseErase, baseHidden, baseTransform, background } = drawing;
       if ((drawing.png && drawing.png.length > 2097152) || (drawing.base && drawing.base.length > 2097152) ||
-          !validDrawingData({ marks, baseErase, baseHidden, baseTransform, background })) return res.status(500).json({ error: 'invalid_drawing' });
+          !validDrawingData(drawing)) return res.status(500).json({ error: 'invalid_drawing' });
       return res.json({ ...drawing, png: drawing.png?.toString('base64') ?? null, base: drawing.base?.toString('base64') ?? null });
     } catch { return res.status(500).json({ error: 'server_error' }); }
   });
@@ -43,7 +42,7 @@ export function createDrawingRoutes(store: PhotoDrawingStore, readers: ArtistRea
       if (!flat || !base) return res.status(400).json({ error: 'invalid_drawing' });
       const { marks, baseErase, baseHidden, baseTransform, background } = body;
       const result = await store.save(req.params.slug!, artist, Number(revision),
-        { png: flat, base, marks, baseErase, baseHidden, baseTransform, background }, photoId);
+        { png: flat, base, marks, baseErase, baseHidden, baseTransform, background, folders: body.folders, layerOrder: body.layerOrder, baseFolderId: body.baseFolderId } as import('../../db/photoDrawingStore.js').DrawingSave, photoId);
       if (result === 'not_found') return res.status(404).json({ error: result });
       if (result === 'forbidden') return res.status(403).json({ error: result });
       if (result === 'stale') return res.status(409).json({ error: result });

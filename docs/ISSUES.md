@@ -31089,19 +31089,22 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 #### Prompt S17-13.2: panel build
 
 - **Kind:** build
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
 - **Status:** Open
 
-**1. Deliverables** **ASSUMPTION:** Panel controls and folders remain for the next build.
+**1. Deliverables** **CONFIRMED:** Built eye controls, the Move heading and fixed one-pixel buttons, shared row checkboxes, pointer dragging, layer colour pickers and folders. Added migration 0025 for the saved layout.
 
-**2. Functionalities** **CONFIRMED:** The ruling calls for row checkboxes on the shared selection set, stack dragging, folder movement, eye icons, a Move heading and swatch presses.
+**2. Functionalities** **CONFIRMED:** Row and surface selection share the same ids. Shift selects a row range and Ctrl and Cmd toggle rows. Folder selection selects its members. Dragging rows changes stack placement or membership. Folder deletion retains its layers at the top level. Swatch changes affect one mark and are undoable.
 
-**3. Data structures and algorithms** **ASSUMPTION:** The panel build will record its folder representation and ordering.
+**3. Data structures and algorithms** **CONFIRMED:** The drawing record stores folders, stack order and the base folder id alongside marks carrying their folder ids. The base uses id zero. Missing layout data loads in the original top-level order. Layout edits use the existing undo history. The PNG remains flat.
 
-**4. Testing** **ASSUMPTION:** Proof is pending the panel build.
+**4. Testing** **CONFIRMED:** `photoLayersPanel.browser.ts` passed at 375 and 1280 for row selection, movement, colour, reordering, folder entry and exit, group drag, reload and deletion. `photoDrawingSession.test.ts` and `photoSave.test.ts` cover layout history, validation and server round trips. Six `photoDrag.browser.ts` cases passed with matching stored deltas. `photoSurfaceTools`, `photoDrawingObjects`, `photoSurfaceSave`, `photoCaptureNotices`, `photoPresentation`, `photoScreenshot`, `photoSurface`, `photoEmbed` and the mouse and touch drawing harness passed at both widths. The suite passed 524, zero failed or skipped, one above 523. Type checking and build passed.
 
-**5. Criteria and pass test** **ASSUMPTION:** The panel build will record its pass lines.
+**5. Criteria and pass test** **CONFIRMED:** P1–P7 passed in the local checks above. P1 covers eye names and Move controls. P2 covers selection in both directions. P3 covers row and button ordering. P4 covers single-layer colour and undo. P5 covers folders and persistence, including legacy records in core tests. P6 covers surface and presentation regressions. P7 covers the full suite and type check. Neither stop line occurred.
 
-**Ramifications** The panel must use the same selection set as the surface.
+**Ramifications** The panel uses the surface selection set. The stored layout is optional for older drawings. Hosted deployment and owner sign-off remain for the merge prompt.
 
 #### Prompt S17-13.3: merge
 

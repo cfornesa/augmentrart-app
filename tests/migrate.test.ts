@@ -87,8 +87,8 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
     assert.deepEqual((await pool.query<{ column_name: string; is_nullable: string }>(
       `SELECT column_name, is_nullable FROM information_schema.columns
        WHERE table_schema = current_schema() AND table_name = 'photo_drawings' ORDER BY ordinal_position`,
-    )).rows, ['piece_id', 'photo_file_id', 'png', 'revision', 'artist_id', 'saved_at', 'marks', 'base_png', 'base_erase', 'base_hidden', 'background_colour', 'background_opacity', 'base_transform']
-      .map(column_name => ({ column_name, is_nullable: ['marks','base_png','base_transform'].includes(column_name) ? 'YES' : 'NO' })));
+    )).rows, ['piece_id', 'photo_file_id', 'png', 'revision', 'artist_id', 'saved_at', 'marks', 'base_png', 'base_erase', 'base_hidden', 'background_colour', 'background_opacity', 'base_transform', 'layer_layout']
+      .map(column_name => ({ column_name, is_nullable: ['marks','base_png','base_transform','layer_layout'].includes(column_name) ? 'YES' : 'NO' })));
     assert.deepEqual(after.tables, [...before.tables, 'files', 'file_revisions', 'ai_runs', 'photo_drawings', 'posts', 'post_versions', 'reactions', 'platform_room_look', 'platform_sky_theme'].sort());
     assert.deepEqual([...after.columns].sort(), [...before.columns,
       'platform_room_look.id:integer', 'platform_room_look.look:jsonb',
@@ -115,7 +115,7 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
       'file_revisions.replaced_at:timestamp with time zone',
       'photo_drawings.piece_id:integer', 'photo_drawings.photo_file_id:text', 'photo_drawings.png:bytea',
       'photo_drawings.marks:jsonb', 'photo_drawings.base_png:bytea', 'photo_drawings.base_erase:jsonb',
-      'photo_drawings.base_hidden:boolean', 'photo_drawings.base_transform:jsonb', 'photo_drawings.background_colour:text', 'photo_drawings.background_opacity:smallint',
+      'photo_drawings.layer_layout:jsonb', 'photo_drawings.base_hidden:boolean', 'photo_drawings.base_transform:jsonb', 'photo_drawings.background_colour:text', 'photo_drawings.background_opacity:smallint',
       'photo_drawings.revision:integer', 'photo_drawings.artist_id:integer', 'photo_drawings.saved_at:timestamp with time zone',
       'piece_versions.media_refs:jsonb',
       'ai_runs.id:integer', 'ai_runs.artist_id:integer', 'ai_runs.kind:text', 'ai_runs.status:text', 'ai_runs.error:text',

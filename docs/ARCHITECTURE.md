@@ -2610,3 +2610,7 @@ Decision record from S17-12.1 (Dec 28, 2026). The full plan is in `docs/ISSUES.m
 ## S17-13 surface selection
 
 **CONFIRMED (S17-13.1):** The photo surface uses one set of mark ids, with zero representing the earlier drawing. Core geometry computes shared bounds and applies group transforms and colour changes as single history steps. Migration 0024 stores the optional base image transform. The base's ink bounds are measured on load. Circle boxes support corner and centre drawing while older circle records remain readable.
+
+## S17-13 panel layout
+
+**CONFIRMED (S17-13.2):** The photo drawing session stores optional folders, layer order and base membership. Marks carry their folder id. Migration 0025 stores layout JSON with the drawing row; records without it load at the top level. The surface and panel share one selection set. Stack placement, folder changes and colour changes use session history. The renderer composites the base at its stored position and saves a flat PNG.

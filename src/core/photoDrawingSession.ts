@@ -1,12 +1,14 @@
 export type Point = { x: number; y: number };
 export type MarkKind = 'pencil' | 'paint' | 'line' | 'rectangle' | 'circle';
 export type Erase = { points: Point[]; width: number };
-export type Mark = { id: number; kind: MarkKind; points: Point[]; colour: string; width: number; hidden: boolean; erase: Erase[]; circleBox?: boolean };
+export type Mark = { id: number; kind: MarkKind; points: Point[]; colour: string; width: number; hidden: boolean; erase: Erase[]; circleBox?: boolean; folderId?: string };
 export type Background = { colour: string; opacity: number };
 export const defaultBackground: Background = { colour: '#ffffff', opacity: 100 };
 export type BaseTransform = { x: number; y: number; width: number; height: number };
-export type DrawingData = { baseTransform?: BaseTransform; marks: Mark[]; baseErase: Erase[]; baseHidden: boolean; background: Background };
-export type LayerState = { baseTransform?: BaseTransform; marks: Mark[]; baseErase: Erase[]; baseHidden: boolean; basePresent: boolean };
+export type Folder = { id: string; name: string };
+export type LayerLayout = { folders?: Folder[]; layerOrder?: number[]; baseFolderId?: string };
+export type DrawingData = LayerLayout & { baseTransform?: BaseTransform; marks: Mark[]; baseErase: Erase[]; baseHidden: boolean; background: Background };
+export type LayerState = LayerLayout & { baseTransform?: BaseTransform; marks: Mark[]; baseErase: Erase[]; baseHidden: boolean; basePresent: boolean };
 export type DrawingSession = LayerState & { baseInk?: BaseTransform; past: LayerState[]; future: LayerState[]; nextId: number };
 export type MarkInput = Pick<Mark, 'kind' | 'points' | 'colour' | 'width' | 'circleBox'>;
 export type Size = { width: number; height: number };
@@ -15,14 +17,14 @@ export function createSession(marks: Mark[] = [], basePresent = false, baseErase
   return { marks, basePresent, baseErase, baseHidden, past: [], future: [], nextId: Math.max(0, ...marks.map(m => m.id)) + 1 };
 }
 function snapshot(s: DrawingSession): LayerState {
-  return { baseTransform: s.baseTransform, marks: s.marks, basePresent: s.basePresent, baseErase: s.baseErase, baseHidden: s.baseHidden };
+  return { folders: s.folders, layerOrder: s.layerOrder, baseFolderId: s.baseFolderId, baseTransform: s.baseTransform, marks: s.marks, basePresent: s.basePresent, baseErase: s.baseErase, baseHidden: s.baseHidden };
 }
 function commit(s: DrawingSession, layers: LayerState): DrawingSession {
   return { ...s, ...layers, past: [...s.past, snapshot(s)], future: [] };
 }
 export function addMark(s: DrawingSession, mark: MarkInput) {
   const next = { ...mark, id: s.nextId, hidden: false, erase: [] };
-  return { ...commit(s, { ...snapshot(s), marks: [...s.marks, next] }), nextId: s.nextId + 1 };
+  return { ...commit(s, { ...snapshot(s), marks: [...s.marks, next], layerOrder: s.layerOrder ? [...layerOrder(s), next.id] : undefined }), nextId: s.nextId + 1 };
 }
 export function markBounds(m: MarkInput) {
   const a = m.points[0]!, b = m.points.at(-1)!;
@@ -121,6 +123,7 @@ export function eraseDrawing(s: DrawingSession, erase: Erase) {
 }
 export function deleteMarks(s: DrawingSession, indices: number[], base = false) {
   return commit(s, { ...snapshot(s), marks: s.marks.filter((_, i) => !indices.includes(i)),
+    layerOrder: s.layerOrder?.filter(id => id === 0 ? !base : !indices.some(i => s.marks[i]?.id === id)), baseFolderId: base ? undefined : s.baseFolderId,
     baseTransform: base ? undefined : s.baseTransform, basePresent: base ? false : s.basePresent, baseErase: base ? [] : s.baseErase });
 }
 export function hideMark(s: DrawingSession, index: number) {
@@ -133,7 +136,7 @@ export function reorderMark(s: DrawingSession, from: number, to: number) {
   return commit(s, { ...snapshot(s), marks });
 }
 export function clearMarks(s: DrawingSession) {
-  return s.marks.length || s.basePresent ? commit(s, { marks: [], basePresent: false, baseErase: [], baseHidden: false }) : s;
+  return s.marks.length || s.basePresent || s.folders?.length ? commit(s, { marks: [], basePresent: false, baseErase: [], baseHidden: false, folders: s.folders ? [] : undefined, layerOrder: s.layerOrder ? [] : undefined, baseFolderId: undefined, baseTransform: undefined }) : s;
 }
 export function undo(s: DrawingSession): DrawingSession {
   const layers = s.past.at(-1);
@@ -155,6 +158,17 @@ export function validDrawingData(value: unknown): value is DrawingData {
   if (!Array.isArray(d.marks) || d.marks.length > drawingLimits.marks || !Array.isArray(d.baseErase) ||
       typeof d.baseHidden !== 'boolean' || !d.background || !/^#[0-9a-f]{6}$/i.test(d.background.colour) ||
       !Number.isInteger(d.background.opacity) || d.background.opacity < 0 || d.background.opacity > 100) return false;
+  if (d.folders !== undefined && (!Array.isArray(d.folders) || d.folders.length > 500 ||
+      d.folders.some(f => !f || typeof f.id !== 'string' || !/^folder-[1-9]\d{0,5}$/.test(f.id) ||
+        typeof f.name !== 'string' || !f.name.length || f.name.length > 80) ||
+      new Set(d.folders.map(f => f.id)).size !== d.folders.length)) return false;
+  const folderIds = new Set(d.folders?.map(f => f.id));
+  if (d.baseFolderId !== undefined && !folderIds.has(d.baseFolderId)) return false;
+  if (d.marks.some(m => m?.folderId !== undefined && !folderIds.has(m.folderId))) return false;
+  if (d.layerOrder !== undefined && (!Array.isArray(d.layerOrder) ||
+      new Set(d.layerOrder).size !== d.layerOrder.length ||
+      d.layerOrder.some(id => !Number.isSafeInteger(id) || id < 0 || (id !== 0 && !d.marks.some(m => m.id === id))) ||
+      d.marks.some(m => !d.layerOrder!.includes(m.id)))) return false;
   let count = 0;
   const stroke = (s: Erase) => {
     if (!s || !Number.isFinite(s.width) || s.width <= 0 || s.width > 3200 ||
@@ -172,7 +186,7 @@ export function validDrawingData(value: unknown): value is DrawingData {
     ids.add(m.id);
   }
   if (!d.baseErase.every(stroke)) return false;
-  return new TextEncoder().encode(JSON.stringify({ baseTransform: d.baseTransform, marks: d.marks, baseErase: d.baseErase, baseHidden: d.baseHidden, background: d.background })).length <= drawingLimits.jsonBytes;
+  return new TextEncoder().encode(JSON.stringify({ folders: d.folders, layerOrder: d.layerOrder, baseFolderId: d.baseFolderId, baseTransform: d.baseTransform, marks: d.marks, baseErase: d.baseErase, baseHidden: d.baseHidden, background: d.background })).length <= drawingLimits.jsonBytes;
 }
 export function appendPoint(points: Point[], p: Point) {
   const last = points.at(-1);
@@ -248,4 +262,51 @@ export function moveSelection(s: DrawingSession, ids: number[], dx: number, dy: 
 export function colourSelection(s: DrawingSession, ids: number[], colour: string) {
   if (!s.marks.some(m => ids.includes(m.id) && m.colour !== colour)) return s;
   return commit(s, { ...snapshot(s), marks: s.marks.map(m => ids.includes(m.id) ? { ...m, colour } : m) });
+}
+
+// Stack order is bottom to top. Older drawings keep the base below all marks.
+export function layerOrder(s: LayerState): number[] {
+  const ids = [...(s.basePresent ? [0] : []), ...s.marks.map(m => m.id)];
+  return s.layerOrder ? [...s.layerOrder.filter(id => ids.includes(id)), ...ids.filter(id => !s.layerOrder!.includes(id))] : ids;
+}
+export function folderOf(s: LayerState, id: number): string | undefined {
+  return id === 0 ? s.baseFolderId : s.marks.find(m => m.id === id)?.folderId;
+}
+export function addFolder(s: DrawingSession): DrawingSession {
+  const folders = s.folders ?? [];
+  const n = Math.max(0, ...folders.map(f => Number(f.id.slice(7)))) + 1;
+  const name = n === 1 ? 'Folder' : 'Folder ' + n;
+  return commit(s, { ...snapshot(s), folders: [...folders, { id: 'folder-' + n, name }] });
+}
+export function deleteFolder(s: DrawingSession, id: string): DrawingSession {
+  if (!s.folders?.some(f => f.id === id)) return s;
+  return commit(s, { ...snapshot(s), folders: s.folders.filter(f => f.id !== id),
+    marks: s.marks.map(m => m.folderId === id ? { ...m, folderId: undefined } : m),
+    baseFolderId: s.baseFolderId === id ? undefined : s.baseFolderId });
+}
+// Place a layer beside another layer or at the top of a folder or the root.
+export function placeLayer(s: DrawingSession, id: number, folderId?: string, anchor?: number, above = true): DrawingSession {
+  const order = layerOrder(s);
+  if (!order.includes(id) || anchor === id || (folderId && !s.folders?.some(f => f.id === folderId))) return s;
+  const rest = order.filter(v => v !== id);
+  const index = anchor === undefined ? rest.length : rest.indexOf(anchor);
+  if (index < 0) return s;
+  rest.splice(anchor === undefined ? index : index + (above ? 1 : 0), 0, id);
+  if (folderOf(s, id) === folderId && rest.every((v, i) => v === order[i])) return s;
+  return commit(s, { ...snapshot(s), layerOrder: rest,
+    baseFolderId: id === 0 ? folderId : s.baseFolderId,
+    marks: rest.filter(v => v !== 0).flatMap(v => s.marks.filter(m => m.id === v))
+      .map(m => m.id === id ? { ...m, folderId } : m) });
+}
+export function stepLayer(s: DrawingSession, id: number, direction: 1 | -1): DrawingSession {
+  const order = layerOrder(s), folder = folderOf(s, id);
+  const peers = order.filter(v => folderOf(s, v) === folder);
+  const target = peers[peers.indexOf(id) + direction];
+  if (target !== undefined) return placeLayer(s, id, folder, target, direction === 1);
+  if (folder) {
+    const outside = direction === 1 ? order.slice(order.indexOf(id) + 1) : order.slice(0, order.indexOf(id)).reverse();
+    const neighbour = outside.find(v => folderOf(s, v) !== folder);
+    return placeLayer(s, id, undefined, neighbour, direction === -1);
+  }
+  return s;
 }

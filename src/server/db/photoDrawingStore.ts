@@ -29,12 +29,12 @@ export class PostgresPhotoDrawingStore implements PhotoDrawingStore {
       await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
       const p = await piece(client, slug);
       if (!p || !visible(p, artist)) return null;
-      const result = await client.query<{ photo_file_id: string; png: Buffer; revision: number; marks: DrawingData['marks'] | null; base_png: Buffer | null; base_erase: DrawingData['baseErase']; base_hidden: boolean; base_transform: DrawingData['baseTransform'] | null; background_colour: string; background_opacity: number }>(
-        'SELECT photo_file_id, png, revision, marks, base_png, base_erase, base_hidden, base_transform, background_colour, background_opacity FROM photo_drawings WHERE piece_id = $1 AND photo_file_id = $2', [p.id, photoFileId(p.html_code)]);
+      const result = await client.query<{ photo_file_id: string; png: Buffer; revision: number; marks: DrawingData['marks'] | null; base_png: Buffer | null; base_erase: DrawingData['baseErase']; base_hidden: boolean; base_transform: DrawingData['baseTransform'] | null; background_colour: string; background_opacity: number; layer_layout: Pick<DrawingData, 'folders' | 'layerOrder' | 'baseFolderId'> | null }>(
+        'SELECT photo_file_id, png, revision, marks, base_png, base_erase, base_hidden, base_transform, background_colour, background_opacity, layer_layout FROM photo_drawings WHERE piece_id = $1 AND photo_file_id = $2', [p.id, photoFileId(p.html_code)]);
       const layer = result.rows[0];
       return { owner: p.artist_id === artist, canSave: canSaveDrawing(readSetting(p.html_code, 'drawing'),
         artist !== null, p.artist_id === artist, p.status === 'active'), revision: layer?.revision ?? 0,
-        baseTransform: layer?.base_transform ?? undefined, marks: layer?.marks ?? [], baseErase: layer?.base_erase ?? [], baseHidden: layer?.base_hidden ?? false,
+        ...layer?.layer_layout, baseTransform: layer?.base_transform ?? undefined, marks: layer?.marks ?? [], baseErase: layer?.base_erase ?? [], baseHidden: layer?.base_hidden ?? false,
         background: layer ? { colour: layer.background_colour, opacity: layer.background_opacity } : defaultBackground,
         base: layer ? (layer.marks === null ? (layer.png.length ? layer.png : null) : layer.base_png) : null,
         png: layer?.photo_file_id === photoFileId(p.html_code) ? (layer.png.length ? layer.png : null) : null };
@@ -54,16 +54,17 @@ export class PostgresPhotoDrawingStore implements PhotoDrawingStore {
       if (revision !== current) return 'stale' as const;
       const base = drawing.base === 'keep' ? null : drawing.base === 'none' ? null : drawing.base;
       await client.query(`INSERT INTO photo_drawings (piece_id, photo_file_id, png, revision, artist_id,
-        marks, base_png, base_erase, base_hidden, background_colour, background_opacity, base_transform)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$13) ON CONFLICT (piece_id, photo_file_id) DO UPDATE SET
+        marks, base_png, base_erase, base_hidden, background_colour, background_opacity, base_transform, layer_layout)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$13,$14) ON CONFLICT (piece_id, photo_file_id) DO UPDATE SET
         png = EXCLUDED.png, revision = EXCLUDED.revision, artist_id = EXCLUDED.artist_id, saved_at = NOW(),
         marks = EXCLUDED.marks, base_png = CASE WHEN $12 THEN
           CASE WHEN photo_drawings.marks IS NULL THEN NULLIF(photo_drawings.png, ''::bytea) ELSE photo_drawings.base_png END
           ELSE EXCLUDED.base_png END,
         base_erase = EXCLUDED.base_erase, base_hidden = EXCLUDED.base_hidden, base_transform = EXCLUDED.base_transform,
-        background_colour = EXCLUDED.background_colour, background_opacity = EXCLUDED.background_opacity`,
+        background_colour = EXCLUDED.background_colour, background_opacity = EXCLUDED.background_opacity, layer_layout = EXCLUDED.layer_layout`,
       [p.id, file, drawing.png, current + 1, artist, JSON.stringify(drawing.marks), base,
-        JSON.stringify(drawing.baseErase), drawing.baseHidden, drawing.background.colour, drawing.background.opacity, drawing.base === 'keep', drawing.baseTransform ? JSON.stringify(drawing.baseTransform) : null]);
+        JSON.stringify(drawing.baseErase), drawing.baseHidden, drawing.background.colour, drawing.background.opacity, drawing.base === 'keep', drawing.baseTransform ? JSON.stringify(drawing.baseTransform) : null,
+        JSON.stringify({ folders: drawing.folders, layerOrder: drawing.layerOrder, baseFolderId: drawing.baseFolderId })]);
       await client.query('COMMIT');
       return 'saved' as const;
     } finally { await client.query('ROLLBACK'); client.release(); }
@@ -80,7 +81,7 @@ export class PostgresPhotoDrawingStore implements PhotoDrawingStore {
       await client.query(`INSERT INTO photo_drawings (piece_id, photo_file_id, png, revision, artist_id)
         VALUES ($1,$2,$3,1,$4) ON CONFLICT (piece_id, photo_file_id) DO UPDATE SET
         png = EXCLUDED.png, revision = photo_drawings.revision + 1, artist_id = EXCLUDED.artist_id, saved_at = NOW(),
-        marks = '[]'::jsonb, base_png = NULL, base_erase = '[]'::jsonb, base_hidden = false, base_transform = NULL,
+        marks = '[]'::jsonb, base_png = NULL, base_erase = '[]'::jsonb, base_hidden = false, base_transform = NULL, layer_layout = NULL,
         background_colour = '#ffffff', background_opacity = 100`,
       [p.id, file, Buffer.alloc(0), artist]);
       await client.query('COMMIT');

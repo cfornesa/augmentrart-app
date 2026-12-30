@@ -133,7 +133,7 @@ try {
     assert.ok(Math.abs(transform.x - 11) < 3 && Math.abs(transform.y - 10) < 3);
     assert.ok(Math.abs((record.marks as M[])[0]!.points[0]!.x - 111) < 3);
     await button('Layers').click();
-    await button('Hide Earlier drawing').click(); await button('Show Earlier drawing').click();
+    await page.getByTitle('Hide Earlier drawing').click(); await page.getByTitle('Show Earlier drawing').click();
     await button('Layers').click();
     await button('Eraser').click(); await drag(580,480,590,480);
     await button('Undo').click();

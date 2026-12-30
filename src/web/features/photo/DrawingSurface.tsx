@@ -3,8 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Poin
 import { readSetting } from '../../../core/pieceRegistry.js';
 import type { PieceDetail } from '../../api.js';
 import { apiFetch } from '../../request.js';
-import { addMark, appendPoint, colourSelection, moveSelection, selectionBounds, transformSelection, type BaseTransform, clearMarks, createSession, defaultBackground, deleteMarks, hideBase, hideMark, reorderMark, eraseDrawing, hitMark, markBounds, redo, undo, validDrawingData, validPngSize, useLocalDrawing, type DrawingData, type DrawingSession, type MarkInput, type MarkKind, type Erase } from '../../../core/photoDrawingSession.js';
-import { paintLayers } from './paintDrawing.js';
+import { addFolder, deleteFolder, folderOf, layerOrder, placeLayer, stepLayer, addMark, appendPoint, colourSelection, moveSelection, selectionBounds, transformSelection, type BaseTransform, clearMarks, createSession, defaultBackground, deleteMarks, hideBase, hideMark, reorderMark, eraseDrawing, hitMark, markBounds, redo, undo, validDrawingData, validPngSize, useLocalDrawing, type DrawingData, type DrawingSession, type MarkInput, type MarkKind, type Erase } from '../../../core/photoDrawingSession.js';
+import { paintLayers, paintStack } from './paintDrawing.js';
 import { canDraw, containRect, drawingPoint, drawingSize, type DrawingPoint } from './drawing.js';
 
 const tools = ['Cursor', 'Pencil', 'Paint', 'Eraser', 'Line', 'Rectangle', 'Circle'] as const;
@@ -52,8 +52,11 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   const [history, setHistory] = useState(drawingSession.current);
   const [selected, setSelected] = useState<number[]>([]);
   const [panel, setPanel] = useState(false);
-  const [multiple, setMultiple] = useState(false);
-  const [step, setStep] = useState<1 | 10>(1);
+  const lastRow = useRef<number | string | null>(null);
+  const draggedRow = useRef<number | null>(null);
+  const suppressRowClick = useRef(false);
+  const rowPointer = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
+  const [swatch, setSwatch] = useState<number | null>(null);
   const announced = useRef(false);
   const indices = history.marks.flatMap((m, i) => selected.includes(m.id) && !m.hidden ? [i] : []);
   const [previewBox, setPreviewBox] = useState<BaseTransform | null>(null);
@@ -163,10 +166,10 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
 
   const pixels = photo && drawingSize(photo.width, photo.height);
   function data(s = drawingSession.current): DrawingData {
-    return { baseTransform: s.baseTransform, marks: s.marks, baseErase: s.baseErase, baseHidden: s.baseHidden, background: { colour: background, opacity } };
+    return { folders: s.folders, layerOrder: s.layerOrder, baseFolderId: s.baseFolderId, baseTransform: s.baseTransform, marks: s.marks, baseErase: s.baseErase, baseHidden: s.baseHidden, background: { colour: background, opacity } };
   }
-  function signature(s = drawingSession.current) {
-    return JSON.stringify({ ...data(s), basePresent: s.basePresent });
+  function signature(s = drawingSession.current, bg = { colour: background, opacity }) {
+    return JSON.stringify({ ...data(s), background: bg, basePresent: s.basePresent });
   }
   function render(session = drawingSession.current, draft?: Draft) {
     const target = canvas.current, ctx = target?.getContext('2d');
@@ -183,7 +186,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
       const moving = session.marks[cache.index];
       if (moving) paintLayers(ctx, [moving], null, [], false, layer);
       ctx.drawImage(cache.above, 0, 0);
-    } else paintLayers(ctx, session.marks, session.basePresent ? base.current : null, session.baseErase, session.baseHidden, layer, session.baseTransform);
+    } else paintStack(ctx, session, session.basePresent ? base.current : null, layer);
   }
   useEffect(() => {
     if (skipLoad.current) { skipLoad.current = false; return; }
@@ -213,14 +216,13 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     }
     serverBase.current = !stored && Boolean(baseImage);
     promoted.current = Boolean(stored && canSave);
-    const session = { ...createSession(record.marks ?? [], Boolean(baseImage), record.baseErase ?? [], record.baseHidden ?? false), baseTransform: record.baseTransform };
+    const session = { ...createSession(record.marks ?? [], Boolean(baseImage), record.baseErase ?? [], record.baseHidden ?? false), baseTransform: record.baseTransform, folders: record.folders, layerOrder: record.layerOrder, baseFolderId: record.baseFolderId };
     update(session); setBackground(record.background?.colour ?? '#ffffff'); setOpacity(record.background?.opacity ?? 100);
     const ready = () => {
       if (!live) return;
       render(session);
       if (stored) setMessage('Saved on this device only.');
-      baseline.current = JSON.stringify({ marks: session.marks, baseErase: session.baseErase, baseHidden: session.baseHidden,
-        background: record.background ?? defaultBackground, basePresent: session.basePresent, baseTransform: session.baseTransform });
+      baseline.current = signature(session, record.background ?? defaultBackground);
       setDirty(Boolean(stored && canSave)); setLoaded(true);
     };
     if (!baseImage) { ready(); return () => { live = false; }; }
@@ -348,7 +350,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
           !current.baseErase.some(e => e.points.some(q => Math.hypot(q.x - p.x, q.y - p.y) <= e.width / 2))) id = 0;
       }
       setPreviewBox(null);
-      if (id !== null && (event.shiftKey || event.ctrlKey || event.metaKey || multiple)) {
+      if (id !== null && (event.shiftKey || event.ctrlKey || event.metaKey)) {
         const key = id;
         setSelected(old => old.includes(key) ? old.filter(v => v !== key) : [...old, key]); return;
       }
@@ -361,7 +363,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
       const group = selected.includes(id) ? selected : [id];
       if (!selected.includes(id)) setSelected([id]);
       stroke.current = { id: event.pointerId, start: p, ids: group, hit: id };
-      if (group.length === 1 && index !== null) {
+      if (group.length === 1 && index !== null && !current.layerOrder) {
         const target = event.currentTarget;
         const below = document.createElement('canvas'), above = document.createElement('canvas');
         below.width = above.width = target.width; below.height = above.height = target.height;
@@ -475,7 +477,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     if (next !== drawingSession.current) update(next);
   }
   function nudgeKeys(event: KeyboardEvent<HTMLElement>) {
-    if ((event.target as HTMLElement).matches('input, textarea, select, [contenteditable="true"]')) return;
+    if ((event.target as HTMLElement).matches('input:not([type="checkbox"]), textarea, select, [contenteditable="true"]')) return;
     if (event.key === 'Delete' && selected.length) {
       event.preventDefault(); event.stopPropagation();
       update(deleteMarks(drawingSession.current, indices, selected.includes(0))); setSelected([]);
@@ -496,9 +498,31 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
       update(colourSelection(start, selected, value));
     }
   }
-  function choose(id: number) {
+  const order = layerOrder(history).reverse();
+  function selectRow(id: number | string, event?: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }, checkbox = false) {
     setTool('Cursor');
-    setSelected(old => multiple ? old.includes(id) ? old.filter(v => v !== id) : [...old, id] : [id]);
+    const members = (key: number | string) => typeof key === 'number' ? [key] : order.filter(v => folderOf(history, v) === key);
+    const ids = members(id);
+    const rows: (number | string)[] = [];
+    const seen = new Set<string>();
+    for (const v of order) {
+      const folder = folderOf(history, v);
+      if (folder) { if (!seen.has(folder)) { rows.push(folder); seen.add(folder); } rows.push(v); }
+      else rows.push(v);
+    }
+    for (const f of history.folders ?? []) if (!seen.has(f.id)) rows.unshift(f.id);
+    const a = rows.indexOf(lastRow.current!), b = rows.indexOf(id);
+    if (event?.shiftKey && a >= 0 && b >= 0) {
+      const range = rows.slice(Math.min(a, b), Math.max(a, b) + 1).flatMap(members);
+      setSelected([...new Set(range)]);
+    } else if (checkbox || event?.ctrlKey || event?.metaKey) {
+      setSelected(old => ids.every(v => old.includes(v)) ? old.filter(v => !ids.includes(v)) : [...new Set([...old, ...ids])]);
+    } else setSelected(ids);
+    lastRow.current = id;
+  }
+  function dropLayer(folder?: string, anchor?: number, above = true) {
+    if (draggedRow.current !== null) update(placeLayer(drawingSession.current, draggedRow.current, folder, anchor, above));
+    draggedRow.current = null;
   }
   function arrows(event: KeyboardEvent<HTMLDivElement>) {
     const delta = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 :
@@ -582,38 +606,106 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     </div>}
     {allowed && panel && <section className="photo-layers" aria-label="Layers" onKeyDown={nudgeKeys}>
       <div className="photo-layer-controls">
-        <button type="button" aria-pressed={multiple} onClick={() => setMultiple(!multiple)}>Select multiple</button>
-        <button type="button" aria-label="Nudge step" aria-pressed={step === 10} onClick={() => setStep(step === 1 ? 10 : 1)}>{step} px</button>
+        <strong>Move</strong>
         {([['Left', -1, 0], ['Right', 1, 0], ['Up', 0, -1], ['Down', 0, 1]] as const).map(([name, x, y]) =>
-          <button key={name} type="button" aria-label={'Nudge ' + name} disabled={!selected.length}
-            onClick={() => nudge(x * step, y * step)}>{({ Left: '←', Right: '→', Up: '↑', Down: '↓' })[name]}</button>)}
+          <button key={name} type="button" aria-label={'Move ' + name.toLowerCase()} title={'Move ' + name.toLowerCase()} disabled={!selected.length}
+            onClick={() => nudge(x, y)}>{({ Left: '←', Right: '→', Up: '↑', Down: '↓' })[name]}</button>)}
+        <button type="button" onClick={() => update(addFolder(drawingSession.current))}>New folder</button>
       </div>
       <div className="photo-layer-list">
-      {[...history.marks].reverse().map(m => {
-        const i = history.marks.indexOf(m), name = m.kind[0]!.toUpperCase() + m.kind.slice(1) + ' ' + m.id;
-        return <div className="photo-layer-row" key={m.id}>
-          <button type="button" className="photo-layer-select" aria-pressed={selected.includes(m.id)}
-            onClick={e => { if (e.shiftKey) { setTool('Cursor'); setSelected(old => old.includes(m.id) ? old.filter(v => v !== m.id) : [...old, m.id]); } else choose(m.id); }}>
-            <span className="photo-layer-chip" style={{ background: m.colour }} />{name}
-          </button>
-          <button type="button" aria-label={(m.hidden ? 'Show ' : 'Hide ') + name} onClick={() => {
-            update(hideMark(drawingSession.current, i)); setSelected(old => old.filter(id => id !== m.id));
-          }}>{m.hidden ? 'Show' : 'Hide'}</button>
-          <button type="button" aria-label={'Move ' + name + ' up'} disabled={i === history.marks.length - 1}
-            onClick={() => update(reorderMark(drawingSession.current, i, i + 1))}>↑</button>
-          <button type="button" aria-label={'Move ' + name + ' down'} disabled={i === 0}
-            onClick={() => update(reorderMark(drawingSession.current, i, i - 1))}>↓</button>
-          <button type="button" aria-label={'Delete ' + name} onClick={() => {
-            update(deleteMarks(drawingSession.current, [i])); setSelected(old => old.filter(id => id !== m.id));
-          }}>×</button>
-        </div>;
-      })}
-      {history.basePresent && <div className="photo-layer-row">
-        <button type="button" className="photo-layer-select" aria-pressed={selected.includes(0)} onClick={() => choose(0)}>Earlier drawing</button>
-        <button type="button" aria-label={(history.baseHidden ? 'Show' : 'Hide') + ' Earlier drawing'}
-          onClick={() => update(hideBase(drawingSession.current))}>{history.baseHidden ? 'Show' : 'Hide'}</button>
-        <button type="button" aria-label="Delete Earlier drawing" onClick={() => update(deleteMarks(drawingSession.current, [], true))}>×</button>
-      </div>}
+      {(() => {
+        const folders = history.folders ?? [];
+        const names = (id: number) => {
+          const m = history.marks.find(v => v.id === id);
+          return m ? m.kind[0]!.toUpperCase() + m.kind.slice(1) + ' ' + id : 'Earlier drawing';
+        };
+        const row = (id: number) => {
+          const m = history.marks.find(v => v.id === id), name = names(id);
+          const hidden = id === 0 ? history.baseHidden : Boolean(m?.hidden);
+          return <div className="photo-layer-row" key={id} data-layer-id={id}
+            onPointerDown={e => {
+              suppressRowClick.current = false;
+              if ((e.target as HTMLElement).closest('input,button:not(.photo-layer-select)') || e.button !== 0) return;
+              rowPointer.current = { id, x: e.clientX, y: e.clientY, moved: false };
+              ((e.target as HTMLElement).closest('button') ?? e.currentTarget).setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={e => {
+              const p = rowPointer.current;
+              if (p && p.id === id && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 5) { p.moved = true; draggedRow.current = id; }
+            }}
+            onPointerUp={e => {
+              const p = rowPointer.current;
+              if (!p?.moved) { rowPointer.current = null; return; }
+              suppressRowClick.current = true;
+              const target = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-layer-id],[data-folder-id],[data-layer-root]');
+              if (target?.dataset.folderId) {
+                const folder = target.dataset.folderId;
+                const top = order.find(v => folderOf(history, v) === folder && v !== id);
+                dropLayer(folder, top, true);
+              }
+              else if (target?.dataset.layerId !== undefined) {
+                const anchor = Number(target.dataset.layerId), b = target.getBoundingClientRect();
+                dropLayer(folderOf(history, anchor), anchor, e.clientY < b.top + b.height / 2);
+              } else if (target?.hasAttribute('data-layer-root')) dropLayer();
+              rowPointer.current = null; draggedRow.current = null;
+            }}
+            onClickCapture={e => { if (suppressRowClick.current) { suppressRowClick.current = false; e.preventDefault(); e.stopPropagation(); } }}
+            onPointerCancel={() => { rowPointer.current = null; draggedRow.current = null; }}>
+            <input type="checkbox" aria-label={'Select ' + name} checked={selected.includes(id)}
+              onChange={() => selectRow(id, undefined, true)} />
+            <button type="button" className="photo-layer-select" onClick={e => selectRow(id, e)}>{name}</button>
+            {m && <div className="photo-layer-colour">
+              <button type="button" aria-label={'Colour ' + name} title={'Colour ' + name}
+                onClick={() => { colourStart.current = null; setSwatch(swatch === id ? null : id); }}>
+                <span className="photo-layer-chip" style={{ background: m.colour }} /></button>
+              {swatch === id && <div className="photo-colour-picker">
+                <input type="color" aria-label={'Colour value ' + name} value={m.colour} onChange={e => {
+                  const start = colourStart.current ??= drawingSession.current;
+                  update(colourSelection(start, [id], e.target.value));
+                }} />
+                <button type="button" aria-label="Close layer colour picker" onClick={() => { colourStart.current = null; setSwatch(null); }}>×</button>
+              </div>}
+            </div>}
+            <button type="button" aria-label={(hidden ? 'Show layer' : 'Hide layer')} title={(hidden ? 'Show ' : 'Hide ') + name}
+              onClick={() => {
+                update(id === 0 ? hideBase(drawingSession.current) : hideMark(drawingSession.current, history.marks.findIndex(v => v.id === id)));
+                setSelected(old => old.filter(v => v !== id));
+              }}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />
+                {hidden && <path d="M3 3l18 18" />}</svg></button>
+            {([['up', 1], ['down', -1]] as const).map(([direction, delta]) =>
+              <button key={direction} type="button" aria-label={'Move ' + name + ' ' + direction}
+                onClick={() => update(stepLayer(drawingSession.current, id, delta))}>{delta === 1 ? '↑' : '↓'}</button>)}
+            <button type="button" aria-label={'Delete ' + name} onClick={() => {
+              update(deleteMarks(drawingSession.current, id === 0 ? [] : [history.marks.findIndex(v => v.id === id)], id === 0));
+              setSelected(old => old.filter(v => v !== id));
+            }}>×</button>
+          </div>;
+        };
+        const seen = new Set<string>();
+        const folderRow = (id: string) => {
+          const folder = folders.find(f => f.id === id)!;
+          const members = order.filter(v => folderOf(history, v) === id);
+          return <div key={id}>
+            <div className="photo-layer-row photo-folder-row" data-folder-id={id}>
+              <input type="checkbox" aria-label={'Select ' + folder.name}
+                checked={members.length > 0 && members.every(v => selected.includes(v))}
+                onChange={() => selectRow(id, undefined, true)} />
+              <button type="button" className="photo-layer-select" onClick={e => selectRow(id, e)}>{folder.name}</button>
+              <button type="button" aria-label={'Delete ' + folder.name} onClick={() => update(deleteFolder(drawingSession.current, id))}>×</button>
+            </div>
+            <div className="photo-folder-members">{members.map(row)}</div>
+          </div>;
+        };
+        const result = order.flatMap(id => {
+          const folder = folderOf(history, id);
+          if (!folder) return [row(id)];
+          if (seen.has(folder)) return [];
+          seen.add(folder); return [folderRow(folder)];
+        });
+        return <>{folders.filter(f => !seen.has(f.id)).map(f => folderRow(f.id))}{result}</>;
+      })()}
+      <div className="photo-layer-root" data-layer-root>Drop here to move to top level</div>
       </div>
     </section>}
     {!readOnly && fullscreen && <button className="photo-fullscreen-exit" type="button" aria-label="Exit fullscreen"
