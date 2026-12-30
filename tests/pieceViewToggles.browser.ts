@@ -56,6 +56,8 @@ try {
       await button('Expand view').click();
       await page.waitForFunction(() => document.fullscreenElement?.classList.contains('photo-drawing-frame'));
       const surface = page.locator('.photo-drawing-frame');
+      await surface.locator('.photo-fullscreen-exit').waitFor();
+      assert.equal(await surface.getByRole('button', { name: 'Exit fullscreen', exact: true }).count(), 1);
       await surface.getByRole('button', { name: 'Controls', exact: true }).waitFor();
       await button('Editor').click();
       assert.equal(await button('Pencil').count(), 0);
@@ -106,8 +108,11 @@ try {
       await button('Expand view').click();
       await page.waitForFunction(() => document.fullscreenElement?.classList.contains('piece-viewer'));
       assert.ok(await page.locator('.piece-viewer').getByRole('button', { name: 'Controls', exact: true }).isVisible());
-      await button('Expand view').click();
+      assert.equal(await button('Expand view').count(), 1);
+      await button('Controls').click();
+      await button('Exit fullscreen').click();
       await page.waitForFunction(() => document.fullscreenElement === null);
+      await button('Controls').click();
       await button('Controls').click();
       assert.equal(await button('Editor').count(), 0);
       assert.equal(await button('Take screenshot').count(), 0);

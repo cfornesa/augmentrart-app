@@ -2,7 +2,7 @@ import { useFloatRepeat } from '../../components/scheme/MovementCross.js';
 import WallOverlay from '../../components/WallOverlay.js';
 import type { RoomSoundState } from '../../components/roomSound.js';
 import type { ReactNode } from 'react';
-import { useFrameCapture, useLoopingAudio, RoomSoundControls, useViewFullscreen } from '../../components/WallOverlay.js';
+import { useFrameCapture, useLoopingAudio, RoomSoundControls, useViewFullscreen, FullscreenExit } from '../../components/WallOverlay.js';
 import { initialRoomSound } from '../../components/roomSound.js';
 import { readSetting } from '../../../core/pieceRegistry.js';
 import { createPortal } from 'react-dom';
@@ -46,7 +46,7 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   const Mount = mountFor(piece, immersive);
   const chrome = <>
     <div className="piece-view-chrome"><Controls {...{ viewPiece: piece }} {...(!standalone || immersive ? { scheme: { controls, binding, sound: audioPath || controls.sound ? sound : undefined, changeSound: setSound } } : {})} {...{ instrumentControls: binding && <div className="exhibit-controls" style={{ display: 'contents' }}><InstrumentControls viewer={viewer} {...(audioPath || controls.sound ? { sound } : {})} binding={{ ...binding, slug, controls }} /></div> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
-      fullscreen={fullscreen} toggleFullscreen={() => void toggleFullscreen()} capture={capture}
+      fullscreen={fullscreen} hideFullscreen={photo && fullscreen} toggleFullscreen={() => void toggleFullscreen()} capture={capture}
       capturing={capturing} captureFailed={captureFailed}
       love={Love && <Love slug={piece.slug} />} download={OwnerAction && <OwnerAction slug={piece.slug} />} /></div>
     <div className="piece-view-toggles" role="group" aria-label="View options">
@@ -62,6 +62,7 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
     {standalone && !immersive && audioPath && <div className="piece-view-chrome"><RoomSoundControls state={sound} change={setSound} /></div>}
 
     {photo && fullscreen && surface.current ? createPortal(chrome, surface.current) : chrome}
+    {!photo && fullscreen && !controlsOn && <FullscreenExit exit={() => void toggleFullscreen()} />}
   </div>;
 }
 

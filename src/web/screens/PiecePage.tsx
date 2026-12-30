@@ -15,6 +15,7 @@ export type ControlProps = {
   slug: string;
   standalone: boolean;
   fullscreen: boolean;
+  hideFullscreen?: boolean;
   toggleFullscreen(): void;
   capture(): void;
   capturing: boolean;

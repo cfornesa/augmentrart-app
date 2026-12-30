@@ -31261,6 +31261,10 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 **Parent diagnosis** **CONFIRMED:** On main `529d94d74a0922ce4d0e2f12241a4e1123f86432`, the desktop editor thumbnail test failed at the same No thumbnail assertion on `augmentrart_s17_run_051738`. The fault predates this branch. Thumbnail code remains unchanged.
 
+**Fullscreen exit correction** **CONFIRMED:** The drawing surface renders its own Exit fullscreen button when fullscreen is active. The previous fix also portalled the shared ControlBar into the photo surface, bringing its Exit fullscreen button into the same element. The viewer now asks ControlBar to omit its fullscreen button while the photo surface owns fullscreen. The surface exit remains available with Controls off. Other views retain their fullscreen control and offer an exit when Controls is off.
+
+**Exit proof** **CONFIRMED:** `tests/pieceViewToggles.browser.ts` counts one exit button inside the photo fullscreen element and exercises the toggles and exit. Both widths passed on `augmentrart_s17_run_054159`. `photoSurface.browser.ts` passed at both widths on `augmentrart_s17_run_054151`. The suite passed 528, failed 0, skipped 0 on `augmentrart_s17_run_054133`. Type check, build, remaining photo specs and all six drag cases passed.
+
 #### Prompt S17-15.3: Merge
 
 - **Status:** Open
