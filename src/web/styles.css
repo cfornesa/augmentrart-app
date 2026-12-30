@@ -1603,3 +1603,6 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .piece-viewer--fullscreen { position: fixed; }
 .piece-viewer .photo-drawing { bottom: 60px; }
 .piece-viewer .photo-layers { bottom: 116px; }
+
+.photo-drawing-frame:fullscreen .photo-fullscreen-exit,
+.photo-drawing-frame--fullscreen .photo-fullscreen-exit { z-index: 10; right: auto; left: 8px; }

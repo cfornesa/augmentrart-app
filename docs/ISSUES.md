@@ -31255,6 +31255,12 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 **Ramifications** **CONFIRMED:** Controls remains available when the chrome is hidden. Editor state is retained when Controls is temporarily off. The piece details editor link follows the same visibility state. No toggle state is persisted.
 
+**Fullscreen correction** **CONFIRMED:** The toggles build passed the viewer to `useViewFullscreen` for every piece. The settled photo behavior targets the drawing surface. The check lane found `photoSurface.browser.ts` failing its fullscreen surface and view and embed checks at both widths. The first branch gate report missed this failure. Whether it missed the checks or ran a stale build is not established.
+
+**Fix and proof** **CONFIRMED:** Photo fullscreen targets the surface and places the shared chrome and toggles inside it. Other views target the viewer. The toggle spec checks the fullscreen element and the Controls and Editor actions on photos, and the viewer target on code and 3D views. The toggle spec passed at 375 and 1280 on `augmentrart_s17_run_051547`. The photo surface spec passed at both widths on `augmentrart_s17_run_051703`. All remaining photo specs and six drag cases passed, including the real-app drawing harness on `augmentrart_s17_run_051818`. The suite passed 528, failed 0, skipped 0 on `augmentrart_s17_run_051854`. Type check and `git diff --check` passed.
+
+**Parent diagnosis** **CONFIRMED:** On main `529d94d74a0922ce4d0e2f12241a4e1123f86432`, the desktop editor thumbnail test failed at the same No thumbnail assertion on `augmentrart_s17_run_051738`. The fault predates this branch. Thumbnail code remains unchanged.
+
 #### Prompt S17-15.3: Merge
 
 - **Status:** Open
