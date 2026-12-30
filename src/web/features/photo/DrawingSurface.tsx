@@ -31,7 +31,7 @@ function ToolIcon({ name }: { name: keyof typeof paths }) {
 }
 
 type SurfaceControls = { surfaceRef?: import('react').Ref<HTMLDivElement>; fullscreen?: boolean; exitFullscreen?: () => void };
-type Props = { piece: PieceDetail; children: ReactNode; readOnly?: boolean } & SurfaceControls;
+type Props = { piece: PieceDetail; children: ReactNode; readOnly?: boolean; editing?: boolean; onEditPermission?: (allowed: boolean) => void } & SurfaceControls;
 type Session = { signedIn: boolean; userId: string | null | undefined; getToken: () => Promise<string | null> };
 type Drawing = DrawingData & { owner: boolean; canSave: boolean; revision: number; png: string | null; base: string | null };
 type LocalDrawing = DrawingData & { version: 1; base: string | null };
@@ -47,7 +47,7 @@ export default function DrawingSurface(props: Props) {
   return configured && !props.readOnly ? <SignedInSurface {...props} /> : <Surface {...props} />;
 }
 
-function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, exitFullscreen }: Props & { session?: Session }) {
+function Surface({ piece, children, readOnly, editing = true, onEditPermission, session, surfaceRef, fullscreen, exitFullscreen }: Props & { session?: Session }) {
   const [drawing, setDrawing] = useState<Drawing | null>(null);
   const skipLoad = useRef(false);
   const base = useRef<HTMLCanvasElement | null>(null);
@@ -91,7 +91,18 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   const getToken = () => tokenReader.current?.();
   const userId = session?.userId;
   const setting = readSetting(piece.version.htmlCode, 'drawing');
-  const allowed = !readOnly && canDraw(setting, signedIn, Boolean(drawing?.owner));
+  const permitted = !readOnly && canDraw(setting, signedIn, Boolean(drawing?.owner));
+  const allowed = permitted && editing;
+  useEffect(() => {
+    onEditPermission?.(permitted || (!readOnly && Boolean(drawing?.owner && drawing.png)));
+  }, [permitted, readOnly, drawing?.owner, drawing?.png, onEditPermission]);
+  useEffect(() => {
+    if (!editing) {
+      stroke.current = null; dragCache.current = null;
+      setTool(null); setPanel(false); setPicker(null); setSwatch(null); setRenaming(null);
+      setOpacityKey(null); setPreviewBox(null); setSelected([]);
+    }
+  }, [editing]);
   const endpoint = '/api/photo/pieces/' + encodeURIComponent(piece.slug) + '/drawing';
   useEffect(() => {
     let live = true;
@@ -268,7 +279,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     if (loaded) setDirty(promoted.current || signature(history) !== baseline.current);
   }, [history, loaded, background, opacity]);
   async function save() {
-    if (!canvas.current || !drawing || !loaded || busy) return;
+    if (!editing || !allowed || !canvas.current || !drawing || !loaded || busy) return;
     const notice = ++noticeVersion.current;
     host.current?.dispatchEvent(new Event('photo:drawing-notice', { bubbles: true }));
     const report = (text: string) => { if (notice === noticeVersion.current) setMessage(text); };
@@ -305,6 +316,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     finally { setBusy(false); }
   }
   async function clear() {
+    if (!editing) return;
     if (local) {
       try { localStorage.removeItem(localKey); }
       catch { setMessage('Could not remove the drawing from this device.'); return; }
@@ -691,7 +703,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
           .map(([x, y], i) => <circle key={i} cx={x} cy={y} r={pixels.width / Math.max(rect.width, 1) * 4} />)}
       </svg>;
     })()}
-    {!readOnly && file && (allowed || (drawing?.owner && drawing.png)) && <div className="photo-drawing" aria-label="Drawing tools">
+    {!readOnly && editing && file && (allowed || (drawing?.owner && drawing.png)) && <div className="photo-drawing" aria-label="Drawing tools">
       <div className="photo-drawing-tools">
       {allowed && <>
       {tool && tool in sizes && <label className="photo-tool-size">{tool} size

@@ -1585,3 +1585,21 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .piece-viewer:has(.photo-drawing-frame) .overlay-dialog.scheme-settings[aria-label="Piece controls"] button:active {
   background: var(--page-accent-hover, #fff); color: var(--page-on-accent, #211837);
 }
+
+/* View options stay above the piece and remain available in fullscreen. */
+.piece-view-toggles {
+  position: absolute; left: 8px; bottom: 8px; z-index: 8;
+  display: flex; gap: 4px;
+}
+.piece-view-toggles button {
+  min-height: 44px; padding: 0 12px; border: 1px solid #777;
+  border-radius: 12px; background: #303034; color: white; cursor: pointer;
+}
+.piece-view-toggles button[aria-pressed="true"] { background: #49434f; }
+.piece-view-toggles button:focus-visible { outline: 3px solid #79c5ff; outline-offset: 2px; }
+.piece-view-chrome { display: contents; }
+.piece-viewer[data-controls="off"] :is(.piece-view-chrome, .immersive-tools, .world-gyro, .hand-steering-help) { display: none; }
+.piece-viewer { position: relative; }
+.piece-viewer--fullscreen { position: fixed; }
+.piece-viewer .photo-drawing { bottom: 60px; }
+.piece-viewer .photo-layers { bottom: 116px; }

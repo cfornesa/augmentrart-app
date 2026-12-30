@@ -31238,6 +31238,23 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 - **Status:** Open
 
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
+- **Branch:** feat/photo-view-toggles
+
+**1. Deliverables** **CONFIRMED:** Shared piece-view toggles, photo editing guards, piece details wiring and Playwright coverage were added.
+
+**2. Functionalities** **CONFIRMED:** Controls hides the view chrome. Editor appears for users with editing permission while Controls is on. Turning editing off removes drawing tools and the layers panel and blocks drawing and shortcuts. Viewing and screenshots remain available with Editor off. Reload restores both defaults.
+
+**3. Data structures and algorithms** **CONFIRMED:** The two booleans live in React view state. Photo permission follows the drawing setting and drawing response. Other pieces use the existing ownership check. No piece setting, drawing record or screenshot composition changes.
+
+**4. Testing** **CONFIRMED:** `pieceViewToggles.browser.ts` passed at 375 and 1280 px on `augmentrart_s17_run_045041`. It covers photo page and immersive views, permission denial, drawing and shortcut blocking, screenshots, reload, and code and 3D fixtures. The final `npm test` passed 528, failed 0, skipped 0 on `augmentrart_s17_run_045024`. `npm run check` and `git diff --check` passed. All photo browser proofs passed, including the six A and D drag cases for retina desktop, retina phone and large photos.
+
+**5. Criteria and pass test** **CONFIRMED:** V1–V5 passed in the toggle browser proof at both widths. V6 passed with 528 baseline tests, type check and six drag cases. The browser proofs used separate fresh databases.
+
+**Ramifications** **CONFIRMED:** Controls remains available when the chrome is hidden. Editor state is retained when Controls is temporarily off. The piece details editor link follows the same visibility state. No toggle state is persisted.
+
 #### Prompt S17-15.3: Merge
 
 - **Status:** Open

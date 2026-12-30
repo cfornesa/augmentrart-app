@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { useAuth } from '@clerk/react';
 import { PhotoPicker, NewPhotoPiece } from './features/photo/PhotoPicker';
 import SiteHeader from './components/SiteHeader';
 import ArtistWall from './features/wall/ArtistWall';
@@ -57,7 +59,21 @@ import CelestialSky from './features/sky/CelestialSky';
 import PauseSkySwitch from './features/sky/PauseSkySwitch';
 import SkyEditor from './features/sky/SkyEditor';
 function ComposedPieceViewer(props: ViewerProps) {
-  return <PieceViewer {...props} DrawingSurface={DrawingSurface} />;
+  return Boolean((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_CLERK_PUBLISHABLE_KEY) ? <OwnedPieceViewer {...props} /> : <PieceViewer {...props} DrawingSurface={DrawingSurface} />;
+}
+
+function OwnedPieceViewer(props: ViewerProps) {
+  const { isSignedIn, getToken } = useAuth();
+  const [ownedSlug, setOwnedSlug] = useState('');
+  useEffect(() => {
+    let current = true;
+    setOwnedSlug('');
+    if (isSignedIn) void getToken().then(async token => {
+      if (token && await ownsPiece(token, props.piece.slug) && current) setOwnedSlug(props.piece.slug);
+    }).catch(() => {});
+    return () => { current = false; };
+  }, [isSignedIn, getToken, props.piece.slug]);
+  return <PieceViewer {...props} mayEdit={isSignedIn && ownedSlug === props.piece.slug} DrawingSurface={DrawingSurface} />;
 }
 
 
