@@ -31125,7 +31125,7 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 ### S17-14: Photo surface corrections
 
-- **Status:** Open
+- **Status:** Closed
 - **Scope:** S17-14.1 builds the surface corrections. S17-14.2 covers the panel round. S17-14.3 covers merge.
 
 **1. Deliverables** **CONFIRMED:** This issue records the surface build and the remaining panel and merge prompts.
@@ -31136,13 +31136,13 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 **4. Testing** **CONFIRMED:** The surface build uses browser proofs at 375 and 1280 px and the full suite.
 
-**5. Criteria and pass test** **CONFIRMED:** T1–T5 govern the surface build. Panel and merge remain open.
+**5. Criteria and pass test** **CONFIRMED:** T1–T5 govern the surface build. The panel and merge gates are now closed.
 
 **Ramifications** **CONFIRMED:** The screenshot retains colour and alpha. The preview uses the frame colour.
 
 #### Prompt S17-14.1: Surface corrections
 
-- **Status:** Open
+- **Status:** Closed
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1 (prompt designation)
 - **Mode:** Medium
@@ -31161,7 +31161,7 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 #### Prompt S17-14.2: Panel round
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** **CONFIRMED:** Add layer opacity, square swatches, trash and folder icons, pointer row dragging, keyboard ordering and dialog styling. Keep the Move nudges and base colour limit.
 
@@ -31177,19 +31177,22 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 #### Prompt S17-14.3: Merge
 
-- **Status:** Open
+- **Status:** Closed
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
 
-**1. Deliverables** **ASSUMPTION:** Merge the approved surface and panel builds and reconcile documents.
+**1. Deliverables** **CONFIRMED:** Merged the panel and surface corrections on main in `89bdfda48b9c4b73f32140e11cf3e9228d164a68`. The ordered parents are `9896df03411c3b06f8cba8181cb1952c09a36c42` and `eca4969ba548d80fdfaf9ab8a10b0b7057fd89d6`.
 
-**2. Functionalities** **ASSUMPTION:** Preserve both builds' behavior.
+**2. Functionalities** **CONFIRMED:** The merged tree retains the tool sizes, constrained shapes, Cursor return, preview composite, layer opacity and pointer and keyboard ordering.
 
-**3. Data structures and algorithms** **ASSUMPTION:** Verify the merged drawing representation.
+**3. Data structures and algorithms** **CONFIRMED:** The existing drawing record retains marks and layout, including optional opacity and root ordering. No feature code was changed in the merge close-out.
 
-**4. Testing** **ASSUMPTION:** Run the full suite, type check and photo browser proofs.
+**4. Testing** **CONFIRMED:** The merged suite passed 526, 0 failed and 0 skipped on `augmentrart_s17_run_034439`. `npm run check` passed. Chromium launch was denied twice in the merge lane with macOS MachPortRendezvousServer Permission denied (1100). The Claude Code check lane passed every photo browser spec and six drag guard cases at 375 and 1280 px as applicable, each on a fresh database, with no console errors and a clean tree before and after. The local database creation sequence observed after the merge gate spans `augmentrart_s17_run_034659` through `augmentrart_s17_run_034924`; the check-lane handoff did not independently identify its database range. The general signed-in `tests/e2e/editor.spec.ts` skipped 10 tests because the named secrets source held no Clerk test keys. It is outside the photo scope. The photo editor `photoPicker.editor` spec ran and passed.
 
-**5. Criteria and pass test** **ASSUMPTION:** Owner sign-off and passing merge checks close the issue.
+**5. Criteria and pass test** **CONFIRMED:** The ordered merge parents, suite and type check passed. Muse accepted the stated general editor skip for this photo gate. Closing the four S17-14 status lines leaves 663 total, 3 Open, 657 Closed and 3 other.
 
-**Ramifications** **CONFIRMED:** Merge requires owner sign-off.
+**Ramifications** **CONFIRMED:** The browser proof was supplied by the separate check lane. Hosted sign-in and deployment remain outside this merge; redeployment is S17-07.9.
 
 ## Slice 18: Personal spaces and design
 
