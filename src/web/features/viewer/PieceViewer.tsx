@@ -2,9 +2,10 @@ import { useFloatRepeat } from '../../components/scheme/MovementCross.js';
 import WallOverlay from '../../components/WallOverlay.js';
 import type { RoomSoundState } from '../../components/roomSound.js';
 import type { ReactNode } from 'react';
-import { useFrameCapture, useLoopingAudio, RoomSoundControls, useViewFullscreen } from '../../components/WallOverlay.js';
+import { useFrameCapture, useLoopingAudio, RoomSoundControls, useViewFullscreen, FullscreenExit } from '../../components/WallOverlay.js';
 import { initialRoomSound } from '../../components/roomSound.js';
 import { readSetting } from '../../../core/pieceRegistry.js';
+import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { buildPieceDocument } from '../../../core/pieceDocument';
 import type { PieceDetail } from '../../api';
@@ -18,7 +19,7 @@ import { MovementCross, ZoomSlider, type Direction as CrossDirection } from '../
 import { useGyroscope } from '../../components/useGyroscope.js';
 import type { ViewerProps } from '../../screens/PiecePage';
 
-export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone, DrawingSurface }: ViewerProps & { DrawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void }> }) {
+export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone, DrawingSurface, mayEdit = false, viewOptions }: ViewerProps & { mayEdit?: boolean; DrawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void; editing?: boolean; onEditPermission?: (allowed: boolean) => void }> }) {
   const slug = piece.slug;
   const audioPath = readSetting(piece.version.htmlCode, 'recurring-audio');
   const [sound, setSound] = useState(initialRoomSound);
@@ -33,20 +34,35 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   const viewer = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const photo = readSetting(piece.version.htmlCode, 'piece-type') === 'photo';
+  const [localControls, setLocalControls] = useState(true);
+  const [localEditor, setLocalEditor] = useState(true);
+  const { controlsOn, editorOn, setControlsOn, setEditorOn } = viewOptions ?? {
+    controlsOn: localControls, editorOn: localEditor, setControlsOn: setLocalControls, setEditorOn: setLocalEditor,
+  };
+  const [photoPermission, setPhotoPermission] = useState(false);
+  const canEdit = photo ? photoPermission : mayEdit;
   const { fullscreen, toggle: toggleFullscreen } = useViewFullscreen(photo ? surface : viewer);
   const { capture, capturing, captureFailed } = useFrameCapture(frame, slug);
   const Mount = mountFor(piece, immersive);
-  return <div ref={viewer} className={`piece-viewer${standalone ? ' piece-viewer--standalone' : ''}${fullscreen ? ' piece-viewer--fullscreen' : ''}`}>
-    <Mount drawingSurface={DrawingSurface} surfaceRef={surface} fullscreen={photo && fullscreen}
+  const chrome = <>
+    <div className="piece-view-chrome"><Controls {...{ viewPiece: piece }} {...(!standalone || immersive ? { scheme: { controls, binding, sound: audioPath || controls.sound ? sound : undefined, changeSound: setSound } } : {})} {...{ instrumentControls: binding && <div className="exhibit-controls" style={{ display: 'contents' }}><InstrumentControls viewer={viewer} {...(audioPath || controls.sound ? { sound } : {})} binding={{ ...binding, slug, controls }} /></div> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
+      fullscreen={fullscreen} hideFullscreen={photo && fullscreen} toggleFullscreen={() => void toggleFullscreen()} capture={capture}
+      capturing={capturing} captureFailed={captureFailed}
+      love={Love && <Love slug={piece.slug} />} download={OwnerAction && <OwnerAction slug={piece.slug} />} /></div>
+    <div className="piece-view-toggles" role="group" aria-label="View options">
+      <button type="button" aria-pressed={controlsOn} onClick={() => setControlsOn(on => !on)}>Controls</button>
+      {controlsOn && canEdit && <button type="button" aria-pressed={editorOn} onClick={() => setEditorOn(on => !on)}>Editor</button>}
+    </div>
+  </>;
+  return <div ref={viewer} data-controls={controlsOn ? 'on' : 'off'} className={`piece-viewer${standalone ? ' piece-viewer--standalone' : ''}${fullscreen ? ' piece-viewer--fullscreen' : ''}`}>
+    <Mount drawingSurface={DrawingSurface} surfaceRef={surface} editing={controlsOn && editorOn} onEditPermission={setPhotoPermission} fullscreen={photo && fullscreen}
       exitFullscreen={() => void toggleFullscreen()} piece={piece} frame={frame} resetKey={resetKey} sound={sound} changeSound={setSound}
       {...(OwnerAction ? { download: <OwnerAction slug={piece.slug} /> } : {})} />
     {standalone && binding?.hand && <p className="hand-steering-help">Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
-    {standalone && !immersive && audioPath && <RoomSoundControls state={sound} change={setSound} />}
+    {standalone && !immersive && audioPath && <div className="piece-view-chrome"><RoomSoundControls state={sound} change={setSound} /></div>}
 
-    <Controls {...{ viewPiece: piece }} {...(!standalone || immersive ? { scheme: { controls, binding, sound: audioPath || controls.sound ? sound : undefined, changeSound: setSound } } : {})} {...{ instrumentControls: binding && <div className="exhibit-controls" style={{ display: 'contents' }}><InstrumentControls viewer={viewer} {...(audioPath || controls.sound ? { sound } : {})} binding={{ ...binding, slug, controls }} /></div> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
-      fullscreen={fullscreen} toggleFullscreen={() => void toggleFullscreen()} capture={capture}
-      capturing={capturing} captureFailed={captureFailed}
-      love={Love && <Love slug={piece.slug} />} download={OwnerAction && <OwnerAction slug={piece.slug} />} />
+    {photo && fullscreen && surface.current ? createPortal(chrome, surface.current) : chrome}
+    {!photo && fullscreen && !controlsOn && <FullscreenExit exit={() => void toggleFullscreen()} />}
   </div>;
 }
 
@@ -56,12 +72,12 @@ type Props = {
   resetKey: number;
 };
 
-type MountProps = Props & { surfaceRef: RefObject<HTMLDivElement | null>; fullscreen: boolean; exitFullscreen: () => void; drawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void }>; sound: RoomSoundState; changeSound(sound: RoomSoundState): void; download?: ReactNode };
+type MountProps = Props & { editing: boolean; onEditPermission: (allowed: boolean) => void; surfaceRef: RefObject<HTMLDivElement | null>; fullscreen: boolean; exitFullscreen: () => void; drawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void; editing?: boolean; onEditPermission?: (allowed: boolean) => void }>; sound: RoomSoundState; changeSound(sound: RoomSoundState): void; download?: ReactNode };
 
-function RegularForm({ piece, frame, drawingSurface: Surface, surfaceRef, fullscreen, exitFullscreen }: MountProps) {
+function RegularForm({ piece, frame, drawingSurface: Surface, surfaceRef, fullscreen, exitFullscreen, editing, onEditPermission }: MountProps) {
   const content = <PieceFrame piece={piece} viewerFrame={frame} />;
   return Surface && readSetting(piece.version.htmlCode, 'piece-type') === 'photo'
-    ? <Surface piece={piece} surfaceRef={surfaceRef} fullscreen={fullscreen} exitFullscreen={exitFullscreen}>{content}</Surface> : content;
+    ? <Surface piece={piece} editing={editing} onEditPermission={onEditPermission} surfaceRef={surfaceRef} fullscreen={fullscreen} exitFullscreen={exitFullscreen}>{content}</Surface> : content;
 }
 
 export function mountFor(piece: PieceDetail, immersive: boolean) {

@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Poin
 import { readSetting } from '../../../core/pieceRegistry.js';
 import type { PieceDetail } from '../../api.js';
 import { apiFetch } from '../../request.js';
-import { rootRows, moveRoot, layerOpacity, setLayerOpacity, addFolder, deleteFolder, folderOf, layerOrder, placeLayer, stepLayer, addMark, appendPoint, colourSelection, moveSelection, selectionBounds, transformSelection, type BaseTransform, clearMarks, createSession, defaultBackground, deleteMarks, hideBase, hideMark, reorderMark, eraseDrawing, hitMark, markBounds, redo, undo, validDrawingData, validPngSize, useLocalDrawing, type DrawingData, type DrawingSession, type MarkInput, type MarkKind, type Erase } from '../../../core/photoDrawingSession.js';
+import { renameLayer, copyLayers, pasteLayers, type LayerClipboard, rootRows, moveRoot, layerOpacity, setLayerOpacity, addFolder, deleteFolder, folderOf, layerOrder, placeLayer, stepLayer, addMark, appendPoint, colourSelection, moveSelection, selectionBounds, transformSelection, type BaseTransform, clearMarks, createSession, defaultBackground, deleteMarks, hideBase, hideMark, reorderMark, eraseDrawing, hitMark, markBounds, redo, undo, validDrawingData, validPngSize, useLocalDrawing, type DrawingData, type DrawingSession, type MarkInput, type MarkKind, type Erase } from '../../../core/photoDrawingSession.js';
 import { paintLayers, paintStack } from './paintDrawing.js';
 import { canDraw, containRect, drawingPoint, drawingSize, type DrawingPoint } from './drawing.js';
 
@@ -31,7 +31,7 @@ function ToolIcon({ name }: { name: keyof typeof paths }) {
 }
 
 type SurfaceControls = { surfaceRef?: import('react').Ref<HTMLDivElement>; fullscreen?: boolean; exitFullscreen?: () => void };
-type Props = { piece: PieceDetail; children: ReactNode; readOnly?: boolean } & SurfaceControls;
+type Props = { piece: PieceDetail; children: ReactNode; readOnly?: boolean; editing?: boolean; onEditPermission?: (allowed: boolean) => void } & SurfaceControls;
 type Session = { signedIn: boolean; userId: string | null | undefined; getToken: () => Promise<string | null> };
 type Drawing = DrawingData & { owner: boolean; canSave: boolean; revision: number; png: string | null; base: string | null };
 type LocalDrawing = DrawingData & { version: 1; base: string | null };
@@ -47,7 +47,7 @@ export default function DrawingSurface(props: Props) {
   return configured && !props.readOnly ? <SignedInSurface {...props} /> : <Surface {...props} />;
 }
 
-function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, exitFullscreen }: Props & { session?: Session }) {
+function Surface({ piece, children, readOnly, editing = true, onEditPermission, session, surfaceRef, fullscreen, exitFullscreen }: Props & { session?: Session }) {
   const [drawing, setDrawing] = useState<Drawing | null>(null);
   const skipLoad = useRef(false);
   const base = useRef<HTMLCanvasElement | null>(null);
@@ -55,6 +55,9 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   const [history, setHistory] = useState(drawingSession.current);
   const [selected, setSelected] = useState<number[]>([]);
   const [panel, setPanel] = useState(false);
+  const [renaming, setRenaming] = useState<number | string | null>(null);
+  const [renameText, setRenameText] = useState('');
+  const clipboard = useRef<LayerClipboard | null>(null);
   const lastRow = useRef<number | string | null>(null);
   const draggedRow = useRef<number | string | null>(null);
   const suppressRowClick = useRef(false);
@@ -88,7 +91,18 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
   const getToken = () => tokenReader.current?.();
   const userId = session?.userId;
   const setting = readSetting(piece.version.htmlCode, 'drawing');
-  const allowed = !readOnly && canDraw(setting, signedIn, Boolean(drawing?.owner));
+  const permitted = !readOnly && canDraw(setting, signedIn, Boolean(drawing?.owner));
+  const allowed = permitted && editing;
+  useEffect(() => {
+    onEditPermission?.(permitted || (!readOnly && Boolean(drawing?.owner && drawing.png)));
+  }, [permitted, readOnly, drawing?.owner, drawing?.png, onEditPermission]);
+  useEffect(() => {
+    if (!editing) {
+      stroke.current = null; dragCache.current = null;
+      setTool(null); setPanel(false); setPicker(null); setSwatch(null); setRenaming(null);
+      setOpacityKey(null); setPreviewBox(null); setSelected([]);
+    }
+  }, [editing]);
   const endpoint = '/api/photo/pieces/' + encodeURIComponent(piece.slug) + '/drawing';
   useEffect(() => {
     let live = true;
@@ -176,7 +190,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
 
   const pixels = photo && drawingSize(photo.width, photo.height);
   function data(s = drawingSession.current): DrawingData {
-    return { folders: s.folders, layerOrder: s.layerOrder, baseFolderId: s.baseFolderId, baseOpacity: s.baseOpacity, rootOrder: s.rootOrder, baseTransform: s.baseTransform, marks: s.marks, baseErase: s.baseErase, baseHidden: s.baseHidden, background: { colour: background, opacity } };
+    return { baseRemoved: Boolean(!s.basePresent && s.marks.some(m => m.kind === 'picture')), folders: s.folders, layerOrder: s.layerOrder, baseFolderId: s.baseFolderId, baseOpacity: s.baseOpacity, rootOrder: s.rootOrder, baseTransform: s.baseTransform, marks: s.marks, baseErase: s.baseErase, baseHidden: s.baseHidden, background: { colour: background, opacity } };
   }
   function signature(s = drawingSession.current, bg = { colour: background, opacity }) {
     return JSON.stringify({ ...data(s), background: bg, basePresent: s.basePresent });
@@ -194,9 +208,9 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     if (cache) {
       ctx.drawImage(cache.below, 0, 0);
       const moving = session.marks[cache.index];
-      if (moving) paintLayers(ctx, [moving], null, [], false, layer);
+      if (moving) paintLayers(ctx, [moving], null, [], false, layer, undefined, base.current);
       ctx.drawImage(cache.above, 0, 0);
-    } else paintStack(ctx, session, session.basePresent ? base.current : null, layer);
+    } else paintStack(ctx, session, base.current, layer);
   }
   useEffect(() => {
     if (skipLoad.current) { skipLoad.current = false; return; }
@@ -226,7 +240,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     }
     serverBase.current = !stored && Boolean(baseImage);
     promoted.current = Boolean(stored && canSave);
-    const session = { ...createSession(record.marks ?? [], Boolean(baseImage), record.baseErase ?? [], record.baseHidden ?? false), baseTransform: record.baseTransform, folders: record.folders, layerOrder: record.layerOrder, baseFolderId: record.baseFolderId, baseOpacity: record.baseOpacity, rootOrder: record.rootOrder };
+    const session = { ...createSession(record.marks ?? [], Boolean(baseImage) && !record.baseRemoved, record.baseErase ?? [], record.baseHidden ?? false), baseTransform: record.baseTransform, folders: record.folders, layerOrder: record.layerOrder, baseFolderId: record.baseFolderId, baseOpacity: record.baseOpacity, rootOrder: record.rootOrder };
     update(session); setBackground(record.background?.colour ?? '#ffffff'); setOpacity(record.background?.opacity ?? 100);
     const ready = () => {
       if (!live) return;
@@ -265,7 +279,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     if (loaded) setDirty(promoted.current || signature(history) !== baseline.current);
   }, [history, loaded, background, opacity]);
   async function save() {
-    if (!canvas.current || !drawing || !loaded || busy) return;
+    if (!editing || !allowed || !canvas.current || !drawing || !loaded || busy) return;
     const notice = ++noticeVersion.current;
     host.current?.dispatchEvent(new Event('photo:drawing-notice', { bubbles: true }));
     const report = (text: string) => { if (notice === noticeVersion.current) setMessage(text); };
@@ -275,7 +289,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
       if (!validDrawingData(record)) { report('Drawing limit reached.'); return; }
       const flat = canvas.current.toDataURL('image/png').split(',')[1]!;
       if (!validPngSize(flat)) { report('Drawing limit reached.'); return; }
-      const baseImage = drawingSession.current.basePresent && base.current ? base.current.toDataURL('image/png').split(',')[1]! : null;
+      const baseImage = (drawingSession.current.basePresent || record.marks.some(m => m.kind === 'picture')) && base.current ? base.current.toDataURL('image/png').split(',')[1]! : null;
       if (baseImage && !validPngSize(baseImage)) { report('Drawing limit reached.'); return; }
       if (!canSave) {
         localStorage.setItem(localKey, JSON.stringify({ version: 1, ...record, base: baseImage }));
@@ -302,6 +316,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     finally { setBusy(false); }
   }
   async function clear() {
+    if (!editing) return;
     if (local) {
       try { localStorage.removeItem(localKey); }
       catch { setMessage('Could not remove the drawing from this device.'); return; }
@@ -493,6 +508,45 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     update(direction === 'undo' ? undo(drawingSession.current) : redo(drawingSession.current));
     setSelected([]); setPreviewBox(null);
   }
+  useEffect(() => {
+    if (!allowed || !loaded || readOnly) return;
+    function key(event: globalThis.KeyboardEvent) {
+      const target = event.target;
+      if (!(event.metaKey || event.ctrlKey) || event.altKey ||
+          (target instanceof Element && target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))) return;
+      const k = event.key.toLowerCase();
+      if (!['c','v','z','y','s'].includes(k)) return;
+      if (k === 'y' && !event.ctrlKey) return;
+      if (k === 'c') {
+        if (pixels && selected.length) clipboard.current = copyLayers(drawingSession.current, selected, pixels);
+      } else if (k === 'v') {
+        if (clipboard.current && !busy) {
+          const result = pasteLayers(drawingSession.current, clipboard.current);
+          if (validDrawingData(data(result.session))) { update(result.session); setSelected(result.selected); }
+        }
+      } else if (k === 's') { if (!busy) void save(); }
+      else historyStep(k === 'y' || event.shiftKey ? 'redo' : 'undo');
+      event.preventDefault(); event.stopPropagation();
+    }
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  });
+  function finishRename(cancel = false) {
+    if (renaming !== null && !cancel) update(renameLayer(drawingSession.current, renaming, renameText));
+    setRenaming(null);
+  }
+  function rowName(id: number | string, name: string, click: (e: import('react').MouseEvent<HTMLButtonElement>) => void) {
+    return renaming === id ? <input autoFocus className="photo-layer-name-input" aria-label="Layer name" maxLength={80}
+      value={renameText} onFocus={e => e.currentTarget.select()} onChange={e => setRenameText(e.target.value)}
+      onBlur={() => finishRename()} onKeyDown={e => {
+        e.stopPropagation();
+        if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); finishRename(e.key === 'Escape'); }
+      }} /> : <button type="button" className="photo-layer-select" onClick={click}
+        onDoubleClick={id === 0 ? undefined : () => { setRenameText(name); setRenaming(id); }}>{name}</button>;
+  }
+  function renameButton(id: number | string, name: string) {
+    return id !== 0 && <button type="button" aria-label={'Rename ' + name} onClick={() => { setRenameText(name); setRenaming(id); }}>Rename</button>;
+  }
   function nudge(dx: number, dy: number) {
     colourStart.current = null;
     const target = canvas.current;
@@ -634,7 +688,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
     <div className="photo-background" data-photo-background={background} data-photo-opacity={opacity} aria-hidden="true">
       {rect && <div style={{ ...rect, boxShadow: '0 0 0 100vmax ' + background + Math.round(opacity * 255 / 100).toString(16).padStart(2, '0') + ', 0 0 0 100vmax #080710' }} />}
     </div>
-    {pixels && rect && <canvas ref={canvas} width={pixels.width} height={pixels.height}
+    {pixels && rect && <canvas ref={canvas} title="Copy Ctrl/Cmd+C, paste Ctrl/Cmd+V, undo Ctrl/Cmd+Z, redo Ctrl/Cmd+Shift+Z or Ctrl+Y, save Ctrl/Cmd+S" width={pixels.width} height={pixels.height}
       className="photo-drawing-canvas" tabIndex={allowed && loaded ? 0 : -1} aria-label="Photo drawing"
       onKeyDown={nudgeKeys}
       style={{ ...rect, pointerEvents: allowed && loaded && tool ? 'auto' : 'none', touchAction: allowed && tool ? 'none' : 'auto' }}
@@ -649,7 +703,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
           .map(([x, y], i) => <circle key={i} cx={x} cy={y} r={pixels.width / Math.max(rect.width, 1) * 4} />)}
       </svg>;
     })()}
-    {!readOnly && file && (allowed || (drawing?.owner && drawing.png)) && <div className="photo-drawing" aria-label="Drawing tools">
+    {!readOnly && editing && file && (allowed || (drawing?.owner && drawing.png)) && <div className="photo-drawing" aria-label="Drawing tools">
       <div className="photo-drawing-tools">
       {allowed && <>
       {tool && tool in sizes && <label className="photo-tool-size">{tool} size
@@ -709,7 +763,7 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
         const folders = history.folders ?? [];
         const names = (id: number) => {
           const m = history.marks.find(v => v.id === id);
-          return m ? m.kind[0]!.toUpperCase() + m.kind.slice(1) + ' ' + id : 'Earlier drawing';
+          return m ? m.name ?? (m.kind[0]!.toUpperCase() + m.kind.slice(1) + ' ' + id) : 'Earlier drawing';
         };
         const row = (id: number) => {
           const m = history.marks.find(v => v.id === id), name = names(id);
@@ -718,9 +772,10 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
             {...rowDrag(id)}>
             <input type="checkbox" aria-label={'Select ' + name} checked={selected.includes(id)}
               onChange={() => selectRow(id, undefined, true)} />
-            <button type="button" className="photo-layer-select" onClick={e => selectRow(id, e)}>{name}</button>
+            {rowName(id, name, e => selectRow(id, e))}
+            {renameButton(id, name)}
             {m && <div className="photo-layer-colour">
-              <button type="button" aria-label={'Colour ' + name} title={'Colour ' + name}
+              <button type="button" className="photo-layer-colour-button" aria-label={'Colour ' + name} title={'Colour ' + name}
                 onClick={() => { colourStart.current = null; setSwatch(swatch === id ? null : id); }}>
                 <span className="photo-layer-chip" style={{ background: m.colour }} /></button>
               {swatch === id && <div className="photo-colour-picker">
@@ -753,7 +808,8 @@ function Surface({ piece, children, readOnly, session, surfaceRef, fullscreen, e
               <input type="checkbox" aria-label={'Select ' + folder.name}
                 checked={members.length > 0 && members.every(v => selected.includes(v))}
                 onChange={() => selectRow(id, undefined, true)} />
-              <button type="button" className="photo-layer-select" onClick={e => selectRow(id, e)}>{folder.name}</button>
+              {rowName(id, folder.name, e => selectRow(id, e))}
+              {renameButton(id, folder.name)}
               {opacityControl(id, folder.name)}
               <button type="button" aria-label={'Delete layer ' + folder.name} onClick={() => update(deleteFolder(drawingSession.current, id))}><ToolIcon name="Trash" /></button>
             </div>

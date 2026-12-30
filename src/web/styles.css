@@ -1564,3 +1564,45 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 .photo-layer-opacity { position: static; }
 .photo-opacity-picker { top: 100%; bottom: auto; left: auto; right: 0; z-index: 11; align-items: center; }
 .photo-opacity-picker output { font-variant-numeric: tabular-nums; }
+
+/* The chip is a block with an explicit, non-shrinking square box. */
+.photo-layers .photo-layer-colour-button {
+  width: 44px; height: 44px; min-width: 44px; padding: 0; flex: 0 0 44px;
+  display: grid; place-items: stretch; border: 0; border-radius: 0;
+}
+.photo-layer-colour-button .photo-layer-chip { display: block; width: 100%; height: 100%; }
+.photo-layer-name-input { flex: 1; min-width: 0; width: 0; }
+/* Match the workspace dialog and secondary button styles. */
+.piece-viewer:has(.photo-drawing-frame) .overlay-dialog.scheme-settings[aria-label="Piece controls"] {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.45);
+}
+.piece-viewer:has(.photo-drawing-frame) .overlay-dialog.scheme-settings[aria-label="Piece controls"] button {
+  border: 1px solid rgba(229,219,255,.22); border-radius: 999px;
+  background: transparent; color: var(--page-text, #eee8ff);
+}
+.piece-viewer:has(.photo-drawing-frame) .overlay-dialog.scheme-settings[aria-label="Piece controls"] button:hover { background: rgba(255,255,255,.08); }
+.piece-viewer:has(.photo-drawing-frame) .overlay-dialog.scheme-settings[aria-label="Piece controls"] button:active {
+  background: var(--page-accent-hover, #fff); color: var(--page-on-accent, #211837);
+}
+
+/* View options stay above the piece and remain available in fullscreen. */
+.piece-view-toggles {
+  position: absolute; left: 8px; bottom: 8px; z-index: 8;
+  display: flex; gap: 4px;
+}
+.piece-view-toggles button {
+  min-height: 44px; padding: 0 12px; border: 1px solid #777;
+  border-radius: 12px; background: #303034; color: white; cursor: pointer;
+}
+.piece-view-toggles button[aria-pressed="true"] { background: #49434f; }
+.piece-view-toggles button:focus-visible { outline: 3px solid #79c5ff; outline-offset: 2px; }
+.piece-view-chrome { display: contents; }
+.piece-viewer[data-controls="off"] :is(.piece-view-chrome, .immersive-tools, .world-gyro, .hand-steering-help) { display: none; }
+.piece-viewer { position: relative; }
+.piece-viewer--fullscreen { position: fixed; }
+.piece-viewer .photo-drawing { bottom: 60px; }
+.piece-viewer .photo-layers { bottom: 116px; }
+
+.photo-drawing-frame:fullscreen .photo-fullscreen-exit,
+.photo-drawing-frame--fullscreen .photo-fullscreen-exit { z-index: 10; right: auto; left: 8px; }

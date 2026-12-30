@@ -42,7 +42,7 @@ export function createDrawingRoutes(store: PhotoDrawingStore, readers: ArtistRea
       if (!flat || !base) return res.status(400).json({ error: 'invalid_drawing' });
       const { marks, baseErase, baseHidden, baseTransform, background } = body;
       const result = await store.save(req.params.slug!, artist, Number(revision),
-        { png: flat, base, marks, baseErase, baseHidden, baseTransform, background, folders: body.folders, layerOrder: body.layerOrder, baseFolderId: body.baseFolderId, baseOpacity: body.baseOpacity, rootOrder: body.rootOrder } as import('../../db/photoDrawingStore.js').DrawingSave, photoId);
+        { png: flat, base, marks, baseErase, baseHidden, baseTransform, background, folders: body.folders, layerOrder: body.layerOrder, baseFolderId: body.baseFolderId, baseOpacity: body.baseOpacity, rootOrder: body.rootOrder, baseRemoved: body.baseRemoved } as import('../../db/photoDrawingStore.js').DrawingSave, photoId);
       if (result === 'not_found') return res.status(404).json({ error: result });
       if (result === 'forbidden') return res.status(403).json({ error: result });
       if (result === 'stale') return res.status(409).json({ error: result });

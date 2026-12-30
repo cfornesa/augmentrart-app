@@ -10,7 +10,7 @@ import type { PieceDetail } from '../../api.js';
 import type { ControlProps } from '../../screens/PiecePage.js';
 import { Link } from 'react-router';
 
-export default function ControlBar({ slug, standalone, fullscreen, toggleFullscreen, capture, capturing, captureFailed, love, download, resetView, instrumentControls, scheme, viewPiece }: {
+export default function ControlBar({ slug, standalone, fullscreen, hideFullscreen, toggleFullscreen, capture, capturing, captureFailed, love, download, resetView, instrumentControls, scheme, viewPiece }: {
   scheme?: ControlProps['scheme'];
   viewPiece?: PieceDetail;
   instrumentControls?: ReactNode;
@@ -18,6 +18,7 @@ export default function ControlBar({ slug, standalone, fullscreen, toggleFullscr
   slug: string;
   standalone: boolean;
   fullscreen: boolean;
+  hideFullscreen?: boolean;
   toggleFullscreen(): void;
   capture(): void;
   capturing: boolean;
@@ -26,7 +27,7 @@ export default function ControlBar({ slug, standalone, fullscreen, toggleFullscr
   download?: ReactNode;
 }) {
   const controls = pieceControls(standalone ? (resetView ? 'gallery' : 'standalone') : 'regular');
-  if (scheme) return <PieceScheme slug={slug} fullscreen={fullscreen} toggleFullscreen={toggleFullscreen}
+  if (scheme) return <PieceScheme slug={slug} fullscreen={fullscreen} hideFullscreen={hideFullscreen} toggleFullscreen={toggleFullscreen}
     capture={capture} capturing={capturing} captureFailed={captureFailed} download={download}
     instrumentControls={instrumentControls} resetView={resetView} scheme={scheme} {...(viewPiece ? { viewPiece } : {})} />;
   return <StandaloneBar>{/* Standalone instruments retain their existing controls. */}
@@ -37,7 +38,7 @@ export default function ControlBar({ slug, standalone, fullscreen, toggleFullscr
     {controls.includes('reset') && resetView && <button className="button--secondary" type="button" onClick={resetView}>Reset view</button>}
     {instrumentControls}
     {controls.includes('download') && download}
-    {controls.includes('fullscreen') && <button className="button--secondary" type="button" onClick={toggleFullscreen}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>}
+    {!hideFullscreen && controls.includes('fullscreen') && <button className="button--secondary" type="button" onClick={toggleFullscreen}>{fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>}
     {controls.includes('love') && love}
     {controls.includes('capture') && <ScreenshotButton capture={capture} capturing={capturing} captureFailed={captureFailed} />}
   </div></StandaloneBar>;
@@ -83,8 +84,8 @@ function icon(path: string) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>;
 }
 
-function PieceScheme({ slug, fullscreen, toggleFullscreen, capture, capturing, captureFailed, download,
-  instrumentControls, resetView, scheme, viewPiece }: Pick<ControlProps, 'slug' | 'fullscreen' | 'toggleFullscreen' | 'capture' | 'capturing' | 'captureFailed' | 'download' | 'scheme'> & {
+function PieceScheme({ slug, fullscreen, hideFullscreen, toggleFullscreen, capture, capturing, captureFailed, download,
+  instrumentControls, resetView, scheme, viewPiece }: Pick<ControlProps, 'slug' | 'fullscreen' | 'hideFullscreen' | 'toggleFullscreen' | 'capture' | 'capturing' | 'captureFailed' | 'download' | 'scheme'> & {
     instrumentControls?: ReactNode; resetView?: () => void; viewPiece?: PieceDetail; scheme: NonNullable<ControlProps['scheme']>;
   }) {
   const [openDialog, setOpenDialog] = useState<OverlayDialog>(null);
@@ -152,8 +153,8 @@ function PieceScheme({ slug, fullscreen, toggleFullscreen, capture, capturing, c
       <IconButton name="Piece controls" icon={icon(paths.settings)} buttonRef={toggle}
         pressed={open} onClick={hasPanel ? () => setOpenDialog(open ? null : 'settings') : undefined} />
       <IconButton name="Hand gesture guide" icon={<span>?</span>} onClick={() => setOpenDialog('guide')} />
-        <IconButton name="Expand view" icon={icon(paths.expand)} pressed={fullscreen}
-        onClick={() => { setOpenDialog(null); toggleFullscreen(); }} />
+        {!hideFullscreen && <IconButton name="Expand view" icon={icon(paths.expand)} pressed={fullscreen}
+        onClick={() => { setOpenDialog(null); toggleFullscreen(); }} />}
     </ButtonGroup>
     {open && <OverlayDialogPanel title="Piece controls" close={() => setOpenDialog(null)}>
       <SettingsLinks open={dialog => { directMic.current = false; setOpenDialog(dialog); }} sound={Boolean(sound)} piano={Boolean(instrumentControls && scheme.binding && scheme.binding.instrument !== 'none' || scheme.binding?.soundInstrument)}

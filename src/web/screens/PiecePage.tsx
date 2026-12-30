@@ -15,6 +15,7 @@ export type ControlProps = {
   slug: string;
   standalone: boolean;
   fullscreen: boolean;
+  hideFullscreen?: boolean;
   toggleFullscreen(): void;
   capture(): void;
   capturing: boolean;
@@ -23,7 +24,15 @@ export type ControlProps = {
   download?: ReactNode;
 };
 
+export type ViewOptions = {
+  controlsOn: boolean;
+  editorOn: boolean;
+  setControlsOn: (update: (on: boolean) => boolean) => void;
+  setEditorOn: (update: (on: boolean) => boolean) => void;
+};
+
 export type ViewerProps = {
+  viewOptions?: ViewOptions;
   piece: PieceDetail;
   Controls: ComponentType<ControlProps>;
   Love?: ComponentType<{ slug: string }>;
@@ -42,12 +51,17 @@ export default function PiecePage({ Controls, Viewer, OwnerAction, Love, Embed, 
   Embed?: EmbedControl;
 }) {
   const { slug = '' } = useParams();
+  const [controlsOn, setControlsOn] = useState(true);
+  const [editorOn, setEditorOn] = useState(true);
+  const viewOptions = { controlsOn, editorOn, setControlsOn, setEditorOn };
   const [piece, setPiece] = useState<PieceDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
     let current = true;
+    setControlsOn(true);
+    setEditorOn(true);
     setLoading(true);
     setError(false);
     setPiece(null);
@@ -75,9 +89,9 @@ export default function PiecePage({ Controls, Viewer, OwnerAction, Love, Embed, 
 
   const immersive = standalone && new URLSearchParams(window.location.search).get('form') === 'immersive';
   if (standalone) return <main className="standalone-view">
-    <Viewer key={piece.slug} piece={piece} Controls={Controls} Love={Love} OwnerAction={OwnerAction} standalone />
+    <Viewer key={piece.slug} viewOptions={viewOptions} piece={piece} Controls={Controls} Love={Love} OwnerAction={OwnerAction} standalone />
     {Embed && <Embed slug={piece.slug} immersive={immersive} pagePath={`/view/${encodeURIComponent(piece.slug)}${immersive ? '?form=immersive' : ''}`} />}
-    <PieceInfoCard piece={piece} Love={Love} ownerAvailable={Boolean(OwnerAction)} />
+    <PieceInfoCard piece={piece} Love={Love} ownerAvailable={Boolean(OwnerAction)} editingVisible={controlsOn && editorOn} />
   </main>;
 
   return (
@@ -85,9 +99,9 @@ export default function PiecePage({ Controls, Viewer, OwnerAction, Love, Embed, 
       <nav className="piece-page__topline" aria-label="Piece navigation">
         <Link to="/">← Back to the universe</Link>
       </nav>
-      <Viewer key={piece.slug} piece={piece} Controls={Controls} Love={Love} OwnerAction={OwnerAction} standalone={standalone} />
+      <Viewer key={piece.slug} viewOptions={viewOptions} piece={piece} Controls={Controls} Love={Love} OwnerAction={OwnerAction} standalone={standalone} />
       {Embed && <Embed slug={piece.slug} />}
-      <PieceInfoCard piece={piece} Love={Love} ownerAvailable={Boolean(OwnerAction)} />
+      <PieceInfoCard piece={piece} Love={Love} ownerAvailable={Boolean(OwnerAction)} editingVisible={controlsOn && editorOn} />
     </main>
   );
 }
@@ -114,8 +128,8 @@ function OwnedInfo({ slug, children }: { slug: string; children(info: OwnerInfo 
   return <>{children(isSignedIn ? info : null)}</>;
 }
 
-export function PieceInfoCard({ piece, Love, ownerAvailable }: {
-  piece: PieceDetail; Love?: ComponentType<{ slug: string }>; ownerAvailable: boolean;
+export function PieceInfoCard({ piece, Love, ownerAvailable, editingVisible = true }: {
+  piece: PieceDetail; Love?: ComponentType<{ slug: string }>; ownerAvailable: boolean; editingVisible?: boolean;
 }) {
   const publicPrompt = (piece.version as typeof piece.version & { prompt?: string }).prompt;
   const cap = capabilities(piece.version);
@@ -139,7 +153,7 @@ export function PieceInfoCard({ piece, Love, ownerAvailable }: {
     <section aria-label="Versions"><h3>Versions</h3><ul><li>Version {piece.version.versionNumber}</li>
       {owner?.versions.filter(v => v.versionNumber < piece.version.versionNumber).map(v =>
         <li key={v.versionNumber}>Version {v.versionNumber} · {new Date(v.createdAt).toLocaleDateString()}</li>)}</ul>
-      {owner && <Link to={`/workspace/piece/${encodeURIComponent(piece.slug)}`}>Open editor</Link>}
+      {owner && editingVisible && <Link to={`/workspace/piece/${encodeURIComponent(piece.slug)}`}>Open editor</Link>}
     </section>
   </section>;
   return ownerAvailable ? <OwnedInfo key={piece.slug} slug={piece.slug}>{render}</OwnedInfo> : render(null);

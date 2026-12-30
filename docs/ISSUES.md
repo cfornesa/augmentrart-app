@@ -31194,6 +31194,81 @@ Each answer is **Ruled** (the owner's words), or **Recommended** (this plan's ch
 
 **Ramifications** **CONFIRMED:** The browser proof was supplied by the separate check lane. Hosted sign-in and deployment remain outside this merge; redeployment is S17-07.9.
 
+### S17-15: Editor corrections
+
+- **Status:** Open
+- **Scope:** S17-15.1 builds the corrections. S17-15.2 covers view toggles and S17-15.3 covers merge.
+
+**1. Deliverables** **CONFIRMED:** Rename shapes and folders, correct the rendered swatch and style Piece controls. Add editor shortcuts.
+
+**2. Functionalities** **CONFIRMED:** Names persist and support undo. The fixed earlier drawing cannot be renamed. The internal clipboard copies and pastes selected layers with an offset. Save, undo and redo use the drawing paths.
+
+**3. Data structures and algorithms** **CONFIRMED:** Optional mark names and the existing folder names live in the drawing record. Picture marks reference the earlier drawing image. Paste commits one history step.
+
+**4. Testing** **CONFIRMED:** The build prompt covers unit tests, both save paths, browser widths 375 and 1280, rendered bounds and the drag guard.
+
+**5. Criteria and pass test** **CONFIRMED:** R1–R5 govern the build. View toggles and merge remain open.
+
+**Ramifications** **CONFIRMED:** The clipboard stays inside the editor. The 3D pieces, code editor, layer sizes, opacity and screenshot behavior remain outside this change.
+
+#### Prompt S17-15.1: Editor corrections
+
+- **Status:** Open
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
+
+**1. Deliverables** **CONFIRMED:** The changed files are the photo session, drawing routes and store, drawing surface and renderer, styles, photo editor tests and this record.
+
+**2. Functionalities** **CONFIRMED:** Rename commits on Enter or blur and cancels on Escape. Blank names stand unchanged. Copy, paste, undo, redo and save operate outside inputs. The Save button and shortcut share the save function.
+
+**3. Data structures and algorithms** **CONFIRMED:** Mark names are optional and automatic names remain the default. A picture mark uses the base PNG and its own bounds and erase strokes. The layout records when only picture copies retain the base image. Clipboard contents stay in memory.
+
+**4. Testing** **CONFIRMED:** The editor browser proof covers both widths and both save paths. The dialog proof captures the previous styles and the new styles at 375 px. The final suite and browser results are recorded below.
+
+**5. Criteria and pass test** **CONFIRMED:** R1–R4 use the editor and dialog proofs. R5 uses the full suite, type check and six drag cases.
+
+**Ramifications** **CONFIRMED:** The old swatch was an empty inline span. Its width and height declarations did not size its inline box. The chip is now a block inside a non-shrinking 44 px button. The surface title names the shortcuts. The dialog uses `src/web/styles.css` workspace dialog values for `--panel`, `--line`, 18px radius and `0 24px 80px rgba(0,0,0,.45)` shadow. The same file's `.button--secondary` supplies the transparent rest, border, 999px radius and hover background. `.button:hover` supplies the active background and the primary button supplies the on-accent text. [Before](../tests/evidence/photo-editor-dialog-before-375.png) reproduces the pinned dialog styles. [After](../tests/evidence/photo-editor-dialog-after-375.png) shows the applied styles.
+
+**Build proof** **CONFIRMED:** R1 and R4 passed in `photoEditorCorrections.browser.ts` at 375 and 1280 px on `augmentrart_s17_run_043554`. The proof checks server and device cold reload, blank names, the fixed base, paste selection and the stored 10 px offset, history, save and input focus. R2 measures the chip and surface colour button bounds at both widths. R3 passed in `photoEditorDialog.browser.ts` at 375 px on `augmentrart_s17_run_043513`. The before image reproduces the pin's CSS in the browser, and the after image uses the actual photo viewer.
+
+**R5** **CONFIRMED:** `npm test` passed 528, failed 0, skipped 0 on `augmentrart_s17_run_043523`. `npm run check`, build and `git diff --check` passed. The photo browser specs passed at 375 and 1280 where applicable, including the drawing harness and four photo picker tests. The six drag cases A and D passed for retina desktop, retina phone and large photos in `photoDrag.browser.ts`. The other photo proofs cover CaptureNotices, Creation, DrawingObjects, Embed, LayersPanel, PanelCorrections, Piece, Presentation, Screenshot, Surface, SurfaceSave and SurfaceTools. Each run used a fresh database. Hosted sign-in and deployment were not checked.
+
+#### Prompt S17-15.2: View toggles
+
+- **Status:** Open
+
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
+- **Branch:** feat/photo-view-toggles
+
+**1. Deliverables** **CONFIRMED:** Shared piece-view toggles, photo editing guards, piece details wiring and Playwright coverage were added.
+
+**2. Functionalities** **CONFIRMED:** Controls hides the view chrome. Editor appears for users with editing permission while Controls is on. Turning editing off removes drawing tools and the layers panel and blocks drawing and shortcuts. Viewing and screenshots remain available with Editor off. Reload restores both defaults.
+
+**3. Data structures and algorithms** **CONFIRMED:** The two booleans live in React view state. Photo permission follows the drawing setting and drawing response. Other pieces use the existing ownership check. No piece setting, drawing record or screenshot composition changes.
+
+**4. Testing** **CONFIRMED:** `pieceViewToggles.browser.ts` passed at 375 and 1280 px on `augmentrart_s17_run_045041`. It covers photo page and immersive views, permission denial, drawing and shortcut blocking, screenshots, reload, and code and 3D fixtures. The final `npm test` passed 528, failed 0, skipped 0 on `augmentrart_s17_run_045024`. `npm run check` and `git diff --check` passed. All photo browser proofs passed, including the six A and D drag cases for retina desktop, retina phone and large photos.
+
+**5. Criteria and pass test** **CONFIRMED:** V1–V5 passed in the toggle browser proof at both widths. V6 passed with 528 baseline tests, type check and six drag cases. The browser proofs used separate fresh databases.
+
+**Ramifications** **CONFIRMED:** Controls remains available when the chrome is hidden. Editor state is retained when Controls is temporarily off. The piece details editor link follows the same visibility state. No toggle state is persisted.
+
+**Fullscreen correction** **CONFIRMED:** The toggles build passed the viewer to `useViewFullscreen` for every piece. The settled photo behavior targets the drawing surface. The check lane found `photoSurface.browser.ts` failing its fullscreen surface and view and embed checks at both widths. The first branch gate report missed this failure. Whether it missed the checks or ran a stale build is not established.
+
+**Fix and proof** **CONFIRMED:** Photo fullscreen targets the surface and places the shared chrome and toggles inside it. Other views target the viewer. The toggle spec checks the fullscreen element and the Controls and Editor actions on photos, and the viewer target on code and 3D views. The toggle spec passed at 375 and 1280 on `augmentrart_s17_run_051547`. The photo surface spec passed at both widths on `augmentrart_s17_run_051703`. All remaining photo specs and six drag cases passed, including the real-app drawing harness on `augmentrart_s17_run_051818`. The suite passed 528, failed 0, skipped 0 on `augmentrart_s17_run_051854`. Type check and `git diff --check` passed.
+
+**Parent diagnosis** **CONFIRMED:** On main `529d94d74a0922ce4d0e2f12241a4e1123f86432`, the desktop editor thumbnail test failed at the same No thumbnail assertion on `augmentrart_s17_run_051738`. The fault predates this branch. Thumbnail code remains unchanged.
+
+**Fullscreen exit correction** **CONFIRMED:** The drawing surface renders its own Exit fullscreen button when fullscreen is active. The previous fix also portalled the shared ControlBar into the photo surface, bringing its Exit fullscreen button into the same element. The viewer now asks ControlBar to omit its fullscreen button while the photo surface owns fullscreen. The surface exit remains available with Controls off. Other views retain their fullscreen control and offer an exit when Controls is off.
+
+**Exit proof** **CONFIRMED:** `tests/pieceViewToggles.browser.ts` counts one exit button inside the photo fullscreen element and exercises the toggles and exit. Both widths passed on `augmentrart_s17_run_054159`. `photoSurface.browser.ts` passed at both widths on `augmentrart_s17_run_054151`. The suite passed 528, failed 0, skipped 0 on `augmentrart_s17_run_054133`. Type check, build, remaining photo specs and all six drag cases passed.
+
+#### Prompt S17-15.3: Merge
+
+- **Status:** Open
+
 ## Slice 18: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.
