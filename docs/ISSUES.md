@@ -30662,6 +30662,25 @@ Saved drawings and reference pictures start to use production database space. Ta
 **5. Criteria and pass test** **Pass test:** the merge is on the verified `main` tip, every slice 17 status line reads Closed, and GitHub milestone 21 matches.
 **Ramifications** Slice 18 planning may start after this.
 
+#### S17-07.11 repair — remove the A-Frame install dependency
+
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
+- **Branch:** `fix/aframe-test-dependency`
+
+**1. Deliverables** **CONFIRMED:** The only installed-package consumer was `tests/additions.browser.ts`, which read `node_modules/aframe/dist/aframe-v1.8.0.min.js` and served it at the local fixture's `/aframe` route. The package declaration, lock entries and A-Frame-only override were removed. The app's 1.7.1 template remains unchanged. The pin was changed from `caf1f11a0b7a0a66911a390049d1088bd02ea3a0` to `f60f7cf513f6ba3cfad73b3319b2b3b7df35d3c9` because the owner's approved AGENTS.md-only commit landed on main. The parent and diff were verified.
+
+**2. Functionalities** **CONFIRMED:** Route A loads the test fixture's A-Frame 1.8.0 build from `https://cdn.jsdelivr.net/npm/aframe@1.8.0/dist/aframe-v1.8.0.min.js`. The exact URL returned 200 and 1,323,403 bytes. The browser proof below confirms the sandboxed fixture loads it.
+
+**3. Data structures and algorithms** **CONFIRMED:** The fixture embeds the CDN script directly. The local fixture server still supplies the global and module Three builds. The lockfile removes the now-unused dependency tree without changing other installed versions.
+
+**4. Testing** **CONFIRMED:** A clean `npm ci` passed with a clone-local npm cache after the default cache denied writes. The additions browser proof passed at 375 and 1280 for all five kinds on `augmentrart_s17_run_181302`. `npm test` passed 532, failed 0, skipped 0 on `augmentrart_s17_run_181404`; `npm run check` passed. The first browser launch was denied by the macOS sandbox; the host-permitted retry passed on a new database.
+
+**5. Criteria and pass test** **CONFIRMED:** F1–F4 pass. Neither package file contains an A-Frame package entry. Status counts remain 677 total, 10 Open, 664 Closed and 3 other.
+
+**Ramifications** **CONFIRMED:** The test now depends on CDN availability. No production template or deploy setting changed. Hosted publishing was not checked.
+
 ### S17-08: Photo picker popup
 
 - **GitHub number:** #222

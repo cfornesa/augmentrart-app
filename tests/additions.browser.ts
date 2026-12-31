@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createServer as probeServer } from 'node:net';
-import { readFile, mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from 'esbuild';
@@ -25,10 +25,10 @@ const globalThree = (await build({stdin:{contents:'export * from "three"',resolv
 const moduleThree = (await build({stdin:{contents:`import * as T from "three";
  const s=new T.Scene(),r=new T.WebGLRenderer({preserveDrawingBuffer:true}),c=new T.PerspectiveCamera(50,1,.1,100);
  s.add(new T.Mesh(new T.BoxGeometry(),new T.MeshBasicMaterial({color:0x2244aa})));window.fixtureScene=s;c.position.z=5;document.body.append(r.domElement);r.setSize(innerWidth,innerHeight);r.setAnimationLoop(()=>r.render(s,c));`,resolveDir:process.cwd()},bundle:true,format:'esm',write:false})).outputFiles[0]!.text;
-const aframe = await readFile('node_modules/aframe/dist/aframe-v1.8.0.min.js');
+const aframeUrl = 'https://cdn.jsdelivr.net/npm/aframe@1.8.0/dist/aframe-v1.8.0.min.js';
 const fixtureServer = createServer((req,res) => {
   res.setHeader('Access-Control-Allow-Origin','*'); res.setHeader('Content-Type','text/javascript');
-  res.end(req.url === '/aframe' ? aframe : req.url === '/global' ? globalThree : moduleThree);
+  res.end(req.url === '/global' ? globalThree : moduleThree);
 });
 await new Promise<void>(resolve => fixtureServer.listen(0,'127.0.0.1',resolve));
 const fixtureAddress = fixtureServer.address(); assert.ok(fixtureAddress && typeof fixtureAddress !== 'string');
@@ -55,7 +55,7 @@ try {
   for (const kind of kinds) {
     const artist = (await pool.query<{id:number}>('INSERT INTO artists (slug,name) VALUES ($1,$2) RETURNING id',['add-'+kind,kind])).rows[0]!.id;
     artistIds.push(artist);
-    const html = kind === 'aframe' ? `<script src="${fixtureUrl}/aframe"></script><a-scene embedded style="width:100vw;height:100vh"><a-camera position="0 0 5"></a-camera><a-box position="0 0 -2" color="#2244aa"></a-box></a-scene>`
+    const html = kind === 'aframe' ? `<script src="${aframeUrl}"></script><a-scene embedded style="width:100vw;height:100vh"><a-camera position="0 0 5"></a-camera><a-box position="0 0 -2" color="#2244aa"></a-box></a-scene>`
       : kind === 'global' ? `<script src="${fixtureUrl}/global"></script><script>
         const s=new THREE.Scene(),r=new THREE.WebGLRenderer({preserveDrawingBuffer:true}),c=new THREE.PerspectiveCamera(50,1,.1,100);
         s.add(new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial({color:0x2244aa})));window.fixtureScene=s;c.position.z=5;document.body.append(r.domElement);r.setSize(innerWidth,innerHeight);r.setAnimationLoop(()=>r.render(s,c));</script>`
