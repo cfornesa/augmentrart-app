@@ -31613,7 +31613,7 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 
 #### Prompt S17-16.5: model and image assets
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** Asset insert from the library or upload; 2D planes; files named only in the record are served to visitors of a public piece; "Used in", delete warning and download file set read the record too; decoder gap closed.
 **2. Functionalities** GLB, glTF and images are inserted and edited like primitives and are visible to visitors of a public piece.
@@ -31637,6 +31637,22 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 **5. Criteria and pass test** **CONFIRMED:** A1–A5 passed in the tests above. A2 used only local decoder requests. A6 passed with 539 tests, zero failures and zero skips on `augmentrart_s17_run_195534`; `npm run check` and `npm run build` passed. Browser regressions passed at 375 and 1280 px. `threeEditor.browser.ts` used its in-memory fixture. The database runs were `augmentrart_s17_run_195107` for additions, `augmentrart_s17_run_195158` for photo drawing, `augmentrart_s17_run_195206` for photo panel corrections, `augmentrart_s17_run_195217` for view toggles, and `augmentrart_s17_run_195223` through `augmentrart_s17_run_195340` for the remaining photo specs. The first browser launch lacked the expected Chromium binary. The successful runs used the installed Chromium 1248 through a temporary Playwright path.
 
 **Ramifications** **CONFIRMED:** No migration or change to version code was needed. The public rule requires the current record and matching file ownership. S17-16.6 through S17-16.9 remain outside this build. **LIKELY:** Meshopt and KTX2 are wired to the bundled loaders and their files are served, but compressed examples for those two formats were not walked. Hosted sign-in and a deployed walk were not checked. The status lines remain 677 total, 9 Open, 665 Closed and 3 other.
+
+##### S17-16.5 merge close-out — model and image assets
+
+**Tool:** Codex. **Model:** GPT Luna 6.1 (prompt designation). **Mode:** Medium.
+
+**1. Deliverables** **CONFIRMED:** Merge `f59ee0c832f4968647a6575050be19038959d4fa` has first parent `acafd85896ef06fbd6b575ac36eb882cfc1f5362` and second parent `46300ddd6dc91793caa738d26fbdc1970539084c`. The merge changed exactly the branch's 18 files.
+
+**2. Functionalities** **CONFIRMED:** The check lane passed the threeAssets, threeEditor and additions specs, every photo spec, drag guard cases and view-toggle spec at their widths. Assets take the existing controls and record references.
+
+**3. Data structures and algorithms** **CONFIRMED:** Save checks file ownership and readiness. Public serving, Used in, delete warnings and download file selection include record references. No schema or feature changes were made in this close-out.
+
+**4. Testing** **CONFIRMED:** The merge lane passed 539/539 tests on `augmentrart_s17_run_202734` and type checking passed. The check lane passed 26 browser spec runs on the merge, each on its own fresh database, on the first try. The intermittent photoPanelCorrections failure did not appear. Chromium build 1248 was used through scratchpad links because the clone's expected build 1255 was not installed in that lane.
+
+**5. Criteria and pass test** **CONFIRMED:** The browser proofs used fixture APIs. Draco rendering used local decoder requests. The browser gate results apply to Chromium 1248. Meshopt and KTX2 runtime examples remain unverified, and hosted sign-in remains unverified.
+
+**Ramifications** **CONFIRMED:** The S17-16.5 line alone changed from Open to Closed. No fix, hosted check or deployment check was performed.
 
 #### Prompt S17-16.6: artist controls and visitor editing
 
