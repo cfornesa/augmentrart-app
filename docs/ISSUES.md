@@ -30893,6 +30893,40 @@ Met for the deploy: the workspace stood on the pin with only file-empty commits 
 **Ramifications**
 The deployed proof of S17-15's behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.11 redeploy record (Dec 31, 2026 UTC)
+
+Puts the S17-16.3 piece additions work live, with migration `0026`, under GitHub #221. This record covers both attempts. The second was run by Claude Code on Claude Sonnet 5.6 (`claude-sonnet-5-6`; the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from `main` `4fe9d98cb09a5a850dc86e4b141193006a13bdb8`, and Replit showed the deployment Live.
+- The pin's tree is `e9fc74b17e3c3c0b90f770460536fbf366b7e0cb`, read from the Mac clone. The Git tab does not show tree hashes.
+- First attempt, CONFIRMED: the Publish panel showed the build failed with `Package installation failed`. LIKELY, from the prompt and not from the logs: Replit's supply-chain firewall refused `aframe-1.8.0.tgz`, a test-only package the additions work had added. Production kept the previous version, and no record was written then.
+- CONFIRMED: `package.json` and `package-lock.json` at the pin no longer name A-Frame.
+- Before the sync the workspace stood on `f60f7cf` under nine publish commits, with nothing to commit. After the Pull the Git tab showed nothing to commit and the pin up to date with the remote.
+- Workspace commits above the pin after the Pull, oldest first: `41e2c66`, `24e1b27`, `5e31b42`, `a31ac38`, `84c598e`, `f8077ed`, `31294a6`, `8477f8b` and `c5d4a55`. The publish added `e48a606`. All ten are `Published your App` commits, each showing 0 changed files, in one single-parent chain from the pin.
+
+**2. Functionalities**
+- The deployed code now includes the piece additions record, its routes and the sandboxed render host. Their behaviour was not exercised on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED: one migration stands at the pin and not at the previous production pin `70263bfc5ec0c4d8daa74ed2850afd4e4bc27f40`: `0026_piece_additions.sql`. No file stands at the old pin and not at the new one.
+- CONFIRMED, production database (read-only mode): the ledger line is `0026_piece_additions.sql`, applied `2026-12-31T00:30:41.813Z`; `schema_migrations` holds 26 rows. The table list showed `piece_additions` with 0 rows.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed for `main`). No terminal Git command was run in the workspace. The ledger was read by one `SELECT` in the Database pane with editing off. Signed-out reads used `curl` with no cookies from the owner's Mac, at about 00:32 UTC.
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- Render host marker `additionsHook` (`src/web/features/additions/host.ts`): 0 times in the live `/assets/index-C21Rc59d.js`. The host is built separately and served at `/vendor/additions-host.js`, which answered 200 and holds the string 2 times.
+- Record and route strings do not stand in the client bundle: `Could not load additions.` (`src/web/features/additions/api.ts`) and `invalid_additions` (the server routes) each appear 0 times.
+- PASSED, client-side markers chosen instead, both from the additions work in `src/core/pieceDocument.ts`: `window.augmentrartAdditions=` appears once and `/vendor/additions-host.js` once in the live bundle.
+- NOT CHECKED: adding, saving or drawing additions, thumbnails, hosted sign-in, a real phone, the deployment log, the test suite and page rendering beyond the read-backs.
+
+**5. Criteria and pass test**
+Met for the deploy: the workspace stood on the pin with only file-empty commits above it, the deployment showed Live, the new migration is in the production ledger, the read-backs passed with the markers noted above, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The deployed proof of the additions behaviour is still to be walked. No screen in `src/web` was found to import `src/web/features/additions/api.ts`. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
