@@ -20,7 +20,7 @@ import { MovementCross, ZoomSlider, type Direction as CrossDirection } from '../
 import { useGyroscope } from '../../components/useGyroscope.js';
 import type { ViewerProps } from '../../screens/PiecePage';
 
-export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone, DrawingSurface, mayEdit = false, ThreeEditor, getToken, captureAdditions, VisitorDownload, viewOptions, hasLocalThree = () => false, signedIn = false, ForkAction }: ViewerProps & { mayEdit?: boolean; signedIn?: boolean; ForkAction?: import('react').ComponentType<{slug:string; html:string; getToken:()=>Promise<string|null>}>; VisitorDownload?: import('react').ComponentType<{ slug: string; frame: RefObject<HTMLIFrameElement | null>; record: RefObject<import('../../../core/pieceAdditions.js').AdditionRecord | null>; capture: () => void }>; hasLocalThree?: (slug:string) => boolean; ThreeEditor?: import('react').ComponentType<import('../../components/threeEditorProps.js').ThreeEditorProps>; getToken?: () => Promise<string | null>; captureAdditions?: import('../../components/threeEditorProps.js').ThreeEditorProps['capture']; DrawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void; editing?: boolean; onEditPermission?: (allowed: boolean) => void }> }) {
+export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone, DrawingSurface, mayEdit = false, ThreeEditor, getToken, captureAdditions, VisitorDownload, viewOptions, hasLocalThree = () => false, signedIn = false, ForkAction }: ViewerProps & { mayEdit?: boolean; signedIn?: boolean; ForkAction?: import('react').ComponentType<{slug:string; html:string; getToken:()=>Promise<string|null>}>; VisitorDownload?: import('react').ComponentType<{ slug: string; frame: RefObject<HTMLIFrameElement | null>; record: RefObject<import('../../../core/pieceAdditions.js').AdditionRecord | null>; capture: () => void }>; hasLocalThree?: (slug:string) => boolean; ThreeEditor?: import('react').ComponentType<import('../../components/threeEditorProps.js').ThreeEditorProps>; getToken?: () => Promise<string | null>; captureAdditions?: import('../../components/threeEditorProps.js').ThreeEditorProps['capture']; DrawingSurface?: import('react').ComponentType<{ piece: PieceDetail; artist?: boolean; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void; editing?: boolean; onEditPermission?: (allowed: boolean) => void }> }) {
   const slug = piece.slug;
   const audioPath = readSetting(piece.version.htmlCode, 'recurring-audio');
   const [sound, setSound] = useState(initialRoomSound);
@@ -45,7 +45,7 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   const three = !photo && pieceKind(piece.version) === '3d';
   const localThree = three && !mayEdit && hasLocalThree(slug);
   const visitorAllowed = readSetting(piece.version.htmlCode, 'visitor-editing') === 'on';
-  const canEdit = photo ? photoPermission : three ? mayEdit || visitorAllowed : mayEdit;
+  const canEdit = !three ? photoPermission : three ? mayEdit || visitorAllowed : mayEdit;
   const { fullscreen, toggle: toggleFullscreen } = useViewFullscreen(photo ? surface : viewer);
   const { capture, capturing, captureFailed } = useFrameCapture(frame, slug);
   const Mount = mountFor(piece, immersive);
@@ -67,7 +67,7 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   return <div ref={viewer} data-controls={controlsOn ? 'on' : 'off'} className={`piece-viewer${standalone ? ' piece-viewer--standalone' : ''}${fullscreen ? ' piece-viewer--fullscreen' : ''}`}>
     {three && (mayEdit || visitorAllowed || localThree) && ThreeEditor && getToken && captureAdditions
       ? <ThreeEditor key={slug + (mayEdit ? ":artist" : ":visitor")} downloadRecord={downloadRecord} artist={mayEdit} visitorAllowed={visitorAllowed} piece={piece} frame={frame} editing={controlsOn && editorOn && (mayEdit || visitorAllowed)} controls={controlsOn} resetKey={resetKey} getToken={getToken} capture={captureAdditions} />
-      : <Mount drawingSurface={DrawingSurface} surfaceRef={surface} editing={controlsOn && editorOn} onEditPermission={setPhotoPermission} fullscreen={photo && fullscreen}
+      : <Mount artist={mayEdit} drawingSurface={DrawingSurface} surfaceRef={surface} editing={controlsOn && editorOn} onEditPermission={setPhotoPermission} fullscreen={photo && fullscreen}
       exitFullscreen={() => void toggleFullscreen()} piece={piece} frame={frame} resetKey={resetKey} sound={sound} changeSound={setSound}
       {...(download ? { download } : {})} />}
     {standalone && binding?.hand && <p className="hand-steering-help">Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
@@ -84,12 +84,13 @@ type Props = {
   resetKey: number;
 };
 
-type MountProps = Props & { editing: boolean; onEditPermission: (allowed: boolean) => void; surfaceRef: RefObject<HTMLDivElement | null>; fullscreen: boolean; exitFullscreen: () => void; drawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void; editing?: boolean; onEditPermission?: (allowed: boolean) => void }>; sound: RoomSoundState; changeSound(sound: RoomSoundState): void; download?: ReactNode };
+type MountProps = Props & { artist?: boolean; editing: boolean; onEditPermission: (allowed: boolean) => void; surfaceRef: RefObject<HTMLDivElement | null>; fullscreen: boolean; exitFullscreen: () => void; drawingSurface?: import('react').ComponentType<{ piece: PieceDetail; artist?: boolean; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void; editing?: boolean; onEditPermission?: (allowed: boolean) => void }>; sound: RoomSoundState; changeSound(sound: RoomSoundState): void; download?: ReactNode };
 
-function RegularForm({ piece, frame, drawingSurface: Surface, surfaceRef, fullscreen, exitFullscreen, editing, onEditPermission }: MountProps) {
-  const content = <PieceFrame piece={piece} viewerFrame={frame} />;
-  return Surface && readSetting(piece.version.htmlCode, 'piece-type') === 'photo'
-    ? <Surface piece={piece} editing={editing} onEditPermission={onEditPermission} surfaceRef={surfaceRef} fullscreen={fullscreen} exitFullscreen={exitFullscreen}>{content}</Surface> : content;
+function RegularForm({ artist, piece, frame, drawingSurface: Surface, surfaceRef, fullscreen, exitFullscreen, editing, onEditPermission }: MountProps) {
+  const code = readSetting(piece.version.htmlCode, 'piece-type') !== 'photo' && pieceKind(piece.version) === '2d';
+  const content = <PieceFrame piece={piece} viewerFrame={frame} hideSurface={code && Boolean(Surface)} />;
+  return Surface && (code || readSetting(piece.version.htmlCode, 'piece-type') === 'photo')
+    ? <Surface piece={piece} artist={artist} editing={editing} onEditPermission={onEditPermission} surfaceRef={surfaceRef} fullscreen={fullscreen} exitFullscreen={exitFullscreen}>{content}</Surface> : content;
 }
 
 export function mountFor(piece: PieceDetail, immersive: boolean) {

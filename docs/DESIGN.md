@@ -1160,7 +1160,9 @@ Plan, grades and rulings: `docs/ISSUES.md`, S17-16.9. **CONFIRMED (owner ruling,
 
 The fork sign-in fault, then the 3D thumbnail fault, are fixed before any surface build starts (`docs/ISSUES.md`, S17-16.9 build order).
 
-The editor remains planned. **CONFIRMED (S17-16.9.1):** Saved surfaces render on the piece page, view, immersive, embed, room, wall and render route. The contained canvas takes no clicks and the piece continues running. The wash starts off.
+**CONFIRMED (S17-16.9.1):** Saved surfaces render on the piece page, view, immersive, embed, room, wall and render route. The contained canvas takes no clicks and the piece continues running. The wash starts off.
+
+**CONFIRMED (S17-16.9.2):** The piece page and /view share the photo drawing tools with 2D code pieces. The canvas is 4:3. The running piece remains interactive when no tool is active or the Editor is off. The wash covers the canvas at its chosen strength and starts off. Code controls and layers sit below the canvas at phone and desktop widths. Who can draw governs the surface. Visitor editing is hidden for 2D code and continues to govern 3D additions. The artist saves to the server and visitors save locally. Screenshots include the live piece, wash and ink. Images and full ZIP and fork carry remain for the next entries.
 
 The remaining design. **ASSUMPTION** except where it repeats a ruling above:
 

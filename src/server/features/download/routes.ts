@@ -177,7 +177,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
       }
       const local = visitor ? request.body ?? {} : {};
       if ((local.record != null && !validAdditions(local.record)) ||
-          (local.drawing != null && (readSetting(view.version.htmlCode, 'piece-type') !== 'photo' || !validPngSize(local.drawing))))
+          (local.drawing != null && ((readSetting(view.version.htmlCode, 'piece-type') !== 'photo' && pieceKind(view.version) !== '2d') || !validPngSize(local.drawing))))
         return response.status(400).json({ error: 'invalid_viewer_state' });
       const record: AdditionRecord | null = local.record ?? (await deps.additions?.read(view.piece.slug))?.record ?? null;
       const savedDrawing = readSetting(view.version.htmlCode, 'piece-type') === 'photo'
@@ -243,7 +243,12 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
         const rgb = background.colour.slice(1).match(/../g)!.map((v: string) => parseInt(v, 16)).join(',');
         version.cssCode += `\nbody{background:rgba(${rgb},${background.opacity / 100})}`;
       }
-      if (drawing?.length) {
+      const codeDrawing = Boolean(local.drawing && readSetting(view.version.htmlCode, 'piece-type') !== 'photo' && pieceKind(view.version) === '2d');
+      if (drawing?.length && codeDrawing) {
+        const wash = background && /^#[0-9a-f]{6}$/i.test(background.colour) && Number.isFinite(background.opacity) && background.opacity >= 0 && background.opacity <= 100
+          ? '<div style="position:fixed;inset:0;background:' + background.colour + ';opacity:' + background.opacity / 100 + ';pointer-events:none;z-index:2147483646"></div>' : '';
+        version.htmlCode += wash + '<img alt="" src="assets/drawing.png" style="position:fixed;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:2147483647">';
+      } else if (drawing?.length) {
         version.htmlCode = version.htmlCode.replace(/(<img\b[^>]*\bid="photo-piece"[^>]*>)/i,
           '$1<img alt="" src="assets/drawing.png" style="position:fixed;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none">');
       }
@@ -281,7 +286,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
       if (selection.camera) included.push('camera');
       if (selection.theremin) included.push('hand movements');
       const document = buildPieceDownload({ title: view.piece.title, version, contentsCode: view.version, view: form,
-        additions: record, surface: (await deps.surfaces?.read(view.piece.slug))?.surface, additionsAccess: Object.fromEntries([...paths].map(([id, path]) => [id, path])),
+        additions: record, surface: codeDrawing ? null : (await deps.surfaces?.read(view.piece.slug))?.surface, additionsAccess: Object.fromEntries([...paths].map(([id, path]) => [id, path])),
         pieceUrl: url.includes('i.replit.com') ? '#' : url, instrumentAssets: assets, binding: selected.binding,
         shared: true, features: included, singleZip: true, portableFiles: [...paths.values(), ...(record && deps.additionsHostPath ? ['assets/additions-host.js'] : []), ...(drawing?.length ? ['assets/drawing.png'] : []), ...(usesModelScript(view.version) ? ['assets/model-viewer.js'] : []), ...(usesMediaScript(view.version) && mediaScriptPath ? ['assets/media-helper.js'] : [])] });
       entries.set(view.piece.slug + '.html', document.replace('/vendor/additions-host.js', 'assets/additions-host.js'));

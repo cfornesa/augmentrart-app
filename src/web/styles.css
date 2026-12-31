@@ -1627,3 +1627,30 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
   .three-cross { bottom: auto; top: 8px; left: 8px; }
 }
 .three-cross .scheme-movement { transform: none; top: auto; left: auto; }
+
+/* Code surfaces use the same 4:3 area for the piece, wash and ink. */
+.photo-drawing-frame[data-code-surface="true"] > .piece-frame-wrap {
+  aspect-ratio: 4 / 3; height: auto; min-height: 0;
+}
+.photo-drawing-frame[data-code-surface="true"] > .piece-frame-wrap > .piece-frame {
+  position: absolute; inset: 0;
+}
+.piece-viewer--standalone .photo-drawing-frame[data-code-surface="true"] > .piece-frame-wrap {
+  height: 100%; aspect-ratio: auto;
+}
+.photo-drawing-frame[data-code-surface="true"] { display: flex; flex-direction: column; }
+.photo-drawing-frame[data-code-surface="true"] > .photo-drawing {
+  position: relative; inset: auto; padding: 8px; flex: 0 0 auto;
+}
+.photo-drawing-frame[data-code-surface="true"] > .piece-frame-wrap { flex: 0 0 auto; }
+.piece-viewer--standalone .photo-drawing-frame[data-code-surface="true"] > .piece-frame-wrap {
+  flex: 1 1 0; min-height: 0;
+}
+.piece-viewer .photo-drawing-frame[data-code-surface="true"] > .photo-drawing { inset: auto; }
+.piece-viewer:has(.photo-drawing-frame[data-code-surface="true"]) .piece-view-toggles {
+  position: static; margin: 8px;
+}
+.piece-viewer .photo-drawing-frame[data-code-surface="true"] .photo-layers { bottom: 62px; }
+.piece-viewer .photo-drawing-frame[data-code-surface="true"] > .photo-layers {
+  position: relative; inset: auto; width: auto; max-height: 320px; margin: 8px;
+}

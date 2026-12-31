@@ -7,15 +7,16 @@ import type { PieceDetail } from '../api';
 
 interface PieceFrameProps {
   piece: PieceDetail;
+  hideSurface?: boolean;
   viewerFrame?: RefObject<HTMLIFrameElement | null>;
 }
 
-export default function PieceFrame({ piece, viewerFrame }: PieceFrameProps) {
+export default function PieceFrame({ piece, viewerFrame, hideSurface }: PieceFrameProps) {
   const localFrame = useRef<HTMLIFrameElement>(null);
   const frameRef = viewerFrame ?? localFrame;
   const [failed, setFailed] = useState(false);
   const photoCapture = Boolean(viewerFrame) && readSetting(piece.version.htmlCode, 'piece-type') === 'photo';
-  const document = buildPieceDocument({ title: piece.title, version: piece.version, additions: piece.additions, surface: piece.surface, pageSurface: Boolean(viewerFrame), thumbnailCapture: Boolean(viewerFrame) && !photoCapture });
+  const document = buildPieceDocument({ title: piece.title, version: piece.version, additions: piece.additions, surface: hideSurface ? undefined : piece.surface, pageSurface: Boolean(viewerFrame), thumbnailCapture: Boolean(viewerFrame) && !photoCapture });
   const srcDoc = photoCapture ? document.replace('</body>', '<script>' + PHOTO_CAPTURE_SCRIPT + '</script></body>') : document;
 
   useLayoutEffect(() => {
@@ -41,7 +42,7 @@ export default function PieceFrame({ piece, viewerFrame }: PieceFrameProps) {
         srcDoc={srcDoc}
         sandbox="allow-scripts"
       />
-      {viewerFrame && <SurfaceCanvas surface={piece.surface} />}
+      {viewerFrame && !hideSurface && <SurfaceCanvas surface={piece.surface} />}
       {failed && (
         <div className="piece-frame-error" role="alert">
           <p>This piece could not run.</p>
