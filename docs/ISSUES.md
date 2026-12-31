@@ -31961,6 +31961,25 @@ A grade covers the sentence or bullet it starts. "Surface" means the drawing lay
 
 **Ramifications** **CONFIRMED:** S17-16.10 alone flipped from Open to Closed. Counts are 682 total, 8 Open, 671 Closed and 3 other. Hosted sign-in remains unchecked in this lane. Redeploy follows separately and a signed-in fork on the live site remains on the owner's walk list.
 
+#### S17-16.11: New-version thumbnail drops placed 3D objects
+
+- **Status:** Open
+- **GitHub issue:** #234
+
+##### Prompt S17-16.11: reproduce and fix version thumbnails
+
+**1. Deliverables** **CONFIRMED:** Added the editor browser pixel proof and its mount and sign-in fixture. The thumbnail API now reads the piece additions for editor saves and publishing. Backfill candidates include the existing additions record.
+
+**2. Functionalities** **CONFIRMED:** Saving a new code version captures the placed red cube in both an in-scene piece and a layer-over piece. Capture failures still store the title tile. The additions save path and render host are unchanged.
+
+**3. Data structures and algorithms** **CONFIRMED:** The existing piece-level record is passed to the standing capture function. Missing addition asset tokens are requested from the artist library for editor and publish captures. The backfill query joins the piece additions by piece ID. No migration was needed.
+
+**4. Testing** **CONFIRMED:** The corrected browser fixture produced zero red pixels in both stored thumbnails with the pinned editor capture call on `augmentrart_s17_run_013258`. With the fix, both stored PNGs had 12,996 red pixels on `augmentrart_s17_run_013242` and `augmentrart_s17_run_013213` produced the same layer result. The threeEditor browser spec passed at 375 and 1280 px on `augmentrart_s17_run_013339`. The additions browser spec stopped at its A-Frame thumbnail changes assertion on `augmentrart_s17_run_013324`, the standing environment exception. Its direct document capture and additions save do not use the changed editor or thumbnail capture path. Remaining additions cases did not run. The full suite passed 549/549 on `augmentrart_s17_run_013356`. The type check passed. Chromium 1248 was used for the browser proofs.
+
+**5. Criteria and pass test** **CONFIRMED:** F1 reproduced the missing objects and passed after the fix. F2 passed for both scene forms by stored PNG pixel counts. F3 passed for threeEditor, the full suite and type check. The named additions exception applies and does not touch this change.
+
+**Ramifications** **CONFIRMED:** S17-16.11 is open for merge. Counts are 683 total, 9 Open, 671 Closed and 3 other. The fork entry remains closed. Hosted sign-in and a deployed walk were not checked.
+
 ## Slice 18: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.

@@ -71,7 +71,7 @@ function mergeFiles(current: EditorFile[] | null, next: EditorFile[]): EditorFil
 }
 
 export default function EditorPage({ api, Preview, Picker, PhotoPicker, makePreviewDocument, thumbnails, Tile }: { PhotoPicker?: ComponentType<{ onPick: (file: PickerFile) => void; onClose: () => void; label: string }>; api: Api; Preview: ComponentType<PreviewProps>; Picker: ComponentType<MediaPickerProps>; makePreviewDocument: (state: EditorState, title: string, access?: Record<string, string>) => string;
-  thumbnails: { capture(token: string, id: number, code: EditorState, title: string, access: Record<string, string>): Promise<string | null>; url(token: string, id: number): Promise<string | null> };
+  thumbnails: { capture(token: string, id: number, code: EditorState, title: string, access: Record<string, string>, forceTile?: boolean, slug?: string): Promise<string | null>; url(token: string, id: number): Promise<string | null> };
   Tile: ComponentType<{ url?: string | null }> }) {
   const { slug = '' } = useParams();
   const { getToken, isLoaded, isSignedIn } = useAuth();
@@ -134,7 +134,7 @@ export default function EditorPage({ api, Preview, Picker, PhotoPicker, makePrev
     if (next.version.thumbnailFileId) return;
     if (captureAttempts.current.has(next.version.id)) return;
     captureAttempts.current.add(next.version.id);
-    void thumbnails.capture(token, next.version.id, next.version, next.piece.title, access).then(id => {
+    void thumbnails.capture(token, next.version.id, next.version, next.piece.title, access, false, next.piece.slug).then(id => {
       if (id) setView(current => current?.version.id === next.version.id
         ? { ...current, version: { ...current.version, thumbnailFileId: id.replace(/^title-tile:/, '') } } : current);
     }).catch(() => {});
