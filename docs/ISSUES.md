@@ -31194,6 +31194,38 @@ Met for the deploy: the workspace stood on the pin with only publish commits abo
 **Ramifications**
 The deployed proof of the S17-16.9.1 behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.20 redeploy record (Dec 31, 2026 UTC)
+
+Puts the S17-16.9.2 close-out on production: the surface editor on 2D code pieces, with the Editor toggle fix. Run by Claude Code on Claude Sonnet 5.6 (`claude-sonnet-5-6`, the session's configured model; the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the workspace synced to `main` `775fd12af898bd55476dcd8762512404bbd922f9`, and Replit showed the deployment Live.
+- The pin's tree is `02e2022940f04a58eaebbcbb60198a3d2a779661`, read from the Mac clone. The Git tab does not show tree hashes.
+- CONFIRMED: after the Pull the Git tab showed nothing to commit and the pin up to date with the remote, under eighteen `Published your App` commits replayed above it. All eighteen were opened, from the newest `4c1861e` to the oldest `3a3c97c` (parent `775fd12`), and each showed 0 changed files.
+- CONFIRMED: before the publish, the SHA-256 of each of these workspace files equalled the pin's: `src/web/features/photo/DrawingSurface.tsx` (`faf27f233cd8dcf7a50621c19d8c5a61c6dadbe98ea6fe759da42a2f68e16a7c`) and `src/web/components/surfaceCapture.ts` (`f118176d5a868f8ae60a266e163351271773ff1732b4df29ba1bc2bf82e4df1a`). The workspace hashes were taken over the file editor's text.
+- The publish added `b601b86` (parent `4c1861e`), 0 changed files.
+
+**2. Functionalities**
+- The deployed code now includes the S17-16.9.2 surface editor on 2D code pieces. It was not walked on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED: no migration differs. The previous production pin `b6ac9e421d9b3e7316f28cde3b5e0b9f9efa7756` and the new pin each hold 28 files in `src/server/db/migrations`, with no file added, removed or changed (compared in the Mac clone).
+- No production ledger read was owed, and none was made.
+
+**4. Testing**
+Sync was by the Git tab (Pull; Push and Sync Changes not pressed for `main`). No terminal Git command was run in the workspace. This record's text was inserted into `docs/ISSUES.md` by a non-Git Shell command. Signed-out reads used `curl` with no cookies from the owner's Mac, at 10:42:37 UTC.
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- Marker `augmentrart:capture`: 6 times in the live `/assets/index-CA9iS1Bn.js`. It does not prove this build: the prompt held it to be new, but it already stands in five `src` files at the previous pin.
+- Extra read, strings found nowhere in `src` at the previous pin and present in the live bundle: `data-code-surface` 2 times, `augmentrart:surface:visitor:` once, `Surface drawing` once.
+- NOT CHECKED: drawing on a code piece live, hosted sign-in, a real phone, the deployment log, the test suite and page rendering beyond the read-backs.
+
+**5. Criteria and pass test**
+Met for the deploy: the workspace stood on the pin with only publish commits above it, the deployment showed Live, no new migration stands at the pin, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The owner's signed-in walk of the surface editor is still to be done. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
