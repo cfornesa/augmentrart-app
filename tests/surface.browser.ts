@@ -29,8 +29,8 @@ const port=await new Promise<number>(resolve=>{
   });
 });
 const origin='http://127.0.0.1:'+port;
-const record:SurfaceRecord={version:1,canvas:SURFACE_CANVAS,marks:[{id:1,kind:'paint',
-  points:[{x:800,y:600}],colour:'#ff0000',width:160,hidden:false,erase:[]}],
+const record:SurfaceRecord={version:1,canvas:SURFACE_CANVAS,marks:[{id:1,kind:'pencil',
+  points:[{x:800,y:600}],colour:'#ff0000',width:80,hidden:false,erase:[]}],
   folders:[],layerOrder:[1],rootOrder:[1],background:{colour:'#ffffff',opacity:0},baseErase:[],baseHidden:false};
 try {
   await migrateDatabase(); await migrateDatabase();
@@ -86,10 +86,14 @@ try {
       ] as const) {
         await page.goto(ui+path);
         const frame=page.locator(selector).first();await frame.waitFor({state:'attached',timeout:15000});
-        if(owned) await page.locator('canvas[data-augmentrart-surface="page"]').waitFor();
+        if(owned) await page.locator(path.includes('immersive') ? 'canvas[data-augmentrart-surface="page"]' : 'canvas.photo-drawing-canvas').waitFor();
         else await page.frameLocator(selector).locator('canvas[data-augmentrart-surface="layer"]').first().waitFor({state:'attached'});
         if ((kind==='p5' || kind==='c2') && path==='/piece/'+slug)
           await page.frameLocator(selector).locator('canvas:not([data-augmentrart-surface])').first().waitFor({timeout:20000});
+        if (owned && !path.includes('immersive')) await page.waitForFunction(()=>{
+          const c=document.querySelector<HTMLCanvasElement>('canvas.photo-drawing-canvas');
+          return Boolean(c?.getContext('2d')?.getImageData(800,600,1,1).data[3]);
+        });
         await page.waitForTimeout(700);
         const pixels=await red(page,'data:image/png;base64,'+(await page.screenshot()).toString('base64'));
         assert.ok(pixels>10,kind+' '+width+' '+path+' visible red pixels '+pixels);
@@ -119,7 +123,7 @@ try {
   await page.addInitScript('window.__name = function(value){return value}');
   await page.goto(ui+'/view/surface-html');
   await page.locator('iframe.piece-frame').waitFor();
-  const capture=await page.evaluate(()=>new Promise<string>((resolve,reject)=>{
+  const baseCapture=await page.evaluate(()=>new Promise<string>((resolve,reject)=>{
     const f=document.querySelector('iframe.piece-frame') as HTMLIFrameElement;
     const timer=setTimeout(()=>reject(new Error('capture timeout')),15000);
     function receive(e:MessageEvent) {
@@ -130,6 +134,15 @@ try {
     window.addEventListener('message',receive);
     f.contentWindow!.postMessage({type:'augmentrart:capture',request:'proof',view:true},'*');
   }));
+  const capture=await page.evaluate(async image=>{
+    const modulePath='/src/web/components/surfaceCapture.ts';
+    const {composeCodeSurface}=await import(modulePath);
+    const frame=document.querySelector<HTMLIFrameElement>('iframe.piece-frame')!;
+    const ink=document.querySelector<HTMLCanvasElement>('.photo-drawing-canvas')!;
+    const wash=ink.parentElement!.querySelector<HTMLElement>('[data-photo-background]')!.dataset;
+    const canvas=await composeCodeSurface(image,frame,ink,{colour:wash.photoBackground,opacity:Number(wash.photoOpacity)});
+    return canvas.toDataURL('image/png') as string;
+  },baseCapture);
   assert.ok(await red(page,capture)>10,'capture includes surface');
   const bytes=Buffer.from(capture.split(',')[1]!,'base64');
   const row=(await pool.query<{artist_id:number;current_version_id:number}>("SELECT artist_id,current_version_id FROM pieces WHERE slug='surface-html'")).rows[0]!;

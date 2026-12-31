@@ -1,5 +1,8 @@
 import { useAuth } from '@clerk/react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type PointerEvent, type KeyboardEvent } from 'react';
+import { emptySurface, SURFACE_CANVAS, validSurface } from '../../../core/pieceSurface.js';
+import { pieceKind } from '../../../core/pieceKind.js';
+import { captureSurfaceThumbnail } from '../../components/surfaceCapture.js';
 import { readSetting } from '../../../core/pieceRegistry.js';
 import type { PieceDetail } from '../../api.js';
 import { apiFetch } from '../../request.js';
@@ -31,7 +34,7 @@ function ToolIcon({ name }: { name: keyof typeof paths }) {
 }
 
 type SurfaceControls = { surfaceRef?: import('react').Ref<HTMLDivElement>; fullscreen?: boolean; exitFullscreen?: () => void };
-type Props = { piece: PieceDetail; children: ReactNode; readOnly?: boolean; editing?: boolean; onEditPermission?: (allowed: boolean) => void } & SurfaceControls;
+type Props = { artist?: boolean; piece: PieceDetail; children: ReactNode; readOnly?: boolean; editing?: boolean; onEditPermission?: (allowed: boolean) => void } & SurfaceControls;
 type Session = { signedIn: boolean; userId: string | null | undefined; getToken: () => Promise<string | null> };
 type Drawing = DrawingData & { owner: boolean; canSave: boolean; revision: number; png: string | null; base: string | null };
 type LocalDrawing = DrawingData & { version: 1; base: string | null };
@@ -47,7 +50,8 @@ export default function DrawingSurface(props: Props) {
   return configured && !props.readOnly ? <SignedInSurface {...props} /> : <Surface {...props} />;
 }
 
-function Surface({ piece, children, readOnly, editing = true, onEditPermission, session, surfaceRef, fullscreen, exitFullscreen }: Props & { session?: Session }) {
+function Surface({ artist = false, piece, children, readOnly, editing = true, onEditPermission, session, surfaceRef, fullscreen, exitFullscreen }: Props & { session?: Session }) {
+  const artistRef = useRef(artist); artistRef.current = artist;
   const [drawing, setDrawing] = useState<Drawing | null>(null);
   const skipLoad = useRef(false);
   const base = useRef<HTMLCanvasElement | null>(null);
@@ -90,6 +94,7 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
   const tokenReader = useRef(session?.getToken); tokenReader.current = session?.getToken;
   const getToken = () => tokenReader.current?.();
   const userId = session?.userId;
+  const code = readSetting(piece.version.htmlCode, 'piece-type') !== 'photo' && pieceKind(piece.version) === '2d';
   const setting = readSetting(piece.version.htmlCode, 'drawing');
   const permitted = !readOnly && canDraw(setting, signedIn, Boolean(drawing?.owner));
   const allowed = permitted && editing;
@@ -103,7 +108,7 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
       setOpacityKey(null); setPreviewBox(null); setSelected([]);
     }
   }, [editing]);
-  const endpoint = '/api/photo/pieces/' + encodeURIComponent(piece.slug) + '/drawing';
+  const endpoint = code ? '/api/pieces/' + encodeURIComponent(piece.slug) + '/surface' : '/api/photo/pieces/' + encodeURIComponent(piece.slug) + '/drawing';
   useEffect(() => {
     let live = true;
     setDrawing(null); setLoaded(false); setMessage(''); announced.current = false;
@@ -112,10 +117,20 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
       const response = await apiFetch(endpoint, token ?? undefined);
       if (!response.ok) throw new Error('load');
       const value = await response.json() as Drawing;
-      if (live) setDrawing(value);
+      if (live) {
+        if (code) {
+          const result = value as unknown as {surface: import('../../../core/pieceSurface.js').PublicSurface | null; revision: number};
+          const record = result.surface?.record ?? emptySurface();
+          setDrawing({ ...record, owner: artistRef.current, canSave: artistRef.current, revision: result.revision, png: result.surface?.png ?? null, base: null });
+        } else setDrawing(value);
+      }
     })().catch(() => { if (live) setMessage('Could not load the saved drawing. Reload to try again.'); });
     return () => { live = false; };
   }, [endpoint, piece.version.htmlCode, signedIn, userId]);
+
+  useEffect(() => {
+    if (code) setDrawing(d => d && d.owner !== artist ? { ...d, owner: artist, canSave: artist } : d);
+  }, [code, artist]);
 
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -146,10 +161,10 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
 
   const file = piece.version.htmlCode.match(/<img\b(?=[^>]*\bid="photo-piece")[^>]*\bsrc="(\/files\/[a-f0-9]{32})"/)?.[1];
 
-  const localKey = 'augmentrart:photo-drawing:' + piece.slug + ':' + (file ?? '');
+  const localKey = code ? 'augmentrart:surface:visitor:' + piece.slug : 'augmentrart:photo-drawing:' + piece.slug + ':' + (file ?? '');
   const canSave = signedIn && Boolean(drawing?.owner && drawing.canSave);
   useEffect(() => {
-    setBackground('#ffffff'); setOpacity(100); setLocal(false); setDirty(false); baseline.current = '';
+    setBackground('#ffffff'); setOpacity(code ? 0 : 100); setLocal(false); setDirty(false); baseline.current = '';
   }, [localKey]);
   useEffect(() => {
     if (!canSave || !dirty) return;
@@ -161,14 +176,15 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
   useEffect(() => {
     let active = true;
     setPhoto(null);
-    if (file) {
+    if (code) setPhoto(SURFACE_CANVAS);
+    else if (file) {
       const image = new Image();
       image.onload = () => { if (active && image.naturalWidth && image.naturalHeight)
         setPhoto({ width: image.naturalWidth, height: image.naturalHeight }); };
       image.src = file;
     }
     return () => { active = false; };
-  }, [file]);
+  }, [file, code]);
 
   useLayoutEffect(() => {
     if (!photo || !host.current) return;
@@ -232,7 +248,7 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
     } catch { /* Storage can be unavailable. */ }
     setLocal(Boolean(stored));
     const record = stored ?? drawing;
-    const baseImage = stored ? stored.base : drawing.base === undefined ? (drawing.revision && drawing.png && !drawing.marks?.length ? drawing.png : null) : drawing.base;
+    const baseImage = code ? null : stored ? stored.base : drawing.base === undefined ? (drawing.revision && drawing.png && !drawing.marks?.length ? drawing.png : null) : drawing.base;
     if ((baseImage && !validPngSize(baseImage)) || (drawing.png && !validPngSize(drawing.png)) ||
         !validDrawingData(record)) {
       setMessage('Could not load the saved drawing. Reload to try again.');
@@ -241,7 +257,7 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
     serverBase.current = !stored && Boolean(baseImage);
     promoted.current = Boolean(stored && canSave);
     const session = { ...createSession(record.marks ?? [], Boolean(baseImage) && !record.baseRemoved, record.baseErase ?? [], record.baseHidden ?? false), baseTransform: record.baseTransform, folders: record.folders, layerOrder: record.layerOrder, baseFolderId: record.baseFolderId, baseOpacity: record.baseOpacity, rootOrder: record.rootOrder };
-    update(session); setBackground(record.background?.colour ?? '#ffffff'); setOpacity(record.background?.opacity ?? 100);
+    update(session); setBackground(record.background?.colour ?? '#ffffff'); setOpacity(record.background?.opacity ?? (code ? 0 : 100));
     const ready = () => {
       if (!live) return;
       render(session);
@@ -297,11 +313,21 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
         report('Saved on this device only.'); return;
       }
       const token = await getToken();
+      let body: unknown = { ...record, png: flat, base: baseImage ? (serverBase.current ? 'keep' : baseImage) : 'none' };
+      if (code) {
+        const frame = host.current?.querySelector('iframe');
+        if (!frame) throw new Error('frame');
+        const thumbnail = await captureSurfaceThumbnail(frame, canvas.current, { colour: background, opacity });
+        const surface = { version: 1 as const, canvas: SURFACE_CANVAS, marks: record.marks, folders: record.folders,
+          layerOrder: record.layerOrder, rootOrder: record.rootOrder, background: record.background, baseErase: [], baseHidden: false };
+        if (!validSurface(surface)) { report('Drawing limit reached.'); return; }
+        body = { revision: drawing.revision, record: surface, png: flat, thumbnail };
+      }
       const response = await fetch(endpoint, { method: 'POST', headers: {
         'Content-Type': 'application/json', 'X-Drawing-Revision': String(drawing.revision),
         'X-Photo-File-Id': file?.split('/').pop() ?? '',
         ...(token ? { Authorization: 'Bearer ' + token } : {}),
-      }, body: JSON.stringify({ ...record, png: flat, base: baseImage ? (serverBase.current ? 'keep' : baseImage) : 'none' }) });
+      }, body: JSON.stringify(body) });
       if (response.status === 409) { report('Someone saved a newer drawing. Reload to see it.'); return; }
       if (!response.ok) throw new Error('save');
       const result = await response.json() as { revision: number };
@@ -679,17 +705,17 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
     if (index < 0) return;
     event.preventDefault(); buttons[(index + delta + buttons.length) % buttons.length]?.focus();
   }
-  return <div className={`photo-drawing-frame${fullscreen ? ' photo-drawing-frame--fullscreen' : ''}`} ref={node => {
+  return <div data-code-surface={code ? 'true' : undefined} className={`photo-drawing-frame${fullscreen ? ' photo-drawing-frame--fullscreen' : ''}`} ref={node => {
     host.current = node;
     if (typeof surfaceRef === 'function') surfaceRef(node);
     else if (surfaceRef) surfaceRef.current = node;
   }}>
     {children}
     <div className="photo-background" data-photo-background={background} data-photo-opacity={opacity} aria-hidden="true">
-      {rect && <div style={{ ...rect, boxShadow: '0 0 0 100vmax ' + background + Math.round(opacity * 255 / 100).toString(16).padStart(2, '0') + ', 0 0 0 100vmax #080710' }} />}
+      {rect && (code ? <div style={{ ...rect, backgroundColor: background, opacity: opacity / 100 }} /> : <div style={{ ...rect, boxShadow: '0 0 0 100vmax ' + background + Math.round(opacity * 255 / 100).toString(16).padStart(2, '0') + ', 0 0 0 100vmax #080710' }} />)}
     </div>
     {pixels && rect && <canvas ref={canvas} title="Copy Ctrl/Cmd+C, paste Ctrl/Cmd+V, undo Ctrl/Cmd+Z, redo Ctrl/Cmd+Shift+Z or Ctrl+Y, save Ctrl/Cmd+S" width={pixels.width} height={pixels.height}
-      className="photo-drawing-canvas" tabIndex={allowed && loaded ? 0 : -1} aria-label="Photo drawing"
+      className="photo-drawing-canvas" tabIndex={allowed && loaded ? 0 : -1} aria-label={code ? 'Surface drawing' : 'Photo drawing'}
       onKeyDown={nudgeKeys}
       style={{ ...rect, pointerEvents: allowed && loaded && tool ? 'auto' : 'none', touchAction: allowed && tool ? 'none' : 'auto' }}
       onPointerDown={down} onPointerMove={advance} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} />}
@@ -703,7 +729,7 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
           .map(([x, y], i) => <circle key={i} cx={x} cy={y} r={pixels.width / Math.max(rect.width, 1) * 4} />)}
       </svg>;
     })()}
-    {!readOnly && editing && file && (allowed || (drawing?.owner && drawing.png)) && <div className="photo-drawing" aria-label="Drawing tools">
+    {!readOnly && editing && (file || code) && (allowed || (drawing?.owner && drawing.png)) && <div className="photo-drawing" aria-label="Drawing tools">
       <div className="photo-drawing-tools">
       {allowed && <>
       {tool && tool in sizes && <label className="photo-tool-size">{tool} size

@@ -1,3 +1,4 @@
+import { pieceKind } from '../../../core/pieceKind.js';
 import { requestJson } from '../../request.js';
 import { FILE_ID_BATCH_SIZE } from '../../../core/uploadRules.js';
 import { AI_LIMITS, type ReferenceImage } from '../../../core/aiRules.js';
@@ -383,7 +384,7 @@ export default function EditorPage({ api, Preview, Picker, PhotoPicker, makePrev
         <section className="editor__clicks" aria-labelledby="editor-controls-heading">
           <h2 id="editor-controls-heading">Controls</h2>
           <p>Published pieces appear in the platform room. Turn off “Show in the platform room” to keep this piece out of the room. It stays on your artist page and in the gallery.</p>
-          {PIECE_SETTINGS.filter(item => item.key !== 'piece-type' && (item.key !== 'drawing' || readSetting(state.htmlCode, 'piece-type') === 'photo') && item.key !== 'click-placement' && (!('publishedOnly' in item) || view?.piece.status === 'active')).map(item => (
+          {PIECE_SETTINGS.filter(item => item.key !== 'piece-type' && (item.key !== 'drawing' || readSetting(state.htmlCode, 'piece-type') === 'photo' || pieceKind(state) === '2d') && (item.key !== 'visitor-editing' || readSetting(state.htmlCode, 'piece-type') === 'photo' || pieceKind(state) === '3d') && item.key !== 'click-placement' && (!('publishedOnly' in item) || view?.piece.status === 'active')).map(item => (
             <div key={item.key}>
               <label htmlFor={`control-${item.key}`}>{'immersive' in item ? `Immersive · ${item.name}` : item.name}</label>
               {item.key === 'drawing' ? <select id="control-drawing" disabled={busy} value={readSetting(state.htmlCode, 'drawing')}

@@ -1,3 +1,4 @@
+import { composeCodeSurface } from './surfaceCapture.js';
 import { captureImageData } from '../imageAnswer.js';
 import { SettingsLinks, SoundSettings } from './scheme/SettingsPanel.js';
 import { IconButton } from './scheme/IconButton.js';
@@ -65,6 +66,13 @@ async function composePhotoDrawing(image: string, frame: HTMLIFrameElement): Pro
   const surface = frame.closest('.photo-drawing-frame');
   const drawing = surface?.querySelector<HTMLCanvasElement>('.photo-drawing-canvas');
   if (!drawing) return image;
+  if (surface?.getAttribute('data-code-surface') === 'true') {
+    const background = surface.querySelector<HTMLElement>('[data-photo-background]')?.dataset;
+    const composed = await composeCodeSurface(image, frame, drawing, {
+      colour: background?.photoBackground ?? '#ffffff', opacity: Number(background?.photoOpacity ?? 0)
+    });
+    return composed.toDataURL('image/png');
+  }
   const photo = new Image();
   await new Promise<void>((resolve, reject) => {
     photo.onload = () => resolve(); photo.onerror = reject; photo.src = image;
