@@ -91,8 +91,7 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
   const getToken = () => tokenReader.current?.();
   const userId = session?.userId;
   const setting = readSetting(piece.version.htmlCode, 'drawing');
-  const permitted = !readOnly && canDraw(setting, signedIn, Boolean(drawing?.owner)) &&
-    (Boolean(drawing?.owner) || readSetting(piece.version.htmlCode, 'visitor-editing') === 'on');
+  const permitted = !readOnly && canDraw(setting, signedIn, Boolean(drawing?.owner));
   const allowed = permitted && editing;
   useEffect(() => {
     onEditPermission?.(permitted || (!readOnly && Boolean(drawing?.owner && drawing.png)));
@@ -826,7 +825,7 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
       onClick={exitFullscreen}><ToolIcon name="Exit fullscreen" /></button>}
     {!readOnly && <div className="photo-drawing-status">
       {allowed && tool && <p className="photo-drawing-banner">{tool}</p>}
-      {local && <p>{permitted ? 'Your changes are local to this browser.' : 'Your local changes are read-only while visitor editing is off.'}</p>}
+      {local && <p>{permitted ? 'Your changes are local to this browser.' : 'Your local changes are read-only under the current drawing setting.'}</p>}
       <p role="status" aria-live="polite">{message}</p>
     </div>}
   </div>;

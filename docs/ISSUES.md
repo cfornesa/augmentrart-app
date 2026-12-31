@@ -31706,6 +31706,22 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 
 **Ramifications** **CONFIRMED:** OQ3, OQ6 and OQ7 are enacted. The build lane used Chromium 1248. Hosted sign-in and a deployed walk were not checked. The issue remains open for the merge. Counts remain 677 total, 6 Open, 668 Closed and 3 other.
 
+**Fix commit — drawing permission** **CONFIRMED:** The merge gate failed `photoPresentation` at the Pencil button and `photoSurface` at Pencil and Colour at both widths. The build had added a `visitor-editing` check to the photo surface. The owner ruled that `drawing` alone governs photo tools and `visitor-editing` governs the 3D additions editor. The fix restores the drawing permission rule. Save, clear and layers follow that permission, and non-artist saves remain local. Fork offers still follow `forking`. The fork browser fixture now uses `drawing=off` to prove the read-only photo case.
+
+**Fix proofs** **CONFIRMED:** `photoSurface` passed on `augmentrart_s17_run_000641` and `photoPresentation` passed on `augmentrart_s17_run_000651` at 375 and 1280 px. The first photoSurface attempt served stale build assets. The successful runs followed a rebuild.
+
+**CONFIRMED:** At both widths the remaining browser proofs passed on these fresh databases.
+
+- `pieceFork` — `augmentrart_s17_run_000727`
+- `photoScreenshot` — `augmentrart_s17_run_000732`
+- `photoSurfaceSave` — `augmentrart_s17_run_000741`
+- `photoDrawing` through its harness — `augmentrart_s17_run_000746`
+- `visitorEditing` — `augmentrart_s17_run_000755`
+- `visitorDownload` — `augmentrart_s17_run_000807`
+- `additions` — `augmentrart_s17_run_000849`, including the A-Frame thumbnail assertion
+
+**CONFIRMED:** The OQ3 route tests passed in the full suite on `augmentrart_s17_run_000824`. The suite passed 548/548 with zero skips. Type check and build passed. Hosted sign-in and a deployed walk remain unchecked. The issue stays open for the merge and counts remain 677 total, 6 Open, 668 Closed and 3 other.
+
 #### Prompt S17-16.9: 2D scheme across piece types
 
 - **Status:** Open

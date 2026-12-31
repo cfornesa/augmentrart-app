@@ -22,7 +22,7 @@ await withDrawingSchema(process.env.DATABASE_URL,async(url,pool)=>{
   const f=await seedDrawingFixture(pool);
   const visitor=(await pool.query<{id:number}>("INSERT INTO artists(slug,name) VALUES('visitor','Visitor') RETURNING id")).rows[0]!.id;
   let photo=writeSetting(f.code,'on','forking');
-  photo=writeSetting(photo,'off','visitor-editing');
+  photo=writeSetting(photo,'off','drawing');
   await pool.query('UPDATE piece_versions SET html_code=$1 WHERE id=$2',[photo,f.version]);
   const three=writeSetting(writeSetting('<div id="augmentrart-settings"></div>','3d','piece-kind'),'on','forking');
   const piece=(await pool.query<{id:number}>("INSERT INTO pieces(slug,artist_id,title,status) VALUES('three-fixture',$1,'Three','active') RETURNING id",[f.owner])).rows[0]!.id;
@@ -96,7 +96,7 @@ await withDrawingSchema(process.env.DATABASE_URL,async(url,pool)=>{
       await page.goto(base+'/fixture?kind=photo');
       await page.evaluate(({key,drawing})=>localStorage.setItem(key,JSON.stringify(drawing)),{key:'augmentrart:photo-drawing:'+f.slug+':/files/'+f.file,drawing});
       await page.reload();
-      await page.getByText('Your local changes are read-only while visitor editing is off.').waitFor();
+      await page.getByText('Your local changes are read-only under the current drawing setting.').waitFor();
       await page.locator('.photo-drawing-canvas').waitFor();
       await page.getByRole('button',{name:'Fork piece'}).click();
       await page.getByRole('link',{name:'Open your fork'}).click();
