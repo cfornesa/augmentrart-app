@@ -31734,7 +31734,7 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 
 #### Prompt S17-16.9: 2D scheme across piece types
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** The surface editor on 2D code pieces, on the photo editor's model (OQ2), sharing the record, controls, download and fork.
 **2. Functionalities** Shapes, drawing and images on the surface of a 2D code piece, with selection, layers and fields, under the same visitor, download and fork rules.
@@ -31880,6 +31880,8 @@ A grade covers the sentence or bullet it starts. "Surface" means the drawing lay
 **5. Criteria and pass test** **CONFIRMED:** No status line was added or flipped. Counts stay 681 total, 9 Open, 669 Closed and 3 other. The branch is pushed, not merged, and its remote tip verified.
 
 **Ramifications** **CONFIRMED:** The rulings are not an implementation go. The two fault entries are still to be written and numbered. **ASSUMPTION** The canvas pixel size (1600 by 1200) is the plan's value inside the ruled 4:3 shape.
+
+**Planning merge close-out** **CONFIRMED:** Codex merged the plan as `89b64eb816895e6add7edffc86c3cb1d2c59d8ad`. The merged tree changed only the three planning documents. `npm test` passed 548 of 548 and `npm run check` passed, using fresh local database `augmentrart_s17_run_005320` for the suite. The planning line alone changed from Open to Closed. Counts are 681 total, 8 Open, 670 Closed and 3 other. No browser or deployment check ran.
 
 ##### S17-16.9 build order
 
