@@ -30994,6 +30994,39 @@ Met for the deploy: the workspace stood on the pin with only file-empty commits 
 **Ramifications**
 The deployed proof of the S17-16.5 behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.14 redeploy record (Dec 31, 2026 UTC)
+
+Puts the S17-16.6 visitor-editing setting and visitor editing in the 3D editor live, under GitHub #221. Run by Claude Code on Claude Sonnet 5.6 (`claude-sonnet-5-6`; the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the files of `main` `e9771c02b43240cc2d78dad6add9aa479c8da93d`, and Replit showed the deployment Live.
+- The pin's tree is `c2108007b1e433ba503b1991466ef2d2fbf650ed`, read from the Mac clone. The Git tab does not show tree hashes.
+- CONFIRMED: before the publish the Git tab showed nothing to commit and the pin up to date with the remote, under twelve `Published your App` commits, each showing 0 changed files, in one single-parent chain from the pin. The commit list showed the pin after a Pull and a page reload.
+- Workspace commits above the pin, oldest first: `c87762b`, `19af1ae`, `a4b1b15`, `8f789bc`, `f38e529`, `d5b5eec`, `536f902`, `7415f43`, `2d471be`, `3ec2f41`, `1a18632` and `e6ea382`. The publish added `10d5f84`, also 0 changed files. All thirteen are the short hashes the Git tab shows.
+- LIKELY: the first twelve are the twelve publish commits of the S17-07.13 record under new hashes, replayed onto the pin by the Pull.
+
+**2. Functionalities**
+- The deployed code now includes the S17-16.6 visitor-editing setting and visitor editing with changes kept in the visitor's browser. Their behaviour was not exercised on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED: no migration was added. The previous production pin `d199aeb5ee93bc775ce8a7a400168fc0b1fc14ff` and the new pin both hold `0001_slice1_schema.sql` to `0026_piece_additions.sql`. No migration file name differs between them.
+- The production ledger was not read, since there was no new migration to verify.
+
+**4. Testing**
+Sync was by the Git tab (Pull; Push and Sync Changes not pressed for `main`). No terminal Git command was run in the workspace. This record's text was inserted into `docs/ISSUES.md` by a non-Git Shell command. Signed-out reads used `curl` with no cookies from the owner's Mac, at about 04:30 UTC.
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- PASSED, visitor-editing setting marker `Visitor editing` (`src/core/pieceRegistry.ts`): once in the live `/assets/index-Dmyoqw-s.js`, 0 times in `/vendor/additions-host.js`.
+- PASSED, visitor local-save marker `augmentrart:three:visitor:` (`src/web/features/additions/local.ts`): once in the live index bundle, 0 times in the host file.
+- Neither marker string is in `src` at `d199aeb5ee93bc775ce8a7a400168fc0b1fc14ff`.
+- NOT CHECKED: turning the setting on, editing or saving as a visitor, hosted sign-in, a real phone, the deployment log, the test suite and page rendering beyond the read-backs.
+
+**5. Criteria and pass test**
+Met for the deploy: the workspace stood on the pin with only file-empty commits above it, the deployment showed Live, no migration was due, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The deployed proof of the S17-16.6 behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
