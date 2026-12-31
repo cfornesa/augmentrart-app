@@ -19,7 +19,7 @@ import { MovementCross, ZoomSlider, type Direction as CrossDirection } from '../
 import { useGyroscope } from '../../components/useGyroscope.js';
 import type { ViewerProps } from '../../screens/PiecePage';
 
-export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone, DrawingSurface, mayEdit = false, ThreeEditor, getToken, captureAdditions, viewOptions, hasLocalThree = () => false }: ViewerProps & { mayEdit?: boolean; hasLocalThree?: (slug:string) => boolean; ThreeEditor?: import('react').ComponentType<import('../../components/threeEditorProps.js').ThreeEditorProps>; getToken?: () => Promise<string | null>; captureAdditions?: import('../../components/threeEditorProps.js').ThreeEditorProps['capture']; DrawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void; editing?: boolean; onEditPermission?: (allowed: boolean) => void }> }) {
+export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone, DrawingSurface, mayEdit = false, ThreeEditor, getToken, captureAdditions, VisitorDownload, viewOptions, hasLocalThree = () => false }: ViewerProps & { mayEdit?: boolean; VisitorDownload?: import('react').ComponentType<{ slug: string; frame: RefObject<HTMLIFrameElement | null>; record: RefObject<import('../../../core/pieceAdditions.js').AdditionRecord | null>; capture: () => void }>; hasLocalThree?: (slug:string) => boolean; ThreeEditor?: import('react').ComponentType<import('../../components/threeEditorProps.js').ThreeEditorProps>; getToken?: () => Promise<string | null>; captureAdditions?: import('../../components/threeEditorProps.js').ThreeEditorProps['capture']; DrawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void; editing?: boolean; onEditPermission?: (allowed: boolean) => void }> }) {
   const slug = piece.slug;
   const audioPath = readSetting(piece.version.htmlCode, 'recurring-audio');
   const [sound, setSound] = useState(initialRoomSound);
@@ -31,6 +31,7 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   const controls = capability.controls;
   const [resetKey, setResetKey] = useState(0);
   const frame = useRef<HTMLIFrameElement>(null);
+  const downloadRecord = useRef<import('../../../core/pieceAdditions.js').AdditionRecord | null>(null);
   const viewer = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const photo = readSetting(piece.version.htmlCode, 'piece-type') === 'photo';
@@ -47,11 +48,14 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   const { fullscreen, toggle: toggleFullscreen } = useViewFullscreen(photo ? surface : viewer);
   const { capture, capturing, captureFailed } = useFrameCapture(frame, slug);
   const Mount = mountFor(piece, immersive);
+  const download = !mayEdit && VisitorDownload && readSetting(piece.version.htmlCode, 'visitor-download') === 'on'
+    ? <VisitorDownload slug={slug} frame={frame} record={downloadRecord} capture={capture} />
+    : OwnerAction && <OwnerAction slug={piece.slug} />;
   const chrome = <>
     <div className="piece-view-chrome"><Controls {...{ viewPiece: piece }} {...(!standalone || immersive ? { scheme: { controls, binding, sound: audioPath || controls.sound ? sound : undefined, changeSound: setSound } } : {})} {...{ instrumentControls: binding && <div className="exhibit-controls" style={{ display: 'contents' }}><InstrumentControls viewer={viewer} {...(audioPath || controls.sound ? { sound } : {})} binding={{ ...binding, slug, controls }} /></div> }} {...(immersive ? { resetView: () => setResetKey(n => n + 1) } : {})} slug={piece.slug} standalone={standalone}
       fullscreen={fullscreen} hideFullscreen={photo && fullscreen} toggleFullscreen={() => void toggleFullscreen()} capture={capture}
       capturing={capturing} captureFailed={captureFailed}
-      love={Love && <Love slug={piece.slug} />} download={OwnerAction && <OwnerAction slug={piece.slug} />} /></div>
+      love={Love && <Love slug={piece.slug} />} download={download} /></div>
     <div className="piece-view-toggles" role="group" aria-label="View options">
       <button type="button" aria-pressed={controlsOn} onClick={() => setControlsOn(on => !on)}>Controls</button>
       {controlsOn && canEdit && <button type="button" aria-pressed={editorOn} onClick={() => setEditorOn(on => !on)}>Editor</button>}
@@ -59,10 +63,10 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   </>;
   return <div ref={viewer} data-controls={controlsOn ? 'on' : 'off'} className={`piece-viewer${standalone ? ' piece-viewer--standalone' : ''}${fullscreen ? ' piece-viewer--fullscreen' : ''}`}>
     {three && (mayEdit || visitorAllowed || localThree) && ThreeEditor && getToken && captureAdditions
-      ? <ThreeEditor key={slug + (mayEdit ? ":artist" : ":visitor")} artist={mayEdit} visitorAllowed={visitorAllowed} piece={piece} frame={frame} editing={controlsOn && editorOn && (mayEdit || visitorAllowed)} controls={controlsOn} resetKey={resetKey} getToken={getToken} capture={captureAdditions} />
+      ? <ThreeEditor key={slug + (mayEdit ? ":artist" : ":visitor")} downloadRecord={downloadRecord} artist={mayEdit} visitorAllowed={visitorAllowed} piece={piece} frame={frame} editing={controlsOn && editorOn && (mayEdit || visitorAllowed)} controls={controlsOn} resetKey={resetKey} getToken={getToken} capture={captureAdditions} />
       : <Mount drawingSurface={DrawingSurface} surfaceRef={surface} editing={controlsOn && editorOn} onEditPermission={setPhotoPermission} fullscreen={photo && fullscreen}
       exitFullscreen={() => void toggleFullscreen()} piece={piece} frame={frame} resetKey={resetKey} sound={sound} changeSound={setSound}
-      {...(OwnerAction ? { download: <OwnerAction slug={piece.slug} /> } : {})} />}
+      {...(download ? { download } : {})} />}
     {standalone && binding?.hand && <p className="hand-steering-help">Hand steering works in 3D world views with an accessible camera. Module-only Three.js cameras cannot be steered automatically.</p>}
     {standalone && !immersive && audioPath && <div className="piece-view-chrome"><RoomSoundControls state={sound} change={setSound} /></div>}
 

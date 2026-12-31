@@ -9,11 +9,12 @@ import { MovementCross, useFloatRepeat, type Direction } from '../../components/
 import { readAdditions, saveAdditions, type AdditionsRead } from './api.js';
 
 import type { ThreeEditorProps } from '../../components/threeEditorProps.js';
-export default function ThreeEditor({ piece, frame, editing, controls, resetKey, getToken, capture, artist = true, visitorAllowed = true }: ThreeEditorProps) {
+export default function ThreeEditor({ piece, frame, editing, controls, resetKey, getToken, capture, artist = true, visitorAllowed = true, downloadRecord }: ThreeEditorProps) {
   const local = useRef(artist ? null : readLocalThree(piece.slug));
   const [hasLocal,setHasLocal] = useState(Boolean(local.current));
   const [session, setSession] = useState(() => threeSession(local.current ?? piece.additions));
   const latest = useRef(session); latest.current = session;
+  if (downloadRecord) downloadRecord.current = session.record;
   const [read, setRead] = useState<AdditionsRead | null>(null);
   const [assetsOpen,setAssetsOpen] = useState(false);
   const [access,setAccess] = useState<Record<string,string>>({});
