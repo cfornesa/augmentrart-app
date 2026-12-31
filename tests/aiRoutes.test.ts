@@ -717,3 +717,14 @@ test('history IDs outside PostgreSQL integer range are unknown', async () => {
     }
   });
 });
+
+test('AI creation strips visitor download permission', async () => {
+  const htmlCode = '<div id="augmentrart-settings" data-visitor-download="on"></div><main>Art</main>';
+  await withServer(async (url, data) => {
+    const response = await post(url);
+    assert.equal(response.status, 201);
+    assert.ok(data.saved[0]?.content);
+    assert.ok(data.saved[0].content.code);
+    assert.ok(!data.saved[0].content.code.htmlCode.includes('data-visitor-download'));
+  }, { result: { ok: true, value: { ...answer, htmlCode }, inputTokens: 1, outputTokens: 1 } });
+});

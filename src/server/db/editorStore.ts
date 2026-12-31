@@ -2,6 +2,7 @@ import { applyPlacement, stripManagedPlacement } from '../../core/mediaPlacement
 import { invalidVersionField } from '../../core/versionRules.js';
 import { addedMediaIds, incompatibleMedia, parseMediaRefs, type MediaAsset, type MediaIncompatibility, type MediaRef } from '../../core/mediaRules.js';
 import { isSettingOnlyChange, readSetting, writeSetting } from '../../core/pieceRegistry.js';
+import { publicPieceSql } from './publicPiece.js';
 import { storePool } from './pool.js';
 import { Pool, type PoolClient } from 'pg';
 import { undoTarget, type VersionCode, type VersionNode } from '../../core/versionRules.js';
@@ -22,6 +23,7 @@ export type EditorSaveProvenance = { prompt: string; vendor: string; model: stri
   completedRun?: { id: number; inputTokens?: number | null; outputTokens?: number | null } };
 export type EditorStore = {
   read(artistId: number, slug: string): Promise<EditorView | null>;
+  readPublicDownload?(slug: string): Promise<{ artistId: number; view: EditorView } | null>;
   rename(artistId: number, slug: string, title: string): Promise<EditorPiece | null>;
   save(artistId: number, slug: string, baseVersionId: number, code: VersionCode, provenance?: EditorSaveProvenance, mediaRefs?: MediaRef[]): Promise<EditorWriteResult>;
   undo(artistId: number, slug: string): Promise<EditorWriteResult>;
@@ -92,6 +94,19 @@ export class PostgresEditorStore implements EditorStore {
   constructor(readonly pool: Pool) {}
 
   read(artistId: number, slug: string) { return readWith(this.pool, artistId, slug); }
+
+  async readPublicDownload(slug: string) {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      const row = (await client.query<{ artist_id: number }>(
+        `SELECT p.artist_id FROM pieces p JOIN artists a ON a.id = p.artist_id
+         WHERE p.slug = $1 AND ${publicPieceSql()}`, [slug])).rows[0];
+      if (!row) return null;
+      const view = await readWith(client, row.artist_id, slug);
+      return view?.piece.status === 'active' ? { artistId: row.artist_id, view } : null;
+    } finally { await client.query('ROLLBACK'); client.release(); }
+  }
 
   async rename(artistId: number, slug: string, title: string): Promise<EditorPiece | null> {
     const client = await this.pool.connect();

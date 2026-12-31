@@ -1,7 +1,9 @@
-import { additionFileIds, type AdditionRecord } from '../../../core/pieceAdditions.js';
+import { additionFileIds, validAdditions, type AdditionRecord } from '../../../core/pieceAdditions.js';
+import { validPngSize } from '../../../core/photoDrawingSession.js';
+import type { PhotoDrawingStore } from '../../db/photoDrawingStore.js';
 import type { PostgresAdditionsStore } from '../../db/additionsStore.js';
 import { FILE_ID_BATCH_SIZE } from '../../../core/uploadRules.js';
-import { Router, type Request } from 'express';
+import { Router, json, type Request } from 'express';
 import { instrumentBinding, portableInstrumentSharedAsset } from '../../../core/instrumentSignals.js';
 import { compressedZipPartSize, downloadBundle, parseDownloadFeatures, parseSelection, selectDownload, FULL_SELECTION, type SizedPiece, type DownloadFeature } from '../../../core/downloadBundle.js';
 import { portableAssets, vision, model } from '../../instrumentAssets.js';
@@ -20,7 +22,7 @@ import { requireArtist } from '../../requireArtist.js';
 import { bundleZip, downloadExclusion } from './bundle.js';
 
 export type DownloadReaders = { readUserId(request: unknown): Promise<string | null> | string | null; lookup: OwnerLookup; configured: boolean };
-export type DownloadDependencies = { pieces: EditorStore; additions?: PostgresAdditionsStore; downloads?: DownloadStore; files?: FileStore; storage?: FileStorage; modelScriptPath: string; mediaScriptPath?: string };
+export type DownloadDependencies = { pieces: EditorStore; drawings?: PhotoDrawingStore; additionsHostPath?: string; additions?: PostgresAdditionsStore; downloads?: DownloadStore; files?: FileStore; storage?: FileStorage; modelScriptPath: string; mediaScriptPath?: string };
 
 async function toBase64(stream: Readable): Promise<string> {
   const chunks: Buffer[] = [];
@@ -32,9 +34,24 @@ export function downloadFileIds(view: EditorView, record?: AdditionRecord | null
   return new Set([...additionFileIds(record), ...referencedFileIds(view.version), ...(view.version.mediaRefs ?? []).map(ref => ref.fileId)]);
 }
 
+// Fixed windows bound both a single client and total ZIP work in this app process.
+export function visitorDownloadLimit(now: () => number = Date.now) {
+  const clients = new Map<string, number>();
+  let start = now(), total = 0;
+  return (key: string) => {
+    const time = now();
+    if (time - start >= 60_000) { start = time; total = 0; clients.clear(); }
+    const count = clients.get(key) ?? 0;
+    if (count >= 12 || total >= 120) return false;
+    clients.set(key, count + 1); total++;
+    return true;
+  };
+}
+
 export function createDownloadRoutes(deps: DownloadDependencies, readers: DownloadReaders): Router {
   const { pieces, downloads, files, storage, modelScriptPath, mediaScriptPath } = deps;
   const router = Router();
+  const allowVisitor = visitorDownloadLimit();
   let fixedSizes: Promise<Pick<SizedPiece['regular'], 'engine' | 'trackingEngine' | 'loader' | 'wasm' | 'handModel'>> | undefined;
   function fixedZipSizes() {
     fixedSizes ??= (async () => {
@@ -135,47 +152,99 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
     } catch { return response.status(503).json({ error: 'storage_unavailable' }); }
   });
 
-  router.get('/download/pieces/:slug', async (request, response) => {
+  async function sendPiece(request: Request, response: import('express').Response, visitor: boolean) {
     try {
-      const owner = await requireArtist(request, readers);
-      if (!('artistId' in owner)) return response.status(owner.status).json({ error: owner.error });
-      const view = await pieces.read(owner.artistId, request.params.slug!);
-      if (!view) return response.status(404).json({ error: 'not_found' });
-      if (view.piece.status !== 'active' || readSetting(view.version.htmlCode, 'download') !== 'on')
-        return response.status(403).json({ error: 'download_disabled' });
-      const source = request.query.view;
+      const slug = request.params.slug;
+      if (typeof slug !== 'string') return response.status(400).json({ error: 'invalid_slug' });
+      let artistId: number;
+      let view: EditorView | null;
+      if (visitor) {
+        const publicView = await pieces.readPublicDownload?.(slug);
+        if (!publicView) return response.status(404).json({ error: 'not_found' });
+        ({ artistId, view } = publicView);
+        if (view.piece.status !== 'active' || readSetting(view.version.htmlCode, 'visitor-download') !== 'on')
+          return response.status(403).json({ error: 'download_disabled' });
+      } else {
+        const owner = await requireArtist(request, readers);
+        if (!('artistId' in owner)) return response.status(owner.status).json({ error: owner.error });
+        artistId = owner.artistId;
+        view = await pieces.read(artistId, slug);
+        if (!view) return response.status(404).json({ error: 'not_found' });
+        if (view.piece.status !== 'active' || readSetting(view.version.htmlCode, 'download') !== 'on')
+          return response.status(403).json({ error: 'download_disabled' });
+      }
+      const local = visitor ? request.body ?? {} : {};
+      if ((local.record != null && !validAdditions(local.record)) ||
+          (local.drawing != null && (readSetting(view.version.htmlCode, 'piece-type') !== 'photo' || !validPngSize(local.drawing))))
+        return response.status(400).json({ error: 'invalid_viewer_state' });
+      const record: AdditionRecord | null = local.record ?? (await deps.additions?.read(view.piece.slug))?.record ?? null;
+      const savedDrawing = readSetting(view.version.htmlCode, 'piece-type') === 'photo'
+        ? await deps.drawings?.read(view.piece.slug, null) : null;
+      const drawing = local.drawing ? Buffer.from(local.drawing, 'base64') : savedDrawing?.png;
+      const background = visitor ? local.background ?? savedDrawing?.background : savedDrawing?.background;
+      const query = visitor ? request.body?.options ?? {} : request.query;
+      const source = query.view;
       if (source !== undefined && source !== 'regular' && source !== 'standalone' && source !== 'immersive')
         return response.status(400).json({ error: 'invalid_view' });
       const form: PieceView = source === 'immersive' ? (pieceKind(view.version) === '3d' ? 'world' : 'gallery')
         : source === 'standalone' ? 'standalone' : 'regular';
-      const optIn = request.query.instruments;
+      const optIn = query.instruments;
       if (optIn !== undefined && optIn !== 'on') return response.status(400).json({ error: 'invalid_instruments' });
       const binding = instrumentBinding(view.version.htmlCode, form === 'gallery' || form === 'world');
       if (optIn && !binding) return response.status(400).json({ error: 'no_instrument_binding' });
       const choice = features(request, Boolean(optIn));
-      if (!choice || (optIn && request.query.features !== undefined)) return response.status(400).json({ error: 'invalid_features' });
-      const selection = request.query.selection === undefined
+      if (!choice || (optIn && query.features !== undefined)) return response.status(400).json({ error: 'invalid_features' });
+      const selection = query.selection === undefined
         ? { ...FULL_SELECTION, keyboard: choice.includes('instruments'), voices: choice.includes('instruments'),
           camera: choice.includes('camera'), theremin: choice.includes('camera') && choice.includes('hand movements') }
-        : parseSelection(request.query.selection);
-      if (!selection || (request.query.selection !== undefined && (optIn !== undefined || request.query.features !== undefined)))
+        : parseSelection(query.selection);
+      if (!selection || (query.selection !== undefined && (optIn !== undefined || query.features !== undefined)))
         return response.status(400).json({ error: 'invalid_selection' });
       const selected = selectDownload(selection, binding);
       const entries = new Map<string, string | Uint8Array>();
-      const ids = await wantedFiles(view);
+      const serverIds = await wantedFiles(view);
+      const ids = downloadFileIds(view, record);
       if (ids.size && (!files || !storage)) throw new Error('storage_unavailable');
       const paths = new Map<string, string>();
       const extensions: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'model/gltf-binary': 'glb',
         'model/gltf+json': 'gltf', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/ogg': 'ogg' };
-      if (ids.size) for (const file of await referencedFiles(owner.artistId, ids)) {
+      if (ids.size) for (const file of await referencedFiles(artistId, new Set([...ids].filter(id => serverIds.has(id))))) {
         const name = 'assets/media/' + file.id + '.' + (extensions[file.contentType] ?? 'bin');
         const bytes: Buffer[] = [];
         for await (const chunk of await storage!.read(file.objectName)) bytes.push(chunk as Buffer);
         entries.set(name, Buffer.concat(bytes)); paths.set(file.id, name);
       }
+      // Local additions may reference files from the visitor's own library. Cached
+      // bytes are supplied by that browser and are never read from another artist's storage.
+      const missing = [...ids].filter(id => !paths.has(id));
+      const supplied = visitor && local.assets && typeof local.assets === 'object' ? local.assets as Record<string, unknown> : {};
+      const types: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp',
+        'model/gltf-binary': 'glb', 'model/gltf+json': 'gltf' };
+      for (const id of missing) {
+        if (!visitor) continue;
+        const value = supplied[id];
+        const match = typeof value === 'string' ? /^data:([^;,]+);base64,([A-Za-z0-9+/]*={0,2})$/.exec(value) : null;
+        if (!match || !types[match[1]!]) return response.status(400).json({ error: 'missing_media' });
+        const name = 'assets/media/' + id + '.' + types[match[1]!]!;
+        entries.set(name, Buffer.from(match[2]!, 'base64')); paths.set(id, name);
+      }
+      if (record) {
+        entries.set('additions.json', JSON.stringify(record, null, 2));
+        if (deps.additionsHostPath) entries.set('assets/additions-host.js', await readFile(deps.additionsHostPath));
+      }
+      if (drawing?.length) entries.set('assets/drawing.png', drawing);
       const rewrite = (text: string) => text.replace(FILE_ADDRESS, (address, id: string) => paths.get(id) ?? address);
       const version = { ...view.version, htmlCode: rewrite(view.version.htmlCode),
         cssCode: rewrite(view.version.cssCode), generatedCode: rewrite(view.version.generatedCode) };
+      if (background && /^#[0-9a-f]{6}$/i.test(background.colour) &&
+          Number.isFinite(background.opacity) && background.opacity >= 0 && background.opacity <= 100) {
+        const rgb = background.colour.slice(1).match(/../g)!.map((v: string) => parseInt(v, 16)).join(',');
+        version.cssCode += `\nbody{background:rgba(${rgb},${background.opacity / 100})}`;
+      }
+      if (drawing?.length) {
+        version.htmlCode = version.htmlCode.replace(/(<img\b[^>]*\bid="photo-piece"[^>]*>)/i,
+          '$1<img alt="" src="assets/drawing.png" style="position:fixed;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none">');
+      }
       if (usesModelScript(view.version)) {
         entries.set('assets/model-viewer.js', await readFile(modelScriptPath));
         version.htmlCode = version.htmlCode.replace(/\/vendor\/model-viewer\.min\.js/g, 'assets/model-viewer.js');
@@ -198,7 +267,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
       // separate browser fallback for file://; HTTP exports read the actual files.
       const portableFiles: Record<string, string> = Object.create(null);
       for (const [name, content] of entries) {
-        if ((!name.startsWith('assets/media/') && name !== 'assets/model-viewer.js' && name !== 'assets/media-helper.js') || typeof content === 'string') continue;
+        if (!name.startsWith('assets/') || typeof content === 'string') continue;
         portableFiles[name] = Buffer.from(content).toString('base64');
       }
       const trackingData = { loader: assets?.loader ?? '', binary: assets?.binary ?? '', model: assets?.model ?? '' };
@@ -210,16 +279,22 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
       if (selection.camera) included.push('camera');
       if (selection.theremin) included.push('hand movements');
       const document = buildPieceDownload({ title: view.piece.title, version, contentsCode: view.version, view: form,
+        additions: record, additionsAccess: Object.fromEntries([...paths].map(([id, path]) => [id, path])),
         pieceUrl: url.includes('i.replit.com') ? '#' : url, instrumentAssets: assets, binding: selected.binding,
-        shared: true, features: included, singleZip: true, portableFiles: [...paths.values(), ...(usesModelScript(view.version) ? ['assets/model-viewer.js'] : []), ...(usesMediaScript(view.version) && mediaScriptPath ? ['assets/media-helper.js'] : [])] });
-      entries.set(view.piece.slug + '.html', document);
+        shared: true, features: included, singleZip: true, portableFiles: [...paths.values(), ...(record && deps.additionsHostPath ? ['assets/additions-host.js'] : []), ...(drawing?.length ? ['assets/drawing.png'] : []), ...(usesModelScript(view.version) ? ['assets/model-viewer.js'] : []), ...(usesMediaScript(view.version) && mediaScriptPath ? ['assets/media-helper.js'] : [])] });
+      entries.set(view.piece.slug + '.html', document.replace('/vendor/additions-host.js', 'assets/additions-host.js'));
       const omitted = Object.entries(selection).filter(([, on]) => !on).map(([key]) => key).join(', ') || 'None';
       const zip = bundleZip(entries, [], 'Piece: ' + view.piece.title.replace(/[\r\n]/g, ' ') + '\nExcluded selections: ' + omitted + '\nFor editing, serve the extracted folder over local HTTP to read the current media files. Local file browsing uses portable-data.js as a fallback.');
       response.attachment(view.piece.slug + '.zip');
       response.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
       return response.type('application/zip').send(zip);
     } catch { return response.status(503).json({ error: 'storage_unavailable' }); }
-  });
+  }
+  router.get('/download/pieces/:slug', (req, res) => sendPiece(req, res, false));
+  router.post('/download/visitor/:slug', (req, res, next) => {
+    if (!allowVisitor(req.ip ?? 'unknown')) return res.set('Retry-After', '60').status(429).json({ error: 'rate_limited' });
+    next();
+  }, json({ limit: '64mb' }), (req, res) => sendPiece(req, res, true));
 
   router.get('/download/:kind.zip', async (request, response) => {
     if (request.params.kind !== 'wall' && request.params.kind !== 'collection') return response.status(404).json({ error: 'not_found' });

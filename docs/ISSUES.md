@@ -31678,12 +31678,17 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 
 - **Status:** Open
 
-**1. Deliverables** ZIP and PNG of the piece with additions, for the artist and for permitted visitors, and the `visitor-download` setting. No GLB scene file (OQ8).
-**2. Functionalities** The download is the whole piece as that viewer made it. Visitors download only where `visitor-download` is on; it is off by default, and the existing `download` setting is never used for them (OQ5).
-**3. Data structures and algorithms** A public download path that takes a validated local record and reads only files that viewer may read; the existing size estimate and ZIP builder; stage composited into captures.
-**4. Testing** Offline file opened at 375 and 1280; permission refusals; `download` on with `visitor-download` off refuses a visitor; another artist's private file refused; suite and type check.
-**5. Criteria and pass test** The offline ZIP and the PNG match the screen.
-**Ramifications** Depends on S17-16.6. OQ5 and OQ8 ruled. A public route that builds a ZIP needs a rate limit.
+**1. Deliverables** **CONFIRMED:** The artist controls `visitor-download`, initially off. Permitted visitors receive a ZIP and a PNG of their view. The artist download retains its existing permission and route. No GLB export was added.
+
+**2. Functionalities** **CONFIRMED:** The public route accepts the browser's current additions and photo drawing without saving visitor state. The ZIP includes the runnable piece, media, additions JSON and photo ink where present. The existing capture composites additions and photo ink into the PNG. Private pieces and disabled visitor downloads are refused.
+
+**3. Data structures and algorithms** **CONFIRMED:** The route validates additions and drawing size, resolves stored media only from the piece's authorized file set, and accepts cached visitor media as supplied bytes. The fixed 60-second window permits 12 requests per IP and 120 per process. This allows repeated human downloads while bounding ZIP work from one client and across the app.
+
+**4. Testing** **CONFIRMED:** `tests/visitorDownload.test.ts` covers defaults, permission, local records, drawing, owner regression and rate limits. `tests/aiRoutes.test.ts` checks creation stripping. `tests/visitorDownload.browser.ts` and `tests/visitorDownload.mount.tsx` prove ZIP, PNG, unchanged server record and offline rendering at 375 and 1280 px. The visitorEditing, threeEditor, threeAssets, photoPiece, photoDrawing, photoScreenshot and pieceViewToggles browser proofs passed. The final suite used `augmentrart_s17_run_225239`. The new browser proof used `augmentrart_s17_run_225151`. The regression runs used `augmentrart_s17_run_224752` (visitorEditing), `augmentrart_s17_run_224804` (threeEditor), `augmentrart_s17_run_224816` (threeAssets), `augmentrart_s17_run_224829` (additions), `augmentrart_s17_run_224836` (photoPiece), `augmentrart_s17_run_225121` (photoDrawing), `augmentrart_s17_run_224926` (photoScreenshot), and `augmentrart_s17_run_224847` (pieceViewToggles). The additions browser proof hit the documented A-Frame thumbnail changes assertion. Its full output is in [the browser output](S17-16.7-additions-browser-output.txt).
+
+**5. Criteria and pass test** **CONFIRMED:** D1–D5 passed in the setting, route and browser proofs. The type check passed and the suite passed 546 of 546 tests, up from 542 at the pin. D6 retains the documented additions browser exception for the merge gate.
+
+**Ramifications** **CONFIRMED:** OQ5 and OQ8 are enacted. The visitor's record travels in the download request and is never written to the artist's record. Forking and the photo save permission change remain in S17-16.8. Counts remain 677 total, 7 Open, 667 Closed and 3 other. Hosted sign-in and a deployed walk were not checked in this lane.
 
 #### Prompt S17-16.8: fork
 

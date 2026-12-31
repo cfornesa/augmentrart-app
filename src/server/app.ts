@@ -122,7 +122,8 @@ export function createApp(
   }
   app.use('/api/ai', express.json({ limit: '3mb' }));
   app.use('/api/pieces/:slug/additions', express.json({ limit: '4mb' }));
-  app.use(express.json({ limit: '1mb' }));
+  const ordinaryJson = express.json({ limit: '1mb' });
+  app.use((req, res, next) => req.path.startsWith('/api/download/visitor/') ? next() : ordinaryJson(req, res, next));
   if (ai) app.use('/api', createAiRoutes({
     ...ai,
     editorStore: editor?.store ?? ai.editorStore,
@@ -150,7 +151,7 @@ export function createApp(
   }
   if (editor) {
     app.use('/api', createDownloadRoutes({
-      pieces: editor.store, additions, downloads, files: uploads?.store, storage: uploads?.storage,
+      pieces: editor.store, additions, drawings: editor.store instanceof PostgresEditorStore ? new PostgresPhotoDrawingStore(editor.store.pool) : undefined, additionsHostPath: `${mediaVendorDirectory}additions-host.js`, downloads, files: uploads?.store, storage: uploads?.storage,
       modelScriptPath: `${vendorDirectory}model-viewer-umd.min.js`, mediaScriptPath: `${mediaVendorDirectory}media-helper.js`,
     }, readersFor(editor.lookup)));
   }
