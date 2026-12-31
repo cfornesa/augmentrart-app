@@ -31933,7 +31933,7 @@ A grade covers the sentence or bullet it starts. "Surface" means the drawing lay
 
 #### S17-16.10: Fork sign-in fix
 
-- **Status:** Open
+- **Status:** Closed
 
 ##### Prompt S17-16.10: reproduce and fix fork sign-in
 
@@ -31947,7 +31947,19 @@ A grade covers the sentence or bullet it starts. "Surface" means the drawing lay
 
 **5. Criteria and pass test** **CONFIRMED:** F1–F2 passed with the real SDK and a locally signed test session. F3 passed with no additional missing routes. F4 passed at both widths and in the full suite and type check.
 
-**Ramifications** **CONFIRMED:** The S17-16.10 line alone was added as Open. Counts are 682 total, 9 Open, 670 Closed and 3 other. Hosted sign-in remains unchecked. The deploy after merge must prove a real signed-in fork on the live site.
+##### Prompt S17-16.10 merge and close-out
+
+**1. Deliverables** **CONFIRMED:** Merge `11728578c34ed87bb234da5338c43ca6639aca5f` joins the pinned main and fork sign-in branch in that order. The merge changes only `src/server/app.ts`, `tests/forkSignIn.test.ts` and `docs/ISSUES.md`.
+
+**2. Functionalities** **CONFIRMED:** The planning lane read the route and sign-in wiring and isolated the fork matcher omission. The first reproduction stopped under K2 because the fixture produced a bare 404. The corrected reproduction returned 503 `fork_unavailable` on the pin and 410 `account_deleted` after the fix.
+
+**3. Data structures and algorithms** **CONFIRMED:** The existing path matcher includes fork. The route audit found no other missing sign-in paths. No schema or fork logic changed.
+
+**4. Testing** **CONFIRMED:** The merge lane passed 549/549 tests on `augmentrart_s17_run_010326` and passed the type check. Chromium launch was denied twice with Mach permission error 1100 on `augmentrart_s17_run_010344` and `augmentrart_s17_run_010352`. The Claude Code check lane passed every listed browser spec at 375 and 1280 px and all six drag guard cases on their first runs, each on a fresh database. Neither standing rerun rule applied. The check lane used Chromium 1248 because 1255 was absent from its local cache.
+
+**5. Criteria and pass test** **CONFIRMED:** The corrected signed-in fixture reaches the route's own refusal, the audit is clean, and the suite, type check and check-lane browser gate passed.
+
+**Ramifications** **CONFIRMED:** S17-16.10 alone flipped from Open to Closed. Counts are 682 total, 8 Open, 671 Closed and 3 other. Hosted sign-in remains unchecked in this lane. Redeploy follows separately and a signed-in fork on the live site remains on the owner's walk list.
 
 ## Slice 18: Personal spaces and design
 
