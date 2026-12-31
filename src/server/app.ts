@@ -109,7 +109,7 @@ export function createApp(
     const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
     app.use((request, response, next) => {
       if (/^\/api\/(?:me|workspace|editor|publishing|writing|admin|uploads|ai|download|thumbnails|photo)(?:\/|$)/.test(request.path)
-          || /^\/api\/pieces\/[^/]+\/additions\/?$/.test(request.path)
+          || /^\/api\/pieces\/[^/]+\/(?:additions|fork)\/?$/.test(request.path)
           || /^\/api\/(?:pieces|posts)\/[^/]+\/love\/?$/.test(request.path)) {
         return authenticate(request, response, next);
       }
