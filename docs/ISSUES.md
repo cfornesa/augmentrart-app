@@ -31092,6 +31092,37 @@ Met for the deploy: the workspace stood on the pin with only file-empty commits 
 **Ramifications**
 The deployed proof of the S17-16.8 behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.17 redeploy record (Dec 31, 2026 UTC)
+
+Puts the S17-16.10 close-out on production: the S17-16.9 plan and the fork sign-in fix, under GitHub #221. Run by Claude Code on Claude Sonnet 5.6 (`claude-sonnet-5-6`; the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the workspace synced to `main` `9a81bd6d682564069304116ebb55e743be8da49d`, and Replit showed the deployment Live.
+- The pin's tree is `35f19148ce178071610740b75d97c21030188c48`, read from the Mac clone. The Git tab does not show tree hashes.
+- CONFIRMED: after the fetch and Pull the Git tab showed nothing to commit and the pin up to date with the remote, under fifteen `Published your App` commits replayed above it. The oldest, `52a2d1e` (parent `9a81bd6`), and the newest, `60af961` (parent `c23d4d5`), were opened and each showed 0 changed files. The other thirteen were not opened.
+- The publish added `83062d7` (parent `60af961`), 0 changed files.
+
+**2. Functionalities**
+- The deployed server now lists the piece fork route among the paths that read the sign-in session. A signed-in fork was not exercised on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED: no migration was added. The previous production pin `b5810e34177541e848ef337fd0c6de054fa5827e` and the new pin each hold 27 files in `src/server/db/migrations`, `0001_slice1_schema.sql` to `0027_piece_forks.sql`. The difference was taken in the Mac clone; the synced workspace listed 27 files ending at `0027_piece_forks.sql`.
+- The production ledger was not read, as there was no new file to verify.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed for `main`). No terminal Git command was run in the workspace. This record's text was inserted into `docs/ISSUES.md` by a non-Git Shell command. Signed-out reads used `curl` with no cookies from the owner's Mac, at 07:23:47 UTC.
+- PASSED, wiring in the synced tree, `src/server/app.ts` line 112: `|| /^\/api\/pieces\/[^/]+\/(?:additions|fork)\/?$/.test(request.path)`
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- PASSED, signed-out `POST /api/pieces/photo-piece/fork` with body `{}`: answered 401, `application/json`, body `{"error":"unauthorized"}`, with `x-clerk-auth-status: signed-out`. It was neither a 404 nor the 503 `fork_unavailable`.
+- NOT CHECKED: a signed-in fork on the live site (the owner's walk item), hosted sign-in, a real phone, the deployment log, the test suite and page rendering beyond the read-backs.
+
+**5. Criteria and pass test**
+Met for the deploy: the workspace stood on the pin with publish commits above it, the deployment showed Live, no new migration stands at the pin, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The signed-in fork is still to be walked on the live site. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
