@@ -1144,3 +1144,32 @@ Plan and open questions: `docs/ISSUES.md`, S17-16. **CONFIRMED (owner rulings, D
 ### Visitor forks (S17-16.8)
 
 **CONFIRMED:** The artist can enable forking per piece. Signed-in viewers can fork the artist's piece or their own saved local changes, including while editing is off. A fork opens as an unpublished workspace piece. The original local changes remain in the browser. Photo visitors save locally and artists retain their server save.
+
+
+### 2D surface on code pieces (S17-16.9, planned, not built)
+
+Plan, grades and rulings: `docs/ISSUES.md`, S17-16.9. **CONFIRMED (owner ruling, OQ2):** 2D code pieces get the surface editor: shapes, drawing and images on the surface, on the photo editor's model. **CONFIRMED (owner rulings on SQ1 to SQ7, Dec 31, 2026):**
+
+- SQ1: the surface is saved in its own record beside the piece, not with the 3D additions. Settles where it lives.
+- SQ2: the canvas is a fixed 4:3. Settles its shape on every screen.
+- SQ3: the background is a colour wash over the whole piece, off by default. Settles what Background does.
+- SQ4: a saved surface drawing shows in every view, rooms, wall and thumbnails included; photo drawings stay as they are. Settles where it is seen.
+- SQ5: the piece keeps running under the drawing; no Pause button in this entry. Settles how a moving piece is treated.
+- SQ6: "Visitor editing" is hidden on 2D code pieces; "Who can draw" governs their surface. Settles which setting they read.
+- SQ7: a deleted image's pixels stay in the saved picture until the artist saves again, and the delete warning names the piece. Settles what deletion does.
+
+The fork sign-in fault, then the 3D thumbnail fault, are fixed before any surface build starts (`docs/ISSUES.md`, S17-16.9 build order).
+
+The planned design. **ASSUMPTION** except where it repeats a ruling above:
+
+- **Canvas:** 4:3, contained and centred over the running piece. A mark keeps its place on the canvas at every width; it does not follow what the piece draws.
+- **Editor:** the photo editor's tools, selection, layers, folders, sizes, colour, shortcuts and fullscreen. It appears on the piece page and `/view`, never on read views. The Editor toggle shows it; Controls and Editor work as on photo pieces.
+- **Clicks:** reach the piece whenever no tool is active and whenever the editor is off.
+- **A moving piece:** keeps running under the drawing. Nothing pauses it.
+- **Background:** a wash over the whole frame under the drawing, default none. At full opacity it is a plain sheet.
+- **Images:** "Insert image" places a picture at the centre with its own shape, selected. It behaves as a layer: move, resize, order, fold, fade, hide, erase, copy, rename, delete. A missing picture is named in a notice.
+- **Saving:** the artist's Save writes to the piece. Visitors read "Your changes are local to this browser." Where drawing no longer permits them, their copy stays, read only, with the fork offer where forking is on.
+- **Seen:** the saved drawing shows over the piece on every view, rooms, wall and thumbnails included. With the editor off it stays visible.
+- **Screenshot:** the piece as it is at that moment, the wash, the drawing. Never tools, panel or selection.
+- **Who can draw:** the piece's "Who can draw" setting, default no one, as on photo pieces. "Visitor editing" is not shown for a 2D code piece.
+- **Phone:** the canvas is narrow (about 375 by 281); the layers panel is the photo editor's bottom sheet.
