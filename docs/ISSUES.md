@@ -31576,7 +31576,7 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 
 #### Prompt S17-16.4: 3D primitives, selection and controls
 
-- **Status:** Open
+- **Status:** Closed
 - **Tool:** Codex
 - **Model:** GPT Luna 6.1 (prompt designation)
 - **Mode:** Medium
@@ -31594,6 +31594,22 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 **5. Criteria and pass test** **CONFIRMED:** `npm test` passed 535 with zero failures and zero skips on `augmentrart_s17_run_190313`. Type check and build passed. The additions browser proof passed on `augmentrart_s17_run_185408` across five scene types and both widths. Photo drawing mouse and touch passed on `augmentrart_s17_run_190253`. The view-toggle proof used `augmentrart_s17_run_185957`. **LIKELY:** The fixture covers the principal interaction paths. Every action by every input method and a deployed signed-in walk remain unproven.
 
 **Ramifications** **CONFIRMED:** The existing sandbox and record schema remain in place. Assets, visitor editing, download and fork remain in later prompts. The status stays Open until merge. No hosted sign-in was tested. The initial photo embed run lacked built web assets and timed out. It passed after the build with a fresh database.
+
+##### S17-16.4 merge close-out — primitives
+
+**Tool:** Codex. **Model:** GPT Luna 6.1 (prompt designation). **Mode:** Medium.
+
+**1. Deliverables** **CONFIRMED:** Merge `b6c0514f48c7bcceb74572060420ebafd37a47c8` has first parent `4fe9d98cb09a5a850dc86e4b141193006a13bdb8` and second parent `e18d371bbd71405f67e0dc5c1b14571d64dd4648`. The close-out changes this record only.
+
+**2. Functionalities** **CONFIRMED:** The check lane ran the threeEditor spec, additions spec, every photo spec, drag guard and view-toggle spec at 375 and 1280 px, each on its own fresh database. All passed in the gate runs.
+
+**3. Data structures and algorithms** **CONFIRMED:** Saves use the existing revision route. The route and preservation of stored version code were proven separately. No feature or schema changes are made in this close-out.
+
+**4. Testing** **CONFIRMED:** The merge lane passed 535 tests on `augmentrart_s17_run_190752`; type checking passed. The browser save proof uses a fixture with an in-memory API. The build lane also passed its build.
+
+**5. Criteria and pass test** **CONFIRMED:** The browser gate passed on the merge. Across nine runs, photoPanelCorrections failed once and passed eight times. The first failure was at 1280 px in `tests/photoPanelCorrections.browser.ts:195`, where a canvas pixel read returned `[0,0,0,0]` after the device-only save and reload. The cause is undiagnosed. A timing race in the test is the check lane's inference only.
+
+**Ramifications** **LIKELY:** The fixture covers the principal interaction paths. Every action by every input method and a hosted signed-in walk remain unproven. The S17-16.4 line alone changed from Open to Closed, leaving 677 status lines, 9 Open, 665 Closed and 3 other. No fix, hosted check or deployment check was performed.
 
 #### Prompt S17-16.5: model and image assets
 
