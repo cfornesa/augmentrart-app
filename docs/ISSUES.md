@@ -31657,13 +31657,22 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 #### Prompt S17-16.6: artist controls and visitor editing
 
 - **Status:** Open
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
+- **Branch:** `feat/3d-visitor-editing`
 
-**1. Deliverables** The `visitor-editing` setting, visitor editing with local storage, the local notice, and the read-only state.
-**2. Functionalities** Visitor editing is off until the artist turns it on per piece (OQ6). A visitor edits without touching the artist's record, inserting primitives, the piece's own files and, when signed in, their own library files; no device-only files (OQ4). When the artist turns editing off, existing changes stay, read only; nothing is hidden or deleted (OQ7).
-**3. Data structures and algorithms** Registry entries with AI-change protection; a local record per piece, validated on load.
-**4. Testing** Signed-out and signed-in proofs at 375 and 1280; setting off and on; off after changes exist; another person's private file refused; storage refused; suite and type check; a deployed walk for the sign-in paths.
-**5. Criteria and pass test** No visitor action changes a server row; the notice stands whenever changes are local.
-**Ramifications** Depends on S17-16.5. OQ4, OQ6, OQ7 ruled. The fork offer in the read-only state arrives with S17-16.8. Photo drawing saves by signed-in visitors are unchanged here (OQ3).
+**1. Deliverables** **CONFIRMED:** The piece controls include `visitor-editing`, default off. The 3D surface offers visitors the editor when enabled and displays saved local changes read-only when disabled. The notice identifies browser-local changes.
+
+**2. Functionalities** **CONFIRMED:** V1 is covered by the registry and AI guard tests and the artist control. The artist can edit under either setting. V2 is covered by the visitor browser spec at 375 and 1280 px, with primitives, piece files and signed-in library files. The visitor picker offers no device file. V3 is covered by local save, reload and an unchanged additions API response in the browser fixture. V4 is covered by switching permission off with and without a saved copy. V5 is covered by the route test refusing signed-out and signed-in visitors under both values and accepting the artist's saves.
+
+**3. Data structures and algorithms** **CONFIRMED:** The registry protects the setting from AI changes. Visitor records use the existing additions validation and browser storage per piece. Private library assets are cached in IndexedDB for the local copy. The server retains artist-only writes and exposes only the public piece's own file list.
+
+**4. Testing** **CONFIRMED:** V6 passed 542/542 tests on `augmentrart_s17_run_210315` and the type check passed. `visitorEditing.test.ts`, `visitorEditing.browser.ts`, `threeEditor.browser.ts` and `threeAssets.browser.ts` passed. The visitor browser proofs ran at 375 and 1280 px. The additions browser spec stopped the original lane under K1 after two failures at `tests/additions.browser.ts:139:18`, `assert.notEqual(changed,original,kind+' thumbnail changes')`, with `AssertionError [ERR_ASSERTION]: aframe thumbnail changes` and operator `notStrictEqual`.
+
+**5. Criteria and pass test** **CONFIRMED:** The differential comparison failed three times on the branch and three times on the pin, each on a fresh database. Branch databases were `augmentrart_s17_run_211053`, `augmentrart_s17_run_211100` and `augmentrart_s17_run_211106`. Pin databases were `augmentrart_s17_run_211114`, `augmentrart_s17_run_211122` and `augmentrart_s17_run_211127`. All six reported the same assertion above. The owner ruled Choice A. The check lane reported 24 first-try passes on the uncommitted work, each on a fresh database, covering additions at both widths, the photo set, drag guard and view toggles. Additions passed on Chromium builds 1248 and 1255, including the A-Frame thumbnail assertion. **CONFIRMED (owner ruling and check-lane report):** V6 is accepted on that evidence. The cause of the original lane's failure remains unknown and environmental; the browser build alone does not explain it.
+
+**Ramifications** **CONFIRMED:** OQ4, OQ6 and OQ7 are enacted. The fork offer remains in S17-16.8. Photo drawing saves are unchanged under OQ3. No additions failure fix or merge was made in this build. Hosted sign-in and a deployed walk were not checked in this lane. The status remains Open until merge. Counts remain 677 total, 8 Open, 666 Closed and 3 other.
 
 #### Prompt S17-16.7: whole-piece download and render
 

@@ -7,6 +7,10 @@ import { makeFileId, makeObjectName, type FileStorage } from '../../storage/file
 
 export function createAdditionsRoutes(store: PostgresAdditionsStore, readers: ArtistReaders, storage?: FileStorage) {
   const router = Router();
+  router.get('/pieces/:slug/additions/files', async (req,res) => {
+    try { return res.json({files:await store.pieceFiles(req.params.slug!)}); }
+    catch { return res.status(500).json({error:'server_error'}); }
+  });
   router.get('/pieces/:slug/additions', async (req,res) => {
     try {
       let artist: number | null = null;

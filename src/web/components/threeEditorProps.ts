@@ -3,6 +3,7 @@ import type { PieceDetail } from '../api.js';
 import type { VersionCode } from '../../core/versionRules.js';
 export type ThreeEditorProps = {
   piece: PieceDetail; frame: RefObject<HTMLIFrameElement | null>; editing: boolean; controls: boolean;
+  artist?: boolean; visitorAllowed?: boolean;
   resetKey: number; getToken: () => Promise<string | null>;
   capture: (code: VersionCode, title: string, access: Record<string,string>, additions: import('../../core/pieceAdditions.js').AdditionRecord) => Promise<Blob | null>;
 };
