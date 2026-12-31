@@ -2656,3 +2656,22 @@ Plan and open questions: `docs/ISSUES.md`, S17-16.
 ### Piece forks (S17-16.8)
 
 **CONFIRMED:** Migration 0027 records a source link and title on the new piece. The fork store locks the public source, copies the current version and structured additions or photo drawing into a draft owned by the forker, and rewrites IDs for copied source files. Files already owned by the forker remain referenced. Source visibility can change without affecting the fork. Each fork consumes storage for its distinct copied files and its database rows. The transaction cleans up newly written objects on failure.
+
+
+### 2D surface on code pieces (S17-16.9, planned, not built)
+
+Full answers and open questions: `docs/ISSUES.md`, S17-16.9. **ASSUMPTION** throughout unless graded otherwise; SQ1 to SQ7 are not ruled.
+
+**Record.** Migration 0028 (recheck the number at build) adds `piece_surfaces`: `piece_id` primary key, `record` JSONB (cap 1 MiB), `png` BYTEA (cap 2 MiB), `revision`, `artist_id`, `saved_at`. The record is `{version: 1, canvas: {width: 1600, height: 1200}, marks, folders, layerOrder, rootOrder, background, baseErase: [], baseHidden: false}`, validated by the photo session's rules (500 marks, 20,000 points, 512 KB) plus at most 50 image layers over 20 files. An `image` mark adds `fileId`; the photo route refuses it. `png` is the visible layers without the wash, stepped from 1600x1200 to 1200x900 to 800x600 until it fits. Not versioned with code. **CONFIRMED:** `photo_drawings` cannot hold it, its key requires a photo file. Photo pieces keep their table.
+
+**Routes.** `GET`, `POST`, `DELETE /api/pieces/:slug/surface`, artist-only writes, revision check, 4 MB body. The path joins the `clerkMiddleware` matcher in `src/server/app.ts`. The public piece read returns `surface: {canvas, background, png}`.
+
+**Render.** Read views: `buildPieceDocument` adds, after the piece script, a non-interactive `<canvas data-augmentrart-additions="layer" data-thumbnail-wait>` that draws the wash and the contained picture and announces ready. Stored code is untouched. Callers: `PieceFrame`, the immersive frame, `RoomPiece`, the render route, `captureThumbnail`, `buildPieceDownload`. Editing views (piece page, `/view`): the page-owned `DrawingSurface`, and the frame built without the surface, chosen from the saved surface, a local copy or `drawing` not `off`. **CONFIRMED:** the capture script already composites a layer canvas marked that way. Captures with a surface ask for a view picture. An artist save replaces the version thumbnail in the same transaction.
+
+**Component.** `DrawingSurface` takes its load, save, local key and permission from a source parameter. Asset pickers reach it from `App.tsx`, since features do not import each other. The screenshot path needs a surface branch beside `composePhotoDrawing`.
+
+**Files.** Public serving, "Used in" and delete warning, download file set, fork copy set and the visitor's piece-file list read `piece_surfaces` beside `piece_additions`.
+
+**Carries.** Visitor changes live in `localStorage` (`augmentrart:surface:visitor:<slug>`). The download and fork requests carry `{record, png}`; the artist's row is never written by a visitor. The ZIP holds `surface.json`, `assets/drawing.png`, image files and the layer in the HTML.
+
+**Build order.** S17-16.9.1 record and read render, .2 editor and saves, .3 images, .4 download and fork.

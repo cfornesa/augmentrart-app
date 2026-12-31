@@ -1144,3 +1144,20 @@ Plan and open questions: `docs/ISSUES.md`, S17-16. **CONFIRMED (owner rulings, D
 ### Visitor forks (S17-16.8)
 
 **CONFIRMED:** The artist can enable forking per piece. Signed-in viewers can fork the artist's piece or their own saved local changes, including while editing is off. A fork opens as an unpublished workspace piece. The original local changes remain in the browser. Photo visitors save locally and artists retain their server save.
+
+
+### 2D surface on code pieces (S17-16.9, planned, not built)
+
+Plan, grades and open questions: `docs/ISSUES.md`, S17-16.9. **CONFIRMED (owner ruling, OQ2):** 2D code pieces get the surface editor: shapes, drawing and images on the surface, on the photo editor's model. Everything below is **ASSUMPTION**, the recommended design, until the open questions SQ1 to SQ7 are ruled.
+
+- **Canvas:** 4:3, contained and centred over the running piece. A mark keeps its place on the canvas at every width; it does not follow what the piece draws.
+- **Editor:** the photo editor's tools, selection, layers, folders, sizes, colour, shortcuts and fullscreen. It appears on the piece page and `/view`, never on read views. The Editor toggle shows it; Controls and Editor work as on photo pieces.
+- **Clicks:** reach the piece whenever no tool is active and whenever the editor is off.
+- **A moving piece:** keeps running under the drawing. Nothing pauses it.
+- **Background:** a wash over the whole frame under the drawing, default none. At full opacity it is a plain sheet.
+- **Images:** "Insert image" places a picture at the centre with its own shape, selected. It behaves as a layer: move, resize, order, fold, fade, hide, erase, copy, rename, delete. A missing picture is named in a notice.
+- **Saving:** the artist's Save writes to the piece. Visitors read "Your changes are local to this browser." Where drawing no longer permits them, their copy stays, read only, with the fork offer where forking is on.
+- **Seen:** the saved drawing shows over the piece on every view, rooms, wall and thumbnails included. With the editor off it stays visible.
+- **Screenshot:** the piece as it is at that moment, the wash, the drawing. Never tools, panel or selection.
+- **Who can draw:** the piece's "Who can draw" setting, default no one, as on photo pieces. "Visitor editing" is not shown for a 2D code piece.
+- **Phone:** the canvas is narrow (about 375 by 281); the layers panel is the photo editor's bottom sheet.

@@ -31743,6 +31743,161 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 **5. Criteria and pass test** The piece runs unchanged under the layer and its code is byte-identical.
 **Ramifications** OQ2 and OQ3 ruled. Depends on S17-16.3 to S17-16.8. It may split at its own planning.
 
+##### S17-16.9 planning record: the 2D surface on code pieces
+
+**Tool:** Claude Code. **Model:** Claude Sonnet 5.5 (prompt designation; the session ran as `claude-sonnet-5-6`). **Mode:** Plan Mode (prompt designation). **Branch:** `docs/slice-17-2d-planning`. **Pin:** `b5810e34177541e848ef337fd0c6de054fa5827e`, verified on the remote before cloning.
+
+**1. Deliverables** **CONFIRMED:** This record, four build skeletons, and the design text in `docs/DESIGN.md` and `docs/ARCHITECTURE.md`.
+
+**2. Functionalities** **CONFIRMED:** The record answers Q1 to Q7 and leaves open questions, each with a recommended answer. Nothing is built.
+
+**3. Data structures and algorithms** **CONFIRMED:** Read-only inspection of the code at the pin. No code was changed or run.
+
+**4. Testing** **CONFIRMED:** Documents only. No suite, type check or browser run. Status lines were counted before and after.
+
+**5. Criteria and pass test** **CONFIRMED:** The branch is pushed, not merged, and its remote tip verified with `git ls-remote`. Counts move from 677 total, 5 Open, 669 Closed and 3 other to 681 total, 9 Open, 669 Closed and 3 other.
+
+**Ramifications** **CONFIRMED:** No open question below is ruled. Every skeleton that rests on one says so. No skeleton is a go to build.
+
+**Framing correction** **CONFIRMED:** The S17-16.9 skeleton and the S17-16.1 text expected 2D object kinds inside the additions record (graded ASSUMPTION there). This plan recommends a separate record (Q1, SQ1). The skeleton's "stated canvas size" is answered in Q3.
+
+A grade covers the sentence or bullet it starts. "Surface" means the drawing layer of a 2D code piece: a piece whose `piece-type` is `code` and whose kind is `2d`.
+
+**Q1. The record.**
+
+- **CONFIRMED** `photo_drawings` cannot hold it without reshaping. Its key is `(piece_id, photo_file_id)` and `photo_file_id` is `NOT NULL` with a reference to `files` (migrations 0020 and 0022). A code piece has no photo file.
+- **CONFIRMED** The additions record is a poor home. Its table caps the record at 256 KB against the drawing's 512 KB, it has no column for a flat picture, its presence loads the three.js host into the frame (`src/core/pieceDocument.ts`), and the 3D and 2D saves would share one revision.
+- **ASSUMPTION** Recommended: a new table on the additions pattern, one row per piece, holding the drawing model's content. Migration 0028 (0027 is the last at the pin; the build lane rechecks the number), additive:
+
+  `piece_surfaces (piece_id INTEGER PRIMARY KEY REFERENCES pieces(id), record JSONB NOT NULL CHECK (octet_length(record::text) <= 1048576), png BYTEA NOT NULL CHECK (octet_length(png) <= 2097152), revision INTEGER NOT NULL CHECK (revision > 0), artist_id INTEGER NOT NULL REFERENCES artists(id), saved_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`
+
+- **ASSUMPTION** Record: `version: 1`; `canvas: {width: 1600, height: 1200}`; then the fields of `DrawingData` (`marks`, `folders`, `layerOrder`, `rootOrder`, `background`), with `baseErase: []` and `baseHidden: false` so the standing validator applies. There is no base picture.
+- **ASSUMPTION** Limits are the drawing's (`drawingLimits`: 500 marks, 5,000 points a stroke, 20,000 points, 512 KB of record measured as `JSON.stringify`; the table cap is looser because `jsonb` text is longer), plus 50 image layers naming at most 20 distinct files. The route accepts 4 MB.
+- **ASSUMPTION** `png` is the visible layers flattened, without the background wash. It is drawn at 1600 by 1200, and redrawn at 1200 by 900 and then 800 by 600 while it exceeds 2 MB. **CONFIRMED** (arithmetic) 800 by 600 RGBA is under 2 MB even uncompressed apart from PNG overhead, so the last step fits. A surface full of photographs reads softer on read views.
+- **ASSUMPTION** The record is keyed by piece alone and is not versioned with the code. Code undo and restore leave it. A piece whose code makes it 3D or whose type changes hides it and keeps the row.
+- **CONFIRMED** The migration runner skips files already applied, and no old query reads a new table. **LIKELY** After a rollback the piece shows without its surface and the rows stay.
+- **ASSUMPTION** Photo pieces keep `photo_drawings` unchanged: one session model (`src/core/photoDrawingSession.ts`), two stores. Moving them would mean migrating live rows keyed by photo, their base pictures and their save rules, for no gain to a person. The cost of two stores is that serving, listing, download and fork each name both.
+
+**Q2. The render.**
+
+- **CONFIRMED** Today a photo drawing is a page-owned canvas over the frame, on the piece page, `/view`, the immersive form and embed only (`PieceViewer.tsx` `mountFor` and `RegularForm`, `PhotoEmbedPage.tsx`). Rooms, the wall, `/pieces/:slug/render` and thumbnails do not show it. Additions show everywhere, because they are drawn inside the frame by the shared document builder.
+- **ASSUMPTION** Recommended: two paths.
+  - Read views (embed, rooms, wall, the immersive gallery, `/pieces/:slug/render`, thumbnails, download): `buildPieceDocument` takes a `surface` input `{canvas, background, png}` and adds, after the piece's own script, one `<canvas data-augmentrart-additions="layer">`, fixed over the whole frame with `pointer-events: none`. It fills the frame with the background wash, then draws the flat picture contained and centred at 4:3. It redraws on resize. Stored piece code is untouched.
+  - Editing views (piece page and `/view`): the page owns the canvas, as for photos, and the frame is built without the surface. This applies when the piece has a saved surface, this browser has a local copy, or `drawing` is not `off`, so the choice needs no sign-in read and the frame does not reload.
+- **ASSUMPTION** Where OQ1 carries: a layer over the piece, never hidden behind it, code untouched, one builder for every surface. Where it differs: no host script and no three.js; the layer is a still picture, not a live scene; and while the page can edit, the page canvas replaces it, where piece code cannot reach or forge it.
+- **CONFIRMED** The capture script already composites a canvas marked `data-augmentrart-additions="layer"` over its picture, and a view capture returns the whole frame (`src/core/thumbnailCapture.ts`). **LIKELY** So thumbnails, room pictures and downloaded pictures carry the surface if the capture asks for a view picture whenever a surface is present. The capture frame is 640 by 480, the canvas's own ratio. The layer must hold the capture with `data-thumbnail-wait` until its picture has decoded.
+- **ASSUMPTION** With the editor off, or Controls off, the saved surface (or the browser's local copy) stays visible and clicks reach the piece. **CONFIRMED** The photo canvas already takes pointer events only while a tool is active.
+- **ASSUMPTION** Every caller of the builder passes the surface: `PieceFrame`, the immersive frame in `PieceViewer`, `RoomPiece`, the render route in `src/server/routes.ts`, `captureThumbnail`, `buildPieceDownload`. The public piece read returns `surface` beside `additions`. The editor's code preview does not.
+- **ASSUMPTION** Cost: each piece read with a surface carries up to 2.8 MB of base64, which a room multiplies.
+- **ASSUMPTION** Thumbnails follow additions: an artist surface save captures the proposed surface and replaces the current version's thumbnail in the same transaction. A later code version's capture and the backfill pass the saved surface.
+- **CONFIRMED** Gap found: `thumbnailApi.capture` and the backfill pass no additions (`src/web/features/thumbnails/thumbnailApi.ts`), so a new code version's thumbnail already loses a 3D piece's additions. Not fixed here.
+
+**Q3. The surface.**
+
+- **CONFIRMED** Carried unchanged, because the session model has no photo dependence apart from layer 0, which a surface lacks: cursor, pencil, paint, eraser, line, rectangle, circle, selection and marquee, group move and resize, nudge, layers panel, folders, opacity, rename, copy, paste, undo, redo, per-tool sizes, colour picker, shortcuts, notices, fullscreen. The panel opens from its button and is not the main flow (`CLAUDE.md`, "Design rules").
+- **ASSUMPTION** New work:
+  - A canvas size. A code piece fills whatever frame it is given, so the surface states 1600 by 1200, contained and centred. A mark sits at the same place on the canvas everywhere; it cannot follow what the piece draws, since the piece may reflow. On a narrow phone the canvas is about 375 by 281.
+  - The load, save, local key and permission source of `DrawingSurface` become a parameter, so photo and code share one component.
+  - Background. For a photo it colours the surround. For a surface it is a wash over the whole frame, under the ink, default none (opacity 0). At 100% it is a plain sheet to draw on.
+  - The piece under the drawing keeps running and keeps taking input wherever no tool is active. The editor does not pause or freeze it. Drawing stays fixed in canvas coordinates.
+  - Screenshot: the piece frame as it is when the capture arrives, then the wash, then the ink at the canvas's place. Never tools, panel or selection.
+- **CONFIRMED** The standing screenshot code would be wrong here: `useFrameCapture` sends any frame inside `.photo-drawing-frame` to `composePhotoDrawing`, which fills the whole picture with the background, white and opaque when unset, and then draws back only the canvas area (`src/web/components/WallOverlay.tsx`). The surface needs its own branch.
+
+**Q4. Images on the surface.**
+
+- **ASSUMPTION** A new mark kind `image`: the standing mark fields (`id`, `name`, `hidden`, `opacity`, `folderId`, `erase`) plus `fileId`, with `points` as two opposite corners, `colour: '#000000'` and `width: 1` for the validator. `validDrawingData` accepts it only for surfaces; the photo route refuses it. The standing `picture` kind (a copy of a photo drawing's base) is unrelated.
+- **ASSUMPTION** Insert places the image at the centre, its longer side 40% of the canvas, its own ratio kept, selected, one history step. It moves, resizes (Shift keeps the ratio, as for any selection), hides, orders, folds, fades, erases and copies like a mark. Colour changes skip it. There is no rotation, as for other marks. An animated GIF shows one still frame.
+- **CONFIRMED** The pickers exist in `src/web/features/additions/` and a photo feature file may not import them (`tests/boundaries.test.ts`). **ASSUMPTION** `App.tsx` passes them in, limited to images, as it passes the visitor asset reader today. Who may insert what follows OQ4: the artist from the library or an upload; a visitor from the piece's files, plus their own library when signed in.
+- **ASSUMPTION** Serving and listing, on the S17-16.5 precedent, each reading `piece_surfaces` beside `piece_additions`: public serving (`fileStore.findForServing`), "Used in" and the delete warning (`listLibrary`), the download file set (`downloadFileIds` and `wantedFiles`), the fork's copy set (`forkStore`), and the visitor's piece-file list (`additionsStore.pieceFiles`). The save checks each file's owner, readiness and image role under a row lock, as `additionsStore.save` does.
+- **ASSUMPTION** Read views draw the flat picture, so they need no file request. A deleted image's pixels stay in the flat picture until the artist saves again; the editing view reports the missing picture (SQ7).
+
+**Q5. The settings.**
+
+- **ASSUMPTION** `drawing` governs the surface for code pieces exactly as for photo pieces: same four values, default `off`, artist alone saves to the server, permitted visitors save in the browser. The owner ruled at S17-16.8 that `drawing` alone governs photo tools; one surface should have one switch.
+- **CONFIRMED** The editor offers `drawing` only for photo pieces (`EditorPage.tsx`). **ASSUMPTION** It also offers it for 2D code pieces. The AI guard already protects it (`isAiSettingChangeAllowed`).
+- **ASSUMPTION** `visitor-editing` governs only the 3D additions editor and reads nothing on a 2D code piece; the editor hides it there (SQ6).
+- **ASSUMPTION** `visitor-download` governs a visitor's ZIP and picture of a code piece as of any piece. `forking` governs the fork of a code piece as of any piece. Both stay off by default. The artist's `download` keeps its meaning.
+- **ASSUMPTION** When `drawing` no longer permits a viewer, their local copy stays, read only, with the fork offer where forking is on (OQ7).
+
+**Q6. Saves, download and fork.**
+
+- **ASSUMPTION** Artist: `GET`, `POST` and `DELETE /api/pieces/:slug/surface`, a revision header, a stale save refused with 409 and the standing sentence. `DELETE` keeps the row, empties it and advances the revision, as photo clear does.
+- **ASSUMPTION** Visitor: `localStorage` under `augmentrart:surface:visitor:<slug>` holds the record only, not the picture. Image files from their own library are cached as additions assets are. A refused write is reported.
+- **CONFIRMED** Places that name a photo drawing or an additions record and must also name the surface:
+  - `src/server/app.ts`: the sign-in path matcher, the JSON limit, the route and store wiring, the download dependencies.
+  - `src/server/routes.ts`: the public piece read and the render route. `src/web/api.ts`: `PieceDetail`.
+  - `src/core/pieceDocument.ts`, `src/core/pieceDownload.ts`, and their callers named in Q2.
+  - `src/server/db/fileStore.ts` (serving, "Used in"), `src/server/db/additionsStore.ts` (piece files).
+  - `src/server/features/download/routes.ts`: accept the visitor's surface; today `drawing` in the request is refused unless the piece is a photo. Add the file set, `surface.json`, `assets/drawing.png`, and the layer in the HTML. A `background` in the request must not become a `body` rule for a code piece, as it does for a photo.
+  - `src/web/features/download/VisitorDownload.tsx`: it already sends any `.photo-drawing-canvas` it finds, with a background.
+  - `src/server/db/forkStore.ts` and `src/web/features/fork/local.ts`: accept `{surface: {record, png}}`, refuse it for photo and 3D pieces, else copy the artist's row; rewrite image `fileId`s; require a picture with a local record. The fork takes its picture from the canvas on the page.
+  - `src/web/features/viewer/PieceViewer.tsx` and `src/web/App.tsx`: mount the surface and show the Editor toggle by its permission.
+  - `src/web/components/WallOverlay.tsx`: the screenshot branch.
+
+**Q7. The split.** One build should not carry this. It adds a table, a render input read by every view, a second mode of an 832-line component, a mark kind that widens public file access, and changes to download and fork. Four steps, below.
+
+**Found outside this scope.** **CONFIRMED** `POST /api/pieces/:slug/fork` is not in the `clerkMiddleware` path matcher (`src/server/app.ts`), though its route reads the signed-in user with `getAuth`. **LIKELY** Forking fails on the hosted site. It was not run here; the fork proofs inject their own reader, and no deployed walk was made at S17-16.8. It wants its own check and fix before S17-16.9.4.
+
+##### Open questions (not ruled)
+
+**SQ1. Where the surface is kept.** A: a new `piece_surfaces` table. B: a surface part inside the additions record, raising its cap and adding a picture. **Recommended:** A.
+
+**SQ2. The canvas.** A: fixed 4:3, 1600 by 1200, contained. B: the canvas stretches to each frame. C: the artist picks a shape per piece. **Recommended:** A. B distorts drawings between phone and desktop; C can be added later, since the record stores the size.
+
+**SQ3. What Background means on a surface.** A: a wash over the whole frame under the ink, default none. B: no background control. C: colour around the canvas only, as for photos. **Recommended:** A.
+
+**SQ4. Where a saved surface shows.** A: every view, rooms, wall, immersive and thumbnails included, as additions do. B: only where photo drawings show, plus thumbnails. **Recommended:** A. Photo drawings stay as they are either way.
+
+**SQ5. A moving piece.** A: it keeps running. B: a Pause control while editing. **Recommended:** A. The standing pause script does not stop timers (the SVG template uses `setInterval`), so B would pause some pieces and not others.
+
+**SQ6. "Visitor editing" on 2D code pieces.** A: hide it there. B: show it, with no effect. **Recommended:** A.
+
+**SQ7. A deleted image left in the flat picture.** A: accept until the next save, with the delete warning naming the piece. B: hide the whole read layer when a named file is gone. **Recommended:** A. The server cannot redraw the picture, and B hides the artist's own drawing with it.
+
+##### Prompt S17-16.9.1: surface record and read render
+
+- **Status:** Open
+
+**1. Deliverables** Migration for `piece_surfaces`; core record type and validation; store and `GET`, `POST`, `DELETE` routes with sign-in and size wiring; `surface` on the public piece read; the read layer in `buildPieceDocument` and every caller; capture and thumbnail replacement.
+**2. Functionalities** A saved surface shows on every view and in thumbnails. Nothing on screen creates one yet.
+**3. Data structures and algorithms** Q1 and Q2. Revision check under a piece lock; thumbnail replaced in the same transaction.
+**4. Testing** Validation, ownership, stale, size and draft-read route tests; migration run twice; browser proof with seeded records on p5, c2, SVG and plain HTML fixtures on piece page, `/view`, immersive, embed, room, wall and render route at 375 and 1280; thumbnail pixel check; suite and type check.
+**5. Criteria and pass test** The seeded surface is seen on each view and in the thumbnail; the piece's stored code is byte-identical; clicks reach the piece; a piece without a surface builds the same document as before.
+**Ramifications** Rests on SQ1, SQ2 and SQ4. Depends on nothing open. Risk: a piece that selects every `canvas` can find the layer; capture timing on animated pieces.
+
+##### Prompt S17-16.9.2: the surface editor on 2D code pieces
+
+- **Status:** Open
+
+**1. Deliverables** `DrawingSurface` serving photo and code sources; mount on piece page and `/view`; `drawing` in the editor for 2D code pieces; artist save with thumbnail; visitor local save; screenshot branch; the visitor download accepting a code piece's picture.
+**2. Functionalities** Every tool, the layers panel and shortcuts of the photo editor on a running code piece, with the background wash. No images yet.
+**3. Data structures and algorithms** Q3, Q5 and Q6 saves. The photo session unchanged. Flat picture stepped down to fit.
+**4. Testing** Drawing, selection, layers, save, reload, stale and local cases by mouse and touch at 375 and 1280; clicks reach the piece with no tool and with Editor off; screenshot pixels for piece, wash and ink; every photo browser spec; visitor download with a drawing present; suite and type check.
+**5. Criteria and pass test** An artist draws, saves and sees it on an embed; a permitted visitor's marks stay in their browser; photo behaviour is unchanged.
+**Ramifications** Depends on .1. Rests on SQ3, SQ5 and SQ6. Highest regression risk: the shared component carries the photo editor. Until .4 ships, a visitor's ZIP and a fork carry less than the viewer made. Names a deployed signed-in walk.
+
+##### Prompt S17-16.9.3: images on the surface
+
+- **Status:** Open
+
+**1. Deliverables** The `image` mark kind; insert from library, upload or piece files; image rendering in the session canvas; the five file rules in Q4.
+**2. Functionalities** Images as layers for the artist and, within OQ4, visitors; seen by signed-out visitors of a public piece.
+**3. Data structures and algorithms** Q4. `fileId` checked on save; public serving reads the current surface.
+**4. Testing** Signed-out access, unpublish, private file, foreign file, wrong role, delete warning, "Used in"; a large-photo surface that forces the step-down; photo route refuses `image`; browser proofs at 375 and 1280; suite and type check.
+**5. Criteria and pass test** A signed-out visitor gets a public surface's image and a 404 after unpublish; no file of another artist can be named.
+**Ramifications** Depends on .2. Widens what makes a file public, so the access tests gate it. Rests on SQ7.
+
+##### Prompt S17-16.9.4: download and fork carry the surface
+
+- **Status:** Open
+
+**1. Deliverables** `surface.json`, picture, image files and layer in the ZIP, for artist and visitor; fork input, copy and ID rewrite.
+**2. Functionalities** The download is the piece as the viewer made it; a fork holds the viewer's surface and its files.
+**3. Data structures and algorithms** Q6.
+**4. Testing** Artist and visitor ZIP opened offline; own-library image in a visitor ZIP; refusals on photo and 3D pieces; fork after source unpublish; store cleanup on failure; 375 and 1280; suite and type check.
+**5. Criteria and pass test** The offline ZIP and the fork both show the viewer's surface; the source's record is unchanged.
+**Ramifications** Depends on .2 and .3, and on the fork sign-in finding above being settled. Risk: the download route's photo-only refusals and `body` background rule. Names a deployed signed-in walk.
+
 ## Slice 18: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.
