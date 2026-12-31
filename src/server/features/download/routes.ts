@@ -1,5 +1,6 @@
 import { additionFileIds, validAdditions, type AdditionRecord } from '../../../core/pieceAdditions.js';
 import { validPngSize } from '../../../core/photoDrawingSession.js';
+import type { PostgresSurfaceStore } from '../../db/surfaceStore.js';
 import type { PhotoDrawingStore } from '../../db/photoDrawingStore.js';
 import type { PostgresAdditionsStore } from '../../db/additionsStore.js';
 import { FILE_ID_BATCH_SIZE } from '../../../core/uploadRules.js';
@@ -22,7 +23,7 @@ import { requireArtist } from '../../requireArtist.js';
 import { bundleZip, downloadExclusion } from './bundle.js';
 
 export type DownloadReaders = { readUserId(request: unknown): Promise<string | null> | string | null; lookup: OwnerLookup; configured: boolean };
-export type DownloadDependencies = { pieces: EditorStore; drawings?: PhotoDrawingStore; additionsHostPath?: string; additions?: PostgresAdditionsStore; downloads?: DownloadStore; files?: FileStore; storage?: FileStorage; modelScriptPath: string; mediaScriptPath?: string };
+export type DownloadDependencies = { pieces: EditorStore; drawings?: PhotoDrawingStore; surfaces?: PostgresSurfaceStore; additionsHostPath?: string; additions?: PostgresAdditionsStore; downloads?: DownloadStore; files?: FileStore; storage?: FileStorage; modelScriptPath: string; mediaScriptPath?: string };
 
 async function toBase64(stream: Readable): Promise<string> {
   const chunks: Buffer[] = [];
@@ -119,8 +120,9 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
     const code = [view.version.htmlCode, view.version.cssCode, view.version.generatedCode]
       .reduce((sum, text) => sum + compressedZipPartSize(text), 0);
     const empty = { htmlCode: '', cssCode: '', generatedCode: '' };
+    const surface = (await deps.surfaces?.read(view.piece.slug))?.surface;
     const chrome = (form: PieceView) => compressedZipPartSize(buildPieceDownload({
-      title: view.piece.title, version: empty, view: form, pieceUrl: '', singleZip: true
+      title: view.piece.title, version: empty, view: form, pieceUrl: '', singleZip: true, surface
     }));
     let media = 0;
     for (const file of records) {
@@ -279,7 +281,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
       if (selection.camera) included.push('camera');
       if (selection.theremin) included.push('hand movements');
       const document = buildPieceDownload({ title: view.piece.title, version, contentsCode: view.version, view: form,
-        additions: record, additionsAccess: Object.fromEntries([...paths].map(([id, path]) => [id, path])),
+        additions: record, surface: (await deps.surfaces?.read(view.piece.slug))?.surface, additionsAccess: Object.fromEntries([...paths].map(([id, path]) => [id, path])),
         pieceUrl: url.includes('i.replit.com') ? '#' : url, instrumentAssets: assets, binding: selected.binding,
         shared: true, features: included, singleZip: true, portableFiles: [...paths.values(), ...(record && deps.additionsHostPath ? ['assets/additions-host.js'] : []), ...(drawing?.length ? ['assets/drawing.png'] : []), ...(usesModelScript(view.version) ? ['assets/model-viewer.js'] : []), ...(usesMediaScript(view.version) && mediaScriptPath ? ['assets/media-helper.js'] : [])] });
       entries.set(view.piece.slug + '.html', document.replace('/vendor/additions-host.js', 'assets/additions-host.js'));
@@ -325,7 +327,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
         if (usesMediaScript(view.version)) sharedMedia = true;
         const document = buildPieceDownload({ title: view.piece.title, version: await mediaFor(view, owner.artistId, true),
           contentsCode: view.version, view: pieceKind(view.version) === '3d' ? 'world' : 'gallery', pieceUrl: pieceUrl(request, view.piece.slug),
-          instrumentAssets: bundle.engine ? assets : undefined, binding: bundle.binding, shared: true, features: choice });
+          surface: (await deps.surfaces?.read(view.piece.slug))?.surface, instrumentAssets: bundle.engine ? assets : undefined, binding: bundle.binding, shared: true, features: choice });
         entries.set(`pieces/${view.piece.slug}.html`, document);
       }
       if (assets) entries.set('assets/instruments.js', assets.script);

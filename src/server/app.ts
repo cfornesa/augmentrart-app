@@ -1,5 +1,7 @@
 import { ForkStore } from './db/forkStore.js';
 import { createForkRoutes } from './features/fork/routes.js';
+import { PostgresSurfaceStore } from './db/surfaceStore.js';
+import { createSurfaceRoutes } from './features/surface/routes.js';
 import { PostgresAdditionsStore } from './db/additionsStore.js';
 import { createAdditionsRoutes } from './features/additions/routes.js';
 import { createDrawingRoutes } from './features/photo/drawingRoutes.js';
@@ -109,7 +111,7 @@ export function createApp(
     const authenticate = clerkMiddleware({ publishableKey: identity.publishableKey });
     app.use((request, response, next) => {
       if (/^\/api\/(?:me|workspace|editor|publishing|writing|admin|uploads|ai|download|thumbnails|photo)(?:\/|$)/.test(request.path)
-          || /^\/api\/pieces\/[^/]+\/(?:additions|fork)\/?$/.test(request.path)
+          || /^\/api\/pieces\/[^/]+\/(?:additions|fork|surface)\/?$/.test(request.path)
           || /^\/api\/(?:pieces|posts)\/[^/]+\/love\/?$/.test(request.path)) {
         return authenticate(request, response, next);
       }
@@ -123,6 +125,7 @@ export function createApp(
     app.use('/api', createDrawingRoutes(new PostgresPhotoDrawingStore(editor.store.pool), readersFor(editor.lookup)));
   }
   app.use('/api/ai', express.json({ limit: '3mb' }));
+  app.use('/api/pieces/:slug/surface', express.json({ limit: '7mb' }));
   app.use('/api/pieces/:slug/additions', express.json({ limit: '4mb' }));
   app.use('/api/pieces/:slug/fork', express.json({ limit: '7mb' }));
   const ordinaryJson = express.json({ limit: '1mb' });
@@ -134,7 +137,9 @@ export function createApp(
   }));
   const additions = editor?.store instanceof PostgresEditorStore ? new PostgresAdditionsStore(editor.store.pool) : undefined;
   if (additions && editor) app.use('/api', createAdditionsRoutes(additions, readersFor(editor.lookup), uploads?.storage));
-  app.use('/api', createRoutes(store, additions));
+  const surfaces = editor?.store instanceof PostgresEditorStore ? new PostgresSurfaceStore(editor.store.pool) : undefined;
+  if (surfaces && editor) app.use('/api', createSurfaceRoutes(surfaces, readersFor(editor.lookup), uploads?.storage));
+  app.use('/api', createRoutes(store, additions, surfaces));
   if (directory) app.use('/api', createDirectoryRoutes(directory));
   if (feed) app.use('/api', createFeedRoutes(feed));
   if (identity) {
@@ -157,7 +162,7 @@ export function createApp(
   }
   if (editor) {
     app.use('/api', createDownloadRoutes({
-      pieces: editor.store, additions, drawings: editor.store instanceof PostgresEditorStore ? new PostgresPhotoDrawingStore(editor.store.pool) : undefined, additionsHostPath: `${mediaVendorDirectory}additions-host.js`, downloads, files: uploads?.store, storage: uploads?.storage,
+      pieces: editor.store, additions, surfaces, drawings: editor.store instanceof PostgresEditorStore ? new PostgresPhotoDrawingStore(editor.store.pool) : undefined, additionsHostPath: `${mediaVendorDirectory}additions-host.js`, downloads, files: uploads?.store, storage: uploads?.storage,
       modelScriptPath: `${vendorDirectory}model-viewer-umd.min.js`, mediaScriptPath: `${mediaVendorDirectory}media-helper.js`,
     }, readersFor(editor.lookup)));
   }

@@ -13,7 +13,7 @@ import { overlayKind } from './roomKinds.js';
 
 // Piece HTML can run scripts before the standard document's error listener.
 function roomDocument(piece: PieceDetail, steering: boolean, overlay: boolean, approach: boolean) {
-  return buildPieceDocument({ title: piece.title, version: piece.version, additions: piece.additions, worldSteering: steering, escapeToParent: overlay, thumbnailCapture: true, approachAnimation: approach })
+  return buildPieceDocument({ title: piece.title, version: piece.version, additions: piece.additions, surface: piece.surface, worldSteering: steering, escapeToParent: overlay, thumbnailCapture: true, approachAnimation: approach })
     .replace('<head>', '<head><script>window.addEventListener("error",function(){parent.postMessage({type:"augmentrart:piece-error"},"*")});window.addEventListener("unhandledrejection",function(){parent.postMessage({type:"augmentrart:piece-error"},"*")});</script>');
 }
 

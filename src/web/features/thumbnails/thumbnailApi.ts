@@ -7,11 +7,13 @@ import { FILE_ID_BATCH_SIZE } from '../../../core/uploadRules.js';
 import { fetchPickerPage } from '../../components/MediaPicker.js';
 import { captureImageData } from '../../imageAnswer.js';
 
+import type { PublicSurface } from '../../../core/pieceSurface.js';
+
 type CaptureResult = { blob: Blob | null; cause?: string };
-export async function captureThumbnail(code: VersionCode, title: string, access: Record<string, string> = {}, additions?: AdditionRecord): Promise<Blob | null> {
-  return (await captureThumbnailResult(code, title, access, additions)).blob;
+export async function captureThumbnail(code: VersionCode, title: string, access: Record<string, string> = {}, additions?: AdditionRecord, surface?: PublicSurface | null): Promise<Blob | null> {
+  return (await captureThumbnailResult(code, title, access, additions, surface)).blob;
 }
-function captureThumbnailResult(code: VersionCode, title: string, access: Record<string, string> = {}, additions?: AdditionRecord): Promise<CaptureResult> {
+function captureThumbnailResult(code: VersionCode, title: string, access: Record<string, string> = {}, additions?: AdditionRecord, surface?: PublicSurface | null): Promise<CaptureResult> {
   return new Promise((resolve) => {
     const host = document.createElement('div');
     const shadow = host.attachShadow({ mode: 'closed' });
@@ -47,8 +49,8 @@ function captureThumbnailResult(code: VersionCode, title: string, access: Record
     }
     const timer = window.setTimeout(() => finish(null, 'Capture timed out'), 12000);
     window.addEventListener('message', receive);
-    frame.onload = () => frame.contentWindow?.postMessage({ type: 'augmentrart:capture', request, view: Boolean(additions), placed: /data-media-id\s*=|augmentrart-placement:start/.test(code.htmlCode) }, '*');
-    frame.srcdoc = buildPieceDocument({ title, thumbnailCapture: true, additions, additionsAccess: access, version: {
+    frame.onload = () => frame.contentWindow?.postMessage({ type: 'augmentrart:capture', request, view: Boolean(additions || surface), placed: /data-media-id\s*=|augmentrart-placement:start/.test(code.htmlCode) }, '*');
+    frame.srcdoc = buildPieceDocument({ title, thumbnailCapture: true, additions, surface, additionsAccess: access, version: {
       htmlCode: addFileAccess(code.htmlCode, access), cssCode: addFileAccess(code.cssCode, access),
       generatedCode: addFileAccess(code.generatedCode, access),
     } });
@@ -77,7 +79,7 @@ export async function storeThumbnail(token: string, versionId: number, blob: Blo
   return (await response.json() as { id: string }).id;
 }
 
-type Candidate = VersionCode & { versionId: number; title: string; additions?: AdditionRecord | null };
+type Candidate = VersionCode & { versionId: number; title: string; additions?: AdditionRecord | null; surface?: PublicSurface | null };
 export type ThumbnailTokenSource = (options?: { skipCache: boolean }) => Promise<string | null>;
 export async function withThumbnailToken<T>(source: ThumbnailTokenSource, request: (token: string) => Promise<T>): Promise<T> {
   const token = await source();
@@ -124,7 +126,8 @@ export const thumbnailApi = {
           for (const file of page.files) captureAccess[file.id] = file.access;
         }
         if (missing.some(id => !captureAccess[id])) throw new Error('Missing addition files');
-        blob = await captureThumbnail(code, title, captureAccess, additions ?? undefined);
+        const surface = slug ? (await requestJson<{surface:PublicSurface|null}>('/api/pieces/'+encodeURIComponent(slug)+'/surface',token)).surface : null;
+        blob = await captureThumbnail(code, title, captureAccess, additions ?? undefined, surface);
       }
     } catch {}
     if (blob) return storeThumbnail(token, id, blob);
@@ -138,7 +141,7 @@ export const thumbnailApi = {
     return runThumbnailBackfill(
       after => withThumbnailToken(source, async token =>
         (await requestJson<{ candidate: Candidate | null }>(`/api/thumbnails?after=${after}`, token)).candidate),
-      candidate => captureThumbnailResult(candidate, candidate.title, {}, candidate.additions ?? undefined),
+      candidate => captureThumbnailResult(candidate, candidate.title, {}, candidate.additions ?? undefined, candidate.surface),
       (id, blob) => withThumbnailToken(source, token => storeThumbnail(token, id, blob, true)),
     );
   },

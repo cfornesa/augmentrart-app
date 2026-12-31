@@ -7,6 +7,7 @@ import { initialRoomSound } from '../../components/roomSound.js';
 import { readSetting } from '../../../core/pieceRegistry.js';
 import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { SurfaceCanvas } from '../../components/SurfaceCanvas.js';
 import { buildPieceDocument } from '../../../core/pieceDocument';
 import type { PieceDetail } from '../../api';
 import { pieceKind } from '../../../core/pieceKind';
@@ -116,7 +117,8 @@ function ImmersiveFrame({ piece, frame, world = false, onEscape }: Omit<Props, '
   }, [frame, onEscape]);
   return <div className="piece-frame-wrap">
     <iframe ref={frame} className="piece-frame" title={piece.title}
-      sandbox="allow-scripts" srcDoc={buildPieceDocument({ title: piece.title, version: piece.version, additions: piece.additions, thumbnailCapture: true, worldSteering: world, escapeToParent: Boolean(onEscape) })} />
+      sandbox="allow-scripts" srcDoc={buildPieceDocument({ title: piece.title, version: piece.version, additions: piece.additions, surface: piece.surface, pageSurface: true, thumbnailCapture: true, worldSteering: world, escapeToParent: Boolean(onEscape) })} />
+    <SurfaceCanvas surface={piece.surface} />
     {failed && <div className="piece-frame-error" role="alert">
       <p>This piece could not run.</p>
       <a className="button button--secondary" href={'/workspace/piece/' + encodeURIComponent(piece.slug)}>Open editor to restore a version</a>

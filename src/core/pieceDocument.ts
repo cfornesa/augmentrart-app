@@ -1,5 +1,6 @@
 import { createHandGrammar, createHandActivity, LOOK_YAW, LOOK_PITCH, HAND_GAP_MS, filterHandSample, WRIST_ALPHA, WRIST_DEAD_ZONE, PINCH_ENTER, PINCH_EXIT, PINCH_DWELL_MS } from './handGrammar.js';
 import type { PieceVersion } from './piece.js';
+import type { PublicSurface } from './pieceSurface.js';
 import type { AdditionRecord } from './pieceAdditions.js';
 import { CLICK_HELPER_SCRIPT } from './clickHelper.js';
 import { THUMBNAIL_CAPTURE_SCRIPT } from './thumbnailCapture.js';
@@ -7,6 +8,8 @@ import { THUMBNAIL_CAPTURE_SCRIPT } from './thumbnailCapture.js';
 export interface PieceDocumentInput {
   title: string;
   additions?: AdditionRecord | null;
+  surface?: PublicSurface | null;
+  pageSurface?: boolean;
   additionsAccess?: Record<string,string>;
   thumbnailCapture?: boolean;
   worldSteering?: boolean;
@@ -38,7 +41,7 @@ const errorReporter = `
   });
 </script>`;
 
-export function buildPieceDocument({ title, version, additions, additionsAccess, thumbnailCapture, worldSteering, escapeToParent, approachAnimation }: PieceDocumentInput): string {
+export function buildPieceDocument({ title, version, additions, additionsAccess, surface, pageSurface, thumbnailCapture, worldSteering, escapeToParent, approachAnimation }: PieceDocumentInput): string {
   const cssCode = neutralizeClosingTag(version.cssCode, 'style');
   const generatedCode = neutralizeClosingTag(version.generatedCode, 'script');
 
@@ -56,7 +59,7 @@ export function buildPieceDocument({ title, version, additions, additionsAccess,
 <body>
 ${version.htmlCode}
 ${errorReporter}<script>${CLICK_HELPER_SCRIPT}</script>
-<script>${generatedCode}</script>
+<script>${generatedCode}</script>${surface ? '\n' + surfaceScript(surface, Boolean(pageSurface)) : ''}
 </body>
 </html>`;
 }
@@ -312,3 +315,20 @@ const WORLD_STEERING_SCRIPT = `(function(){
   }
   requestAnimationFrame(tick);
 })();`;
+
+function surfaceScript(surface: PublicSurface, page: boolean): string {
+  const png = surface.png;
+  const data = JSON.stringify('data:image/png;base64,' + png).replaceAll('<', '\\u003c');
+  return `<script>
+    window.augmentrartSurfaceImage=${data};
+    window.augmentrartSurfaceWash=${JSON.stringify(surface.record.background).replaceAll('<', '\\u003c')};
+    ${page ? '' : `(function(){
+      var canvas=document.createElement('canvas'); canvas.width=1600; canvas.height=1200;
+      canvas.dataset.augmentrartSurface='layer';
+      Object.assign(canvas.style,{position:'fixed',inset:'0',width:'100%',height:'100%',objectFit:'contain',pointerEvents:'none',zIndex:'2147483647'});
+      document.body.appendChild(canvas);
+      var ctx=canvas.getContext('2d'), wash=window.augmentrartSurfaceWash; ctx.globalAlpha=wash.opacity/100;ctx.fillStyle=wash.colour;ctx.fillRect(0,0,1600,1200);ctx.globalAlpha=1;
+      var image=new Image(); image.onload=function(){ctx.drawImage(image,0,0,1600,1200)}; image.src=window.augmentrartSurfaceImage;
+    })();`}
+  </script>`;
+}

@@ -35,6 +35,13 @@ test('hosted Clerk wiring authenticates a signed-in fork caller', async () => {
     const body = await response.text();
     assert.equal(response.status, 410, 'signed-in deleted artist reaches the route refusal; body=' + body);
     assert.deepEqual(JSON.parse(body), { error: 'account_deleted' });
+    for (const method of ['POST','DELETE']) {
+      const surface = await fetch('http://127.0.0.1:' + (server.address() as AddressInfo).port + '/api/pieces/example/surface',
+        {method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(method==='POST'?{body:'{}'}:{})});
+      const detail=await surface.text();
+      assert.equal(surface.status,410,'hosted surface '+method+' body='+detail);
+      assert.deepEqual(JSON.parse(detail),{error:'account_deleted'});
+    }
   } finally {
     await new Promise<void>(resolve => server.close(() => resolve()));
     await pool.end();
