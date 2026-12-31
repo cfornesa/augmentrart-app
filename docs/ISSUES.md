@@ -31059,6 +31059,39 @@ Met for the deploy: the workspace stood on the pin with only file-empty commits 
 **Ramifications**
 The deployed proof of the S17-16.7 behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.16 redeploy record (Dec 31, 2026 UTC)
+
+Puts the S17-16.8 piece fork live, under GitHub #221. Run by Claude Code on Claude Sonnet 5.6 (`claude-sonnet-5-6`; the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the files of `main` `b5810e34177541e848ef337fd0c6de054fa5827e`, and Replit showed the deployment Live.
+- The pin's tree is `98213d509316ec508713f2c123cfa7c43b569d4b`, read from the Mac clone. The Git tab does not show tree hashes.
+- CONFIRMED: before the publish the Git tab showed nothing to commit and the pin up to date with the remote, under fourteen `Published your App` commits, each showing 0 changed files and one parent, in one chain from the pin. The newest of them was `6271872` and the oldest `94cca7f`.
+- The publish added `c0df3d2` (parent `6271872`), 0 changed files.
+
+**2. Functionalities**
+- The deployed code now includes the S17-16.8 visitor-forking setting and piece fork. Their behaviour was not exercised on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED: one migration was added. The previous production pin `a37147149a2c662d7ae6fb798a5d535b7579012e` holds `0001_slice1_schema.sql` to `0026_piece_additions.sql`; the new pin holds the same files and `0027_piece_forks.sql`.
+- CONFIRMED, production database (read-only mode): the ledger line is `0027_piece_forks.sql`, applied `2026-12-31T06:31:41.044Z`; `schema_migrations` holds 27 rows.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed for `main`). No terminal Git command was run in the workspace. This record's text was inserted into `docs/ISSUES.md` by a non-Git Shell command. The ledger was read by one `SELECT` in the Database pane with editing off. Signed-out reads used `curl` with no cookies from the owner's Mac, at about 06:32 UTC.
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- PASSED, forking setting marker `Visitor forking` (`src/core/pieceRegistry.ts`): once in the live `/assets/index-DThOrOfd.js`, 0 times in `/vendor/additions-host.js`.
+- PASSED, fork route marker `Could not fork this piece. Try again.` (`src/web/features/fork/ForkButton.tsx`, the caller of the fork route): once in the live index bundle, 0 times in the host file. The same bundle holds the route path `/fork` once.
+- The server's own fork-route code `fork_disabled` is 0 times in the bundle, as server code is not sent to the browser.
+- Neither marker string is in `src` at `a37147149a2c662d7ae6fb798a5d535b7579012e`.
+- NOT CHECKED: the fork route on the live site, turning the setting on, forking as a visitor, hosted sign-in, a real phone, the deployment log, the test suite and page rendering beyond the read-backs.
+
+**5. Criteria and pass test**
+Met for the deploy: the workspace stood on the pin with only file-empty commits above it, the deployment showed Live, the new migration is in the production ledger, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The deployed proof of the S17-16.8 behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
