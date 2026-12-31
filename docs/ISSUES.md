@@ -31158,6 +31158,42 @@ Met for the deploy: the workspace stood on the pin with publish commits above it
 **Ramifications**
 The deployed proof of the thumbnail fix is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.19 redeploy record (Dec 31, 2026 UTC)
+
+Puts the S17-16.9.1 close-out on production: the surface record and read render for 2D code pieces, with migration `0028_piece_surfaces.sql`, under GitHub #221. Run by Claude Code on Claude Sonnet 5.6 (`claude-sonnet-5-6`; the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the workspace synced to `main` `b6ac9e421d9b3e7316f28cde3b5e0b9f9efa7756`, and Replit showed the deployment Live.
+- The pin's tree is `b0cceb6e62d481944046fbc80b01c45db8e61295`, read from the Mac clone. The Git tab does not show tree hashes.
+- CONFIRMED: after the fetch and Pull the Git tab showed nothing to commit and the pin up to date with the remote, under seventeen `Published your App` commits replayed above it. The oldest, `a144750` (parent `b6ac9e4`), and the newest, `1dae82c`, were opened and each showed 0 changed files. The other fifteen were not opened.
+- CONFIRMED: before the publish, one SHA-256 over every file in `src` (264 files) and `package.json` was the same in the workspace and in the pin.
+- The publish added `2b4192b` (parent `1dae82c`), 0 changed files.
+
+**2. Functionalities**
+- The deployed code now includes the S17-16.9.1 surface record and its read layer. No surface was drawn or viewed on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED: one migration was added. Between the previous production pin `e6596b7f940aa1f7d1bab44a34c8ccc2b6c028fd` and the new pin, the only difference in `src/server/db/migrations` is the new file `0028_piece_surfaces.sql` (27 files, then 28).
+- CONFIRMED, production database (read-only mode): the ledger line is `0028_piece_surfaces.sql`, applied `2026-12-31T09:06:23.934Z`; `schema_migrations` holds 28 rows. The table list showed `piece_surfaces` with 0 rows.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed for `main`). No terminal Git command was run in the workspace. This record's text was inserted into `docs/ISSUES.md` by a non-Git Shell command. The ledger was read by `SELECT` statements in the Database pane with editing off. Signed-out reads used `curl` with no cookies from the owner's Mac, at 09:07:18 UTC.
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- Marker `SurfaceCanvas`: 0 times in the live `/assets/index-Cv8NWNcJ.js`, the one script the home page loads. It is a component name, which the production build does not keep.
+- PASSED, fallback: the synced workspace's `src/web/components/SurfaceCanvas.tsx` begins with:
+  - `import { useEffect, useRef } from 'react';`
+  - `import type { PublicSurface } from '../../core/pieceSurface.js';`
+  - `export function SurfaceCanvas({ surface }: { surface?: PublicSurface | null }) {`
+- Extra read: the layer's attribute `data-augmentrart-surface` is 7 times in the live bundle and nowhere in `src` at the previous pin.
+- NOT CHECKED: a surface on the live site, hosted sign-in, a real phone, the deployment log, the test suite and page rendering beyond the read-backs.
+
+**5. Criteria and pass test**
+Met for the deploy: the workspace stood on the pin with only publish commits above it, the deployment showed Live, the new migration is in the production ledger, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The deployed proof of the S17-16.9.1 behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
