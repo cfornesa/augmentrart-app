@@ -31900,7 +31900,7 @@ A grade covers the sentence or bullet it starts. "Surface" means the drawing lay
 
 ##### Prompt S17-16.9.2: the surface editor on 2D code pieces
 
-- **Status:** Open
+- **Status:** Closed
 
 Tool: Codex. Model: GPT Luna 6.1. Mode: Medium.
 
@@ -31919,6 +31919,12 @@ Tool: Codex. Model: GPT Luna 6.1. Mode: Medium.
 **Fix continuation** **CONFIRMED:** On branch tip 31fd61a, pieceViewToggles reproduced the 375 px code immersive Editor visibility timeout on augmentrart_s17_run_041229. The non-3D permission condition had been changed to photoPermission. Immersive code mounts GalleryForm without the DrawingSurface permission callback, so photoPermission stays false even for mayEdit. The fix restores mayEdit for immersive code and retains the surface permission callback for regular 2D and photo views. The unchanged toggle proof passed at 375 and 1280 after the fix on augmentrart_s17_run_041339.
 
 **Fix proofs** **CONFIRMED:** The following runs use the augmentrart_s17_run_ prefix. codeSurface 041347 passed HTML and p5 with mouse and touch at both widths. surface 041405 passed p5, c2, SVG and HTML across view forms and thumbnail pixels at both widths. Photo proofs passed at both widths as applicable. photoCaptureNotices 041527, photoCreation 041531, photoDrawing 041535, photoDrawingObjects 041545, photoEditorCorrections 041550, photoEditorDialog 041555, photoEmbed 041558, photoLayersPanel 041603, photoPanelCorrections 041619, photoPiece 041631, photoPresentation 041635, photoScreenshot 041658, photoSurface 041707, photoSurfaceSave 041715 and photoSurfaceTools 041721 passed. Drag A and D passed on retina desktop 041733 and 041737, retina phone 041741 and 041744, and large 041748 and 041752. photoPicker passed four cases on 041756. The full suite passed 552/552 with zero skips on 041812 and the type check passed. Chromium 1255 ran outside the sandbox to permit Mach port registration.
+
+**Merge close-out** **CONFIRMED:** Merge `4d8b6898a9ad9d6904a8fd4bd6b3f9c76db84743` has parents `b6ac9e421d9b3e7316f28cde3b5e0b9f9efa7756` and `20cfd393802232be9d68b348b41da0fe31e7f94d` in that order. The diff contains exactly 15 files. The suite passed 552/552 with zero skips on augmentrart_s17_run_042146 and the type check passed. Chromium launch was denied twice with Mach-port error 1100 on augmentrart_s17_run_042208 and augmentrart_s17_run_042215.
+
+**Regression and rebuild** **CONFIRMED:** First merge `c743e4861d3aedbbe3e74733636e1609352f580c` failed pieceViewToggles at 375 px on the code immersive fixture on augmentrart_s17_run_040616 and 040907. The same spec passed on the first parent b6ac9e42 at both widths on augmentrart_s17_run_040955. The build fix at `20cfd393802232be9d68b348b41da0fe31e7f94d` restored mayEdit for immersive code, which never mounts the photo permission callback. The stopped merge was discarded unpushed and the fixed branch was merged.
+
+**Browser gate** **CONFIRMED:** The Claude Code check lane ran Chromium 1248 on the rebuilt merge. All 31 spec runs passed on their first execution, each on a fresh database. pieceViewToggles passed at both widths on augmentrart_s17_run_042353. codeSurface, surface, additions, versionThumbnail, threeEditor, threeAssets, pieceFork, visitorDownload, visitorEditing, the full photo set and all six drag guard cases passed. versionThumbnail uses 1280 px by design. Neither standing rerun rule was used. One threeAssets launch stopped before execution because the database name existed, then passed under a fresh name. The check lane verified HEAD, parents and a clean tree before and after and made no commit or push.
 
 ##### Prompt S17-16.9.3: images on the surface
 
