@@ -30677,6 +30677,11 @@ Saved drawings and reference pictures start to use production database space. Ta
 
 **4. Testing** **CONFIRMED:** A clean `npm ci` passed with a clone-local npm cache after the default cache denied writes. The additions browser proof passed at 375 and 1280 for all five kinds on `augmentrart_s17_run_181302`. `npm test` passed 532, failed 0, skipped 0 on `augmentrart_s17_run_181404`; `npm run check` passed. The first browser launch was denied by the macOS sandbox; the host-permitted retry passed on a new database.
 
+
+**Merge continuation — Codex, GPT Luna 6.1, Medium.** **CONFIRMED:** Merge `76ed78591f2a7bf08eef83714d5a7791e9f3ef72` has main `f60f7cf513f6ba3cfad73b3319b2b3b7df35d3c9` first and branch `6a90a48f130f5ca6207d3cc9228a8ce7ef56f7ba` second. The merged diff names exactly the four requested files. On the merge, `npm test` passed 532/532 with no failures or skips on `augmentrart_s17_run_181636`. Clean `npm ci`, build and `npm run check` passed. Neither manifest contains `aframe`.
+
+The merge lane's Chromium launches on `augmentrart_s17_run_181705` and `augmentrart_s17_run_181718` both stopped at macOS Mach-port permission error 1100 before the browser checks ran. The separate Claude Code check lane reports that its first run on `augmentrart_s17_run_181857` failed during setup because exported Clerk keys blanked the app under the spec's Clerk stub. The spec needs no keys. Its retry on `augmentrart_s17_run_181943` exited 0 on the merge commit at 375 and 1280 px. All five scene kinds passed on every surface, including A-Frame 1.8.0 loaded from the CDN. The browser gate is covered by that passing check lane.
+
 **5. Criteria and pass test** **CONFIRMED:** F1–F4 pass. Neither package file contains an A-Frame package entry. Status counts remain 677 total, 10 Open, 664 Closed and 3 other.
 
 **Ramifications** **CONFIRMED:** The test now depends on CDN availability. No production template or deploy setting changed. Hosted publishing was not checked.
