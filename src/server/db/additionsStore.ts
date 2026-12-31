@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from 'pg';
 import { validAdditions, additionFileIds, type AdditionRecord } from '../../core/pieceAdditions.js';
+import { publicPieceSql } from './publicPiece.js';
 import type { NewFileRecord } from './fileStore.js';
 
 type PieceRow = { id: number; artist_id: number; status: string; current_version_id: number };
@@ -17,6 +18,22 @@ export class PostgresAdditionsStore {
        LEFT JOIN piece_additions x ON x.piece_id = p.id WHERE p.slug = $1
        AND p.deleted_at IS NULL AND a.deleted_at IS NULL AND (p.status = 'active' OR p.artist_id = $2)`, [slug, artist])).rows[0];
     return row ? { record: validAdditions(row.record) ? row.record : null, revision: row.revision ?? 0, hasThumbnail: row.has_thumbnail ?? false } : null;
+  }
+  async pieceFiles(slug: string) {
+    const result = await this.pool.query<{id:string; role:'image'|'model'; title:string|null; name:string}>(`
+      SELECT f.id, f.role, f.title, f.original_name AS name FROM files f
+      JOIN pieces p ON p.artist_id = f.artist_id
+      JOIN artists a ON a.id = p.artist_id
+      JOIN piece_versions v ON v.id = p.current_version_id
+      LEFT JOIN piece_additions x ON x.piece_id = p.id
+      WHERE p.slug = $1 AND ${publicPieceSql()} AND f.deleted_at IS NULL
+        AND f.confirmed_at IS NOT NULL AND f.role IN ('image','model')
+        AND (x.record @> jsonb_build_object('objects', jsonb_build_array(jsonb_build_object('fileId', f.id)))
+          OR v.html_code ~ ('/files/' || f.id || '([^0-9a-fA-F]|$)')
+          OR v.css_code ~ ('/files/' || f.id || '([^0-9a-fA-F]|$)')
+          OR v.generated_code ~ ('/files/' || f.id || '([^0-9a-fA-F]|$)'))
+      ORDER BY f.original_name, f.id`, [slug]);
+    return result.rows;
   }
   async save(slug: string, artist: number, revision: number, record: AdditionRecord, thumbnail?: NewFileRecord) {
     if (!validAdditions(record)) return 'invalid' as const;

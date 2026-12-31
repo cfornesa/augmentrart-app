@@ -10,7 +10,7 @@ export async function assetFiles(token:string, ids?:string[], offset=0): Promise
   return response.json();
 }
 export type InsertAsset = { kind:'image'|'model'; id:string; name:string; access:string; ratio:number };
-async function prepare(file:AssetFile): Promise<InsertAsset> {
+export async function prepare(file:AssetFile): Promise<InsertAsset> {
   if (file.role === 'audio' || file.state !== 'ready') throw new Error('Confirm this file first.');
   const response=await fetch('/files/'+file.id+'?access='+encodeURIComponent(file.access));
   if (!response.ok) throw new Error('Could not read this file.');

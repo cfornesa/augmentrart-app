@@ -19,7 +19,7 @@ import { MovementCross, ZoomSlider, type Direction as CrossDirection } from '../
 import { useGyroscope } from '../../components/useGyroscope.js';
 import type { ViewerProps } from '../../screens/PiecePage';
 
-export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone, DrawingSurface, mayEdit = false, ThreeEditor, getToken, captureAdditions, viewOptions }: ViewerProps & { mayEdit?: boolean; ThreeEditor?: import('react').ComponentType<import('../../components/threeEditorProps.js').ThreeEditorProps>; getToken?: () => Promise<string | null>; captureAdditions?: import('../../components/threeEditorProps.js').ThreeEditorProps['capture']; DrawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void; editing?: boolean; onEditPermission?: (allowed: boolean) => void }> }) {
+export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone, DrawingSurface, mayEdit = false, ThreeEditor, getToken, captureAdditions, viewOptions, hasLocalThree = () => false }: ViewerProps & { mayEdit?: boolean; hasLocalThree?: (slug:string) => boolean; ThreeEditor?: import('react').ComponentType<import('../../components/threeEditorProps.js').ThreeEditorProps>; getToken?: () => Promise<string | null>; captureAdditions?: import('../../components/threeEditorProps.js').ThreeEditorProps['capture']; DrawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void; editing?: boolean; onEditPermission?: (allowed: boolean) => void }> }) {
   const slug = piece.slug;
   const audioPath = readSetting(piece.version.htmlCode, 'recurring-audio');
   const [sound, setSound] = useState(initialRoomSound);
@@ -40,7 +40,10 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
     controlsOn: localControls, editorOn: localEditor, setControlsOn: setLocalControls, setEditorOn: setLocalEditor,
   };
   const [photoPermission, setPhotoPermission] = useState(false);
-  const canEdit = photo ? photoPermission : mayEdit;
+  const three = !photo && pieceKind(piece.version) === '3d';
+  const localThree = three && !mayEdit && hasLocalThree(slug);
+  const visitorAllowed = readSetting(piece.version.htmlCode, 'visitor-editing') === 'on';
+  const canEdit = photo ? photoPermission : three ? mayEdit || visitorAllowed : mayEdit;
   const { fullscreen, toggle: toggleFullscreen } = useViewFullscreen(photo ? surface : viewer);
   const { capture, capturing, captureFailed } = useFrameCapture(frame, slug);
   const Mount = mountFor(piece, immersive);
@@ -55,8 +58,8 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
     </div>
   </>;
   return <div ref={viewer} data-controls={controlsOn ? 'on' : 'off'} className={`piece-viewer${standalone ? ' piece-viewer--standalone' : ''}${fullscreen ? ' piece-viewer--fullscreen' : ''}`}>
-    {mayEdit && !photo && pieceKind(piece.version) === '3d' && ThreeEditor && getToken && captureAdditions
-      ? <ThreeEditor piece={piece} frame={frame} editing={controlsOn && editorOn} controls={controlsOn} resetKey={resetKey} getToken={getToken} capture={captureAdditions} />
+    {three && (mayEdit || visitorAllowed || localThree) && ThreeEditor && getToken && captureAdditions
+      ? <ThreeEditor key={slug + (mayEdit ? ":artist" : ":visitor")} artist={mayEdit} visitorAllowed={visitorAllowed} piece={piece} frame={frame} editing={controlsOn && editorOn && (mayEdit || visitorAllowed)} controls={controlsOn} resetKey={resetKey} getToken={getToken} capture={captureAdditions} />
       : <Mount drawingSurface={DrawingSurface} surfaceRef={surface} editing={controlsOn && editorOn} onEditPermission={setPhotoPermission} fullscreen={photo && fullscreen}
       exitFullscreen={() => void toggleFullscreen()} piece={piece} frame={frame} resetKey={resetKey} sound={sound} changeSound={setSound}
       {...(OwnerAction ? { download: <OwnerAction slug={piece.slug} /> } : {})} />}

@@ -1,3 +1,4 @@
+import { readLocalThree } from './features/additions/local.js';
 import ThreeEditor from './features/additions/ThreeEditor.js';
 import { captureThumbnail } from './features/thumbnails/thumbnailApi.js';
 import { useEffect, useState } from 'react';
@@ -60,8 +61,9 @@ import { fetchFeed } from './features/feed/feedApi';
 import CelestialSky from './features/sky/CelestialSky';
 import PauseSkySwitch from './features/sky/PauseSkySwitch';
 import SkyEditor from './features/sky/SkyEditor';
+const anonymousToken = async () => null;
 function ComposedPieceViewer(props: ViewerProps) {
-  return Boolean((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_CLERK_PUBLISHABLE_KEY) ? <OwnedPieceViewer {...props} /> : <PieceViewer {...props} DrawingSurface={DrawingSurface} />;
+  return Boolean((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_CLERK_PUBLISHABLE_KEY) ? <OwnedPieceViewer {...props} /> : <PieceViewer {...props} DrawingSurface={DrawingSurface} ThreeEditor={ThreeEditor} hasLocalThree={slug=>Boolean(readLocalThree(slug))} getToken={anonymousToken} captureAdditions={captureThumbnail} />;
 }
 
 function OwnedPieceViewer(props: ViewerProps) {
@@ -75,7 +77,7 @@ function OwnedPieceViewer(props: ViewerProps) {
     }).catch(() => {});
     return () => { current = false; };
   }, [isSignedIn, getToken, props.piece.slug]);
-  return <PieceViewer {...props} mayEdit={isSignedIn && ownedSlug === props.piece.slug} DrawingSurface={DrawingSurface} ThreeEditor={ThreeEditor} getToken={getToken} captureAdditions={captureThumbnail} />;
+  return <PieceViewer {...props} mayEdit={isSignedIn && ownedSlug === props.piece.slug} DrawingSurface={DrawingSurface} ThreeEditor={ThreeEditor} hasLocalThree={slug=>Boolean(readLocalThree(slug))} getToken={getToken} captureAdditions={captureThumbnail} />;
 }
 
 

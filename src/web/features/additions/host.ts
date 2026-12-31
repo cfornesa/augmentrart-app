@@ -23,7 +23,7 @@ function install(initial: AdditionRecord) {
   const draco = new DRACOLoader().setDecoderPath(new URL('/vendor/three-decoders/draco/',document.baseURI).href);
   const basis = new KTX2Loader().setTranscoderPath(new URL('/vendor/three-decoders/basis/',document.baseURI).href);
   const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(basis);
-  const url = (id:string) => new URL('/files/'+id+(access[id] ? '?access='+encodeURIComponent(access[id]) : ''),document.baseURI).href;
+  const url = (id:string) => access[id]?.startsWith('data:') ? access[id]! : new URL('/files/'+id+(access[id] ? '?access='+encodeURIComponent(access[id]) : ''),document.baseURI).href;
   let renderer: THREE.WebGLRenderer | null = null;
   function materials(root: THREE.Object3D, fn: (m: THREE.MeshStandardMaterial) => void) {
     root.traverse(o => {

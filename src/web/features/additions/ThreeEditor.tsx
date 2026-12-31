@@ -1,3 +1,5 @@
+import VisitorAssetPicker from './VisitorAssetPicker.js';
+import { readLocalThree, saveLocalThree, cacheVisitorAsset, readVisitorAssets } from './local.js';
 import AssetPicker, { assetFiles, type InsertAsset } from './AssetPicker.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildPieceDocument } from '../../../core/pieceDocument.js';
@@ -7,8 +9,10 @@ import { MovementCross, useFloatRepeat, type Direction } from '../../components/
 import { readAdditions, saveAdditions, type AdditionsRead } from './api.js';
 
 import type { ThreeEditorProps } from '../../components/threeEditorProps.js';
-export default function ThreeEditor({ piece, frame, editing, controls, resetKey, getToken, capture }: ThreeEditorProps) {
-  const [session, setSession] = useState(() => threeSession(piece.additions));
+export default function ThreeEditor({ piece, frame, editing, controls, resetKey, getToken, capture, artist = true, visitorAllowed = true }: ThreeEditorProps) {
+  const local = useRef(artist ? null : readLocalThree(piece.slug));
+  const [hasLocal,setHasLocal] = useState(Boolean(local.current));
+  const [session, setSession] = useState(() => threeSession(local.current ?? piece.additions));
   const latest = useRef(session); latest.current = session;
   const [read, setRead] = useState<AdditionsRead | null>(null);
   const [assetsOpen,setAssetsOpen] = useState(false);
@@ -22,7 +26,7 @@ export default function ThreeEditor({ piece, frame, editing, controls, resetKey,
   const [dirty, setDirty] = useState(false);
   const sliderStart = useRef<ThreeState | null>(null);
   const pendingKind = useRef<'sphere'|'cube'|'box'>('sphere');
-  const initial = useRef(piece.additions ?? threeSession().record);
+  const initial = useRef(local.current ?? piece.additions ?? threeSession().record);
   const doc = useMemo(() => buildPieceDocument({title:piece.title,version:piece.version,additions:initial.current,thumbnailCapture:true,worldSteering:true}), [piece.title,piece.version]);
   const selected = session.record.objects.filter(o => session.selected.includes(o.id));
   const objectMode = editing && selected.length > 0;
@@ -34,6 +38,15 @@ export default function ThreeEditor({ piece, frame, editing, controls, resetKey,
   function post(data: object) { frame.current?.contentWindow?.postMessage(data,'*'); }
   useEffect(() => {
     let live = true;
+    if (!artist) {
+      // The public piece already contains the artist record. Refresh access to any
+      // private library files in this browser's saved copy.
+      const ids=local.current?.objects.flatMap(o=>o.fileId?[o.fileId]:[]) ?? [];
+      if (ids.length) void readVisitorAssets(piece.slug,ids).then(files=>{
+        if (live) setAccess(files);
+      }).catch(()=>{if(live)setNotice('Could not load local files.');});
+      return () => { live=false; };
+    }
     void getToken().then(t => readAdditions(piece.slug,t ?? undefined)).then(r => {
       if (live) { setRead(r); if (r.record) {
         const s=threeSession(r.record); latest.current=s; setSession(s);
@@ -46,7 +59,7 @@ export default function ThreeEditor({ piece, frame, editing, controls, resetKey,
       } }
     }).catch(() => { if (live) setNotice('Could not load additions.'); });
     return () => { live=false; };
-  }, [piece.slug,getToken]);
+  }, [piece.slug,getToken,artist]);
   useEffect(() => { post({type:'augmentrart:three-state',record:session.record,selected:session.selected,editing,marquee:editing && marquee}); }, [session.record,session.selected,editing,marquee,ready]);
   useEffect(() => { post({type:'augmentrart:three-access',access}); }, [access,ready]);
   useEffect(() => { if (resetKey) post({type:'augmentrart:reset-view'}); }, [resetKey]);
@@ -104,6 +117,12 @@ export default function ThreeEditor({ piece, frame, editing, controls, resetKey,
     window.addEventListener('keydown',key); return () => window.removeEventListener('keydown',key);
   });
   async function save() {
+    if (!artist) {
+      if (saveLocalThree(piece.slug,latest.current.record)) {
+        local.current=latest.current.record; setHasLocal(true); setDirty(false); setNotice('Saved in this browser.');
+      } else setNotice('Could not save in this browser.');
+      return;
+    }
     if (!read) return;
     setBusy(true); setNotice('');
     try {
@@ -169,8 +188,17 @@ export default function ThreeEditor({ piece, frame, editing, controls, resetKey,
           <button type="button" onClick={()=>update(pasteThree)}>Paste</button>
           <button type="button" onClick={()=>update(deleteThree)}>Delete</button>
           <button type="button" onClick={()=>update(addThreeFolder)}>Folder</button>
-          <button type="button" disabled={!dirty||busy||!read} onClick={()=>void save()}>Save</button></div>
-        {assetsOpen && <AssetPicker getToken={getToken} onClose={()=>setAssetsOpen(false)} onInsert={asset=>{
+          <button type="button" disabled={!dirty||busy||(artist && !read)} onClick={()=>void save()}>Save</button></div>
+        {assetsOpen && !artist && <VisitorAssetPicker slug={piece.slug} getToken={getToken} onClose={()=>setAssetsOpen(false)} onInsert={async asset=>{
+          try {
+            if (asset.access) {
+              const data=await cacheVisitorAsset(piece.slug,asset.id,asset.access);
+              setAccess(a=>({...a,[asset.id]:data}));
+            }
+            pendingAsset.current=asset; setAssetsOpen(false); post({type:'augmentrart:three-position'});
+          } catch { setNotice('Could not keep this file in this browser.'); }
+        }} />}
+        {assetsOpen && artist && <AssetPicker getToken={getToken} onClose={()=>setAssetsOpen(false)} onInsert={asset=>{
           setAccess(a=>({...a,[asset.id]:asset.access})); pendingAsset.current=asset; setAssetsOpen(false);
           post({type:'augmentrart:three-position'});
         }} />}
@@ -205,6 +233,7 @@ export default function ThreeEditor({ piece, frame, editing, controls, resetKey,
         </fieldset>}
       </div>}
     </div>}
+    {!artist && (editing || hasLocal) && <p>{hasLocal && !visitorAllowed ? 'Your local changes are read-only while visitor editing is off.' : 'Your changes are local to this browser.'}</p>}
     {notice && <p role="status">{notice}</p>}
   </div>;
 }
