@@ -31123,6 +31123,41 @@ Met for the deploy: the workspace stood on the pin with publish commits above it
 **Ramifications**
 The signed-in fork is still to be walked on the live site. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.18 redeploy record (Dec 31, 2026 UTC)
+
+Puts the S17-16.11 close-out on production: the version thumbnail fix, under GitHub #221. Run by Claude Code on Claude Sonnet 5.6 (`claude-sonnet-5-6`; the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the workspace synced to `main` `e6596b7f940aa1f7d1bab44a34c8ccc2b6c028fd`, and Replit showed the deployment Live.
+- The pin's tree is `37ceb398d1973f0dfed8f5f270dfd9d6f6252702`, read from the Mac clone. The Git tab does not show tree hashes.
+- CONFIRMED: after the fetch and Pull the Git tab showed nothing to commit and the pin up to date with the remote, under sixteen `Published your App` commits replayed above it. The oldest, `0eb04bd` (parent `e6596b7`), and the newest, `5eae980`, were opened and each showed 0 changed files. The other fourteen were not opened.
+- The publish added `7825f35` (parent `5eae980`), 0 changed files.
+
+**2. Functionalities**
+- The deployed code now includes the S17-16.11 version thumbnail capture of placed 3D objects. It was not exercised on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED: no migration was added. The previous production pin `9a81bd6d682564069304116ebb55e743be8da49d` and the new pin each hold 27 files in `src/server/db/migrations`, `0001_slice1_schema.sql` to `0027_piece_forks.sql`, with no file name differing. The difference was taken in the Mac clone; the synced workspace listed 27 files ending at `0027_piece_forks.sql`.
+- The production ledger was not read, as there was no new file to verify.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed for `main`). No terminal Git command was run in the workspace. This record's text was inserted into `docs/ISSUES.md` by a non-Git Shell command. Signed-out reads used `curl` with no cookies from the owner's Mac, at 08:17:53 UTC.
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- Marker `versionThumbnail`: 0 times in the live `/assets/index-D9Oj1PbJ.js`. At the pin the string stands in `tests/` only, so the bundle cannot carry it.
+- PASSED, fallback: `src/web/features/thumbnails/thumbnailApi.ts` in the synced workspace has the same SHA-256 as at the pin (`0c4e77d95828862db43b560e1cd04597d6e13f7ac958f8fef03f902a01cbae34`). Its changed capture lines include:
+  - `const missing = additionFileIds(additions).filter(id => !captureAccess[id]);`
+  - `if (missing.some(id => !captureAccess[id])) throw new Error('Missing addition files');`
+  - `blob = await captureThumbnail(code, title, captureAccess, additions ?? undefined);`
+- Extra read: the fix's error text `Missing addition files` is once in the live bundle and nowhere in `src` at `9a81bd6`.
+- NOT CHECKED: saving a version with placed objects and viewing its thumbnail, the server thumbnail backfill change, a signed-in fork (owner walk item), hosted sign-in, a real phone, the deployment log, the test suite and page rendering beyond the read-backs.
+
+**5. Criteria and pass test**
+Met for the deploy: the workspace stood on the pin with publish commits above it, the deployment showed Live, no new migration stands at the pin, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The deployed proof of the thumbnail fix is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
