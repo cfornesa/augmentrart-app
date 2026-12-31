@@ -2651,3 +2651,8 @@ Plan and open questions: `docs/ISSUES.md`, S17-16.
 **CONFIRMED:** Additions retain file IDs in the existing record. The save transaction checks ownership, readiness and role against live files. Public serving reads the current record beside the current version and requires the file and piece to share an artist. Library usage and download file selection include those IDs.
 
 **CONFIRMED:** The additions host uses GLTFLoader with Draco, Meshopt and KTX2 support. Draco and Basis decoder files are served from the pinned Three.js dependency through a local allowlisted route. Images are decoded to a still canvas for plane textures. The thumbnail capture receives the artist's file access tokens.
+
+
+### Piece forks (S17-16.8)
+
+**CONFIRMED:** Migration 0027 records a source link and title on the new piece. The fork store locks the public source, copies the current version and structured additions or photo drawing into a draft owned by the forker, and rewrites IDs for copied source files. Files already owned by the forker remain referenced. Source visibility can change without affecting the fork. Each fork consumes storage for its distinct copied files and its database rows. The transaction cleans up newly written objects on failure.

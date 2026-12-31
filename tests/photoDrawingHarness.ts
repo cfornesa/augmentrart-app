@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { Pool } from 'pg';
 import { setupDatabase } from '../src/server/db/setup.js';
+import { writeSetting } from '../src/core/pieceRegistry.js';
 import { photoPiece } from '../src/core/photoPiece.js';
 import { PostgresWorkspaceStore } from '../src/server/db/workspaceStore.js';
 
@@ -30,6 +31,7 @@ try {
   for (const setting of ['anyone', 'off']) {
     const code = photoPiece(file, 'Photo');
     code.code.htmlCode = code.code.htmlCode.replace('data-drawing="anyone"', 'data-drawing="' + setting + '"');
+    if (setting === 'anyone') code.code.htmlCode = writeSetting(code.code.htmlCode, 'on', 'visitor-editing');
     const { slug } = await new PostgresWorkspaceStore(pool).createDraft(artist, 'drawing-' + setting, 'blank', code);
     await pool.query("UPDATE pieces SET slug=$1,status='active' WHERE slug=$2", ['drawing-' + setting, slug]);
   }

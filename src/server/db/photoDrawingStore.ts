@@ -47,7 +47,7 @@ export class PostgresPhotoDrawingStore implements PhotoDrawingStore {
       const p = await piece(client, slug, true);
       if (!p || !visible(p, artist)) return 'not_found' as const;
       const file = photoFileId(p.html_code);
-      if (!file || !canSaveDrawing(readSetting(p.html_code, 'drawing'), true, p.artist_id === artist, p.status === 'active')) return 'forbidden' as const;
+      if (p.artist_id !== artist || !file || !canSaveDrawing(readSetting(p.html_code, 'drawing'), true, p.artist_id === artist, p.status === 'active')) return 'forbidden' as const;
       if (photoId !== file) return 'stale' as const;
       const old = await client.query<{ revision: number }>('SELECT revision FROM photo_drawings WHERE piece_id = $1 AND photo_file_id = $2', [p.id, file]);
       const current = old.rows[0]?.revision ?? 0;

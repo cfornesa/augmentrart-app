@@ -1,3 +1,4 @@
+import ForkButton from './features/fork/ForkButton.js';
 import VisitorDownload from './features/download/VisitorDownload.js';
 import { readLocalThree, readVisitorAssets } from './features/additions/local.js';
 import ThreeEditor from './features/additions/ThreeEditor.js';
@@ -81,7 +82,7 @@ function OwnedPieceViewer(props: ViewerProps) {
     }).catch(() => {});
     return () => { current = false; };
   }, [isSignedIn, getToken, props.piece.slug]);
-  return <PieceViewer {...props} VisitorDownload={VisitorAction} mayEdit={isSignedIn && ownedSlug === props.piece.slug} DrawingSurface={DrawingSurface} ThreeEditor={ThreeEditor} hasLocalThree={slug=>Boolean(readLocalThree(slug))} getToken={getToken} captureAdditions={captureThumbnail} />;
+  return <PieceViewer {...props} signedIn={Boolean(isSignedIn)} ForkAction={ForkButton} VisitorDownload={VisitorAction} mayEdit={isSignedIn && ownedSlug === props.piece.slug} DrawingSurface={DrawingSurface} ThreeEditor={ThreeEditor} hasLocalThree={slug=>Boolean(readLocalThree(slug))} getToken={getToken} captureAdditions={captureThumbnail} />;
 }
 
 

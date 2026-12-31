@@ -19,7 +19,7 @@ import { MovementCross, ZoomSlider, type Direction as CrossDirection } from '../
 import { useGyroscope } from '../../components/useGyroscope.js';
 import type { ViewerProps } from '../../screens/PiecePage';
 
-export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone, DrawingSurface, mayEdit = false, ThreeEditor, getToken, captureAdditions, VisitorDownload, viewOptions, hasLocalThree = () => false }: ViewerProps & { mayEdit?: boolean; VisitorDownload?: import('react').ComponentType<{ slug: string; frame: RefObject<HTMLIFrameElement | null>; record: RefObject<import('../../../core/pieceAdditions.js').AdditionRecord | null>; capture: () => void }>; hasLocalThree?: (slug:string) => boolean; ThreeEditor?: import('react').ComponentType<import('../../components/threeEditorProps.js').ThreeEditorProps>; getToken?: () => Promise<string | null>; captureAdditions?: import('../../components/threeEditorProps.js').ThreeEditorProps['capture']; DrawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void; editing?: boolean; onEditPermission?: (allowed: boolean) => void }> }) {
+export default function PieceViewer({ piece, Controls, Love, OwnerAction, standalone, DrawingSurface, mayEdit = false, ThreeEditor, getToken, captureAdditions, VisitorDownload, viewOptions, hasLocalThree = () => false, signedIn = false, ForkAction }: ViewerProps & { mayEdit?: boolean; signedIn?: boolean; ForkAction?: import('react').ComponentType<{slug:string; html:string; getToken:()=>Promise<string|null>}>; VisitorDownload?: import('react').ComponentType<{ slug: string; frame: RefObject<HTMLIFrameElement | null>; record: RefObject<import('../../../core/pieceAdditions.js').AdditionRecord | null>; capture: () => void }>; hasLocalThree?: (slug:string) => boolean; ThreeEditor?: import('react').ComponentType<import('../../components/threeEditorProps.js').ThreeEditorProps>; getToken?: () => Promise<string | null>; captureAdditions?: import('../../components/threeEditorProps.js').ThreeEditorProps['capture']; DrawingSurface?: import('react').ComponentType<{ piece: PieceDetail; children: ReactNode; surfaceRef?: RefObject<HTMLDivElement | null>; fullscreen?: boolean; exitFullscreen?: () => void; editing?: boolean; onEditPermission?: (allowed: boolean) => void }> }) {
   const slug = piece.slug;
   const audioPath = readSetting(piece.version.htmlCode, 'recurring-audio');
   const [sound, setSound] = useState(initialRoomSound);
@@ -57,6 +57,8 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
       capturing={capturing} captureFailed={captureFailed}
       love={Love && <Love slug={piece.slug} />} download={download} /></div>
     <div className="piece-view-toggles" role="group" aria-label="View options">
+    {signedIn && !mayEdit && getToken && ForkAction && readSetting(piece.version.htmlCode, 'forking') === 'on' &&
+      <ForkAction slug={slug} html={piece.version.htmlCode} getToken={getToken} />}
       <button type="button" aria-pressed={controlsOn} onClick={() => setControlsOn(on => !on)}>Controls</button>
       {controlsOn && canEdit && <button type="button" aria-pressed={editorOn} onClick={() => setEditorOn(on => !on)}>Editor</button>}
     </div>

@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { Pool } from 'pg';
 import { setupDatabase } from '../src/server/db/setup.js';
+import { writeSetting } from '../src/core/pieceRegistry.js';
 import { photoPiece } from '../src/core/photoPiece.js';
 import { PostgresPhotoDrawingStore } from '../src/server/db/photoDrawingStore.js';
 import { PostgresWorkspaceStore } from '../src/server/db/workspaceStore.js';
@@ -46,7 +47,7 @@ try {
     await writeFile(join(directory, objectName), bytes);
     await pool.query("INSERT INTO files (id,artist_id,object_name,role,content_type,size_bytes,original_name,title,alt_text,confirmed_at) VALUES ($1,$2,$3,'image',$5,$4,'photo',$6,'Photo',NOW())", [id, artist, objectName, bytes.length, i ? 'image/jpeg' : 'image/png', 'Photo']);
     const code = photoPiece(id, 'Photo');
-    code.code.htmlCode = code.code.htmlCode.replace('data-drawing="off"', 'data-drawing="anyone"');
+    code.code.htmlCode = writeSetting(code.code.htmlCode, 'on', 'visitor-editing');
     const { slug } = await new PostgresWorkspaceStore(pool).createDraft(artist, 'Screenshot photo ' + i, 'blank', code);
     await pool.query("UPDATE pieces SET status='active' WHERE slug=$1", [slug]);
     slugs.push(slug);

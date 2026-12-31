@@ -138,6 +138,9 @@ export function PieceInfoCard({ piece, Love, ownerAvailable, editingVisible = tr
   const interaction = Object.entries(cap.controls).filter(([, enabled]) => enabled).map(([name]) => name).join(', ');
   const render = (owner: OwnerInfo | null) => <section className="piece-info-card" aria-label="Piece details">
     <h1>{piece.title}</h1>
+    {piece.forkSource && <p>{piece.forkSource.slug ?
+      <>Fork of <Link to={'/piece/'+encodeURIComponent(piece.forkSource.slug)}>{piece.forkSource.title}</Link></> :
+      <>Fork of {piece.forkSource.title} · original was deleted or unpublished</>}</p>}
     <p>by <Link to={`/artist/${encodeURIComponent(piece.artist.slug)}`}>{piece.artist.name}</Link></p>
     <Metadata fields={[
       ['Engine', modeOf(piece.version) === 'unknown' ? null : modeOf(piece.version)],

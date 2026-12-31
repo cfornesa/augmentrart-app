@@ -5,6 +5,7 @@ export const PIECE_SETTINGS = [
   { key: 'piece-type', name: 'Piece type', part: 'settings', attribute: 'data-piece-type', values: ['code', 'photo'], default: 'code' },
   { key: 'drawing', name: 'Who can draw', part: 'settings', attribute: 'data-drawing', values: ['off', 'owner', 'signed-in', 'anyone'], default: 'off' },
   { key: 'visitor-download', name: 'Visitor downloads', part: 'settings', attribute: 'data-visitor-download', values: ['off', 'on'], default: 'off' },
+  { key: 'forking', name: 'Visitor forking', part: 'settings', attribute: 'data-forking', values: ['off', 'on'], default: 'off' },
   { key: 'visitor-editing', name: 'Visitor editing', part: 'settings', attribute: 'data-visitor-editing', values: ['off', 'on'], default: 'off' },
   { key: 'camera-overlay', name: 'Camera', part: 'settings', attribute: 'data-camera-overlay', values: ['off', 'on'], default: 'off' },
   { key: 'camera-placement', name: 'Where the camera shows', part: 'settings', attribute: 'data-camera-placement', values: ['overlay', 'background'], default: 'overlay' },
@@ -100,7 +101,7 @@ export function explicitSetting(html: string, key: SettingKey): string | undefin
 export function isAiSettingChangeAllowed(before: string, after: string): boolean {
   const values = (html: string) => {
     const matches = Array.from(html.matchAll(elements()));
-    return matches.flatMap(match => ['piece-type', 'drawing', 'visitor-editing', 'visitor-download'].map(key => rawValue(match[0], 'data-' + key) ?? null));
+    return matches.flatMap(match => ['piece-type', 'drawing', 'visitor-editing', 'visitor-download', 'forking'].map(key => rawValue(match[0], 'data-' + key) ?? null));
   };
   return JSON.stringify(values(before)) === JSON.stringify(values(after));
 }
