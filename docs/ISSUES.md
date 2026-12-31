@@ -31757,9 +31757,9 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 
 **5. Criteria and pass test** **CONFIRMED:** The branch is pushed, not merged, and its remote tip verified with `git ls-remote`. Counts move from 677 total, 5 Open, 669 Closed and 3 other to 681 total, 9 Open, 669 Closed and 3 other.
 
-**Ramifications** **CONFIRMED:** No open question below is ruled. Every skeleton that rests on one says so. No skeleton is a go to build.
+**Ramifications** **CONFIRMED:** No open question below is ruled. Every skeleton that rests on one says so. No skeleton is a go to build. **Later (Dec 31, 2026):** the owner ruled SQ1 to SQ7; the rulings are recorded below.
 
-**Framing correction** **CONFIRMED:** The S17-16.9 skeleton and the S17-16.1 text expected 2D object kinds inside the additions record (graded ASSUMPTION there). This plan recommends a separate record (Q1, SQ1). The skeleton's "stated canvas size" is answered in Q3.
+**Framing correction** **CONFIRMED:** The S17-16.9 skeleton and the S17-16.1 text expected 2D object kinds inside the additions record (graded ASSUMPTION there). This plan recommends a separate record (Q1, SQ1), and the owner ruled it (Dec 31, 2026). The skeleton's "stated canvas size" is answered in Q3.
 
 A grade covers the sentence or bullet it starts. "Surface" means the drawing layer of a 2D code piece: a piece whose `piece-type` is `code` and whose kind is `2d`.
 
@@ -31790,7 +31790,7 @@ A grade covers the sentence or bullet it starts. "Surface" means the drawing lay
 - **ASSUMPTION** Every caller of the builder passes the surface: `PieceFrame`, the immersive frame in `PieceViewer`, `RoomPiece`, the render route in `src/server/routes.ts`, `captureThumbnail`, `buildPieceDownload`. The public piece read returns `surface` beside `additions`. The editor's code preview does not.
 - **ASSUMPTION** Cost: each piece read with a surface carries up to 2.8 MB of base64, which a room multiplies.
 - **ASSUMPTION** Thumbnails follow additions: an artist surface save captures the proposed surface and replaces the current version's thumbnail in the same transaction. A later code version's capture and the backfill pass the saved surface.
-- **CONFIRMED** Gap found: `thumbnailApi.capture` and the backfill pass no additions (`src/web/features/thumbnails/thumbnailApi.ts`), so a new code version's thumbnail already loses a 3D piece's additions. Not fixed here.
+- **CONFIRMED** Gap found: `thumbnailApi.capture` and the backfill pass no additions (`src/web/features/thumbnails/thumbnailApi.ts`), so a new code version's thumbnail already loses a 3D piece's additions. Not fixed here. Its entry and order are recorded under "Found outside this scope".
 
 **Q3. The surface.**
 
@@ -31838,21 +31838,52 @@ A grade covers the sentence or bullet it starts. "Surface" means the drawing lay
 
 **Found outside this scope.** **CONFIRMED** `POST /api/pieces/:slug/fork` is not in the `clerkMiddleware` path matcher (`src/server/app.ts`), though its route reads the signed-in user with `getAuth`. **LIKELY** Forking fails on the hosted site. It was not run here; the fork proofs inject their own reader, and no deployed walk was made at S17-16.8. It wants its own check and fix before S17-16.9.4.
 
-##### Open questions (not ruled)
+**The two faults and their order** **CONFIRMED (owner ruling, Dec 31, 2026):** The fork sign-in fault above and the 3D thumbnail fault (Q2) each get their own small entry, and both are fixed before the S17-16.9 builds begin. The fork fault goes first, alone. The thumbnail fault follows. S17-16.9.1 does not start until both entries stand closed. If the fork fault does not reproduce, its entry closes as a record. If the thumbnail fault's fix touches the fork's files, the two entries merge. This ruling moves the fork fix ahead of S17-16.9.1. Neither entry is written yet.
+
+##### Owner rulings on SQ1 to SQ7 (Dec 31, 2026)
+
+**CONFIRMED:** The owner ruled Choice A: all seven at the lane's recommendations. Each question keeps the options it was put with. A ruling is never an implementation go.
 
 **SQ1. Where the surface is kept.** A: a new `piece_surfaces` table. B: a surface part inside the additions record, raising its cap and adding a picture. **Recommended:** A.
+**RULED (owner, Dec 31, 2026):** A new table, `piece_surfaces`, one row per piece, on the additions pattern, not a part of the 3D additions record. This departs from the S17-16.1 assumption by ruling, not by drift. Settles where the surface record lives.
 
 **SQ2. The canvas.** A: fixed 4:3, 1600 by 1200, contained. B: the canvas stretches to each frame. C: the artist picks a shape per piece. **Recommended:** A. B distorts drawings between phone and desktop; C can be added later, since the record stores the size.
+**RULED (owner, Dec 31, 2026):** A fixed 4:3 canvas for the code piece surface. Settles the canvas shape on every screen.
 
 **SQ3. What Background means on a surface.** A: a wash over the whole frame under the ink, default none. B: no background control. C: colour around the canvas only, as for photos. **Recommended:** A.
+**RULED (owner, Dec 31, 2026):** The background is a colour wash over the whole piece, off by default. Settles what Background does on a surface.
 
 **SQ4. Where a saved surface shows.** A: every view, rooms, wall, immersive and thumbnails included, as additions do. B: only where photo drawings show, plus thumbnails. **Recommended:** A. Photo drawings stay as they are either way.
+**RULED (owner, Dec 31, 2026):** A saved surface drawing shows in every view, including rooms, the wall and thumbnails. Photo drawings stay as they are. Settles where a saved surface is seen.
 
 **SQ5. A moving piece.** A: it keeps running. B: a Pause control while editing. **Recommended:** A. The standing pause script does not stop timers (the SVG template uses `setInterval`), so B would pause some pieces and not others.
+**RULED (owner, Dec 31, 2026):** The piece under the drawing keeps running. No Pause button in this entry. Settles how the editor treats a moving piece.
 
 **SQ6. "Visitor editing" on 2D code pieces.** A: hide it there. B: show it, with no effect. **Recommended:** A.
+**RULED (owner, Dec 31, 2026):** The `visitor-editing` setting is hidden on 2D code pieces. The `drawing` setting governs their surface. Settles which setting a 2D code piece reads.
 
 **SQ7. A deleted image left in the flat picture.** A: accept until the next save, with the delete warning naming the piece. B: hide the whole read layer when a named file is gone. **Recommended:** A. The server cannot redraw the picture, and B hides the artist's own drawing with it.
+**RULED (owner, Dec 31, 2026):** A deleted image file's pixels stay in the saved picture until the artist saves again, and the delete warning names the piece. Settles what deletion does to a saved surface.
+
+##### S17-16.9 rulings record
+
+**Tool:** Claude Code. **Model:** Claude Sonnet 5.5 (prompt designation; the session ran as `claude-sonnet-5-6`). **Mode:** Plan Mode (prompt designation). **Branch:** `docs/slice-17-2d-planning`, from `2816c113beacdee6cae76071b75b8733a631a9bd`.
+
+**1. Deliverables** **CONFIRMED:** The owner's rulings on SQ1 to SQ7 and the fault order, recorded here and in `docs/DESIGN.md` and `docs/ARCHITECTURE.md`, with the S17-16.9.x skeletons amended.
+
+**2. Functionalities** **CONFIRMED:** Nothing is built.
+
+**3. Data structures and algorithms** **CONFIRMED:** The record shape in S17-16.9.1 rests on the rulings. No code changed.
+
+**4. Testing** **CONFIRMED:** Documents only. No suite, type check or browser run. Status lines were counted before and after.
+
+**5. Criteria and pass test** **CONFIRMED:** No status line was added or flipped. Counts stay 681 total, 9 Open, 669 Closed and 3 other. The branch is pushed, not merged, and its remote tip verified.
+
+**Ramifications** **CONFIRMED:** The rulings are not an implementation go. The two fault entries are still to be written and numbered. **ASSUMPTION** The canvas pixel size (1600 by 1200) is the plan's value inside the ruled 4:3 shape.
+
+##### S17-16.9 build order
+
+**CONFIRMED (owner ruling, Dec 31, 2026):** First the fork sign-in entry, alone. Then the 3D thumbnail entry. Then S17-16.9.1 to S17-16.9.4. S17-16.9.1 does not start until both fault entries stand closed. A fork fault that does not reproduce closes its entry as a record. A thumbnail fix that touches the fork's files merges the two entries.
 
 ##### Prompt S17-16.9.1: surface record and read render
 
@@ -31860,32 +31891,32 @@ A grade covers the sentence or bullet it starts. "Surface" means the drawing lay
 
 **1. Deliverables** Migration for `piece_surfaces`; core record type and validation; store and `GET`, `POST`, `DELETE` routes with sign-in and size wiring; `surface` on the public piece read; the read layer in `buildPieceDocument` and every caller; capture and thumbnail replacement.
 **2. Functionalities** A saved surface shows on every view and in thumbnails. Nothing on screen creates one yet.
-**3. Data structures and algorithms** Q1 and Q2. Revision check under a piece lock; thumbnail replaced in the same transaction.
+**3. Data structures and algorithms** Q1 and Q2, as ruled (SQ1, SQ2, SQ4). `piece_surfaces`, one row per piece, separate from `piece_additions`: `piece_id`, `record`, `png`, `revision`, `artist_id`, `saved_at`. The record holds `version`, a 4:3 `canvas` (1600 by 1200), the drawing model's marks, folders, order and background (the wash, opacity 0 until set), `baseErase: []` and `baseHidden: false`. Revision check under a piece lock; thumbnail replaced in the same transaction.
 **4. Testing** Validation, ownership, stale, size and draft-read route tests; migration run twice; browser proof with seeded records on p5, c2, SVG and plain HTML fixtures on piece page, `/view`, immersive, embed, room, wall and render route at 375 and 1280; thumbnail pixel check; suite and type check.
 **5. Criteria and pass test** The seeded surface is seen on each view and in the thumbnail; the piece's stored code is byte-identical; clicks reach the piece; a piece without a surface builds the same document as before.
-**Ramifications** Rests on SQ1, SQ2 and SQ4. Depends on nothing open. Risk: a piece that selects every `canvas` can find the layer; capture timing on animated pieces.
+**Ramifications** SQ1, SQ2 and SQ4 ruled. Starts only when the fork sign-in and 3D thumbnail entries stand closed. Risk: a piece that selects every `canvas` can find the layer; capture timing on animated pieces.
 
 ##### Prompt S17-16.9.2: the surface editor on 2D code pieces
 
 - **Status:** Open
 
 **1. Deliverables** `DrawingSurface` serving photo and code sources; mount on piece page and `/view`; `drawing` in the editor for 2D code pieces; artist save with thumbnail; visitor local save; screenshot branch; the visitor download accepting a code piece's picture.
-**2. Functionalities** Every tool, the layers panel and shortcuts of the photo editor on a running code piece, with the background wash. No images yet.
+**2. Functionalities** Every tool, the layers panel and shortcuts of the photo editor on a running code piece. The canvas is fixed at 4:3 (SQ2). The background is a colour wash over the whole piece, off by default (SQ3). The piece keeps running, with no Pause button (SQ5). `drawing` governs the surface, and "Visitor editing" is hidden on 2D code pieces (SQ6). No images yet.
 **3. Data structures and algorithms** Q3, Q5 and Q6 saves. The photo session unchanged. Flat picture stepped down to fit.
 **4. Testing** Drawing, selection, layers, save, reload, stale and local cases by mouse and touch at 375 and 1280; clicks reach the piece with no tool and with Editor off; screenshot pixels for piece, wash and ink; every photo browser spec; visitor download with a drawing present; suite and type check.
 **5. Criteria and pass test** An artist draws, saves and sees it on an embed; a permitted visitor's marks stay in their browser; photo behaviour is unchanged.
-**Ramifications** Depends on .1. Rests on SQ3, SQ5 and SQ6. Highest regression risk: the shared component carries the photo editor. Until .4 ships, a visitor's ZIP and a fork carry less than the viewer made. Names a deployed signed-in walk.
+**Ramifications** Depends on .1. SQ2, SQ3, SQ5 and SQ6 ruled. Highest regression risk: the shared component carries the photo editor. Until .4 ships, a visitor's ZIP and a fork carry less than the viewer made. Names a deployed signed-in walk.
 
 ##### Prompt S17-16.9.3: images on the surface
 
 - **Status:** Open
 
 **1. Deliverables** The `image` mark kind; insert from library, upload or piece files; image rendering in the session canvas; the five file rules in Q4.
-**2. Functionalities** Images as layers for the artist and, within OQ4, visitors; seen by signed-out visitors of a public piece.
+**2. Functionalities** Images as layers for the artist and, within OQ4, visitors; seen by signed-out visitors of a public piece. A deleted image file's pixels stay in the saved picture until the artist saves again, and the delete warning names the piece (SQ7).
 **3. Data structures and algorithms** Q4. `fileId` checked on save; public serving reads the current surface.
-**4. Testing** Signed-out access, unpublish, private file, foreign file, wrong role, delete warning, "Used in"; a large-photo surface that forces the step-down; photo route refuses `image`; browser proofs at 375 and 1280; suite and type check.
+**4. Testing** Signed-out access, unpublish, private file, foreign file, wrong role, delete warning naming the piece, the saved picture unchanged after deletion, "Used in"; a large-photo surface that forces the step-down; photo route refuses `image`; browser proofs at 375 and 1280; suite and type check.
 **5. Criteria and pass test** A signed-out visitor gets a public surface's image and a 404 after unpublish; no file of another artist can be named.
-**Ramifications** Depends on .2. Widens what makes a file public, so the access tests gate it. Rests on SQ7.
+**Ramifications** Depends on .2. Widens what makes a file public, so the access tests gate it. SQ7 ruled.
 
 ##### Prompt S17-16.9.4: download and fork carry the surface
 
@@ -31896,7 +31927,7 @@ A grade covers the sentence or bullet it starts. "Surface" means the drawing lay
 **3. Data structures and algorithms** Q6.
 **4. Testing** Artist and visitor ZIP opened offline; own-library image in a visitor ZIP; refusals on photo and 3D pieces; fork after source unpublish; store cleanup on failure; 375 and 1280; suite and type check.
 **5. Criteria and pass test** The offline ZIP and the fork both show the viewer's surface; the source's record is unchanged.
-**Ramifications** Depends on .2 and .3, and on the fork sign-in finding above being settled. Risk: the download route's photo-only refusals and `body` background rule. Names a deployed signed-in walk.
+**Ramifications** Depends on .2 and .3. The fork sign-in entry is already closed by the build order. Risk: the download route's photo-only refusals and `body` background rule. Names a deployed signed-in walk.
 
 ## Slice 18: Personal spaces and design
 

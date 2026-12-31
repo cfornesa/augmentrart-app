@@ -2660,7 +2660,17 @@ Plan and open questions: `docs/ISSUES.md`, S17-16.
 
 ### 2D surface on code pieces (S17-16.9, planned, not built)
 
-Full answers and open questions: `docs/ISSUES.md`, S17-16.9. **ASSUMPTION** throughout unless graded otherwise; SQ1 to SQ7 are not ruled.
+Full answers and rulings: `docs/ISSUES.md`, S17-16.9. **ASSUMPTION** throughout unless graded or ruled otherwise.
+
+**CONFIRMED (owner rulings, Dec 31, 2026):**
+
+- SQ1: a new `piece_surfaces` table, one row per piece, on the additions pattern, not part of the additions record. A ruled departure from the S17-16.1 assumption. Settles the record's home.
+- SQ2: a fixed 4:3 canvas. Settles the surface's shape; the pixel size below is the plan's value.
+- SQ3: the background is a colour wash over the whole piece, off by default. Settles the meaning of `background` for a surface.
+- SQ4: a saved surface shows in every view, rooms, wall and thumbnails included; photo drawings are unchanged. Settles which builder callers pass it.
+- SQ5: the piece keeps running; no Pause button. Settles that the frame gets no pause control.
+- SQ6: `visitor-editing` is hidden on 2D code pieces; `drawing` governs the surface. Settles the permission source.
+- SQ7: a deleted image's pixels stay in the saved picture until the artist saves again; the delete warning names the piece. Settles that nothing re-renders on delete.
 
 **Record.** Migration 0028 (recheck the number at build) adds `piece_surfaces`: `piece_id` primary key, `record` JSONB (cap 1 MiB), `png` BYTEA (cap 2 MiB), `revision`, `artist_id`, `saved_at`. The record is `{version: 1, canvas: {width: 1600, height: 1200}, marks, folders, layerOrder, rootOrder, background, baseErase: [], baseHidden: false}`, validated by the photo session's rules (500 marks, 20,000 points, 512 KB) plus at most 50 image layers over 20 files. An `image` mark adds `fileId`; the photo route refuses it. `png` is the visible layers without the wash, stepped from 1600x1200 to 1200x900 to 800x600 until it fits. Not versioned with code. **CONFIRMED:** `photo_drawings` cannot hold it, its key requires a photo file. Photo pieces keep their table.
 
@@ -2674,4 +2684,4 @@ Full answers and open questions: `docs/ISSUES.md`, S17-16.9. **ASSUMPTION** thro
 
 **Carries.** Visitor changes live in `localStorage` (`augmentrart:surface:visitor:<slug>`). The download and fork requests carry `{record, png}`; the artist's row is never written by a visitor. The ZIP holds `surface.json`, `assets/drawing.png`, image files and the layer in the HTML.
 
-**Build order.** S17-16.9.1 record and read render, .2 editor and saves, .3 images, .4 download and fork.
+**Build order.** **CONFIRMED (owner ruling, Dec 31, 2026):** the fork sign-in fix first, alone, then the 3D thumbnail fix, each under its own entry; S17-16.9.1 does not start until both stand closed. A fork fault that does not reproduce closes as a record; a thumbnail fix touching the fork's files merges the two. Then S17-16.9.1 record and read render, .2 editor and saves, .3 images, .4 download and fork.
