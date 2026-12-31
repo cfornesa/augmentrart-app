@@ -31931,6 +31931,24 @@ A grade covers the sentence or bullet it starts. "Surface" means the drawing lay
 **5. Criteria and pass test** The offline ZIP and the fork both show the viewer's surface; the source's record is unchanged.
 **Ramifications** Depends on .2 and .3. The fork sign-in entry is already closed by the build order. Risk: the download route's photo-only refusals and `body` background rule. Names a deployed signed-in walk.
 
+#### S17-16.10: Fork sign-in fix
+
+- **Status:** Open
+
+##### Prompt S17-16.10: reproduce and fix fork sign-in
+
+**1. Deliverables** **CONFIRMED:** Added `tests/forkSignIn.test.ts` and extended the existing Clerk path matcher in `src/server/app.ts` to include `POST /api/pieces/:slug/fork`. The fixture now supplies uploads in the app builder's uploads argument. It uses a locally signed session JWT and the real Clerk middleware and `getAuth`.
+
+**2. Functionalities** **CONFIRMED:** The signed-in deleted artist reaches the fork route's 410 `account_deleted` refusal after the fix. At the pin the mounted route returned 503 `{"error":"fork_unavailable"}`. The original fixture's bare 404 was a no-route response and gave no sign-in evidence.
+
+**3. Data structures and algorithms** **CONFIRMED:** No schema or fork logic changed. The existing piece path expression now matches both additions and fork. The route audit compared the server route declarations and their auth readers with the matcher. No other route requiring sign-in was found missing. Public reads and token-protected file serving use their existing rules.
+
+**4. Testing** **CONFIRMED:** The focused test failed on the pinned matcher using `augmentrart_s17_run_010026` and passed after the change. Browser proofs passed at 375 and 1280 px for pieceFork (`augmentrart_s17_run_005930`), visitorDownload (`augmentrart_s17_run_005936`) and visitorEditing (`augmentrart_s17_run_005950`). Chromium 1248 was used through a temporary Playwright path after sandbox launch was denied. The full suite passed 549/549 on `augmentrart_s17_run_005833`. `npm run check` passed.
+
+**5. Criteria and pass test** **CONFIRMED:** F1–F2 passed with the real SDK and a locally signed test session. F3 passed with no additional missing routes. F4 passed at both widths and in the full suite and type check.
+
+**Ramifications** **CONFIRMED:** The S17-16.10 line alone was added as Open. Counts are 682 total, 9 Open, 670 Closed and 3 other. Hosted sign-in remains unchecked. The deploy after merge must prove a real signed-in fork on the live site.
+
 ## Slice 18: Personal spaces and design
 
 Numbered 15 before the Dec 23, 2026 pass 7 insert. Lines here that also record history keep their earlier numbers; read old slices 15 to 18 as 16 to 19.
