@@ -30927,6 +30927,39 @@ Met for the deploy: the workspace stood on the pin with only file-empty commits 
 **Ramifications**
 The deployed proof of the additions behaviour is still to be walked. No screen in `src/web` was found to import `src/web/features/additions/api.ts`. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.12 redeploy record (Dec 31, 2026 UTC)
+
+Puts the S17-16.4 artist 3D editor live, under GitHub #221. Run by Claude Code on Claude Sonnet 5.6 (`claude-sonnet-5-6`; the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the files of `main` `acafd85896ef06fbd6b575ac36eb882cfc1f5362`, and Replit showed the deployment Live.
+- The pin's tree is `09cef5b8cc20dea7072630570429be5b204597b4`, read from the Mac clone. The Git tab does not show tree hashes.
+- CONFIRMED: before the publish the Git tab showed nothing to commit and the pin up to date with the remote, under ten `Published your App` commits, each showing 0 changed files, in one single-parent chain from the pin. The Git tab showed the pin only after a Pull and a page reload.
+- Workspace commits above the pin, oldest first: `c90fc42`, `12c7939`, `ad9062c`, `9b9da1c`, `cfd6925`, `36dc76a`, `fe7534b`, `fd71b0b`, `74cd6ea` and `5773003`. The publish added `cb5df54`, also 0 changed files. All eleven are given as the short hashes the Git tab shows.
+- LIKELY: the first ten are the ten publish commits of the S17-07.11 record under new hashes, replayed onto the pin by the Pull.
+
+**2. Functionalities**
+- The deployed code now includes the S17-16.4 artist 3D primitive editor and selection controls. Their behaviour was not exercised on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED: no migration was added. The previous production pin `4fe9d98cb09a5a850dc86e4b141193006a13bdb8` and the pin both hold `0001_slice1_schema.sql` to `0026_piece_additions.sql`. No migration file differs between them.
+- The production ledger was not read, since there was no new migration to verify.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed for `main`). No terminal Git command was run in the workspace. This record's text was inserted into `docs/ISSUES.md` by a non-Git Shell command. Signed-out reads used `curl` with no cookies from the owner's Mac, at about 01:26 UTC.
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- PASSED, 3D editor markers in the live `/assets/index-CguTkuvC.js`: `Moving selection` appears once and `3D editor` once. Both are in `src/web/features/additions/ThreeEditor.tsx` at the pin.
+- PASSED, host marker `augmentrart:three-state`: once in the live index bundle (the editor sends it) and once in `/vendor/additions-host.js` (`src/web/features/additions/host.ts` receives it). The host file is served separately and answered 200.
+- None of the three strings is in `src` at `4fe9d98cb09a5a850dc86e4b141193006a13bdb8`.
+- NOT CHECKED: using the 3D editor, adding, selecting or saving objects, hosted sign-in, a real phone, the deployment log, the test suite and page rendering beyond the read-backs.
+
+**5. Criteria and pass test**
+Met for the deploy: the workspace stood on the pin with only file-empty commits above it, the deployment showed Live, no migration was due, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The deployed proof of the S17-16.4 behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
