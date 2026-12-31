@@ -1,17 +1,19 @@
 import { Pool } from 'pg';
 import { publicPieceSql } from './publicPiece.js';
 import type { NewFileRecord } from './fileStore.js';
+import type { AdditionRecord } from '../../core/pieceAdditions.js';
 import type { VersionCode } from '../../core/versionRules.js';
 
-export type ThumbnailCandidate = VersionCode & { versionId: number; artistId: number; title: string; slug: string };
+export type ThumbnailCandidate = VersionCode & { versionId: number; artistId: number; title: string; slug: string; additions: AdditionRecord | null };
 export class PostgresThumbnailStore {
   constructor(private readonly pool: Pool) {}
 
   async nextPublished(after: number): Promise<ThumbnailCandidate | null> {
     const result = await this.pool.query<ThumbnailCandidate>(
       `SELECT v.id AS "versionId", p.artist_id AS "artistId", p.title, p.slug,
-       v.html_code AS "htmlCode", v.css_code AS "cssCode", v.generated_code AS "generatedCode"
+       x.record AS additions, v.html_code AS "htmlCode", v.css_code AS "cssCode", v.generated_code AS "generatedCode"
        FROM pieces p JOIN artists a ON a.id = p.artist_id JOIN piece_versions v ON v.id = p.current_version_id
+       LEFT JOIN piece_additions x ON x.piece_id = p.id
        WHERE ${publicPieceSql()} AND v.thumbnail_file_id IS NULL AND v.id > $1 ORDER BY v.id LIMIT 1`, [after]);
     return result.rows[0] ?? null;
   }

@@ -18,7 +18,7 @@ function stateWord(status: PublishingPiece['status']) {
 type CaptureServices = {
   read(token: string, slug: string): Promise<{ piece: { title: string }; version: { id: number; thumbnailFileId?: string | null; htmlCode: string; cssCode: string; generatedCode: string; mediaRefs?: Array<{ fileId: string }> } }>;
   files(token: string, query: { ids?: string[] }): Promise<{ files: Array<{ id: string; access: string }> }>;
-  capture(token: string, id: number, code: { htmlCode: string; cssCode: string; generatedCode: string }, title: string, access: Record<string, string>, forceTile?: boolean): Promise<string | null>;
+  capture(token: string, id: number, code: { htmlCode: string; cssCode: string; generatedCode: string }, title: string, access: Record<string, string>, forceTile?: boolean, slug?: string): Promise<string | null>;
 };
 
 export default function PublishPage({ api, captureServices }: { api: Api; captureServices: CaptureServices }) {
@@ -72,7 +72,7 @@ export default function PublishPage({ api, captureServices }: { api: Api; captur
               }
             } catch { missingFiles = true; }
             missingFiles ||= ids.some(id => !access[id]);
-            const saved = await captureServices.capture(token, current.version.id, current.version, current.piece.title, access, missingFiles);
+            const saved = await captureServices.capture(token, current.version.id, current.version, current.piece.title, access, missingFiles, slug);
             thumbnailResult = saved?.startsWith('title-tile:') ? 'Title tile saved.' : saved ? 'Picture thumbnail saved.' : 'Thumbnail could not be saved.';
           } else thumbnailResult = 'Thumbnail already saved.';
         } catch { thumbnailResult = 'Thumbnail could not be saved.'; }
