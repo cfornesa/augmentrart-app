@@ -1,3 +1,5 @@
+import { additionFileIds, type AdditionRecord } from '../../../core/pieceAdditions.js';
+import type { PostgresAdditionsStore } from '../../db/additionsStore.js';
 import { FILE_ID_BATCH_SIZE } from '../../../core/uploadRules.js';
 import { Router, type Request } from 'express';
 import { instrumentBinding, portableInstrumentSharedAsset } from '../../../core/instrumentSignals.js';
@@ -18,12 +20,16 @@ import { requireArtist } from '../../requireArtist.js';
 import { bundleZip, downloadExclusion } from './bundle.js';
 
 export type DownloadReaders = { readUserId(request: unknown): Promise<string | null> | string | null; lookup: OwnerLookup; configured: boolean };
-export type DownloadDependencies = { pieces: EditorStore; downloads?: DownloadStore; files?: FileStore; storage?: FileStorage; modelScriptPath: string; mediaScriptPath?: string };
+export type DownloadDependencies = { pieces: EditorStore; additions?: PostgresAdditionsStore; downloads?: DownloadStore; files?: FileStore; storage?: FileStorage; modelScriptPath: string; mediaScriptPath?: string };
 
 async function toBase64(stream: Readable): Promise<string> {
   const chunks: Buffer[] = [];
   for await (const chunk of stream) chunks.push(chunk as Buffer);
   return Buffer.concat(chunks).toString('base64');
+}
+
+export function downloadFileIds(view: EditorView, record?: AdditionRecord | null): Set<string> {
+  return new Set([...additionFileIds(record), ...referencedFileIds(view.version), ...(view.version.mediaRefs ?? []).map(ref => ref.fileId)]);
 }
 
 export function createDownloadRoutes(deps: DownloadDependencies, readers: DownloadReaders): Router {
@@ -45,8 +51,9 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
     void pending.catch(() => { if (fixedSizes === pending) fixedSizes = undefined; });
     return pending;
   }
-  function wantedFiles(view: EditorView): Set<string> {
-    return new Set([...referencedFileIds(view.version), ...(view.version.mediaRefs ?? []).map(ref => ref.fileId)]);
+  async function wantedFiles(view: EditorView): Promise<Set<string>> {
+    const record = (await deps.additions?.read(view.piece.slug))?.record;
+    return downloadFileIds(view, record);
   }
   async function referencedFiles(artistId: number, ids: Set<string>): Promise<ListedFile[]> {
     if (!files || !ids.size) return [];
@@ -59,7 +66,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
     return found;
   }
   async function mediaFor(view: EditorView, artistId: number, shared = false) {
-    const wanted = wantedFiles(view);
+    const wanted = await wantedFiles(view);
     const media = new Map<string, InlineFile>();
     if (wanted.size) {
       if (!files || !storage) throw new Error('storage_unavailable');
@@ -82,7 +89,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
   }
 
   async function singleParts(view: EditorView, artistId: number) {
-    const ids = wantedFiles(view);
+    const ids = await wantedFiles(view);
     const records = await referencedFiles(artistId, ids);
     if (records.length && !storage) throw new Error('storage_unavailable');
     const sizes = await fixedZipSizes();
@@ -155,7 +162,7 @@ export function createDownloadRoutes(deps: DownloadDependencies, readers: Downlo
         return response.status(400).json({ error: 'invalid_selection' });
       const selected = selectDownload(selection, binding);
       const entries = new Map<string, string | Uint8Array>();
-      const ids = wantedFiles(view);
+      const ids = await wantedFiles(view);
       if (ids.size && (!files || !storage)) throw new Error('storage_unavailable');
       const paths = new Map<string, string>();
       const extensions: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'model/gltf-binary': 'glb',

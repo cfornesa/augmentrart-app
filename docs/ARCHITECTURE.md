@@ -2645,3 +2645,9 @@ Plan and open questions: `docs/ISSUES.md`, S17-16.
 ### Artist 3D editor (S17-16.4)
 
 **CONFIRMED:** `src/core/threeSession.ts` holds selection, immutable record history and layer operations. The additions frame host raycasts against its scene viewport and projects bounds for marquee selection. The viewer supplies the authenticated artist's editor and saves through the additions revision route. Version code stays separate from the record.
+
+### 3D model and image assets (S17-16.5)
+
+**CONFIRMED:** Additions retain file IDs in the existing record. The save transaction checks ownership, readiness and role against live files. Public serving reads the current record beside the current version and requires the file and piece to share an artist. Library usage and download file selection include those IDs.
+
+**CONFIRMED:** The additions host uses GLTFLoader with Draco, Meshopt and KTX2 support. Draco and Basis decoder files are served from the pinned Three.js dependency through a local allowlisted route. Images are decoded to a still canvas for plane textures. The thumbnail capture receives the artist's file access tokens.

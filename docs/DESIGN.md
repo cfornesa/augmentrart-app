@@ -1135,3 +1135,7 @@ Plan and open questions: `docs/ISSUES.md`, S17-16. **CONFIRMED (owner rulings, D
 ### Artist 3D editor (S17-16.4)
 
 **CONFIRMED:** The artist inserts sphere, cube and box three units ahead of the view. The surface and layers share selection. The named marquee selects projected bounds, and dragging an object moves the selection across the camera plane. The cross names its target and moves the view when editing is off or no selection stands. The desktop panel becomes a partial bottom drawer on phones. Axis fields provide a second path for transforms.
+
+### 3D model and image insertion (S17-16.5)
+
+**CONFIRMED:** The artist's 3D panel offers Insert asset, with a paged ready library and an upload flow that confirms title and alt text. Images retain their aspect ratio on a flat plane and animated images show one frame. Models and images share the primitive controls. Unsupported compression is named before insertion.

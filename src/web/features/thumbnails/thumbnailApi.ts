@@ -46,7 +46,7 @@ function captureThumbnailResult(code: VersionCode, title: string, access: Record
     const timer = window.setTimeout(() => finish(null, 'Capture timed out'), 12000);
     window.addEventListener('message', receive);
     frame.onload = () => frame.contentWindow?.postMessage({ type: 'augmentrart:capture', request, view: Boolean(additions), placed: /data-media-id\s*=|augmentrart-placement:start/.test(code.htmlCode) }, '*');
-    frame.srcdoc = buildPieceDocument({ title, thumbnailCapture: true, additions, version: {
+    frame.srcdoc = buildPieceDocument({ title, thumbnailCapture: true, additions, additionsAccess: access, version: {
       htmlCode: addFileAccess(code.htmlCode, access), cssCode: addFileAccess(code.cssCode, access),
       generatedCode: addFileAccess(code.generatedCode, access),
     } });

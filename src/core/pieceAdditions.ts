@@ -31,7 +31,7 @@ export function validAdditions(value: unknown): value is AdditionRecord {
         !number(o.opacity,0,100) || typeof o.hidden !== 'boolean' ||
         (o.folderId !== null && !folders.has(o.folderId)) ||
         (o.fileId !== undefined && !/^[a-f0-9]{32}$/.test(o.fileId)) ||
-        ((o.kind === 'model' || o.kind === 'image') && !o.fileId) ||
+        ((o.kind === 'model' || o.kind === 'image') ? !o.fileId : o.fileId !== undefined) ||
         ((o.kind === 'sphere' || o.kind === 'cube') && !o.size.every(n => n === o.size[0]))) return false;
     ids.add(o.id); if (o.folderId === null) roots.add(o.id);
   }
@@ -39,4 +39,8 @@ export function validAdditions(value: unknown): value is AdditionRecord {
       !r.rootOrder.every(k => roots.has(k))) return false;
   try { return new TextEncoder().encode(JSON.stringify(r)).length <= ADDITIONS_BYTES; }
   catch { return false; }
+}
+
+export function additionFileIds(record: AdditionRecord | null | undefined): string[] {
+  return [...new Set(record?.objects.flatMap(o => o.fileId ? [o.fileId] : []) ?? [])];
 }

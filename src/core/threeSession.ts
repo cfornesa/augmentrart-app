@@ -19,6 +19,14 @@ export function insert(s: ThreeState, kind: 'sphere' | 'cube' | 'box', position:
     size: kind === 'box' ? [1.5,1,.75] : [1,1,1], colour: '#82aaff', opacity: 100, hidden: false, folderId: null };
   return { ...commit(s, { ...s.record, objects: [...s.record.objects, object], rootOrder: [...s.record.rootOrder, id] }), next, selected: [id] };
 }
+export function insertAsset(s: ThreeState, kind: 'model' | 'image', fileId: string, name: string, position: Vector3, ratio = 1): ThreeState {
+  if (s.record.objects.length >= 200 || !/^[a-f0-9]{32}$/.test(fileId) || !Number.isFinite(ratio) || ratio <= 0) return s;
+  const [id, next] = fresh(s);
+  const object: Addition = { id, kind, fileId, name: name.trim().slice(0,80) || (kind === 'image' ? 'Image' : 'Model'),
+    position, rotation: [0,0,0], size: kind === 'image' ? [Math.max(.001,Math.min(10000,ratio)),1,1] : [1,1,1],
+    colour: '#ffffff', opacity: 100, hidden: false, folderId: null };
+  return { ...commit(s, {...s.record, objects:[...s.record.objects,object], rootOrder:[...s.record.rootOrder,id]}), next, selected:[id] };
+}
 export function selectThree(s: ThreeState, ids: string[], toggle = false): ThreeState {
   const valid = ids.filter(id => s.record.objects.some(o => o.id === id && !o.hidden));
   const selected = toggle ? [...s.selected] : [];

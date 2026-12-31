@@ -1,5 +1,5 @@
 import type { Pool, PoolClient } from 'pg';
-import { validAdditions, type AdditionRecord } from '../../core/pieceAdditions.js';
+import { validAdditions, additionFileIds, type AdditionRecord } from '../../core/pieceAdditions.js';
 import type { NewFileRecord } from './fileStore.js';
 
 type PieceRow = { id: number; artist_id: number; status: string; current_version_id: number };
@@ -26,6 +26,16 @@ export class PostgresAdditionsStore {
       const p = await find(c,slug,true);
       if (!p || (p.status !== 'active' && p.artist_id !== artist)) return 'not_found' as const;
       if (p.artist_id !== artist) return 'forbidden' as const;
+      const ids = additionFileIds(record);
+      if (ids.length) {
+        const files = await c.query<{id:string; role:string}>(
+          `SELECT f.id, f.role FROM files f JOIN artists a ON a.id = f.artist_id
+           WHERE f.id = ANY($1::text[]) AND f.artist_id = $2 AND f.deleted_at IS NULL
+             AND a.deleted_at IS NULL AND f.confirmed_at IS NOT NULL AND f.role IN ('image','model')
+           FOR SHARE OF f`, [ids, artist]);
+        if (files.rows.length !== ids.length || record.objects.some(o => o.fileId && files.rows.find(f => f.id === o.fileId)?.role !== o.kind))
+          return 'invalid' as const;
+      }
       const old = (await c.query<{ revision: number }>('SELECT revision FROM piece_additions WHERE piece_id = $1',[p.id])).rows[0];
       if ((old?.revision ?? 0) !== revision) return 'stale' as const;
       const version = (await c.query<{ thumbnail_file_id: string | null }>(
