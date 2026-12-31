@@ -45,7 +45,7 @@ export default function PieceViewer({ piece, Controls, Love, OwnerAction, standa
   const three = !photo && pieceKind(piece.version) === '3d';
   const localThree = three && !mayEdit && hasLocalThree(slug);
   const visitorAllowed = readSetting(piece.version.htmlCode, 'visitor-editing') === 'on';
-  const canEdit = !three ? photoPermission : three ? mayEdit || visitorAllowed : mayEdit;
+  const canEdit = photo || (!three && !immersive) ? photoPermission : three ? mayEdit || visitorAllowed : mayEdit;
   const { fullscreen, toggle: toggleFullscreen } = useViewFullscreen(photo ? surface : viewer);
   const { capture, capturing, captureFailed } = useFrameCapture(frame, slug);
   const Mount = mountFor(piece, immersive);
