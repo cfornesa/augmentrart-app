@@ -31692,7 +31692,7 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 
 #### Prompt S17-16.8: fork
 
-- **Status:** Open
+- **Status:** Closed
 
 **1. Deliverables** **CONFIRMED:** The artist controls `forking`, off by default and protected from AI changes. Signed-in visitors see the fork action when enabled, including in the read-only view. The fork creates an unpublished workspace piece and records its source. Photo drawing saves at the server now belong to the artist alone.
 
@@ -31702,9 +31702,9 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 
 **4. Testing** **CONFIRMED:** `tests/pieceFork.test.ts` checks permissions, ownership, record fields, copied files and the photo save change. `tests/aiRoutes.test.ts` checks creation stripping. `tests/pieceFork.browser.ts`, `tests/pieceFork.mount.tsx` and `tests/pieceFork.clerk.ts` check the workspace and read-only photo fork at 375 and 1280 px, including rendering after source unpublish. Browser database `augmentrart_s17_run_234444`. The final suite used `augmentrart_s17_run_234512` and passed 548/548 with zero skips. Type check and build passed.
 
-**5. Criteria and pass test** **CONFIRMED:** F1–F5 passed in the setting, route, store and browser proofs. F6 passed for the suite and type check. The named browser regressions passed for visitorDownload, visitorEditing, threeEditor, threeAssets, photoPiece, photoDrawing, photoScreenshot and pieceViewToggles. The additions browser run reached the standing A-Frame thumbnail assertion exception. Its full output is in [S17-16.8-additions-browser-output.txt](S17-16.8-additions-browser-output.txt). The merge gate must weigh this with the recorded history. Regression databases were `augmentrart_s17_run_234002` (visitorDownload), `augmentrart_s17_run_234016` (visitorEditing), `augmentrart_s17_run_234029` (threeEditor), `augmentrart_s17_run_234042` (threeAssets), `augmentrart_s17_run_234055` (additions), `augmentrart_s17_run_234132` (photoPiece), `augmentrart_s17_run_234329` (photoScreenshot), `augmentrart_s17_run_234338` (pieceViewToggles) and `augmentrart_s17_run_234345` (photoDrawing).
+**5. Criteria and pass test** **CONFIRMED:** F1–F5 passed in the setting, route, store and browser proofs. F6 passed for the suite and type check. The named browser regressions passed for visitorDownload, visitorEditing, threeEditor, threeAssets, photoPiece, photoDrawing, photoScreenshot and pieceViewToggles. The additions browser run reached the standing A-Frame thumbnail assertion exception. Its full output is in [S17-16.8-additions-browser-output.txt](S17-16.8-additions-browser-output.txt). The merge gate weighed this with the recorded history below. Regression databases were `augmentrart_s17_run_234002` (visitorDownload), `augmentrart_s17_run_234016` (visitorEditing), `augmentrart_s17_run_234029` (threeEditor), `augmentrart_s17_run_234042` (threeAssets), `augmentrart_s17_run_234055` (additions), `augmentrart_s17_run_234132` (photoPiece), `augmentrart_s17_run_234329` (photoScreenshot), `augmentrart_s17_run_234338` (pieceViewToggles) and `augmentrart_s17_run_234345` (photoDrawing).
 
-**Ramifications** **CONFIRMED:** OQ3, OQ6 and OQ7 are enacted. The build lane used Chromium 1248. Hosted sign-in and a deployed walk were not checked. The issue remains open for the merge. Counts remain 677 total, 6 Open, 668 Closed and 3 other.
+**Ramifications** **CONFIRMED:** OQ3, OQ6 and OQ7 are enacted. The build lane used Chromium 1248. Hosted sign-in and a deployed walk were not checked. The build record held the issue open for the merge. Counts at that point were 677 total, 6 Open, 668 Closed and 3 other.
 
 **Fix commit — drawing permission** **CONFIRMED:** The merge gate failed `photoPresentation` at the Pencil button and `photoSurface` at Pencil and Colour at both widths. The build had added a `visitor-editing` check to the photo surface. The owner ruled that `drawing` alone governs photo tools and `visitor-editing` governs the 3D additions editor. The fix restores the drawing permission rule. Save, clear and layers follow that permission, and non-artist saves remain local. Fork offers still follow `forking`. The fork browser fixture now uses `drawing=off` to prove the read-only photo case.
 
@@ -31720,7 +31720,17 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 - `visitorDownload` — `augmentrart_s17_run_000807`
 - `additions` — `augmentrart_s17_run_000849`, including the A-Frame thumbnail assertion
 
-**CONFIRMED:** The OQ3 route tests passed in the full suite on `augmentrart_s17_run_000824`. The suite passed 548/548 with zero skips. Type check and build passed. Hosted sign-in and a deployed walk remain unchecked. The issue stays open for the merge and counts remain 677 total, 6 Open, 668 Closed and 3 other.
+**CONFIRMED:** The OQ3 route tests passed in the full suite on `augmentrart_s17_run_000824`. The suite passed 548/548 with zero skips. Type check and build passed. Hosted sign-in and a deployed walk remain unchecked. The fix record left the issue open for the merge.
+
+**Merge gate** **CONFIRMED:** Rebuilt merge `2e45665a0c820fe94ce611e227bdcef45419fa11` passed 548/548 tests on `augmentrart_s17_run_001657`, with zero skips. Type check and build passed. Chromium launch was denied twice with Mach-port error 1100 in the Codex lane. The Claude Code check lane ran the full browser gate on this merge using Chromium 1248 because 1255 was absent from its local cache. The results apply to 1248. Fork, visitorDownload, visitorEditing, threeEditor, threeAssets, additions, the photo specs, the drag guard and view toggles passed at the required widths, subject to the photoPanelCorrections rerun below.
+
+**Standing photo result** **CONFIRMED:** photoPanelCorrections failed once at the 1280 px pixel check after a device-only save and reload, then passed on its allowed rerun. It also failed once in nine runs at the S17-16.4 gate. The cause remains undiagnosed. A timing race in the test is the lanes' inference only.
+
+**Gate and fix chain** **CONFIRMED:** The first merge failed photoPresentation and photoSurface at both widths. The owner ruled that `drawing` governs photo tools and `visitor-editing` never gates them. Fix commit `81bb2f89` restored that rule and changed the read-only fork fixture to `drawing=off`. Both recovered specs passed on the rebuilt merge.
+
+**Additions evidence** **CONFIRMED:** The build lane failed the A-Frame thumbnail assertion under the named exception, with full output linked above. Standing check-lane passes include Chromium 1248 and 1255. The cause remains unknown and environmental. The rebuilt merge's check-lane additions run passed on 1248.
+
+**Ramifications** **CONFIRMED:** The S17-16.8 line alone changed from Open to Closed. Counts are 677 total, 5 Open, 669 Closed and 3 other. Hosted sign-in and a deployed walk were not checked in this lane.
 
 #### Prompt S17-16.9: 2D scheme across piece types
 
