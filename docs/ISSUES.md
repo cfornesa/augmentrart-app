@@ -30960,6 +30960,40 @@ Met for the deploy: the workspace stood on the pin with only file-empty commits 
 **Ramifications**
 The deployed proof of the S17-16.4 behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.13 redeploy record (Dec 31, 2026 UTC)
+
+Puts the S17-16.5 model and image assets in the artist 3D editor live, under GitHub #221. Run by Claude Code on Claude Sonnet 5.6 (`claude-sonnet-5-6`; the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the files of `main` `d199aeb5ee93bc775ce8a7a400168fc0b1fc14ff`, and Replit showed the deployment Live.
+- The pin's tree is `a6556260989455074728ac95fc28237ba033b805`, read from the Mac clone. The Git tab does not show tree hashes.
+- CONFIRMED: before the publish the Git tab showed nothing to commit and the pin up to date with the remote, under eleven `Published your App` commits, each showing 0 changed files, in one single-parent chain from the pin. The commit list showed the pin after a Pull and a page reload.
+- Workspace commits above the pin, oldest first: `6365584`, `4e378fd`, `536191f`, `2fbb30d`, `afdc8c8`, `6cc7ca3`, `3a8e738`, `ac6e338`, `2e85d7b`, `f5b5c7e` and `77fd86d`. The publish added `696cb70`, also 0 changed files. All twelve are the short hashes the Git tab shows.
+- LIKELY: the first eleven are the eleven publish commits of the S17-07.12 record under new hashes, replayed onto the pin by the Pull.
+
+**2. Functionalities**
+- The deployed code now includes the S17-16.5 asset picker, model and image insert, and the decoder route. Their behaviour was not exercised on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED: no migration was added. The previous production pin `acafd85896ef06fbd6b575ac36eb882cfc1f5362` and the new pin both hold `0001_slice1_schema.sql` to `0026_piece_additions.sql`. No migration file name differs between them.
+- The production ledger was not read, since there was no new migration to verify.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed for `main`). No terminal Git command was run in the workspace. This record's text was inserted into `docs/ISSUES.md` by a non-Git Shell command. Signed-out reads used `curl` with no cookies from the owner's Mac, at about 02:47 UTC.
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- PASSED, asset picker marker `Confirm and insert` (`src/web/features/additions/AssetPicker.tsx`): once in the live `/assets/index-XM8n2c7p.js`, 0 times in the host file.
+- PASSED, decoder marker `three-decoders` (`src/web/features/additions/host.ts` and `src/server/app.ts`): 0 times in the index bundle. It stands in the separately served `/vendor/additions-host.js`, which answered 200 and holds it 2 times.
+- PASSED, decoder files under `/vendor/three-decoders/`: `draco/draco_wasm_wrapper.js`, `draco/draco_decoder.wasm`, `basis/basis_transcoder.js` and `basis/basis_transcoder.wasm` each answered 200.
+- Neither marker string is in `src` at `acafd85896ef06fbd6b575ac36eb882cfc1f5362`, so none of the S17-07.13 markers can come from the previous build.
+- NOT CHECKED: inserting, uploading or rendering a model or image, `draco/draco_decoder.js`, hosted sign-in, a real phone, the deployment log, the test suite and page rendering beyond the read-backs.
+
+**5. Criteria and pass test**
+Met for the deploy: the workspace stood on the pin with only file-empty commits above it, the deployment showed Live, no migration was due, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The deployed proof of the S17-16.5 behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
