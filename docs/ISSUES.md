@@ -31027,6 +31027,38 @@ Met for the deploy: the workspace stood on the pin with only file-empty commits 
 **Ramifications**
 The deployed proof of the S17-16.6 behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
 
+##### S17-07.15 redeploy record (Dec 31, 2026 UTC)
+
+Puts the S17-16.7 visitor download live, under GitHub #221. Run by Claude Code on Claude Sonnet 5.6 (`claude-sonnet-5-6`; the prompt names Sonnet 5.5) from the owner's Mac, driving the Replit workspace in the owner's Chrome.
+
+**1. Deliverables**
+- CONFIRMED: production was republished from the files of `main` `a37147149a2c662d7ae6fb798a5d535b7579012e`, and Replit showed the deployment Live.
+- The pin's tree is `4997f7dfaf7c57e5756846e19d5bbffb2ad8b488`, read from a scratch clone on the Mac. The Git tab does not show tree hashes.
+- CONFIRMED: before the publish the Git tab showed nothing to commit and the pin up to date with the remote, under thirteen `Published your App` commits, each showing 0 changed files and one parent, in one chain from the pin. The newest of them was `f1ef407`.
+- The publish added `77ee0b6` (parent `f1ef407`), 0 changed files.
+
+**2. Functionalities**
+- The deployed code now includes the S17-16.7 visitor-download setting and whole-piece visitor download. Their behaviour was not exercised on the live site.
+
+**3. Data structures and algorithms**
+- CONFIRMED: no migration was added. The previous production pin `e9771c02b43240cc2d78dad6add9aa479c8da93d` and the new pin both hold `0001_slice1_schema.sql` to `0026_piece_additions.sql`. No migration file name differs between them.
+- The production ledger was not read, since there was no new migration to verify.
+
+**4. Testing**
+Sync was by the Git tab (fetch and Pull; Push and Sync Changes not pressed for `main`). No terminal Git command was run in the workspace. This record's text was inserted into `docs/ISSUES.md` by a non-Git Shell command. Signed-out reads used `curl` with no cookies from the owner's Mac, at about 05:20 UTC.
+- PASSED, home `/`: answered 200.
+- PASSED, `/piece/photo-piece`: answered 200.
+- PASSED, visitor-download setting marker `Visitor downloads` (`src/core/pieceRegistry.ts`): once in the live `/assets/index-BaSdm03r.js`, 0 times in `/vendor/additions-host.js`.
+- PASSED, download route marker `/api/download/visitor/` (`src/web/features/download/VisitorDownload.tsx` and `src/server/app.ts`): once in the live index bundle, 0 times in the host file.
+- Neither marker string is in `src` at `e9771c02b43240cc2d78dad6add9aa479c8da93d`.
+- NOT CHECKED: the download route and its rate limit (server code, so no bundle marker), turning the setting on, downloading as a visitor, hosted sign-in, a real phone, the deployment log, the test suite and page rendering beyond the read-backs.
+
+**5. Criteria and pass test**
+Met for the deploy: the workspace stood on the pin with only file-empty commits above it, the deployment showed Live, no migration was due, the read-backs passed, and this record is the only change in its commit. No app file was changed.
+
+**Ramifications**
+The deployed proof of the S17-16.7 behaviour is still to be walked. GitHub #221 stays open until the slice close-out. No status line is changed.
+
 #### Prompt S17-07.2: close-out
 
 - **Kind:** merge and close-out
