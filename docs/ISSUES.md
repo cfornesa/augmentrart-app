@@ -31577,13 +31577,23 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 #### Prompt S17-16.4: 3D primitives, selection and controls
 
 - **Status:** Open
+- **Tool:** Codex
+- **Model:** GPT Luna 6.1 (prompt designation)
+- **Mode:** Medium
+- **Branch:** `feat/3d-primitives-controls`
+- **Pin:** `4fe9d98cb09a5a850dc86e4b141193006a13bdb8`
 
-**1. Deliverables** The 3D editor surface: tools, selection, layers panel, fields, cross behaviour, phone drawer.
-**2. Functionalities** All Q3 actions on sphere, cube and box by pointer, touch, keyboard, cross and fields; the artist saves.
-**3. Data structures and algorithms** A plain-TypeScript 3D session with past and future lists; ray picking and screen marquee in the frame; folders and order as in the record.
-**4. Testing** Unit session; mouse, touch and keyboard browser proofs at 375 and 1280 across the Controls and Editor states; existing photo and view-toggle specs; suite and type check.
-**5. Criteria and pass test** Each named action works, survives a reload after Save, and leaves piece code byte-identical.
-**Ramifications** Depends on S17-16.3. The steering script and object drag share the pointer and must not fight.
+**1. Deliverables** **CONFIRMED:** A plain TypeScript session, the artist's 3D editor, the frame host interaction bridge, and shared viewer integration for the piece page and /view. The panel becomes a bottom drawer at phone width.
+
+**2. Functionalities** **CONFIRMED:** Insert sphere, cube and box three units ahead of the camera. Click or toggle selection, use the named marquee, drag on the camera plane, move with the cross or keys, and edit position, size and rotation in fields. Selection also supports colour, opacity, name, visibility, deletion, copy and paste. Layers support folders and ordering. The cross names its current target.
+
+**3. Data structures and algorithms** **CONFIRMED:** Immutable record snapshots hold past and future states. The host raycasts in the scene viewport and projects object bounds for the marquee. The frame handles object drag before the steering listener. Folder opacity multiplies object opacity. Saves use the existing revision route and leave version code untouched.
+
+**4. Testing** **CONFIRMED:** `tests/threeSession.test.ts` covers primitive transforms, selection, history, copy and folders. `tests/threeEditor.browser.ts` and `tests/threeEditor.mount.tsx` exercise global and platform scenes at 375 and 1280 pixels, including touch and mouse marquee and drag, fields, cross, history, save, reload and toggles. The browser fixture uses an in-memory API. The additions route test also compares stored code before and after a sequence of edits and saves. The existing additions, photo and view-toggle browser regressions passed.
+
+**5. Criteria and pass test** **CONFIRMED:** `npm test` passed 535 with zero failures and zero skips on `augmentrart_s17_run_190313`. Type check and build passed. The additions browser proof passed on `augmentrart_s17_run_185408` across five scene types and both widths. Photo drawing mouse and touch passed on `augmentrart_s17_run_190253`. The view-toggle proof used `augmentrart_s17_run_185957`. **LIKELY:** The fixture covers the principal interaction paths. Every action by every input method and a deployed signed-in walk remain unproven.
+
+**Ramifications** **CONFIRMED:** The existing sandbox and record schema remain in place. Assets, visitor editing, download and fork remain in later prompts. The status stays Open until merge. No hosted sign-in was tested. The initial photo embed run lacked built web assets and timed out. It passed after the build with a fresh database.
 
 #### Prompt S17-16.5: model and image assets
 

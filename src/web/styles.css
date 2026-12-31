@@ -1606,3 +1606,23 @@ button.scheme-switch:focus-visible { outline: 2px solid #cdbfff; outline-offset:
 
 .photo-drawing-frame:fullscreen .photo-fullscreen-exit,
 .photo-drawing-frame--fullscreen .photo-fullscreen-exit { z-index: 10; right: auto; left: 8px; }
+
+.three-editor { position: relative; }
+.three-cross { position: absolute; left: 12px; bottom: 12px; z-index: 3; background: #171722dd; color: white; border-radius: 12px; padding: 8px; }
+.three-cross .scheme-movement { position: static; }
+.three-panel { position: absolute; right: 12px; top: 12px; width: min(300px, 42%); z-index: 4; color: white; background: #22222eee; padding: 10px; border-radius: 12px; }
+.three-panel button, .three-panel input, .three-panel select { font: inherit; max-width: 100%; }
+.three-panel button { cursor: pointer; }
+.three-panel__body { max-height: min(58vh, 500px); overflow: auto; }
+.three-actions, .three-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.three-row { padding: 6px 0; border-bottom: 1px solid #777; }
+.three-panel input[type=number] { width: 5em; }
+.three-panel input[type=range] { width: 80px; }
+.three-panel fieldset { min-width: 0; }
+.piece-viewer[data-controls=off] .three-cross { display: none; }
+@media (max-width: 650px) {
+  .three-panel { top: auto; bottom: 8px; right: 8px; left: 8px; width: auto; }
+  .three-panel__body { max-height: 24dvh; }
+  .three-cross { bottom: auto; top: 8px; left: 8px; }
+}
+.three-cross .scheme-movement { transform: none; top: auto; left: auto; }

@@ -1,3 +1,5 @@
+import ThreeEditor from './features/additions/ThreeEditor.js';
+import { captureThumbnail } from './features/thumbnails/thumbnailApi.js';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@clerk/react';
 import { PhotoPicker, NewPhotoPiece } from './features/photo/PhotoPicker';
@@ -73,7 +75,7 @@ function OwnedPieceViewer(props: ViewerProps) {
     }).catch(() => {});
     return () => { current = false; };
   }, [isSignedIn, getToken, props.piece.slug]);
-  return <PieceViewer {...props} mayEdit={isSignedIn && ownedSlug === props.piece.slug} DrawingSurface={DrawingSurface} />;
+  return <PieceViewer {...props} mayEdit={isSignedIn && ownedSlug === props.piece.slug} DrawingSurface={DrawingSurface} ThreeEditor={ThreeEditor} getToken={getToken} captureAdditions={captureThumbnail} />;
 }
 
 
