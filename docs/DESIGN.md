@@ -1146,7 +1146,7 @@ Plan and open questions: `docs/ISSUES.md`, S17-16. **CONFIRMED (owner rulings, D
 **CONFIRMED:** The artist can enable forking per piece. Signed-in viewers can fork the artist's piece or their own saved local changes, including while editing is off. A fork opens as an unpublished workspace piece. The original local changes remain in the browser. Photo visitors save locally and artists retain their server save.
 
 
-### 2D surface on code pieces (S17-16.9, planned, not built)
+### 2D surface on code pieces (S17-16.9)
 
 Plan, grades and rulings: `docs/ISSUES.md`, S17-16.9. **CONFIRMED (owner ruling, OQ2):** 2D code pieces get the surface editor: shapes, drawing and images on the surface, on the photo editor's model. **CONFIRMED (owner rulings on SQ1 to SQ7, Dec 31, 2026):**
 
@@ -1160,7 +1160,9 @@ Plan, grades and rulings: `docs/ISSUES.md`, S17-16.9. **CONFIRMED (owner ruling,
 
 The fork sign-in fault, then the 3D thumbnail fault, are fixed before any surface build starts (`docs/ISSUES.md`, S17-16.9 build order).
 
-The planned design. **ASSUMPTION** except where it repeats a ruling above:
+The editor remains planned. **CONFIRMED (S17-16.9.1):** Saved surfaces render on the piece page, view, immersive, embed, room, wall and render route. The contained canvas takes no clicks and the piece continues running. The wash starts off.
+
+The remaining design. **ASSUMPTION** except where it repeats a ruling above:
 
 - **Canvas:** 4:3, contained and centred over the running piece. A mark keeps its place on the canvas at every width; it does not follow what the piece draws.
 - **Editor:** the photo editor's tools, selection, layers, folders, sizes, colour, shortcuts and fullscreen. It appears on the piece page and `/view`, never on read views. The Editor toggle shows it; Controls and Editor work as on photo pieces.

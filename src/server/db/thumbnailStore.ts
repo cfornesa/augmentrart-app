@@ -1,21 +1,25 @@
 import { Pool } from 'pg';
 import { publicPieceSql } from './publicPiece.js';
 import type { NewFileRecord } from './fileStore.js';
+import type { PublicSurface, SurfaceRecord } from '../../core/pieceSurface.js';
 import type { AdditionRecord } from '../../core/pieceAdditions.js';
 import type { VersionCode } from '../../core/versionRules.js';
 
-export type ThumbnailCandidate = VersionCode & { versionId: number; artistId: number; title: string; slug: string; additions: AdditionRecord | null };
+export type ThumbnailCandidate = VersionCode & { versionId: number; artistId: number; title: string; slug: string; additions: AdditionRecord | null; surface: PublicSurface | null };
 export class PostgresThumbnailStore {
   constructor(private readonly pool: Pool) {}
 
   async nextPublished(after: number): Promise<ThumbnailCandidate | null> {
-    const result = await this.pool.query<ThumbnailCandidate>(
+    const result = await this.pool.query<Omit<ThumbnailCandidate, 'surface'> & {surfaceRecord:SurfaceRecord|null; surfacePng:Buffer|null}>(
       `SELECT v.id AS "versionId", p.artist_id AS "artistId", p.title, p.slug,
-       x.record AS additions, v.html_code AS "htmlCode", v.css_code AS "cssCode", v.generated_code AS "generatedCode"
+       s.record AS "surfaceRecord", s.png AS "surfacePng", x.record AS additions, v.html_code AS "htmlCode", v.css_code AS "cssCode", v.generated_code AS "generatedCode"
        FROM pieces p JOIN artists a ON a.id = p.artist_id JOIN piece_versions v ON v.id = p.current_version_id
-       LEFT JOIN piece_additions x ON x.piece_id = p.id
+       LEFT JOIN piece_additions x ON x.piece_id = p.id LEFT JOIN piece_surfaces s ON s.piece_id=p.id
        WHERE ${publicPieceSql()} AND v.thumbnail_file_id IS NULL AND v.id > $1 ORDER BY v.id LIMIT 1`, [after]);
-    return result.rows[0] ?? null;
+    const row = result.rows[0];
+    if (!row) return null;
+    const {surfaceRecord,surfacePng,...candidate}=row;
+    return {...candidate,surface:surfaceRecord && surfacePng ? {record:surfaceRecord,png:surfacePng.toString('base64')} : null};
   }
 
   async save(versionId: number, file: NewFileRecord, admin: boolean): Promise<boolean> {

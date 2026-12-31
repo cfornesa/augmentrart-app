@@ -1,3 +1,4 @@
+import type { PublicSurface } from './pieceSurface.js';
 import type { AdditionRecord } from './pieceAdditions.js';
 import { FILE_ADDRESS } from './fileAccess.js';
 import { instrumentBinding, portableInstrumentScript, type PortableInstrumentAssets } from './instrumentSignals.js';
@@ -77,13 +78,13 @@ export function downloadContents(code: PieceCode, instruments = false, features?
     'There is no Love or immersive room inside this file. Visit the piece page on AugmentrART for them, and for Download and Open on its own.';
 }
 
-export function buildPieceDownload(input: { title: string; version: PieceCode; view: PieceView; pieceUrl: string; contentsCode?: PieceCode; instrumentAssets?: PortableInstrumentAssets; binding?: import('./instrumentSignals.js').InstrumentBinding | null; shared?: boolean; singleZip?: boolean; portableFiles?: string[]; additions?: AdditionRecord | null; additionsAccess?: Record<string,string>; features?: readonly DownloadFeature[] }): string {
+export function buildPieceDownload(input: { title: string; version: PieceCode; view: PieceView; pieceUrl: string; contentsCode?: PieceCode; instrumentAssets?: PortableInstrumentAssets; binding?: import('./instrumentSignals.js').InstrumentBinding | null; shared?: boolean; singleZip?: boolean; portableFiles?: string[]; additions?: AdditionRecord | null; surface?: PublicSurface | null; additionsAccess?: Record<string,string>; features?: readonly DownloadFeature[] }): string {
   const { title, version, view, pieceUrl } = input;
   const binding = input.binding === undefined ? instrumentBinding(version.htmlCode, view === 'gallery' || view === 'world') : input.binding;
   const engine = binding && input.instrumentAssets ? portableInstrumentScript(binding, input.instrumentAssets, input.shared)
     .replace(input.singleZip ? '../assets/instruments.js' : '___unused___', 'assets/instruments.js') : '';
   const controls = downloadControls(view);
-  const frame = buildPieceDocument({ title, version, additions: input.additions, additionsAccess: input.additionsAccess, thumbnailCapture: true, worldSteering: view === 'world' });
+  const frame = buildPieceDocument({ title, version, additions: input.additions, surface: input.surface, additionsAccess: input.additionsAccess, thumbnailCapture: true, worldSteering: view === 'world' });
   const buttons = controls.map(control => {
     if (control === 'back') return `<a href="${escapeHtml(pieceUrl)}">Back to piece</a>`;
     if (control === 'reset') return '<button id="reset">Reset view</button>';

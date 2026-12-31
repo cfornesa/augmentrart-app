@@ -31887,16 +31887,16 @@ A grade covers the sentence or bullet it starts. "Surface" means the drawing lay
 
 **CONFIRMED (owner ruling, Dec 31, 2026):** First the fork sign-in entry, alone. Then the 3D thumbnail entry. Then S17-16.9.1 to S17-16.9.4. S17-16.9.1 does not start until both fault entries stand closed. A fork fault that does not reproduce closes its entry as a record. A thumbnail fix that touches the fork's files merges the two entries.
 
-##### Prompt S17-16.9.1: surface record and read render
+##### Prompt S17-16.9.1: surface record and read render (build, Codex, GPT Luna 6.1, Medium, feat/piece-surface-record)
 
 - **Status:** Open
 
-**1. Deliverables** Migration for `piece_surfaces`; core record type and validation; store and `GET`, `POST`, `DELETE` routes with sign-in and size wiring; `surface` on the public piece read; the read layer in `buildPieceDocument` and every caller; capture and thumbnail replacement.
-**2. Functionalities** A saved surface shows on every view and in thumbnails. Nothing on screen creates one yet.
-**3. Data structures and algorithms** Q1 and Q2, as ruled (SQ1, SQ2, SQ4). `piece_surfaces`, one row per piece, separate from `piece_additions`: `piece_id`, `record`, `png`, `revision`, `artist_id`, `saved_at`. The record holds `version`, a 4:3 `canvas` (1600 by 1200), the drawing model's marks, folders, order and background (the wash, opacity 0 until set), `baseErase: []` and `baseHidden: false`. Revision check under a piece lock; thumbnail replaced in the same transaction.
-**4. Testing** Validation, ownership, stale, size and draft-read route tests; migration run twice; browser proof with seeded records on p5, c2, SVG and plain HTML fixtures on piece page, `/view`, immersive, embed, room, wall and render route at 375 and 1280; thumbnail pixel check; suite and type check.
-**5. Criteria and pass test** The seeded surface is seen on each view and in the thumbnail; the piece's stored code is byte-identical; clicks reach the piece; a piece without a surface builds the same document as before.
-**Ramifications** SQ1, SQ2 and SQ4 ruled. Starts only when the fork sign-in and 3D thumbnail entries stand closed. Risk: a piece that selects every `canvas` can find the layer; capture timing on animated pieces.
+**1. Deliverables** **CONFIRMED:** Migration 0028, the surface validator and store, signed-in write routes, the public read layer, capture and thumbnail handling, and focused tests. No surface editor was added.
+**2. Functionalities** **CONFIRMED:** Saved surfaces appear on the piece page, `/view`, immersive, embed, room, wall and render route, and in existing downloads. Page canvases and frame layers do not intercept clicks. A save can replace the version thumbnail in the same transaction.
+**3. Data structures and algorithms** **CONFIRMED:** `piece_surfaces` has one row per piece. Version 1 uses a contained 1600 by 1200 canvas, drawing marks and folder order, a wash defaulting to zero opacity, empty base erasures and an unhidden base. The drawing validator bounds marks and points. PNGs accept 1600, 1200 or 800 pixel widths at 4:3, within 2 MiB. Saves lock the piece, check the artist and revision, and leave code unchanged.
+**4. Testing** **CONFIRMED:** `pieceSurface.test.ts`, `forkSignIn.test.ts` and `migrate.test.ts` cover validation, ownership, draft visibility, stale writes, hosted Clerk wiring and migration repeatability. Migration proof used `augmentrart_s17_run_023837`. `surface.browser.ts` used `augmentrart_s17_run_024015` for p5, c2, SVG and HTML at 375 and 1280 pixels, including stored thumbnail pixels. The full suite on `augmentrart_s17_run_024313` passed 551 tests with no skips, and the type check passed.
+**5. Criteria and pass test** **CONFIRMED:** A1–A6 passed. Browser clicks reached the piece, stored code remained byte-identical, and documents without a surface retained their previous output. No pin-only failures were needed to explain a passing check.
+**Ramifications** **CONFIRMED:** Both prerequisite fault entries stand closed. The frame canvas is visible to code that queries all canvases. The editor, image layers, and visitor download and fork carries remain for later entries.
 
 ##### Prompt S17-16.9.2: the surface editor on 2D code pieces
 

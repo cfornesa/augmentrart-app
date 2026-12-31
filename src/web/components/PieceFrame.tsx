@@ -1,3 +1,4 @@
+import { SurfaceCanvas } from './SurfaceCanvas.js';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { PHOTO_CAPTURE_SCRIPT } from '../../core/photoPiece.js';
 import { readSetting } from '../../core/pieceRegistry.js';
@@ -14,7 +15,7 @@ export default function PieceFrame({ piece, viewerFrame }: PieceFrameProps) {
   const frameRef = viewerFrame ?? localFrame;
   const [failed, setFailed] = useState(false);
   const photoCapture = Boolean(viewerFrame) && readSetting(piece.version.htmlCode, 'piece-type') === 'photo';
-  const document = buildPieceDocument({ title: piece.title, version: piece.version, additions: piece.additions, thumbnailCapture: Boolean(viewerFrame) && !photoCapture });
+  const document = buildPieceDocument({ title: piece.title, version: piece.version, additions: piece.additions, surface: piece.surface, pageSurface: Boolean(viewerFrame), thumbnailCapture: Boolean(viewerFrame) && !photoCapture });
   const srcDoc = photoCapture ? document.replace('</body>', '<script>' + PHOTO_CAPTURE_SCRIPT + '</script></body>') : document;
 
   useLayoutEffect(() => {
@@ -40,6 +41,7 @@ export default function PieceFrame({ piece, viewerFrame }: PieceFrameProps) {
         srcDoc={srcDoc}
         sandbox="allow-scripts"
       />
+      {viewerFrame && <SurfaceCanvas surface={piece.surface} />}
       {failed && (
         <div className="piece-frame-error" role="alert">
           <p>This piece could not run.</p>
