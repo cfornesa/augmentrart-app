@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { threeSession, insert, transformThree, changeThree, historyThree, copyThree, pasteThree, deleteThree } from '../src/core/threeSession.js';
 import assert from 'node:assert/strict';
 import { validAdditions, type AdditionRecord } from '../src/core/pieceAdditions.js';
 import { buildPieceDocument } from '../src/core/pieceDocument.js';
@@ -53,6 +54,9 @@ test('additions routes enforce ownership, validation and stale sentence', {skip:
   await withDrawingSchema(process.env.DATABASE_URL!,async (url,pool) => {
     await migrateDatabase(url);
     const {owner,slug} = await seedDrawingFixture(pool);
+    const code = async () => (await pool.query(`SELECT v.html_code, v.css_code, v.generated_code
+      FROM pieces p JOIN piece_versions v ON v.id=p.current_version_id WHERE p.slug=$1`,[slug])).rows;
+    const original = await code();
     const app=express(); app.use(express.json());
     app.use('/api',createAdditionsRoutes(new PostgresAdditionsStore(pool),{configured:true,
       readUserId:req=>(req as express.Request).get('Authorization') ?? null,
@@ -72,6 +76,17 @@ test('additions routes enforce ownership, validation and stale sentence', {skip:
       assert.equal(stale.status,409);
       assert.deepEqual(await stale.json(),{error:'stale',message:'Someone saved a newer drawing. Reload to see it.'});
       assert.deepEqual(await (await fetch(endpoint)).json(),{record:fixture,revision:1,hasThumbnail:false});
+      let session=threeSession();
+      for (const kind of ['sphere','cube','box'] as const) session=insert(session,kind,[0,0,2]);
+      session=transformThree(session,'position',0,2,true);
+      session=transformThree(session,'size',1,2);
+      session=transformThree(session,'rotation',2,45);
+      session=changeThree(session,o=>({...o,colour:'#ff0000',opacity:40,name:'Renamed'}));
+      session=historyThree(historyThree(session),true);
+      session=deleteThree(pasteThree(copyThree(session)));
+      assert.equal((await save('owner',1,session.record)).status,200);
+      assert.deepEqual((await (await fetch(endpoint)).json()).record,session.record);
+      assert.deepEqual(await code(),original);
     } finally { await new Promise<void>(resolve=>server.close(()=>resolve())); }
   });
 });

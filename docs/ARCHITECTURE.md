@@ -2641,3 +2641,7 @@ Plan and open questions: `docs/ISSUES.md`, S17-16.
 **CONFIRMED:** Migration 0026 adds one `piece_additions` row per piece, separate from versioned HTML, CSS and JavaScript. The store serializes saves under a piece lock and checks the revision. Existing thumbnails are replaced in the same transaction when a fresh capture is supplied. A save without an existing thumbnail creates none. The previous reader ignores the additional table.
 
 **CONFIRMED:** The shared piece document loads the platform's bundled three.js host only when a record exists. A-Frame exposes its scene and global three exposes a scene render hook. Other fixtures use a transparent WebGL layer. The original sandbox remains `allow-scripts`. The capture path composites the layer over the piece. The proof and its limits are recorded in S17-16.3.
+
+### Artist 3D editor (S17-16.4)
+
+**CONFIRMED:** `src/core/threeSession.ts` holds selection, immutable record history and layer operations. The additions frame host raycasts against its scene viewport and projects bounds for marquee selection. The viewer supplies the authenticated artist's editor and saves through the additions revision route. Version code stays separate from the record.

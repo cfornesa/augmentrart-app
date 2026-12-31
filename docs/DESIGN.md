@@ -1131,3 +1131,7 @@ Plan and open questions: `docs/ISSUES.md`, S17-16. **CONFIRMED (owner rulings, D
 - Visitor editing and visitor forking both default off, until the artist turns them on per piece.
 - When the artist turns editing off, the viewer's existing changes stay and stand read-only, with the fork offer where forking is allowed. Nothing is hidden or deleted.
 - The download is the ZIP plus the PNG. No GLB scene file in this slice.
+
+### Artist 3D editor (S17-16.4)
+
+**CONFIRMED:** The artist inserts sphere, cube and box three units ahead of the view. The surface and layers share selection. The named marquee selects projected bounds, and dragging an object moves the selection across the camera plane. The cross names its target and moves the view when editing is off or no selection stands. The desktop panel becomes a partial bottom drawer on phones. Axis fields provide a second path for transforms.
