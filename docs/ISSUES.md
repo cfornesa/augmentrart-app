@@ -31963,7 +31963,7 @@ A grade covers the sentence or bullet it starts. "Surface" means the drawing lay
 
 #### S17-16.11: New-version thumbnail drops placed 3D objects
 
-- **Status:** Open
+- **Status:** Closed
 - **GitHub issue:** #234
 
 ##### Prompt S17-16.11: reproduce and fix version thumbnails
@@ -31978,7 +31978,19 @@ A grade covers the sentence or bullet it starts. "Surface" means the drawing lay
 
 **5. Criteria and pass test** **CONFIRMED:** F1 reproduced the missing objects and passed after the fix. F2 passed for both scene forms by stored PNG pixel counts. F3 passed for threeEditor, the full suite and type check. The named additions exception applies and does not touch this change.
 
-**Ramifications** **CONFIRMED:** S17-16.11 is open for merge. Counts are 683 total, 9 Open, 671 Closed and 3 other. The fork entry remains closed. Hosted sign-in and a deployed walk were not checked.
+##### S17-16.11 merge continuation
+
+**1. Deliverables** **CONFIRMED:** Merge `bf31ea6272961ad734dcb616e605f85b26927072` integrates the eight-file thumbnail change. This continuation closes the record only.
+
+**2. Functionalities** **CONFIRMED:** The planning reading identified the missing additions in the thumbnail capture path. Editor and publish captures now include the placed objects in both scene kinds.
+
+**3. Data structures and algorithms** **CONFIRMED:** The existing additions record feeds capture and backfill. No migration or further feature change was made.
+
+**4. Testing** **CONFIRMED:** The merge suite passed 549/549 on `augmentrart_s17_run_013839` and the type check passed. The Claude Code check lane reported 29/29 first-attempt browser runs on the merge, each on a fresh database. Chromium 1248 was used because 1255 was absent from its local cache. Neither standing rerun rule applied. The build lane's pixel proof found 0 red pixels on the pin and 12,996 after the fix for both in-scene and layer-over thumbnails. The build lane additions spec stopped at its standing A-Frame thumbnail assertion, apart from this change. The check lane passed additions in full.
+
+**5. Criteria and pass test** **CONFIRMED:** The pixel proof, suite, type check and check-lane browser gate passed. The merge lane's Chromium launch was denied twice with Mach error 1100; the check lane supplied the browser evidence.
+
+**Ramifications** **CONFIRMED:** S17-16.11 alone flips from Open to Closed. Counts are 683 total, 8 Open, 672 Closed and 3 other. Hosted sign-in and a deployed walk were not checked.
 
 ## Slice 18: Personal spaces and design
 
