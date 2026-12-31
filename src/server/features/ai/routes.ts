@@ -341,5 +341,5 @@ function sendAiError(response: import('express').Response, result: Extract<AiRes
 }
 
 function stripAiRegistrySettings(html: string): string {
-  return html.replace(/\sdata-(?:piece-type|drawing|visitor-editing|visitor-download)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  return html.replace(/\sdata-(?:piece-type|drawing|visitor-editing|visitor-download|forking)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
 }

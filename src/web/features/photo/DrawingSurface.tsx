@@ -91,7 +91,8 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
   const getToken = () => tokenReader.current?.();
   const userId = session?.userId;
   const setting = readSetting(piece.version.htmlCode, 'drawing');
-  const permitted = !readOnly && canDraw(setting, signedIn, Boolean(drawing?.owner));
+  const permitted = !readOnly && canDraw(setting, signedIn, Boolean(drawing?.owner)) &&
+    (Boolean(drawing?.owner) || readSetting(piece.version.htmlCode, 'visitor-editing') === 'on');
   const allowed = permitted && editing;
   useEffect(() => {
     onEditPermission?.(permitted || (!readOnly && Boolean(drawing?.owner && drawing.png)));
@@ -147,7 +148,7 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
   const file = piece.version.htmlCode.match(/<img\b(?=[^>]*\bid="photo-piece")[^>]*\bsrc="(\/files\/[a-f0-9]{32})"/)?.[1];
 
   const localKey = 'augmentrart:photo-drawing:' + piece.slug + ':' + (file ?? '');
-  const canSave = signedIn && Boolean(drawing?.canSave);
+  const canSave = signedIn && Boolean(drawing?.owner && drawing.canSave);
   useEffect(() => {
     setBackground('#ffffff'); setOpacity(100); setLocal(false); setDirty(false); baseline.current = '';
   }, [localKey]);
@@ -221,7 +222,7 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
     let stored: LocalDrawing | null = null;
     try {
       const value = localStorage.getItem(localKey);
-      if (value && useLocalDrawing(signedIn, drawing.revision)) {
+      if (value && (!drawing.owner || useLocalDrawing(signedIn, drawing.revision))) {
         if (value.startsWith('data:image/png;base64,')) stored = { version: 1, marks: [], base: value.split(',')[1]!,
           baseErase: [], baseHidden: false, background: defaultBackground };
         else {
@@ -292,7 +293,7 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
       const baseImage = (drawingSession.current.basePresent || record.marks.some(m => m.kind === 'picture')) && base.current ? base.current.toDataURL('image/png').split(',')[1]! : null;
       if (baseImage && !validPngSize(baseImage)) { report('Drawing limit reached.'); return; }
       if (!canSave) {
-        localStorage.setItem(localKey, JSON.stringify({ version: 1, ...record, base: baseImage }));
+        localStorage.setItem(localKey, JSON.stringify({ version: 1, ...record, base: baseImage, png: flat }));
         baseline.current = signature(); setLocal(true); setDirty(false);
         report('Saved on this device only.'); return;
       }
@@ -825,6 +826,7 @@ function Surface({ piece, children, readOnly, editing = true, onEditPermission, 
       onClick={exitFullscreen}><ToolIcon name="Exit fullscreen" /></button>}
     {!readOnly && <div className="photo-drawing-status">
       {allowed && tool && <p className="photo-drawing-banner">{tool}</p>}
+      {local && <p>{permitted ? 'Your changes are local to this browser.' : 'Your local changes are read-only while visitor editing is off.'}</p>}
       <p role="status" aria-live="polite">{message}</p>
     </div>}
   </div>;

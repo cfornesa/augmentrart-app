@@ -1,3 +1,5 @@
+import { ForkStore } from './db/forkStore.js';
+import { createForkRoutes } from './features/fork/routes.js';
 import { PostgresAdditionsStore } from './db/additionsStore.js';
 import { createAdditionsRoutes } from './features/additions/routes.js';
 import { createDrawingRoutes } from './features/photo/drawingRoutes.js';
@@ -122,6 +124,7 @@ export function createApp(
   }
   app.use('/api/ai', express.json({ limit: '3mb' }));
   app.use('/api/pieces/:slug/additions', express.json({ limit: '4mb' }));
+  app.use('/api/pieces/:slug/fork', express.json({ limit: '7mb' }));
   const ordinaryJson = express.json({ limit: '1mb' });
   app.use((req, res, next) => req.path.startsWith('/api/download/visitor/') ? next() : ordinaryJson(req, res, next));
   if (ai) app.use('/api', createAiRoutes({
@@ -145,6 +148,9 @@ export function createApp(
   if (workspace && uploads?.store) app.use('/api', createPhotoRoutes({ files: uploads.store, workspace: workspace.store, editor: editor?.store }, readersFor(workspace.lookup)));
   if (workspace) {
     app.use('/api', createWorkspaceRoutes(workspace.store, readersFor(workspace.lookup)));
+  }
+  if (editor?.store instanceof PostgresEditorStore && uploads?.storage) {
+    app.use('/api', createForkRoutes(new ForkStore(editor.store.pool, uploads.storage), readersFor(editor.lookup)));
   }
   if (editor) {
     app.use('/api', createEditorRoutes(editor.store, readersFor(editor.lookup)));

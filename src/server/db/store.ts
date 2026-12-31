@@ -25,6 +25,7 @@ export interface PiecePage {
   artist: Pick<Artist, 'slug' | 'name'>;
   version: PieceVersion & { prompt?: string };
   loveCount?: number;
+  forkSource?: { title: string; slug: string | null };
 }
 
 export interface ArtistPage {
@@ -48,11 +49,14 @@ export interface Store {
 
 type PieceRow = {
   slug: string; title: string; description: string; artist_slug: string; artist_name: string;
+  fork_source_title: string | null; fork_source_slug: string | null; source_live_slug: string | null;
   version_id: number; love_count: number; updated_at: Date; version_number: number; html_code: string; css_code: string; generated_code: string; thumbnail_file_id: string | null;
 };
 
 const PUBLIC_PIECE = `
-  SELECT p.slug, p.title, p.description, p.updated_at, ${loveCountSql('piece')} AS love_count,
+  SELECT p.slug, p.title, p.description, p.updated_at, p.fork_source_title, p.fork_source_slug,
+         (SELECT s.slug FROM pieces s JOIN artists sa ON sa.id=s.artist_id
+          WHERE s.id=p.fork_source_id AND s.status='active' AND s.deleted_at IS NULL AND sa.deleted_at IS NULL) AS source_live_slug, ${loveCountSql('piece')} AS love_count,
          a.slug AS artist_slug, a.name AS artist_name,
          v.id AS version_id, v.version_number, v.html_code, v.css_code, v.generated_code, v.thumbnail_file_id
   FROM pieces p
@@ -75,6 +79,7 @@ function toListItem(row: PieceRow): PieceListItem {
 function toPiecePage(row: PieceRow): PiecePage {
   return {
     ...toListItem(row),
+    ...(row.fork_source_title ? {forkSource:{title:row.fork_source_title,slug:row.source_live_slug ?? null}} : {}),
     version: {
       versionNumber: row.version_number,
       htmlCode: row.html_code,

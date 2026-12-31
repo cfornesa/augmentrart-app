@@ -104,7 +104,7 @@ test('an old schema with seed rows keeps its shape and counts when recorded', { 
       'piece_versions.thumbnail_file_id:text',
       'piece_versions.deleted_at:timestamp with time zone',
       'pieces.deleted_at:timestamp with time zone',
-      'pieces.library:text',
+      'pieces.library:text', 'pieces.fork_source_id:integer', 'pieces.fork_source_title:text', 'pieces.fork_source_slug:text',
       'files.id:text', 'files.artist_id:integer', 'files.object_name:text', 'files.role:text',
       'files.content_type:text', 'files.size_bytes:integer', 'files.original_name:text',
       'files.created_at:timestamp with time zone', 'files.deleted_at:timestamp with time zone',

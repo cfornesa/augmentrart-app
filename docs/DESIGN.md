@@ -1139,3 +1139,8 @@ Plan and open questions: `docs/ISSUES.md`, S17-16. **CONFIRMED (owner rulings, D
 ### 3D model and image insertion (S17-16.5)
 
 **CONFIRMED:** The artist's 3D panel offers Insert asset, with a paged ready library and an upload flow that confirms title and alt text. Images retain their aspect ratio on a flat plane and animated images show one frame. Models and images share the primitive controls. Unsupported compression is named before insertion.
+
+
+### Visitor forks (S17-16.8)
+
+**CONFIRMED:** The artist can enable forking per piece. Signed-in viewers can fork the artist's piece or their own saved local changes, including while editing is off. A fork opens as an unpublished workspace piece. The original local changes remain in the browser. Photo visitors save locally and artists retain their server save.

@@ -46,7 +46,7 @@ export function createRoutes(store: Store, additions?: PostgresAdditionsStore): 
       if (!piece) return response.status(404).json({ error: 'not_found' });
       const { slug, title, description, artist, version, loveCount } = piece;
       const record = (await additions?.read(slug))?.record;
-      response.json({ piece: { slug, title, description, artist, version, loveCount, ...(record ? { additions: record } : {}) } });
+      response.json({ piece: { slug, title, description, artist, version, loveCount, ...(piece.forkSource ? {forkSource:piece.forkSource} : {}), ...(record ? { additions: record } : {}) } });
     } catch (error) {
       console.error('GET /pieces/:slug failed', error);
       response.status(500).json({ error: 'server_error' });

@@ -31694,12 +31694,17 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 
 - **Status:** Open
 
-**1. Deliverables** The fork action and `forking` setting (off by default, OQ6), source link, file copies, the "original was deleted" line, the fork offer in the read-only state (OQ7), and the photo drawing change (OQ3).
-**2. Functionalities** A signed-in viewer forks a permitted piece into a draft that carries code, settings and additions, their own changes included. From this build, visitor changes are local plus fork: signed-in visitors stop saving over a photo drawing at the server (OQ3). Existing saved layers stay.
-**3. Data structures and algorithms** A nullable source column; one transaction for piece, version and record; file copy with ID rewrite; cleanup on failure.
-**4. Testing** Fork, then edit, replace and delete the original; private assets; forking off; a visitor photo save refused and existing layers kept; duplicate title; suite and type check; deployed walk.
-**5. Criteria and pass test** The fork renders the same and stays unchanged when the original changes.
-**Ramifications** Depends on S17-16.6. OQ3, OQ6, OQ7 ruled. Copies use storage.
+**1. Deliverables** **CONFIRMED:** The artist controls `forking`, off by default and protected from AI changes. Signed-in visitors see the fork action when enabled, including in the read-only view. The fork creates an unpublished workspace piece and records its source. Photo drawing saves at the server now belong to the artist alone.
+
+**2. Functionalities** **CONFIRMED:** A fork carries the current code and settings, the viewer's saved additions or drawing, and the files they name. The viewer's local record stays on the original. Existing server drawings continue to load. A source that is no longer public is identified as deleted or unpublished on the fork's piece page.
+
+**3. Data structures and algorithms** **CONFIRMED:** Migration 0027 records the source ID and title on the new piece. The fork transaction creates version 1 and copies structured records. It rewrites file IDs for source-owned files and retains forker-owned IDs. Storage grows by the bytes of each distinct source-owned file copied per fork, plus the new code and record rows. A failed transaction attempts to remove its new storage objects.
+
+**4. Testing** **CONFIRMED:** `tests/pieceFork.test.ts` checks permissions, ownership, record fields, copied files and the photo save change. `tests/aiRoutes.test.ts` checks creation stripping. `tests/pieceFork.browser.ts`, `tests/pieceFork.mount.tsx` and `tests/pieceFork.clerk.ts` check the workspace and read-only photo fork at 375 and 1280 px, including rendering after source unpublish. Browser database `augmentrart_s17_run_234444`. The final suite used `augmentrart_s17_run_234512` and passed 548/548 with zero skips. Type check and build passed.
+
+**5. Criteria and pass test** **CONFIRMED:** F1–F5 passed in the setting, route, store and browser proofs. F6 passed for the suite and type check. The named browser regressions passed for visitorDownload, visitorEditing, threeEditor, threeAssets, photoPiece, photoDrawing, photoScreenshot and pieceViewToggles. The additions browser run reached the standing A-Frame thumbnail assertion exception. Its full output is in [S17-16.8-additions-browser-output.txt](S17-16.8-additions-browser-output.txt). The merge gate must weigh this with the recorded history. Regression databases were `augmentrart_s17_run_234002` (visitorDownload), `augmentrart_s17_run_234016` (visitorEditing), `augmentrart_s17_run_234029` (threeEditor), `augmentrart_s17_run_234042` (threeAssets), `augmentrart_s17_run_234055` (additions), `augmentrart_s17_run_234132` (photoPiece), `augmentrart_s17_run_234329` (photoScreenshot), `augmentrart_s17_run_234338` (pieceViewToggles) and `augmentrart_s17_run_234345` (photoDrawing).
+
+**Ramifications** **CONFIRMED:** OQ3, OQ6 and OQ7 are enacted. The build lane used Chromium 1248. Hosted sign-in and a deployed walk were not checked. The issue remains open for the merge. Counts remain 677 total, 6 Open, 668 Closed and 3 other.
 
 #### Prompt S17-16.9: 2D scheme across piece types
 

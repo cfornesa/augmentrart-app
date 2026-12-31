@@ -7,7 +7,7 @@ test('save access requires sign-in and respects ownership and visibility', () =>
     assert.equal(canSaveDrawing(setting, false, false, true), false);
     assert.equal(canSaveDrawing(setting, true, true, false), setting !== 'off');
     assert.equal(canSaveDrawing(setting, true, false, false), false);
-    assert.equal(canSaveDrawing(setting, true, false, true), ['signed-in', 'anyone'].includes(setting));
+    assert.equal(canSaveDrawing(setting, true, false, true), false);
   }
 });
 test('drawing rejects non-PNG and oversized data', () => {
@@ -59,7 +59,7 @@ test('photo drawing routes enforce every access setting, visibility, revision an
     for (const setting of ['off','owner','signed-in','anyone']) {
       await pool.query('UPDATE piece_versions SET html_code=$1 WHERE id=$2',[writeSetting(code,setting,'drawing'),version]);
       for (const who of ['', 'other', 'owner']) {
-        const expected = (who === 'owner' && setting !== 'off') || (who === 'other' && ['signed-in','anyone'].includes(setting));
+        const expected = (who === 'owner' && setting !== 'off') || false;
         const response = await save(who, (await read()).revision);
         assert.equal(response.status, expected ? 200 : who ? 403 : 401, setting + ' ' + who);
         await fetch(base,{method:'DELETE',headers:{Authorization:'owner'}});
