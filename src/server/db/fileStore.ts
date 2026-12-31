@@ -188,11 +188,13 @@ export class PostgresFileStore implements FileStore {
        SELECT f.*, counts.total, COALESCE((
          SELECT json_agg(json_build_object('slug', p.slug, 'title', p.title, 'status', p.status) ORDER BY p.slug)
          FROM pieces p JOIN piece_versions v ON v.id = p.current_version_id
+         LEFT JOIN piece_additions x ON x.piece_id = p.id
          WHERE p.artist_id = f.artist_id AND p.deleted_at IS NULL
            AND (v.media_refs @> jsonb_build_array(jsonb_build_object('fileId', f.id))
              OR v.html_code ~ ('/files/' || f.id || '([^0-9a-fA-F]|$)')
              OR v.css_code ~ ('/files/' || f.id || '([^0-9a-fA-F]|$)')
-             OR v.generated_code ~ ('/files/' || f.id || '([^0-9a-fA-F]|$)'))
+             OR v.generated_code ~ ('/files/' || f.id || '([^0-9a-fA-F]|$)')
+             OR x.record @> jsonb_build_object('objects', jsonb_build_array(jsonb_build_object('fileId', f.id))))
        ), '[]'::json) AS used_in
        FROM (SELECT count(*) AS total FROM filtered) counts
        LEFT JOIN page f ON true ORDER BY ${order}`,
@@ -223,10 +225,12 @@ export class PostgresFileStore implements FileStore {
     const result = await this.pool.query<FileRow & { is_public: boolean }>(
       `SELECT ${joinedFileColumns}, EXISTS (
          SELECT 1 FROM pieces p JOIN piece_versions v ON v.id = p.current_version_id JOIN artists a ON a.id = p.artist_id
+         LEFT JOIN piece_additions x ON x.piece_id = p.id
          WHERE p.artist_id = f.artist_id AND ${publicPieceSql()}
            AND (v.thumbnail_file_id = f.id OR (
              NOT EXISTS (SELECT 1 FROM piece_versions tv WHERE tv.thumbnail_file_id = f.id)
-             AND (v.html_code ~ $2 OR v.css_code ~ $2 OR v.generated_code ~ $2)))
+             AND (v.html_code ~ $2 OR v.css_code ~ $2 OR v.generated_code ~ $2))
+             OR x.record @> jsonb_build_object('objects', jsonb_build_array(jsonb_build_object('fileId', f.id))))
        ) AS is_public
        FROM files f JOIN artists a ON a.id = f.artist_id
        WHERE f.id = $1 AND f.deleted_at IS NULL AND a.deleted_at IS NULL LIMIT 1`,

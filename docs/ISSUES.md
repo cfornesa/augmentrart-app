@@ -31622,6 +31622,22 @@ The build databases were 163248, 163257 and 163307 and the pin databases were 16
 **5. Criteria and pass test** A signed-out visitor sees the assets of a public piece and gets 404 for them after unpublish.
 **Ramifications** Depends on S17-16.4. It widens what makes a file public, so the access tests gate it.
 
+##### S17-16.5 build result — model and image assets
+
+**Tool:** Codex. **Model:** GPT Luna 6.1 (prompt designation). **Mode:** Medium.
+
+**1. Deliverables** **CONFIRMED:** The artist can insert a ready library model or image, or upload and confirm its title and alt text before insertion. Images retain their aspect ratio as planes and use a still frame. The host loads models with the bundled Three.js loaders and local Draco, Meshopt and KTX2 support.
+
+**2. Functionalities** **CONFIRMED:** Assets use the existing selection, transform, colour, opacity, name, visibility, folder, clipboard and history controls. Record-only files appear in Used in and delete warnings, enter the download file set, and serve to signed-out visitors while the owning artist's piece is public.
+
+**3. Data structures and algorithms** **CONFIRMED:** The existing addition record stores file IDs and transforms. Saves check each referenced file's owner, readiness and role under a file lock. Public serving checks the current piece and matching artist. Required unsupported extensions and unhandled compression extensions are named and refused before insertion.
+
+**4. Testing** **CONFIRMED:** `tests/threeAssets.test.ts` covers record operations, model inspection, real decoder routes, save refusals, signed-out access, unpublish and private access, Used in, warning and download IDs. `tests/threeAssets.browser.ts` uses a real Draco triangle from `tests/fixtures/dracoModel.ts` and a generated PNG. At 375 and 1280 px it inserts from the library and confirmed uploads, edits, saves and reloads with a fixture API. It checks model pixels and local WASM before inserting the image. The browser fixture needs no database.
+
+**5. Criteria and pass test** **CONFIRMED:** A1–A5 passed in the tests above. A2 used only local decoder requests. A6 passed with 539 tests, zero failures and zero skips on `augmentrart_s17_run_195534`; `npm run check` and `npm run build` passed. Browser regressions passed at 375 and 1280 px. `threeEditor.browser.ts` used its in-memory fixture. The database runs were `augmentrart_s17_run_195107` for additions, `augmentrart_s17_run_195158` for photo drawing, `augmentrart_s17_run_195206` for photo panel corrections, `augmentrart_s17_run_195217` for view toggles, and `augmentrart_s17_run_195223` through `augmentrart_s17_run_195340` for the remaining photo specs. The first browser launch lacked the expected Chromium binary. The successful runs used the installed Chromium 1248 through a temporary Playwright path.
+
+**Ramifications** **CONFIRMED:** No migration or change to version code was needed. The public rule requires the current record and matching file ownership. S17-16.6 through S17-16.9 remain outside this build. **LIKELY:** Meshopt and KTX2 are wired to the bundled loaders and their files are served, but compressed examples for those two formats were not walked. Hosted sign-in and a deployed walk were not checked. The status lines remain 677 total, 9 Open, 665 Closed and 3 other.
+
 #### Prompt S17-16.6: artist controls and visitor editing
 
 - **Status:** Open

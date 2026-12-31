@@ -1,9 +1,13 @@
 // Runs inside the opaque-origin frame, using the scene camera where available.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { AdditionRecord, Vector3 } from '../../../core/pieceAdditions.js';
 import { folderOpacity } from '../../../core/threeSession.js';
 declare global {
-  interface Window { THREE?: typeof THREE; AFRAME?: { THREE: typeof THREE }; augmentrartAdditions?: AdditionRecord }
+  interface Window { THREE?: typeof THREE; AFRAME?: { THREE: typeof THREE }; augmentrartAssetAccess?: Record<string,string>; augmentrartAdditions?: AdditionRecord }
 }
 if (window.augmentrartAdditions) install(window.augmentrartAdditions);
 function install(initial: AdditionRecord) {
@@ -12,34 +16,113 @@ function install(initial: AdditionRecord) {
   let viewport: Element | null = null;
   let group: THREE.Group | null = null, layer: THREE.WebGLRenderer | null = null;
   let layerScene: THREE.Scene | null = null, layerCamera: THREE.PerspectiveCamera | null = null;
-  const meshes = new Map<string, THREE.Mesh>();
+  const meshes = new Map<string, THREE.Object3D>();
+  let access: Record<string,string> = window.augmentrartAssetAccess ?? {};
+  const models = new Map<string,Promise<THREE.Object3D>>();
+  const images = new Map<string,Promise<HTMLCanvasElement>>();
+  const draco = new DRACOLoader().setDecoderPath(new URL('/vendor/three-decoders/draco/',document.baseURI).href);
+  const basis = new KTX2Loader().setTranscoderPath(new URL('/vendor/three-decoders/basis/',document.baseURI).href);
+  const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(basis);
+  const url = (id:string) => new URL('/files/'+id+(access[id] ? '?access='+encodeURIComponent(access[id]) : ''),document.baseURI).href;
+  let renderer: THREE.WebGLRenderer | null = null;
+  function materials(root: THREE.Object3D, fn: (m: THREE.MeshStandardMaterial) => void) {
+    root.traverse(o => {
+      if (!(o as THREE.Mesh).isMesh) return;
+      const mesh=o as THREE.Mesh;
+      for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) fn(m as THREE.MeshStandardMaterial);
+    });
+  }
+  function assetAppearance(root: THREE.Object3D, colour:string, opacity:number) {
+    materials(root,m => {
+      const original = m.userData.additionsColour as number | undefined;
+      if (m.color) {
+        if (original === undefined) m.userData.additionsColour = m.color.getHex();
+        m.color.setHex(m.userData.additionsColour as number).multiply(new lib.Color(colour));
+      }
+      if (m.userData.additionsOpacity === undefined) m.userData.additionsOpacity=m.opacity;
+      m.opacity=opacity*Number(m.userData.additionsOpacity); m.transparent=m.opacity<1 || Boolean(m.userData.additionsTransparent);
+      m.needsUpdate=true;
+    });
+  }
   const send = (type: string, payload: object = {}) => parent.postMessage({ type: 'augmentrart:three-' + type, ...payload }, '*');
   function rebuild() {
     if (!scene) return;
     if (group) {
       group.removeFromParent();
-      group.traverse(o => { if (o instanceof lib.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } });
+      group.traverse(o => { if ((o as THREE.Mesh).isMesh) { const mesh=o as THREE.Mesh;
+        // Model geometry and textures are shared with the cached source.
+        if (!mesh.userData.sharedGeometry) mesh.geometry.dispose();
+        for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+          if (!mesh.userData.sharedGeometry) (m as THREE.MeshBasicMaterial).map?.dispose();
+          m.dispose();
+        } } });
     }
     group = new lib.Group(); group.userData.augmentrartAdditions = true;
     meshes.clear();
     for (const o of data.objects) {
-      if (o.hidden || !['sphere','cube','box'].includes(o.kind)) continue;
+      if (o.hidden) continue;
       const opacity = folderOpacity(data,o) / 100;
-      const geometry = o.kind === 'sphere' ? new lib.SphereGeometry(.5,32,24) : new lib.BoxGeometry(1,1,1);
-      const material = new lib.MeshBasicMaterial({ color:o.colour, opacity, transparent:opacity < 1 });
-      const mesh = new lib.Mesh(geometry,material);
-      mesh.userData.id = o.id;
-      mesh.position.set(...o.position); mesh.rotation.set(...o.rotation.map(n => n*Math.PI/180) as Vector3);
-      mesh.scale.set(...o.size); group.add(mesh); meshes.set(o.id,mesh);
+      const root = new lib.Group();
+      root.userData.id=o.id;
+      root.position.set(...o.position); root.rotation.set(...o.rotation.map(n => n*Math.PI/180) as Vector3);
+      root.scale.set(...o.size); group.add(root); meshes.set(o.id,root);
+      if (o.kind === 'model' && o.fileId) {
+        if (renderer) basis.detectSupport(renderer);
+        const current = group;
+        const address=url(o.fileId);
+        let promise=models.get(address);
+        if (!promise) {
+          promise=loader.loadAsync(address).then(g=>g.scene);
+          models.set(address,promise);
+          void promise.catch(()=>models.delete(address));
+        }
+        void promise.then(source => {
+          if (group !== current) return;
+          const model=source.clone(true);
+          model.traverse(n => { if ((n as THREE.Mesh).isMesh) {
+            const mesh=n as THREE.Mesh; mesh.userData.sharedGeometry=true;
+            mesh.material=Array.isArray(mesh.material) ? mesh.material.map(m=>m.clone()) : mesh.material.clone();
+            for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) m.userData.additionsTransparent=m.transparent;
+          }});
+          const bounds=new lib.Box3().setFromObject(model), size=bounds.getSize(new lib.Vector3());
+          const center=bounds.getCenter(new lib.Vector3());
+          const scale=1/Math.max(size.x,size.y,size.z,0.000001);
+          const centered=new lib.Group(); centered.position.copy(center).multiplyScalar(-1); centered.add(model);
+          const normalized=new lib.Group(); normalized.scale.setScalar(scale); normalized.add(centered);
+          root.add(normalized); assetAppearance(root,o.colour,opacity); highlight();
+        }).catch(() => send('asset-error',{message:'Could not load model '+o.name+'.'}));
+      } else if (o.kind === 'image' && o.fileId) {
+        const current=group, address=url(o.fileId);
+        let promise=images.get(address);
+        if (!promise) {
+          promise=fetch(address).then(r=>{if(!r.ok) throw new Error('Image unavailable'); return r.blob();})
+            .then(blob=>createImageBitmap(blob)).then(bitmap=>{
+              const canvas=document.createElement('canvas'); canvas.width=bitmap.width; canvas.height=bitmap.height;
+              canvas.getContext('2d')?.drawImage(bitmap,0,0); bitmap.close(); return canvas;
+            });
+          images.set(address,promise); void promise.catch(()=>images.delete(address));
+        }
+        void promise.then(canvas=>{
+          if (group !== current) return;
+          const texture=new lib.CanvasTexture(canvas); texture.colorSpace=lib.SRGBColorSpace;
+          const material=new lib.MeshBasicMaterial({map:texture,color:o.colour,opacity,transparent:true,side:lib.DoubleSide});
+          root.add(new lib.Mesh(new lib.PlaneGeometry(1,1),material)); highlight();
+        }).catch(()=>send('asset-error',{message:'Could not load image '+o.name+'.'}));
+      } else {
+        const geometry = o.kind === 'sphere' ? new lib.SphereGeometry(.5,32,24) : new lib.BoxGeometry(1,1,1);
+        root.add(new lib.Mesh(geometry,new lib.MeshBasicMaterial({color:o.colour,opacity,transparent:opacity<1})));
+      }
     }
     scene.add(group); highlight();
   }
   function highlight() {
-    for (const [id,m] of meshes) {
-      const mat = m.material as THREE.MeshBasicMaterial;
-      mat.wireframe = false;
-      const original = data.objects.find(o => o.id === id);
-      if (original) { mat.color.set(original.colour); if (selected.includes(id)) mat.color.lerp(new lib.Color(0xffffff),.25); }
+    for (const [id,root] of meshes) {
+      const o=data.objects.find(v=>v.id===id);
+      if (!o) continue;
+      if (o.kind==='model') {
+        assetAppearance(root,o.colour,folderOpacity(data,o)/100);
+        if (selected.includes(id)) materials(root,m=>{ if(m.color) m.color.lerp(new lib.Color(0xffffff),.25); });
+      } else materials(root,m=>{ if(m.color) { m.color.set(o.colour); if(selected.includes(id)) m.color.lerp(new lib.Color(0xffffff),.25); } });
     }
   }
   function attach(s: THREE.Object3D, l: typeof THREE, c?: THREE.Camera, surface?: Element) {
@@ -54,6 +137,7 @@ function install(initial: AdditionRecord) {
     const proto = l.Scene.prototype, previous = proto.onBeforeRender;
     if ((previous as unknown as { additionsHook?: boolean }).additionsHook) return;
     const hook = function(this: THREE.Scene, ...args: Parameters<typeof previous>) {
+      renderer=args[0];
       if (!scene || scene === this || scene === layerScene) attach(this,l,args[2],args[0].domElement);
       return previous.apply(this,args);
     };
@@ -66,16 +150,20 @@ function install(initial: AdditionRecord) {
       set:(v: typeof THREE) => { globalThree = v; watch(v); } });
   } catch { /* Non-configurable globals are checked by the frame loop. */ }
   function frame() {
-    const af = document.querySelector('a-scene') as (Element & { object3D?: THREE.Object3D; camera?: THREE.Camera }) | null;
-    if (af?.object3D && window.AFRAME) attach(af.object3D,window.AFRAME.THREE,af.camera,af);
+    const af = document.querySelector('a-scene') as (Element & { object3D?: THREE.Object3D; camera?: THREE.Camera; renderer?: THREE.WebGLRenderer }) | null;
+    if (af?.object3D && window.AFRAME) { if (af.renderer) renderer=af.renderer; attach(af.object3D,window.AFRAME.THREE,af.camera,af); }
     if (!scene && document.body) {
       try {
         layer = new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+        renderer=layer;
         layer.setPixelRatio(Math.min(devicePixelRatio || 1,2)); layer.setClearColor(0,0);
         const canvas = layer.domElement; canvas.dataset.augmentrartAdditions = 'layer';
         Object.assign(canvas.style,{position:'fixed',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'2147483647'});
         document.documentElement.append(canvas);
-        layerScene = new THREE.Scene(); layerCamera = new THREE.PerspectiveCamera(50,1,.01,100000);
+        layerScene = new THREE.Scene();
+        layerScene.add(new THREE.HemisphereLight(0xffffff,0x888888,2));
+        const light=new THREE.DirectionalLight(0xffffff,2); light.position.set(3,5,4); layerScene.add(light);
+        layerCamera = new THREE.PerspectiveCamera(50,1,.01,100000);
         layerCamera.position.z = 5; attach(layerScene,THREE,layerCamera);
       } catch { /* WebGL may be unavailable. */ }
     }
@@ -106,7 +194,7 @@ function install(initial: AdditionRecord) {
     return r;
   }
   function pick(x: number,y: number) {
-    return ray(x,y)?.intersectObjects([...meshes.values()],false)[0]?.object.userData.id as string | undefined;
+    return ray(x,y)?.intersectObjects([...meshes.values()],true).map(hit => { let o: THREE.Object3D | null = hit.object; while(o && !o.userData.id) o=o.parent; return o?.userData.id as string | undefined; }).find(Boolean);
   }
   function rectangle(x1:number,y1:number,x2:number,y2:number) {
     if (!camera) return [];
@@ -212,6 +300,9 @@ function install(initial: AdditionRecord) {
   window.addEventListener('pointerup',end,true); window.addEventListener('pointercancel',end,true);
   window.addEventListener('message',e => {
     if (e.source !== parent || !e.data) return;
+    if (e.data.type === 'augmentrart:three-access') {
+      if (JSON.stringify(access)!==JSON.stringify(e.data.access)) { access=e.data.access ?? {}; rebuild(); }
+    }
     if (e.data.type === 'augmentrart:three-state') {
       editing = e.data.editing === true; marquee = e.data.marquee === true;
       selected = Array.isArray(e.data.selected) ? e.data.selected : [];

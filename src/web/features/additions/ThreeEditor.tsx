@@ -1,7 +1,8 @@
+import AssetPicker, { assetFiles, type InsertAsset } from './AssetPicker.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildPieceDocument } from '../../../core/pieceDocument.js';
 import type { Addition, Vector3 } from '../../../core/pieceAdditions.js';
-import { changeThree, copyThree, deleteThree, editThreeFolder, addThreeFolder, folderOpacity, historyThree, insert, pasteThree, placeThree, orderThreeRoot, removeThreeFolder, selectThree, threeSession, transformThree, type ThreeState } from '../../../core/threeSession.js';
+import { changeThree, copyThree, deleteThree, editThreeFolder, addThreeFolder, folderOpacity, historyThree, insert, insertAsset, pasteThree, placeThree, orderThreeRoot, removeThreeFolder, selectThree, threeSession, transformThree, type ThreeState } from '../../../core/threeSession.js';
 import { MovementCross, useFloatRepeat, type Direction } from '../../components/scheme/MovementCross.js';
 import { readAdditions, saveAdditions, type AdditionsRead } from './api.js';
 
@@ -10,6 +11,9 @@ export default function ThreeEditor({ piece, frame, editing, controls, resetKey,
   const [session, setSession] = useState(() => threeSession(piece.additions));
   const latest = useRef(session); latest.current = session;
   const [read, setRead] = useState<AdditionsRead | null>(null);
+  const [assetsOpen,setAssetsOpen] = useState(false);
+  const [access,setAccess] = useState<Record<string,string>>({});
+  const pendingAsset=useRef<InsertAsset|null>(null);
   const [panel, setPanel] = useState(false);
   const [marquee, setMarquee] = useState(false);
   const [ready, setReady] = useState(0);
@@ -31,11 +35,20 @@ export default function ThreeEditor({ piece, frame, editing, controls, resetKey,
   useEffect(() => {
     let live = true;
     void getToken().then(t => readAdditions(piece.slug,t ?? undefined)).then(r => {
-      if (live) { setRead(r); if (r.record) { const s=threeSession(r.record); latest.current=s; setSession(s); } }
+      if (live) { setRead(r); if (r.record) {
+        const s=threeSession(r.record); latest.current=s; setSession(s);
+        const ids=[...new Set(r.record.objects.flatMap(o=>o.fileId?[o.fileId]:[]))];
+        if (ids.length) void getToken().then(async t=>{
+          if (!t) return;
+          const pages=await Promise.all(Array.from({length:Math.ceil(ids.length/100)},(_,i)=>assetFiles(t,ids.slice(i*100,i*100+100))));
+          if (live) setAccess(Object.fromEntries(pages.flatMap(p=>p.files.map(f=>[f.id,f.access]))));
+        }).catch(()=>{if(live)setNotice('Could not load asset access.');});
+      } }
     }).catch(() => { if (live) setNotice('Could not load additions.'); });
     return () => { live=false; };
   }, [piece.slug,getToken]);
   useEffect(() => { post({type:'augmentrart:three-state',record:session.record,selected:session.selected,editing,marquee:editing && marquee}); }, [session.record,session.selected,editing,marquee,ready]);
+  useEffect(() => { post({type:'augmentrart:three-access',access}); }, [access,ready]);
   useEffect(() => { if (resetKey) post({type:'augmentrart:reset-view'}); }, [resetKey]);
   useEffect(() => {
     function receive(e: MessageEvent) {
@@ -45,7 +58,12 @@ export default function ThreeEditor({ piece, frame, editing, controls, resetKey,
         window.dispatchEvent(new KeyboardEvent('keydown',{key:d.key,ctrlKey:d.ctrlKey,metaKey:d.metaKey,shiftKey:d.shiftKey,cancelable:true}));
       }
       if (d?.type === 'augmentrart:three-select' && editing && Array.isArray(d.ids)) update(s => selectThree(s,d.ids,Boolean(d.toggle)));
-      if (d?.type === 'augmentrart:three-position' && editing && Array.isArray(d.position)) update(s => insert(s,d.kind ?? pendingKind.current,d.position as Vector3));
+      if (d?.type === 'augmentrart:three-asset-error') setNotice(String(d.message));
+      if (d?.type === 'augmentrart:three-position' && editing && Array.isArray(d.position)) {
+        const asset=pendingAsset.current; pendingAsset.current=null;
+        if (asset) update(s=>insertAsset(s,asset.kind,asset.id,asset.name,d.position as Vector3,asset.ratio));
+        else update(s => insert(s,pendingKind.current,d.position as Vector3));
+      }
       if (d?.type === 'augmentrart:three-move' && editing && Array.isArray(d.delta) && Array.isArray(d.ids)) {
         update(s => changeThree({...s,selected:d.ids},o => ({...o,position:o.position.map((v,i) => v+d.delta[i]) as Vector3})));
       }
@@ -90,7 +108,7 @@ export default function ThreeEditor({ piece, frame, editing, controls, resetKey,
     setBusy(true); setNotice('');
     try {
       const token=await getToken(); if (!token) throw new Error('Sign in to save.');
-      const revision=await saveAdditions(piece.slug,token,read,latest.current.record,piece.version,piece.title,capture);
+      const revision=await saveAdditions(piece.slug,token,read,latest.current.record,piece.version,piece.title,capture,access);
       setRead({...read,revision}); setDirty(false); setNotice('Saved.');
     } catch (e) { setNotice(e instanceof Error ? e.message : 'Could not save.'); }
     finally { setBusy(false); }
@@ -143,6 +161,7 @@ export default function ThreeEditor({ piece, frame, editing, controls, resetKey,
         onPointerUpCapture={()=>{if(sliderStart.current) window.setTimeout(finishSlider,0);}}
         onPointerCancelCapture={finishSlider} onBlurCapture={finishSlider}>
         <div className="three-actions">{(['sphere','cube','box'] as const).map(kind=><button key={kind} type="button" onClick={()=>{pendingKind.current=kind;post({type:'augmentrart:three-position',kind});}}>Insert {kind}</button>)}
+          <button type="button" onClick={()=>setAssetsOpen(v=>!v)}>Insert asset</button>
           <button type="button" aria-pressed={marquee} onClick={()=>setMarquee(v=>!v)}>Marquee</button>
           <button type="button" disabled={!session.past.length} onClick={()=>update(s=>historyThree(s))}>Undo</button>
           <button type="button" disabled={!session.future.length} onClick={()=>update(s=>historyThree(s,true))}>Redo</button>
@@ -151,6 +170,10 @@ export default function ThreeEditor({ piece, frame, editing, controls, resetKey,
           <button type="button" onClick={()=>update(deleteThree)}>Delete</button>
           <button type="button" onClick={()=>update(addThreeFolder)}>Folder</button>
           <button type="button" disabled={!dirty||busy||!read} onClick={()=>void save()}>Save</button></div>
+        {assetsOpen && <AssetPicker getToken={getToken} onClose={()=>setAssetsOpen(false)} onInsert={asset=>{
+          setAccess(a=>({...a,[asset.id]:asset.access})); pendingAsset.current=asset; setAssetsOpen(false);
+          post({type:'augmentrart:three-position'});
+        }} />}
         <h3>Layers</h3>
         {session.record.rootOrder.map(id => {
           const folder=session.record.folders.find(f=>f.id===id);

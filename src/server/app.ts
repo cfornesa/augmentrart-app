@@ -84,6 +84,16 @@ export function createApp(
     response.set('Cache-Control', 'public, max-age=0, must-revalidate');
     response.sendFile('model-viewer-umd.min.js', { root: vendorDirectory });
   });
+  // Decoder files are shipped with the pinned Three.js dependency.
+  const decoderDirectory = fileURLToPath(new URL('../../node_modules/three/examples/jsm/libs/', import.meta.url));
+  app.get('/vendor/three-decoders/:group/:file', (request, response) => {
+    const allowed: Record<string, string[]> = { draco: ['draco_wasm_wrapper.js','draco_decoder.wasm','draco_decoder.js'],
+      basis: ['basis_transcoder.js','basis_transcoder.wasm'] };
+    const { group, file } = request.params;
+    if (!group || !file || !allowed[group]?.includes(file)) { response.sendStatus(404); return; }
+    response.set('Access-Control-Allow-Origin','*');
+    response.sendFile(group + '/' + file, { root: decoderDirectory });
+  });
   app.get('/vendor/additions-host.js', (_request, response) => {
     response.set('Cache-Control', 'public, max-age=0, must-revalidate');
     response.sendFile('additions-host.js', { root: mediaVendorDirectory });
@@ -140,7 +150,7 @@ export function createApp(
   }
   if (editor) {
     app.use('/api', createDownloadRoutes({
-      pieces: editor.store, downloads, files: uploads?.store, storage: uploads?.storage,
+      pieces: editor.store, additions, downloads, files: uploads?.store, storage: uploads?.storage,
       modelScriptPath: `${vendorDirectory}model-viewer-umd.min.js`, mediaScriptPath: `${mediaVendorDirectory}media-helper.js`,
     }, readersFor(editor.lookup)));
   }

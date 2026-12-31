@@ -7,6 +7,7 @@ import { THUMBNAIL_CAPTURE_SCRIPT } from './thumbnailCapture.js';
 export interface PieceDocumentInput {
   title: string;
   additions?: AdditionRecord | null;
+  additionsAccess?: Record<string,string>;
   thumbnailCapture?: boolean;
   worldSteering?: boolean;
   escapeToParent?: boolean;
@@ -37,13 +38,13 @@ const errorReporter = `
   });
 </script>`;
 
-export function buildPieceDocument({ title, version, additions, thumbnailCapture, worldSteering, escapeToParent, approachAnimation }: PieceDocumentInput): string {
+export function buildPieceDocument({ title, version, additions, additionsAccess, thumbnailCapture, worldSteering, escapeToParent, approachAnimation }: PieceDocumentInput): string {
   const cssCode = neutralizeClosingTag(version.cssCode, 'style');
   const generatedCode = neutralizeClosingTag(version.generatedCode, 'script');
 
   return `<!doctype html>
 <html lang="en">
-<head>${additions ? `<script>window.augmentrartAdditions=${JSON.stringify(additions).replaceAll('<', '\\u003c')};</script><script src="/vendor/additions-host.js"></script>` : ''}${approachAnimation ? `<script>${APPROACH_SCRIPT}</script>` : ''}${escapeToParent ? `<script>window.addEventListener('keydown',function(e){if(e.key==='Escape')parent.postMessage({type:'augmentrart:overlay-escape'},'*')});</script>` : ''}${worldSteering ? `
+<head>${additions ? `<script>window.augmentrartAssetAccess=${JSON.stringify(additionsAccess ?? {}).replaceAll('<', '\\u003c')};window.augmentrartAdditions=${JSON.stringify(additions).replaceAll('<', '\\u003c')};</script><script src="/vendor/additions-host.js"></script>` : ''}${approachAnimation ? `<script>${APPROACH_SCRIPT}</script>` : ''}${escapeToParent ? `<script>window.addEventListener('keydown',function(e){if(e.key==='Escape')parent.postMessage({type:'augmentrart:overlay-escape'},'*')});</script>` : ''}${worldSteering ? `
   <style>html,body{touch-action:none;overscroll-behavior:none;}</style>
   <script>${WORLD_STEERING_SCRIPT}</script>` : ''}${thumbnailCapture ? `
   <script>${THUMBNAIL_CAPTURE_SCRIPT}</script>` : ''}
